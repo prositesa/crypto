@@ -167,6 +167,29 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: RESUME existing Phase5 E0 by latest direct user request.
+  SAME codex/p5-e0-guardrails/.claude/worktrees/codex-p5-e0-guardrails from committedeb2501614;
+  originaltwofiles pinnedb358d0bd/a818e330 and recoveryZIP saved; no new worktree or memory.
+  Existing53WindowsPASS is historical HANDOFF evidence (rawreceipt notestablished), notfresh
+  orLinuxacceptance. P1/P2 DONE: reuse27canonicalresearchfiles +11tableartifacts and saved
+  validation; doNOTredo. H5-01 six riskL0types/events exist inPR9, reuse—not durableexecution.
+  CLAIM kr4_review FULL E0 exact9paths: tests/architecture/rules/exec_static.py,
+  tests/architecture/test_exec_static.py, rules/scope.py, test_tripwires.py, pyproject.toml,
+  rules/contracts.py, test_import_contracts.py, tests/security/test_write_path_confinement.py,
+  tests/security/test_no_withdraw_path.py. Finishscopedstaticdraft thenfull emptyPHASE5 grants/
+  packages, five importcontracts+negativefixtures, endpoint/writepathsecurity pins and genuine
+  fiveE0mutation witnesses. Do not stop at twofilelint; no production/order/provider/networkcode,
+  no withdrawal path or blanketgrants. Keep valid durableLiveAuthorization perP5AMENDMENT3/
+  SIAMENDMENT5; older blanketlive_authorized persistenceban superseded. Native/gates after
+  coherentcheckpoint+sourcebinding; P4-V/LX-V/B12 formalprerequisites notinventedGREEN.
+  Source edits ONLY afterthisclaim+syncsuccess. Preserveoldtests/knownproofs; meaningfulnew/
+  affectedchecks only;53Windowsnotroutine-repeated. ROOTGit/index/docs; kr4nocommits.
+  Remaining E1-E19/H1-H5/V genuinely OPEN, stubs are not completion. User wantsfull5/6with4;
+  subscriptions/accountactivationlater, no paid/provider calls or LIVE. P5PLAN441hasnomodelcalls.
+  Phase4 immutable97e pair75901/properties94629 continue; Phase6Grok samePR13 disjoint scopes
+  mv14parser/handoffprep/ROOTspec+corpus continue. No concurrent edits to same relativepath;
+  ROOT coordinates test_tripwires ownership withP6scope_brain-only edit. Allphases OPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: SUCCESSOR to Kimi kimi-p6 by direct user request.
   User now explicitly wants Phase5 AND Phase6 programming/verification complete alongside
   Phase4 closure. Current provider subscriptions/account activation deferred until systemend;
@@ -7562,7 +7585,7 @@ also answers U-KR-4 and half of U-KR-1).
 |---|---|---|
 | Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice: spec, parsers, prep module, focused tests, fixture corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME branch/worktree PR13 | SUCCESSOR CLAIMED: Codex2327 native retained; originalGrok six-file WIP preserved, exact disjoint paths in Now; pending Grok prep/corpus/affected controls and final gates.  CODEX SLICE COMPLETE-PENDING-GATE 2026-10-24, DRAFT PR #13 (9fb874d37): spec, parsers, prep.py, scope_brain table, corpus S01-S26+K01/K02 (CAPTURED S01/S02/S10/S11/S24), mutation proofs; 2327 focused Windows PASS + conformance 272, ruff/mypy clean; focused Linux leg B running (P6-CHATGPT-CORPUS). OPEN: full gate (queued behind H4 slots) and a future real quota capture. Reviews batch later (user decision). No phase acceptance, no merge. |
 | B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME PR13 | SUCCESSOR CLAIMED; scopes/preservedWIP in latestNow.  CLAIMED 2026-10-24 (B13 continuation after the codex slice). Captures/grok hold status/success/schema/invalid-flag/version transcripts. Copilot captures missing (README only) — capture rerun noted for the next router session. |
-| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
+| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; SAME codex/p5-e0-guardrails | RESUMED FULL E0 exact9paths in Now; two-file draft and historical53Windows retained; P1/P2 reused; static/contracts/security/5mutants/native+gate pending. No live/product writes. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Integrateda70bb5ec: KR12native84GREEN; R12native13GREEN; newKR1214terminalpeerpending. first991bounded. V1running; currentpublic/impact/V2/ARM/thorough/scope/report OPEN. |

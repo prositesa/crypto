@@ -167,6 +167,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / mv14c_review / win-naji: E1 exactprotocol scope CLAIM.
+  Fourmodels/ports frozen58f288a4/independentpeer0737d429 issues[]/staticGREEN, nativeNOTYET.
+  Actualexisting scope scanner394c1e8c findsmodels0 andONLY5ports SCOPE-TRADE declarations:
+  defines submit_order,cancel_order,amend_order,set_leverage,set_margin_type inL0venue_ports.py.
+  E0scope737 explicitlyrequireslaterownedtasks toaddactualfindings. ROOTclaimsONLY
+  tests/architecture/rules/scope.py and tests/architecture/test_tripwires.py on SAMEPR15,
+  for exact5pureProtocol declarationrows and independentclosedpins/abstractbodycontrols.
+  No NET/CRED/PROC/URL/STREAM/calls grant, no endpoint/signing/runtime implementation; every
+  VenueWrites body remains a token-first abstractProtocol declaration. ExistingPhase2fiveREAD
+  namepin and earlierstage/restrictedidentity guards stayclosed. E0emptytableproof remains
+  sourceboundto1b1de34c; E1legitimate5declarations supersedeonlythatstage'sempty expectation,
+  notpermitarbitraryfinancialgrant. Seededunknown/calls grant muststillfail exactpinwitness.
+  Sourceonlyafterclaimcommit+sync. ROOTmetadata/Git; fourauthorfiles remainfrozen/unmodified.
+  ONEcoherentmodels+affectedscope native thennewpinwitness, no132/default/old426replay.
+
 - 2026-10-24, Codex01a16a93 ROOT / mv14c_review / kr4_review / win-naji: E1 writevocabulary bounded426 CLOSED.
   ActualnativeLinuxx86_64/Python3.14.8 source2c902aff3/1288immutablepins unchanged:426PASS/0fail/
   skip/deselect. ONEcombinedfocused run includes bothNEWOP4 actual10000validpassing each/0failing,
@@ -8407,6 +8422,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR15 | Exact3paths source74c0b891 actual94LinuxPASS/1282unchanged; static and independentpeer closed. E0integration/restE1/fullgate remain OPEN. |
 | P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | Boundedcomponent CLOSED: actualnative426PASS,2NEWOP4x10000valid,1288pins unchanged/staticGREEN/ROOTpeerissues[]. Oldread/92codeprefix retained. Models/events/fullE1 gate separateOPEN. |
 | P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | Exact4newpaths CLAIMED, disjointMV6. 18reads/7writes/models; nativeonlyafterfreeze. ActualE3UserEvent/events member deferred explicitly; no formalE1 acceptance. |
+| P5 E1 pure-protocol scope metadata | win-naji; Codex01a16a93 ROOT; SAME PR15 | Exact2existingmetadatafiles CLAIMED for actual5L0abstractdeclarations only, independentpin/body controls; source aftersync. No runtime/network/signing permission. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | Focused repairedsource6d8 native53 GREEN incl typed optionalsettlement operands/import inventories. Final97e whole pair/property acceptance pending. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED actual40x10000passing/0failing;37new97e+3qualifiedR14, seal2cafb852; no replay. |
 | P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | Focused4native controls GREEN; pureSettlementPool type/inertpackage/MANIFEST exact allowlist. Finalwhole-phase acceptance pending. |

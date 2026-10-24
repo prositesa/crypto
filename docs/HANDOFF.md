@@ -163,6 +163,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: INDEP02 FIRST TRIAL HONESTLY UNRELATED; NARROW ORACLE REPAIR.
   Source59ac nativeordinary10PASS/dc28dd3a/all1275pinsunchanged, sourcepeer37fc5221 CLOSED.
   Actual INDEP02-NATIVE-59AC trial returned genuine nativeapprovalq15/L5, but ordinaryadapter
@@ -182,6 +183,8 @@ commit. History stays in git; this file says only what is true now.
   ActualpublicR12smoke authorized with explicit readonlysecret-freebootstrapdevelopmentmount;
   no fakefacts/weights, no extra source/gate/router changes, actualresultstillpending.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24 11:48UTC, Codex01a16a93 / win-naji: GUARDFIX NATIVE174 GREEN; INDEP02 BASELINE DRAFT.
   Sourcef6a2364f/1272files native P4-GUARD-REPAIRED-NATIVE:174PASS/0FAIL/0SKIP,
   logcfbff546c61a4122a020ec1619d67b80fb34be2b098cf3fecb560c9df0ed5b99; allsourcepins
@@ -208,6 +211,7 @@ commit. History stays in git; this file says only what is true now.
   Userautoverifiedmergeauthorized; GitHubsettingactualfalse(accountprivateplanrestriction),
   assistantwillperformverifiedmergewithoutanotherquestion. No router/LIVE deployment.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: PR12 FULL DELIVERY HISTORY PRESERVED IN PR9.
   Included final HANDOFF-only head 0e475029b7b7898c24277d47de6111c4983aaccb by ordinary merge; all product/test
   blobs unchanged. Original complete HANDOFF and exact39addition/3replacement tail are
@@ -247,6 +251,38 @@ commit. History stays in git; this file says only what is true now.
   Pro/private. Latestuserauthorization stands; assistantsperform verifiedmergesdirectly.
   Open deliveryPRs9/10/11/12; preserve11/12HANDOFFtails before supersededclosure. KR12agent
   sourcewrite RELEASED after claim9ce34295/5e2ef7ec syncup1/down0/conflicts0, disjoint12paths.
+=======
+- 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 CLAIM EXTENSION BEFORE EDIT.
+  Add ONLY src/trader_domain/risk_state.py to existing12path task, exactpreimage in
+  h4-execution/packs/kr12-proposal/claim-extension-native-flow.json. No engine/store edits.
+  APIr1 review found stale-FLOW vs p_last-trip valuation mismatch; do NOT fix by changing
+  KR1FLOW factor or revaluing bookedR. Native typed operation separates unitflow(p_last
+  equitydelta) and referenceflow(worstcase componentFagg), under existingflow_id/CAS audit.
+  Existing .flow(x) and optionalNone serialization stay byte-identical. New dualflow has
+  explicit valuation purposes: aggregateapproval R-E neutral; tripNAV/DD neutral. Stored
+  trip-ledger R-E changes by Fref-Funit and is NOT falselyclaimedneutral. PLAN415-418,
+  KR121554-1558/P4AMD101869-1872 are bound without changing defaultlimits or actualquoteages.
+  PeerAPIr1 also found negativeequitytrip projection, UNKNOWNvenueheadroom parity and
+  unrelatedheldfault release hazards; author fixes/controls pending, no sourceacceptance.
+  ROOTpublishedclaim/sync required before writing addedpath; agent onlysourcewriter thereafter.
+
+- 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: CLAIM KR12 AGGREGATE INTEGRATION.
+  Temporary review branch codex/p4-kr12-aggregate, base7c821ff47, worktree
+  .claude/worktrees/codex-kr12-aggregate; originalCRYPTO owns cache/sharedmemory/synchronizer.
+  Existing PR9 unfinished guard draft b63060b6 preserved/pushed before creating this branch.
+  Disjoint exact12path ownership in h4-execution/packs/kr12-proposal/claim-before-code.json:
+  risk_inputs/risk_aggregate/risk_book/risk_evaluate/risk_verify, trader/risk/inputs,
+  new trader/risk/settlement and two ordinary KR12 tests, append-only three existing property
+  files. No guard/manifest/architecturegrant/otheragent writes; extend claim before widening.
+  Required PLAN KR12/P4AMD10 integration is missing, not accepted from existing KR1 kernels.
+  Reuse existing settlement kernels unchanged, typed observed facts only, distinct aggregate
+  versus venue USD flow accounting, no fabricated quote/index or relaxed owner/limit facts.
+  Fourteen original KR12 mutations plus focused native checks/independent review required.
+  Source implementation starts only after this published claim syncs. No completed H4 replay;
+  root must explicitly assess changed producer impact before rebinding earlier proofs.
+  Merge reviewed work into existing PR9 delivery; no extra duplicate delivery PR now. Completed
+  verified PRs merge automatically under latest user rule; no router/LIVE authorization.
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 
 - 2026-10-24, Codex01a16a93 / win-naji: USER AUTHORIZED VERIFIED AUTOMATIC MERGES.
   Latest readme-answers and AGENTS supersede old user-only main-merge instructions.
@@ -262,6 +298,7 @@ commit. History stays in git; this file says only what is true now.
   separate KR6 producer work. No source is discarded and no unverified merge was performed.
   NEXT finish claimed guard/KR12 work and required gates; merge proven ready work immediately.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: ORIGINAL GUARD REVIEWDRAFT +32REGRESSIONS PRESERVED.
   Original9SI1purekernel bytepins remain EXACT; no producerfix applied. Adopted15new source/
   data/test files incl realSI2Kraken,20existingmanifest/4locks unchanged, frozen75f67054exact.
@@ -274,6 +311,8 @@ commit. History stays in git; this file says only what is true now.
   acceptance, no futureSAFEBOX vendorapproval/mainmerge/router/LIVE. NEXT freezeexactcommit
   andrun ONEnewregressioncohort, thenindependentpatchreview/minimalrepair/affectedGREEN.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: FIRST956 BOUNDED H4 PROOFS CLOSED, SCOPE RECONCILED.
   first9566f3e01e2 adds R0-R8 ALL206origins/205actualtrials as203newdistinct+2neworiginal
   witnesses0extra. Raw187strict+18INFRA unchanged; exact root18qualificationb80dd60d and
@@ -345,6 +384,37 @@ commit. History stays in git; this file says only what is true now.
   scope/report/exit handoffs.583counts are NOT phaseacceptance. PR9/canonical pointers published;
   main remains usermerge, router/LIVE not changed. Phase5 draft preserved/deferred.
 
+<<<<<<< HEAD
+=======
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 (ChatGPT provider) CLAIMED on the user's
+  direction «طيب اترك خمسه ابدا ب 6» (readme-answers 2026-10-24). Master prompt M§84 phase 6 =
+  ChatGPT provider = brain plan wave 2.1 codex_cli (task B13, Codex slice). Phase4 closure stays
+  with Codex01a16a93 unchanged; Kimi leaves the verify-20261023 facts (that board row stays open).
+  Inspection BEFORE the claim: ProviderId.CODEX_CLI exists since Phase1; the
+  src/trader_harness/providers/chatgpt stub names "Phase 6 (AR-P-06)"; Stage A (B0-B5, 9956bf270,
+  on main) shipped specs/parsers ONLY for claude_cli and agy_cli; brain_specs.py and brain_cli.py
+  are byte-identical on main and PR4. O2 router captures 2026-10-15 (captures/codex): case5
+  version `codex-cli 0.162.1`, case1 `login status` signed-in (stderr "Logged in using ChatGPT",
+  exit0, empty stdout), case4 invalid flag (clap exit2, empty stdout). Capture findings: `-c
+  features.unified_exec=false` does NOT take effect and tool-bearing features stay on, so the
+  JSONL item-type LOCKDOWN is the real guard; B13 suggestions (--disable per feature,
+  --ignore-user-config) are UNVERIFIED and stay out of the argv until captured. NOT started:
+  CODEX_SPEC, codex parsers/classifiers, the chatgpt prep module, the codex fixture corpus.
+  BLOCKED on the user allowing router writes: capture cases 1b/2/3 (scripts ready in
+  .cache/brain-design/capture-kit/codex/) gate the CAPTURED S01/S02/S10/S11 fixtures, the captured
+  quota-string mutation and corpus registration (test_fixture_conformance stays 2 providers until
+  then). CLAIMED slice 1 on new branch kimi/p6-chatgpt-provider from origin/main, worktree
+  .claude/worktrees/kimi-p6-chatgpt: CODEX_SPEC, codex JSONL/status parsers and classifiers in
+  brain_cli.py, providers/chatgpt/prep.py (lstat-only pre-call file assertions, no process),
+  focused new unit tests; test_specs.py SPECS set extended. NO fixture files, NO keys.py change
+  (CODEX_CLI check is already None where the plan expected _never_true; recorded, not "fixed"),
+  NO EARLY_BRAIN_PACKAGES/AR-B-11-SPAWN rows (B6 debt, tables absent), NO gate slot (H4 owns the
+  six slots; focused Windows checks only, Linux gate queued behind them). Disjoint from Codex's
+  H4/PR9 lanes and the B2/B3/B6/B8 decision-quality uplift. No phase acceptance, no main merge,
+  no router/LIVE action. NEXT implement slice 1, focused pytest/ruff/mypy on the branch, draft PR,
+  then hand the user the two-line router capture request.
+
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: ALL468 R11 ORIGINAL SOURCE DECISIONS FROZEN; EXECUTION CONTINUES.
   Disjoint v5a100=89READY/11held (67bbdb2e/db07a8db), v5b101=91READY/10held
   (5bb83499/e1689e94). Together with prior overlays:402 source-eligible+2acceptedC3+64held,
@@ -488,6 +558,7 @@ commit. History stays in git; this file says only what is true now.
   the same; no new provider memory, no router deploy. Exact closed source/log/review pins live
   in the acceptance receipt and retained cache, not in transcripts.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 ROOT / win-naji:041 test-only source checkpoint ready for native.
   Added exactly one3case economic-depth equality test. Entire18664-byte old file is retained
   as an exact prefix,39 original ASTs/imports/helpers/15-case test unchanged. Fixture tightens
@@ -500,6 +571,8 @@ commit. History stays in git; this file says only what is true now.
   R9 raw review1ce0004c accepted129, survivor041 retains0 until fresh proof.071/076 native-domain
   equivalence proof4480e0f5 ready for root review, not arbitrary inconsistent constructor domain.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM H4 survivor041 witness BEFORE source edit.
   NativeR9 exec66056/PID23456 TERMINAL EXIT0:129candidate kills+1SURVIVED041,80green groups,
   full1257 source/private restore. Handoff raw audit pending; no survivor credit or equivalence.
@@ -601,6 +674,7 @@ commit. History stays in git; this file says only what is true now.
   H4 gate, V twice/same-tree/ARM/thorough/scope, SI1 adoption, three production facts,
   actual user public-command acceptance and missing original Kraken capture remain OPEN.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: residual architecture source review CLOSED.
   VEN-1's exact typed MarginModel discriminator is recognized only with the native import,
   earlier refusing type guard and same-subject binding. Root/peer found real shadowing and
@@ -630,6 +704,8 @@ commit. History stays in git; this file says only what is true now.
   NEXT finish architecture review, commit exact test-only scope, archive complete repaired tree,
   run122 glossary failures plus three edited test modules once on native Linux. Preserve180RED.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: residual golden scope extension BEFORE edits:
   handoff_audit owns tests/unit/risk/test_r10_record_golden.py AND new
   tests/fixtures/risk/r10-approved-check-v2.json on PR9. The original v1 stays byte-exact
@@ -703,6 +779,7 @@ commit. History stays in git; this file says only what is true now.
   NEXT sync claim, freeze assembled source, review strict driver, then release bounded H4 packs.
   Final H4/full V gates, SI1 adoption, three production facts and phase acceptance remain open.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: H3 saved hardening recovered and independently reviewed.
   The original 53,479-byte test is preserved. Actual baseline: 159 PASS, 6 FAIL, no errors/skips;
   selective changes fixed held-spec age/future, independent held proxy depth and underlying
@@ -720,6 +797,8 @@ commit. History stays in git; this file says only what is true now.
   NEXT commit/archive, native Linux full new H3 file once (177 cases), then publish draft PR.
   H4 and final V remain pending. Existing source180 full gate is separate; main is user-merge only.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: concrete parallel progress, PR11 OPEN/DRAFT/unmerged:
   https://github.com/prositesa/crypto/pull/11, R14sourceceee55c9bb1195a7b34a786e0be17ba7f833321b, only3 generators in2files.
   Root independent diff/consumer/assertion review CLOSED, gate500eachPASS/static2PASS; original
@@ -737,6 +816,7 @@ commit. History stays in git; this file says only what is true now.
   NEXT nativeONLY3result; H3newboundary/finalreview/nativeboundedproof then draftPR; current
   wholegate terminal+exactledger. Future H4/V/SI1adoption/3productionfacts remain explicit.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: R14 property-domain source frozen and independently
   reviewed on codex/r14-property-domains. ONLY3 existing generators in2testfiles broadened
   with meaningful consumed inputs: exact same .1..1 brake interval, USD40..100 headroom,
@@ -750,6 +830,8 @@ commit. History stays in git; this file says only what is true now.
   Peer cross-review and full integrated acceptance remain pending; current source180 full
   gate runs separately without source mutation. Main changes only after user's PR merge.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: CLAIM two disjoint unfinished items BEFORE edits,
   both review copies from publishedb154/source180 INSIDE originalCRYPTO, samecache/memory/sync.
   R14 property-domain completion: codex/r14-property-domains at .claude/worktrees/codex-r14-properties,
@@ -805,6 +887,7 @@ commit. History stays in git; this file says only what is true now.
   NEXT await currentARM +oldthorough terminalreceipts; completeKR6focused/casualreview inparallel;
   only then ONE authoritativefullgate on correctedsource. Fullphaseacceptance OPEN, main usermerge.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: H2 count-report determinism pin repair SOURCE FROZEN.
   ONLY tests/unit/risk/test_determinism.py changed:10justified outputhashliterals, provenance,
   ScopeKind nativeimport and explicit uniqueVENUE limit6/used3/headroom3 BEFORE hashes.
@@ -819,6 +902,8 @@ commit. History stays in git; this file says only what is true now.
   onefailedLinux probe remain; oldwholecancelled/sourceunchanged/0credit. No blindregeneration.
   KR6 offline foundation continues in its separatelyclaimednewfiles; oldR14thorough unchanged.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: integrated1f ARM terminal RED851PASS/75FAIL/0skip,
   all75 failures in test_determinism.py pinned output bytes (wrapper76findings). Raw retained,
  1255sourcepins unchanged. ONE firstfailednode also actualFAIL on native x64 with EXACT same
@@ -839,6 +924,30 @@ commit. History stays in git; this file says only what is true now.
   NEXT close pins against independently justified count correction, failed/affected nativechecks
   and currentARM, then launch authoritative fullgate only after those green. PhaseapprovalOPEN.
 
+<<<<<<< HEAD
+=======
+- 2026-10-24, Codex01a16a93 / win-naji: CLAIM KR6 public-read foundation BEFORE source edits,
+  codex/kr6-public-foundation inside .claude/worktrees/codex-kr6-public-foundation, base5c3b877fb
+  (same source1f9706). Genuinely absent modules, confirmed no separate active KR6 owner; existing
+  broad MV/KR continuation belongs to this root. This is independent OFFLINE implementation and
+  review preparation, NOT full KR6 acceptance/adoption: MV8/KR4/KR5/LA-KR1 acceptance gates remain
+  dependencies (KR plan1306-1317). Full integrated1f source stays immutable while its gate/ARM run.
+  kr4_review owns ONLY new kraken/outcomes.py, budget.py and new tests/unit/adapters/kraken/
+  test_outcomes.py,test_budget.py plus exact captured fixture copies/dataREADME/package init if
+  needed. Native five REST error shapes, charts text/WS alert, fail-closed unknown/malformed,
+  history rate-limit-reset seconds; venue public_rps policy2 and shared600s public REST stop on
+  429/1015/403, using L0 OutcomeClass/Clock. No network, auth/signing/private/write paths or URLs;
+  no grants, settings, other adapters, risk or frozen1f changes. Existing keyless error fixtures
+  reused byte-exact, with trim/source labels retained; not full46960book replay evidence.
+  Root owns all git/HANDOFF, handoff_audit independent semantic review; focused tests and causal
+  K6-5 mutation before publishing a draft. No duplicate fullgate for this preparatory slice.
+  P5 on integrated1f is terminal nativeGREEN10000 generated cases/0failure/0invalid; wrapper1
+  was ONLY old 'passing examples' statistics syntax. Saved raw uses '10000 passing'; original
+  parser result preserved, corrected offline with zero test reruns,1255pins reverified.
+  Combined full gate/ARM still running; old R14 thorough continues separately. NEXT finish
+  bounded foundation+review while monitoring existing jobs, then source-scoped draft and sync.
+
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: coherent source1f9706a7666978f5f98541f7e7b81dfb96670860
   FROZEN1255trackedpins, ZIP01c0412a73d5fdaff669f081d70bce84a08041c61519d48f564c682068952fcb,
   linux-archives/P4-INTEGRATED. NativeLinux7PASS/0fail/skip,1255pinsunchanged; refusaldiff
@@ -856,6 +965,7 @@ commit. History stays in git; this file says only what is true now.
   idle reviewers onlyread-only plan/evidence audits. NEXT inspect terminalJSON +rawstats,
   preserveallRED/INFRA; anyfinding gets failed/affectedrepaironly. Fullphaseacceptance OPEN.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: PR9 coherent review is OPEN/DRAFT/unmerged:
   https://github.com/prositesa/crypto/pull/9, codex/phase4-integration; combines preservedPR4..8.
   New unsupported-cost finding REPAIRED: only existing BYBIT_LINEAR/OKX_SWAP model budgets
@@ -874,6 +984,8 @@ commit. History stays in git; this file says only what is true now.
   on0525; no oldjob restart, no fullphaseapproval or mainmerge. Root owns git/HANDOFF; reviewer
   sourcefiles FROZEN pending nativecheck. Source/main refs remain independently recoverable.
 
+=======
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 - 2026-10-24, Codex01a16a93 / win-naji: FOUR published taskbranches now assembled in
   codex/phase4-integration at6b6c829cb (ordinary merges, allparents preserved), main untouched.
   KR1bf045 +MV8335df +KR5ec8d8 +H1/H2856dc retained; canonical sharedsource9e0a31 retained.
@@ -7583,12 +7695,20 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+<<<<<<< HEAD
+=======
+| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice 1: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | CLAIMED 2026-10-24 by user direction «اترك خمسه ابدا ب 6». Captures case1/4/5 reused; cases 1b/2/3 BLOCKED on user router-write permission (scripts ready in capture-kit/codex). No corpus registration, no keys.py change, no B6-contract rows, no gate slot, no phase acceptance. |
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first972 CLOSED bounded proofs. KR018terminalreviewpending/2KR1superseded0. SI1repair174nativeGREEN; namedINDEP02fixturefirstbaseline/truecoremutantpending. KR12implementation+14originalmutations, H4/finalV OPEN. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
+<<<<<<< HEAD
+=======
+| KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation PR10 | Published5ad6572;117Windows+117Linux same117unique cases,static5PASS,1causalmutantkill,independentreviewsCLOSED,5Gitfixturesbyteexact. FullKR6/runtime/dependencies/ARM pending; no duplicatefullgate. |
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |
@@ -7608,7 +7728,7 @@ also answers U-KR-4 and half of U-KR-1).
 | RC-KR1 rebuild (change list 1-10, PASTE-BACK block), venues.py daily reserve line, `restart-venues.sh`/`restart-recorder.sh` | laptop `win-naji` | DONE 2026-10-17. RC-KR1: 149 tests (Windows and Linux), 98 of 98 mutants killed, `--selftest` 22 of 22; auto-deployed to the router at about 22:37 (hash `6d089bc5...` matched). Then its fake test keys were split (`"SelfTest" + "..."`) because the sync's secret screen had kept `kraken_key_check.py` and `tests/fakes.py` out of `sync-state` since 2026-10-16 (now mirrored); that copy (same behaviour) is drift 1 until the background loop deploys it (an explicit `deploy --yes` from the agent session was refused by the permission check). The draft `.cache/kr-design/integration/kraken_key_check.py` is now a byte copy with its tests (149 OK). venues.py: daily reserve ERROR added, 153 tests, 82 of 82 mutants. `restart-venues.sh` (13 tests) and `restart-recorder.sh` (11 tests): find holders through `/proc/*/fd`, refuse on a wrong pid, SIGTERM only, roll back to `.sync-prev` on a failed start. Deploy proposal updated (two groups, `restart` on the last entry only, which differs from LA-KR6/7 "every entry": the plan text needs that change, see its notes); `tape_recorder.py` now opens its lock with "a" and writes the pid after the flock (recorder suite 199 OK on Windows, Linux, and Linux with START_SCRIPT_TEST) |
 | SAFE BOX hardening round 2 | laptop `win-naji` | DONE 2026-10-17: PC2-12 and PC2-14 verified (both real, major, with better fixes), reviser applied 30 confirmed + 20 minor (sub-parts rejected with reasons), 2 refuted; `.cache/si-design/PLAN.md` section 12 is the round-2 log; Kraken rows inserted as 6.D; open questions Q1, Q2, Q5, Q6, Q23-Q26 changed (Q25 must be decided before router visit 1). Inputs `.cache/si-design/harden2/reviser-input.json`, plan before revision `harden2/PLAN.before-round2-revise.md` |
 | automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |
-| Verify the 28 STILL UNVERIFIED facts of `.cache/verify-20261023/` (Claude's hand-off offer 2026-10-23 17:55) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | ACTIVE (Kimi, joined 2026-10-23 ~16:50 local): LA-FV2 DONE (FV rows in HANDOFF "FV rows" + ROADMAP 0.1); P5-P1/P5-P2 were already done by Claude lane B - Kimi's duplicate reading reconciled (KIMI-RECHECK-2026-10-23.md in .cache/p5-design/verify/); NOW the verify-20261023 facts; cache/docs only, no gate slot, no product code; FV2/FV3 canonical integration stays with Claude 85437152's worktree lane |
+| Verify the 28 STILL UNVERIFIED facts of `.cache/verify-20261023/` (Claude's hand-off offer 2026-10-23 17:55) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | PAUSED by the user 2026-10-24 («اترك خمسه ابدا ب 6»: Kimi moved to the Phase 6 ChatGPT provider claim above); the 28 facts remain OPEN and unclaimed. LA-FV2 DONE (FV rows in HANDOFF "FV rows" + ROADMAP 0.1); P5-P1/P5-P2 were already done by Claude lane B - Kimi's duplicate reading reconciled (KIMI-RECHECK-2026-10-23.md in .cache/p5-design/verify/); FV2/FV3 canonical integration stays with Claude 85437152's worktree lane |
 
 ## FV rows (LA-FV2; plan `.cache/fv-design/PLAN.md` sections 9-12; full detail with sizes, gates and lanes in `.cache/ROADMAP.md` section 0.1)
 
@@ -7713,3 +7833,8 @@ namespaces with the gate's own leg environments, and judges them with the gate's
 authority.
 
 | P4 AMD8 frozen guard dependency adoption | win-naji; Codex01a16a93 ROOT / mv14c_review; PR9 | CLAIMED original SI1 fifteen paths +realSI2 Kraken data+ARM registration; preimages frozen beforeedit. Reviewdraft only, nofutureSAFE_BOX approvals/mainmerge/router/LIVE. |
+<<<<<<< HEAD
+=======
+
+| P4 KR12 aggregate integration | Codex01a16a93 / handoff_audit / win-naji; codex/p4-kr12-aggregate | CLAIMED12paths; published claim/sync before source writes; 14originalmutations, focusednative/review and PR9 integration pending. |
+>>>>>>> dabab80f01698952d373bfe041487af26f8d5b23

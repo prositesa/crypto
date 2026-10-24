@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record",
+   "kind": "failed",
+   "fingerprint": "94cb0f6b85374161c6e0eb20728a296286b4069ea3ac6abc5d5b0a8e735b52e9",
+   "lines": [
+    "E       AssertionError: assert <KellyPhase.ACTIVE: 'ACTIVE'> is <KellyPhase.NO_EDGE: 'NO_EDGE'>",
+    "E        +  where <KellyPhase.ACTIVE: 'ACTIVE'> = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.050000000000'), trades=160, last_step_utc_ns=1791619200000000000).phase",
+    "E        +  and   <KellyPhase.NO_EDGE: 'NO_EDGE'> = KellyPhase.NO_EDGE"
+   ]
+  }
+ ],
+ "skips": {}
+}

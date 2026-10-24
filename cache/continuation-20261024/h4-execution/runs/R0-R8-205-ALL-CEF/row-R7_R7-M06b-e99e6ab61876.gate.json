@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute",
+   "kind": "failed",
+   "fingerprint": "6f7075104ce06c60b8260fcaa4cfd8f337de2cc981325b5d89b58edcbcc281c8",
+   "lines": [
+    "E       AssertionError: assert Decimal('-600.00000000') == Decimal('600')",
+    "E        +  where Decimal('-600.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='A",
+    "E        +  and   Decimal('600') = Decimal(600)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it",
+   "kind": "failed",
+   "fingerprint": "445bf1cc19a1dff314c775abdb9d3f0587fb9a8245a15e06c1c89b6fc787708f",
+   "lines": [
+    "E           AssertionError: assert Fraction(106, 1) == (Fraction(9400, 1) / 100)",
+    "E            +  where Fraction(106, 1) = Fraction((Decimal('106.000')))",
+    "E            +    where Decimal('106.000') = CapHeadroom(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, key='risk.limits.max_net_exposure_fraction', used=Decimal('-600.00000000'), limit=Decimal('10000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('106.000'), exact_unit_use=Fraction(100, 1), pool_cost=None).max_quantity"
+   ]
+  }
+ ],
+ "skips": {}
+}

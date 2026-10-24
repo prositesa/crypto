@@ -1,0 +1,46 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_reservations_count_against_every_cap_like_positions ___________
+
+    def test_reservations_count_against_every_cap_like_positions() -> None:
+        metrics = metrics_of(counted_book())
+        # Position, entry and three reservations: 5 rows of 25 USD each.
+>       assert metrics.open_risk == Decimal(125)
+E       AssertionError: assert Decimal('50.00000000') == Decimal('125')
+E        +  where Decimal('50.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'), margin=Decimal('250.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'), margin=Decimal('500.00000000'))), gross=Decimal('1000.00000000'), net=Decimal('1000.00000000'), long_side=Decimal('1000.00000000'), short_side=Decimal('0'), open_risk=Decimal('50.00000000'), stress=Decimal('300.00000000'), margin=Decimal('750.00000000'), underlyings=mappingproxy({'BTC': CoinUse(gross=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000')), 'ETH': CoinUse(gross=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'))}), clusters=mappingproxy({'AVAX': Decimal('50.00000000')}), families=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('50.00000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): InstrumentUse(notional=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')})).open_risk
+E        +  and   Decimal('125') = Decimal(125)
+
+tests/unit/risk/test_book.py:665: AssertionError
+_ test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[WORKING] _
+
+state = <WorkingEntryState.WORKING: 'WORKING'>
+
+    @pytest.mark.parametrize("state", list(WorkingEntryState))
+    def test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol(
+        state: WorkingEntryState,
+    ) -> None:
+        metrics = metrics_of(counted_book(state=state))
+>       assert metrics.position_count == 3
+E       AssertionError: assert 2 == 3
+E        +  where 2 = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'), margin=Decimal('250.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'), margin=Decimal('500.00000000'))), gross=Decimal('1000.00000000'), net=Decimal('1000.00000000'), long_side=Decimal('1000.00000000'), short_side=Decimal('0'), open_risk=Decimal('50.00000000'), stress=Decimal('300.00000000'), margin=Decimal('750.00000000'), underlyings=mappingproxy({'BTC': CoinUse(gross=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000')), 'ETH': CoinUse(gross=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'))}), clusters=mappingproxy({'AVAX': Decimal('50.00000000')}), families=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('50.00000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): InstrumentUse(notional=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')})).position_count
+
+tests/unit/risk/test_book.py:655: AssertionError
+_ test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[UNKNOWN] _
+
+state = <WorkingEntryState.UNKNOWN: 'UNKNOWN'>
+
+    @pytest.mark.parametrize("state", list(WorkingEntryState))
+    def test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol(
+        state: WorkingEntryState,
+    ) -> None:
+        metrics = metrics_of(counted_book(state=state))
+>       assert metrics.position_count == 3
+E       AssertionError: assert 2 == 3
+E        +  where 2 = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'), margin=Decimal('250.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'), margin=Decimal('500.00000000'))), gross=Decimal('1000.00000000'), net=Decimal('1000.00000000'), long_side=Decimal('1000.00000000'), short_side=Decimal('0'), open_risk=Decimal('50.00000000'), stress=Decimal('300.00000000'), margin=Decimal('750.00000000'), underlyings=mappingproxy({'BTC': CoinUse(gross=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000')), 'ETH': CoinUse(gross=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('25.00000000'))}), clusters=mappingproxy({'AVAX': Decimal('50.00000000')}), families=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('50.00000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): InstrumentUse(notional=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('500.00000000'), risk=Decimal('25.00000000'), stress=Decimal('150.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')})).position_count
+
+tests/unit/risk/test_book.py:655: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_reservations_count_against_every_cap_like_positions
+FAILED tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[WORKING]
+FAILED tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[UNKNOWN]
+3 failed in 0.83s

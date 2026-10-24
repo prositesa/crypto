@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.507" timestamp="2026-10-24T09:28:08.101192+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition" time="0.006"><failure message="AssertionError: assert Decimal('0.005000000000') == Decimal('0.0025')&#10; +  where Decimal('0.005000000000') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.005000000000'), trades=60, last_step_utc_ns=1792224000000000000).cap&#10; +  and   Decimal('0.0025') = Decimal('0.0025')">def test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition() -&gt; None:
+        grown = _grown()
+&gt;       assert grown.cap == Decimal("0.0025")  # 0.002 x 1.25, below the computed 0.005
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('0.005000000000') == Decimal('0.0025')
+E        +  where Decimal('0.005000000000') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.005000000000'), trades=60, last_step_utc_ns=1792224000000000000).cap
+E        +  and   Decimal('0.0025') = Decimal('0.0025')
+
+tests/unit/risk/test_sizing.py:321: AssertionError</failure></testcase></testsuite></testsuites>

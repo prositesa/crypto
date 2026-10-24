@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_the_liquidation_requirement_is_the_largest_of_its_four_terms _______
+
+    def test_the_liquidation_requirement_is_the_largest_of_its_four_terms() -> None:
+        # B = 3 stop distances BEYOND the stop (plan amendments 6 and 7): 4 x d from the entry
+        def required(distance: str, sigma: str, open_move: str | None = None) -> Decimal:
+            return liquidation_requirement(
+                stop_distance=Decimal(distance), sigma_d=Decimal(sigma), limits=LIMITS,
+                open_move=None if open_move is None else Decimal(open_move),
+            )  # fmt: skip
+    
+>       assert required("0.03", "0.01") == Decimal("0.12")  # (3 + 1) x 0.03
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('0.09') == Decimal('0.12')
+E        +  where Decimal('0.09') = <function test_the_liquidation_requirement_is_the_largest_of_its_four_terms.<locals>.required at 0x7319935f4040>('0.03', '0.01')
+E        +  and   Decimal('0.12') = Decimal('0.12')
+
+tests/unit/risk/test_sizing.py:641: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms
+1 failed in 0.63s

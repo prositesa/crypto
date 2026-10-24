@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss ______
+
+    def test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss() -> None:
+        assert _grown(now_utc_ns=T0 + WEEK_NS - 1).cap == Decimal("0.002")
+>       assert _grown(at_closed_equity_high=False).cap == Decimal("0.002")
+E       AssertionError: assert Decimal('0.002500000000') == Decimal('0.002')
+E        +  where Decimal('0.002500000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000).cap
+E        +    where KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000) = _grown(at_closed_equity_high=False)
+E        +  and   Decimal('0.002') = Decimal('0.002')
+
+tests/unit/risk/test_sizing.py:328: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss
+1 failed in 0.61s

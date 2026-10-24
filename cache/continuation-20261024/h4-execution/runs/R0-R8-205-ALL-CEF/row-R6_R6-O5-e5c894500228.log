@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_kl04_no_edge_is_zero_in_live _______________________
+
+    def test_kl04_no_edge_is_zero_in_live() -> None:
+        losers = outcomes([-1, "0.5"] * 30, book=RiskBook.LIVE)
+        after = kelly_cap(
+            kelly_start(TERMS, at_utc_ns=T0, pooled_cap=None), losers, terms=TERMS, now_utc_ns=T0,
+            at_closed_equity_high=False, pooled_cap=None,
+        )  # fmt: skip
+>       assert kelly_fraction_for(after, RiskBook.LIVE) == (Decimal(0), RiskCode.KELLY_NO_EDGE)
+E       AssertionError: assert (Decimal('0.001000000000'), <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>) == (Decimal('0'), <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>)
+E         
+E         At index 0 diff: Decimal('0.001000000000') != Decimal('0')
+E         
+E         Full diff:
+E           (
+E         -     Decimal('0'),
+E         +     Decimal('0.001000000000'),
+E               <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>,
+E           )
+
+tests/unit/risk/test_sizing.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live - As...
+1 failed in 0.56s

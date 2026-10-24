@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.623" timestamp="2026-10-24T09:27:13.289141+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_kl02_golden_kelly_on_the_lower_bound" time="0.002"><failure message="AssertionError: assert Decimal('0.049248747913') == Decimal('0.024321247871')&#10; +  where Decimal('0.024321247871') = Decimal('0.024321247871')">def test_kl02_golden_kelly_on_the_lower_bound() -&gt; None:
+        results = [2] * 30 + [-1] * 30
+        value = kelly_lcb_fraction(
+            [Decimal(r) for r in results], kelly_fraction=Decimal("0.25"), quantile=Decimal("1.2816")
+        )
+        exact = oracle_lcb(results, Fraction(1, 4), Z90)
+&gt;       assert value == Decimal("0.024321247871")
+E       AssertionError: assert Decimal('0.049248747913') == Decimal('0.024321247871')
+E        +  where Decimal('0.024321247871') = Decimal('0.024321247871')
+
+tests/unit/risk/test_sizing.py:163: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_sizing" name="test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge" time="0.002"><failure message="AssertionError: assert Decimal('0.011311286607') == Decimal('0')&#10; +  where Decimal('0.011311286607') = kelly_lcb_fraction([Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('3'), Decimal('-3')], kelly_fraction=Decimal('0.25'), quantile=Decimal('1.2816'))&#10; +    where Decimal('0.25') = Decimal('0.25')&#10; +    and   Decimal('1.2816') = Decimal('1.2816')&#10; +  and   Decimal('0') = Decimal(0)">def test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge() -&gt; None:
+        # mu = 0.9 / 11 &gt; 0, but t s / sqrt(n) is about 0.53: the lower bound is below zero (with
+        # t = 0 the bound would be the mean and the fraction positive)
+        results = ["0.1"] * 9 + ["3", "-3"]
+        assert oracle_lcb(results, KAPPA, Fraction(0)) &gt; 0
+        assert oracle_lcb(results, KAPPA, Z90) == 0
+&gt;       assert kelly_lcb_fraction(
+            [Decimal(r) for r in results], kelly_fraction=Decimal("0.25"), quantile=Decimal("1.2816")
+        ) == Decimal(0)
+E       AssertionError: assert Decimal('0.011311286607') == Decimal('0')
+E        +  where Decimal('0.011311286607') = kelly_lcb_fraction([Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('3'), Decimal('-3')], kelly_fraction=Decimal('0.25'), quantile=Decimal('1.2816'))
+E        +    where Decimal('0.25') = Decimal('0.25')
+E        +    and   Decimal('1.2816') = Decimal('1.2816')
+E        +  and   Decimal('0') = Decimal(0)
+
+tests/unit/risk/test_sizing.py:173: AssertionError</failure></testcase></testsuite></testsuites>

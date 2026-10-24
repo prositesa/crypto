@@ -1,0 +1,37 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________________ test_kl02_golden_kelly_on_the_lower_bound ___________________
+
+    def test_kl02_golden_kelly_on_the_lower_bound() -> None:
+        results = [2] * 30 + [-1] * 30
+        value = kelly_lcb_fraction(
+            [Decimal(r) for r in results], kelly_fraction=Decimal("0.25"), quantile=Decimal("1.2816")
+        )
+        exact = oracle_lcb(results, Fraction(1, 4), Z90)
+>       assert value == Decimal("0.024321247871")
+E       AssertionError: assert Decimal('0.049248747913') == Decimal('0.024321247871')
+E        +  where Decimal('0.024321247871') = Decimal('0.024321247871')
+
+tests/unit/risk/test_sizing.py:163: AssertionError
+__ test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge ___
+
+    def test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge() -> None:
+        # mu = 0.9 / 11 > 0, but t s / sqrt(n) is about 0.53: the lower bound is below zero (with
+        # t = 0 the bound would be the mean and the fraction positive)
+        results = ["0.1"] * 9 + ["3", "-3"]
+        assert oracle_lcb(results, KAPPA, Fraction(0)) > 0
+        assert oracle_lcb(results, KAPPA, Z90) == 0
+>       assert kelly_lcb_fraction(
+            [Decimal(r) for r in results], kelly_fraction=Decimal("0.25"), quantile=Decimal("1.2816")
+        ) == Decimal(0)
+E       AssertionError: assert Decimal('0.011311286607') == Decimal('0')
+E        +  where Decimal('0.011311286607') = kelly_lcb_fraction([Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('0.1'), Decimal('3'), Decimal('-3')], kelly_fraction=Decimal('0.25'), quantile=Decimal('1.2816'))
+E        +    where Decimal('0.25') = Decimal('0.25')
+E        +    and   Decimal('1.2816') = Decimal('1.2816')
+E        +  and   Decimal('0') = Decimal(0)
+
+tests/unit/risk/test_sizing.py:173: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_kl02_golden_kelly_on_the_lower_bound
+FAILED tests/unit/risk/test_sizing.py::test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge
+2 failed in 0.71s

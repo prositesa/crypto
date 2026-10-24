@@ -773,7 +773,7 @@
       "strict_original_primary_assertion_candidate": true,
       "independent_actual_causal_review": {
         "required_actual_marker": "0000000000000000000000000000000000000000000000000000000000000000",
-        "cause": "Evaluator cites a zero ceiling hash and verifier no longer compares the cited hash. Fifteen original edge cases plus P9 produce actual approvals; independent _assert_the_form immediately compares cited zero hash against captured ceiling/guard aaaa hash and fails. This is actual snapshot/provenance mismatch, not an inferred later gate or a CALC_FAILURE refusal."
+        "cause": "Evaluator cites a zero ceiling hash and verifier no longer compares the cited hash. Original edge cases plus P9 produce actual approvals; independent _assert_the_form immediately compares cited zero hash against captured ceiling/guard aaaa hash and fails. This is actual snapshot/provenance mismatch, not an inferred later gate or a CALC_FAILURE refusal."
       },
       "independent_proposed_disposition": "QUALIFIED_COMPLETE_COMPOSITE_CANDIDATE_ROOT_ACCEPTANCE_PENDING",
       "backup_pins": [
@@ -1269,7 +1269,7 @@
     "setup-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
   },
   "launcher_sha256": "ad1dd10e751688069511d68538d9e5fd7540a5c9a6e099c05b517786fb53b68b",
-  "helper_sha256": "7b1a713ba69960a710b6148516b7c1010a4e596d7fcdad1eb7f6c32b6a1cf231",
+  "helper_sha256": "e3d83060a69a067eaa4f1f7bfccae7a34595d018a80a432336f31bc11c1c4600",
   "prior_control_review_sha256": "6b87a8c448fa18afb74694473654e17a631f27a32bfe754c458050f42867a96e",
   "same_reviewed_driver_source_sha256": "b0fc991e3324050888b7262f5de404aced41d1983ad43b8a55fe0d3f6b31af91",
   "resource_contract": {
@@ -1296,5 +1296,9 @@
     "tests_mutants_process_polls_Docker": 0,
     "source_Git_Handoff_edits": 0,
     "raw_or_classifier_changes": 0
+  },
+  "wording_correction": {
+    "previous_receipt_sha256": "9a6cd6fbb71a353c90bdf27ec83c977e47854842809c4449d31fada03e7d6e78",
+    "scope": "Removed inaccurate prose-only edge count; actual raw failures/case counts/pins/qualification checks unchanged. No source/test/native/audit replay."
   }
 }

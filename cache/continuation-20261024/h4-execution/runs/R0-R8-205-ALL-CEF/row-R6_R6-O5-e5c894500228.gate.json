@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live",
+   "kind": "failed",
+   "fingerprint": "0901d952e5bb0d1d8d66e80d553887749f936ecd27d62039dba16850a8857b39",
+   "lines": [
+    "E       AssertionError: assert (Decimal('0.001000000000'), <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>) == (Decimal('0'), <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>)",
+    "E",
+    "E         At index 0 diff: Decimal('0.001000000000') != Decimal('0')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     Decimal('0'),",
+    "E         +     Decimal('0.001000000000'),",
+    "E               <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

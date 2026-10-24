@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.471" timestamp="2026-10-24T09:27:51.481454+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_kl04_no_edge_is_zero_in_live" time="0.004"><failure message="AssertionError: assert (Decimal('0.001000000000'), &lt;RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'&gt;) == (Decimal('0'), &lt;RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'&gt;)&#10;  &#10;  At index 0 diff: Decimal('0.001000000000') != Decimal('0')&#10;  &#10;  Full diff:&#10;    (&#10;  -     Decimal('0'),&#10;  +     Decimal('0.001000000000'),&#10;        &lt;RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'&gt;,&#10;    )">def test_kl04_no_edge_is_zero_in_live() -&gt; None:
+        losers = outcomes([-1, "0.5"] * 30, book=RiskBook.LIVE)
+        after = kelly_cap(
+            kelly_start(TERMS, at_utc_ns=T0, pooled_cap=None), losers, terms=TERMS, now_utc_ns=T0,
+            at_closed_equity_high=False, pooled_cap=None,
+        )  # fmt: skip
+&gt;       assert kelly_fraction_for(after, RiskBook.LIVE) == (Decimal(0), RiskCode.KELLY_NO_EDGE)
+E       AssertionError: assert (Decimal('0.001000000000'), &lt;RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'&gt;) == (Decimal('0'), &lt;RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'&gt;)
+E         
+E         At index 0 diff: Decimal('0.001000000000') != Decimal('0')
+E         
+E         Full diff:
+E           (
+E         -     Decimal('0'),
+E         +     Decimal('0.001000000000'),
+E               &lt;RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'&gt;,
+E           )
+
+tests/unit/risk/test_sizing.py:262: AssertionError</failure></testcase></testsuite></testsuites>

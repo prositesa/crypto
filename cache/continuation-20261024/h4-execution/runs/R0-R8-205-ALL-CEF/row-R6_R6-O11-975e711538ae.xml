@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.467" timestamp="2026-10-24T09:28:26.524330+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it" time="0.002"><failure message="AssertionError: assert Decimal('0.0025') == Decimal('0.001')&#10; +  where Decimal('0.0025') = KellyState(phase=&lt;KellyPhase.BOOTSTRAP: 'BOOTSTRAP'&gt;, cap=Decimal('0.0025'), trades=0, last_step_utc_ns=1791619200000000000).cap&#10; +  and   Decimal('0.001') = Decimal('0.001')">def test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it() -&gt; None:
+        fresh = kelly_start(TERMS, at_utc_ns=T0, pooled_cap=None)
+        assert (fresh.phase, fresh.cap, fresh.trades) == (
+            KellyPhase.BOOTSTRAP,
+            LIMITS.initial_risk_fraction,
+            0,
+        )
+        below = kelly_start(TERMS, at_utc_ns=T0, pooled_cap=Decimal("0.001"))
+&gt;       assert below.cap == Decimal("0.001")
+E       AssertionError: assert Decimal('0.0025') == Decimal('0.001')
+E        +  where Decimal('0.0025') = KellyState(phase=&lt;KellyPhase.BOOTSTRAP: 'BOOTSTRAP'&gt;, cap=Decimal('0.0025'), trades=0, last_step_utc_ns=1791619200000000000).cap
+E        +  and   Decimal('0.001') = Decimal('0.001')
+
+tests/unit/risk/test_sizing.py:207: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="10.194" timestamp="2026-10-24T09:26:34.074234+00:00" hostname="16d4b761bf4f"><properties><property name="hypothesis-statistics-tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step" value="dGVzdHMvdW5pdC9yaXNrL3Rlc3Rfcmlza19tYXRoX3Byb3BlcnRpZXMucHk6OnRlc3RfY3YwMl90aGVfY3Zhcl9iaXNlY3Rpb25faXNfbWF4aW1hbF93aXRoaW5fb25lX3N0ZXA6CgogIC0gZHVyaW5nIGdlbmVyYXRlIHBoYXNlICgwLjM0IHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDEtNTMgbXMsIG9mIHdoaWNoIH4gMC0zIG1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAxOSBwYXNzaW5nLCA0IGZhaWxpbmcsIGFuZCAzIGludmFsaWQgdGVzdCBjYXNlcwogICAgLSBGb3VuZCAxIGRpc3RpbmN0IGVycm9yIGluIHRoaXMgcGhhc2UKCiAgLSBkdXJpbmcgc2hyaW5rIHBoYXNlICgwLjY2IHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDItNDYgbXMsIG9mIHdoaWNoIH4gMC0yIG1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSA2IHBhc3NpbmcsIDEyIGZhaWxpbmcsIGFuZCAxNyBpbnZhbGlkIHRlc3QgY2FzZXMKICAgIC0gVHJpZWQgMzUgc2hyaW5rcyBvZiB3aGljaCAxNCB3ZXJlIHN1Y2Nlc3NmdWwKCiAgLSBkdXJpbmcgZXhwbGFpbiBwaGFzZSAoNy41MCBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAzMy02MSBtcywgb2Ygd2hpY2ggfiAwLTEgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDMgcGFzc2luZywgMTc5IGZhaWxpbmcsIGFuZCAwIGludmFsaWQgdGVzdCBjYXNlcwoKICAtIFN0b3BwZWQgYmVjYXVzZSBub3RoaW5nIGxlZnQgdG8gZG8=" /></properties><testcase classname="tests.unit.risk.test_risk_math_properties" name="test_cv02_the_cvar_bisection_is_maximal_within_one_step" time="8.633"><failure message="AssertionError: assert Fraction(81823, 25000000) &lt;= 0&#10; +  where Fraction(81823, 25000000) = &lt;function test_cv02_the_cvar_bisection_is_maximal_within_one_step.&lt;locals&gt;.used at 0x749cf53f5c70&gt;(Fraction(1, 1))&#10; +    where Fraction(1, 1) = Fraction(Decimal('1'))&#10;Failing test case: test_cv02_the_cvar_bisection_is_maximal_within_one_step(&#10;    # The test always failed when commented parts were varied together.&#10;    scenarios=ScenarioSet(coins=('AAA',),&#10;     days=(0,),&#10;     moves=((Decimal('0'),),),&#10;     sigmas=mappingproxy({'AAA': Decimal('0.001')}),&#10;     short_history=()),&#10;    unit=1,  # or any other generated value&#10;    step_digits=0,  # or any other generated value&#10;    upper=1,&#10;    budget=0,&#10;    side=&lt;PositionDirection.LONG: 'LONG'&gt;,  # or any other generated value&#10;)&#10;&#10;You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQFBAEEBQQFBAEEBQQBBAA==') as a decorator on your test function">@given(
+&gt;       scenarios=scenario_sets(),
+                   ^^^
+        unit=st.integers(1, 10**5),
+        step_digits=st.integers(0, 3),
+        upper=st.integers(0, 10**4),
+        budget=st.integers(0, 10**7),
+        side=SIDES,
+    )
+
+tests/unit/risk/test_risk_math_properties.py:775: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+scenarios = ScenarioSet(coins=('AAA',), days=(0,), moves=((Decimal('0'),),), sigmas=mappingproxy({'AAA': Decimal('0.001')}), short_history=())
+unit = 1, step_digits = 0, upper = 1, budget = 0
+side = &lt;PositionDirection.LONG: 'LONG'&gt;
+
+    @given(
+        scenarios=scenario_sets(),
+        unit=st.integers(1, 10**5),
+        step_digits=st.integers(0, 3),
+        upper=st.integers(0, 10**4),
+        budget=st.integers(0, 10**7),
+        side=SIDES,
+    )
+    @example(scenarios=ONE_COIN_EDGE, unit=100, step_digits=0, upper=1000, budget=0, side=LONG)
+    @example(scenarios=ONE_COIN_EDGE, unit=100, step_digits=0, upper=1000, budget=10**7, side=SHORT)
+    @example(scenarios=ONE_COIN_EDGE, unit=7, step_digits=3, upper=9999, budget=1234, side=LONG)
+    @example(scenarios=EXACT_FIT, unit=1, step_digits=0, upper=61, budget=9, side=SHORT)
+    def test_cv02_the_cvar_bisection_is_maximal_within_one_step(
+        scenarios: ScenarioSet,
+        unit: int,
+        step_digits: int,
+        upper: int,
+        budget: int,
+        side: PositionDirection,
+    ) -&gt; None:
+        coin = scenarios.coins[0]
+        model = CvarModel(scenarios, _matrix(scenarios.coins, [0, 0, 0]), METHOD)
+        step = Decimal(1).scaleb(-step_digits)
+        candidate = CvarCandidate(
+            coin=coin, side=side, unit_notional=Decimal(unit), step=step, upper=Decimal(upper)
+        )
+        quantity = max_add_under_cvar(model, {}, candidate, budget=Decimal(budget))
+    
+        def used(amount: Fraction) -&gt; Fraction:
+            notional = SIGN[side] * amount * unit
+            losses = [-notional * Fraction(row[0]) for row in scenarios.moves]
+            fhs = oracle_cvar(losses, scenarios.days, Fraction(METHOD.cvar_alpha))
+            normal = NORMAL * abs(notional) * Fraction(scenarios.sigmas[coin])
+            return ceil_quantum(max(fhs, normal), MONEY_QUANTUM)
+    
+        assert Fraction(quantity) % Fraction(step) == 0
+        assert 0 &lt;= quantity &lt;= upper
+&gt;       assert used(Fraction(quantity)) &lt;= budget
+E       AssertionError: assert Fraction(81823, 25000000) &lt;= 0
+E        +  where Fraction(81823, 25000000) = &lt;function test_cv02_the_cvar_bisection_is_maximal_within_one_step.&lt;locals&gt;.used at 0x749cf53f5c70&gt;(Fraction(1, 1))
+E        +    where Fraction(1, 1) = Fraction(Decimal('1'))
+E       Failing test case: test_cv02_the_cvar_bisection_is_maximal_within_one_step(
+E           # The test always failed when commented parts were varied together.
+E           scenarios=ScenarioSet(coins=('AAA',),
+E            days=(0,),
+E            moves=((Decimal('0'),),),
+E            sigmas=mappingproxy({'AAA': Decimal('0.001')}),
+E            short_history=()),
+E           unit=1,  # or any other generated value
+E           step_digits=0,  # or any other generated value
+E           upper=1,
+E           budget=0,
+E           side=&lt;PositionDirection.LONG: 'LONG'&gt;,  # or any other generated value
+E       )
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQFBAEEBQQFBAEEBQQBBAA==') as a decorator on your test function
+
+tests/unit/risk/test_risk_math_properties.py:811: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one" time="0.012"><failure message="AssertionError: assert Fraction(3439378339, 100000000) &lt;= (2 * Fraction(1, 100000000))&#10; +  where Fraction(3439378339, 100000000) = abs((Fraction(16843972727, 25000000) - Fraction(70815269247, 100000000)))&#10; +    where Fraction(16843972727, 25000000) = Fraction(Decimal('673.75890908'))&#10; +      where Decimal('673.75890908') = CvarUsed(fhs=CvarResult(cvar=Decimal('557.36755199'), k=8, window=287, tail_days=(1770249600000, 1780358400000, 1769817600000, 1769644800000, 1768867200000, 1780272000000, 1780617600000, 1785456000000), components=mappingproxy({'BTC': Decimal('557.36755198')})), normal_floor=Decimal('591.76133537'), addon=Decimal('116.39135710'), used=Decimal('673.75890908')).used&#10; +  and   Fraction(1, 100000000) = Fraction(Decimal('1E-8'))">def test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one() -&gt; None:
+        exposures = {"BTC": Decimal(10_000), "TSLA": Decimal(-2_000)}
+        used = cvar_used(SCENARIOS, MATRIX, exposures, method=METHOD)
+        sigma_tsla = Fraction(SCENARIOS.sigmas["TSLA"])
+        assert Fraction(used.addon) == ceil_quantum(NORMAL_CVAR * 2_000 * sigma_tsla, MONEY_QUANTUM)
+        sigma_btc = Fraction(SCENARIOS.sigmas["BTC"])
+        assert Fraction(used.normal_floor) == ceil_quantum(
+            NORMAL_CVAR * 10_000 * sigma_btc, MONEY_QUANTUM
+        )
+        exact = max(Fraction(used.fhs.cvar), Fraction(used.normal_floor)) + Fraction(used.addon)
+&gt;       assert abs(Fraction(used.used) - exact) &lt;= 2 * Fraction(MONEY_QUANTUM)
+E       AssertionError: assert Fraction(3439378339, 100000000) &lt;= (2 * Fraction(1, 100000000))
+E        +  where Fraction(3439378339, 100000000) = abs((Fraction(16843972727, 25000000) - Fraction(70815269247, 100000000)))
+E        +    where Fraction(16843972727, 25000000) = Fraction(Decimal('673.75890908'))
+E        +      where Decimal('673.75890908') = CvarUsed(fhs=CvarResult(cvar=Decimal('557.36755199'), k=8, window=287, tail_days=(1770249600000, 1780358400000, 1769817600000, 1769644800000, 1768867200000, 1780272000000, 1780617600000, 1785456000000), components=mappingproxy({'BTC': Decimal('557.36755198')})), normal_floor=Decimal('591.76133537'), addon=Decimal('116.39135710'), used=Decimal('673.75890908')).used
+E        +  and   Fraction(1, 100000000) = Fraction(Decimal('1E-8'))
+
+tests/unit/risk/test_stats.py:968: AssertionError</failure></testcase></testsuite></testsuites>

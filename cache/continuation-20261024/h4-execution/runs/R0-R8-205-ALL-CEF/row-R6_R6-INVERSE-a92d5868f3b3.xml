@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.545" timestamp="2026-10-24T09:27:29.949044+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_the_inverse_requirement_uses_the_inverse_liquidation" time="0.002"><failure message="AssertionError: assert 3 == 2&#10; +  where 3 = LeverageChoice(leverage=3, quantity=Decimal('3'), notional=Decimal('300'), binding=&lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, lowest_feasible=100, highest_allowed=3, liquidation=LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('3.10'), tier_index=0, iterations=1), liq_distance=Decimal('0.999938000000')).highest_allowed">def test_the_inverse_requirement_uses_the_inverse_liquidation() -&gt; None:
+        # COIN-M long, 100 contracts of 100 USD at 50,000: at 3x the inverse long liquidates about
+        # 24% away (a linear long about 33%); a 30% requirement allows 2x only
+        btc_perp = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+        table = synthetic_paper_table(btc_perp, ContractFamily.COIN_M_PERPETUAL)
+        inverse = case(
+            model=MarginModel.BINANCE_COINM, table=table, quantity=Decimal(100),
+            entry_price=Decimal(50_000), step=Decimal(1), contract_size=Decimal(100),
+            requirement=Decimal("0.30"), leverage_caps=(3,), margin_used=Decimal(5900),
+        )  # fmt: skip
+        choice = choose_leverage(inverse)
+&gt;       assert choice.highest_allowed == 2
+E       AssertionError: assert 3 == 2
+E        +  where 3 = LeverageChoice(leverage=3, quantity=Decimal('3'), notional=Decimal('300'), binding=&lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, lowest_feasible=100, highest_allowed=3, liquidation=LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('3.10'), tier_index=0, iterations=1), liq_distance=Decimal('0.999938000000')).highest_allowed
+
+tests/unit/risk/test_sizing.py:791: AssertionError</failure></testcase></testsuite></testsuites>

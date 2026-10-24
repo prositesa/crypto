@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_cr04_an_opposite_position_frees_no_cluster_risk _____________
+
+    def test_cr04_an_opposite_position_frees_no_cluster_risk() -> None:
+        positions = [*four_longs()[:3], held(SPECS["AVAX"], direction=SHORT, stop_price=Decimal(105))]
+        metrics = metrics_of(positions)
+        # The short's 25 USD adds to the longs' 75: no hedge credit.
+>       assert metrics.clusters == {"AVAX": Decimal(100)}
+E       AssertionError: assert mappingproxy({'AVAX': Decimal('50.00000000')}) == {'AVAX': Decimal('100')}
+E         
+E         Differing items:
+E         {'AVAX': Decimal('50.00000000')} != {'AVAX': Decimal('100')}
+E         
+E         Full diff:
+E         - {
+E         + mappingproxy({
+E         -     'AVAX': Decimal('100'),
+E         ?                      ^
+E         +     'AVAX': Decimal('50.00000000'),
+E         ?                      ^^^^^^^^^
+E         - }
+E         + })
+
+tests/unit/risk/test_portfolio_correlation.py:129: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk
+1 failed in 0.44s

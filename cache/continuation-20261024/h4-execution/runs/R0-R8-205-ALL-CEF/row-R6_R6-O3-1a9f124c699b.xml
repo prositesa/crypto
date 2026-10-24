@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.495" timestamp="2026-10-24T09:27:40.814265+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips" time="0.002"><failure message="AssertionError: assert &lt;RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'&gt; is None&#10; +  where &lt;RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'&gt; = &lt;function test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips.&lt;locals&gt;.sanity at 0x7a974d0c0040&gt;('99400')">def test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips() -&gt; None:
+        assert METHOD.stop_min_atr_multiple == Decimal("1.5")  # plan amendment 6
+        cost = round_trip_cost_fraction(
+            entry_fee_rate=Decimal("0.0005"), exit_fee_rate=Decimal("0.0005")
+        )
+        assert cost == Decimal("0.0010")
+        assert round_trip_cost_fraction(
+            entry_fee_rate=Decimal("-0.0001"), exit_fee_rate=Decimal("0.0005")
+        ) == Decimal("0.0005")
+    
+        def sanity(stop: str, atr: AtrEstimate = ATR_OK, swing: str | None = None) -&gt; RiskCode | None:
+            return stop_sanity(
+                entry_price=Decimal(100_000), stop_price=Decimal(stop),
+                swing_price=None if swing is None else Decimal(swing), atr=atr,
+                round_trip_cost=cost, method=METHOD,
+            )  # fmt: skip
+    
+        # 1.5 x ATR 400 = 600 below the entry; 4 x 0.10% = 400: the ATR term binds at 600
+        assert sanity("99401") is RiskCode.STOP_TOO_TIGHT
+&gt;       assert sanity("99400") is None
+E       AssertionError: assert &lt;RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'&gt; is None
+E        +  where &lt;RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'&gt; = &lt;function test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips.&lt;locals&gt;.sanity at 0x7a974d0c0040&gt;('99400')
+
+tests/unit/risk/test_sizing.py:591: AssertionError</failure></testcase></testsuite></testsuites>

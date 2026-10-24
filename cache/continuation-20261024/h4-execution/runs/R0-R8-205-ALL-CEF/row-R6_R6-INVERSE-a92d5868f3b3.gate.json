@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_sizing.py::test_the_inverse_requirement_uses_the_inverse_liquidation",
+   "kind": "failed",
+   "fingerprint": "5f613d9ac4243ec280ca5d8ec17cc26d1f9c439a945380697493830464987298",
+   "lines": [
+    "E       AssertionError: assert 3 == 2",
+    "E        +  where 3 = LeverageChoice(leverage=3, quantity=Decimal('3'), notional=Decimal('300'), binding=<RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, lowest_feasible=100, highest_allowed=3, liquidation=LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('3.10'), tier_index=0, iterations=1), liq_distance=Decimal('0.999938000000')).highest_allowed"
+   ]
+  }
+ ],
+ "skips": {}
+}

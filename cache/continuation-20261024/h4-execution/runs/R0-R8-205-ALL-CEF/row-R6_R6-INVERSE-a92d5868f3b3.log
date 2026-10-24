@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_the_inverse_requirement_uses_the_inverse_liquidation ___________
+
+    def test_the_inverse_requirement_uses_the_inverse_liquidation() -> None:
+        # COIN-M long, 100 contracts of 100 USD at 50,000: at 3x the inverse long liquidates about
+        # 24% away (a linear long about 33%); a 30% requirement allows 2x only
+        btc_perp = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+        table = synthetic_paper_table(btc_perp, ContractFamily.COIN_M_PERPETUAL)
+        inverse = case(
+            model=MarginModel.BINANCE_COINM, table=table, quantity=Decimal(100),
+            entry_price=Decimal(50_000), step=Decimal(1), contract_size=Decimal(100),
+            requirement=Decimal("0.30"), leverage_caps=(3,), margin_used=Decimal(5900),
+        )  # fmt: skip
+        choice = choose_leverage(inverse)
+>       assert choice.highest_allowed == 2
+E       AssertionError: assert 3 == 2
+E        +  where 3 = LeverageChoice(leverage=3, quantity=Decimal('3'), notional=Decimal('300'), binding=<RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, lowest_feasible=100, highest_allowed=3, liquidation=LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('3.10'), tier_index=0, iterations=1), liq_distance=Decimal('0.999938000000')).highest_allowed
+
+tests/unit/risk/test_sizing.py:791: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_the_inverse_requirement_uses_the_inverse_liquidation
+1 failed in 0.64s

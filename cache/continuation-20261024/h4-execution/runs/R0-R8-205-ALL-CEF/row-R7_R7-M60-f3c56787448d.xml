@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.358" timestamp="2026-10-24T09:28:49.163138+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_portfolio_correlation" name="test_cr04_an_opposite_position_frees_no_cluster_risk" time="0.010"><failure message="AssertionError: assert mappingproxy({'AVAX': Decimal('50.00000000')}) == {'AVAX': Decimal('100')}&#10;  &#10;  Differing items:&#10;  {'AVAX': Decimal('50.00000000')} != {'AVAX': Decimal('100')}&#10;  &#10;  Full diff:&#10;  - {&#10;  + mappingproxy({&#10;  -     'AVAX': Decimal('100'),&#10;  ?                      ^&#10;  +     'AVAX': Decimal('50.00000000'),&#10;  ?                      ^^^^^^^^^&#10;  - }&#10;  + })">def test_cr04_an_opposite_position_frees_no_cluster_risk() -&gt; None:
+        positions = [*four_longs()[:3], held(SPECS["AVAX"], direction=SHORT, stop_price=Decimal(105))]
+        metrics = metrics_of(positions)
+        # The short's 25 USD adds to the longs' 75: no hedge credit.
+&gt;       assert metrics.clusters == {"AVAX": Decimal(100)}
+E       AssertionError: assert mappingproxy({'AVAX': Decimal('50.00000000')}) == {'AVAX': Decimal('100')}
+E         
+E         Differing items:
+E         {'AVAX': Decimal('50.00000000')} != {'AVAX': Decimal('100')}
+E         
+E         Full diff:
+E         - {
+E         + mappingproxy({
+E         -     'AVAX': Decimal('100'),
+E         ?                      ^
+E         +     'AVAX': Decimal('50.00000000'),
+E         ?                      ^^^^^^^^^
+E         - }
+E         + })
+
+tests/unit/risk/test_portfolio_correlation.py:129: AssertionError</failure></testcase></testsuite></testsuites>

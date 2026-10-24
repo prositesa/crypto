@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk",
+   "kind": "failed",
+   "fingerprint": "2ccf40935d5f917b02ba45e4c41b74b5f449fd06e35d4ddf624544fe8150d713",
+   "lines": [
+    "E       AssertionError: assert mappingproxy({'AVAX': Decimal('50.00000000')}) == {'AVAX': Decimal('100')}",
+    "E",
+    "E         Differing items:",
+    "E         {'AVAX': Decimal('50.00000000')} != {'AVAX': Decimal('100')}",
+    "E",
+    "E         Full diff:",
+    "E         - {",
+    "E         + mappingproxy({",
+    "E         -     'AVAX': Decimal('100'),",
+    "E         ?                      ^",
+    "E         +     'AVAX': Decimal('50.00000000'),",
+    "E         ?                      ^^^^^^^^^",
+    "E         - }",
+    "E         + })"
+   ]
+  }
+ ],
+ "skips": {}
+}

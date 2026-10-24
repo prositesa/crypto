@@ -1,0 +1,86 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum ____
+
+    @given(
+>       shares=st.tuples(MILLI, MILLI, MILLI),
+                   ^^^
+        factors=st.lists(MILLI, max_size=6),
+        reentry=st.none() | MILLI,
+    )
+
+tests/unit/risk/test_risk_math_properties.py:899: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+shares = (1, 1, 1), factors = [0], reentry = None
+
+    @given(
+        shares=st.tuples(MILLI, MILLI, MILLI),
+        factors=st.lists(MILLI, max_size=6),
+        reentry=st.none() | MILLI,
+    )
+    @example(shares=(1000, 1000, 1000), factors=[1000, 1000], reentry=None)
+    @example(shares=(7, 1000, 3), factors=[333], reentry=0)
+    def test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum(
+        shares: tuple[int, int, int], factors: list[int], reentry: int | None
+    ) -> None:
+        requested, kelly, ceiling = (Fraction(share, 1000) for share in shares)
+        result = effective_risk_fraction(
+            requested=Decimal(shares[0]) / 1000,
+            kelly_cap=Decimal(shares[1]) / 1000,
+            per_trade_cap=Decimal(shares[2]) / 1000,
+            multipliers=[Decimal(factor) / 1000 for factor in factors],
+            reentry_cap=None if reentry is None else Decimal(reentry) / 1000,
+        )
+        brake = math.prod((Fraction(factor, 1000) for factor in factors), start=Fraction(1))
+        expected = _floor_ratio(min(requested, kelly, ceiling) * brake)
+        if reentry is not None:
+            expected = min(expected, Fraction(reentry, 1000))
+>       assert Fraction(result.fraction) == expected
+E       AssertionError: assert Fraction(1, 1000) == Fraction(0, 1)
+E        +  where Fraction(1, 1000) = Fraction(Decimal('0.001000000000'))
+E        +    where Decimal('0.001000000000') = EffectiveRisk(fraction=Decimal('0.001000000000'), binding=None, brake=Decimal('0E-12')).fraction
+E       Failing test case: test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum(
+E           shares=(1, 1, 1),
+E           factors=[0],
+E           reentry=None,
+E       )
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQFBAQFBAABBAA==') as a decorator on your test function
+
+tests/unit/risk/test_risk_math_properties.py:920: AssertionError
+_ test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding _
+
+    def test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding() -> None:
+        def effective(**overrides: Any) -> tuple[Decimal, RiskCode | None]:
+            arguments: dict[str, Any] = {
+                "requested": Decimal("0.004"),
+                "kelly_cap": Decimal("0.005"),
+                "per_trade_cap": Decimal("0.005"),
+                "multipliers": (),
+                "reentry_cap": None,
+            }
+            arguments.update(overrides)
+            result = effective_risk_fraction(**arguments)
+            return result.fraction, result.binding
+    
+        assert effective() == (Decimal("0.004"), None)
+>       assert effective(multipliers=(Decimal("0.5"), Decimal("0.5"))) == (Decimal("0.001"), None)
+E       AssertionError: assert (Decimal('0.004000000000'), None) == (Decimal('0.001'), None)
+E         
+E         At index 0 diff: Decimal('0.004000000000') != Decimal('0.001')
+E         
+E         Full diff:
+E           (
+E         -     Decimal('0.001'),
+E         ?                  ^
+E         +     Decimal('0.004000000000'),
+E         ?                  ^^^^^^^^^^
+E               None,
+E           )
+
+tests/unit/risk/test_sizing.py:517: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum
+FAILED tests/unit/risk/test_sizing.py::test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding
+2 failed in 2.78s

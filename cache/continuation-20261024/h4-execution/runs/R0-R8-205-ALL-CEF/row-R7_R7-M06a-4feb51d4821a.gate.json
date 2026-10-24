@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute",
+   "kind": "failed",
+   "fingerprint": "627da48662c96f796c819a68e3ff67f0ee296ede55fb4b9abb96bfd17b60930a",
+   "lines": [
+    "E       AssertionError: assert Decimal('1400.00000000') == Decimal('600')",
+    "E        +  where Decimal('1400.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='A",
+    "E        +  and   Decimal('600') = Decimal(600)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk",
+   "kind": "failed",
+   "fingerprint": "ef58dc15743e09b8806c79d4ef10defaa8a67be1193a617797918c910b83f45d",
+   "lines": [
+    "E       AssertionError: assert Decimal('2000.00000000') == Decimal('1000')",
+    "E        +  where Decimal('2000.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='AVAXUSDT', side=<PositionDirection.SHORT: 'SHORT'>, underlying='AVAX', cluste",
+    "E        +  and   Decimal('1000') = Decimal(1000)"
+   ]
+  }
+ ],
+ "skips": {}
+}

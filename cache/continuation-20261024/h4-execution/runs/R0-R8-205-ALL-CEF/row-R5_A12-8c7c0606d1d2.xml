@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.885" timestamp="2026-10-24T09:26:49.365659+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_stats" name="test_the_normal_floor_gives_no_hedge_credit" time="0.016"><failure message="AssertionError: assert Decimal('709.57663347') == Decimal('222.07433342')&#10; +  where Decimal('709.57663347') = CvarUsed(fhs=CvarResult(cvar=Decimal('674.52352145'), k=8, window=287, tail_days=(1780358400000, 1770249600000, 1780617600000, 1768867200000, 1769817600000, 1769644800000, 1791331200000, 1779408000000), components=mappingproxy({'BTC': Decimal('268.66521126'), 'ETH': Decimal('405.85831018')})), normal_floor=Decimal('709.57663347'), addon=Decimal('0E-8'), used=Decimal('709.57663347')).normal_floor&#10; +  and   Decimal('222.07433342') = CvarUsed(fhs=CvarResult(cvar=Decimal('270.22976794'), k=8, window=287, tail_days=(1787097600000, 1773619200000, 1780272000000, 1771977600000, 1782950400000, 1785024000000, 1768262400000, 1767312000000), components=mappingproxy({'BTC': Decimal('-144.22916746'), 'ETH': Decimal('414.45893539')})), normal_floor=Decimal('222.07433342'), addon=Decimal('0E-8'), used=Decimal('270.22976794')).normal_floor">def test_the_normal_floor_gives_no_hedge_credit() -&gt; None:
+        same = cvar_used(
+            SCENARIOS, MATRIX, {"BTC": Decimal(5_000), "ETH": Decimal(5_000)}, method=METHOD
+        )
+        hedged = cvar_used(
+            SCENARIOS, MATRIX, {"BTC": Decimal(5_000), "ETH": Decimal(-5_000)}, method=METHOD
+        )
+&gt;       assert same.normal_floor == hedged.normal_floor
+E       AssertionError: assert Decimal('709.57663347') == Decimal('222.07433342')
+E        +  where Decimal('709.57663347') = CvarUsed(fhs=CvarResult(cvar=Decimal('674.52352145'), k=8, window=287, tail_days=(1780358400000, 1770249600000, 1780617600000, 1768867200000, 1769817600000, 1769644800000, 1791331200000, 1779408000000), components=mappingproxy({'BTC': Decimal('268.66521126'), 'ETH': Decimal('405.85831018')})), normal_floor=Decimal('709.57663347'), addon=Decimal('0E-8'), used=Decimal('709.57663347')).normal_floor
+E        +  and   Decimal('222.07433342') = CvarUsed(fhs=CvarResult(cvar=Decimal('270.22976794'), k=8, window=287, tail_days=(1787097600000, 1773619200000, 1780272000000, 1771977600000, 1782950400000, 1785024000000, 1768262400000, 1767312000000), components=mappingproxy({'BTC': Decimal('-144.22916746'), 'ETH': Decimal('414.45893539')})), normal_floor=Decimal('222.07433342'), addon=Decimal('0E-8'), used=Decimal('270.22976794')).normal_floor
+
+tests/unit/risk/test_stats.py:981: AssertionError</failure></testcase></testsuite></testsuites>

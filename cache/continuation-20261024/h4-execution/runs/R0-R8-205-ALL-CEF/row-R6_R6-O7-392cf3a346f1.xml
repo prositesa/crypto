@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.468" timestamp="2026-10-24T09:28:02.742916+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_lq06_an_add_keeps_at_least_the_held_leverage" time="0.002"><failure message="AssertionError: assert 1 == 4&#10; +  where 1 = LeverageChoice(leverage=1, quantity=Decimal('0.030'), notional=Decimal('2482.8'), binding=None, lowest_feasible=1, highest_allowed=5, liquidation=LiquidationEstimate(status=&lt;LiquidationStatus.NONE: 'NONE'&gt;, price=None, tier_index=0, iterations=1), liq_distance=None).leverage">def test_lq06_an_add_keeps_at_least_the_held_leverage() -&gt; None:
+        held = choose_leverage(case(existing_leverage=4))
+&gt;       assert held.leverage == 4
+E       AssertionError: assert 1 == 4
+E        +  where 1 = LeverageChoice(leverage=1, quantity=Decimal('0.030'), notional=Decimal('2482.8'), binding=None, lowest_feasible=1, highest_allowed=5, liquidation=LiquidationEstimate(status=&lt;LiquidationStatus.NONE: 'NONE'&gt;, price=None, tier_index=0, iterations=1), liq_distance=None).leverage
+
+tests/unit/risk/test_sizing.py:775: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.530" timestamp="2026-10-24T09:27:18.495718+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss" time="0.005"><failure message="AssertionError: assert Decimal('0.002500000000') == Decimal('0.002')&#10; +  where Decimal('0.002500000000') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000).cap&#10; +    where KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000) = _grown(at_closed_equity_high=False)&#10; +  and   Decimal('0.002') = Decimal('0.002')">def test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss() -&gt; None:
+        assert _grown(now_utc_ns=T0 + WEEK_NS - 1).cap == Decimal("0.002")
+&gt;       assert _grown(at_closed_equity_high=False).cap == Decimal("0.002")
+E       AssertionError: assert Decimal('0.002500000000') == Decimal('0.002')
+E        +  where Decimal('0.002500000000') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000).cap
+E        +    where KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000) = _grown(at_closed_equity_high=False)
+E        +  and   Decimal('0.002') = Decimal('0.002')
+
+tests/unit/risk/test_sizing.py:328: AssertionError</failure></testcase></testsuite></testsuites>

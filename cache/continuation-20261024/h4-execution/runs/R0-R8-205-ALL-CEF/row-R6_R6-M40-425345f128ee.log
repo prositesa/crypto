@@ -1,0 +1,78 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises _
+
+    @given(
+>       reference=st.integers(min_value=1, max_value=10**6),
+                   ^^^
+        now=st.integers(min_value=1, max_value=10**6),
+        bump=st.integers(min_value=0, max_value=10**6),
+        floor=st.integers(min_value=1, max_value=1000),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:926: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reference = 1000000, now = 1, bump = 0, floor = 1000
+
+    @given(
+        reference=st.integers(min_value=1, max_value=10**6),
+        now=st.integers(min_value=1, max_value=10**6),
+        bump=st.integers(min_value=0, max_value=10**6),
+        floor=st.integers(min_value=1, max_value=1000),
+    )
+    @example(reference=10**6, now=1, bump=0, floor=1000)
+    @example(reference=1, now=10**6, bump=0, floor=1)
+    def test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises(
+        reference: int, now: int, bump: int, floor: int
+    ) -> None:
+        lowest = Fraction(floor, 1000)
+    
+        def brake(current: int) -> Decimal:
+            return vol_multiplier(
+                sigma_ref=Decimal(reference) / 10**6,
+                sigma_now=Decimal(current) / 10**6,
+                floor=Decimal(floor) / 1000,
+            )
+    
+        expected = max(_floor_ratio(min(Fraction(reference, now), Fraction(1))), lowest)
+>       assert Fraction(brake(now)) == expected
+E       AssertionError: assert Fraction(1000000, 1) == Fraction(1, 1)
+E        +  where Fraction(1000000, 1) = Fraction(Decimal('1000000.000000000000'))
+E        +    where Decimal('1000000.000000000000') = <function test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises.<locals>.brake at 0x7b63b284df30>(1)
+E       Failing explicit example: test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises(
+E           reference=1000000,
+E           now=1,
+E           bump=0,
+E           floor=1000,
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:946: AssertionError
+______ test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one _______
+
+    def test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one() -> None:
+        floor = LIMITS.vol_multiplier_floor
+        assert vol_multiplier(sigma_ref=Decimal("0.02"), sigma_now=Decimal("0.04"), floor=floor) == (
+            Decimal("0.5")
+        )
+        assert vol_multiplier(sigma_ref=Decimal("0.02"), sigma_now=Decimal("0.12"), floor=floor) == (
+            floor
+        )
+        # M40: calmer than the reference never raises size above 1
+>       assert vol_multiplier(sigma_ref=Decimal("0.04"), sigma_now=Decimal("0.02"), floor=floor) == (
+            Decimal(1)
+        )
+E       AssertionError: assert Decimal('2.000000000000') == Decimal('1')
+E        +  where Decimal('2.000000000000') = vol_multiplier(sigma_ref=Decimal('0.04'), sigma_now=Decimal('0.02'), floor=Decimal('0.25'))
+E        +    where Decimal('0.04') = Decimal('0.04')
+E        +    and   Decimal('0.02') = Decimal('0.02')
+E        +  and   Decimal('1') = Decimal(1)
+
+tests/unit/risk/test_sizing.py:409: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises
+FAILED tests/unit/risk/test_sizing.py::test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one
+2 failed in 1.29s

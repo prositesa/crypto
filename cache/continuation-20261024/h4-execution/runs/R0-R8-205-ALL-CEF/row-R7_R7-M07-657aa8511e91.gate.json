@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_reservations_count_against_every_cap_like_positions",
+   "kind": "failed",
+   "fingerprint": "bb90cd5dafa8c8c2bb358fd0bc6e102e2a608f10fe4e06984e8aa5f05befbc75",
+   "lines": [
+    "E       AssertionError: assert Decimal('50.00000000') == Decimal('125')",
+    "E        +  where Decimal('50.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVA",
+    "E        +  and   Decimal('125') = Decimal(125)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[WORKING]",
+   "kind": "failed",
+   "fingerprint": "93d0ece4f287bfc9798dea10610732379d2ba66dccae3b43a5e79633b99864c0",
+   "lines": [
+    "E       AssertionError: assert 2 == 3",
+    "E        +  where 2 = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractF"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[UNKNOWN]",
+   "kind": "failed",
+   "fingerprint": "93d0ece4f287bfc9798dea10610732379d2ba66dccae3b43a5e79633b99864c0",
+   "lines": [
+    "E       AssertionError: assert 2 == 3",
+    "E        +  where 2 = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractF"
+   ]
+  }
+ ],
+ "skips": {}
+}

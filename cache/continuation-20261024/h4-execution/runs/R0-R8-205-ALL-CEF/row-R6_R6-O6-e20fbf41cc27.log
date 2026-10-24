@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record ___
+
+    def test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record() -> None:
+        results: list[int | str | Decimal] = [2] * 40
+        results += [-1] * 20 + [Decimal("0.2"), Decimal("-0.2")] * 50
+        after = kelly_cap(
+            state("0.05"), outcomes(results), terms=WIDE_TERMS, now_utc_ns=T0,
+            at_closed_equity_high=False, pooled_cap=None,
+        )  # fmt: skip
+>       assert after.phase is KellyPhase.NO_EDGE  # the last 100 trades have no edge
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert <KellyPhase.ACTIVE: 'ACTIVE'> is <KellyPhase.NO_EDGE: 'NO_EDGE'>
+E        +  where <KellyPhase.ACTIVE: 'ACTIVE'> = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.050000000000'), trades=160, last_step_utc_ns=1791619200000000000).phase
+E        +  and   <KellyPhase.NO_EDGE: 'NO_EDGE'> = KellyPhase.NO_EDGE
+
+tests/unit/risk/test_sizing.py:393: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record
+1 failed in 0.76s

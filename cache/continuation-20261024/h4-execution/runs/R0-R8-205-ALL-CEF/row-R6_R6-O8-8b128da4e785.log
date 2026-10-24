@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition ____
+
+    def test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition() -> None:
+        grown = _grown()
+>       assert grown.cap == Decimal("0.0025")  # 0.002 x 1.25, below the computed 0.005
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('0.005000000000') == Decimal('0.0025')
+E        +  where Decimal('0.005000000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.005000000000'), trades=60, last_step_utc_ns=1792224000000000000).cap
+E        +  and   Decimal('0.0025') = Decimal('0.0025')
+
+tests/unit/risk/test_sizing.py:321: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition
+1 failed in 0.60s

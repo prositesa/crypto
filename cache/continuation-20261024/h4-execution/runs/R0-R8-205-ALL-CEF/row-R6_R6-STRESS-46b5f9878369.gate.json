@@ -1,0 +1,51 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional",
+   "kind": "failed",
+   "fingerprint": "4275a75239af3e456f3142cc201fd99eb8a7708acb96e86579d419f8bf50944a",
+   "lines": [
+    "E           AssertionError: assert 3 in {None, 5}",
+    "E            +  where 3 = LeverageChoice(leverage=3, quantity=Decimal('0.030'), notional=Decimal('2482.8'), binding=None, lowest_feasible=3, highest_allowed=5, liquidation=LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('55450.59'), tier_index=0, iterations=1), liq_distance=Decimal('0.329983204446')).leverage",
+    "E           Failing explicit example: test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional(",
+    "E               side=<PositionDirection.LONG: 'LONG'>,",
+    "E               steps=30,",
+    "E               price=82760,",
+    "E               equity=10000,",
+    "E               move=300,",
+    "E               caps=(5, 5),",
+    "E               shares=(600, 30, 500),",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss",
+   "kind": "failed",
+   "fingerprint": "6686c50e3efa616127306208dec601c3bc4da83620f1751604e4b1e732e0ab45",
+   "lines": [
+    "E       assert (1, 5, 1) == (9, 5, 5)",
+    "E",
+    "E         At index 0 diff: 1 != 9",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     9,",
+    "E         ?     ^",
+    "E         +     1,",
+    "E         ?     ^",
+    "E               5,",
+    "E         -     5,",
+    "E         ?     ^",
+    "E         +     1,",
+    "E         ?     ^",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

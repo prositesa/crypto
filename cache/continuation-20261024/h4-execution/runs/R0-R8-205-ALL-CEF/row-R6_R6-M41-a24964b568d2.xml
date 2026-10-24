@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.589" timestamp="2026-10-24T09:27:01.513166+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss" time="0.004"><failure message="AssertionError: assert Decimal('0.003125000000') &lt;= Decimal('0.002500000000')&#10; +  where Decimal('0.003125000000') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.003125000000'), trades=50, last_step_utc_ns=1792828800000000000).cap&#10; +  and   Decimal('0.002500000000') = KellyState(phase=&lt;KellyPhase.BOOTSTRAP: 'BOOTSTRAP'&gt;, cap=Decimal('0.002500000000'), trades=49, last_step_utc_ns=1791619200000000000).cap">def test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss() -&gt; None:
+        fresh = kelly_start(TERMS, at_utc_ns=T0, pooled_cap=None)
+        history = outcomes([3, 3, 3, -1] * 12 + [3])  # 49 trades, a strong edge
+        before = kelly_cap(
+            fresh, history, terms=TERMS, now_utc_ns=T0, at_closed_equity_high=True, pooled_cap=None
+        )
+        assert before.phase is KellyPhase.BOOTSTRAP
+        with_loss = outcomes([3, 3, 3, -1] * 12 + [3, -1])  # the 50th trade is a loss
+        after = kelly_cap(
+            before, with_loss, terms=TERMS, now_utc_ns=T0 + 2 * WEEK_NS, at_closed_equity_high=True,
+            pooled_cap=None,
+        )  # fmt: skip
+        assert after.phase is KellyPhase.ACTIVE
+&gt;       assert after.cap &lt;= before.cap == LIMITS.initial_risk_fraction
+E       AssertionError: assert Decimal('0.003125000000') &lt;= Decimal('0.002500000000')
+E        +  where Decimal('0.003125000000') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.003125000000'), trades=50, last_step_utc_ns=1792828800000000000).cap
+E        +  and   Decimal('0.002500000000') = KellyState(phase=&lt;KellyPhase.BOOTSTRAP: 'BOOTSTRAP'&gt;, cap=Decimal('0.002500000000'), trades=49, last_step_utc_ns=1791619200000000000).cap
+
+tests/unit/risk/test_sizing.py:239: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_sizing" name="test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not" time="0.006"><failure message="AssertionError: assert Decimal('0.000062258054') == Decimal('0.000062034485')&#10; +  where Decimal('0.000062258054') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.000062258054'), trades=66, last_step_utc_ns=1792828800000000000).cap&#10; +  and   Decimal('0.000062034485') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.000062034485'), trades=65, last_step_utc_ns=1791619200000000000).cap">def test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not() -&gt; None:
+        before = kelly_lcb_fraction(
+            [Decimal(r) for r in COUNTER], kelly_fraction=Decimal("0.25"), quantile=Decimal("1.2816")
+        )
+        after = kelly_lcb_fraction(
+            [Decimal(r) for r in [*COUNTER, "-0.001"]],
+            kelly_fraction=Decimal("0.25"),
+            quantile=Decimal("1.2816"),
+        )
+        assert before &lt; after  # the LIVE counterexample: one more (tiny) loss raises the raw value
+        assert oracle_lcb(COUNTER, KAPPA, Z90) &lt; oracle_lcb([*COUNTER, "-0.001"], KAPPA, Z90)
+        ladder = kelly_cap(
+            state("0.05"), outcomes(COUNTER), terms=WIDE_TERMS, now_utc_ns=T0,
+            at_closed_equity_high=True, pooled_cap=None,
+        )  # fmt: skip
+        assert ladder.cap == before
+        next_ladder = kelly_cap(
+            ladder, outcomes([*COUNTER, "-0.001"]), terms=WIDE_TERMS, now_utc_ns=T0 + 2 * WEEK_NS,
+            at_closed_equity_high=True, pooled_cap=None,
+        )  # fmt: skip
+&gt;       assert next_ladder.cap == ladder.cap
+E       AssertionError: assert Decimal('0.000062258054') == Decimal('0.000062034485')
+E        +  where Decimal('0.000062258054') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.000062258054'), trades=66, last_step_utc_ns=1792828800000000000).cap
+E        +  and   Decimal('0.000062034485') = KellyState(phase=&lt;KellyPhase.ACTIVE: 'ACTIVE'&gt;, cap=Decimal('0.000062034485'), trades=65, last_step_utc_ns=1791619200000000000).cap
+
+tests/unit/risk/test_sizing.py:383: AssertionError</failure></testcase></testsuite></testsuites>

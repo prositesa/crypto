@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips ____
+
+    def test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips() -> None:
+        assert METHOD.stop_min_atr_multiple == Decimal("1.5")  # plan amendment 6
+        cost = round_trip_cost_fraction(
+            entry_fee_rate=Decimal("0.0005"), exit_fee_rate=Decimal("0.0005")
+        )
+        assert cost == Decimal("0.0010")
+        assert round_trip_cost_fraction(
+            entry_fee_rate=Decimal("-0.0001"), exit_fee_rate=Decimal("0.0005")
+        ) == Decimal("0.0005")
+    
+        def sanity(stop: str, atr: AtrEstimate = ATR_OK, swing: str | None = None) -> RiskCode | None:
+            return stop_sanity(
+                entry_price=Decimal(100_000), stop_price=Decimal(stop),
+                swing_price=None if swing is None else Decimal(swing), atr=atr,
+                round_trip_cost=cost, method=METHOD,
+            )  # fmt: skip
+    
+        # 1.5 x ATR 400 = 600 below the entry; 4 x 0.10% = 400: the ATR term binds at 600
+        assert sanity("99401") is RiskCode.STOP_TOO_TIGHT
+>       assert sanity("99400") is None
+E       AssertionError: assert <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'> is None
+E        +  where <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'> = <function test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips.<locals>.sanity at 0x7a974d0c0040>('99400')
+
+tests/unit/risk/test_sizing.py:591: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips
+1 failed in 0.57s

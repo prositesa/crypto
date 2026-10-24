@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises",
+   "kind": "failed",
+   "fingerprint": "d1f785d4d25c925955759057bbdd942c04de8658d79633993ebbcf090f45724c",
+   "lines": [
+    "E       AssertionError: assert Fraction(1000000, 1) == Fraction(1, 1)",
+    "E        +  where Fraction(1000000, 1) = Fraction(Decimal('1000000.000000000000'))",
+    "E        +    where Decimal('1000000.000000000000') = <function test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises.<locals>.brake at 0x?>(1)",
+    "E       Failing explicit example: test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises(",
+    "E           reference=1000000,",
+    "E           now=1,",
+    "E           bump=0,",
+    "E           floor=1000,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_sizing.py::test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one",
+   "kind": "failed",
+   "fingerprint": "56b88a5d2cea468a91e13c8ce4068d8c62669111bcf7b0b28b911d96a54ace10",
+   "lines": [
+    "E       AssertionError: assert Decimal('2.000000000000') == Decimal('1')",
+    "E        +  where Decimal('2.000000000000') = vol_multiplier(sigma_ref=Decimal('0.04'), sigma_now=Decimal('0.02'), floor=Decimal('0.25'))",
+    "E        +    where Decimal('0.04') = Decimal('0.04')",
+    "E        +    and   Decimal('0.02') = Decimal('0.02')",
+    "E        +  and   Decimal('1') = Decimal(1)"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -94,13 +94,14 @@ select('test_r11_context_v2.py',
        'test_publishing_bound_positive_still_requires_independent_verification',
        'test_wrong_external_context_or_release_is_refused_before_evaluation',
        'test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof')
+select('test_paper_fee_model.py', 'test_v2_replays_complete_model_policy_and_binds_original_metadata')
 select('test_risk_aggregate.py', 'test_the_import_scan_sees_every_spelling',
        'test_the_layer_never_sizes_on_the_aggregate_equity')
 for p in ('tests/unit/risk/test_r11_context_v2.py', 'tests/unit/risk/test_risk_aggregate.py'):
     selectors.extend(p + '::' + n for n in test_proof[p]['added'] if n.startswith('test_'))
 
 selection = {'status': 'PROPOSED_NOT_EXECUTED', 'selectors': selectors,
-             'expected_native_cases': 52, 'source_pins': PINS,
+             'expected_native_cases': 53, 'source_pins': PINS,
              'why': 'four actual native gate failures, new KR12 replay/typed/binding/legacy controls, '
                     'and affected original default V1/V2/independent/fresh-child paths only'}
 (OUT / 'native-selection.json').write_text(json.dumps(selection, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -119,7 +120,7 @@ proof = {'status': 'SOURCE_FROZEN_STATIC_PASS_NATIVE_PENDING', 'owned_paths': li
          'normalized_v1_class_exact_except_asserted_guard': True,
          'changed_v2_methods': changed_methods, 'test_scope': test_proof,
          'static': {p: hashlib.sha256((OUT / p).read_bytes()).hexdigest() for p in logs},
-         'selection': 'native-selection.json', 'expected_native_cases': 52,
+         'selection': 'native-selection.json', 'expected_native_cases': 53,
          'legacy_probe': 'legacy-preimage-probe.json',
          'legacy_probe_limit': 'one Windows developer capture from hash-pinned preimage; '
                                'literal byte/hash acceptance remains pending native testcase',

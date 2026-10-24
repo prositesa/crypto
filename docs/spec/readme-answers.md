@@ -863,3 +863,16 @@ Continue the existing Phase4 work through its required acceptance gates, formal 
 and GitHub publication. Reuse completed evidence; finish remaining original obligations and
 independent reviews in parallel. Do not declare acceptance from mutation counts or waive a failed
 gate. Existing main-merge ownership and router deployment rules remain in force.
+
+## 2026-10-24 — Automatically merge completed, verified pull requests
+
+User: «عدلها على اساس اذا خلصو يندمجون هم». User separately approved the persistent
+GitHub repository setting: «نعم، فعّل إعداد GitHub أيضًا».
+This supersedes the previous user-only main-merge ownership rule. Assistants merge a PR
+without another approval after its actual task scope, independent review and required
+authoritative gates are complete and GREEN on the source being merged. Respect dependency
+order, exact head identity, conflicts and preserved shared history. An empty CI list or
+GitHub mergeability is not verification. Reuse valid completed checks. Enable GitHub's
+Allow auto-merge when available; if unsupported, perform the verified merge directly.
+Do not leave a completed PR waiting for manual user action. Prove full inclusion before
+closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is authorized.

@@ -1,0 +1,56 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 21
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+   "kind": "failed",
+   "fingerprint": "338d3f989bd1add9f567ef0b29cb7b1622c2f9ec5653dc632d9ed20c4424d867",
+   "lines": [
+    "E       KeyError: 'AR-P-04-RISK'"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+   "kind": "failed",
+   "fingerprint": "97b2b6bd302cba1721f127c62ec4a35bf6fa6025564e7a5ad73303f8055f001a",
+   "lines": [
+    "E       AssertionError: assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-MV-INDEP', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCR",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'AR-P-04-RISK'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'AR-B-01-NOCRED',",
+    "E               'AR-B-01-VAULT',",
+    "E               'AR-D-01-ACYC',",
+    "E               'AR-D-01-L0',",
+    "E               'AR-D-06-SEAM',",
+    "E               'AR-D-06-SEAM-KR',",
+    "E               'AR-D-06-SEAM-MV',",
+    "E               'AR-D-06-WS',",
+    "E               'AR-D-06-WS-KR',",
+    "E               'AR-D-06-WS-MV',",
+    "E               'AR-D-08-MD',",
+    "E               'AR-MV-INDEP',",
+    "E         -     'AR-P-04-RISK',",
+    "E               'AR-R-01',",
+    "E               'AR-R-01-ENG',",
+    "E               'AR-R-01-IND',",
+    "E               'AR-R-01-SQL',",
+    "E               'AR-SB-01',",
+    "E               'AR-SB-02',",
+    "E               'AR-SB-03',",
+    "E               'AR-T-NOKEYRING',",
+    "E               'SW-4',",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

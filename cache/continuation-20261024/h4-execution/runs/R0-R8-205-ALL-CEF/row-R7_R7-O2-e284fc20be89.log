@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin _____
+
+    def test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin() -> None:
+        inputs = book_inputs([BTCUSDT, BTCUSDC])
+        assert pool_available_usd(inputs, BTCUSDC, TERMS) is None
+        metrics = metrics_of(inputs)
+        rows = cap_headroom(metrics, candidate(inputs, BTCUSDC), LIMITS, base_equity=metrics.equity)
+        pool = cap_of(rows, "available_balance")
+        assert pool.code is RiskCode.INSUFFICIENT_MARGIN
+>       assert pool.max_quantity == 0
+E       AssertionError: assert Decimal('10000000.000') == 0
+E        +  where Decimal('10000000.000') = CapHeadroom(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, key='pool.available_balance', used=Decimal('0'), limit=Decimal('1000000000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('10000000.000'), exact_unit_use=Fraction(100, 1), pool_cost=PoolCost(margin=Fraction(100, 1), fee=Fraction(0, 1), quantum=Fraction(1, 100000000))).max_quantity
+
+tests/unit/risk/test_book.py:740: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin
+1 failed in 0.36s

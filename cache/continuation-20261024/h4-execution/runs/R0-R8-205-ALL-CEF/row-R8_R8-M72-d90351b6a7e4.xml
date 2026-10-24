@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.266" timestamp="2026-10-24T10:18:01.096585+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_state" name="test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal0]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger&#10;reference_capital&#10;  Input should be greater than 0 [type=greater_than, input_value=Decimal('0'), input_type=Decimal]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/greater_than">withdrawal = Decimal('-200')
+
+    @pytest.mark.parametrize("withdrawal", [D(-200), D(-250)])
+    def test_withdrawn_profits_may_make_reference_capital_nonpositive(withdrawal: Decimal) -&gt; None:
+        ledger = NavLedger.start(D(200)).mark(D(300))
+&gt;       flowed = ledger.flow(withdrawal)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_state.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NavLedger(equity=Decimal('300'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=R...2), hwm_nav=Rational(numerator=3, denominator=2), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False)
+amount = Decimal('-200')
+
+    def flow(self, amount: Decimal) -&gt; Self:
+        """Deposit/withdrawal/venue activation or removal: NAV and R-E stay unchanged."""
+        if self.nav.fraction &lt;= 0:
+            raise StateError("a flow cannot be unitised at zero NAV")
+        units = self.units.fraction + Fraction(amount) / self.nav.fraction
+&gt;       return self.model_validate(
+            {
+                **self.model_dump(),
+                "equity": _exact_decimal(Fraction(self.equity) + Fraction(amount)),
+                "reference_capital": _exact_decimal(
+                    Fraction(self.reference_capital) + Fraction(amount)
+                ),
+                "units": Rational.of(units),
+            }
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger
+E       reference_capital
+E         Input should be greater than 0 [type=greater_than, input_value=Decimal('0'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/greater_than
+
+src/trader_domain/risk_state.py:214: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_state" name="test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal1]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger&#10;reference_capital&#10;  Input should be greater than 0 [type=greater_than, input_value=Decimal('-50'), input_type=Decimal]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/greater_than">withdrawal = Decimal('-250')
+
+    @pytest.mark.parametrize("withdrawal", [D(-200), D(-250)])
+    def test_withdrawn_profits_may_make_reference_capital_nonpositive(withdrawal: Decimal) -&gt; None:
+        ledger = NavLedger.start(D(200)).mark(D(300))
+&gt;       flowed = ledger.flow(withdrawal)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_state.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NavLedger(equity=Decimal('300'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=R...2), hwm_nav=Rational(numerator=3, denominator=2), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False)
+amount = Decimal('-250')
+
+    def flow(self, amount: Decimal) -&gt; Self:
+        """Deposit/withdrawal/venue activation or removal: NAV and R-E stay unchanged."""
+        if self.nav.fraction &lt;= 0:
+            raise StateError("a flow cannot be unitised at zero NAV")
+        units = self.units.fraction + Fraction(amount) / self.nav.fraction
+&gt;       return self.model_validate(
+            {
+                **self.model_dump(),
+                "equity": _exact_decimal(Fraction(self.equity) + Fraction(amount)),
+                "reference_capital": _exact_decimal(
+                    Fraction(self.reference_capital) + Fraction(amount)
+                ),
+                "units": Rational.of(units),
+            }
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger
+E       reference_capital
+E         Input should be greater than 0 [type=greater_than, input_value=Decimal('-50'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/greater_than
+
+src/trader_domain/risk_state.py:214: ValidationError</failure></testcase></testsuite></testsuites>

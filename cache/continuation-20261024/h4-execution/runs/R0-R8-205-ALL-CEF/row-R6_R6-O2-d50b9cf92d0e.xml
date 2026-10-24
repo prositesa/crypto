@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.276" timestamp="2026-10-24T10:17:37.035489+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_sizing" name="test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = add_on_loss_side(side=&lt;PositionDirection.LONG: 'LONG'&gt;, mark_price=Decimal('94'), legs=[(Decimal('0.010'), Decimal('90')), (Decimal('0.010'), Decimal('100'))], contract_size=None)&#10; +    where Decimal('94') = Decimal(94)">def test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down() -&gt; None:
+        # a pyramid: 0.010 held at 90, 0.010 added at 100 (entry 95)
+        legs = [(Decimal("0.010"), Decimal(90)), (Decimal("0.010"), Decimal(100))]
+&gt;       assert add_on_loss_side(side=LONG, mark_price=Decimal(94), legs=legs, contract_size=None)
+E       AssertionError: assert False
+E        +  where False = add_on_loss_side(side=&lt;PositionDirection.LONG: 'LONG'&gt;, mark_price=Decimal('94'), legs=[(Decimal('0.010'), Decimal('90')), (Decimal('0.010'), Decimal('100'))], contract_size=None)
+E        +    where Decimal('94') = Decimal(94)
+
+tests/unit/risk/test_sizing.py:855: AssertionError</failure></testcase></testsuite></testsuites>

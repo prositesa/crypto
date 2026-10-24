@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="56" time="0.674" timestamp="2026-10-24T10:17:51.591468+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G5-DOC-FAQ-b3c689c1-BTC-cross]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G6-DOC-FAQ-25edcd7f]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-1x-long]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-1x-short-no-price]" time="0.001"><failure message="ZeroDivisionError: Fraction(1, 0)">case_id = 'G13-DERIVED-coin-m-1x-short-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -&gt; None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+&gt;       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(9960, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+&gt;           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-2x-long]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-2x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-10x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-10x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-20x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-20x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-10x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-10x-short]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-20x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-20x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[L1-WORKED-btcusdt-long-10x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[L2-WORKED-ethusdt-short-5x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[L3-WORKED-xauusdt-long-3x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[L4-WORKED-btcusdt-long-8-btc-tier-3]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[C1-WORKED-btcusd-perp-long-10x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[C2-WORKED-btcusd-perp-short-10x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[C3-WORKED-btcusd-perp-short-2x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[C4-WORKED-ethusd-perp-long-5x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[C5-WORKED-btcusd-perp-short-1x-no-price]" time="0.000"><failure message="ZeroDivisionError: Fraction(1, 0)">case_id = 'C5-WORKED-btcusd-perp-short-1x-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -&gt; None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+&gt;       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(996, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+&gt;           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[X1-WORKED-usd-m-cross-btc-long]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[X1-WORKED-usd-m-cross-eth-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[X2-WORKED-coin-m-cross-perp-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_liquidation_goldens_and_worked_examples[X2-WORKED-coin-m-cross-quarterly-short-never]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G4-DOC-FAQ-b3c689c1-ETH-cross]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G5-DOC-FAQ-b3c689c1-BTC-cross]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G6-DOC-FAQ-25edcd7f]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-1x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-1x-short-no-price]" time="0.001"><failure message="ZeroDivisionError: Fraction(1, 0)">case_id = 'G13-DERIVED-coin-m-1x-short-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -&gt; None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+&gt;       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(9960, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+&gt;           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-2x-long]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-2x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-10x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-10x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-20x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-20x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-10x-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-10x-short]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-20x-long]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-20x-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L1-WORKED-btcusdt-long-10x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L2-WORKED-ethusdt-short-5x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L3-WORKED-xauusdt-long-3x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L4-WORKED-btcusdt-long-8-btc-tier-3]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C1-WORKED-btcusd-perp-long-10x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C2-WORKED-btcusd-perp-short-10x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C3-WORKED-btcusd-perp-short-2x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C4-WORKED-ethusd-perp-long-5x]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C5-WORKED-btcusd-perp-short-1x-no-price]" time="0.000"><failure message="ZeroDivisionError: Fraction(1, 0)">case_id = 'C5-WORKED-btcusd-perp-short-1x-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -&gt; None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+&gt;       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(996, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+&gt;           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X1-WORKED-usd-m-cross-btc-long]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X1-WORKED-usd-m-cross-eth-short]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X2-WORKED-coin-m-cross-perp-long]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X2-WORKED-coin-m-cross-quarterly-short-never]" time="0.000" /></testsuite></testsuites>

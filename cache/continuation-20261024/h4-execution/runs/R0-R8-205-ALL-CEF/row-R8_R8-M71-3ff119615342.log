@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero _____
+
+    def test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero() -> None:
+        exhausted = evaluate_trips(state(), observation(now_ns=DAY_NS - 1, equity=D(0)), POLICY).state
+>       midnight = evaluate_trips(exhausted, observation(now_ns=DAY_NS, equity=D(0)), POLICY)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_state.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_state.py:833: in evaluate_trips
+    state = _pending_working(initial.state, fresh=not observation.estimated)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:768: in _pending_working
+    floor = reset_working(working, state.ledger, state.day)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:287: in reset_working
+    daily = _floor_step(limits.daily_loss, day.loss(ledger.nav), DAILY_STEPS)
+                                           ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DayLedger(day_key=1, start_nav=Rational(numerator=0, denominator=1), latched=False)
+nav = Rational(numerator=0, denominator=1)
+
+    def loss(self, nav: Rational) -> Fraction:
+        if self.start_nav.fraction == 0:
+>           raise StateError("zero day-start NAV")
+E           trader_domain.risk_state.StateError: zero day-start NAV
+
+src/trader_domain/risk_state.py:254: StateError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero
+1 failed in 0.28s

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+   "kind": "failed",
+   "fingerprint": "c894fd901d8e5f6b3a6e0748bf7ecfb460d6fa3fa352c2a0a32dba6d38381edd",
+   "lines": [
+    "E       AssertionError: assert Decimal('7') == 6",
+    "E        +  where Decimal('7') = max_add_under_cvar(CvarModel(scenarios=ScenarioSet(coins=('AAA',), days=(1791849600000, 1791936000000), moves=((Decimal('-0.5'),), (Decimal('0.1'),)), sigmas=mappingproxy({'AAA': Decimal('0.01')}), short_history=()), matrix=CorrelationMatrix(coins=('AAA',), groups=mappingproxy({'AAA': 'G'}), values=mappingproxy({})), method=RiskMethod(stats_timeframe=<Timeframe.H1:",
+    "E        +    where Decimal('6999999.99999999') = Decimal('6999999.99999999')"
+   ]
+  }
+ ],
+ "skips": {}
+}

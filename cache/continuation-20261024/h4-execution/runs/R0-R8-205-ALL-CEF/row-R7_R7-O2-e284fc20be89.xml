@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.315" timestamp="2026-10-24T10:17:39.958566+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_book" name="test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin" time="0.003"><failure message="AssertionError: assert Decimal('10000000.000') == 0&#10; +  where Decimal('10000000.000') = CapHeadroom(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, key='pool.available_balance', used=Decimal('0'), limit=Decimal('1000000000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('10000000.000'), exact_unit_use=Fraction(100, 1), pool_cost=PoolCost(margin=Fraction(100, 1), fee=Fraction(0, 1), quantum=Fraction(1, 100000000))).max_quantity">def test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin() -&gt; None:
+        inputs = book_inputs([BTCUSDT, BTCUSDC])
+        assert pool_available_usd(inputs, BTCUSDC, TERMS) is None
+        metrics = metrics_of(inputs)
+        rows = cap_headroom(metrics, candidate(inputs, BTCUSDC), LIMITS, base_equity=metrics.equity)
+        pool = cap_of(rows, "available_balance")
+        assert pool.code is RiskCode.INSUFFICIENT_MARGIN
+&gt;       assert pool.max_quantity == 0
+E       AssertionError: assert Decimal('10000000.000') == 0
+E        +  where Decimal('10000000.000') = CapHeadroom(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, key='pool.available_balance', used=Decimal('0'), limit=Decimal('1000000000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('10000000.000'), exact_unit_use=Fraction(100, 1), pool_cost=PoolCost(margin=Fraction(100, 1), fee=Fraction(0, 1), quantum=Fraction(1, 100000000))).max_quantity
+
+tests/unit/risk/test_book.py:740: AssertionError</failure></testcase></testsuite></testsuites>

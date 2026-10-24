@@ -1,0 +1,48 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused[BYBIT_LINEAR] _
+
+model = <MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    @pytest.mark.parametrize("model", sorted(VENUE_ROWS))
+    def test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused(
+        model: MarginModel,
+    ) -> None:
+>       with pytest.raises(ValueError, match="no cost-to-open row"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:1735: Failed
+_ test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused[KRAKEN_PF] _
+
+model = <MarginModel.KRAKEN_PF: 'KRAKEN_PF'>
+
+    @pytest.mark.parametrize("model", sorted(VENUE_ROWS))
+    def test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused(
+        model: MarginModel,
+    ) -> None:
+>       with pytest.raises(ValueError, match="no cost-to-open row"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:1735: Failed
+_ test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused[OKX_SWAP] _
+
+model = <MarginModel.OKX_SWAP: 'OKX_SWAP'>
+
+    @pytest.mark.parametrize("model", sorted(VENUE_ROWS))
+    def test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused(
+        model: MarginModel,
+    ) -> None:
+>       with pytest.raises(ValueError, match="no cost-to-open row"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'no cost-to-open row'
+E         Actual message: 'OKX_SWAP needs contract value'
+
+tests/unit/risk/test_risk_math_golden.py:1735: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused[BYBIT_LINEAR]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused[KRAKEN_PF]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused[OKX_SWAP]
+3 failed in 0.51s

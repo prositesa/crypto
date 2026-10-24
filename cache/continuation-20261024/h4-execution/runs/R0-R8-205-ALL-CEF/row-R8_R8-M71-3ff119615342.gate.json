@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero",
+   "kind": "failed",
+   "fingerprint": "c22badaf7320768e0f643fbe09819383c33993da262aebc00f674273f3c1b5da",
+   "lines": [
+    "E           trader_domain.risk_state.StateError: zero day-start NAV"
+   ]
+  }
+ ],
+ "skips": {}
+}

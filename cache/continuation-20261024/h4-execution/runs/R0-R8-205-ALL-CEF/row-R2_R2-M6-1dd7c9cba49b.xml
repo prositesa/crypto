@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.464" timestamp="2026-10-24T10:17:48.425457+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_intent_schema" name="test_a_json_number_in_a_recorded_field_is_read_exactly" time="0.001"><failure message="trader_domain.risk_intent.IntentSchemaError: raw_confidence: float_refused; risk_reward: float_refused; expected_value_r: float_refused">def test_a_json_number_in_a_recorded_field_is_read_exactly() -&gt; None:
+        """``parse_float=Decimal``: 0.1 is one tenth, never the nearest binary float."""
+        text = (
+            intent_json()
+            .replace('"risk_reward": "2.0"', '"risk_reward": 2.5')
+            .replace('"raw_confidence": "0.6"', '"raw_confidence": 0.1')
+            .replace('"expected_value_r": "0.3"', '"expected_value_r": -0.30000000000000004')
+        )
+&gt;       intent = parse_intent_json(text)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_intent_schema.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '{"book": "PAPER", "origin": "AI", "strategy_version_id": "brk_vol@v1.2#9f3a1c22", "decision_id": "dec_01JA00000000000..."], "clusters": [], "families": [], "excluded_symbols": [], "sides": ["LONG"]}, "created_utc_ns": 1791619200000000000}'
+
+    def parse_intent_json(text: str | bytes) -&gt; TradeIntent:
+        """Parse an intent document with ``parse_float=Decimal`` and validate it strictly.
+    
+        NaN and the infinities are refused, a repeated key is refused, and a float never exists (a
+        JSON number becomes an exact ``Decimal``, which a money field still refuses: plan D-26).
+    
+        Raises:
+            IntentSchemaError: the document is too long, not JSON, or not a valid ``TradeIntent``.
+        """
+        if len(text) &gt; MAX_INTENT_JSON_CHARS:
+            raise IntentSchemaError("the intent document is too long")
+        try:
+            document = json.loads(
+                text,
+                parse_constant=_refuse_constant,
+                object_pairs_hook=_unique_keys,
+            )
+        except (ValueError, UnicodeDecodeError) as error:
+            raise IntentSchemaError("the intent document is not valid JSON") from error
+        try:
+            return TradeIntent.model_validate(document)
+        except ValidationError as error:
+&gt;           raise IntentSchemaError(_summary(error)) from None
+E           trader_domain.risk_intent.IntentSchemaError: raw_confidence: float_refused; risk_reward: float_refused; expected_value_r: float_refused
+
+src/trader_domain/risk_intent.py:904: IntentSchemaError</failure></testcase></testsuite></testsuites>

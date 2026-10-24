@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down _____
+
+    def test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down() -> None:
+        # a pyramid: 0.010 held at 90, 0.010 added at 100 (entry 95)
+        legs = [(Decimal("0.010"), Decimal(90)), (Decimal("0.010"), Decimal(100))]
+>       assert add_on_loss_side(side=LONG, mark_price=Decimal(94), legs=legs, contract_size=None)
+E       AssertionError: assert False
+E        +  where False = add_on_loss_side(side=<PositionDirection.LONG: 'LONG'>, mark_price=Decimal('94'), legs=[(Decimal('0.010'), Decimal('90')), (Decimal('0.010'), Decimal('100'))], contract_size=None)
+E        +    where Decimal('94') = Decimal(94)
+
+tests/unit/risk/test_sizing.py:855: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down
+1 failed in 0.32s

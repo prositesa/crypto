@@ -1,0 +1,32 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal0]",
+   "kind": "failed",
+   "fingerprint": "d0adadcefbe2e5069207854790b27b18c153f79eec93aedb43a90f17b7aa0f42",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger",
+    "E       reference_capital",
+    "E         Input should be greater than 0 [type=greater_than, input_value=Decimal('0'), input_type=Decimal]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/greater_than"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal1]",
+   "kind": "failed",
+   "fingerprint": "cfc63ace92e66e1f5cdd819ab562915ff239798dac9bfb005a6a35e4aa687fb5",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger",
+    "E       reference_capital",
+    "E         Input should be greater than 0 [type=greater_than, input_value=Decimal('-50'), input_type=Decimal]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/greater_than"
+   ]
+  }
+ ],
+ "skips": {}
+}

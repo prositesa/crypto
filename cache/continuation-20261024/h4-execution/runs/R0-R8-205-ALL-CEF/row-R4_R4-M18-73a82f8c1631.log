@@ -1,0 +1,184 @@
+....F..................F........F..................F....                 [100%]
+=================================== FAILURES ===================================
+_ test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-1x-short-no-price] _
+
+case_id = 'G13-DERIVED-coin-m-1x-short-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+>       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(9960, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+>           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError
+_ test_liquidation_goldens_and_worked_examples[C5-WORKED-btcusd-perp-short-1x-no-price] _
+
+case_id = 'C5-WORKED-btcusd-perp-short-1x-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+>       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(996, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+>           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError
+_ test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-1x-short-no-price] _
+
+case_id = 'G13-DERIVED-coin-m-1x-short-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+>       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(9960, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+>           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError
+_ test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C5-WORKED-btcusd-perp-short-1x-no-price] _
+
+case_id = 'C5-WORKED-btcusd-perp-short-1x-no-price'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+>       estimate = _estimate(case)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_risk_math_golden.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_golden.py:603: in _estimate
+    return liquidation_price(
+src/trader_domain/risk_money.py:841: in liquidation_price
+    else _root(sign, size * scale, entry, line, cs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_money.py:751: in _root
+    return LiquidationStatus.PRICE, numerator / denominator
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = Fraction(996, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+>           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+/usr/local/lib/python3.14/fractions.py:847: ZeroDivisionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-1x-short-no-price]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C5-WORKED-btcusd-perp-short-1x-no-price]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-1x-short-no-price]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C5-WORKED-btcusd-perp-short-1x-no-price]
+4 failed, 52 passed in 0.72s

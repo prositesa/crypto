@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="23" time="0.181" timestamp="2026-10-24T10:17:42.633118+00:00" hostname="16d4b761bf4f"><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01-IND]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-01-L0]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[SW-4]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-B-01-NOCRED]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01-ENG]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01-SQL]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-B-01-VAULT]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-01-ACYC]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-08-MD]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-WS]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-T-NOKEYRING]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]" time="0.003"><failure message="KeyError: 'AR-P-04-RISK'">spec = ContractSpec(contract_id='AR-P-04-RISK', name='AR-P-04: the risk engine imports no other core package and no satellite...trader.recon'})}, fixture={'trader/risk/leak.py': 'import trader.config\n'}, scalars={'allow_indirect_imports': False})
+
+    @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)
+    def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -&gt; None:
+&gt;       configured = _configured_contracts()[spec.contract_id]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'AR-P-04-RISK'
+
+tests/architecture/test_import_contracts.py:116: KeyError</failure></testcase><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM-MV]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-WS-MV]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-MV-INDEP]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM-KR]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-WS-KR]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-SB-01]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-SB-02]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-SB-03]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contracts_are_exactly_the_documented_set" time="0.003"><failure message="AssertionError: assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-MV-INDEP', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-P-04-RISK', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}&#10;  &#10;  Extra items in the right set:&#10;  'AR-P-04-RISK'&#10;  &#10;  Full diff:&#10;    {&#10;        'AR-B-01-NOCRED',&#10;        'AR-B-01-VAULT',&#10;        'AR-D-01-ACYC',&#10;        'AR-D-01-L0',&#10;        'AR-D-06-SEAM',&#10;        'AR-D-06-SEAM-KR',&#10;        'AR-D-06-SEAM-MV',&#10;        'AR-D-06-WS',&#10;        'AR-D-06-WS-KR',&#10;        'AR-D-06-WS-MV',&#10;        'AR-D-08-MD',&#10;        'AR-MV-INDEP',&#10;  -     'AR-P-04-RISK',&#10;        'AR-R-01',&#10;        'AR-R-01-ENG',&#10;        'AR-R-01-IND',&#10;        'AR-R-01-SQL',&#10;        'AR-SB-01',&#10;        'AR-SB-02',&#10;        'AR-SB-03',&#10;        'AR-T-NOKEYRING',&#10;        'SW-4',&#10;    }">def test_contracts_are_exactly_the_documented_set() -&gt; None:
+        configured = _configured_contracts()
+&gt;       assert set(configured) == {spec.contract_id for spec in CONTRACTS}
+E       AssertionError: assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-MV-INDEP', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-P-04-RISK', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}
+E         
+E         Extra items in the right set:
+E         'AR-P-04-RISK'
+E         
+E         Full diff:
+E           {
+E               'AR-B-01-NOCRED',
+E               'AR-B-01-VAULT',
+E               'AR-D-01-ACYC',
+E               'AR-D-01-L0',
+E               'AR-D-06-SEAM',
+E               'AR-D-06-SEAM-KR',
+E               'AR-D-06-SEAM-MV',
+E               'AR-D-06-WS',
+E               'AR-D-06-WS-KR',
+E               'AR-D-06-WS-MV',
+E               'AR-D-08-MD',
+E               'AR-MV-INDEP',
+E         -     'AR-P-04-RISK',
+E               'AR-R-01',
+E               'AR-R-01-ENG',
+E               'AR-R-01-IND',
+E               'AR-R-01-SQL',
+E               'AR-SB-01',
+E               'AR-SB-02',
+E               'AR-SB-03',
+E               'AR-T-NOKEYRING',
+E               'SW-4',
+E           }
+
+tests/architecture/test_import_contracts.py:92: AssertionError</failure></testcase></testsuite></testsuites>

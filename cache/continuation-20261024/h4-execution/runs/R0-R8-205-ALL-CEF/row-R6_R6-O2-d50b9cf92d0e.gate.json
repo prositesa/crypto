@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down",
+   "kind": "failed",
+   "fingerprint": "671a3c8c4314ea3782b56803b7953744ab22afca8ba818707883bcadf78de0d1",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = add_on_loss_side(side=<PositionDirection.LONG: 'LONG'>, mark_price=Decimal('94'), legs=[(Decimal('0.010'), Decimal('90')), (Decimal('0.010'), Decimal('100'))], contract_size=None)",
+    "E        +    where Decimal('94') = Decimal(94)"
+   ]
+  }
+ ],
+ "skips": {}
+}

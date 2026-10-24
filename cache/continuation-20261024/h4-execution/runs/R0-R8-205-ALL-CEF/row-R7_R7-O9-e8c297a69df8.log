@@ -1,0 +1,44 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed] _
+
+stop = Decimal('101')
+
+    @pytest.mark.parametrize(
+        "stop", [None, Decimal(101), Decimal(100)], ids=["no-stop", "crossed", "at-the-mark"]
+    )
+    def test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move(
+        stop: Decimal | None,
+    ) -> None:
+>       row = one_row(held(BTCUSDT, stop_price=stop))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_book.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_book.py:517: in one_row
+    rows = [row for row in book_exposures(inputs, TERMS) if row.kind is ExposureKind.POSITION]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_book.py:935: in book_exposures
+    rows.extend(
+src/trader_domain/risk_book.py:936: in <genexpr>
+    _row_exposure(inputs, _position_row(inputs, position, terms), terms)
+src/trader_domain/risk_book.py:769: in _row_exposure
+    return Exposure(
+<string>:18: in __init__
+    ???
+src/trader_domain/risk_book.py:633: in __post_init__
+    _not_negative(getattr(self, name), name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = Decimal('-5.00000000'), what = 'risk'
+
+    def _not_negative(value: object, what: str) -> Decimal:
+        number = _decimal(value, what)
+        if number < 0:
+>           raise _failure(f"{what} must not be negative")
+E           trader_domain.risk_book.BookError: RISK.CALC_FAILURE: risk must not be negative
+
+src/trader_domain/risk_book.py:186: BookError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed]
+1 failed, 2 passed in 0.42s

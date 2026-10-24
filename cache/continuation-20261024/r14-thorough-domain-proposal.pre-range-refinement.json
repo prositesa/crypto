@@ -1,0 +1,92 @@
+{
+  "status": "READ_ONLY_DOMAIN_DESIGN_PROPOSAL_REQUIRES_FRESH_CLAIM_BEFORE_IMPLEMENTATION",
+  "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
+  "source_pins_sha256": {
+    "tests/unit/risk/test_engine_limit_properties.py": "86c63b11bb8ea6ad901459ea3d543f77fa2931e4b12df1cf24ebfd02555171ee",
+    "tests/unit/risk/test_engine_gate_properties.py": "493a2aea903a61d1b3c123ad14bf2885d540d20efcb8257f57d0392fc8162ff2",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "src/trader_domain/risk_evaluate.py": "6acb6508b06bd227d8397ffb0d99db995813127fe597b1301e2ecb6f7c395191",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+  },
+  "nodes": {
+    "test_tightening_a_downward_multiplier_never_enlarges_quantity": {
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "line": 187,
+      "end_line": 200,
+      "same_ast_as_completed_native_R14": true
+    },
+    "test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles": {
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "line": 204,
+      "end_line": 229,
+      "same_ast_as_completed_native_R14": true
+    },
+    "test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate": {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "line": 565,
+      "end_line": 595,
+      "same_ast_as_completed_native_R14": true
+    }
+  },
+  "criterion": {
+    "plan": ".cache/p4-design/PLAN.md:1239-1241; property_cases=10000 at1247",
+    "literal": "Statistics must show 10000 examples per property; no finite-domain exception",
+    "old_native_result": "64PASS;33properties reached10000 each;3finite exhausted100/61/120",
+    "old_raw_log": ".cache/continuation-20261024/linux-archives/P4-R14/thorough-P4-R14.log",
+    "old_raw_result": ".cache/continuation-20261024/linux-archives/P4-R14/thorough-P4-R14-result.json",
+    "36row_audit": ".cache\\continuation-20261024\\linux-archives\\P4-R14\\mv14c-thorough-statistics-audit.json",
+    "36row_audit_sha256": "f5fb6a04dff0ac75ef1ca631ceb3c73604df2d93d9957f1f5481132f9701bd5e"
+  },
+  "proposals": [
+    {
+      "node": "test_tightening_a_downward_multiplier_never_enlarges_quantity",
+      "old_complete_domain": "first,second integer1..10 =>100 generated pairs (55 ordered semantic pairs after sort); completed proof retained",
+      "new_domain": "Canonical ordered integer pair1<=after_n<=before_n<=10000; actual policy multipliers Decimal(n).scaleb(-4)",
+      "distinct_consumed_policy_pairs": 50005000,
+      "construction": "draw before_n in1..10000; draw after_n in1..before_n. Do not sort an unordered pair or add an unused id.",
+      "behavior": "Both exact Decimal factors are supplied to the two real evaluate calls; they change effective_risk_fraction, requested loss budget and quantity-step boundaries. Same sizing0.005/native fixtures/caps.",
+      "oracle": "Keep approved(after)or0 <= approved(before)or0. Preserve full evaluate/refusal paths; explicit equal-factor/end-point and strict-tightening examples show nonvacuity.",
+      "native_contract": "EvaluationPolicy accepts finite nonnegative Decimal multipliers<=1 (risk_evaluate.py:438-445), consumed by effective_risk_fraction at2697.",
+      "old_domain_preservation": "All old factors0.1..1 are included as multiples1000; reversing unordered old inputs had no extra semantic policy pair."
+    },
+    {
+      "node": "test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles",
+      "old_complete_domain": "Integer USD gap40..100 =>61 completed cases retained",
+      "new_domain": "gap_milliusd integer40000..100000 inclusive, supplied headroom=Decimal(gap_milliusd).scaleb(-3)",
+      "distinct_consumed_headroom_cases": 60001,
+      "behavior": "Same headroom interval40..100USD with finer actual collateral precision; crosses exact fee-adjusted leverage ceil thresholds without widening a product limit.",
+      "oracle": "Use Fraction(actual Decimal gap), same fee/fence deduction and independent ceil minimum leverage; retain approval-required, liquidation estimate/stop/mark ordering and minimum-distance inequalities.",
+      "native_contract": "GuardFacts.headroom_gap_usd is Decimal (guard_wire.py:581); native sizing consumes it in guard fence at risk_evaluate.py:3486. No integer-USD-only contract.",
+      "old_domain_preservation": "Every old integer USD gap is present at a multiple1000. Endpoint examples40/100 retained."
+    },
+    {
+      "node": "test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate",
+      "old_complete_domain": "MARK-only10states x4globalstates x3forged flags =>120 completed cases retained",
+      "new_domain": "Explicit six critical-kind state vector CONNECTION,MARK,BOOK_TOP,PRICE,BOOK,CANDLES; each DataState10, global4, forged None/False/True. Keep requirements book/candles true, SCORED admission and original judgment time.",
+      "distinct_raw_fact_vectors": 1000000,
+      "distinct_generated_arguments": 12000000,
+      "balanced_canonical_construction": "Disjoint all-good vector (3^6) and bad-vector branches. In a bad vector draw first_bad_index0..5; earlier states GOOD3, selected state BAD7, later states ALL10. Canonical first bad is recoverable from vector, so no filter, unused discriminator or overlapping one_of encoding. Choose the two branches equally, then normal global/flag draws.",
+      "first_bad_partition_cardinality": 999271,
+      "behavior": "All six supplied states are actually read as required critical inputs by native aggregate_symbol (_required_kinds2292-2298, aggregate2357-2422); test then uses genuine projection, evaluate_gates and evaluate. Mixed faults test worst-state aggregation and union of kind-specific NTCs. All-good branch preserves substantial real approvals.",
+      "oracle": "Literal all(state in GOOD_STATES for six states) and global_state in GOOD_GLOBALS; never call production rank/gate helpers to calculate expectation. Preserve original-code subset and approved/rejected verifier-backed output checks. Add isolated-one-bad examples for every kind and both forged directions.",
+      "distinctness_limit": "Different actually consumed raw fact vectors may deliberately project to the same worst-state/code result; no unique approval/output claim. Requirement interpreted as distinct generated contract inputs, not impossible10000different booleans.",
+      "old_domain_preservation": "Original MARK state with other five FRESH is a subset; existing global and forged-flag values unchanged."
+    }
+  ],
+  "minimal_future_claim_scope": [
+    "tests/unit/risk/test_engine_limit_properties.py",
+    "tests/unit/risk/test_engine_gate_properties.py"
+  ],
+  "validation_after_claim_only": [
+    "Scoped Ruff/format/strictmypy for2changed test files",
+    "Bounded changed3-node dev calibration with genuine assertions",
+    "Native Linux thorough ONLY these3nodes, same existing10000 profile and --hypothesis-show-statistics; require10000passing each,0fail, and max_examples stop",
+    "Retain old complete finite proof; retain33unchanged10000 proofs (and other root-owned current probes) without rerun",
+    "If native behavior fails at a real new boundary, preserveRED and report; no caps/profile/skip/resource relaxation"
+  ],
+  "not_done": "No test/source/profile/product/git/docs edits; no tests/imported product code/full campaign or generated example probe run. Cardinalities are analytic, not claimed completed10000 acceptance.",
+  "decision": "All3 have meaningful legal broader input domains; literal criterion remains OPEN until claimed implementation and actual native3x10000 statistics."
+}

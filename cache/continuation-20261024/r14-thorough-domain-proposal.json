@@ -44,12 +44,12 @@
     {
       "node": "test_tightening_a_downward_multiplier_never_enlarges_quantity",
       "old_complete_domain": "first,second integer1..10 =>100 generated pairs (55 ordered semantic pairs after sort); completed proof retained",
-      "new_domain": "Canonical ordered integer pair1<=after_n<=before_n<=10000; actual policy multipliers Decimal(n).scaleb(-4)",
-      "distinct_consumed_policy_pairs": 50005000,
-      "construction": "draw before_n in1..10000; draw after_n in1..before_n. Do not sort an unordered pair or add an unused id.",
-      "behavior": "Both exact Decimal factors are supplied to the two real evaluate calls; they change effective_risk_fraction, requested loss budget and quantity-step boundaries. Same sizing0.005/native fixtures/caps.",
+      "new_domain": "Canonical ordered integer pair1000<=after_n<=before_n<=10000; actual policy multipliers Decimal(n).scaleb(-4), same existing0.1..1 interval",
+      "distinct_consumed_policy_pairs": 40513501,
+      "construction": "Draw before_n in1000..10000; draw after_n in1000..before_n. Do not sort unordered pairs or add unused ids. Fine-grid precision is1e-4, not a new minimum multiplier1e-4.",
+      "behavior": "Both fine-grid exact Decimal factors within original0.1..1 are supplied to the two real evaluate calls; change effective_risk_fraction, requested loss budget and quantity-step boundaries. Same sizing0.005/native fixtures/caps.",
       "oracle": "Keep approved(after)or0 <= approved(before)or0. Preserve full evaluate/refusal paths; explicit equal-factor/end-point and strict-tightening examples show nonvacuity.",
-      "native_contract": "EvaluationPolicy accepts finite nonnegative Decimal multipliers<=1 (risk_evaluate.py:438-445), consumed by effective_risk_fraction at2697.",
+      "native_contract": "EvaluationPolicy accepts finite nonnegative Decimal multipliers<=1 (risk_evaluate.py:438-445), consumed by effective_risk_fraction at2697. Proposal deliberately retains original0.1..1 range; no issue of crossing a configured minimum.",
       "old_domain_preservation": "All old factors0.1..1 are included as multiples1000; reversing unordered old inputs had no extra semantic policy pair."
     },
     {

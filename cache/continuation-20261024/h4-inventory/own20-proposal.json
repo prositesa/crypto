@@ -1,0 +1,702 @@
+{
+  "status": "READ_ONLY_24_NEW_H4_CANDIDATES_NOT_CLAIMED_NOT_EXECUTED",
+  "reference": "finalH3 eddc7c586 WTcodex-p4-h3, finalcampaign root-assemblesH3+R14; never old180archive",
+  "source_pins_sha256": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+  },
+  "inventory_sha256": "6244d23d3a810c610cccdd8f97c193c43fb9b21ddf7b85be7c3996a0d6f46b13",
+  "legacy_tables_read_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R0\\mutations.json": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R1\\mutations.json": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R2\\mutations.json": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R3\\mutations.json": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R5\\mutations.json": "e470ef5e19a15f46f316ebdd52f49f98feb4fe095d61e2214e1119c2130a9518",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R6\\mutations.json": "292e4ca1bc2130ced9415b6cbe0cab54b21c333bd9402c73dabc4b1a08791caf",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json": "c60820ffad68b7f407c57381435f69394f6454eb56b2ccc4e40fb99de405b6d3",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutations.json": "70a2aa628db4881138e59f39fddd194d7ae12feb07dfc819d88d079be6e2ea9b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutation-final\\mutations.json": "0158cf3669563601c80f27fd75140b3f2c3e5840e30050637359ba728d04f207",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\mv-impl\\MV14\\mutations.json": "cffa80364f47d32e213db930a3bf3e82f4fc78e1ef95d46b4fec3550160bc0c4",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json": "eab52916055ececb830f5cbfbb9d9782bc797f431addaa6fa414dc2e84e95818",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14c\\mutations-report.json": "4228c960de9a29ac975667572137286dec2959d7fd4838592b885aacc46c8187"
+  },
+  "legacy_payload_rows_compared": 982,
+  "candidate_count": 24,
+  "expected_existing_test_candidates": 23,
+  "needs_new_standalone_verifier_control": 1,
+  "claim_gate": "ROOT must publishclaim+sync, freeze finalH3+R14 source+allselectedmoduleorigins, then run exact focusedGREENbaseline before ANYmutant. No mutants/tests/code/Git/HANDOFF executed by this proposal.",
+  "application_protocol": "AST-qualified named scope only; verify source SHA and one old anchor in scope. No global replacement, allowlist bypass, verifier disabling except already declared independent test isolation. Syntax/application errors, timeouts, masked survivors, equivalents and legacysemanticduplicates nevercount askills.",
+  "candidates": [
+    {
+      "id": "H4-OWN-01",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "scope_first_line": 2023,
+      "scope_end_line": 2049,
+      "scope_sha256": "e39ae1313ee2a04a6e7698e4846b0320d490a706a413c5cc65fe69b4f59ab020",
+      "one_scoped_patch": {
+        "old": "if held is None or working or reserved:",
+        "new": "if held is None or reserved:",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Expected POSITION_CONFLICT becomes CALC_FAILURE or unsafe approval; a second resting ADD must not be sized on held-only risk.",
+      "why_new": "H1 introduced a same-key sole-pending ADD admission predicate, absent from old task payloads. This is not removal of reservation exposures.",
+      "related_but_distinct_legacy": [
+        "R7-M07",
+        "R9-ADD-whole-risk"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-02",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "scope_first_line": 2023,
+      "scope_end_line": 2049,
+      "scope_sha256": "e39ae1313ee2a04a6e7698e4846b0320d490a706a413c5cc65fe69b4f59ab020",
+      "one_scoped_patch": {
+        "old": "if held is None or working or reserved:",
+        "new": "if held is None or working:",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]",
+      "additional_context_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_concurrent_add_legs_and_an_interleaved_recheck_never_jointly_breach",
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_dry_run_leaks_no_reservation_and_counts_the_stored_one"
+      ],
+      "independent_expected_failure": "Reserved unsent first ADD still owns whole-trade budget; second must have exact POSITION_CONFLICT.",
+      "why_new": "New H1 reservation conflict before sizing, distinct from cash/guard reservation accounting.",
+      "related_but_distinct_legacy": [
+        "R7-M07",
+        "RV-D-G9-reserved-risk"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-03",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._sole_pending",
+      "scope_first_line": 1888,
+      "scope_end_line": 1899,
+      "scope_sha256": "8cccec55bdf5dc8857dbfe8a39c5c4ee3658e8eb491ac84d8da3daa402a2c10c",
+      "one_scoped_patch": {
+        "old": "        _require(not any(item.key == key for item in self.inputs.reservations))\n",
+        "new": "",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Test deliberately disables evaluator target rule: verifier must independently refuse reserved split ADD; removing this line lets its CALC_FAILURE control fail.",
+      "why_new": "Independent H1 raw pending predicate in newly added _sole_pending; distinct executable authority boundary from OWN02.",
+      "related_but_distinct_legacy": [
+        "R11 RV-D-G8-reserved-pairs"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    {
+      "id": "H4-OWN-04",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._sole_pending",
+      "scope_first_line": 1888,
+      "scope_end_line": 1899,
+      "scope_sha256": "8cccec55bdf5dc8857dbfe8a39c5c4ee3658e8eb491ac84d8da3daa402a2c10c",
+      "one_scoped_patch": {
+        "old": "            _require(not working)\n",
+        "new": "            _require(True)\n",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[working]",
+      "additional_context_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_widening_beside_a_pending_leg_on_its_own"
+      ],
+      "independent_expected_failure": "With evaluator rule disabled, a resting first leg must still make verifier reject the new ADD.",
+      "why_new": "New independent working-order coalescence exclusion; not generic aggregate cap removal.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    {
+      "id": "H4-OWN-05",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "scope_first_line": 2023,
+      "scope_end_line": 2049,
+      "scope_sha256": "e39ae1313ee2a04a6e7698e4846b0320d490a706a413c5cc65fe69b4f59ab020",
+      "one_scoped_patch": {
+        "old": "working != (intent.target_ref,) or positioned or reserved",
+        "new": "working != (intent.target_ref,) or reserved",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "REPLACE_ENTRY cannot add to already-held trade, exact POSITION_CONFLICT required before sizing.",
+      "why_new": "H1 newly distinguishes sole working replacement from ADD of held position; old RK55/whole-risk variants do not remove this target classification.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-06",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._sole_pending",
+      "scope_first_line": 1888,
+      "scope_end_line": 1899,
+      "scope_sha256": "8cccec55bdf5dc8857dbfe8a39c5c4ee3658e8eb491ac84d8da3daa402a2c10c",
+      "one_scoped_patch": {
+        "old": "_require(self.held is None and working == [self.intent.target_ref])",
+        "new": "_require(working == [self.intent.target_ref])",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Independent checker must reject held-trade replacement after evaluator target rule is deliberately removed.",
+      "why_new": "New H1 independent REPLACE identity/held exclusion. Separate consumer from OWN05.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    {
+      "id": "H4-OWN-07",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "scope_first_line": 2023,
+      "scope_end_line": 2049,
+      "scope_sha256": "e39ae1313ee2a04a6e7698e4846b0320d490a706a413c5cc65fe69b4f59ab020",
+      "one_scoped_patch": {
+        "old": "working != (intent.target_ref,) or positioned or reserved",
+        "new": "intent.target_ref not in working or positioned or reserved",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Target merely present is insufficient: exactly one working entry of the key may be replaced.",
+      "why_new": "New sole-target cardinality guard, different failure than held-trade existence or reserved replacement.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-08",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._sole_pending",
+      "scope_first_line": 1888,
+      "scope_end_line": 1899,
+      "scope_sha256": "8cccec55bdf5dc8857dbfe8a39c5c4ee3658e8eb491ac84d8da3daa402a2c10c",
+      "one_scoped_patch": {
+        "old": "_require(self.held is None and working == [self.intent.target_ref])",
+        "new": "_require(self.held is None and self.intent.target_ref in working)",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h4_the_verifier_refuses_a_replacement_with_another_resting_entry_on_its_own",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Requires a standalone verifier control with evaluator target gate disabled, then extra working entry must fail independently.",
+      "why_new": "New independent exact-list versus membership replacement contract; old task target/store CAS identities are different.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "test_strengthening_needed_before_campaign": "Existing negative hits evaluator first and therefore would mask this verifier mutant. Add a named standalone variant beside test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own using another-resting-entry; prove baseline first. This is a candidate, not a claimed existing kill.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    {
+      "id": "H4-OWN-09",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "scope_first_line": 2023,
+      "scope_end_line": 2049,
+      "scope_sha256": "e39ae1313ee2a04a6e7698e4846b0320d490a706a413c5cc65fe69b4f59ab020",
+      "one_scoped_patch": {
+        "old": "working != (intent.target_ref,) or positioned or reserved",
+        "new": "working != (intent.target_ref,) or positioned",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Second replacement while first replacement reserved must be POSITION_CONFLICT.",
+      "why_new": "New H1 REPLACE reservation guard; distinct action and source branch from ADD pending guard OWN02.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-10",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "scope_first_line": 1236,
+      "scope_end_line": 1242,
+      "scope_sha256": "9ee32698a22db67875fbcf2c6ad4b45a579bb5d62c75cd03815c5d07fd6ba5af",
+      "one_scoped_patch": {
+        "old": "math.ceil(margin / self.quantum) * self.quantum",
+        "new": "math.floor(margin / self.quantum) * self.quantum",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Exact literal200.0000000102 must fail if native fractional margin is rounded down.",
+      "why_new": "New whole-order PoolCost currency-quantum kernel introduced H2; risk_money.initial_margin rounding mutates a different kernel not called by this cash predicate.",
+      "related_but_distinct_legacy": [
+        "R4-O14"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-11",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "scope_first_line": 1236,
+      "scope_end_line": 1242,
+      "scope_sha256": "9ee32698a22db67875fbcf2c6ad4b45a579bb5d62c75cd03815c5d07fd6ba5af",
+      "one_scoped_patch": {
+        "old": "margin = math.ceil(margin / self.quantum) * self.quantum",
+        "new": "margin = amount * math.ceil(self.margin / self.quantum) * self.quantum",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Three contracts cost exactly300USD and must fit; per-unit ceiling multiplies away an extra quantum and underfills.",
+      "why_new": "H2 confirmed fresh whole-versus-unit cash rounding defect; no legacy PoolCost kernel existed.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-12",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "scope_first_line": 1236,
+      "scope_end_line": 1242,
+      "scope_sha256": "9ee32698a22db67875fbcf2c6ad4b45a579bb5d62c75cd03815c5d07fd6ba5af",
+      "one_scoped_patch": {
+        "old": "return margin + amount * self.fee",
+        "new": "return (math.ceil((margin + amount * self.fee) / self.quantum) * self.quantum if self.quantum else margin + amount * self.fee)",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Native margin is rounded but fee stays exact; expected200.0000000102 must not become200.00000004.",
+      "why_new": "Distinct newly explicit fee-versus-margin quantization boundary, rather than whole-versus-unit multiplication in OWN11.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-13",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "scope_first_line": 1236,
+      "scope_end_line": 1242,
+      "scope_sha256": "9ee32698a22db67875fbcf2c6ad4b45a579bb5d62c75cd03815c5d07fd6ba5af",
+      "one_scoped_patch": {
+        "old": "return margin + amount * self.fee",
+        "new": "return margin + self.fee",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Quantity2 must pay fee on200USD face, not on one100USD unit.",
+      "why_new": "New separate raw fee addend in PoolCost; existing funding or generic fee-loss mutations do not touch native pool-cash whole-order fee scaling.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-14",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_cost_exact",
+      "scope_first_line": 1452,
+      "scope_end_line": 1495,
+      "scope_sha256": "b86c596013f46daf0d2c5b691da2764894f841be2f9e6ca2d03f6139c5529ba7",
+      "one_scoped_patch": {
+        "old": "quantum=Fraction(MONEY_QUANTUM) * index",
+        "new": "quantum=Fraction(MONEY_QUANTUM)",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "A1e-8BTC quantum is3e-8USD at index3; USD rounding quantum cannot silently become1e-8USD.",
+      "why_new": "Fresh H2 asset-first quantum representation; old native cash/collateral mutations did not represent PoolCost.quantum independently.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-15",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_cost_exact",
+      "scope_first_line": 1452,
+      "scope_end_line": 1495,
+      "scope_sha256": "b86c596013f46daf0d2c5b691da2764894f841be2f9e6ca2d03f6139c5529ba7",
+      "one_scoped_patch": {
+        "old": "margin=cost * index, fee=fee",
+        "new": "margin=cost, fee=fee",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "100BTC available equals300USD; rawBTC margin cannot be compared directly againstUSD room.",
+      "why_new": "New raw whole-order PoolCost margin/index pair; distinct dimension from quantum index in OWN14, and from old collateral-risk stress accounting.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-16",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_room",
+      "scope_first_line": 1555,
+      "scope_end_line": 1590,
+      "scope_sha256": "a6979de34d9b057ee2f21282989719c651d3e789bd573c46dcde0cf02c9f73ec",
+      "one_scoped_patch": {
+        "old": "cost.use(_grid(middle, candidate.step)) <= available",
+        "new": "cost.use(_grid(middle, candidate.step)) < available",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Exact300USD funding is feasible, so strict comparison must not underfill to2.",
+      "why_new": "New nonlinear integer-grid cash inversion equality, absent from old linear cap and CVaR solvers.",
+      "related_but_distinct_legacy": [
+        "R9-M02 generic cap comparisons"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-17",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_room",
+      "scope_first_line": 1555,
+      "scope_end_line": 1590,
+      "scope_sha256": "a6979de34d9b057ee2f21282989719c651d3e789bd573c46dcde0cf02c9f73ec",
+      "one_scoped_patch": {
+        "old": "_grid(lower, candidate.step),",
+        "new": "_grid(lower + 1, candidate.step),",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "The returned maximum3 must fit; returning4 violates independent next-step native approval cost oracle.",
+      "why_new": "New exact cash-bisection endpoint contract; old R5-A2 mutates FHS/CVaR search, not this monotone rounded cash budget.",
+      "related_but_distinct_legacy": [
+        "R5-A2"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    {
+      "id": "H4-OWN-18",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_cap_use",
+      "scope_first_line": 1911,
+      "scope_end_line": 1921,
+      "scope_sha256": "64f4d7bb188d98dd95b0dfecd7be6b627f4896539e9274122526186640338cba",
+      "one_scoped_patch": {
+        "old": "return cap.pool_cost.use(quantity)",
+        "new": "return Fraction(quantity) * (cap.pool_cost.margin + cap.pool_cost.fee)",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_approved_pool_utilization_reports_actual_whole_order_rounded_margin",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Reported used/headroom must include the actual whole-order native rounding; rawunit*q understates by1e-8USD.",
+      "why_new": "New H2 reporting adapter delegates whole quantity to PoolCost; old cap-enforcement/guard G8 mutations do not test truthful utilization reporting.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-19",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._cap_candidate",
+      "scope_first_line": 2909,
+      "scope_end_line": 2960,
+      "scope_sha256": "ceca6ddb68f81bc3ef012a7594f8349f704644ec7bbaa37660eab6f6af66ffab",
+      "one_scoped_patch": {
+        "old": "order_kind=OrderKind.LIMIT\n            if market_limit\n            else self.intent.order_kind or OrderKind.LIMIT,",
+        "new": "order_kind=self.intent.order_kind or OrderKind.LIMIT,",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Coin-M short MARKET converted to LIMIT must fund that real executable LIMIT, while original lot semantics remain.",
+      "why_new": "New H2 coherent exact candidate builder fixes MARKET-to-LIMIT pool-cost migration; old market entry-price/slippage mutants target a different operand.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-20",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_cap_use",
+      "scope_first_line": 1911,
+      "scope_end_line": 1921,
+      "scope_sha256": "64f4d7bb188d98dd95b0dfecd7be6b627f4896539e9274122526186640338cba",
+      "one_scoped_patch": {
+        "old": "return Fraction(cap.unit_use) if quantity > 0 else Fraction(0)",
+        "new": "return Fraction(cap.unit_use) * Fraction(quantity)",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_the_open_position_row_counts_instruments_not_quantity",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Golden quantity15 still adds one instrument, so row.used3 and headroom must not scale to17.",
+      "why_new": "New H2 count utilization fix, distinct from disabling new-symbol +1 in cap sizing or reserved-pair guard counts.",
+      "related_but_distinct_legacy": [
+        "R7-O3",
+        "RV-D-G8-reserved-pairs"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "id": "H4-OWN-21",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "scope_first_line": 201,
+      "scope_end_line": 252,
+      "scope_sha256": "a7efd46fb5e8c500c5b489f4919510b58b34ff50b6281fc0151e335434292421",
+      "one_scoped_patch": {
+        "old": "cost = _up(n / min(assumed, mark) + n * max(_ZERO, -sign * (1 / price - 1 / mark)))",
+        "new": "cost = q * _up((n / q) / min(assumed, mark) + (n / q) * max(_ZERO, -sign * (1 / price - 1 / mark)))",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Independent native oracle for3contracts must remain exactly300, not rounded unitcost times3.",
+      "why_new": "Independent fresh full-quantity cash primitive must not inherit evaluator per-unit error OWN11; separate executable consumer and literal oracle.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    {
+      "id": "H4-OWN-22",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "scope_first_line": 201,
+      "scope_end_line": 252,
+      "scope_sha256": "a7efd46fb5e8c500c5b489f4919510b58b34ff50b6281fc0151e335434292421",
+      "one_scoped_patch": {
+        "old": "return index * cost + fee * n",
+        "new": "return index * _up(cost + fee * n / index)",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Independent fee stays exact; literal200.0000000102 must fail if fee is rounded as another native margin payment.",
+      "why_new": "New independent quantity-level cash kernel, separately protected from PoolCost implementation by direct Fraction literal.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    {
+      "id": "H4-OWN-23",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "scope_first_line": 201,
+      "scope_end_line": 252,
+      "scope_sha256": "a7efd46fb5e8c500c5b489f4919510b58b34ff50b6281fc0151e335434292421",
+      "one_scoped_patch": {
+        "old": "    _require(gcd(collateral_usd_price.numerator, collateral_usd_price.denominator) == 1)\n",
+        "new": "",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Forged unreduced originalFraction must be refused before constructor normalization can erase tampering.",
+      "why_new": "Fresh H2 original rational-field validation, not old canonical JSON/hash order or raw monetary fee arithmetic.",
+      "related_but_distinct_legacy": [
+        "R10-D7 canonical/hash checks"
+      ],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    {
+      "id": "H4-OWN-24",
+      "classification": "PROPOSED_NEW_RISK_CRITICAL_NOT_EXECUTED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "scope_first_line": 201,
+      "scope_end_line": 252,
+      "scope_sha256": "a7efd46fb5e8c500c5b489f4919510b58b34ff50b6281fc0151e335434292421",
+      "one_scoped_patch": {
+        "old": "    if (\n        type(collateral_usd_price.numerator) is not int\n        or type(collateral_usd_price.denominator) is not int\n    ):\n        raise TypeError(\"collateral index fields must be exact integers\")\n",
+        "new": "",
+        "old_matches_within_scope": 1
+      },
+      "expected_failure_testnode": "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]",
+      "additional_context_nodes": [],
+      "independent_expected_failure": "Boolean masquerading as an original Fraction numerator must not silently normalize to financial index1.",
+      "why_new": "Fresh H2 native original-field type boundary; distinct from reducedness in OWN23 and from old input DTO/hash validation.",
+      "related_but_distinct_legacy": [],
+      "baseline_requirement": "Fresh passing baseline on root-assembled final H3+R14 source BEFORE applying this mutant; saved H1/H2 acceptance is lineage evidence only. No H4 baseline/kill claimed.",
+      "exact_legacy_payload_duplicates": [],
+      "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit",
+      "baseline_test_source_sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    }
+  ],
+  "excluded_or_not_own_credit": [
+    {
+      "idea": "Ignore all reservation exposures",
+      "classification": "LEGACY_SEMANTIC_DUPLICATE",
+      "refs": [
+        "R7-M07",
+        "R9-M100",
+        "RV-D-G9-reserved-risk"
+      ],
+      "reason": "H1 sole-pending conflict is new; generic exposure/guard subtraction removal is old."
+    },
+    {
+      "idea": "Disable recheck or stop excluding current intent",
+      "classification": "LEGACY_SEMANTIC_DUPLICATE",
+      "refs": [
+        "C8-NOT-EXCLUDED",
+        "C8-NOT-DUE",
+        "C8-ALWAYS",
+        "MV14-RECHECK"
+      ],
+      "reason": "No new owncredit for inherited recheck source operations. OWN02 uses interleaved recheck only as affected contract control."
+    },
+    {
+      "idea": "Ignore count limit/newinstrument +1/canary reserved count",
+      "classification": "LEGACY_SEMANTIC_DUPLICATE",
+      "refs": [
+        "R7-O3",
+        "R9-M01-guard-count",
+        "RV-D-G8-reserved-pairs"
+      ],
+      "reason": "OWN20 concerns newly repaired utilization use(quantity), not removing existing count/fence caps."
+    },
+    {
+      "idea": "SevenH3guard/brake reverse controls",
+      "classification": "ALREADY_EXECUTED_H3_CONTROL_NO_NEW_H4_OWN_CREDIT",
+      "refs": [
+        "h3-recovery/mutations/campaign-r2/result.json"
+      ]
+    },
+    {
+      "idea": "KR1 16K1+4CTXsecond20",
+      "classification": "EXISTING_TASK_PAYLOAD_NOT_H4_OWN",
+      "refs": [
+        "kr1/mutate.py CASES"
+      ]
+    },
+    {
+      "idea": "Change binary midpoint or enlarge raw upper bound only",
+      "classification": "POTENTIAL_EQUIVALENT_OR_TIMEOUT_NOT_SELECTED",
+      "reason": "Monotone search may produce same final cap or hang; no assumed assertionkill."
+    },
+    {
+      "idea": "Use LIMITstep instead of MARKETstep in candidate before final joint-grid snap",
+      "classification": "POTENTIAL_EQUIVALENT_NOT_SELECTED",
+      "reason": "Joint step is multipleofboth, so sequential floor may preserve exact final approval; not own20 until disproven."
+    },
+    {
+      "idea": "Return raw upper cash count without rounded-cost bisection",
+      "classification": "NEW_POTENTIAL_COVERAGE_GAP_RESERVE_NOT_COUNTED",
+      "reason": "Current300USD/3contracts may not kill it. Needs nativeavailable66.66666667BTC atindex3 and tinyfee: raw2 fits but wholemargin+fee exceeds200.00000001USD. Do not claim oldtests kill it."
+    }
+  ],
+  "no_completed_checks_repeated": true,
+  "H4_complete": false
+}

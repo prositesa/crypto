@@ -167,6 +167,30 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: canonical decisions integrated into Phase4 PR9 docs only.
+  Ordinary merge preserves both parents and ALL1277 other tracked mode/blob/path entries exact97e;
+  current Kimi/Phase6 provider rows and four human decision blocks retained, natural-finish answer
+  exact once. No code/test/config/source evidence changed; no routine checks repeated for docs.
+  OldDDDpair BOTH FINISHED NATURALLY with no stop: V1logb6e8391f (A33439PASS/22FAIL;B-9/noreport),
+  V2log80e6ccf9 (B33439PASS/22FAIL;A-9/noreport). Same17new original findings retained. Near4GiB
+  RSS is measured, cause UNKNOWN; no falseOOMdiagnosis/green. A70thoroughwalltimeout remains0
+  actualnumericcredit. Newcatalog direct/native/PAPERSIM7PASS log56920a4b; source1279unchanged.
+  Source97e sequential authoritative pair launched session75901; first P4-CLOSE-V1, second
+  P4-CLOSE-V2 launches ONLY iffirst actualGREEN. State linux-archives/P4-CLOSE-97E/sequential-final-pair/state.json.
+  Actual37property single-worker orchestrator session94629; state linux-archives/P4-CLOSE-97E/
+  P4-THOROUGH37/state.json; each official singleproperty preserves own raw/counts/sourcepins.
+  P01 actual10000PASS/0FAIL/0INVALID native1PASS log2af94daa; not settings-only credit. Three
+  originalR14 terminal10k proofs qualified f4d1a0d9 and excluded, notrerun. New jobs neverautoretry.
+  Root accepted qualified1005/1031 source binding to97e receipt7a64518b;0newmutationexecutions/
+  0newcredit. Impact8875e83b +97eaddendum7a5641ab, originalprimaryASTsexact. ARM1102/public56
+  historical qualified proofs retained; oldsource labels unchanged. OPEN tracked report records
+  actual public REJECTED1,147.2s,weight56/expectedbelow40miss, no LIVE/productionreadinessclaim.
+  NEXT consume actual finalpair+37terminalstats, finalintegratedbatch/report/5booleanphaseAPI;
+  verify expectedPRhead/sourcebindings then agentready/mergePR9, synccanonical/sharedmemory.
+  ResolvePR10after9: ordinarymainmerge, preserve12uniqueownfiles/native117, HANDOFFresolution,
+  finalsourcegate thenverifiedagentmerge. No fullKR6 scope creep. Preserve KimiPR13. Phase4OPEN.
+  PR9 docs-only merge 3bc1572ba05ef020090270cdf0a56e8a3e15bf76; canonical keeps its source until verified main publication.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: final evidence fixes FROZEN/staticPASS checkpoint.
   Four claimed test files only: KR12 price grids refined1e-5 with identical physicalbounds,
   examples/oracles (40004/20001 possible tuples), and direct native catalog-helper contract

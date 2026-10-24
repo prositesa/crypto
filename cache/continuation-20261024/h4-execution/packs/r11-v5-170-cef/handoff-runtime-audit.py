@@ -64,6 +64,13 @@ def mutant_hash(row):
 
 
 def audit():
+    terminal_path = H4 / "launchers/R11-V5-170-CEF-result.json"
+    if not terminal_path.exists():
+        raise SystemExit("Await root terminal notification/artifacts; preserved147-row review is unchanged.")
+    prior_raw = (PACK / "handoff-incremental-review.json").read_bytes()
+    assert digest(prior_raw) == "5a22eacd5ef028eafb175391f198a8e1a6c5cfd8c08dc86105b3a9a299a9e71c"
+    prior = json.loads(prior_raw)
+    assert prior["completed_child_rows_audited"] == 147 and prior["baseline_groups_audited"] == 120
     raw_result = (RUN / "results.json").read_bytes()
     result = json.loads(raw_result)
     cat_raw = (PACK / "catalogue.json").read_bytes()
@@ -92,8 +99,26 @@ def audit():
     ready = {row["id"]: row for row in cat["mutations"] if row["status"] == "READY"}
     assert len(ready) == len(cat["mutations"]) == len(result["selected_ids"]) == 170
     assert set(ready) == set(result["selected_ids"]) and len(set(result["selected_ids"])) == 170
-    pids, baseline_rows, row_reviews, pins, refs_checked = [], {}, [], {}, []
-    executions, distinct = Counter(), set()
+    # Reuse the frozen147 child reviews/120 baselines; only pin their retained raw bytes.
+    pids = list(prior["fresh_child_pids"])
+    baseline_rows = dict(prior["baselines"])
+    row_reviews = list(prior["rows"])
+    pins, refs_checked = dict(prior["raw_artifact_sha256"]), []
+    executions = Counter(prior["execution_counts"])
+    distinct = {node for base in baseline_rows.values() for node in base["nodes"]}
+    prior_ids = {row["id"] for row in row_reviews}
+    assert len(prior_ids) == 147
+    for name, expected in pins.items():
+        assert digest((H4 / name).read_bytes()) == expected, ("Previously reviewed raw bytes changed", name)
+    assert set(baseline_rows) == set(result["baselines"])
+    for key, base in result["baselines"].items():
+        assert base["status"] == "BASELINE_PASS" and base["pid"] == baseline_rows[key]["pid"]
+        assert base["proof"]["collected_nodeids"] == baseline_rows[key]["nodes"]
+    for item in result["results"]:
+        if item["id"] in prior_ids:
+            before = next(row for row in row_reviews if row["id"] == item["id"])
+            assert all(before[key] == item[key] for key in ("id", "status", "pid", "baseline", "path", "mutant_sha256"))
+            assert before["all_failures"] == item["proof"]["failures"]
 
     def pinned(path):
         raw = path.read_bytes()
@@ -137,12 +162,9 @@ def audit():
         executions.update(cases=xml["cases"], passed=xml["cases"] - xml["failures"], failed=xml["failures"], errors=xml["errors"], skips=xml["skips"])
         return proof, xml, req
 
-    for key, item in result["baselines"].items():
-        proof, xml, req = child(item, inv, inv[item["proof"]["source_target"]["path"]])
-        assert item["status"] == "BASELINE_PASS" and item["exit"] == 0 and not proof["failures"]
-        baseline_rows[key] = {"pid": item["pid"], "cases": xml["cases"], "nodes": proof["collected_nodeids"], "selectors": req["targets"], "green": True}
-
     for item in result["results"]:
+        if item["id"] in prior_ids:
+            continue
         row = ready[item["id"]]
         assert row["path"] == item["path"] and row["base_sha256"] == item["base_sha256"] == inv[item["path"]]
         assert mutant_hash(row) == row["candidate_mutant_sha256"] == item["mutant_sha256"]
@@ -198,7 +220,6 @@ def audit():
             prior_records.append({"run": label, "id": old_id, "observed_status": None if observed is None else observed["status"], "mutation_execution_observed": observed is not None, "results_sha256": digest(old_path.read_bytes()) if old_path.exists() else None, "no_inferred_prior_acceptance": True})
         extensions.append({"id": ext["id"], "target_key": ext["target_key"], "prior_records": prior_records, "current_trial_status": None if actual is None else actual["status"], "new_primaries": ext["new_primary_witnesses"], "actual_new_named_failures": [] if actual is None else [f for f in actual["all_failures"] if f["when"] == "call" and f["actual_assertion"] and any(match(f["nodeid"], p) for p in ext["new_primary_witnesses"])], "extra_global_planned_fault_credit": 0, "counts_limit": "Four globally planned same-payload rows have new named witnesses; actual prior execution/acceptance is listed per raw run, never inferred from planning."})
 
-    terminal_path = H4 / "launchers/R11-V5-170-CEF-result.json"
     terminal = terminal_path.exists() and result.get("completed_selected_rows") is True and result.get("source_unchanged") is True and result.get("private_fully_restored") is True
     status = "INCREMENTAL_SAVED_CHILD_AUDIT_TERMINAL_AND_WHOLE_RESTORE_PENDING"
     final_proof = None
@@ -213,8 +234,9 @@ def audit():
         pinned(terminal_path)
         pinned(RUN / "host-result.json")
         status = "RAW_NATIVE170_AUDITED_MANUAL_CAUSAL_CLOSURE_PENDING"
-    output = {"status": status, "phase_acceptance": False, "H4_credit": 0, "result_snapshot_sha256": digest(raw_result), "source_head": manifest["head"], "source_files": len(inv), "bundle_sha256": result["bundle_sha256"], "catalogue_sha256": digest(cat_raw), "dedup_sha256": digest(dedup_raw), "observed_native_status": result["status"], "selected_payload_trials": 170, "new_global_planned_faults": 166, "original_ready_rows_in_aliases": 180, "completed_child_rows_audited": len(row_reviews), "pending_rows": sorted(set(ready) - set(by_id)), "observed_summary": dict(Counter(row["status"] for row in row_reviews)), "baseline_groups_audited": len(baseline_rows), "baselines": baseline_rows, "fresh_child_pids": pids, "distinct_case_count": len(distinct), "execution_counts": dict(executions), "rows": row_reviews, "original_alias_specific_evidence": aliases, "global_planned_same_fault_new_witness_rows": extensions, "terminal_proof": final_proof, "whole_run_acceptance_pending": not terminal, "raw_artifact_sha256": pins, "review_limits": "Saved completed child artifacts only. Per-row call-phase named primary/XML/source/profile/import/backups/restore checked; original aliases require their own actual parameter failure. No rerun, process poll, project imports, producer/test edits or repeated361 audit. Final H4 credit requires manual exact causal review/root ledger acceptance; planning overlap is never accepted execution.", "helper_sha256": digest(Path(__file__).read_bytes())}
-    name = "handoff-runtime-review.json" if terminal else "handoff-incremental-review.json"
+    output = {"status": status, "phase_acceptance": False, "H4_credit": 0, "reused_frozen_review": {"path": "handoff-incremental-review.json", "sha256": digest(prior_raw), "children": 147, "baseline_groups": 120, "raw_pins_unchanged": True, "new_children_audited_here": len(row_reviews) - 147}, "result_snapshot_sha256": digest(raw_result), "source_head": manifest["head"], "source_files": len(inv), "bundle_sha256": result["bundle_sha256"], "catalogue_sha256": digest(cat_raw), "dedup_sha256": digest(dedup_raw), "observed_native_status": result["status"], "selected_payload_trials": 170, "new_global_planned_faults": 166, "original_ready_rows_in_aliases": 180, "completed_child_rows_audited": len(row_reviews), "pending_rows": sorted(set(ready) - set(by_id)), "observed_summary": dict(Counter(row["status"] for row in row_reviews)), "baseline_groups_audited": len(baseline_rows), "baselines": baseline_rows, "fresh_child_pids": pids, "distinct_case_count": len(distinct), "execution_counts": dict(executions), "rows": row_reviews, "original_alias_specific_evidence": aliases, "global_planned_same_fault_new_witness_rows": extensions, "terminal_proof": final_proof, "whole_run_acceptance_pending": not terminal, "raw_artifact_sha256": pins, "review_limits": "Saved completed child artifacts only. Prior147 reviews and120 baselines reused by frozen receipt+raw byte pins; only remaining23 children newly audited. Per-row call-phase named primary/XML/source/profile/import/backups/restore checked; original aliases require their own actual parameter failure. No rerun, process poll, project imports, producer/test edits or repeated361 audit. Final H4 credit requires manual exact causal review/root ledger acceptance; planning overlap is never accepted execution.", "helper_sha256": digest(Path(__file__).read_bytes())}
+    assert terminal, "Final output requires completed host/source/private proof"
+    name = "handoff-runtime-review.json"
     (PACK / name).write_bytes((json.dumps(output, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     print(json.dumps({"receipt": name, "sha256": digest((PACK / name).read_bytes()), "status": status, "rows": len(row_reviews), "baselines": len(baseline_rows), "summary": output["observed_summary"], "alias_holds": [a["alias"] for a in aliases if a["witness_status"] == "ALIAS_NO_ACTUAL_NAMED_FAILURE_HOLD"]}))
 

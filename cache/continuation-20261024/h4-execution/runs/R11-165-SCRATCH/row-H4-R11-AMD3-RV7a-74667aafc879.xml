@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.958" timestamp="2026-10-24T09:02:57.802377+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_approves_a_cluster_or_family_scope[cluster]" time="0.038" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_approves_a_cluster_or_family_scope[family]" time="0.012"><failure message="AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED', 'reason_codes': [], 'binding_constraint': None, 'approved_quantity': '1.000', 'approved_notional_usd': '100.00000000', 'approved_notional_fraction': '0.010000000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000100000000'}&#10;  &#10;  Common items:&#10;  {'binding_constraint': None}&#10;  Differing items:&#10;  {'approved_quantity': None} != {'approved_quantity': '1.000'}&#10;  {'effective_leverage': None} != {'effective_leverage': 1}&#10;  {'decision': 'REJECTED'} != {'decision': 'APPROVED'}&#10;  {'approved_notional_usd': None} != {'approved_notional_usd': '100.00000000'}&#10;  {'max_loss_fraction': None} != {'max_loss_fraction': '0.000100000000'}&#10;  {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']} != {'reason_codes': []}&#10;  {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.010000000000'}&#10;  &#10;  Full diff:&#10;    {&#10;  -     'decision': 'APPROVED',&#10;  ?                  --- ^^&#10;  +     'decision': 'REJECTED',&#10;  ?                   ^^^^^&#10;  -     'reason_codes': [],&#10;  ?                      --&#10;  +     'reason_codes': [&#10;  +         'RISK.NO_BRAIN_AUTHORITY',&#10;  +     ],&#10;        'binding_constraint': None,&#10;  -     'approved_quantity': '1.000',&#10;  ?                          ^^^^^^^&#10;  +     'approved_quantity': None,&#10;  ?                          ^^^^&#10;  -     'approved_notional_usd': '100.00000000',&#10;  ?                              ^^^^^^^^^^^^^^&#10;  +     'approved_notional_usd': None,&#10;  ?                              ^^^^&#10;  -     'approved_notional_fraction': '0.010000000000',&#10;  ?                                   ^^^^^^^^^^^^^^^^&#10;  +     'approved_notional_fraction': None,&#10;  ?                                   ^^^^&#10;  -     'effective_leverage': 1,&#10;  ?                           ^&#10;  +     'effective_leverage': None,&#10;  ?                           ^^^^&#10;  -     'max_loss_fraction': '0.000100000000',&#10;  +     'max_loss_fraction': None,&#10;    }">scope = {'symbols': [], 'clusters': [], 'families': ['CRYPTO_PERPETUAL'], 'excluded_symbols': [], ...}
+
+    @pytest.mark.parametrize(
+        "scope",
+        [
+            _scope(clusters=[{"name": "majors", "symbols": ["BTCUSDT", "ETHUSDT"]}]),
+            _scope(families=["CRYPTO_PERPETUAL"]),
+            _scope(
+                families=["CRYPTO_PERPETUAL"], excluded_symbols=["ETHUSDT"], sides=["SHORT", "LONG"]
+            ),
+        ],
+        ids=["cluster", "family", "family-excluding-another-both-sides"],
+    )
+    def test_decide_golden_approves_a_cluster_or_family_scope(scope: dict[str, Any]) -&gt; None:
+        """AMENDMENT 3: a scope covers the symbol through a listed cluster or a listed family as well
+        as by name. Registered as written, such an AI entry is the golden approval."""
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, scope=scope)
+&gt;       _assert_approved(case, decide(*case))
+
+tests/unit/risk/test_engine_mutation_guards.py:708: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _assert_approved(case: FamilyCase, answer: GateAnswer) -&gt; None:
+        dump = answer.verdict.model_dump(mode="json")
+&gt;       assert {name: dump[name] for name in APPROVED_ENTRY} == APPROVED_ENTRY
+E       AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED', 'reason_codes': [], 'binding_constraint': None, 'approved_quantity': '1.000', 'approved_notional_usd': '100.00000000', 'approved_notional_fraction': '0.010000000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000100000000'}
+E         
+E         Common items:
+E         {'binding_constraint': None}
+E         Differing items:
+E         {'approved_quantity': None} != {'approved_quantity': '1.000'}
+E         {'effective_leverage': None} != {'effective_leverage': 1}
+E         {'decision': 'REJECTED'} != {'decision': 'APPROVED'}
+E         {'approved_notional_usd': None} != {'approved_notional_usd': '100.00000000'}
+E         {'max_loss_fraction': None} != {'max_loss_fraction': '0.000100000000'}
+E         {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']} != {'reason_codes': []}
+E         {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.010000000000'}
+E         
+E         Full diff:
+E           {
+E         -     'decision': 'APPROVED',
+E         ?                  --- ^^
+E         +     'decision': 'REJECTED',
+E         ?                   ^^^^^
+E         -     'reason_codes': [],
+E         ?                      --
+E         +     'reason_codes': [
+E         +         'RISK.NO_BRAIN_AUTHORITY',
+E         +     ],
+E               'binding_constraint': None,
+E         -     'approved_quantity': '1.000',
+E         ?                          ^^^^^^^
+E         +     'approved_quantity': None,
+E         ?                          ^^^^
+E         -     'approved_notional_usd': '100.00000000',
+E         ?                              ^^^^^^^^^^^^^^
+E         +     'approved_notional_usd': None,
+E         ?                              ^^^^
+E         -     'approved_notional_fraction': '0.010000000000',
+E         ?                                   ^^^^^^^^^^^^^^^^
+E         +     'approved_notional_fraction': None,
+E         ?                                   ^^^^
+E         -     'effective_leverage': 1,
+E         ?                           ^
+E         +     'effective_leverage': None,
+E         ?                           ^^^^
+E         -     'max_loss_fraction': '0.000100000000',
+E         +     'max_loss_fraction': None,
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_approves_a_cluster_or_family_scope[family-excluding-another-both-sides]" time="0.013"><failure message="AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED', 'reason_codes': [], 'binding_constraint': None, 'approved_quantity': '1.000', 'approved_notional_usd': '100.00000000', 'approved_notional_fraction': '0.010000000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000100000000'}&#10;  &#10;  Common items:&#10;  {'binding_constraint': None}&#10;  Differing items:&#10;  {'approved_quantity': None} != {'approved_quantity': '1.000'}&#10;  {'effective_leverage': None} != {'effective_leverage': 1}&#10;  {'decision': 'REJECTED'} != {'decision': 'APPROVED'}&#10;  {'approved_notional_usd': None} != {'approved_notional_usd': '100.00000000'}&#10;  {'max_loss_fraction': None} != {'max_loss_fraction': '0.000100000000'}&#10;  {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']} != {'reason_codes': []}&#10;  {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.010000000000'}&#10;  &#10;  Full diff:&#10;    {&#10;  -     'decision': 'APPROVED',&#10;  ?                  --- ^^&#10;  +     'decision': 'REJECTED',&#10;  ?                   ^^^^^&#10;  -     'reason_codes': [],&#10;  ?                      --&#10;  +     'reason_codes': [&#10;  +         'RISK.NO_BRAIN_AUTHORITY',&#10;  +     ],&#10;        'binding_constraint': None,&#10;  -     'approved_quantity': '1.000',&#10;  ?                          ^^^^^^^&#10;  +     'approved_quantity': None,&#10;  ?                          ^^^^&#10;  -     'approved_notional_usd': '100.00000000',&#10;  ?                              ^^^^^^^^^^^^^^&#10;  +     'approved_notional_usd': None,&#10;  ?                              ^^^^&#10;  -     'approved_notional_fraction': '0.010000000000',&#10;  ?                                   ^^^^^^^^^^^^^^^^&#10;  +     'approved_notional_fraction': None,&#10;  ?                                   ^^^^&#10;  -     'effective_leverage': 1,&#10;  ?                           ^&#10;  +     'effective_leverage': None,&#10;  ?                           ^^^^&#10;  -     'max_loss_fraction': '0.000100000000',&#10;  +     'max_loss_fraction': None,&#10;    }">scope = {'symbols': [], 'clusters': [], 'families': ['CRYPTO_PERPETUAL'], 'excluded_symbols': ['ETHUSDT'], ...}
+
+    @pytest.mark.parametrize(
+        "scope",
+        [
+            _scope(clusters=[{"name": "majors", "symbols": ["BTCUSDT", "ETHUSDT"]}]),
+            _scope(families=["CRYPTO_PERPETUAL"]),
+            _scope(
+                families=["CRYPTO_PERPETUAL"], excluded_symbols=["ETHUSDT"], sides=["SHORT", "LONG"]
+            ),
+        ],
+        ids=["cluster", "family", "family-excluding-another-both-sides"],
+    )
+    def test_decide_golden_approves_a_cluster_or_family_scope(scope: dict[str, Any]) -&gt; None:
+        """AMENDMENT 3: a scope covers the symbol through a listed cluster or a listed family as well
+        as by name. Registered as written, such an AI entry is the golden approval."""
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, scope=scope)
+&gt;       _assert_approved(case, decide(*case))
+
+tests/unit/risk/test_engine_mutation_guards.py:708: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _assert_approved(case: FamilyCase, answer: GateAnswer) -&gt; None:
+        dump = answer.verdict.model_dump(mode="json")
+&gt;       assert {name: dump[name] for name in APPROVED_ENTRY} == APPROVED_ENTRY
+E       AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED', 'reason_codes': [], 'binding_constraint': None, 'approved_quantity': '1.000', 'approved_notional_usd': '100.00000000', 'approved_notional_fraction': '0.010000000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000100000000'}
+E         
+E         Common items:
+E         {'binding_constraint': None}
+E         Differing items:
+E         {'approved_quantity': None} != {'approved_quantity': '1.000'}
+E         {'effective_leverage': None} != {'effective_leverage': 1}
+E         {'decision': 'REJECTED'} != {'decision': 'APPROVED'}
+E         {'approved_notional_usd': None} != {'approved_notional_usd': '100.00000000'}
+E         {'max_loss_fraction': None} != {'max_loss_fraction': '0.000100000000'}
+E         {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']} != {'reason_codes': []}
+E         {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.010000000000'}
+E         
+E         Full diff:
+E           {
+E         -     'decision': 'APPROVED',
+E         ?                  --- ^^
+E         +     'decision': 'REJECTED',
+E         ?                   ^^^^^
+E         -     'reason_codes': [],
+E         ?                      --
+E         +     'reason_codes': [
+E         +         'RISK.NO_BRAIN_AUTHORITY',
+E         +     ],
+E               'binding_constraint': None,
+E         -     'approved_quantity': '1.000',
+E         ?                          ^^^^^^^
+E         +     'approved_quantity': None,
+E         ?                          ^^^^
+E         -     'approved_notional_usd': '100.00000000',
+E         ?                              ^^^^^^^^^^^^^^
+E         +     'approved_notional_usd': None,
+E         ?                              ^^^^
+E         -     'approved_notional_fraction': '0.010000000000',
+E         ?                                   ^^^^^^^^^^^^^^^^
+E         +     'approved_notional_fraction': None,
+E         ?                                   ^^^^
+E         -     'effective_leverage': 1,
+E         ?                           ^
+E         +     'effective_leverage': None,
+E         ?                           ^^^^
+E         -     'max_loss_fraction': '0.000100000000',
+E         +     'max_loss_fraction': None,
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:539: AssertionError</failure></testcase></testsuite></testsuites>

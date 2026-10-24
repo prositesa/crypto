@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.442" timestamp="2026-10-24T09:02:53.952531+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_scales_by_the_registered_size_factor[size_factor0-0.500-50.00000000-0.005000000000-0.000050000000]" time="0.037"><failure message="AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED_CLIPPED', 'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'], 'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE', 'approved_quantity': '0.500', 'approved_notional_usd': '50.00000000', 'approved_notional_fraction': '0.005000000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000050000000'}&#10;  &#10;  Differing items:&#10;  {'binding_constraint': None} != {'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE'}&#10;  {'approved_quantity': None} != {'approved_quantity': '0.500'}&#10;  {'effective_leverage': None} != {'effective_leverage': 1}&#10;  {'decision': 'REJECTED'} != {'decision': 'APPROVED_CLIPPED'}&#10;  {'approved_notional_usd': None} != {'approved_notional_usd': '50.00000000'}&#10;  {'max_loss_fraction': None} != {'max_loss_fraction': '0.000050000000'}&#10;  {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED']}&#10;  {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.005000000000'}&#10;  &#10;  Full diff:&#10;    {&#10;  -     'decision': 'APPROVED_CLIPPED',&#10;  ?                  --- -- ^^ ^^^^&#10;  +     'decision': 'REJECTED',&#10;  ?                    ^^ ^&#10;        'reason_codes': [&#10;  +         'RISK.CALC_FAILURE',&#10;  -         'RISK.LIMIT_RISK_PER_TRADE',&#10;  -         'RISK.SIZE_CLIPPED',&#10;        ],&#10;  -     'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE',&#10;  +     'binding_constraint': None,&#10;  -     'approved_quantity': '0.500',&#10;  ?                          ^^^^^^^&#10;  +     'approved_quantity': None,&#10;  ?                          ^^^^&#10;  -     'approved_notional_usd': '50.00000000',&#10;  ?                              ^^^^^^^^^^^^^&#10;  +     'approved_notional_usd': None,&#10;  ?                              ^^^^&#10;  -     'approved_notional_fraction': '0.005000000000',&#10;  ?                                   ^^^^^^^^^^^^^^^^&#10;  +     'approved_notional_fraction': None,&#10;  ?                                   ^^^^&#10;  -     'effective_leverage': 1,&#10;  ?                           ^&#10;  +     'effective_leverage': None,&#10;  ?                           ^^^^&#10;  -     'max_loss_fraction': '0.000050000000',&#10;  +     'max_loss_fraction': None,&#10;    }">size_factor = Decimal('0.5'), quantity = '0.500', notional = '50.00000000'
+fraction = '0.005000000000', max_loss = '0.000050000000'
+
+    @pytest.mark.parametrize(
+        ("size_factor", "quantity", "notional", "fraction", "max_loss"),
+        [
+            (D(".5"), "0.500", "50.00000000", "0.005000000000", "0.000050000000"),
+            (D(".75"), "0.750", "75.00000000", "0.007500000000", "0.000075000000"),
+        ],
+    )
+    def test_decide_golden_scales_by_the_registered_size_factor(
+        size_factor: Decimal, quantity: str, notional: str, fraction: str, max_loss: str
+    ) -&gt; None:
+        """AMD8 M2: the size factor the safe box registered for the authority scales the entry. The
+        1-unit request (1 USD at risk) is clipped to ``size_factor`` units, which the independent
+        verifier accepts, and the same approval resealed at the full unit is refused."""
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, row={"size_factor": size_factor})
+        answer = decide(*case)
+        dump = answer.verdict.model_dump(mode="json")
+        expected = {
+            "decision": "APPROVED_CLIPPED",
+            "reason_codes": ["RISK.LIMIT_RISK_PER_TRADE", "RISK.SIZE_CLIPPED"],
+            "binding_constraint": "RISK.LIMIT_RISK_PER_TRADE",
+            "approved_quantity": quantity,
+            "approved_notional_usd": notional,
+            "approved_notional_fraction": fraction,
+            "effective_leverage": 1,
+            "max_loss_fraction": max_loss,
+        }
+&gt;       assert {name: dump[name] for name in expected} == expected
+E       AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED_CLIPPED', 'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'], 'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE', 'approved_quantity': '0.500', 'approved_notional_usd': '50.00000000', 'approved_notional_fraction': '0.005000000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000050000000'}
+E         
+E         Differing items:
+E         {'binding_constraint': None} != {'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE'}
+E         {'approved_quantity': None} != {'approved_quantity': '0.500'}
+E         {'effective_leverage': None} != {'effective_leverage': 1}
+E         {'decision': 'REJECTED'} != {'decision': 'APPROVED_CLIPPED'}
+E         {'approved_notional_usd': None} != {'approved_notional_usd': '50.00000000'}
+E         {'max_loss_fraction': None} != {'max_loss_fraction': '0.000050000000'}
+E         {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED']}
+E         {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.005000000000'}
+E         
+E         Full diff:
+E           {
+E         -     'decision': 'APPROVED_CLIPPED',
+E         ?                  --- -- ^^ ^^^^
+E         +     'decision': 'REJECTED',
+E         ?                    ^^ ^
+E               'reason_codes': [
+E         +         'RISK.CALC_FAILURE',
+E         -         'RISK.LIMIT_RISK_PER_TRADE',
+E         -         'RISK.SIZE_CLIPPED',
+E               ],
+E         -     'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE',
+E         +     'binding_constraint': None,
+E         -     'approved_quantity': '0.500',
+E         ?                          ^^^^^^^
+E         +     'approved_quantity': None,
+E         ?                          ^^^^
+E         -     'approved_notional_usd': '50.00000000',
+E         ?                              ^^^^^^^^^^^^^
+E         +     'approved_notional_usd': None,
+E         ?                              ^^^^
+E         -     'approved_notional_fraction': '0.005000000000',
+E         ?                                   ^^^^^^^^^^^^^^^^
+E         +     'approved_notional_fraction': None,
+E         ?                                   ^^^^
+E         -     'effective_leverage': 1,
+E         ?                           ^
+E         +     'effective_leverage': None,
+E         ?                           ^^^^
+E         -     'max_loss_fraction': '0.000050000000',
+E         +     'max_loss_fraction': None,
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:737: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_scales_by_the_registered_size_factor[size_factor1-0.750-75.00000000-0.007500000000-0.000075000000]" time="0.032"><failure message="AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED_CLIPPED', 'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'], 'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE', 'approved_quantity': '0.750', 'approved_notional_usd': '75.00000000', 'approved_notional_fraction': '0.007500000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000075000000'}&#10;  &#10;  Differing items:&#10;  {'binding_constraint': None} != {'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE'}&#10;  {'approved_quantity': None} != {'approved_quantity': '0.750'}&#10;  {'effective_leverage': None} != {'effective_leverage': 1}&#10;  {'decision': 'REJECTED'} != {'decision': 'APPROVED_CLIPPED'}&#10;  {'approved_notional_usd': None} != {'approved_notional_usd': '75.00000000'}&#10;  {'max_loss_fraction': None} != {'max_loss_fraction': '0.000075000000'}&#10;  {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED']}&#10;  {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.007500000000'}&#10;  &#10;  Full diff:&#10;    {&#10;  -     'decision': 'APPROVED_CLIPPED',&#10;  ?                  --- -- ^^ ^^^^&#10;  +     'decision': 'REJECTED',&#10;  ?                    ^^ ^&#10;        'reason_codes': [&#10;  +         'RISK.CALC_FAILURE',&#10;  -         'RISK.LIMIT_RISK_PER_TRADE',&#10;  -         'RISK.SIZE_CLIPPED',&#10;        ],&#10;  -     'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE',&#10;  +     'binding_constraint': None,&#10;  -     'approved_quantity': '0.750',&#10;  ?                          ^^^^^^^&#10;  +     'approved_quantity': None,&#10;  ?                          ^^^^&#10;  -     'approved_notional_usd': '75.00000000',&#10;  ?                              ^^^^^^^^^^^^^&#10;  +     'approved_notional_usd': None,&#10;  ?                              ^^^^&#10;  -     'approved_notional_fraction': '0.007500000000',&#10;  ?                                   ^^^^^^^^^^^^^^^^&#10;  +     'approved_notional_fraction': None,&#10;  ?                                   ^^^^&#10;  -     'effective_leverage': 1,&#10;  ?                           ^&#10;  +     'effective_leverage': None,&#10;  ?                           ^^^^&#10;  -     'max_loss_fraction': '0.000075000000',&#10;  +     'max_loss_fraction': None,&#10;    }">size_factor = Decimal('0.75'), quantity = '0.750', notional = '75.00000000'
+fraction = '0.007500000000', max_loss = '0.000075000000'
+
+    @pytest.mark.parametrize(
+        ("size_factor", "quantity", "notional", "fraction", "max_loss"),
+        [
+            (D(".5"), "0.500", "50.00000000", "0.005000000000", "0.000050000000"),
+            (D(".75"), "0.750", "75.00000000", "0.007500000000", "0.000075000000"),
+        ],
+    )
+    def test_decide_golden_scales_by_the_registered_size_factor(
+        size_factor: Decimal, quantity: str, notional: str, fraction: str, max_loss: str
+    ) -&gt; None:
+        """AMD8 M2: the size factor the safe box registered for the authority scales the entry. The
+        1-unit request (1 USD at risk) is clipped to ``size_factor`` units, which the independent
+        verifier accepts, and the same approval resealed at the full unit is refused."""
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, row={"size_factor": size_factor})
+        answer = decide(*case)
+        dump = answer.verdict.model_dump(mode="json")
+        expected = {
+            "decision": "APPROVED_CLIPPED",
+            "reason_codes": ["RISK.LIMIT_RISK_PER_TRADE", "RISK.SIZE_CLIPPED"],
+            "binding_constraint": "RISK.LIMIT_RISK_PER_TRADE",
+            "approved_quantity": quantity,
+            "approved_notional_usd": notional,
+            "approved_notional_fraction": fraction,
+            "effective_leverage": 1,
+            "max_loss_fraction": max_loss,
+        }
+&gt;       assert {name: dump[name] for name in expected} == expected
+E       AssertionError: assert {'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'max_loss_fraction': None} == {'decision': 'APPROVED_CLIPPED', 'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'], 'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE', 'approved_quantity': '0.750', 'approved_notional_usd': '75.00000000', 'approved_notional_fraction': '0.007500000000', 'effective_leverage': 1, 'max_loss_fraction': '0.000075000000'}
+E         
+E         Differing items:
+E         {'binding_constraint': None} != {'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE'}
+E         {'approved_quantity': None} != {'approved_quantity': '0.750'}
+E         {'effective_leverage': None} != {'effective_leverage': 1}
+E         {'decision': 'REJECTED'} != {'decision': 'APPROVED_CLIPPED'}
+E         {'approved_notional_usd': None} != {'approved_notional_usd': '75.00000000'}
+E         {'max_loss_fraction': None} != {'max_loss_fraction': '0.000075000000'}
+E         {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED']}
+E         {'approved_notional_fraction': None} != {'approved_notional_fraction': '0.007500000000'}
+E         
+E         Full diff:
+E           {
+E         -     'decision': 'APPROVED_CLIPPED',
+E         ?                  --- -- ^^ ^^^^
+E         +     'decision': 'REJECTED',
+E         ?                    ^^ ^
+E               'reason_codes': [
+E         +         'RISK.CALC_FAILURE',
+E         -         'RISK.LIMIT_RISK_PER_TRADE',
+E         -         'RISK.SIZE_CLIPPED',
+E               ],
+E         -     'binding_constraint': 'RISK.LIMIT_RISK_PER_TRADE',
+E         +     'binding_constraint': None,
+E         -     'approved_quantity': '0.750',
+E         ?                          ^^^^^^^
+E         +     'approved_quantity': None,
+E         ?                          ^^^^
+E         -     'approved_notional_usd': '75.00000000',
+E         ?                              ^^^^^^^^^^^^^
+E         +     'approved_notional_usd': None,
+E         ?                              ^^^^
+E         -     'approved_notional_fraction': '0.007500000000',
+E         ?                                   ^^^^^^^^^^^^^^^^
+E         +     'approved_notional_fraction': None,
+E         ?                                   ^^^^
+E         -     'effective_leverage': 1,
+E         ?                           ^
+E         +     'effective_leverage': None,
+E         ?                           ^^^^
+E         -     'max_loss_fraction': '0.000075000000',
+E         +     'max_loss_fraction': None,
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:737: AssertionError</failure></testcase></testsuite></testsuites>

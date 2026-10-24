@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="12" time="0.562" timestamp="2026-10-24T04:25:05.412117+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[version]" time="0.036" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[bool_version]" time="0.032" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[extra]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_policy]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_method]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_method]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_pair]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_stress]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[backward_days]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[scenario_hash]" time="0.039"><failure message="Failed: DID NOT RAISE ValidationError">bad = 'scenario_hash'
+
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            "version",
+            "bool_version",
+            "extra",
+            "missing_policy",
+            "unknown_method",
+            "missing_method",
+            "duplicate_pair",
+            "duplicate_stress",
+            "backward_days",
+            "scenario_hash",
+            "unknown_volatility",
+            "noncanonical_guard",
+        ],
+    )
+    def test_even_rehashed_structurally_invalid_contexts_fail_closed(bad: str) -&gt; None:
+        document = _document(_capture(_case()))
+        payload = document["payload"]
+        derived, policy = payload["derived"], payload["policy"]
+        if bad == "version":
+            payload["version"] = CONTEXT_VERSION + 1
+        elif bad == "bool_version":
+            payload["version"] = True
+        elif bad == "extra":
+            policy["guessed_freshness"] = 1
+        elif bad == "missing_policy":
+            policy.pop("max_guard_age_ns")
+        elif bad == "unknown_method":
+            policy["method"]["values"]["risk.inv.ewma_lambda"] = "0.9"
+        elif bad == "missing_method":
+            policy["method"]["values"].pop("risk.inv.vol_half_life_bars")
+        elif bad == "duplicate_pair":
+            derived["matrix"]["pairs"].append(derived["matrix"]["pairs"][0])
+        elif bad == "duplicate_stress":
+            derived["stress"].append(derived["stress"][0])
+        elif bad == "backward_days":
+            derived["scenarios"]["days"].reverse()
+        elif bad == "scenario_hash":
+            derived["scenario_set_hash"] = BAD_HASH
+        elif bad == "unknown_volatility":
+            derived["instruments"][0]["volatility"]["sigma_now"] = None
+        else:
+            policy["guard_wire"] = " " + policy["guard_wire"]
+        data, digest = _resealed(document)
+&gt;       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_r10_replay_context.py:387: Failed</failure></testcase><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_volatility]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[noncanonical_guard]" time="0.027" /></testsuite></testsuites>

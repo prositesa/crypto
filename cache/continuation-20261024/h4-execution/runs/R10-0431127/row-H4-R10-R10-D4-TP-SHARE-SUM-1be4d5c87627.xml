@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.523" timestamp="2026-10-24T04:25:11.083481+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_numeric_context" name="test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it" time="0.001"><failure message="Failed: DID NOT RAISE ValidationError">def test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it() -&gt; None:
+        fractions = (*FRACTIONS[:2], "0.3333333333333333333333333335")
+        assert sum((Fraction(value) for value in fractions), Fraction(0)) == 1 + Fraction(1, 10**28)
+        levels = [
+            {"trigger_price": trigger, "fraction_of_position": fraction}
+            for trigger, fraction in zip(("85000", "86000", "87000"), fractions, strict=True)
+        ]
+        with (
+            localcontext(Context(prec=6, rounding=ROUND_DOWN)),
+&gt;           pytest.raises(ValidationError, match="close more than the position"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ):
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_r10_numeric_context.py:145: Failed</failure></testcase></testsuite></testsuites>

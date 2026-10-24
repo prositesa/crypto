@@ -6,7 +6,7 @@ import sys
 
 cache = Path('C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024')
 label = sys.argv[1]
-assert label in {'OWN20-0431127', 'R10-0431127'}
+assert label in {'OWN20-0431127', 'R10-0431127', 'R9-0431127'}
 bundle = cache / 'h4-execution/bundles' / label
 bundle_raw = (bundle / 'bundle.json').read_bytes()
 bundle_pin = hashlib.sha256(bundle_raw).hexdigest()

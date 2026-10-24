@@ -1,0 +1,50 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[inverse_perpetual]",
+   "kind": "failed",
+   "fingerprint": "916268cd89e32cfc45bc223376990033442969e5499ca870369997f31754a321",
+   "lines": [
+    "E           AssertionError: assert None is not None",
+    "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approve",
+    "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_not"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[inverse_delivery]",
+   "kind": "failed",
+   "fingerprint": "2252154e3159390f9bb3d740c0d38e206df312b45ed728393d4b0cae364f1534",
+   "lines": [
+    "E           AssertionError: assert None is not None",
+    "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approve",
+    "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_not"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[high_price_multi_tp]",
+   "kind": "failed",
+   "fingerprint": "2be8066e06c10bd70c4b5ac157a07d854a304fe89308c5e0a6175723f86eee7c",
+   "lines": [
+    "E           AssertionError: assert None is not None",
+    "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_",
+    "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notio"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[tiny_grid_multi_tp]",
+   "kind": "failed",
+   "fingerprint": "19d4a248f549ce0f0832bb4ad625ade5aa4060e5fdc3f36e7c0b86bd8ae48c29",
+   "lines": [
+    "E           AssertionError: assert None is not None",
+    "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_",
+    "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notio"
+   ]
+  }
+ ],
+ "skips": {}
+}

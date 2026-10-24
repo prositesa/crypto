@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.356" timestamp="2026-10-24T04:25:13.952718+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_numeric_context" name="test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step" time="0.002"><failure message="Failed: DID NOT RAISE ValidationError">def test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step() -&gt; None:
+        fractions = (*FRACTIONS[:2], "0.3333333333333333333333333335")
+        assert sum((Fraction(value) for value in fractions), Fraction(0)) == 1 + Fraction(1, 10**28)
+        levels = tuple(
+            TakeProfitPlan(
+                order_type="TAKE_PROFIT_MARKET", trigger_price=D(trigger), quantity=D(amount)
+            )
+            for trigger, amount in zip(("85000", "86000", "87000"), fractions, strict=True)
+        )
+        with (
+            localcontext(Context(prec=6, rounding=ROUND_DOWN)),
+&gt;           pytest.raises(ValidationError, match="close more than the entry"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ):
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_r10_numeric_context.py:167: Failed</failure></testcase></testsuite></testsuites>

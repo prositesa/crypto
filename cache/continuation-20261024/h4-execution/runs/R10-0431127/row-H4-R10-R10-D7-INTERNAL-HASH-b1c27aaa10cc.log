@@ -1,0 +1,33 @@
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[hash] _
+
+bad = 'hash'
+
+    @pytest.mark.parametrize("bad", ["hash", "external_hash", "whitespace", "duplicate_key", "float"])
+    def test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference(
+        bad: str,
+    ) -> None:
+        context = _capture(_case())
+        document = _document(context)
+        expected_hash = context.context_hash
+        if bad == "hash":
+            document["payload"]["record_at_utc_ns"] += 1
+            data = canonical_bytes(document)
+        elif bad == "external_hash":
+            data, expected_hash = context.to_bytes(), BAD_HASH
+        elif bad == "whitespace":
+            data = b" " + context.to_bytes()
+        elif bad == "duplicate_key":
+            data = b'{"context_hash":"' + BAD_HASH.encode("ascii") + b'",' + context.to_bytes()[1:]
+        else:
+            document["payload"]["policy"]["fence_margin"] = 0.02
+            data = json.dumps(document).encode("ascii")
+>       with pytest.raises((ValueError, ValidationError, CanonicalJsonError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ValueError, ValidationError, CanonicalJsonError)
+
+tests/unit/risk/test_r10_replay_context.py:410: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[hash]
+1 failed, 4 passed in 0.40s

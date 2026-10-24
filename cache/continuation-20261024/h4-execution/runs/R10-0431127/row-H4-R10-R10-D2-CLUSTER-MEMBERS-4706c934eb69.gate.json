@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 11
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[cluster_members]",
+   "kind": "failed",
+   "fingerprint": "1fb538fd570ee3f5ba2b9b58f14deea17f386b7ec225bf6431e37fb8ece1aa55",
+   "lines": [
+    "E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+   "kind": "failed",
+   "fingerprint": "1fb538fd570ee3f5ba2b9b58f14deea17f386b7ec225bf6431e37fb8ece1aa55",
+   "lines": [
+    "E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)"
+   ]
+  }
+ ],
+ "skips": {}
+}

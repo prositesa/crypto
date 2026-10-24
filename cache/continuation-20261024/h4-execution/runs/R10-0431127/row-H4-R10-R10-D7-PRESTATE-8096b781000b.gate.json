@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+   "kind": "failed",
+   "fingerprint": "95d19f9b0eff7fb025789f3e0618cc6ce3639f278b7342cd483390e07974cb62",
+   "lines": [
+    "E       AssertionError: assert Decimal('1.000') == Decimal('0.8')",
+    "E        +  where Decimal('1.000') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='76a0398fc53a66a639240bbd53604122e957c46250cec386bda8ac8cdc5803b9', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('1.000'), quantity_step=Deci",
+    "E        +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='76a0398fc53a66a639240bbd53604122e957c46250cec386bda8ac8cdc5803b9', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('1.000'), quantity_step=Decimal('0.001'), ord",
+    "E        +      where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('1.000'), approved_notional_usd=Decimal('100.00000000'), ap",
+    "E        +  and   Decimal('0.8') = D('.8')"
+   ]
+  }
+ ],
+ "skips": {}
+}

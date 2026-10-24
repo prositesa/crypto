@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[policy]",
+   "kind": "failed",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[derived]",
+   "kind": "failed",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  }
+ ],
+ "skips": {}
+}

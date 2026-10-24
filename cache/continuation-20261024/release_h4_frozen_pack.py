@@ -5,7 +5,7 @@ import sys
 
 cache = Path('C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024')
 label = sys.argv[1]
-assert label in {'OWN20-0431127', 'R10-0431127'}
+assert label in {'OWN20-0431127', 'R10-0431127', 'R9-0431127'}
 runtime_path = cache / 'h4-execution/validation/handoff-runtime-review.json'
 runtime_raw = runtime_path.read_bytes()
 runtime = json.loads(runtime_raw)
@@ -16,7 +16,8 @@ bundle = cache / 'h4-execution/bundles' / label
 raw = (bundle / 'bundle.json').read_bytes()
 pin = hashlib.sha256(raw).hexdigest()
 expected = {'OWN20-0431127': 'd78496fecab2420bc5ea8797eb6ecdfaddf53233b8bb00248bc6daa89963a755',
-            'R10-0431127': '4a9eafa3f19f4b5655f91cd59525048407b2e2957b67166ac602c09bea641ba1'}
+            'R10-0431127': '4a9eafa3f19f4b5655f91cd59525048407b2e2957b67166ac602c09bea641ba1',
+            'R9-0431127': '5b9ede4fea0b4c2836cb72a7d36c64a53cabfcf995f22854bbce75d77d934d7a'}
 assert pin == expected[label]
 data = json.loads(raw)
 assert data['purpose'] == 'h4' and data['source_head'] == '0431127aa1b6b7889d03898bb63f9b39ac77c50a'
@@ -35,12 +36,19 @@ if label.startswith('OWN20'):
     assert len(data['prepared_ready_rows']) == 20
     assert sum(row['status'] == 'BLOCKED' for row in pack['mutations']) == 4
     source_review = 'Root read all20 exact payloads, direct witnesses and numeric/admission/validation oracles; independent source/novelty review c1dbf507 CLOSED. No original catalogue edits.'
-else:
+elif label.startswith('R10'):
     review_path = cache / 'h4-execution/packs/r10-reviewed/review.json'
     assert hashlib.sha256(review_path.read_bytes()).hexdigest() == 'cf7bbc832c961545f5915259e04cff43de864bb3967bd779162ab0220e20be1b'
     assert len(data['prepared_ready_rows']) == 56
     assert sum(row['status'] == 'EQUIVALENT' for row in pack['mutations']) == 2
     source_review = 'Root reviewed typed/raw gate, record/replay/canonical/numeric payloads, preserved SESSION-NS zero-credit equivalences and exact P5 traversal reanchors. Author reviewed52 actual primary functions; all native candidates still require independent raw causal audit.'
+else:
+    review_path = cache / 'h4-execution/packs/r9-reviewed/receipt.json'
+    assert hashlib.sha256(review_path.read_bytes()).hexdigest() == 'e917f659e55f3e39505e3bfa6fdea6347fbc43f81b782f7dbd4501e0f525c978'
+    assert len(data['prepared_ready_rows']) == 130
+    assert sum(row['status'] == 'EQUIVALENT' for row in pack['mutations']) == 10
+    assert sum(row['status'] == 'BLOCKED' for row in pack['mutations']) == 2
+    source_review = 'Root reviewed all15 explicit lineage/context remaps and two per_unit equivalence-domain debts, old assertion-node provenance, current named witness protocol and exact scoped static pins. Venue CVaR stays in original _caps; extracted search/final-verifier/fence/current management body semantics retained without old producer transplant.130 native candidates need independent actual primary-cause audit;10 equivalences0credit,071/076BLOCKED.'
 receipt = {'release': 'BOUNDED_H4_PACK', 'bundle_sha256': pin, 'source_head': data['source_head'],
            'runtime_peer_sha256': hashlib.sha256(runtime_raw).hexdigest(),
            'pack_review_sha256': hashlib.sha256(review_path.read_bytes()).hexdigest(),

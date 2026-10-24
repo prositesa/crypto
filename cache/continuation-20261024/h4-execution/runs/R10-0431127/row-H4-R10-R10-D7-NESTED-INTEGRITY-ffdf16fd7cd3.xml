@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.229" timestamp="2026-10-24T04:24:56.975409+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity" time="0.027"><failure message="Failed: DID NOT RAISE ValueError">def test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity() -&gt; None:
+        context = _capture(_case())
+        document = _document(context)
+        guard_text = document["payload"]["policy"]["guard_wire"]
+        assert guard_text.encode("ascii") == encode(context.payload.policy.restore().guard)
+        context.payload.derived.scenarios.sigmas["BTC"] = D(".006")
+&gt;       with pytest.raises(ValueError, match=r"scenario hash|context hash"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_r10_replay_context.py:335: Failed</failure></testcase></testsuite></testsuites>

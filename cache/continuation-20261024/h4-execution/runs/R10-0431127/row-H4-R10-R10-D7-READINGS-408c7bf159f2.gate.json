@@ -1,0 +1,83 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[readings]",
+   "kind": "failed",
+   "fingerprint": "1d5677afdd3d0fe832f8528c2715c7806a17776d6df028012f260cf586197e27",
+   "lines": [
+    "E       assert '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35' != '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35'",
+    "E        +  where '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35' = DecisionContext(payload=_Payload(version=1, intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, ",
+    "E        +  and   '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35' = DecisionContext(payload=_Payload(version=1, intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, ",
+    "E        +    where DecisionContext(payload=_Payload(version=1, intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction."
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[floored]",
+   "kind": "failed",
+   "fingerprint": "26b349984f14413812280357a7a311c04d68f7220abe47fb1c81e418cfc1b20f",
+   "lines": [
+    "E       AssertionError: assert InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), volatility=VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=True, readings=0), atr=AtrEstimate(quality=<VolQuality.OK: '",
+    "E",
+    "E         Matching attributes:",
+    "E         ['key', 'atr']",
+    "E         Differing attributes:",
+    "E         ['volatility']",
+    "E",
+    "E         Drill down into differing attribute volatility:",
+    "E           volatility: VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=True, readings=0) != VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decim",
+    "E",
+    "E           Matching attributes:",
+    "E           ['coin',",
+    "E            'quality',",
+    "E            'sigma_now',",
+    "E            'sigma_ref',",
+    "E            'sigma_1h',",
+    "E            'sigma_1d',",
+    "E            'sigma_floor',",
+    "E            'floored']",
+    "E           Differing attributes:",
+    "E           ['readings']",
+    "E",
+    "E           Drill down into differing attribute readings:",
+    "E             readings: 0 != 720"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[atr_bars]",
+   "kind": "failed",
+   "fingerprint": "61c465b4f1307d9d7f9adf540b0e22bedc178e5b6adff8623f917bdfb0468176",
+   "lines": [
+    "E       AssertionError: assert InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), volatility=VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=False, readings=0), atr=AtrEstimate(quality=<VolQuality.OK: ",
+    "E",
+    "E         Matching attributes:",
+    "E         ['key', 'atr']",
+    "E         Differing attributes:",
+    "E         ['volatility']",
+    "E",
+    "E         Drill down into differing attribute volatility:",
+    "E           volatility: VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=False, readings=0) != VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Deci",
+    "E",
+    "E           Matching attributes:",
+    "E           ['coin',",
+    "E            'quality',",
+    "E            'sigma_now',",
+    "E            'sigma_ref',",
+    "E            'sigma_1h',",
+    "E            'sigma_1d',",
+    "E            'sigma_floor',",
+    "E            'floored']",
+    "E           Differing attributes:",
+    "E           ['readings']",
+    "E",
+    "E           Drill down into differing attribute readings:",
+    "E             readings: 0 != 720"
+   ]
+  }
+ ],
+ "skips": {}
+}

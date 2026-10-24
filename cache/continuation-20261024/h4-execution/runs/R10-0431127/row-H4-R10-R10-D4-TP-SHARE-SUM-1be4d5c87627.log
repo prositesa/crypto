@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it _
+
+    def test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it() -> None:
+        fractions = (*FRACTIONS[:2], "0.3333333333333333333333333335")
+        assert sum((Fraction(value) for value in fractions), Fraction(0)) == 1 + Fraction(1, 10**28)
+        levels = [
+            {"trigger_price": trigger, "fraction_of_position": fraction}
+            for trigger, fraction in zip(("85000", "86000", "87000"), fractions, strict=True)
+        ]
+        with (
+            localcontext(Context(prec=6, rounding=ROUND_DOWN)),
+>           pytest.raises(ValidationError, match="close more than the position"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ):
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_r10_numeric_context.py:145: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it
+1 failed in 0.57s

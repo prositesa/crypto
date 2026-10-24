@@ -1,0 +1,60 @@
+.........F..                                                             [100%]
+=================================== FAILURES ===================================
+_ test_even_rehashed_structurally_invalid_contexts_fail_closed[scenario_hash] __
+
+bad = 'scenario_hash'
+
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            "version",
+            "bool_version",
+            "extra",
+            "missing_policy",
+            "unknown_method",
+            "missing_method",
+            "duplicate_pair",
+            "duplicate_stress",
+            "backward_days",
+            "scenario_hash",
+            "unknown_volatility",
+            "noncanonical_guard",
+        ],
+    )
+    def test_even_rehashed_structurally_invalid_contexts_fail_closed(bad: str) -> None:
+        document = _document(_capture(_case()))
+        payload = document["payload"]
+        derived, policy = payload["derived"], payload["policy"]
+        if bad == "version":
+            payload["version"] = CONTEXT_VERSION + 1
+        elif bad == "bool_version":
+            payload["version"] = True
+        elif bad == "extra":
+            policy["guessed_freshness"] = 1
+        elif bad == "missing_policy":
+            policy.pop("max_guard_age_ns")
+        elif bad == "unknown_method":
+            policy["method"]["values"]["risk.inv.ewma_lambda"] = "0.9"
+        elif bad == "missing_method":
+            policy["method"]["values"].pop("risk.inv.vol_half_life_bars")
+        elif bad == "duplicate_pair":
+            derived["matrix"]["pairs"].append(derived["matrix"]["pairs"][0])
+        elif bad == "duplicate_stress":
+            derived["stress"].append(derived["stress"][0])
+        elif bad == "backward_days":
+            derived["scenarios"]["days"].reverse()
+        elif bad == "scenario_hash":
+            derived["scenario_set_hash"] = BAD_HASH
+        elif bad == "unknown_volatility":
+            derived["instruments"][0]["volatility"]["sigma_now"] = None
+        else:
+            policy["guard_wire"] = " " + policy["guard_wire"]
+        data, digest = _resealed(document)
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_r10_replay_context.py:387: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed[scenario_hash]
+1 failed, 11 passed in 0.61s

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.348" timestamp="2026-10-24T04:25:08.466161+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[policy]" time="0.081"><failure message="Failed: DID NOT RAISE ValidationError">section = 'policy'
+
+    @pytest.mark.parametrize("section", ["policy", "derived"])
+    def test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores(
+        section: str,
+    ) -&gt; None:
+        case = _flat_case()
+        expected = approved_case(case)
+        context = _context(case)
+        assert canonical_json(context.replay().answer) == canonical_json(expected)
+        document: dict[str, Any] = json.loads(context.to_bytes())
+        values = document["payload"][section]["method"]["values"]
+        values["ui.benchmark"] = "3000"
+        # The registry factory deliberately ignores other namespaces. Its success
+        # isolates the stored codec's stronger EXACT keyset check from that factory.
+        assert RiskMethod.from_values(values) == case[5].method
+        digest = hashlib.sha256(canonical_bytes(document["payload"])).hexdigest()
+        document["context_hash"] = digest
+        assert digest != context.context_hash
+&gt;       with pytest.raises(ValidationError, match="exactly the declared method keys"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_r10_mutation_controls.py:422: Failed</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[derived]" time="0.074"><failure message="Failed: DID NOT RAISE ValidationError">section = 'derived'
+
+    @pytest.mark.parametrize("section", ["policy", "derived"])
+    def test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores(
+        section: str,
+    ) -&gt; None:
+        case = _flat_case()
+        expected = approved_case(case)
+        context = _context(case)
+        assert canonical_json(context.replay().answer) == canonical_json(expected)
+        document: dict[str, Any] = json.loads(context.to_bytes())
+        values = document["payload"][section]["method"]["values"]
+        values["ui.benchmark"] = "3000"
+        # The registry factory deliberately ignores other namespaces. Its success
+        # isolates the stored codec's stronger EXACT keyset check from that factory.
+        assert RiskMethod.from_values(values) == case[5].method
+        digest = hashlib.sha256(canonical_bytes(document["payload"])).hexdigest()
+        document["context_hash"] = digest
+        assert digest != context.context_hash
+&gt;       with pytest.raises(ValidationError, match="exactly the declared method keys"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_r10_mutation_controls.py:422: Failed</failure></testcase></testsuite></testsuites>

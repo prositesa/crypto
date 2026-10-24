@@ -50,7 +50,7 @@ def pins():
 
 if sys.argv[1] == "_pytest":
     run_name = sys.argv[2]
-    names = VENUE_NODES[-2:] if run_name == "precision-red" else VENUE_NODES[4:] if run_name == "typed" else VENUE_NODES
+    names = VENUE_NODES[-2:] if run_name == "precision-red" else VENUE_NODES[4:] if run_name.startswith("typed") else VENUE_NODES
     selected = [OWNED[0] + "::" + name for name in names]
     os.chdir(WORKTREE)
     sys.path[:0] = [str(WORKTREE / "src"), str(WORKTREE)]
@@ -88,7 +88,7 @@ env["PYTHONPATH"] = os.pathsep.join([str(WORKTREE / "src"), str(WORKTREE)])
 env["PYTHONDONTWRITEBYTECODE"] = "1"
 commands = (
     [(mode, [sys.executable, str(Path(__file__).resolve()), "_pytest", mode])]
-    if mode in {"venue", "precision-red", "typed"} else [
+    if mode in {"venue", "precision-red", "typed", "typed-final"} else [
         ("ruff", [sys.executable, "-m", "ruff", "check", "--cache-dir", str(EVIDENCE / "ruff"), *OWNED]),
         ("format", [sys.executable, "-m", "ruff", "format", "--check", *OWNED]),
         ("mypy", [sys.executable, "-m", "mypy", "--cache-dir", str(EVIDENCE / "mypy"), *OWNED]),
@@ -101,6 +101,6 @@ for name, command in commands:
         result = subprocess.run(command, cwd=WORKTREE, env=env, stdout=output, stderr=subprocess.STDOUT)
     results.append({"name": name, "command": command, "exit_code": result.returncode, "elapsed_seconds": time.perf_counter() - started})
 after = pins()
-save(mode + "-result.json", {"python": sys.executable, "worktree": str(WORKTREE), "before_pins": before, "after_pins": after, "pins_unchanged": before == after, "results": results, "selection": SELECTORS if mode in {"venue", "precision-red", "typed"} else OWNED})
+save(mode + "-result.json", {"python": sys.executable, "worktree": str(WORKTREE), "before_pins": before, "after_pins": after, "pins_unchanged": before == after, "results": results, "selection": SELECTORS if mode in {"venue", "precision-red", "typed", "typed-final"} else OWNED})
 print(json.dumps({"mode": mode, "pins_unchanged": before == after, "results": results}))
 sys.exit(0 if before == after and all(row["exit_code"] == 0 for row in results) else 1)

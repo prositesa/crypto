@@ -1,0 +1,59 @@
+{
+  "status": "OPEN_PENDING_TYPED_EXCEPTION_IDENTITY_REPAIR",
+  "scope": "Independent read-only final diff review; zero new tests, project imports, mutants, tracked edits or Git mutations.",
+  "initial_reviewed_pins": {
+    "tests/architecture/test_venue_static.py": "6442f2d579fa8c01e9a373303c3872e0f0ea0009e35092fc8ab703235b427e91",
+    "tests/unit/ctl/test_market_scope.py": "319edeb6b1a7305268bc2b2f4f86cc8683f50cd7e43dae7617069b51e9c7f00e"
+  },
+  "findings": [
+    {
+      "id": "TYPED_BINDING_SHADOW",
+      "discoverer": "handoff_audit",
+      "status": "ACCEPTED_BY_OWNER_FIX_PENDING",
+      "counterexample": "Insert MarginModel = ContractVenue before the type guard, or add a MarginModel parameter. Initial lineage only protects model/spec writes, so it treats the wrong type guard as a MarginModel proof. Builtin type shadowing is the same narrow binding issue.",
+      "expected": "Pin exact imported MarginModel identity and reject eligible module/function/argument rebinding of that type name and builtin type."
+    },
+    {
+      "id": "TYPED_SAME_LINE",
+      "discoverer": "root",
+      "status": "ACCEPTED_BY_OWNER_FIX_PENDING",
+      "counterexample": "The old exemption key(scope,lineno) also hides a second real ContractVenue comparison on the same physical line, including return model is ContractVenue.USD_M.",
+      "expected": "Exempt the exact parsed comparison identity/complete location only; same-line real segment comparisons remain VEN-1."
+    }
+  ],
+  "market_scope_review": {
+    "status": "CLOSED_NO_FINDING",
+    "final_pin": "319edeb6b1a7305268bc2b2f4f86cc8683f50cd7e43dae7617069b51e9c7f00e",
+    "prior_function_defs": 21,
+    "prior_defs_AST_identical": 19,
+    "changed_only": [
+      "test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+      "test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group"
+    ],
+    "new_negative_functions": [
+      "test_a_copy_of_the_okx_stream_origin_outside_its_exact_grant_is_refused",
+      "test_another_stream_origin_in_okx_settings_is_not_covered"
+    ],
+    "grant": "Existing exact(src/trader/adapters/okx/settings.py,SCOPE-URL,literal wss://ws.okx.com:443) only; no grant source edits.",
+    "negative_scope": "Wrong/copied file, other venue, nested settings, absent/wrong port, other host and private path remain findings. Existing Bybit and Binance/Phase3 assertions retained."
+  },
+  "unchanged_source_pins": {
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/rules/scope_mv.py": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d",
+    "src/trader/adapters/okx/settings.py": "97f3603925db24750fca5ab14cdad0248826d5db6d262d6593efe215a5a9af23",
+    "src/trader/adapters/bybit/settings.py": "5927dcf0c7302b5897caff60453aba14a447f50fe00502fb240bb8da16d85591",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+  },
+  "producer_checks": {
+    "retained_pre_review_venue": 74,
+    "new_runs_by_this_review": 0,
+    "Windows_ctl_functional_credit": 0,
+    "Windows_ctl": "fcntl collection INFRA preserved; no workaround",
+    "native_Linux": "PENDING_ROOT"
+  },
+  "evidence": {
+    "pre_review_final_receipt": ".cache\\continuation-20261024\\gate-closure-180\\architecture\\pre-review-74-pass\\final-verification.json",
+    "pre_review_receipt_sha256": "7ca3995fdb6000eaae00064ca0277670b3b0326e1da690c354da8b5aa17dbbc5"
+  },
+  "next": "Wait owner frozen binding/location repair; read only new diff and causal controls; no duplicate74 run. Then update final status to CLOSED only if both findings resolved."
+}

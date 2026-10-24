@@ -1,0 +1,22 @@
+--- a/src/trader_domain/risk_evaluate.py
++++ b/src/trader_domain/risk_evaluate.py
+@@ -3363,7 +3363,7 @@
+                 )
+             )
+             _require(funding.covered, RiskCode.LIMIT_RISK_PER_TRADE)
+-        value = self.ceiling.values[CeilingKey.RISK_PER_TRADE]
++        value = self.facts.steps.risk_per_trade
+         _require(isinstance(value, Decimal))
+         if not (isinstance(value, Decimal)):
+             raise _RefusedError(RiskCode.CALC_FAILURE)
+--- a/src/trader_domain/risk_verify.py
++++ b/src/trader_domain/risk_verify.py
+@@ -2239,7 +2239,7 @@
+             if not (self.held is not None):
+                 raise ValueError("missing independently required fact")
+             next_payment += _up(self._size(self.spec, _f(self.held.quantity), self.mark) * phi)
+-        r_value = ceiling.values[CeilingKey.RISK_PER_TRADE]
++        r_value = facts.steps.risk_per_trade
+         _require(isinstance(r_value, Decimal))
+         if not (isinstance(r_value, Decimal)):
+             raise TypeError("invalid risk ceiling")

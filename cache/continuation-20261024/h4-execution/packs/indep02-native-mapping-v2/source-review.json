@@ -1,0 +1,100 @@
+{
+  "all_other_source_methods_AST_exact_including_management_verifier": true,
+  "catalogue": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-mapping-v2\\catalogue.json",
+    "sha256": "eb1906d4bd2da2d2a281f75044094855da585fca1113a9b34b6df21d74cc938e"
+  },
+  "core_sizing_and_final_fence_share_targeted_method": "_EntryCase._fences is used in the native sizing bisection and final entry checks; _Check._guard_trade is the independent native entry verifier human operand. Guard step/canary/fence margin/other limits remain.",
+  "driver_byte_exact_to_already_native_validated_composite8_bundle": {
+    "files": {
+      "common.py": "55b011a86a8629021e5eb8879706f70db4df46815007386a986ae7eb2feb5d90",
+      "fresh_pytest.py": "438e8455378206fea8ee403dbdca33f0e318be102533b15da3a24e633c433c54",
+      "host.py": "6958988caa844f45135de6de622fd64fad194a8f6b1896cf133a37f822850b77",
+      "inner.py": "cd13b68c313d49f6cd82df49c2b1db8471c0dbe37b946ee856f8a0bffda35b17"
+    },
+    "prior_bundle": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-COMPOSITE-8-CEF\\bundle.json",
+      "sha256": "311d8562b8af8a854fa23138c5d224611a7aa0cc8ce32ba491df1b335c8e4cfc"
+    }
+  },
+  "extra_own20_credit": 0,
+  "functional10GREEN_prior_evidence_not_repeated": {
+    "log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\P4-INDEP-NATIVE\\run.log",
+      "sha256": "dc28dd3a5668edf20777727765e5412e51e2075b785b5d9c5d2c27dfa604a5a5"
+    },
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\P4-INDEP-NATIVE\\result.json",
+      "sha256": "538ae3612b11b88f0ced64bdd4859271234ba3ef763278b7cc81815c685a9249"
+    }
+  },
+  "generator": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-mapping-v2\\prepare_catalogue.py",
+    "sha256": "3de2cb95c572359784503bd0a6e1c43eb117492cf083cc9797d7722b9b88fe1e"
+  },
+  "minimum_new_native_work_required": {
+    "conceptual_entry_core_mutants": 1,
+    "fresh_metadata_baseline_nodes": 1,
+    "fresh_restored_recheck_nodes": 1
+  },
+  "native_executions_by_preparer": 0,
+  "next": "Validated unchanged composite host.prepare only; root reviews bundle and separately releases actual native single-node work. Independent terminal raw audit is still required.",
+  "original_complete_payload_sha256_preserved": "dc7bbd9eb5716d874bd90420b153a8570e9159b4626f0fe723542b74c32e9276",
+  "original_proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\implementation\\native-core-omission-proposal.json",
+    "sha256": "cf26cfcd8699b201f0dc4bea97195963ab929ccc48fd41dce51133c60ae96452"
+  },
+  "protected_oracles": {
+    "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+    "src/trader_safebox/data/MANIFEST.toml": "b1321b621ee7eae3857e42fdb6cfc90800857d0a280dc0020a63036255df92dc",
+    "src/trader_safebox/guard/accounting.py": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77",
+    "src/trader_safebox/guard/cover.py": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+    "src/trader_safebox/guard/latches.py": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+    "src/trader_safebox/guard/money.py": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+    "src/trader_safebox/guard/nav.py": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+    "src/trader_safebox/guard/rules.py": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8",
+    "src/trader_safebox/guard/staleness.py": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+    "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "tests/integration/risk/test_guard_independence.py": "72d7f17d86811a57c560e975c7f976addb66bc25471fcfb0b09198d14f1da0ac",
+    "tests/invariants/fakes/__init__.py": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+    "tests/invariants/fakes/fake_guard.py": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c",
+    "tests/invariants/pytest.ini": "82da7a5c67564037d96a2192bbf476521038fa32dec3740eee99facff6464b0c",
+    "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+    "tests/safebox/guard_support.py": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+    "tests/safebox/samples.py": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+  },
+  "runtime_review_requirements": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-mapping-v2\\runtime-review-requirements.json",
+    "sha256": "967c26135f68f9941d84117e1b45dbd93be684d20814c9404ce1f03f15ae36ba"
+  },
+  "source_archive_sha256": "49ec92b1d57d486e3e63e47801e4be5d97085d3bf8521eb4ade5e0abd6fa345f",
+  "source_files": 1275,
+  "source_head": "350995e3060415e017a86645f4e0f2365b8ff7e2",
+  "source_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-MAPPING-V2\\manifest.json",
+    "sha256": "0c5a2f3cad909fab0260ec178d5705a7cd64af3f16b764cc1b45d0d379ee8ff4"
+  },
+  "status": "INDEP02_EXACT_TWO_TARGET_SINGLE_PRIMARY_NATIVEPACK_SOURCE_READY_PREPARE_ONLY",
+  "targets": [
+    {
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "candidate_mutant_sha256": "f911fdab8e7b947fc7c72ebde77a6f1a286448053944873110e85b26fd449529",
+      "end_line": 3456,
+      "exact_matches": 1,
+      "first_line": 3295,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._fences"
+    },
+    {
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "candidate_mutant_sha256": "d0f0ae940dc86d28e3560647ec74d88465b0d1c5bf2ff9f3b8f73f1e28663f44",
+      "end_line": 2253,
+      "exact_matches": 1,
+      "first_line": 2212,
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._guard_trade"
+    }
+  ],
+  "tracked_changes": 0
+}

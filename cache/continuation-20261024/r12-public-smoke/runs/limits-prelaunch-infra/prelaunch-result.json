@@ -1,0 +1,17 @@
+{
+  "status": "PRELAUNCH_SANDBOX_DOCKER_PIPE_INFRA_ZERO_NATIVE_EXECUTIONS",
+  "source_before_preserved": "source-before.json",
+  "runner_sha256": "dc27d08a4a39e29bc498e9685dea65372171e3e7df64ab057142cb84ec1c7f7d",
+  "plan_sha256": "d8de57c853b3005b0fe7f1bfd46ce7a65fdf5e46f0d6d7916375655af2918f54",
+  "failed_operation": "Read-only docker image inspect before any acquire_slot/create/start/network call",
+  "observed_runner_error": "AssertionError at image-inspect expected single image assertion; subprocess stderr was captured but not persisted by the original runner",
+  "subsequent_same_permission_context_probe": {
+    "command": "docker image inspect --format '{{.Id}} {{.Os}} {{.Architecture}}' sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "exit": 1,
+    "stderr": "permission denied while trying to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine"
+  },
+  "genuine_native_cli_runs": 0,
+  "network_runs": 0,
+  "functional_credit": 0,
+  "recovery": "Original evidence directory moved within verified canonical cache containment to limits-prelaunch-infra; no deletion. Same sealed runner/plan/config will be retried with Docker API access outside tool sandbox, not a change to container resources or product."
+}

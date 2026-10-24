@@ -1,0 +1,155 @@
+{
+  "status": "INDEPENDENT_FAKEGUARD_SOURCE_AND_SAVED_NATIVE10_REVIEW_CLOSED_NO_CONCRETE_ISSUE",
+  "source_head": "59ac6ae2515365fbd17cb19191cd3c356742e8d4",
+  "scope": [
+    "tests/integration/risk/test_guard_independence.py",
+    "tests/invariants/fakes/__init__.py",
+    "tests/invariants/fakes/fake_guard.py"
+  ],
+  "source_review": {
+    "tests/integration/risk/test_guard_independence.py": {
+      "current_sha256": "bf9807e44be4845d4d148e8b60d61276d4f772c544eba1ac3cea3bf02c2ee3a3",
+      "cache_original_sha256": "5763e81de864cb7e0f204e772bcf0980a1b7e32f0280aa993bac6e4b56e402d8",
+      "native_source_sha256": "bf9807e44be4845d4d148e8b60d61276d4f772c544eba1ac3cea3bf02c2ee3a3",
+      "financial_body_AST_identical_after_explicit_plain_AND_assert_split_normalization": true,
+      "import_multiset_identical_after_explicit_Mapping_TYPE_CHECKING_move": true
+    },
+    "tests/invariants/fakes/__init__.py": {
+      "current_sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+      "cache_original_sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+      "native_source_sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+      "financial_body_AST_identical_after_explicit_plain_AND_assert_split_normalization": true,
+      "import_multiset_identical_after_explicit_Mapping_TYPE_CHECKING_move": true
+    },
+    "tests/invariants/fakes/fake_guard.py": {
+      "current_sha256": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c",
+      "cache_original_sha256": "3a72a0f86753ea768daaa662db1cac6c6a53b54df1f5b5082b95bb5b247f0deb",
+      "native_source_sha256": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c",
+      "financial_body_AST_identical_after_explicit_plain_AND_assert_split_normalization": true,
+      "import_multiset_identical_after_explicit_Mapping_TYPE_CHECKING_move": true
+    }
+  },
+  "exact_AST_differences_from_author_cache": [
+    "Ordinary adapter splits three plain conjunction assertions (liquidity presence, pool count/positions, side/order kind) into the same ordered individual assertions. Successful-path predicates/order are identical; failure messages become specific. No financial condition removed.",
+    "FakeGuard moves Mapping import under TYPE_CHECKING and imports TYPE_CHECKING. Mapping appears only in a local variable annotation, which is not evaluated at runtime; no judge/callback/body changed.",
+    "All other changes are whitespace/parenthesization. Body comparison explicitly normalizes only those three AND assertion splits; no generic semantic difference is discarded."
+  ],
+  "helper_imports": [
+    "collections.abc",
+    "dataclasses",
+    "hashlib",
+    "trader_safebox",
+    "trader_safebox.guard",
+    "trader_safebox.guard.steps",
+    "types",
+    "typing"
+  ],
+  "independent_judge": "Only owned SI1 rules.check; no trader_domain/core fixture imports, arithmetic callback, supplied decision or enrollment from emitted output.",
+  "publication_identity": "Guard facts enroll before evaluate by sha256(canonical SI1 wire bytes)+facts_seq, bound to owned ceiling/time/venues/authorities; envelope can resolve only that pre-enrolled pair.",
+  "raw_adapter": "Explicit USD_M/BASE/BTC/BUY/LIMIT/ISOLATED1/MANUAL scope. Emitted quantity, price and provenance mapped to SI1 request/envelope; core risk, loss, cost, LimitUse or verdict is not the guard oracle.",
+  "world_legitimacy": "Synthetic LIVE tests only: pre-existing HUMAN .005/.001 identities and mirrored consent, real documented ladder .10, original core cold-risk/exposure/stress/cash limits unchanged. No production defaults or LIVE authorization changed.",
+  "native_baseline": {
+    "result_sha256": "538ae3612b11b88f0ced64bdd4859271234ba3ef763278b7cc81815c685a9249",
+    "log_sha256": "dc28dd3a5668edf20777727765e5412e51e2075b785b5d9c5d2c27dfa604a5a5",
+    "exit": 0,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "source_files": 1275,
+    "all_source_pins_unchanged": true,
+    "selection": "whole new test_guard_independence.py, leg B",
+    "actual_source_control_flow": "Each2 baseline+2 raw G6 counterfactual+6 citation controls invokes _bridge, requires actual native APPROVED/APPROVED_CLIPPED, emitted-field identity assertions, and original guardPASS before its own control.",
+    "no_rerun": true
+  },
+  "counterfactual_boundary": {
+    "unit_loss_fraction": "6587/5000",
+    "human005": [
+      "37.953 PASS",
+      "37.954 categorical GUARD.RISK_PER_TRADE"
+    ],
+    "human001": [
+      "7.590 PASS",
+      "7.591 categorical GUARD.RISK_PER_TRADE"
+    ],
+    "classification": "Actual retained raw-output simulation, not mutated-native-core execution."
+  },
+  "citation_controls": "Actual hash/sequence/ceiling changes separately refuse as categorical ENVELOPE_MISMATCH, never counted as financial ceiling catches.",
+  "manifest": {
+    "sha256": "b1321b621ee7eae3857e42fdb6cfc90800857d0a280dc0020a63036255df92dc",
+    "new_rows": [
+      {
+        "path": "tests/invariants/fakes/__init__.py",
+        "kind": "FILE",
+        "sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4"
+      },
+      {
+        "path": "tests/invariants/fakes/fake_guard.py",
+        "kind": "INVARIANT",
+        "sha256": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c"
+      }
+    ],
+    "old_prefix_sha256": "23eacef1105ecb5568299252da26d45fd55d66acf87d142063c3cecf491d8fcd",
+    "old_prefix_matches_author_source_pin": true,
+    "existing_frozen_property_unchanged": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9"
+  },
+  "native_omission_proposal": {
+    "sha256": "cf26cfcd8699b201f0dc4bea97195963ab929ccc48fd41dce51133c60ae96452",
+    "targets": [
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "scope": "_EntryCase._fences",
+        "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+        "candidate_mutant_sha256": "f911fdab8e7b947fc7c72ebde77a6f1a286448053944873110e85b26fd449529",
+        "exact_anchor_count": 1,
+        "source_effect": "Replace only HUMAN risk operand with existing ladder operand; financial kernel and independent guard unchanged.",
+        "syntax_only_no_execution": true
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "scope": "_Check._guard_trade",
+        "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+        "candidate_mutant_sha256": "d0f0ae940dc86d28e3560647ec74d88465b0d1c5bf2ff9f3b8f73f1e28663f44",
+        "exact_anchor_count": 1,
+        "source_effect": "Replace only HUMAN risk operand with existing ladder operand; financial kernel and independent guard unchanged.",
+        "syntax_only_no_execution": true
+      }
+    ],
+    "primary": [
+      "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]"
+    ],
+    "status": "SOURCE_ONLY_COHERENT_ACTUAL_INDEP02_NATIVE_PROOF_OPEN",
+    "causal_order": "GuardPASS assertion with categorical G6 message occurs before fixed expected-size check; a future real emitted unsafe approval must fail this assertion, not fixture/import/native-verifier refusal.",
+    "conceptual_scope": "One complete entry-core HUMAN operand omission in both evaluator sizing/final fence and independent entry verifier; not omission of all ceilings or management path. No old kill credit.",
+    "restore_required": true
+  },
+  "issues": [],
+  "pinned_inputs": {
+    ".cache/continuation-20261024/phase4-guard-dependency/fake-guard-proposal/implementation/receipt.json": "a0c9fbb5f00653055f1a740e55dee8d4e44def74b0a6ca157da7b2917a9942b8",
+    ".cache/continuation-20261024/phase4-guard-dependency/fake-guard-proposal/implementation/root-application.json": "a62c5f9ee9b38d17f97dcff8a2d8c1c15859e13516de4a22b8145f04f158586a",
+    ".cache/continuation-20261024/phase4-guard-dependency/fake-guard-proposal/implementation/native-core-omission-proposal.json": "cf26cfcd8699b201f0dc4bea97195963ab929ccc48fd41dce51133c60ae96452",
+    ".cache/continuation-20261024/linux-archives/P4-INDEP-BASELINE/manifest.json": "734ca39ea3440ba233c93efc56ed031593c0514b081596baf92f2dd8f8660d86",
+    ".cache/continuation-20261024/linux-archives/P4-INDEP-BASELINE/P4-INDEP-NATIVE/result.json": "538ae3612b11b88f0ced64bdd4859271234ba3ef763278b7cc81815c685a9249",
+    ".cache/continuation-20261024/linux-archives/P4-INDEP-BASELINE/P4-INDEP-NATIVE/selection.json": "f8b19ab38c1a6dc4372805497b2125566bd48691a6a09db6239f03d1e6efd396",
+    ".cache/continuation-20261024/linux-archives/P4-INDEP-BASELINE/P4-INDEP-NATIVE/run.log": "dc28dd3a5668edf20777727765e5412e51e2075b785b5d9c5d2c27dfa604a5a5",
+    ".claude/worktrees/codex-phase4-integration/tests/integration/risk/test_guard_independence.py": "bf9807e44be4845d4d148e8b60d61276d4f772c544eba1ac3cea3bf02c2ee3a3",
+    ".cache/continuation-20261024/phase4-guard-dependency/fake-guard-proposal/implementation/tests/integration/risk/test_guard_independence.py": "5763e81de864cb7e0f204e772bcf0980a1b7e32f0280aa993bac6e4b56e402d8",
+    ".claude/worktrees/codex-phase4-integration/tests/invariants/fakes/__init__.py": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+    ".cache/continuation-20261024/phase4-guard-dependency/fake-guard-proposal/implementation/tests/invariants/fakes/__init__.py": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+    ".claude/worktrees/codex-phase4-integration/tests/invariants/fakes/fake_guard.py": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c",
+    ".cache/continuation-20261024/phase4-guard-dependency/fake-guard-proposal/implementation/tests/invariants/fakes/fake_guard.py": "3a72a0f86753ea768daaa662db1cac6c6a53b54df1f5b5082b95bb5b247f0deb",
+    ".claude/worktrees/codex-phase4-integration/src/trader_safebox/data/MANIFEST.toml": "b1321b621ee7eae3857e42fdb6cfc90800857d0a280dc0020a63036255df92dc",
+    ".claude/worktrees/codex-phase4-integration/tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+    ".cache/continuation-20261024/linux-archives/P4-INDEP-BASELINE/source/src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    ".cache/continuation-20261024/linux-archives/P4-INDEP-BASELINE/source/src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+  },
+  "limits": [
+    "Standard native linux_gate retains aggregate10pass report, not separate per-case JUnit/sys.modules proof. No such evidence invented; future mutation harness must prove both actual mutated imports.",
+    "Independent review executes only this stdlib artifact parser; no project import, tests, mutants, Docker, source/Git/MANIFEST writes.",
+    "Native10 + raw counterfactual do not alone complete INDEP-02. Actual two-target omission/restoredGREEN remain open.",
+    "No full phase gate, production publisher/mail or current KR12 acceptance implied."
+  ],
+  "phase_acceptance": false,
+  "H4_credit": 0
+}

@@ -24,10 +24,22 @@ def pin(path):
 
 def normalize(text):
     tree = ast.parse(text)
+    class SplitPlainAndAssertions(ast.NodeTransformer):
+        def visit_Assert(self,node):
+            if node.msg is None and isinstance(node.test,ast.BoolOp) and isinstance(node.test.op,ast.And):
+                return [ast.Assert(test=value,msg=None) for value in node.test.values]
+            return node
+    tree = SplitPlainAndAssertions().visit(tree)
     imports = []
     body = []
     for node in tree.body:
+        if isinstance(node,ast.If) and isinstance(node.test,ast.Name) and node.test.id=='TYPE_CHECKING':
+            assert not node.orelse and all(isinstance(n,ast.ImportFrom) and n.module=='collections.abc' for n in node.body)
+            imports.extend(ast.dump(n,include_attributes=False) for n in node.body)
+            continue
         if isinstance(node,(ast.Import,ast.ImportFrom)):
+            if isinstance(node,ast.ImportFrom) and node.module=='typing' and [n.name for n in node.names]==['TYPE_CHECKING']:
+                continue
             node.names.sort(key=lambda n:(n.name,n.asname or ''))
             imports.append(ast.dump(node,include_attributes=False))
         else:
@@ -66,7 +78,8 @@ for relative,entry in receipt['implementation'].items():
     assert normalize(current.read_text(encoding='utf-8')) == normalize(original.read_text(encoding='utf-8'))
     source_review[relative] = {'current_sha256':pin(current),'cache_original_sha256':pin(original),
                              'native_source_sha256':sha(SOURCE/relative),
-                             'nonimport_AST_and_normalized_import_multiset_identical':True}
+                             'financial_body_AST_identical_after_explicit_plain_AND_assert_split_normalization':True,
+                             'import_multiset_identical_after_explicit_Mapping_TYPE_CHECKING_move':True}
 
 helper = WT/'tests/invariants/fakes/fake_guard.py'
 tree = ast.parse(helper.read_text(encoding='utf-8'))
@@ -127,6 +140,9 @@ for ceiling,last,next_ in [('.005','37.953','37.954'),('.001','7.590','7.591')]:
 review = {
  'status':'INDEPENDENT_FAKEGUARD_SOURCE_AND_SAVED_NATIVE10_REVIEW_CLOSED_NO_CONCRETE_ISSUE',
  'source_head':manifest['head'],'scope':list(source_review),'source_review':source_review,
+ 'exact_AST_differences_from_author_cache':['Ordinary adapter splits three plain conjunction assertions (liquidity presence, pool count/positions, side/order kind) into the same ordered individual assertions. Successful-path predicates/order are identical; failure messages become specific. No financial condition removed.',
+   'FakeGuard moves Mapping import under TYPE_CHECKING and imports TYPE_CHECKING. Mapping appears only in a local variable annotation, which is not evaluated at runtime; no judge/callback/body changed.',
+   'All other changes are whitespace/parenthesization. Body comparison explicitly normalizes only those three AND assertion splits; no generic semantic difference is discarded.'],
  'helper_imports':actual_imports,'independent_judge':'Only owned SI1 rules.check; no trader_domain/core fixture imports, arithmetic callback, supplied decision or enrollment from emitted output.',
  'publication_identity':'Guard facts enroll before evaluate by sha256(canonical SI1 wire bytes)+facts_seq, bound to owned ceiling/time/venues/authorities; envelope can resolve only that pre-enrolled pair.',
  'raw_adapter':'Explicit USD_M/BASE/BTC/BUY/LIMIT/ISOLATED1/MANUAL scope. Emitted quantity, price and provenance mapped to SI1 request/envelope; core risk, loss, cost, LimitUse or verdict is not the guard oracle.',

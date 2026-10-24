@@ -1,0 +1,385 @@
+..........................................F............................. [ 43%]
+..............F.F..................FFF.................................. [ 87%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+____ test_an_unjudged_book_needs_its_own_fresh_measured_depth[proxy-held] _____
+
+subject = 'held', sample = 'proxy'
+
+    @pytest.mark.parametrize("subject", SUBJECT_IDS)
+    @pytest.mark.parametrize("sample", ["at-limit", "missing", "aged", "future", "proxy"])
+    def test_an_unjudged_book_needs_its_own_fresh_measured_depth(subject: str, sample: str) -> None:
+        """``book_judged`` False (D-16): the symbol's own depth sample must exist, be no older than
+        ``data.max_age_ms.depth_snapshot`` and be measured (a lab LIQUIDITY_PROXY never decides on
+        PAPER or LIVE, hand-off H-5), else NTC.MISSING_ORDER_BOOK; on the candidate and on a held
+        symbol, in L0 and in the verifier. Exactly at the age the sample is fresh."""
+        case, answer = _baseline()
+        key = SUBJECTS[subject]
+        settings = case[5].gate_policy
+        assert settings is not None
+        now = case[1].now_utc_ns
+    
+        def unjudged(market: MarketFacts) -> MarketFacts:
+            liquidity, depth = market.liquidity, market.liquidity.depth
+            assert depth is not None
+            moment = {
+                "at-limit": now - settings.depth_snapshot_max_age_ns,
+                "aged": now - settings.depth_snapshot_max_age_ns - 1,
+                "future": now + 1,
+            }.get(sample, depth.as_of_utc_ns)
+            liquidity = liquidity.model_copy(
+                update={
+                    "depth": None
+                    if sample == "missing"
+                    else depth.model_copy(update={"as_of_utc_ns": moment}),
+                    "source": LiquiditySource.LIQUIDITY_PROXY
+                    if sample == "proxy"
+                    else liquidity.source,
+                }
+            )
+            quality = market.quality.model_copy(update={"book_judged": False})
+            return market.model_copy(update={"quality": quality, "liquidity": liquidity})
+    
+        attacked = _with_market(case, key, unjudged)
+        if sample == "at-limit":
+            _approved(attacked)
+            return
+>       _refused_twice(case, answer, attacked, RiskCode.MISSING_ORDER_BOOK)
+
+tests\unit\risk\test_hardening_gates.py:389: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None
+codes = (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -> GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+        assert refused.approval is None
+        assert refused.protection_approval is None
+        assert set(codes) <= set(refused.verdict.reason_codes), refused.verdict.reason_codes
+        resealed = _resealed(answer, attacked, aggregate)
+>       assert not verify_approval(*attacked, resealed, aggregate=aggregate)
+E       AssertionError: assert not True
+E        +  where True = verify_approval(*(TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='b5f61608654c0a0bac6eb3de5a6c52c9b731dbd8d695ae46bc890a38ec20e314'), protection_approval=None), aggregate=None)
+
+tests\unit\risk\test_hardening_gates.py:270: AssertionError
+_______________ test_a_stale_or_future_spec_refuses[aged-held] ________________
+
+subject = 'held', flaw = 'aged'
+
+    @pytest.mark.parametrize("subject", SUBJECT_IDS)
+    @pytest.mark.parametrize("flaw", ["at-limit", "aged", "future"])
+    def test_a_stale_or_future_spec_refuses(subject: str, flaw: str) -> None:
+        """The instrument facts (the exchange's listing row) of the candidate AND of a held symbol
+        (its contract facts value the held exposure the caps are judged on) older than the
+        instrument age by one nanosecond, or read after the evaluation moment, are a stale spec:
+        CALC_FAILURE in L0 and refused by the verifier. Exactly at the age the spec is fresh."""
+        case, answer = _baseline()
+        settings = case[5].gate_policy
+        assert settings is not None
+        now = case[1].now_utc_ns
+        moment = {
+            "at-limit": now - settings.instrument_max_age_ns,
+            "aged": now - settings.instrument_max_age_ns - 1,
+            "future": now + 1,
+        }[flaw]
+        attacked = _with_spec(case, SUBJECTS[subject], as_of_utc_ns=moment)
+        if flaw == "at-limit":
+            _approved(attacked)
+            return
+>       _refused_twice(case, answer, attacked, RiskCode.CALC_FAILURE)
+
+tests\unit\risk\test_hardening_gates.py:628: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None, codes = (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -> GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+>       assert refused.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='2f2e087d345afb4aa592c7ab54628ca047b0f56905ad2b32f5c369b8888154f0'), protection_approval=None).verdict
+E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_gates.py:265: AssertionError
+______________ test_a_stale_or_future_spec_refuses[future-held] _______________
+
+subject = 'held', flaw = 'future'
+
+    @pytest.mark.parametrize("subject", SUBJECT_IDS)
+    @pytest.mark.parametrize("flaw", ["at-limit", "aged", "future"])
+    def test_a_stale_or_future_spec_refuses(subject: str, flaw: str) -> None:
+        """The instrument facts (the exchange's listing row) of the candidate AND of a held symbol
+        (its contract facts value the held exposure the caps are judged on) older than the
+        instrument age by one nanosecond, or read after the evaluation moment, are a stale spec:
+        CALC_FAILURE in L0 and refused by the verifier. Exactly at the age the spec is fresh."""
+        case, answer = _baseline()
+        settings = case[5].gate_policy
+        assert settings is not None
+        now = case[1].now_utc_ns
+        moment = {
+            "at-limit": now - settings.instrument_max_age_ns,
+            "aged": now - settings.instrument_max_age_ns - 1,
+            "future": now + 1,
+        }[flaw]
+        attacked = _with_spec(case, SUBJECTS[subject], as_of_utc_ns=moment)
+        if flaw == "at-limit":
+            _approved(attacked)
+            return
+>       _refused_twice(case, answer, attacked, RiskCode.CALC_FAILURE)
+
+tests\unit\risk\test_hardening_gates.py:628: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None, codes = (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -> GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+>       assert refused.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='04a5b62546422aa08eea0b9b5d496aaf7812a108d141d25a4021a9006fd8f6e4'), protection_approval=None).verdict
+E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_gates.py:265: AssertionError
+_ test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True] _
+
+underlying = <UnderlyingKind.EQUITY: 'EQUITY'>, gated = True
+
+    @pytest.mark.parametrize(
+        ("underlying", "gated"),
+        [
+            (UnderlyingKind.EQUITY, True),
+            (UnderlyingKind.COMMODITY, True),
+            (UnderlyingKind.UNKNOWN, True),
+            (UnderlyingKind.INDEX, False),
+            (UnderlyingKind.COIN, False),
+        ],
+    )
+    def test_a_scheduled_underlying_is_session_gated_whatever_its_family_says(
+        underlying: UnderlyingKind, *, gated: bool
+    ) -> None:
+        """The trading schedule belongs to the UNDERLYING (the collector reads it by the
+        underlying's session group). A spec labelled a crypto perpetual whose underlying is an
+        equity or a commodity (a corrupted or inconsistent listing row), or whose underlying is not
+        known, has an unknown session when no schedule is known: NTC... SESSION_CLOSED in L0 and in
+        the verifier, never an entry sized as an around-the-clock coin. With an open schedule of its
+        own group through the cutoff it is approved; a coin or an index has no schedule to wait for.
+    
+        Before the H3 fix both L0 and the verifier keyed the session gate on the family label alone
+        and APPROVED the equity and commodity cases with no schedule known."""
+        case, answer = _baseline()
+        attacked = _with_spec(case, BTC.key, underlying_type=underlying)
+        if not gated:
+            _approved(attacked)
+            return
+>       _refused_twice(case, answer, attacked, RiskCode.SESSION_CLOSED)
+
+tests\unit\risk\test_hardening_gates.py:833: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None, codes = (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -> GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+>       assert refused.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='7885e07148e9c2060e95149a426df75ee7fc47cab3cf6d5d5f770fd4590cad3f'), protection_approval=None).verdict
+E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_gates.py:265: AssertionError
+_ test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[COMMODITY-True] _
+
+underlying = <UnderlyingKind.COMMODITY: 'COMMODITY'>, gated = True
+
+    @pytest.mark.parametrize(
+        ("underlying", "gated"),
+        [
+            (UnderlyingKind.EQUITY, True),
+            (UnderlyingKind.COMMODITY, True),
+            (UnderlyingKind.UNKNOWN, True),
+            (UnderlyingKind.INDEX, False),
+            (UnderlyingKind.COIN, False),
+        ],
+    )
+    def test_a_scheduled_underlying_is_session_gated_whatever_its_family_says(
+        underlying: UnderlyingKind, *, gated: bool
+    ) -> None:
+        """The trading schedule belongs to the UNDERLYING (the collector reads it by the
+        underlying's session group). A spec labelled a crypto perpetual whose underlying is an
+        equity or a commodity (a corrupted or inconsistent listing row), or whose underlying is not
+        known, has an unknown session when no schedule is known: NTC... SESSION_CLOSED in L0 and in
+        the verifier, never an entry sized as an around-the-clock coin. With an open schedule of its
+        own group through the cutoff it is approved; a coin or an index has no schedule to wait for.
+    
+        Before the H3 fix both L0 and the verifier keyed the session gate on the family label alone
+        and APPROVED the equity and commodity cases with no schedule known."""
+        case, answer = _baseline()
+        attacked = _with_spec(case, BTC.key, underlying_type=underlying)
+        if not gated:
+            _approved(attacked)
+            return
+>       _refused_twice(case, answer, attacked, RiskCode.SESSION_CLOSED)
+
+tests\unit\risk\test_hardening_gates.py:833: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None, codes = (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -> GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+>       assert refused.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='87d70fdd623682f5130a65a8f65e67faeb6c74e4553073b8d62b66058485989c'), protection_approval=None).verdict
+E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_gates.py:265: AssertionError
+_ test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[UNKNOWN-True] _
+
+underlying = <UnderlyingKind.UNKNOWN: 'UNKNOWN'>, gated = True
+
+    @pytest.mark.parametrize(
+        ("underlying", "gated"),
+        [
+            (UnderlyingKind.EQUITY, True),
+            (UnderlyingKind.COMMODITY, True),
+            (UnderlyingKind.UNKNOWN, True),
+            (UnderlyingKind.INDEX, False),
+            (UnderlyingKind.COIN, False),
+        ],
+    )
+    def test_a_scheduled_underlying_is_session_gated_whatever_its_family_says(
+        underlying: UnderlyingKind, *, gated: bool
+    ) -> None:
+        """The trading schedule belongs to the UNDERLYING (the collector reads it by the
+        underlying's session group). A spec labelled a crypto perpetual whose underlying is an
+        equity or a commodity (a corrupted or inconsistent listing row), or whose underlying is not
+        known, has an unknown session when no schedule is known: NTC... SESSION_CLOSED in L0 and in
+        the verifier, never an entry sized as an around-the-clock coin. With an open schedule of its
+        own group through the cutoff it is approved; a coin or an index has no schedule to wait for.
+    
+        Before the H3 fix both L0 and the verifier keyed the session gate on the family label alone
+        and APPROVED the equity and commodity cases with no schedule known."""
+        case, answer = _baseline()
+        attacked = _with_spec(case, BTC.key, underlying_type=underlying)
+        if not gated:
+            _approved(attacked)
+            return
+>       _refused_twice(case, answer, attacked, RiskCode.SESSION_CLOSED)
+
+tests\unit\risk\test_hardening_gates.py:833: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None, codes = (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -> GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+>       assert refused.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='9a6174a23a84e3d4de5635ad844e049e9acf29c0a4b0bd880837f6ae6b29df48'), protection_approval=None).verdict
+E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_gates.py:265: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[proxy-held]
+FAILED tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[aged-held]
+FAILED tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[future-held]
+FAILED tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True]
+FAILED tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[COMMODITY-True]
+FAILED tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[UNKNOWN-True]
+6 failed, 159 passed in 9.25s

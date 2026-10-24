@@ -167,6 +167,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: frozen A70 repair13 checkpoint; NATIVE ACCEPTANCE PENDING.
+  Static Ruff/format/strict-mypy PASS for all13 claimed paths. True replay producer gap repaired:
+  V2 stores/restores independently optional typed settlement operands; V1 rejects unsupported
+  configured operands while exact legacy None byte/hash controls and the other19 V1 ASTs remain.
+  R8 narrow pre-flow ledger helper preserves all existing61 definitions and working-limit custody;
+  exact SettlementPool type inventory, inert allowlist package/MANIFEST row, and explicit two
+  None inventory/import controls repaired. R12 two test files add observations ONLY: original
+  17 assertion predicates/product wiring/deadline unchanged, original failure remains unresolved
+  until actual deadline/root evidence. 53 replay/schema/import native cases, 4 metadata cases,
+  targeted R8 scanner/flow cases, and ONE old catalog param next on ONE committed source archive.
+  HUMAN explicitly says leave P4-V1-FINAL74198 and P4-V2-FINAL88293 finish naturally; neverstop.
+  THOROUGH23033 unchanged. Existing DDD full gates do NOT exercise these13 new repairs.
+  A70 RED17distinct failures/raw logs preserved; no claim of fixed/green/native acceptance yet.
+  Existing1005/1031 source-bound proofs preserved; affected applicability/final batch reopened,
+  no repeated whole mutation campaign. Phase4 OPEN; PR9 draft remains until actual gates pass.
+  PR10 has12 unique files, native117 retained; after PR9 merge, ordinarymain->PR10, resolve
+  HANDOFF, final-source gate/review then agent merge. Full KR6 is not a foundation-scope blocker.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM actual A70 whole-gate repair13 disjoint paths.
   A70 P4-H4-V1 finished NATURALLY RED EXIT1, logc9d43878; all1278source unchanged.
   Eachleg33429PASS/22FAIL/3knowncollect/115knownskip; known5FAIL preserved, new17distinct

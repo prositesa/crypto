@@ -890,3 +890,12 @@ GitHub mergeability is not verification. Reuse valid completed checks. Enable Gi
 Allow auto-merge when available; if unsupported, perform the verified merge directly.
 Do not leave a completed PR waiting for manual user action. Prove full inclusion before
 closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is authorized.
+
+### 2026-10-24: let the two development gates finish naturally
+
+User answer to the exact P4-V1-FINAL/P4-V2-FINAL cancellation question:
+«اتركهما ينتهيان طبيعيًا». Leave BOTH original Windows development launchers and
+their Linux test containers running to their natural results. Do not stop them,
+route cancellation through another executor, or ask the same question again.
+The router and the current thorough property run remain untouched. Production
+continues to belong on trader-vps; Windows hosts development/sync and Docker Linux tests.

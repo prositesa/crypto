@@ -1589,25 +1589,41 @@ def test_r12_check_computes_a_preview_on_one_native_public_graph(
     ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
 )
 def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
-    tmp_path: Path, conflicts: int, missing: bool, approved: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    conflicts: int,
+    missing: bool,
+    approved: bool,
 ) -> None:
     from tests.unit.ctl.risk_support import (  # noqa: PLC0415
         ScenarioRiskWiring,
         run_risk_check,
         scenario_intent,
     )
+    from trader.admin.ctl import risk_wiring  # noqa: PLC0415 - observe only this command's helper
 
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+    monkeypatch.setattr(
+        risk_wiring,
+        "_bootstrap_risk_listings",
+        wiring.observe_catalog_bootstrap(risk_wiring._bootstrap_risk_listings),
+    )
     code, _stdout, stderr = run_risk_check(
         wiring, ["check", "--intent", str(path), "--wait-s", "10"]
     )
     assert stderr == ""
     assert wiring.http is not None
     reads = wiring.http.catalog_reads - 2
+    evidence = {
+        "window": wiring.catalog_window,
+        "reads": wiring.http.catalog_events,
+        "publications": wiring.catalog_publications,
+        "interleavings": wiring.catalog_interleavings,
+    }
     if approved:
-        assert code == EXIT_OK, (code, _stdout, stderr, wiring.results)
+        assert code == EXIT_OK, (code, _stdout, stderr, wiring.results, evidence)
         assert reads == 2
         assert wiring.catalog_interleavings == [True]
     else:

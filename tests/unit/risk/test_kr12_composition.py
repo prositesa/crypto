@@ -51,6 +51,7 @@ from trader_domain.risk_state import (
     RiskState,
     TripKind,
     evaluate_trips,
+    mark_pre_flow_equity,
 )
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.risk_verify import _RawGates, verify_approval
@@ -58,6 +59,28 @@ from trader_domain.settlement import BasisState
 from trader_domain.venues import VenueId
 
 D = Decimal
+
+
+@pytest.mark.parametrize("estimated", [False, True])
+def test_r8_pre_flow_mark_preserves_working_limits_and_every_non_ledger_field(
+    estimated: bool,
+) -> None:
+    original = RiskState.start(
+        book=RiskBook.PAPER,
+        scope=RiskScope.aggregate(),
+        equity=D(1000),
+        durable=False,
+        now_ns=0,
+    )
+    before = original.model_dump()
+    marked = mark_pre_flow_equity(original, D(250), estimated=estimated)
+    assert original.model_dump() == before
+    assert marked.model_dump(exclude={"ledger"}) == original.model_dump(exclude={"ledger"})
+    assert marked.ledger.equity == D(250)
+    assert marked.ledger.reference_capital == D(1000)
+    assert marked.ledger.units.fraction == Fraction(1000)
+    assert marked.ledger.nav.fraction == Fraction(1, 4)
+    assert marked.ledger.estimated is estimated
 
 
 def settlement_case(

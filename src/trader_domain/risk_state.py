@@ -544,6 +544,11 @@ def _updated(state: RiskState, **changes: object) -> RiskState:
     return RiskState.model_validate({**state.model_dump(), **changes})
 
 
+def mark_pre_flow_equity(state: RiskState, equity: Decimal, *, estimated: bool) -> RiskState:
+    """Mark the native pre-flow ledger; working limits and all other state stay unchanged."""
+    return _updated(state, ledger=state.ledger.mark(equity, estimated=estimated))
+
+
 def _engage(
     state: RiskState,
     *,

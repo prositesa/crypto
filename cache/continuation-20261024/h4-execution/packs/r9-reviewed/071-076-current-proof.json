@@ -1,0 +1,522 @@
+{
+  "status": "PROVED_EQUIVALENT_ON_CURRENT_NATIVE_PRODUCTION_DOMAIN_EXPLICIT_TYPE_DOMAIN_LIMIT",
+  "issues_on_native_production_path": [],
+  "classification_for_root_review": "Both conditional-domain debts may be classified equivalent on supported native builder/caller lineage; this receipt does not mutate the catalogue or donate kill credit. Root owns final disposition.",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "source_files": 1257,
+  "review_scope": [
+    "R9-M02-071",
+    "R9-M02-076"
+  ],
+  "catalogue_sha256": "8b029280cabd86e7e53bb400f78bdf4759a9b32456e666c87e0990dc9c69abc9",
+  "source_sha256": {
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+  },
+  "production_search": "Read all frozen src/*.py filenames/content for target names; AST-inventoried every relevant direct native call and import. Unrelated trader.marketdata.history._room callback is a different object, not risk_book._room. No project import/runtime probe.",
+  "native_call_inventory": [
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1349,
+      "scope": "cap_candidate",
+      "function": "candidate_unit",
+      "args": [
+        "inputs",
+        "spec",
+        "terms"
+      ],
+      "keywords": {
+        "side": "side",
+        "entry_price": "entry_price",
+        "unit_loss": "unit_loss",
+        "margin_type": "margin_type",
+        "leverage": "leverage"
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1376,
+      "scope": "cap_candidate",
+      "function": "CapCandidate",
+      "args": [],
+      "keywords": {
+        "unit": "unit",
+        "step": "step",
+        "entry_fee_rate": "max(rates.taker_rate, Decimal(0))",
+        "pool_available": "pool_available_usd(inputs, spec, terms)",
+        "unit_stress_bound": "_away(size * move + taker * size)",
+        "unit_pool_cost": "pool_cost_per_unit_usd(inputs, spec, terms, side=side, order_kind=order_kind, entry_price=entry_price)",
+        "exact": "UnitUses(notional=size, delta=_sign(side) * delta, risk=Fraction(_positive(unit_loss, 'the loss per unit')), stress=stress, margin=margin, stress_bound=size * move + taker * size, pool_cost=pool_cost)"
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1385,
+      "scope": "cap_candidate",
+      "function": "UnitUses",
+      "args": [],
+      "keywords": {
+        "notional": "size",
+        "delta": "_sign(side) * delta",
+        "risk": "Fraction(_positive(unit_loss, 'the loss per unit'))",
+        "stress": "stress",
+        "margin": "margin",
+        "stress_bound": "size * move + taker * size",
+        "pool_cost": "pool_cost"
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1559,
+      "scope": "_pool_room",
+      "function": "_room",
+      "args": [
+        "RiskCode.INSUFFICIENT_MARGIN",
+        "POOL_AVAILABLE_KEY",
+        "Decimal(0)",
+        "available",
+        "candidate.unit_pool_cost",
+        "candidate.step"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1628,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_POSITION_NOTIONAL",
+        "_LIMIT + 'max_position_notional_fraction'",
+        "zero if held is None else held.notional",
+        "Fraction(limits.max_position_notional_fraction) * base",
+        "unit.notional.copy_abs()",
+        "step",
+        "None if exact is None else exact.notional"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1637,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_UNDERLYING",
+        "_LIMIT + 'max_underlying_notional_fraction'",
+        "zero if coin is None else coin.gross",
+        "Fraction(limits.max_underlying_notional_fraction) * equity",
+        "unit.notional.copy_abs()",
+        "step",
+        "None if exact is None else exact.notional"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1646,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_FAMILY",
+        "f'{_LIMIT}family.{unit.family.value.lower()}.max_risk_fraction'",
+        "metrics.families.get(unit.family, zero)",
+        "Fraction(limits.family_limits(unit.family).max_risk_fraction) * equity",
+        "unit.risk",
+        "step",
+        "None if exact is None else exact.risk"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1655,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_ACCOUNT_EXPOSURE",
+        "_LIMIT + 'max_gross_exposure_fraction'",
+        "metrics.gross",
+        "Fraction(limits.max_gross_exposure_fraction) * equity",
+        "unit.notional.copy_abs()",
+        "step",
+        "None if exact is None else exact.notional"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1664,
+      "scope": "cap_headroom",
+      "function": "_net_room",
+      "args": [
+        "metrics",
+        "Fraction(limits.max_net_exposure_fraction) * equity",
+        "candidate",
+        "_LIMIT + 'max_net_exposure_fraction'"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1670,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_OPEN_RISK",
+        "_LIMIT + 'max_open_risk_fraction'",
+        "metrics.open_risk",
+        "Fraction(limits.max_open_risk_fraction) * equity",
+        "unit.risk",
+        "step",
+        "None if exact is None else exact.risk"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1679,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_CORRELATION",
+        "_LIMIT + 'max_cluster_risk_fraction'",
+        "metrics.clusters.get(unit.cluster, zero)",
+        "Fraction(limits.max_cluster_risk_fraction) * equity",
+        "unit.risk",
+        "step",
+        "None if exact is None else exact.risk"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1689,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_SECTOR",
+        "_LIMIT + 'max_sector_risk_fraction'",
+        "metrics.sectors.get(sector, zero)",
+        "Fraction(limits.max_sector_risk_fraction) * equity",
+        "unit.risk",
+        "step",
+        "None if exact is None else exact.risk"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1700,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_STRESS_LOSS",
+        "_LIMIT + 'max_position_stress_fraction'",
+        "zero if held is None else held.stress",
+        "Fraction(limits.max_position_stress_fraction) * equity",
+        "unit.stress",
+        "step",
+        "None if exact is None else exact.stress"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1709,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_STRESS_LOSS",
+        "_LIMIT + 'max_stress_loss_fraction'",
+        "metrics.stress",
+        "Fraction(limits.max_stress_loss_fraction) * equity",
+        "candidate.unit_stress_bound",
+        "step",
+        "None if exact is None else exact.stress_bound"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "line": 1718,
+      "scope": "cap_headroom",
+      "function": "_room",
+      "args": [
+        "RiskCode.LIMIT_MARGIN_BUDGET",
+        "_LIMIT + 'max_margin_fraction'",
+        "metrics.margin",
+        "Fraction(limits.max_margin_fraction) * equity",
+        "unit.margin",
+        "step",
+        "None if exact is None else exact.margin"
+      ],
+      "keywords": {}
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 2911,
+      "scope": "_EntryCase._cap_candidate",
+      "function": "cap_candidate",
+      "args": [
+        "self.inputs",
+        "self.spec",
+        "self.policy.book_terms"
+      ],
+      "keywords": {
+        "side": "self.side",
+        "order_kind": "OrderKind.LIMIT if market_limit else self.intent.order_kind or OrderKind.LIMIT",
+        "entry_price": "self.price",
+        "unit_loss": "self.loss_unit",
+        "margin_type": "MarginType.ISOLATED",
+        "leverage": "leverage"
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 2964,
+      "scope": "_EntryCase._caps",
+      "function": "cap_headroom",
+      "args": [
+        "self.metrics",
+        "candidate",
+        "self.limits"
+      ],
+      "keywords": {
+        "base_equity": "self.base"
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 3069,
+      "scope": "_EntryCase._aggregate_capped",
+      "function": "cap_headroom",
+      "args": [
+        "metrics",
+        "candidate",
+        "self.limits"
+      ],
+      "keywords": {
+        "base_equity": "self.base"
+      }
+    }
+  ],
+  "native_import_inventory": [
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 59,
+      "name": "CapCandidate",
+      "asname": null
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 59,
+      "name": "cap_candidate",
+      "asname": null
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 59,
+      "name": "cap_headroom",
+      "asname": null
+    }
+  ],
+  "symbol_matching_source_files": [
+    "src/trader/marketdata/history.py",
+    "src/trader/marketdata/session.py",
+    "src/trader_domain/risk_book.py",
+    "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_sizing.py"
+  ],
+  "function_scope_pins": {
+    "src/trader_domain/risk_book.py::_decimal": {
+      "line": 177,
+      "end_line": 180,
+      "ast_sha256": "ee3f009f25beb0a99bd1beb2d890f6fe2957c1da665fdc1d50ad6831f6823f67"
+    },
+    "src/trader_domain/risk_book.py::_positive": {
+      "line": 190,
+      "end_line": 194,
+      "ast_sha256": "f784ace44ac4f4024465b7307abe65859c67415968376b41ad6999d5ff77595b"
+    },
+    "src/trader_domain/risk_book.py::_whole": {
+      "line": 197,
+      "end_line": 200,
+      "ast_sha256": "d42cca367cf33e294cdbdce58797ba9165559189aabf0a4e10104cd2e8ef19d3"
+    },
+    "src/trader_domain/risk_book.py::_sign": {
+      "line": 203,
+      "end_line": 206,
+      "ast_sha256": "43b217e658f4d8511743b76a05a250cd389a830a5e800f67b547c830b05ec535"
+    },
+    "src/trader_domain/risk_book.py::_away": {
+      "line": 213,
+      "end_line": 216,
+      "ast_sha256": "91cc883de06c64dc02caa7c527c658e4ceb8245194f8af6f650921f9e8f2f2a8"
+    },
+    "src/trader_domain/risk_book.py::_grid": {
+      "line": 209,
+      "end_line": 210,
+      "ast_sha256": "b5362dc96574b0a2319d3aecb53339581e6bf83eb04f7abd0d2acc2876f9320c"
+    },
+    "src/trader_domain/risk_book.py::BookTerms": {
+      "line": 366,
+      "end_line": 416,
+      "ast_sha256": "661bb2e9a7ad4dfb1e350a6058ce4c164a5791e1b60f54946992c3ffdb4c91f8"
+    },
+    "src/trader_domain/risk_book.py::_size_usd": {
+      "line": 683,
+      "end_line": 692,
+      "ast_sha256": "f2ed4213892adb823bcf1e513342174701c8c90a8b8ba8326f81e6b782b1c079"
+    },
+    "src/trader_domain/risk_book.py::_unit_stress_and_margin": {
+      "line": 1006,
+      "end_line": 1028,
+      "ast_sha256": "34226da291e0798e588b5edfd7031184dfa20272d0e6b08249396e8058ec39eb"
+    },
+    "src/trader_domain/risk_book.py::candidate_unit": {
+      "line": 953,
+      "end_line": 1003,
+      "ast_sha256": "734ac76c3b09115cee66caebb394f650eb6e4880b47f0712e5368c998d7b084f"
+    },
+    "src/trader_domain/risk_book.py::UnitUses": {
+      "line": 1246,
+      "end_line": 1280,
+      "ast_sha256": "44112f7f43681a6414dab39223f996372063bf123952fb442396eef54cb56179"
+    },
+    "src/trader_domain/risk_book.py::CapCandidate": {
+      "line": 1284,
+      "end_line": 1318,
+      "ast_sha256": "1aac502edeb4c484a68fb276b46bb3565b40edff36e0c8a84b3ceef773e8d46b"
+    },
+    "src/trader_domain/risk_book.py::cap_candidate": {
+      "line": 1321,
+      "end_line": 1394,
+      "ast_sha256": "0124dbf3079ac7407d06d1035c3ae0055cd5ef5d44c947769b358fb6b36ba1bd"
+    },
+    "src/trader_domain/risk_book.py::_room": {
+      "line": 1517,
+      "end_line": 1534,
+      "ast_sha256": "6ecf69490f6aa7b8f47e0b96742ff2d9029ed14dcd3669f3c910f4ccfb72753a"
+    },
+    "src/trader_domain/risk_book.py::_net_room": {
+      "line": 1537,
+      "end_line": 1552,
+      "ast_sha256": "34857a5cd4da666bfbfa93f344fc3595201e9bb0a5695b86479ad59bb30ede2e"
+    },
+    "src/trader_domain/risk_book.py::_pool_room": {
+      "line": 1555,
+      "end_line": 1590,
+      "ast_sha256": "d675b77619033352a901dd69fe520363044d4f77353f5debe63ce06a1b318d94"
+    },
+    "src/trader_domain/risk_book.py::cap_headroom": {
+      "line": 1593,
+      "end_line": 1741,
+      "ast_sha256": "1805a03f609a41ae55fafbc023048e01268b6b8246a6f309909cc0bd66974209"
+    },
+    "src/trader_domain/risk_book.py::_coin_price": {
+      "line": 424,
+      "end_line": 436,
+      "ast_sha256": "f899018cb172629e49a10d6e88e1618e854dbf4fdd07b5581dbd7f59ef085dfb"
+    },
+    "src/trader_domain/risk_book.py::_coin_price_rows": {
+      "line": 328,
+      "end_line": 352,
+      "ast_sha256": "de697f9247bf2a5c34f7e6e56a2c9207dc2835109d26ac18f0196eebf9fbc75d"
+    },
+    "src/trader_domain/risk_book.py::_taker": {
+      "line": 695,
+      "end_line": 699,
+      "ast_sha256": "ea4943b946706c0f77b0a4411d0c4c75d72f8b4aef471ae758befe5d2bcc19ce"
+    },
+    "src/trader_domain/risk_evaluate.py::_EntryCase._cap_candidate": {
+      "line": 2909,
+      "end_line": 2960,
+      "ast_sha256": "35d59fcdfb9e0c8efe3040d782d56d36f9110491365604834fe06555364a6394"
+    },
+    "src/trader_domain/risk_evaluate.py::_EntryCase._caps": {
+      "line": 2962,
+      "end_line": 3044,
+      "ast_sha256": "ac0cab71de51708b1940aff390bb1d4e670598f4449bc293059e6bd4efda4110"
+    },
+    "src/trader_domain/risk_evaluate.py::_EntryCase._aggregate_capped": {
+      "line": 3046,
+      "end_line": 3116,
+      "ast_sha256": "acdbd1fcc73893e60cc2b53df78af8b060d7092cc2944218277e9faff3d8d8cb"
+    }
+  },
+  "native_builder_lineage": [
+    "Sole production CapCandidate and UnitUses construction: risk_book.cap_candidate (calls candidate_unit on identical spec/price/loss/side/terms/leverage, then attaches raw UnitUses).",
+    "Sole production cap_candidate call: risk_evaluate._EntryCase._cap_candidate. MARKET conversion replaces positive step only; pending reservations replace pool_available only. Neither changes reported/exact pair.",
+    "Management explicitly replaces rounded margin/delta and sets exact=None, so the held row never uses unrelated raw entry uses.",
+    "risk_evaluate._EntryCase._caps and _aggregate_capped both pass that same candidate to cap_headroom; no other production candidate construction/import or cap_headroom caller.",
+    "cap_headroom has ten _room call sites (sector loop is one syntax site) and one _net_room; _pool_room adds one legacy exact=None _room call. All exact arguments are the corresponding native UnitUses fields."
+  ],
+  "reported_and_exact_pairs": {
+    "notional": {
+      "reported": "abs(_away(sign*size))",
+      "exact": "size",
+      "proof": "candidate_unit and cap_candidate compute _size_usd(spec,1,price) from same inputs. BASE price>0; inverse contract_size>0; linear contract_value*price>0. _positive(entry_price) and validated Positive contract fields establish positivity; missing size rules refuse before candidate construction."
+    },
+    "risk": {
+      "reported": "_away(Fraction(_positive(unit_loss)))",
+      "exact": "Fraction(_positive(unit_loss))",
+      "proof": "Same explicit strictly positive checked loss; no inference from field name."
+    },
+    "stress": {
+      "reported": "_away(stress)",
+      "exact": "stress",
+      "proof": "Both call identical pure _unit_stress_and_margin with same inputs. move>=0 (BookTerms check), taker=max(rate,0), size>0, leverage integer>=1. stress>=0; if zero, reported0 triggers unchanged early return. Otherwise raw>0."
+    },
+    "stress_bound": {
+      "reported": "_away(size*min(move,1)+taker*size)",
+      "exact": "size*min(move,1)+taker*size",
+      "proof": "Exactly same nonnegative expression; raw0 implies reported0 and unchanged early return. Reported>0 therefore raw>0."
+    },
+    "margin": {
+      "reported": "_away(size/leverage)",
+      "exact": "size/leverage",
+      "proof": "Same helper, positive size and _whole(leverage,1), hence positive exact margin."
+    },
+    "delta": {
+      "reported": "_away(sign*delta)",
+      "exact": "sign*delta",
+      "proof": "Same delta=size, or inverse size*fresh coinindex/positive entryprice; native MarkSample.index_price is Positive and canonical multiplier is one of positive powers10. _sign is checked LONG/SHORT\u2192\u00b11. abs exact delta>0 when nonzero reported branch is reached; earlyabs0 branch unchanged."
+    }
+  },
+  "shared_rounding_fact": "_away uses ceil for nonnegative and floor for negative exact Fraction at positive MONEY_QUANTUM. _away(0)=_grid(0,Q)=0. Thus for each same nonnegative raw expression, reported>0 excludes raw0. No rounded monetary underflow or Decimal ambient arithmetic is used to infer this.",
+  "step_fact": "CapCandidate.__post_init__ calls _positive(step); native step/market_step fields are validated Positive; MARKET replace preserves that. Management also runs dataclass validation. _net_room legacy reported abs(delta)>0 follows its unchanged unit==0 early return and finite Exposure checks.",
+  "071": {
+    "path": "src/trader_domain/risk_book.py",
+    "scope": "_room",
+    "changed_predicate": "room>0 to room>=0",
+    "legacy_exact_none": "After unit_use<=0 early return, Fraction(unit_use)>0, step>0. Legacy pool fallback and all management calls therefore have nonzero divisor.",
+    "exact_present": "Every actual call uses the corresponding raw field pair above. Positive reported use implies raw>0; zero stress or zero stress_bound exits before division.",
+    "cases": "room<0: both count0; room>0: identical expression; room==0: originalcount0, mutant floor(0/per_unit/step)=0. Same _grid(0,step), exact_unit_use and all CapHeadroom metadata.",
+    "disposition": "EQUIVALENT_ON_CURRENT_NATIVE_BUILDER_DOMAIN",
+    "fresh_kill_credit": 0
+  },
+  "076": {
+    "path": "src/trader_domain/risk_book.py",
+    "scope": "_net_room",
+    "changed_predicate": "room>0 to room>=0",
+    "legacy_exact_none": "unit=abs(candidate.unit.delta); finite Exposure checks and unchanged unit==0 early return ensure unit>0 before division; step>0.",
+    "exact_present": "Native sign/magnitude pair shares strictly positive size and inverse index/entry price. abs(candidate.exact.delta)>0 at nonzero reported branch. Management exact=None avoids stale native pairing.",
+    "cases": "Against/same direction and room formula unchanged. Atroom0, originalcount0 and mutant floor(0/per_unit/step)=0; all returned fields identical.",
+    "disposition": "EQUIVALENT_ON_CURRENT_NATIVE_BUILDER_DOMAIN",
+    "fresh_kill_credit": 0
+  },
+  "explicit_domain_limits": [
+    "CapCandidate.exact documents SAME uses before rounding. Its structural __post_init__ checks UnitUses type and nonnegative fields but does not independently prove all relationships to Exposure. Arbitrary manually inconsistent dataclass pairs (reportedpositive/raw0), direct private helper calls with zero step/divisor, object mutation/monkeypatching or model_construct/model_copy that violate validated input invariants are not covered by this equivalence proof.",
+    "No claim that every syntactically/type-accepted Python object is a supported financial candidate. Such an inconsistent constructed object is not evidence of a current production bug, and no ZeroDivisionError/import/setup failure is counted as a mutation kill.",
+    "If project acceptance intends unrestricted manually constructed CapCandidate+UnitUses pairs despite documented same-use semantics, that wider contract remains unresolved; this receipt only discharges actual current production/nativebuilder domain.",
+    "Future callers/new constructor/changes to reporting or exact pairing require proof refresh; this is not a timeless blanket equivalence."
+  ],
+  "tests_imports_mutants_Docker_git_source_edits": 0,
+  "new_kill_credit": 0,
+  "phase_acceptance": false
+}

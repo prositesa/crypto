@@ -1,0 +1,82 @@
+{
+  "acceptance": "Raw scanner findings only; no grant application or capability approval.",
+  "finding_count": 2,
+  "interpreter": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+  "production_module_imports": [],
+  "pytest_invocations": 0,
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "repair_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\v2\\bounded-close.patch",
+    "sha256": "f570f7fbfe740ee3384939140036e8512f2b2aeb23a2b8b8c6bfffcdc4bf349d"
+  },
+  "results": [
+    {
+      "findings": [
+        {
+          "detail": "imports socket",
+          "line": 13,
+          "path": "src/trader_safebox/attestd/server.py",
+          "rule": "SCOPE-NET"
+        },
+        {
+          "detail": "calls start_unix_server",
+          "line": 191,
+          "path": "src/trader_safebox/attestd/server.py",
+          "rule": "SCOPE-NET"
+        }
+      ],
+      "path": "src/trader_safebox/attestd/server.py",
+      "sha256": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4"
+    },
+    {
+      "findings": [],
+      "path": "src/trader_safebox/attestd/slots.py",
+      "sha256": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5"
+    }
+  ],
+  "scanner": "tests.architecture.rules.scope.scan_scope_law(ast.Module, label: str) -> list[Violation]",
+  "scanner_origins": {
+    "tests.architecture": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\rules\\__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\rules\\imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\rules\\scope.py",
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\rules\\sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.conftest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "source4_after": {
+    "src/trader_safebox/attestd/server.py": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4",
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "tests/safebox/attestd/test_server.py": "6027ab0c2656bb5853dbf1aa5a059ef3b78ea3d66f9aaefafda0e0a696f5a77d",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+  },
+  "source4_before": {
+    "src/trader_safebox/attestd/server.py": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4",
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "tests/safebox/attestd/test_server.py": "6027ab0c2656bb5853dbf1aa5a059ef3b78ea3d66f9aaefafda0e0a696f5a77d",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+  },
+  "source_or_grants_or_metadata_edits": 0,
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\v2\\source-ready.json",
+    "sha256": "d14491903b623c84e88de322019296f54f7283794033a93a18d918d233d30de8"
+  },
+  "status": "DIRECT_SCOPE_SCAN_COMPLETE_SOURCE4_UNCHANGED"
+}

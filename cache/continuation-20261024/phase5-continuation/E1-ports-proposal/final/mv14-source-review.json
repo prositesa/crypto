@@ -1,0 +1,71 @@
+{
+  "status": "INDEPENDENT_SOURCE4_REVIEW_CLOSED_NATIVE_PENDING",
+  "reviewer": "/root/mv14c_review",
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final\\source-ready.json",
+    "sha256": "58f288a4c67c1bbe7d4ba74b43f109c8db864990a6f6a8a8d5f6e80d5c2c6d85"
+  },
+  "owned_pins": {
+    "src/trader_domain/venue_models.py": "01281b3639d163cb3018f97938862babd2a8f8486466c2836087e10e217ce7c7",
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+    "tests/unit/execution/test_venue_models.py": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f",
+    "tests/unit/execution/test_venue_ports.py": "2a8725d41d5835b34561e3eea3d2ed561107b731ea3a253dfd024a5760be1384"
+  },
+  "frozen_and_current_four_byteexact": true,
+  "issues": [],
+  "review_scope": "Four new pure L0 source/tests only; no approval/adoption/durability/runtime acceptance inferred.",
+  "semantic_review": {
+    "financial_values": "strict native Decimal, finite, no coercion from bool/float/string; no arithmetic/ambient context conversion; signed observed PnL/commission/wallet retained. None is not zero.",
+    "identity_scope": "Existing ContractVenue/VenueId/RiskBook reused. VenueScope validates owning account; InstrumentKey listing must match scope; native quantity units checked; client ids preserve leading zeros and book, core requests cannot mint guard role prefixes.",
+    "requests": "All non-capability request fields required keyword input. No default price/TIF/working-type/quantity or STP. LIMIT/MARKET, whole/quantity cover, conditional/trailing, exactly-one target/setting enforced without adding endpoint maps or send authority.",
+    "detachment": "InstrumentKey and DispatchKey reconstructed; valid GateEnvelope scalar record copied. Record revalidation/cloning detaches native snapshots, BracketTable and ApiTradingStatus including original read time. Mixed-kind/book/segment tuple snapshots rejected.",
+    "read_types": "Existing UNKNOWN enums retained; observed native leverage is not request leverage cap. ApiTradingStatus and BracketTable retained rather than substituted summary/listing types.",
+    "outcome_ownership": "VenueResult.outcome remains ClassifiedOutcome. No outcome class/rule/reason is recomputed. Read-only exch_code copies owner reason including NTC key-missing. Raw integer remains outcome.exchange_code; native_code strictly int|string|None and agrees with supplied native integer.",
+    "capabilities": "False/UNVERIFIED/UNPROVEN/None defaults; dead_man rejects bool impostor 0 and true; no source creates evidence, grants, readiness or account authority.",
+    "ports": "Exact18 reads and7 token-first writes, mandatory keyword deadline; protocols have no body/IO/backend implementation. DispatchToken copies existing DispatchKey; real tx2/private constructor ownership remains reviewed E0/E2/E7 boundary.",
+    "event_dependency": "VenueEvents is honestly absent until complete UserEvent union; source does not invent Any/empty protocol or a future import. Parent separately authorized a pure eight-variant pull-forward proposal."
+  },
+  "independent_test_oracle_review": {
+    "scope_cross_products": "All existing books and listing segments, wrong-account/segment/type negatives.",
+    "money": "Independent literal Decimal values survive prec3; bool/float/string/nonfinite and zero/negative request quantity rejected.",
+    "shapes": "Literal market/limit/GTD, whole/quantity protection, trailing/priced conditionals, explicit setting/target and denied credential/native-map fields.",
+    "copies": "Mutates original identity/dispatch/native snapshot/config inputs after construction and checks copies; raw string IDs/UNKNOWN/None/signed facts preserved.",
+    "outcomes": "All OutcomeClass values independently enumerated; only ACCEPTED snapshot allowed; raw native-code contradictions and non-EXCH gate catalogue reason checked.",
+    "surface": "Literal18/7 method lists, exact token-first/request annotations/deadlines, forbidden-import/no-Any source negatives and actual E0 token-home scanner cases.",
+    "expected_cases": 132,
+    "runtime_executions_by_reviewer": 0,
+    "expected_is_not_actual_PASS": true
+  },
+  "dependency_bindings": {
+    "src/trader_domain/exchange_models.py": {
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "present_in_current_worktree": true
+    },
+    "src/trader_domain/exec_ids.py": {
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "present_in_current_worktree": true
+    },
+    "src/trader_domain/guard_wire.py": {
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "present_in_current_worktree": true
+    },
+    "src/trader_domain/outcomes.py": {
+      "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "present_in_current_worktree": true
+    },
+    "src/trader_domain/risk_codes.py": {
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "present_in_current_worktree": true
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "present_in_current_worktree": true
+    }
+  },
+  "conditional_requirements": [
+    "ROOT coherent existing-E0 integration and immutable checkpoint",
+    "Actual native selection on frozen integrated source",
+    "E1 final gate and explicit remaining UserEvent/cross-book duties"
+  ],
+  "new_imports_tests_mutants_gates_Git_source_or_docs_writes": 0
+}

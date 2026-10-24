@@ -1,0 +1,66 @@
+{
+  "bound_fields": {
+    "guard_code": "GuardCode | None",
+    "needs_clock_resync": "bool",
+    "not_ready": "NotReadyReason | None",
+    "reason_code": "RiskCode | None",
+    "refusal_kind": "RefusalKind | None",
+    "retry_after_ms": "int | None",
+    "segment": "ContractVenue | None"
+  },
+  "consumer_findings": [
+    "The original ClassifiedOutcome remains the VenueResult.outcome annotation. dataclasses.replace preserves the exact frozen write subtype and all keyword-only metadata; it never reuses read retry/clock inference for a write.",
+    "exch_code is a direct readonly reason_code view and accepts all existing RiskCode members, including NTC.SAFEBOX_KEY_MISSING; no EXCH prefix filter, new mutable reason field or second classifier exists.",
+    "outcome.exchange_code remains the native integer. Explicit native_code metadata refuses bool/float and contradictory int/string combinations without coercion or replacing the classifier's raw code.",
+    "Typed segment metadata is preserved and checked against any supplied write snapshot; unknown/missing metadata does not become a verified segment or a fabricated native fact.",
+    "OutcomeClass ACCEPTED alone controls whether a snapshot may be carried; wrapper does not derive acceptance from status, message, parse success, reason or snapshot. Classification and venue DOC tables remain owned by the completed native426-reviewed producer."
+  ],
+  "formal_E1_acceptance": false,
+  "fresh_tests_or_imports": 0,
+  "frozen_MV_v2": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-outcomes\\final-v2\\source-ready.json",
+    "pins": {
+      "src/trader_domain/outcomes.py": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "src/trader_domain/risk_codes.py": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "tests/unit/exchange_core/test_outcomes.py": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+      "tests/unit/execution/test_oms_properties.py": "011c2e395537b71ba4dba9816510b91e5d2d4c47915173f516a3d3e02025e63d",
+      "tests/unit/execution/test_write_outcome.py": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+      "tests/unit/risk/test_reason_codes.py": "d8eda39faa4fd61dbb9a3fd6ff6961345d9716f33f3f3d3b3c9361768b38b89d"
+    },
+    "sha256": "e8ed89f0de1768d156429aac75ece730a31ff927bd12fe3eebf117d7a009ad1d"
+  },
+  "issues": [],
+  "own_consumer_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final\\source-ready.json",
+    "pins": {
+      "src/trader_domain/venue_models.py": {
+        "bytes": 26167,
+        "sha256": "01281b3639d163cb3018f97938862babd2a8f8486466c2836087e10e217ce7c7"
+      },
+      "src/trader_domain/venue_ports.py": {
+        "bytes": 5737,
+        "sha256": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30"
+      },
+      "tests/unit/execution/test_venue_models.py": {
+        "bytes": 24955,
+        "sha256": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f"
+      },
+      "tests/unit/execution/test_venue_ports.py": {
+        "bytes": 6674,
+        "sha256": "2a8725d41d5835b34561e3eea3d2ed561107b731ea3a253dfd024a5760be1384"
+      }
+    },
+    "sha256": "58f288a4c67c1bbe7d4ba74b43f109c8db864990a6f6a8a8d5f6e80d5c2c6d85"
+  },
+  "remaining": "ROOT native new132 model/port cases and final integration/Events dependency remain; no additional unresolved MV API concern.",
+  "reused_root_review": {
+    "actual_native_passed": 426,
+    "actual_native_result_sha256": "008c27ebfe60fa48dda518075174c3f83e86aa65ae7183e13e9a96552ef4f277",
+    "counter_audit_repeated": false,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-outcomes\\root-native-review-v2\\review.json",
+    "sha256": "d97ad2eb40214194109a6bde1462a6a07509272caf19b5f57c0800bb495d38a3"
+  },
+  "scope": "Only the frozen new outcome API/segment/typed reason contract consumed by the four models/ports files. No repeated old-read AST or native counter audit.",
+  "source_or_Git_edits": 0,
+  "status": "INDEPENDENT_CONSUMER_API_BINDING_CLOSED"
+}

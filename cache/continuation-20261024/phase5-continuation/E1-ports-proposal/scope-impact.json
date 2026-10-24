@@ -1,0 +1,59 @@
+{
+  "grants_or_policy_edits": 0,
+  "initial_diagnostic": "The first helper incorrectly assumed native scope's import graph did not load pytest; that final metadata assertion failed after the two AST scans. No producer imported or tests executed. Corrected reader records this indirect dependency honestly; no scanner/product policy changed.",
+  "producer_imports": 0,
+  "producer_pins_unchanged": true,
+  "pytest_API_called": false,
+  "pytest_indirect_dependency": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pytest\\__init__.py",
+  "rows": [
+    {
+      "count": 0,
+      "findings": [],
+      "path": "src/trader_domain/venue_models.py",
+      "sha256": "01281b3639d163cb3018f97938862babd2a8f8486466c2836087e10e217ce7c7"
+    },
+    {
+      "count": 5,
+      "findings": [
+        {
+          "detail": "defines submit_order",
+          "line": 154,
+          "path": "src/trader_domain/venue_ports.py",
+          "rule": "SCOPE-TRADE"
+        },
+        {
+          "detail": "defines cancel_order",
+          "line": 162,
+          "path": "src/trader_domain/venue_ports.py",
+          "rule": "SCOPE-TRADE"
+        },
+        {
+          "detail": "defines amend_order",
+          "line": 170,
+          "path": "src/trader_domain/venue_ports.py",
+          "rule": "SCOPE-TRADE"
+        },
+        {
+          "detail": "defines set_leverage",
+          "line": 174,
+          "path": "src/trader_domain/venue_ports.py",
+          "rule": "SCOPE-TRADE"
+        },
+        {
+          "detail": "defines set_margin_type",
+          "line": 178,
+          "path": "src/trader_domain/venue_ports.py",
+          "rule": "SCOPE-TRADE"
+        }
+      ],
+      "path": "src/trader_domain/venue_ports.py",
+      "sha256": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30"
+    }
+  ],
+  "rule_module": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\rules\\scope.py",
+    "sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766"
+  },
+  "status": "ACTUAL_SCOPE_SCANNER_DIAGNOSTIC_NO_SOURCE_EDITS",
+  "tests_executed": 0
+}

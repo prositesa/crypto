@@ -10,6 +10,10 @@ import hashlib
 import re
 from urllib.parse import unquote
 
+from grimp import ImportGraph
+from importlinter.contracts.forbidden import ForbiddenContract
+from importlinter.domain.contract import ContractCheck, InvalidContractOptions
+
 from tests.architecture.rules.clock import scan_host_clock
 from tests.architecture.rules.sources import Resolver, Violation
 
@@ -109,6 +113,40 @@ _SECRET_HEADER_KEYS = frozenset(
         "ok-access-passphrase",
     }
 )
+
+
+class ExactOptionalSourcesForbiddenContract(ForbiddenContract):
+    """Native forbidden contract with six exact, explicitly future source leaves.
+
+    No wildcard approximation or ignored import: present sources use the native complete
+    indirect check. An absent source outside this fixed set still raises the native error.
+    The built-in class discovers fields in its own class dictionary, hence the explicit
+    field-list delegation is required for a subclass on pinned import-linter2.15.
+    """
+
+    OPTIONAL_SOURCES = frozenset({
+        "trader.execution.dispatch", "trader.execution.emergency", "trader.execution.ejournal",
+        "trader.execution.volatile", "trader.execution.guard", "trader.sys.control.emergency_mode",
+    })
+
+    @classmethod
+    def _get_field_names(cls) -> list[str]:
+        return ForbiddenContract._get_field_names()
+
+    def check(self, graph: ImportGraph, verbose: bool) -> ContractCheck:
+        configured = self.contract_options["source_modules"]
+        if not isinstance(configured, list):
+            raise InvalidContractOptions({"source_modules": "exact source literals required"})
+        sources: list[str] = []
+        for name in configured:
+            if not isinstance(name, str) or "*" in name:
+                raise InvalidContractOptions({"source_modules": "wildcards are not optional sources"})
+            if name not in self.OPTIONAL_SOURCES or name in graph.modules:
+                sources.append(name)
+        native = ForbiddenContract(
+            self.name, self.session_options, {**self.contract_options, "source_modules": sources}
+        )
+        return native.check(graph, verbose)
 
 
 def is_execution_source(label: str) -> bool:

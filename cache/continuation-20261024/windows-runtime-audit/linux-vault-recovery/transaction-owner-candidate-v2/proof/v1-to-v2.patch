@@ -1,0 +1,475 @@
+--- v1/src/trader/admin/vault/filevault.py
++++ v2/src/trader/admin/vault/filevault.py
+@@ -809,6 +809,13 @@
+ 
+ 
+ def _raise_owner(reason: str) -> NoReturn:
++    if reason == "ENTRY_NAME":
++        raise InvalidNameError(
++            "invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, "
++            "starting with a letter"
++        )
++    if reason == "PREFIX":
++        raise InvalidNameError("invalid prefix: use a-z 0-9 and underscore only")
+     if reason == "BUSY":
+         raise VaultBusyError
+     if reason == "EXISTS":
+@@ -1394,12 +1401,14 @@
+ ) -> tuple[bytes, int] | None:
+     if any(g > opened[0].generation for g in generations):
+         raise _OwnerRefusalError("STORAGE")
++    if operation.kind == "delete" and not any(
++        record.name == operation.name for record in opened[1].entries
++    ):
++        return None
+     generation = _next_generation([opened[0].generation])
+     index, target = opened[1], opened[2]
+     if operation.kind == "delete":
+         records = tuple(record for record in index.entries if record.name != operation.name)
+-        if len(records) == len(index.entries):
+-            return None
+         index = make_index(ctx.config.namespace, records)
+         written = _written_time(ctx.config)
+     elif operation.kind == "store":
+@@ -1418,6 +1427,8 @@
+         _owner_nonce,
+         expected_namespace=ctx.config.namespace,
+     )
++    if operation.kind == "rotate":
++        _validate_rotation_candidate(data, target, ctx.config.namespace, generation)
+     return data, generation
+ 
+ 
+@@ -1432,6 +1443,8 @@
+ 
+ 
+ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
++    if operation.kind in ("store", "delete"):
++        operation.name = _validate_public_name(operation.name)
+     opened = _load_owner_current(ctx, operation.kind)
+     _open_backup_directory(ctx)
+     generations = _scan_managed(ctx)
+@@ -1512,6 +1525,7 @@
+     value: object = None
+     opened = record = secret = None
+     try:
++        name, prefix = _validated_query(kind, name, prefix)
+         opened = _checked_read(config.directory, config.keys, config.uid, config.namespace)
+         if kind == "generation":
+             value = opened[0].generation
+@@ -1553,6 +1567,54 @@
+     return result.value
+ 
+ 
++def _validate_public_name(value: str, *, prefix: bool = False) -> str:
++    answer = None
++    try:
++        answer = validate_prefix(value) if prefix else validate_entry_name(value)
++    except InvalidNameError:
++        answer = None
++    finally:
++        del value
++    if answer is None:
++        raise _OwnerRefusalError("PREFIX" if prefix else "ENTRY_NAME")
++    return answer
++
++
++def _validated_query(kind: str, name: str, prefix: str) -> tuple[str, str]:
++    if kind == "names":
++        prefix = _validate_public_name(prefix, prefix=True)
++    elif kind in ("exists", "fetch"):
++        name = _validate_public_name(name)
++    return name, prefix
++
++
++def _validate_rotation_candidate(
++    data: bytes, target: Subkeys, namespace: str, generation: int
++) -> None:
++    header, index, selected = open_index_file(data, (target,), expected_namespace=namespace)
++    if (
++        header.generation != generation
++        or selected.index is not target.index
++        or selected.entry is not target.entry
++    ):
++        raise _OwnerRefusalError("CORRUPT")
++    for record in index.entries:
++        value = open_entry_record(target, namespace, record)
++        value.wipe()
++
++
++def _closed_target_name(config: _OwnerConfig, name: str) -> _ReadResult:
++    result = _ReadResult("UNAVAILABLE", None)
++    try:
++        name = _validate_public_name(name)
++        result = _ReadResult("OK", target_name(config.namespace, name))
++    except Exception as error:  # noqa: BLE001 -- Ref-bearing validation errors stay inside this boundary.
++        result = _ReadResult(_owner_reason(error), None)
++    finally:
++        del config, name
++    return result
++
++
+ class FileVault:
+     """Linux-only CORE vault. Construction captures inputs; only create initializes."""
+ 
+@@ -1572,6 +1634,7 @@
+         finally:
+             del directory, keys, expected_uid, namespace, clock
+         if config is None:
++            del self
+             raise VaultPermissionError
+         self._config = config
+ 
+@@ -1582,32 +1645,52 @@
+     def create(
+         cls, directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock
+     ) -> Self:
+-        vault = cls(directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock)
++        reason, vault = "PERMISSIONS", None
++        try:
++            vault = cls(
++                directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock
++            )
++        except Exception as error:  # noqa: BLE001 -- Raise fixed errors only after constructor refs clear.
++            reason = _owner_reason(error)
++        finally:
++            del cls, directory, keys, expected_uid, namespace, clock
++        if vault is None:
++            _raise_owner(reason)
+         result = _run_owner(vault._config, _Operation("create"))
+-        del directory, keys, expected_uid, namespace, clock
+         if result.reason != "OK":
+             del vault
+         _finish_owner(result)
+-        return vault
++        return cast("Self", vault)
+ 
+     @classmethod
+     def open(
+         cls, directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock
+     ) -> Self:
+-        vault = cls(directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock)
++        reason, vault = "PERMISSIONS", None
++        try:
++            vault = cls(
++                directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock
++            )
++        except Exception as error:  # noqa: BLE001 -- Raise fixed errors only after constructor refs clear.
++            reason = _owner_reason(error)
++        finally:
++            del cls, directory, keys, expected_uid, namespace, clock
++        if vault is None:
++            _raise_owner(reason)
+         result = _closed_read(vault._config, "generation")
+-        del directory, keys, expected_uid, namespace, clock
+         if result.reason != "OK":
+             del vault
+         _finish_read(result)
+-        return vault
++        return cast("Self", vault)
+ 
+     @property
+     def namespace(self) -> str:
+         return self._config.namespace
+ 
+     def target_name(self, name: str) -> str:
+-        return target_name(self.namespace, name)
++        result = _closed_target_name(self._config, name)
++        del self, name
++        return cast("str", _finish_read(result))
+ 
+     def status(self) -> VaultHealth:
+         config = self._config
+@@ -1625,28 +1708,28 @@
+         return _checked_read(config.directory, config.keys, config.uid, config.namespace)
+ 
+     def store(self, name: str, secret: Secret) -> None:
+-        operation = _Operation("store", name=validate_entry_name(name), value=secret)
++        operation = _Operation("store", name=name, value=secret)
+         result = _run_owner(self._config, operation)
+         del self, name, secret, operation
+         _finish_owner(result)
+ 
+     def fetch(self, name: str) -> Secret:
+-        result = _closed_read(self._config, "fetch", name=validate_entry_name(name))
++        result = _closed_read(self._config, "fetch", name=name)
+         del self, name
+         return cast("Secret", _finish_read(result))
+ 
+     def exists(self, name: str) -> bool:
+-        result = _closed_read(self._config, "exists", name=validate_entry_name(name))
++        result = _closed_read(self._config, "exists", name=name)
+         del self, name
+         return cast("bool", _finish_read(result))
+ 
+     def names(self, prefix: str = "") -> tuple[str, ...]:
+-        result = _closed_read(self._config, "names", prefix=validate_prefix(prefix))
++        result = _closed_read(self._config, "names", prefix=prefix)
+         del self, prefix
+         return cast("tuple[str, ...]", _finish_read(result))
+ 
+     def delete(self, name: str) -> bool:
+-        result = _run_owner(self._config, _Operation("delete", name=validate_entry_name(name)))
++        result = _run_owner(self._config, _Operation("delete", name=name))
+         del self, name
+         return _finish_owner(result).changed
+ 
+--- v1/tests/unit/vault/test_file_vault_io.py
++++ v2/tests/unit/vault/test_file_vault_io.py
+@@ -1,7 +1,8 @@
+-"""Real Linux transaction ownership using synthetic keys and a private test mount.
+-
+-The existing SI3 native runner provides /vault-test owned by its test UID. Tests
+-never redirect the real /data vault or change permissions on an ancestor.
++"""Real Linux transaction ownership using synthetic keys and private pytest paths.
++
++The unchanged Linux gate provides /scratch owned by its test UID and creates a
++private pytest tmp_path below it. Tests never redirect the real /data vault or
++change permissions on an ancestor.
+ Controlled process death is not physical power-loss evidence.
+ """
+ 
+@@ -12,6 +13,8 @@
+ import signal
+ import stat
+ import threading
++import traceback
++from collections.abc import Callable
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Any
+@@ -20,6 +23,7 @@
+ 
+ from trader.admin.vault import filevault as owner
+ from trader.admin.vault.errors import (
++    InvalidNameError,
+     SecretNotFoundError,
+     VaultBusyError,
+     VaultCommittedCleanupError,
+@@ -30,7 +34,14 @@
+     VaultStorageError,
+     VaultUnavailableError,
+ )
+-from trader.admin.vault.fileformat import FileKeys, derive, make_index, seal_index_file
++from trader.admin.vault.fileformat import (
++    FileKeys,
++    Subkeys,
++    VaultIndex,
++    derive,
++    make_index,
++    seal_index_file,
++)
+ from trader.admin.vault.secret import Secret
+ from trader.admin.vault.vaultkey import VaultKey
+ from trader_domain.clock import ManualClock, SystemClock
+@@ -76,10 +87,11 @@
+ 
+ @pytest.fixture
+ def world(tmp_path: Path) -> World:
+-    base = Path("/vault-test")
++    base = tmp_path
+     assert os.getuid() == 1000
+     assert base.stat().st_uid == os.getuid()
+-    directory = base / f"{tmp_path.name}-owner"
++    assert stat.S_IMODE(base.stat().st_mode) == 0o700
++    directory = base / "owner"
+     directory.mkdir(mode=0o700)
+     directory.chmod(0o700)
+     keys = synthetic_keys()
+@@ -691,3 +703,172 @@
+     assert world.fetch("alpha") in (b"first", b"second")
+     world.reopen(real_clock=True).backup()
+     assert len(tuple((world.directory / "backup").iterdir())) <= 10
++
++
++@pytest.mark.parametrize("fault", ["corrupt", "wrong-key"])
++def test_rotation_authenticates_its_complete_next_key_candidate_before_publication(
++    world: World, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    world.store("alpha", b"retained-entry")
++    rotating = world.reopen(keys=synthetic_keys(next_value=2))
++    primary = world.directory / "vault.tv1"
++    before = primary.read_bytes()
++    backups = {path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()}
++    original = owner.seal_index_file
++    foreign = synthetic_keys(3).current
++    assert foreign is not None
++    sealed = 0
++
++    def substitute(
++        subkeys: Subkeys,
++        index: VaultIndex,
++        generation: int,
++        written_utc_ns: int,
++        nonce_source: Callable[[int], bytes],
++        *,
++        expected_namespace: str,
++    ) -> bytes:
++        nonlocal sealed
++        sealed += 1
++        raw = original(
++            foreign if fault == "wrong-key" else subkeys,
++            index,
++            generation,
++            written_utc_ns,
++            nonce_source,
++            expected_namespace=expected_namespace,
++        )
++        if fault == "corrupt":
++            corrupt = bytearray(raw)
++            corrupt[-1] ^= 1
++            return bytes(corrupt)
++        return raw
++
++    def forbidden(*_: object, **__: object) -> None:
++        pytest.fail("unauthenticated rotation candidate reached publication")
++
++    monkeypatch.setattr(owner, "seal_index_file", substitute)
++    monkeypatch.setattr(owner, "_publish", forbidden)
++    with pytest.raises(VaultUnavailableError):
++        rotating.rotate()
++    assert sealed == 1
++    assert primary.read_bytes() == before
++    assert {
++        path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()
++    } == backups
++    assert world.fetch("alpha") == b"retained-entry"
++
++
++def _assert_closed_owner_frames(error: Exception, canary: str) -> None:
++    assert error.__context__ is None
++    assert error.__cause__ is None
++    current = error.__traceback__
++    checked = 0
++    while current is not None:
++        frame = current.tb_frame
++        if frame.f_globals.get("__name__") == owner.__name__:
++            checked += 1
++            for value in frame.f_locals.values():
++                assert not isinstance(value, (Secret, FileKeys, owner.FileVault))
++                if isinstance(value, str):
++                    assert canary not in value
++        current = current.tb_next
++    assert checked > 0
++    captured = traceback.TracebackException.from_exception(error, capture_locals=True)
++    for summary in captured.stack:
++        if summary.filename == owner.__file__:
++            assert canary not in str(summary.locals)
++
++
++def _invoke_invalid_name(world: World, operation: str, canary: str, caller: Secret) -> None:
++    if operation == "store":
++        world.vault.store(canary, caller)
++    elif operation == "fetch":
++        world.vault.fetch(canary)
++    elif operation == "exists":
++        world.vault.exists(canary)
++    elif operation == "delete":
++        world.vault.delete(canary)
++    elif operation == "names":
++        world.vault.names(canary)
++    else:
++        world.vault.target_name(canary)
++
++
++@pytest.mark.parametrize("operation", ["store", "fetch", "exists", "delete", "names", "target"])
++def test_invalid_public_names_leave_only_fixed_errors_and_cleared_owner_frames(
++    world: World, operation: str
++) -> None:
++    canary = "PRIVATE-invalid-name-canary"
++    primary = world.directory / "vault.tv1"
++    before = primary.read_bytes()
++    with Secret(b"caller-secret-canary") as caller:
++        with pytest.raises(InvalidNameError) as caught:
++            _invoke_invalid_name(world, operation, canary, caller)
++        assert not caller.is_wiped
++        assert caller.reveal() == b"caller-secret-canary"
++    expected = (
++        "invalid prefix: use a-z 0-9 and underscore only"
++        if operation == "names"
++        else "invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, "
++        "starting with a letter"
++    )
++    assert str(caught.value) == expected
++    _assert_closed_owner_frames(caught.value, canary)
++    assert primary.read_bytes() == before
++
++
++def _invoke_invalid_constructor(world: World, operation: str, canary: str) -> None:
++    if operation == "construct":
++        owner.FileVault(
++            canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
++        )
++    elif operation == "create":
++        owner.FileVault.create(
++            canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
++        )
++    else:
++        owner.FileVault.open(
++            canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
++        )
++
++
++@pytest.mark.parametrize("operation", ["construct", "create", "open"])
++def test_constructor_refusal_clears_raw_arguments_before_fixed_public_error(
++    world: World, operation: str
++) -> None:
++    canary = "PRIVATE-invalid-directory-canary"
++    with pytest.raises(VaultPermissionError) as caught:
++        _invoke_invalid_constructor(world, operation, canary)
++    assert str(caught.value) == "PERMISSIONS"
++    _assert_closed_owner_frames(caught.value, canary)
++
++
++def test_missing_delete_at_maximum_generation_is_an_entropy_free_noop(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    assert world.keys.current is not None
++    data = seal_index_file(
++        world.keys.current,
++        make_index(NAMESPACE, ()),
++        2**64 - 1,
++        100,
++        lambda size: b"d" * size,
++        expected_namespace=NAMESPACE,
++    )
++    primary = world.directory / "vault.tv1"
++    primary.unlink()
++    primary.write_bytes(data)
++    primary.chmod(0o600)
++    backups = {path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()}
++
++    def forbidden(_: int) -> bytes:
++        pytest.fail("absent delete consumed entropy at maximum generation")
++
++    monkeypatch.setattr(owner, "_owner_nonce", forbidden)
++    assert world.vault.delete("absent") is False
++    assert world.vault.generation() == 2**64 - 1
++    assert primary.read_bytes() == data
++    assert {
++        path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()
++    } == backups
+--- v1/tests/unit/vault/test_vault_states.py
++++ v2/tests/unit/vault/test_vault_states.py
+@@ -2,6 +2,7 @@
+ 
+ import errno
+ import os
++import stat
+ from dataclasses import dataclass
+ from pathlib import Path
+ 
+@@ -41,10 +42,11 @@
+ 
+ @pytest.fixture
+ def state_world(tmp_path: Path) -> StateWorld:
+-    base = Path("/vault-test")
++    base = tmp_path
+     assert os.getuid() == 1000
+     assert base.stat().st_uid == os.getuid()
+-    directory = base / f"{tmp_path.name}-states"
++    assert stat.S_IMODE(base.stat().st_mode) == 0o700
++    directory = base / "states"
+     directory.mkdir(mode=0o700)
+     directory.chmod(0o700)
+     keys = _keys(1)

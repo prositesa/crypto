@@ -1,0 +1,55 @@
+{
+  "status": "SOURCE_FROZEN_V2_REQUIRED_THREE_REPAIRS_NATIVE_PENDING",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v2\\source",
+  "v1_source_ready_sha256": "6ce8641f63f8a66ad81b8cd4b7c62979fdb0dc41259962b38e712a639cb843ac",
+  "files": [
+    {
+      "path": "src/trader/admin/vault/filevault.py",
+      "v1_sha256": "108b2fa444eebc3320b9e12138c7286aece46f99f1dc86bc7b457477d066b1de",
+      "sha256": "f63c0ef039e1dce8672eb0dca763001f895fef64b51d14a410ea94c1c61cf2ff",
+      "bytes": 64718,
+      "ast_compile_only": true
+    },
+    {
+      "path": "src/trader/admin/vault/errors.py",
+      "v1_sha256": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+      "sha256": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+      "bytes": 5012,
+      "ast_compile_only": true
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "v1_sha256": "47728cc7fe22bc4798743a9f6ba4e9c32f9cb4e54618aa8d5368ec95b7de3edf",
+      "sha256": "5f2da82839d59b712209ddbee298454586af0c08828a040548d48904ad64c084",
+      "bytes": 31376,
+      "ast_compile_only": true
+    },
+    {
+      "path": "tests/unit/vault/test_vault_states.py",
+      "v1_sha256": "6f14937f55c6f205f895f4f67ed17b9c2f3e7723a9a3df296079415de2eaafdf",
+      "sha256": "6f14937f55c6f205f895f4f67ed17b9c2f3e7723a9a3df296079415de2eaafdf",
+      "bytes": 5674,
+      "ast_compile_only": true
+    }
+  ],
+  "fixed_findings": {
+    "rotation": "authenticate complete candidate under held NEXT before publication, including entry decryptability",
+    "privacy": "closed invalid-name/prefix validation and constructor cleanup; original public error classes/text retained",
+    "delete": "missing delete before generation allocation; actual writes still refuse exhausted generation"
+  },
+  "patch_sha256": "0413045a7c81f24756188d514ae6a2a5850049490bcb52df94dd7348d81937cd",
+  "AST_delta_sha256": "bd655e40ee8261a0db322d7dead54b704304bd24d92cb923ff7981c17b5afd48",
+  "native_selection_sha256": "71872b019160f7ecb56cbbc6ceb201145ea7101c808348f090cb70e0e7a9d2e0",
+  "static": {
+    "ruff_check": "4PASS",
+    "ruff_format": "4PASS",
+    "AST_compile": "4PASS",
+    "actual_worktree_mypy": "PENDING_ROOT_COHERENT_APPLY"
+  },
+  "runtime_imports": 0,
+  "pytest_executions": 0,
+  "native_pass_credit": 0,
+  "review": "KR4 independent v2 delta review pending; v1 reviews remain immutable",
+  "acceptance": "bounded source component only; fullCRUD/rotation/backup/restore/real5s/crash/canary outcomes unexecuted; CLI/processguard/--replace/exportcustody/fullL6/L7/ARM/SI9 remain OPEN",
+  "metadata5": "v1 b2f21d frozen HOLD; installed importlinter external-subpackage issue plus oldfixture overlap; supported seam ROOT-owned"
+}

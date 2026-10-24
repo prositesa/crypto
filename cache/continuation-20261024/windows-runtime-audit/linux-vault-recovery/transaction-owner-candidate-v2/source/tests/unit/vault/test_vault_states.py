@@ -2,6 +2,7 @@
 
 import errno
 import os
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,10 +42,11 @@ class StateWorld:
 
 @pytest.fixture
 def state_world(tmp_path: Path) -> StateWorld:
-    base = Path("/vault-test")
+    base = tmp_path
     assert os.getuid() == 1000
     assert base.stat().st_uid == os.getuid()
-    directory = base / f"{tmp_path.name}-states"
+    assert stat.S_IMODE(base.stat().st_mode) == 0o700
+    directory = base / "states"
     directory.mkdir(mode=0o700)
     directory.chmod(0o700)
     keys = _keys(1)

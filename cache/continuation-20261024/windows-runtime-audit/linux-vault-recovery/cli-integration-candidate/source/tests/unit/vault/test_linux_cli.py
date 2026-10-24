@@ -1,12 +1,14 @@
 """Native CLI/factory composition with synthetic keys; never a user's vault.
 
-The Linux fixture requires the same private /vault-test mount as the FileVault
-owner suite. No skip or Windows stand-in turns a custody failure into a pass.
+The ordinary Linux gate supplies /scratch/basetemp; pytest's owned0700
+tmp_path contains each vault. No mount, ancestor mode repair, skip or Windows
+stand-in turns a custody failure into a pass.
 """
 
 import errno
 import io
 import os
+import stat
 import traceback
 from pathlib import Path
 from typing import Any
@@ -31,9 +33,9 @@ from trader_domain.clock import ManualClock
 
 @pytest.fixture
 def directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    base = Path("/vault-test")
-    assert os.getuid() == base.stat().st_uid == 1000
-    target = base / f"{tmp_path.name}-cli"
+    assert os.getuid() == tmp_path.stat().st_uid == 1000
+    assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
+    target = tmp_path / "vault"
     target.mkdir(mode=0o700)
     target.chmod(0o700)
     monkeypatch.setattr(production, "VAULT_DIRECTORY", str(target))
@@ -259,6 +261,7 @@ def test_native_interruption_does_not_invent_a_write_outcome(
 
     monkeypatch.setattr(FileVault, "create", interrupted)
     assert run_command(context, ["vault", "init"]) == 1
+    assert isinstance(context.vault, FileVault)
     assert context.vault.status().state is (VaultState.OPEN if published else VaultState.ABSENT)
     assert "outcome is unverified" in err.getvalue()
     assert "nothing was changed" not in err.getvalue()

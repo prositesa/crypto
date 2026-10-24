@@ -1,0 +1,90 @@
+{
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO",
+  "all_inputs_stdin_logical_paths": true,
+  "records": [
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "before_sha256": "d7425dfafa4fd439acd95d40c4276e133755938389e117f3bd3828c2cd92e6f8",
+      "after_sha256": "d7425dfafa4fd439acd95d40c4276e133755938389e117f3bd3828c2cd92e6f8",
+      "stages": [
+        {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "ruff",
+            "check",
+            "--no-cache",
+            "--fix",
+            "--stdin-filename",
+            "tests/unit/vault/test_linux_cli.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r4\\tests__unit__vault__test_linux_cli.py.stage0.log",
+          "stderr_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+        },
+        {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "ruff",
+            "format",
+            "--no-cache",
+            "--stdin-filename",
+            "tests/unit/vault/test_linux_cli.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r4\\tests__unit__vault__test_linux_cli.py.stage1.log",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "final_check_exit": 0
+    },
+    {
+      "path": "tests/unit/vault/test_vault_commands.py",
+      "before_sha256": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+      "after_sha256": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+      "stages": [
+        {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "ruff",
+            "check",
+            "--no-cache",
+            "--fix",
+            "--stdin-filename",
+            "tests/unit/vault/test_vault_commands.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r4\\tests__unit__vault__test_vault_commands.py.stage0.log",
+          "stderr_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+        },
+        {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "ruff",
+            "format",
+            "--no-cache",
+            "--stdin-filename",
+            "tests/unit/vault/test_vault_commands.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r4\\tests__unit__vault__test_vault_commands.py.stage1.log",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "final_check_exit": 0
+    }
+  ],
+  "diagnostics": [],
+  "project_imports_typechecks_tests_native": 0
+}

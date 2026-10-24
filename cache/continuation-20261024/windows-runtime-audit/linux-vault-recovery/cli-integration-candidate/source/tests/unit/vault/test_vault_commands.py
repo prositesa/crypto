@@ -9,6 +9,7 @@ import errno
 import hashlib
 import io
 import os
+import stat
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,11 @@ class World:
     out: io.StringIO
     err: io.StringIO
 
+    @property
+    def vault(self) -> FileVault:
+        assert isinstance(self.context.vault, FileVault)
+        return self.context.vault
+
     def run(self, *words: str) -> int:
         self.out.seek(0)
         self.out.truncate()
@@ -75,9 +81,9 @@ class World:
 
 @pytest.fixture
 def world(tmp_path: Path) -> World:
-    base = Path("/vault-test")
-    assert os.getuid() == base.stat().st_uid == 1000
-    directory = base / f"{tmp_path.name}-commands"
+    assert os.getuid() == tmp_path.stat().st_uid == 1000
+    assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
+    directory = tmp_path / "vault"
     directory.mkdir(mode=0o700)
     directory.chmod(0o700)
     clock, keys, mask = ManualClock(100), _keys(17, 18), Masker()
@@ -145,7 +151,7 @@ def test_new_key_without_a_person_neither_generates_nor_prints(
 def test_init_uses_delivered_key_and_never_replaces_existing_data(world: World) -> None:
     world.initialize()
     assert world.out.getvalue() == "vault initialized\n"
-    assert world.context.vault.status().state is VaultState.OPEN
+    assert world.vault.status().state is VaultState.OPEN
     primary = world.directory / "vault.tv1"
     before = primary.read_bytes()
     assert world.run("init") == 1
@@ -241,7 +247,7 @@ def test_backup_is_exact_ciphertext_and_restore_uses_managed_generation(world: W
 def test_export_is_same_uid_ciphertext_and_will_not_overwrite(world: World, tmp_path: Path) -> None:
     world.initialize()
     world.store(b"synthetic-secret-export-refusal")
-    destination = Path("/vault-test") / f"{tmp_path.name}-export"
+    destination = tmp_path / "export"
     destination.mkdir(mode=0o700)
     destination.chmod(0o700)
     assert world.run("backup", "--export", str(destination)) == 0
@@ -258,8 +264,46 @@ def test_rotate_uses_delivered_next_and_carries_truthful_generation(world: World
     world.store(b"synthetic-rotation-value")
     assert world.run("rotate") == 0
     assert "generation 3; committed=True" in world.out.getvalue()
-    assert world.context.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
+    assert world.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
     assert world.fetch() == b"synthetic-rotation-value"
+
+
+@pytest.mark.parametrize("verb", ["check", "rotate", "backup"])
+def test_locked_vault_only_offers_documented_status_or_recovery(world: World, verb: str) -> None:
+    assert world.run(verb) == 1
+    assert "vault is locked" in world.err.getvalue()
+    assert not (world.directory / "vault.tv1").exists()
+
+
+def test_export_rejects_an_unsafe_directory_without_writing(world: World, tmp_path: Path) -> None:
+    world.initialize()
+    unsafe = tmp_path / "unsafe-export"
+    unsafe.mkdir(mode=0o700)
+    unsafe.chmod(0o777)  # Deliberately invalid child, never chmod a trusted ancestor.
+    assert world.run("backup", "--export", str(unsafe)) == 1
+    assert list(unsafe.iterdir()) == []
+    assert "PERMISSIONS" in world.err.getvalue()
+
+
+@pytest.mark.parametrize("fault", ["oversized", "symlink"])
+def test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success(
+    world: World, fault: str
+) -> None:
+    world.initialize()
+    assert world.run("backup") == 0
+    backup = world.directory / "backup" / "vault.tv1.g000000000001"
+    primary = world.directory / "vault.tv1"
+    primary.unlink()
+    if fault == "oversized":
+        primary.write_bytes(b"x" * (1024 * 1024 + 1))
+        primary.chmod(0o600)
+    else:
+        primary.symlink_to(backup)
+    before = backup.read_bytes()
+    assert world.run("restore", "1") == 1
+    assert backup.read_bytes() == before
+    assert "restore complete" not in world.out.getvalue()
+    assert primary.is_symlink() if fault == "symlink" else primary.stat().st_size > 1024 * 1024
 
 
 @pytest.mark.parametrize("error_type", [VaultCommitUncertainError, VaultCommittedCleanupError])
@@ -279,7 +323,7 @@ def test_postpublication_refusal_is_not_reported_as_unchanged_or_retried(
     monkeypatch.setattr(FileVault, "rotate", published)
     assert world.run("rotate") == 1
     assert called == 1
-    assert world.context.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
+    assert world.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
     assert str(error_type()) in world.err.getvalue()
     assert "nothing was changed" not in world.err.getvalue()
     assert "rotation complete" not in world.out.getvalue()

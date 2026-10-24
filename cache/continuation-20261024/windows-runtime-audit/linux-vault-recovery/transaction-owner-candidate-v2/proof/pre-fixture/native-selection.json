@@ -1,0 +1,14 @@
+{
+  "baseline_scope": [
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_vault_states.py"
+  ],
+  "approved_delta_controls": [
+    "tests/unit/vault/test_file_vault_io.py::test_rotation_authenticates_its_complete_next_key_candidate_before_publication",
+    "tests/unit/vault/test_file_vault_io.py::test_invalid_public_names_leave_only_fixed_errors_and_cleared_owner_frames",
+    "tests/unit/vault/test_file_vault_io.py::test_constructor_refusal_clears_raw_arguments_before_fixed_public_error",
+    "tests/unit/vault/test_file_vault_io.py::test_missing_delete_at_maximum_generation_is_an_entropy_free_noop"
+  ],
+  "native_runs_performed": 0,
+  "prerequisite": "ROOT-coordinated unchanged official Linux gate with existing qualified private /vault-test tmpfs uid1000; no Windows producer runtime and no replay of retained1429"
+}

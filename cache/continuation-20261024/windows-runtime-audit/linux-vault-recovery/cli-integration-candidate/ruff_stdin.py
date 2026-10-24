@@ -3,14 +3,19 @@ import ast
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path("C:/Users/NSDAA/CRYPTO")
 WT = Path("C:/Users/NSDAA/.codex/worktrees/linux-runtime-reconciliation/CRYPTO")
 BASE = Path(__file__).resolve().parent
-OUT = BASE / "statics-stdin-r3"
+OUT = BASE / (sys.argv[1] if len(sys.argv) > 1 else "statics-stdin-r3")
 OUT.mkdir(exist_ok=True)
 rows = json.loads((BASE.parent / "cli-integration-proposal/proposal.json").read_bytes())["proposed_ROOT_cli_claim_exact_15_paths"]
+if len(sys.argv) > 2:
+    selected = set(sys.argv[2:])
+    rows = [row for row in rows if row["path"] in selected]
+    assert len(rows) == len(selected)
 records = []
 issues = []
 for row in rows:

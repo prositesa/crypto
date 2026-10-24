@@ -1,7 +1,8 @@
-"""Real Linux transaction ownership using synthetic keys and a private test mount.
+"""Real Linux transaction ownership using synthetic keys and private pytest paths.
 
-The existing SI3 native runner provides /vault-test owned by its test UID. Tests
-never redirect the real /data vault or change permissions on an ancestor.
+The unchanged Linux gate provides /scratch owned by its test UID and creates a
+private pytest tmp_path below it. Tests never redirect the real /data vault or
+change permissions on an ancestor.
 Controlled process death is not physical power-loss evidence.
 """
 
@@ -86,10 +87,11 @@ class World:
 
 @pytest.fixture
 def world(tmp_path: Path) -> World:
-    base = Path("/vault-test")
+    base = tmp_path
     assert os.getuid() == 1000
     assert base.stat().st_uid == os.getuid()
-    directory = base / f"{tmp_path.name}-owner"
+    assert stat.S_IMODE(base.stat().st_mode) == 0o700
+    directory = base / "owner"
     directory.mkdir(mode=0o700)
     directory.chmod(0o700)
     keys = synthetic_keys()

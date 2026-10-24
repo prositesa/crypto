@@ -1,0 +1,105 @@
+{
+  "status": "CLOSED_NO_CONCRETE_SOURCE_FINDING",
+  "review_kind": "Independent bounded read-only exact H1 source review; no source/test/git changes and no test execution",
+  "source_hashes": {
+    "src/trader_domain/risk_evaluate.py": "0628592c0a471e20d2f4cdb07e0bd5c017ce35d02d2e5f6849de77cd976a0eae",
+    "src/trader_domain/risk_verify.py": "4b1a23f8d16dd63a57a1a1555d0f2a0f2ca9837eb015c7dfeb399f6561257794",
+    "src/trader_domain/risk_state.py": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+  },
+  "scope": [
+    "risk_evaluate._target_codes",
+    "risk_verify._Check._sole_pending and entry/management callsites",
+    "risk_state.restore_state midnight boundary"
+  ],
+  "conclusions": [
+    {
+      "item": "Current-intent reservation at recheck",
+      "result": "CLOSED",
+      "evidence": "engine.py:_increase_view requires equality to the entire repository-owned reservation projection before removing exactly under.superseded; _Under.base natively revokes that exact reservation and compares the remaining projection again. New guards see only this verified view. No caller-provided intent-id exemption exists."
+    },
+    {
+      "item": "Ordinary dry_run",
+      "result": "CLOSED",
+      "evidence": "_preview calls _increase_view with no under, so every live stored reservation stays counted. No executable payload/reservation is released; the internal approval is independently verified before stripping."
+    },
+    {
+      "item": "Native InstrumentKey scope",
+      "result": "CLOSED",
+      "evidence": "_target_codes and _sole_pending filter position/working/reservation rows by full InstrumentKey within the matched account. An unrelated segment/family/venue row is not treated as this key. _held additionally binds trade_ref."
+    },
+    {
+      "item": "Sole replacement target",
+      "result": "CLOSED",
+      "evidence": "Evaluator requires the same-key working tuple to equal the single target_ref, with no positioned/reserved same-key row. Independent verifier separately requires no held target and the same-key working list to equal the sole target. Unknown working rows are not excluded by status."
+    },
+    {
+      "item": "ADD/widening and reductions",
+      "result": "CLOSED",
+      "evidence": "ADD/widening require the held trade and no additional same-key working/reserved leg. _Check.run calls _sole_pending after shape; _ProtectionCheck.run calls it after management shape. evaluate classifies genuine reductions before canonical entry facts/gates; engine reduction/recheck path retains INV20. Tighten/close/reduce/cancel are not dispatched through new pending-leg entry guards."
+    },
+    {
+      "item": "Midnight restore",
+      "result": "CLOSED",
+      "evidence": "Only restore_state differs from saved base. A saved earlier UTC-day state becomes UNRESTORED via status-only validated copy. Ledger, day-start NAV, counters, trips and idempotency history are preserved. Same-day verified restore behavior stays native; malformed/foreign/future snapshots still engage ENGINE_FAULT. Observation cannot clear UNRESTORED; existing establish_restored requires clean reconciliation and current UTC-day supplied history."
+    },
+    {
+      "item": "PUBLIC bracket provenance",
+      "result": "CLOSED",
+      "evidence": "Independent verifier _table AST equals current canonical public-provenance implementation byte-semantically: SIGNED_READ0, VENUE_PUBLIC_READ1, CONTRACT_INFO_PUSH2, SYNTHETIC_PAPER3; key match, fresh inclusive age/future refusal and LIVE synthetic exclusion remain. H1 guards never replace provenance or bracket selection."
+    }
+  ],
+  "structural_comparison": {
+    "risk_state_outside_restore_AST_unchanged_from_saved_base": true,
+    "independent_public_table_AST_unchanged_from_canonical": true,
+    "engine_recheck_preview_and_owned_reservation_binding_AST_unchanged_from_canonical": true
+  },
+  "contracts": [
+    "docs/RISK_PORTFOLIO.md:129 RK-S4a",
+    "docs/RISK_PORTFOLIO.md:191 RK46",
+    ".cache/p4-design/PLAN.md:1477 H5-08 day-start equity rebuilt after midnight outage",
+    "docs/spec/master-prompt.md:199 restart reconciliation"
+  ],
+  "existing_proof_reused": {
+    "H1_retained64": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\H1\\final-windows\\results.xml",
+      "sha256": "9432a4edf09fac883234aa5ada2ac0c616bfea84c4b0daf998cc606c5ff1a805",
+      "counts": {
+        "total": 64,
+        "passed": 64,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "new_execution_in_this_review": false
+    },
+    "H1_pool_affected22": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\H1\\pool-dependency-recheck\\results.xml",
+      "sha256": "1686f7022734ad8e8e1e92bfa3d375ba2169611631d164872ef28edec4627cdd",
+      "counts": {
+        "total": 22,
+        "passed": 22,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "new_execution_in_this_review": false
+    }
+  },
+  "findings": [],
+  "evidence_wording_correction": {
+    "product_finding": false,
+    "reason": "Old H2 receipt over-broadly said engine never calls verifier. Native engine/evaluator intentionally verify approvals; only PoolCost/_pool_room are independent of verifier.",
+    "only_JSON_field_changed": [
+      "independence"
+    ],
+    "preserved_previous_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\H2\\final-verification.pre-wording-correction.json",
+    "preserved_previous_sha256": "44151794289c22394a9d5bd6d235d6ec5c1f1a0ca1b69c34bfb9c899c1287196",
+    "corrected_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\H2\\final-verification.json",
+    "corrected_sha256": "d78255b7df87d4785e65d4940f3717bf8695ef25d1daf3eaf79d3b7194115716",
+    "preserved_previous_generator": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\H2\\final_receipt.pre-wording-correction.py",
+    "corrected_generator": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\H2\\final_receipt.py",
+    "source_hashes_unchanged": true
+  },
+  "gate_boundary": "No new case credit. Authoritative Linux/full gate remains parent-owned."
+}

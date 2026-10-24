@@ -6,7 +6,8 @@ that imports ``websockets`` and the two production stream hosts of the market co
 These tests pin that table exactly, prove that a copy of a stream host anywhere else is a finding
 that no grant covers, and read the five market modules as source: no Vault, no environment, no
 sleeping outside the one waiter, no state shared with the ``exchange`` commands.
-MV7's one exact existing Bybit stream grant is accounted for separately; Phase 3's table is fixed.
+MV7's Bybit and MV8's OKX exact existing stream grants are accounted for separately;
+Phase 3's table is fixed.
 """
 
 import ast
@@ -64,6 +65,14 @@ BYBIT_STREAM_GRANTS: Final = tuple(
     for grant in MV_GRANTS
     if (grant.path, grant.rule, grant.detail) == (BYBIT_SETTINGS, "SCOPE-URL", BYBIT_STREAM_LITERAL)
 )
+OKX_SETTINGS: Final = "src/trader/adapters/okx/settings.py"
+OKX_STREAM_LITERAL: Final = "literal 'wss://ws.okx.com:443'"
+OKX_STREAM_GRANTS: Final = tuple(
+    grant
+    for grant in MV_GRANTS
+    if (grant.path, grant.rule, grant.detail) == (OKX_SETTINGS, "SCOPE-URL", OKX_STREAM_LITERAL)
+)
+PUBLIC_ADAPTER_STREAM_GRANTS: Final = BYBIT_STREAM_GRANTS + OKX_STREAM_GRANTS
 
 
 def source_of(name: str) -> str:
@@ -136,7 +145,16 @@ def test_the_two_stream_hosts_are_written_once_each_and_in_one_file() -> None:
         for finding in streams
         if BYBIT_STREAM_GRANTS[0].matches(finding)
     ] == [(BYBIT_SETTINGS, BYBIT_STREAM_LITERAL)]
-    wss = [(finding.path, finding.detail) for finding in apply_grants(streams, BYBIT_STREAM_GRANTS)]
+    assert len(OKX_STREAM_GRANTS) == 1
+    assert [
+        (finding.path, finding.detail)
+        for finding in streams
+        if OKX_STREAM_GRANTS[0].matches(finding)
+    ] == [(OKX_SETTINGS, OKX_STREAM_LITERAL)]
+    wss = [
+        (finding.path, finding.detail)
+        for finding in apply_grants(streams, PUBLIC_ADAPTER_STREAM_GRANTS)
+    ]
     assert sorted(wss) == [(ROOT_REAL_WIRING, DSTREAM_LITERAL), (ROOT_REAL_WIRING, FSTREAM_LITERAL)]
     text = source_of("market_real_wiring")
     assert text.count('"wss://fstream.binance.com"') == 1
@@ -150,7 +168,7 @@ def test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market
         if finding.path != ROOT_REAL_WIRING
         and ("wss://" in finding.detail or "ws://" in finding.detail)
     ]
-    assert apply_grants(other_streams, BYBIT_STREAM_GRANTS) == []
+    assert apply_grants(other_streams, PUBLIC_ADAPTER_STREAM_GRANTS) == []
 
 
 @pytest.mark.parametrize(
@@ -182,6 +200,43 @@ def test_another_stream_origin_in_bybit_settings_is_not_covered(literal: str) ->
     found = scan_scope_law(ast.parse(f'HOST = "{literal}"\n'), BYBIT_SETTINGS)
     expected_rules = ["SCOPE-URL"]
     if literal == "wss://stream.bybit.com/private":
+        expected_rules = ["SCOPE-STREAM", "SCOPE-URL"]
+    assert [finding.rule for finding in found] == expected_rules
+    assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        ROOT_REAL_WIRING,
+        "src/trader/admin/ctl/market_wiring.py",
+        "src/trader/adapters/okx/market_client.py",
+        "src/trader/adapters/okx/nested/settings.py",
+        BYBIT_SETTINGS,
+    ],
+)
+def test_a_copy_of_the_okx_stream_origin_outside_its_exact_grant_is_refused(label: str) -> None:
+    found = scan_scope_law(ast.parse('HOST = "wss://ws.okx.com:443"\n'), label)
+    assert [finding.rule for finding in found] == ["SCOPE-URL"]
+    assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found
+
+
+@pytest.mark.parametrize(
+    "literal",
+    [
+        "wss://fstream.binance.com",
+        "wss://dstream.binance.com",
+        "wss://stream.bybit.com",
+        "wss://other.okx.com:443",
+        "wss://ws.okx.com",
+        "wss://ws.okx.com:8443",
+        "wss://ws.okx.com:443/private",
+    ],
+)
+def test_another_stream_origin_in_okx_settings_is_not_covered(literal: str) -> None:
+    found = scan_scope_law(ast.parse(f'HOST = "{literal}"\n'), OKX_SETTINGS)
+    expected_rules = ["SCOPE-URL"]
+    if literal == "wss://ws.okx.com:443/private":
         expected_rules = ["SCOPE-STREAM", "SCOPE-URL"]
     assert [finding.rule for finding in found] == expected_rules
     assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found

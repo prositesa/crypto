@@ -971,6 +971,8 @@ No-trade conditions `NTC.*` (scope G = global, S = symbol, V = one venue; they f
 | `NTC.VENUE_STATE_UNKNOWN` | V | VenueSupervisor | the venue's reads answer again and its reconciliation is clean (multi-venue task MV1) |
 | `NTC.GUARD_UNAVAILABLE` | V | RiskEngine | a fresh guard snapshot is available (Phase 4 plan amendment 8; kind R) |
 | `NTC.GUARD_BLOCKED` | V | RiskEngine | the guard's entry block is released (Phase 4 plan amendment 8; kind R) |
+| `NTC.SETTLEMENT_FX_UNKNOWN` | V | RiskEngine | the USDT price in USD is fresh again; entries on USD-settled venues and new mixed USD/USDT two-leg plans wait meanwhile (Kraken plan KR1, P4 amendment 10; kind R) |
+| `NTC.SETTLEMENT_BASIS_TWO_LEG` | G | RiskEngine | the held basis state clears to OK, one level at a time after `risk.inv.settlement.clear_s` below half the level's limit; new mixed USD/USDT plans wait meanwhile (Kraken plan KR1; kind R) |
 
 Other domains (kind: R reject, C clip, I information):
 
@@ -1033,6 +1035,14 @@ Phase 4 plan amendments 8 and 9 (2026-10-18) append `NTC.GUARD_UNAVAILABLE`, `NT
 |---|---|---|
 | `RISK.CEILING_HEADROOM` | R/C | the guard's discounted headroom, including gap margin and fees, after the engine's undispatched reservations |
 | `RISK.LIMIT_COIN_COLLATERAL` | R/C | the separate per-coin allowance `risk.limits.max_coin_collateral_fraction` for collateral plus a same-sign candidate on that underlying; hedges and unrelated underlyings are exempt |
+
+Kraken plan KR1 (P4 amendment 10) appends five codes after the amendments 8 and 9 codes, in this order: `RISK.SETTLEMENT_BASIS_EXTREME`, `NTC.SETTLEMENT_FX_UNKNOWN`, `NTC.SETTLEMENT_BASIS_TWO_LEG`, `RISK.INSTRUMENT_DISLOCATED`, `RISK.VENUE_POSITION_CAP`. The existing `RISK.ACCOUNT_MODE_UNSUPPORTED` retains its kind and meaning, now also covering unsupported collateral, unified/unknown wallet mode and a symbol whose effective PnL currency is not USD. Reductions, cancellations and protection retain their bypass. KR1 supplies the L0 kernels; downstream Kraken collector, runtime and aggregate tasks adopt them.
+
+| Code | Kind | Meaning |
+|---|---|---|
+| `RISK.SETTLEMENT_BASIS_EXTREME` | R | the USD/USDT basis is EXTREME: no new entry on a USD-settled venue; hysteresis clears one level at a time |
+| `RISK.INSTRUMENT_DISLOCATED` | R | the venue reports this instrument as dislocated; entries only |
+| `RISK.VENUE_POSITION_CAP` | R/C | the venue's position, market open-interest or share cap clips or refuses the quantity |
 
 Ceiling-guard race codes (Phase 4 plan amendment 8; `trader_domain.guard_wire.GuardCode`). Their classification is `RefusalKind.RACE`; they never count as a categorical guard disagreement.
 
@@ -1120,6 +1130,13 @@ Classes: H = human or installer, edited through AdminApi (tightening needs one c
 | `map.*` | MARKET_INTELLIGENCE | C | NEVER | the multi-venue coin map (.cache/mv-design/PLAN.md, task MV2): `map.max_price_dev`, `map.confirm_reads`, `map.confirm_gap_s`, `map.alias_rho`; code constants that no AI path reads or writes (the plan's law 3). Row added 2026-10-16 |
 | `venue.*` | EXECUTION | H | NEVER | the user's switch of each venue, `venue.<venue>.trading_enabled` (.cache/mv-design/PLAN.md, task MV14): OFF stops new entries on that venue only; no AI path and no learning layer reads or writes a venue switch (the plan's law 3). Row added 2026-10-23 |
 | `venue.kraken.ws_ping_s` | MARKET_INTELLIGENCE | C | NEVER | Kraken plan KR4: seconds between WebSocket protocol Ping frames, default 30, strict integer range 1 to 50; the 10-second margin keeps the configured interval below Kraken's 60-second disconnect limit. KR9 fills `StreamSettings.protocol_ping_s` from this code constant. Row added 2026-10-24 |
+| `risk.inv.settlement.*` | RISK_PORTFOLIO | C | NEVER | KR1 settlement quote age and hysteresis method constants, unlike the general `risk.inv.*` READ row; no AI access |
+| `venue.kraken.funding_reserve_h` | EXECUTION | C | NEVER | KR1 adverse hourly funding reserve horizon, proposed default 24 hours |
+| `venue.kraken.funding_risk_h` | EXECUTION | C | NEVER | KR1 CONTINUOUS_HOURLY loss horizon, proposed default 24 hours; discrete models retain `risk.inv.funding_intervals` |
+| `venue.kraken.collar_margin` | EXECUTION | C | NEVER | KR1 emergency-close margin inside the venue collar, proposed default 0.02 |
+| `venue.kraken.trailing_max` | EXECUTION | C | NEVER | KR1 trailing-stop count, proposed default 30, maximum 50 |
+
+KR1's proposed defaults are not financial advice and must be calibrated. The HUMAN-only hard settlement limits are `risk.limits.settlement.max_usdt_usd_basis` (0.02, range 0.005 to 0.05) and `risk.limits.settlement.two_leg_max_basis` (0.01, positive and at most the first). Lower is tighter. Both remain outside the legacy hashed `RiskLimitSet`. Method constants `risk.inv.settlement.quote_max_age_ms` (120000) and `risk.inv.settlement.clear_s` (3600) are class C. Class H `venue.kraken.fee_max_taker_bps` (10, lower is tighter) and `venue.fixed_ip` (`84.8.101.215`) use the existing `venue.*` NEVER row. All ten KR1 keys have AI reach NEVER. The loader/start-up ceiling seams refuse a fee cap above published `CeilingView.f_v[KRAKEN]` times 10000 or a basis limit above the explicitly supplied guard basis ceiling; the current wire has no published basis field, which remains KR15 integration debt. No missing ceiling is invented here.
 
 Data quality keys (Phase 3, task T9, 2026-10-10; defaults and meaning in MARKET_INTELLIGENCE section 11): `data.max_age_ms.book_top`, `data.max_age_ms.book_top_throttled`, `data.max_age_ms.mark`, `data.max_age_ms.mark_rest`, `data.max_age_ms.bar_close`, `data.max_msg_age_ms`, `data.conn_silence_ms`, `data.first_msg_deadline_ms`, `data.reconnect_storm_n`, `data.reconnect_storm_window_s`, `data.lag_window_s`, `data.lag_warn_ms`, `data.max_lag_ms`, `data.enter_hold_ms.lag`, `data.lag_baseline_s`, `data.lag_excess_warn_ms`, `data.lag_excess_fail_ms`, `data.rest_rtt_warn_ms`, `data.rest_rtt_fail_ms`, `data.loop_lag_warn_ms`, `data.loop_lag_fail_ms`, `data.silence_k`, `data.silence_cap_s`, `data.activity_window_s`, `data.verify_interval_s`, `data.verify_max_age_s`, `data.verify_grace_ms`, `data.verify_grace_throttled_ms`, `data.warn_dev_bps`, `data.max_dev_bps`, `data.enter_hold_ms.dev`, `data.clear_hold_s`, `data.global_warn_frac`, `data.global_stale_frac`, `data.candle_vol_tol_frac`, `data.backfill_deadline_s`, all class H, AI reach NEVER; changed defaults: `data.max_age_ms.mark` 7000 to 4000, `data.max_age_ms.bar_close` 5000 to 8000, `data.max_age_ms.book_top` 2000 is now a silence floor, `data.max_dev_bps` 50 to 100 (with the new `data.warn_dev_bps` 50), `data.max_lag_ms` given 3000.
 

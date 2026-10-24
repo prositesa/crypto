@@ -10,6 +10,7 @@ of a default, a ceiling of the offline copy or the layout shows here first.
 """
 
 import ast
+import asyncio
 import hashlib
 import io
 import json
@@ -1589,38 +1590,99 @@ def test_r12_check_computes_a_preview_on_one_native_public_graph(
     ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
 )
 def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
-    tmp_path: Path, conflicts: int, missing: bool, approved: bool
+    conflicts: int, missing: bool, approved: bool
+) -> None:
+    from tests.unit.ctl.risk_support import ScenarioRiskWiring  # noqa: PLC0415
+    from trader.admin.ctl.risk_wiring import _bootstrap_risk_listings  # noqa: PLC0415
+    from trader.risk.inputs import OwnedInstruments  # noqa: PLC0415
+    from trader_domain.clock import NS_PER_S  # noqa: PLC0415
+    from trader_domain.venues import ContractVenue, InstrumentKey  # noqa: PLC0415
+
+    wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+
+    async def check_contract() -> None:
+        async with wiring.catalog_contract() as (resources, runtime, inputs):
+            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+            repository = runtime.clock_bundle.repository
+            before = repository.read(RiskBook.PAPER)
+            assert before is not None
+            # This is the explicit helper contract's input, not a command deadline override.
+            deadline = resources.clock.monotonic_ns() + 10 * NS_PER_S
+            await wiring.observe_catalog_bootstrap(_bootstrap_risk_listings)(
+                {key}, deadline, resources, runtime, inputs
+            )
+            assert wiring.http is not None
+            reads = wiring.http.catalog_reads - 2
+            evidence = {
+                "window": wiring.catalog_window,
+                "reads": wiring.http.catalog_events,
+                "publications": wiring.catalog_publications,
+                "interleavings": wiring.catalog_interleavings,
+            }
+            owned = OwnedInstruments(repository.market_source()).instrument(key)
+            if approved:
+                assert owned is not None, evidence
+                assert reads == 2, evidence
+                assert wiring.catalog_interleavings == [True], evidence
+            else:
+                assert owned is None, evidence
+                if missing:
+                    assert reads == 1, evidence
+                    assert wiring.catalog_interleavings == [], evidence
+                else:
+                    assert reads == 3, evidence
+                    assert wiring.catalog_interleavings == [True] * reads, evidence
+            assert repository.read(RiskBook.PAPER) == before
+            assert before.ledger.items == ()
+            assert repository._capture_root().records == ()
+
+    asyncio.run(check_contract())
+    assert wiring.http is not None
+    assert wiring.http.closed
+    assert wiring.streams is not None
+    assert wiring.streams.closed
+
+
+@pytest.mark.parametrize(("conflicts", "missing"), [(3, False), (0, True)])
+def test_r12_full_command_missing_or_conflicted_listing_remains_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, conflicts: int, missing: bool
 ) -> None:
     from tests.unit.ctl.risk_support import (  # noqa: PLC0415
         ScenarioRiskWiring,
         run_risk_check,
         scenario_intent,
     )
+    from trader.admin.ctl import risk_wiring  # noqa: PLC0415
 
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+    monkeypatch.setattr(
+        risk_wiring,
+        "_bootstrap_risk_listings",
+        wiring.observe_catalog_bootstrap(risk_wiring._bootstrap_risk_listings),
+    )
     code, _stdout, stderr = run_risk_check(
         wiring, ["check", "--intent", str(path), "--wait-s", "10"]
     )
     assert stderr == ""
     assert wiring.http is not None
     reads = wiring.http.catalog_reads - 2
-    if approved:
-        assert code == EXIT_OK, (code, _stdout, stderr, wiring.results)
-        assert reads == 2
-        assert wiring.catalog_interleavings == [True]
+    evidence = {
+        "window": wiring.catalog_window,
+        "reads": wiring.http.catalog_events,
+        "publications": wiring.catalog_publications,
+        "interleavings": wiring.catalog_interleavings,
+    }
+    assert code == EXIT_CHECK_FAILED, (code, _stdout, stderr, wiring.results, evidence)
+    if missing:
+        assert reads == 1
+        assert wiring.catalog_interleavings == []
     else:
-        assert code == EXIT_CHECK_FAILED
-        if missing:
-            assert reads == 1
-            assert wiring.catalog_interleavings == []
-        else:
-            assert 1 <= reads <= 3
-            assert wiring.catalog_interleavings == [True] * reads
+        assert 1 <= reads <= 3
+        assert wiring.catalog_interleavings == [True] * reads
     result = wiring.results[0]
-    if not approved:
-        assert RiskCode.INSTRUMENT_UNMAPPED in result.verdict.reason_codes
+    assert RiskCode.INSTRUMENT_UNMAPPED in result.verdict.reason_codes
     assert result.verdict.dry_run
     assert result.verdict.reservation_id is None
     assert wiring.runtime is not None
@@ -1656,6 +1718,151 @@ def test_r12_check_production_projection_keeps_missing_public_observations_unkno
         "independent funding pair unavailable",
     )
     assert "public input gap" in stdout
+
+
+@pytest.mark.parametrize(
+    ("operation", "status"),
+    [
+        ("risk_listing", 503),
+        ("schedule", 503),
+        ("klines", 503),
+        ("depth", 503),
+        ("depth", 429),
+        ("schedule", 200),
+    ],
+)
+def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+    tmp_path: Path, operation: str, status: int
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+    assert wiring.http is not None
+    assert operation in wiring.http.failed_operations
+    assert stderr == "", (code, stdout, stderr)
+    assert len(wiring.results) == 1
+    result = wiring.results[0]
+    assert code == exit_code_for_verdict(result.verdict)
+    assert result.verdict.dry_run
+    assert result.verdict.reservation_id is None
+    assert result.used_request_weight > 0
+    assert any(operation in gap for gap in result.public_data_gaps)
+    assert "request weight used:" in stdout
+    assert "CANARY-R12-PUBLIC-FAILURE" not in stdout + stderr
+    assert stdout.isascii()
+    assert wiring.runtime is not None
+    repository = wiring.runtime.clock_bundle.repository
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    assert snapshot.ledger.items == ()
+    assert repository._capture_root().records == ()
+    assert wiring.http.closed
+    assert wiring.streams is not None
+    assert wiring.streams.closed
+
+
+def test_r12_nontrading_symbol_is_refused_without_requesting_its_depth(tmp_path: Path) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(nontrading_symbol=True)
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+    assert stderr == "", (code, stdout, stderr)
+    assert len(wiring.results) == 1
+    verdict = wiring.results[0].verdict
+    assert verdict.decision is VerdictDecision.REJECTED
+    assert code == exit_code_for_verdict(verdict)
+    assert code != EXIT_OK
+    assert wiring.http is not None
+    assert not any(symbol == "BTCUSDT" for symbol, _ in wiring.http.depth_snapshots)
+
+
+@pytest.mark.parametrize("operation", ["clock", "unexpected"])
+def test_r12_required_clock_and_unexpected_errors_remain_not_run(
+    tmp_path: Path, operation: str
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(optional_failure=operation)
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+    assert code == EXIT_NOT_RUN
+    assert wiring.results == []
+    assert stdout == ""
+    assert stderr.startswith("error: unexpected ")
+    assert "CANARY-R12-PUBLIC-FAILURE" not in stderr
+    if operation == "unexpected":
+        assert "unexpected ValueError;" in stderr
+
+
+@pytest.mark.parametrize(
+    "clock_endpoint_fails", [False, True], ids=["native-refresh", "unavailable"]
+)
+def test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time(
+    tmp_path: Path, clock_endpoint_fails: bool
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(
+        invalidate_clock_after_schedule=True,
+        fail_clock_after_invalidation=clock_endpoint_fails,
+    )
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+    assert wiring.clock_invalidated
+    assert wiring.clock_was_unavailable_after_invalidation
+    assert wiring.http is not None
+    assert type(wiring.http.clock) is SystemClock
+    assert wiring.http.time_requests_after_invalidation >= 1
+    if clock_endpoint_fails:
+        assert code == EXIT_NOT_RUN
+        assert wiring.results == []
+        assert stdout == ""
+        assert stderr.startswith("error: unexpected ")
+    else:
+        assert stderr == "", (code, stdout, stderr)
+        assert len(wiring.results) == 1
+        verdict = wiring.results[0].verdict
+        assert code == exit_code_for_verdict(verdict)
+        assert verdict.dry_run
+        assert verdict.reservation_id is None
+        assert "request weight used:" in stdout
+        # Native invalidation and refresh do not grant any approval or refresh other facts.
+        assert wiring.runtime is not None
+        configuration = wiring.runtime.configuration_view
+        assert configuration is not None
+        assert configuration.availability.value == "ACTIVE"
+        repository = wiring.runtime.clock_bundle.repository
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        assert snapshot.ledger.items == ()
+        assert repository._capture_root().records == ()
+    assert "CANARY-R12-PUBLIC-TIME-UNAVAILABLE" not in stdout + stderr
+    assert wiring.http.closed
+    assert wiring.streams is not None
+    assert wiring.streams.closed
 
 
 def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(

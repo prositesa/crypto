@@ -466,6 +466,7 @@ def test_verifier_uses_no_risk_calculation_imports() -> None:
             "BracketTier",
             "InstrumentRiskSpec",
             "RiskInputs",
+            "SettlementPool",
         },
         "risk_intent": {
             "IntentAction",

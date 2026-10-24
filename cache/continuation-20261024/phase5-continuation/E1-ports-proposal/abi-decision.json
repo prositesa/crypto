@@ -1,0 +1,27 @@
+{
+  "status": "ROOT_ABI_DECISION_RECORDED_SOURCE_RELEASE_PENDING",
+  "original_proposal_sha256": "f08cd3dda3f5d31b48940a33afa07350cc5572f0b2c01db798726c895c4fb856",
+  "owner": "/root/kr4_review",
+  "venue_result": {
+    "outcome": "Existing ClassifiedOutcome; write subtype only once owner freezes it.",
+    "exch_code": "Read-only compatibility property of the owner's classified write reason_code: RiskCode|None; None for original read outcomes. Never another independent mutable classifier.",
+    "raw_integer_code": "outcome.exchange_code remains the native int|None ABI.",
+    "native_code": "Separately named explicit int|str|None metadata. Exact int rejects bool; no coercion. If provided int and outcome.exchange_code is also present, equality is required. A string alongside a native integer is contradictory and refused. None does not erase the existing outcome.exchange_code.",
+    "snapshot": "Non-ACCEPTED outcomes cannot carry a snapshot. No request/model constructor manufactures ACCEPTED."
+  },
+  "moving_owner_contract": {
+    "author": "/root/mv14c_review",
+    "status": "ABI_STABLE_DRAFT_NOT_FROZEN_DO_NOT_IMPORT_PARTIAL_SOURCE",
+    "name": "ClassifiedWriteOutcome(ClassifiedOutcome)",
+    "old_fields": "Original five positional fields exactly retained.",
+    "new_keyword_only_fields": "segment, reason_code, needs_clock_resync, guard_code, refusal_kind, retry_after_ms, not_ready",
+    "raw_code_unchanged": true
+  },
+  "income": {
+    "existing_generic_domain_record": "No Income declaration exists in current trader_domain or adapters source search; existing plan supplies income_window and time-window ownership, not a generic row class.",
+    "minimal_typed_record": "VenueIncome(scope, key:InstrumentKey|None, transaction_id:str, income_type:str, asset:str, amount:Decimal, event_time_ms:int). Preserve native type and signed amount; no flow classification, USD conversion, matching, reconciliation, paging or account readiness. IDs remain strings at the normalized boundary."
+  },
+  "explicit_deferred_member": "ONLY VenueEvents.events()->AsyncIterator[UserEvent] until E3's actual eight typed event variants exist; no Any, empty Protocol, fabricated event, absent-module import or full E1 acceptance.",
+  "source_writes": 0,
+  "tests_or_imports": 0
+}

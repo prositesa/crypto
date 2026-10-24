@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="15" skipped="0" tests="59" time="13.232" timestamp="2026-10-24T03:07:23.410931+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_control_an_add_fills_exactly_the_whole_trade_budget" time="0.040" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]" time="0.026"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='16aa01297155b73d44b588907363713fe0e46c2ff5b0391ae302b9ba9297eff6'), protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">kind = 'working'
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused(kind: str) -&gt; None:
+        """ATTACK: ADD leg 1 takes the whole-trade budget and is still resting (working) or not yet
+        sent (reserved); ADD leg 2 is sized on the held position alone. Before the fix leg 2 was
+        APPROVED_CLIPPED for 4.000 units, so the trade at its stop would lose (1 + 4 + 4) x 5 = 45
+        USD on a 25 USD budget. Now the second leg is a position conflict."""
+        case = _add_case()
+        second = TradeIntent.model_validate(case[0].model_dump(mode="json") | {"leg": 2})
+        attack = _with((second, *case[1:]), **_pending_leg(kind, second))
+        answer = evaluate(*attack)
+&gt;       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='16aa01297155b73d44b588907363713fe0e46c2ff5b0391ae302b9ba9297eff6'), protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:251: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]" time="0.035"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='283abfadd710aa29ff051b0884be4a406b7288715b9121c60bdb4a036d064fe5'), protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">kind = 'reserved'
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused(kind: str) -&gt; None:
+        """ATTACK: ADD leg 1 takes the whole-trade budget and is still resting (working) or not yet
+        sent (reserved); ADD leg 2 is sized on the held position alone. Before the fix leg 2 was
+        APPROVED_CLIPPED for 4.000 units, so the trade at its stop would lose (1 + 4 + 4) x 5 = 45
+        USD on a 25 USD budget. Now the second leg is a position conflict."""
+        case = _add_case()
+        second = TradeIntent.model_validate(case[0].model_dump(mode="json") | {"leg": 2})
+        attack = _with((second, *case[1:]), **_pending_leg(kind, second))
+        answer = evaluate(*attack)
+&gt;       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='283abfadd710aa29ff051b0884be4a406b7288715b9121c60bdb4a036d064fe5'), protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:251: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_verifier_refuses_a_split_add_on_its_own[working]" time="0.037"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='16aa01297155b73d44b588907363713fe0e46c2ff5b0391ae302b9ba9297eff6'), protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">kind = 'working'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001705CF5C2B0&gt;
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_the_verifier_refuses_a_split_add_on_its_own(
+        kind: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """With decide's conflict rule removed, the independent verifier still refuses the split
+        leg (CALC_FAILURE); with the verifier's check removed too, the defect returns (4 units)."""
+        case = _add_case()
+        second = TradeIntent.model_validate(case[0].model_dump(mode="json") | {"leg": 2})
+        attack = _with((second, *case[1:]), **_pending_leg(kind, second))
+        _unguarded_targets(monkeypatch)
+        control = evaluate(*case)
+        assert control.verdict.decision in APPROVED
+        caught = evaluate(*attack)
+&gt;       assert caught.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='16aa01297155b73d44b588907363713fe0e46c2ff5b0391ae302b9ba9297eff6'), protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:270: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]" time="0.039"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='283abfadd710aa29ff051b0884be4a406b7288715b9121c60bdb4a036d064fe5'), protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">kind = 'reserved'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001705CF5CD60&gt;
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_the_verifier_refuses_a_split_add_on_its_own(
+        kind: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """With decide's conflict rule removed, the independent verifier still refuses the split
+        leg (CALC_FAILURE); with the verifier's check removed too, the defect returns (4 units)."""
+        case = _add_case()
+        second = TradeIntent.model_validate(case[0].model_dump(mode="json") | {"leg": 2})
+        attack = _with((second, *case[1:]), **_pending_leg(kind, second))
+        _unguarded_targets(monkeypatch)
+        control = evaluate(*case)
+        assert control.verdict.decision in APPROVED
+        caught = evaluate(*attack)
+&gt;       assert caught.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='283abfadd710aa29ff051b0884be4a406b7288715b9121c60bdb4a036d064fe5'), protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:270: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_control_a_replacement_of_an_unfilled_entry_is_sized_as_the_whole_trade" time="0.033" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]" time="0.046"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='bcceafdd180650fb3234129dff83974dd2b18d33f75583f78325d585d232fbbb'), protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">flaw = 'held-trade'
+
+    @pytest.mark.parametrize("flaw", list(_flaws()))
+    def test_h1_a_larger_replace_entry_cannot_add_to_a_trade(flaw: str) -&gt; None:
+        """ATTACK: replace a resting entry of a trade that already holds 4 units (an ADD order), or
+        replace it a second time while the first replacement is reserved, or while another entry of
+        the symbol rests. Before the fix each was APPROVED_CLIPPED for 5.000 units sized as a new
+        trade: with the held 4 units the trade at its stop loses (4 + 5) x 5 = 45 USD on a 25 USD
+        budget. Now each is a position conflict."""
+        case = _replace_case(**_flaws()[flaw])
+        answer = evaluate(*case)
+&gt;       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='bcceafdd180650fb3234129dff83974dd2b18d33f75583f78325d585d232fbbb'), protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:360: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]" time="0.030"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='6d43dde07a45e6c4bccf51815a172c57c271e9740bd9ba419dbffbc9c11748a8'), protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">flaw = 'a-second-replacement-reserved'
+
+    @pytest.mark.parametrize("flaw", list(_flaws()))
+    def test_h1_a_larger_replace_entry_cannot_add_to_a_trade(flaw: str) -&gt; None:
+        """ATTACK: replace a resting entry of a trade that already holds 4 units (an ADD order), or
+        replace it a second time while the first replacement is reserved, or while another entry of
+        the symbol rests. Before the fix each was APPROVED_CLIPPED for 5.000 units sized as a new
+        trade: with the held 4 units the trade at its stop loses (4 + 5) x 5 = 45 USD on a 25 USD
+        budget. Now each is a position conflict."""
+        case = _replace_case(**_flaws()[flaw])
+        answer = evaluate(*case)
+&gt;       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='6d43dde07a45e6c4bccf51815a172c57c271e9740bd9ba419dbffbc9c11748a8'), protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:360: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]" time="0.039"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='bb37f4fe4f1bcf5de13df56a070b36381b833850ed3fcca0fa05491c29bdae7a'), protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">flaw = 'another-resting-entry'
+
+    @pytest.mark.parametrize("flaw", list(_flaws()))
+    def test_h1_a_larger_replace_entry_cannot_add_to_a_trade(flaw: str) -&gt; None:
+        """ATTACK: replace a resting entry of a trade that already holds 4 units (an ADD order), or
+        replace it a second time while the first replacement is reserved, or while another entry of
+        the symbol rests. Before the fix each was APPROVED_CLIPPED for 5.000 units sized as a new
+        trade: with the held 4 units the trade at its stop loses (4 + 5) x 5 = 45 USD on a 25 USD
+        budget. Now each is a position conflict."""
+        case = _replace_case(**_flaws()[flaw])
+        answer = evaluate(*case)
+&gt;       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt; = RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KC9V75T60X4FHVFFPMVMWV5MG9', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='bb37f4fe4f1bcf5de13df56a070b36381b833850ed3fcca0fa05491c29bdae7a'), protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:360: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own" time="0.050"><failure message="AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.CA...LC_FAILURE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;&#10;  Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001705D017E30&gt;
+
+    def test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        case = _replace_case(**_flaws()["held-trade"])
+        _unguarded_targets(monkeypatch)
+        caught = evaluate(*case)
+&gt;       assert _codes(caught) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.CA...LC_FAILURE'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;
+E         Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;
+E         Use -v to get more diff
+
+tests\unit\risk\test_hardening_bypass.py:372: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_control_a_widening_of_a_lone_position_is_judged_and_approved" time="0.019" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_widening_while_another_leg_is_pending_is_refused[working]" time="0.017"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))).decision&#10; +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='06748f5d66c9937e9354d09233ba49f3d6c6b4426588d54d84da2fb108d2d75c')).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">kind = 'working'
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_a_widening_while_another_leg_is_pending_is_refused(kind: str) -&gt; None:
+        """ATTACK: widen the trade's stop while an ADD leg of the same symbol rests or is reserved;
+        the widening is judged on the held quantity alone and the pending leg on the old stop, so
+        once both execute the whole trade carries the wide stop unjudged. Now a conflict."""
+        answer = evaluate(*_with(management_case(), **_widening_pending(kind)))
+&gt;       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))).decision
+E        +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='06748f5d66c9937e9354d09233ba49f3d6c6b4426588d54d84da2fb108d2d75c')).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:424: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_widening_while_another_leg_is_pending_is_refused[reserved]" time="0.020"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))).decision&#10; +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='6f4b4f324bc776ab0d05a12470a9ff11d4a68811ccae627ba2b1ea5e4b82dea3')).verdict&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">kind = 'reserved'
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_a_widening_while_another_leg_is_pending_is_refused(kind: str) -&gt; None:
+        """ATTACK: widen the trade's stop while an ADD leg of the same symbol rests or is reserved;
+        the widening is judged on the held quantity alone and the pending leg on the old stop, so
+        once both execute the whole trade carries the wide stop unjudged. Now a conflict."""
+        answer = evaluate(*_with(management_case(), **_widening_pending(kind)))
+&gt;       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))).decision
+E        +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...b7212ca3844291a4ad', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='6f4b4f324bc776ab0d05a12470a9ff11d4a68811ccae627ba2b1ea5e4b82dea3')).verdict
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests\unit\risk\test_hardening_bypass.py:424: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_verifier_refuses_a_widening_beside_a_pending_leg_on_its_own" time="0.031"><failure message="AssertionError: assert () == (&lt;RiskCode.CA...LC_FAILURE'&gt;,)&#10;  &#10;  Right contains one more item: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001705CF65E10&gt;
+
+    def test_h1_the_verifier_refuses_a_widening_beside_a_pending_leg_on_its_own(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        case = _with(management_case(), **_widening_pending("working"))
+        _unguarded_targets(monkeypatch)
+&gt;       assert _codes(evaluate(*case)) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert () == (&lt;RiskCode.CA...LC_FAILURE'&gt;,)
+E         
+E         Right contains one more item: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;
+E         Use -v to get more diff
+
+tests\unit\risk\test_hardening_bypass.py:434: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_stop_one_tick_looser_than_the_held_stop_is_never_protective[one-tick-looser]" time="0.017" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_stop_one_tick_looser_than_the_held_stop_is_never_protective[equal]" time="0.009" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_stop_one_tick_looser_than_the_held_stop_is_never_protective[one-tick-tighter]" time="0.007" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_move_on_a_position_without_a_known_stop_is_a_widening" time="0.009" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_cancel_entry_aimed_at_the_protective_stop_is_refused" time="0.008" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_concurrent_add_legs_and_an_interleaved_recheck_never_jointly_breach" time="3.791"><failure message="AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.PO...N_CONFLICT'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;&#10;  Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;&#10;  Use -v to get more diff">def test_h1_concurrent_add_legs_and_an_interleaved_recheck_never_jointly_breach() -&gt; None:
+        """Two ADD legs of one trade gathered with a recheck of the first: one admission lock per
+        book decides them in turn, the first takes the whole-trade budget and is reserved, the
+        second sees that reservation (a conflict), and the recheck of the first, with nothing
+        moved, answers the identical prior. Exactly one reservation of 4 units results."""
+        case = _add_case()
+        engine, _, repository = _engine(case)
+        first, second = case[0], _leg(case, leg=2)
+    
+        async def scenario() -&gt; tuple[GateAnswer, GateAnswer, GateAnswer, GateAnswer]:
+            one, two = await asyncio.gather(engine.evaluate(first), engine.evaluate(second))
+            kept, three = await asyncio.gather(
+                engine.recheck(first, one), engine.evaluate(_leg(case, leg=3))
+            )
+            return one, two, kept, three
+    
+        one, two, kept, three = asyncio.run(scenario())
+        assert one.approval is not None, _codes(one)
+        assert one.approval.quantity == PENDING_LEG
+&gt;       assert _codes(two) == (RiskCode.POSITION_CONFLICT,)
+E       AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.PO...N_CONFLICT'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;
+E         Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;
+E         Use -v to get more diff
+
+tests\unit\risk\test_hardening_bypass.py:577: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_replayed_add_answers_its_record_and_a_new_trigger_is_a_conflict" time="2.999"><failure message="AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.PO...N_CONFLICT'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;&#10;  Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;&#10;  Use -v to get more diff">def test_h1_a_replayed_add_answers_its_record_and_a_new_trigger_is_a_conflict() -&gt; None:
+        case = _add_case()
+        engine, _, repository = _engine(case)
+        original = asyncio.run(engine.evaluate(case[0]))
+        assert original.approval is not None
+        assert asyncio.run(engine.evaluate(case[0])) == original
+        replay = asyncio.run(engine.evaluate(_leg(case, trigger_ref="replayed")))
+&gt;       assert _codes(replay) == (RiskCode.POSITION_CONFLICT,)
+E       AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.PO...N_CONFLICT'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;
+E         Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;
+E         Use -v to get more diff
+
+tests\unit\risk\test_hardening_bypass.py:591: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_dry_run_leaks_no_reservation_and_counts_the_stored_one" time="1.231"><failure message="AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.PO...N_CONFLICT'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;&#10;  Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;&#10;  Use -v to get more diff">def test_h1_dry_run_leaks_no_reservation_and_counts_the_stored_one() -&gt; None:
+        case = _add_case()
+        engine, _, repository = _engine(case)
+        for _ in range(3):
+            preview = asyncio.run(engine.dry_run(case[0]))
+            assert preview.verdict.decision in APPROVED
+            assert preview.approval is None
+            assert preview.verdict.reservation_id is None
+        assert _reserved(repository, case[0].book) == ()
+        committed = asyncio.run(engine.evaluate(case[0]))
+        assert committed.approval is not None
+        second = asyncio.run(engine.dry_run(_leg(case, leg=2)))
+&gt;       assert _codes(second) == (RiskCode.POSITION_CONFLICT,)
+E       AssertionError: assert (&lt;RiskCode.LI...IZE_CLIPPED'&gt;) == (&lt;RiskCode.PO...N_CONFLICT'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;
+E         Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;
+E         Use -v to get more diff
+
+tests\unit\risk\test_hardening_bypass.py:607: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_provider_that_leaves_a_reservation_uncounted_is_refused" time="1.136" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_unrestored_durable_book_is_never_treated_as_fresh" time="0.007" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline" time="0.002"><failure message="AssertionError: assert &lt;StateStatus.RESTORED: 'RESTORED'&gt; is &lt;StateStatus.UNRESTORED: 'UNRESTORED'&gt;&#10; +  where &lt;StateStatus.RESTORED: 'RESTORED'&gt; = RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).status&#10; +    where RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue...timated=False, working_reset_pending=False), events=(), commands=(), step_resets=(), fast_step_reset=False, notices=()).state&#10; +  and   &lt;StateStatus.UNRESTORED: 'UNRESTORED'&gt; = StateStatus.UNRESTORED">def test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline() -&gt; (
+        None
+    ):
+        """ATTACK: the state was saved at 23:59:59 of day 0; the book lost 15% after 00:00 while
+        the process was down; it restarts at 01:00 of day 1. Before the fix restore_state answered
+        RESTORED with day 0's ledger, the first observation set day 1's start NAV to the post-loss
+        NAV (a day loss of 0 at the 10% working limit), and entries opened again. Now the restore is
+        UNRESTORED (entries refused) until Phase 5 supplies day 1's rebuilt ledger, which counts the
+        15% loss and latches the day."""
+        saved = _durable_at(DAY_NS - NS_PER_S)
+        record = to_record(saved, at_utc_ns=DAY_NS - NS_PER_S)
+        restart = DAY_NS + 3600 * NS_PER_S
+        restored = restore_state(record, fallback=state(durable=True, now_ns=restart), now_ns=restart)
+        assert restored.state.trips == ()
+&gt;       assert restored.state.status is StateStatus.UNRESTORED
+E       AssertionError: assert &lt;StateStatus.RESTORED: 'RESTORED'&gt; is &lt;StateStatus.UNRESTORED: 'UNRESTORED'&gt;
+E        +  where &lt;StateStatus.RESTORED: 'RESTORED'&gt; = RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).status
+E        +    where RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue...timated=False, working_reset_pending=False), events=(), commands=(), step_resets=(), fast_step_reset=False, notices=()).state
+E        +  and   &lt;StateStatus.UNRESTORED: 'UNRESTORED'&gt; = StateStatus.UNRESTORED
+
+tests\unit\risk\test_hardening_bypass.py:665: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_control_a_same_day_restore_stays_restored" time="0.003" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_system_or_core_resume_releases_a_human_only_stop[SYSTEM-USER_STOP]" time="0.003" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_system_or_core_resume_releases_a_human_only_stop[SYSTEM-TOTAL_LOSS]" time="0.003" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_system_or_core_resume_releases_a_human_only_stop[HUMAN-USER_STOP]" time="0.003" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_system_or_core_resume_releases_a_human_only_stop[HUMAN-TOTAL_LOSS]" time="0.003" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock" time="0.004" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_live_needs_his_consent_to_the_ceiling_set_in_force[no-consent]" time="0.029" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_live_needs_his_consent_to_the_ceiling_set_in_force[consent-to-another-ceiling-set]" time="0.026" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_live_needs_his_consent_to_the_ceiling_set_in_force[live-lock-not-passed]" time="0.026" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_live_with_another_ceiling_view_than_his_consent_is_refused" time="0.009" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_bad_limits_file_never_builds_a_set[nan]" time="0.001" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_bad_limits_file_never_builds_a_set[negative]" time="0.001" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_bad_limits_file_never_builds_a_set[zero-leverage]" time="0.001" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_bad_limits_file_never_builds_a_set[contradictory-daily-above-drawdown]" time="0.001" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_partial_limits_file_names_its_missing_key_and_defaults_nothing" time="0.001" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_system_config_row_cannot_loosen_a_hard_limit" time="0.092" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[hedge-mode]" time="0.010" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[hedge-unknown]" time="0.012" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[multi-assets]" time="0.012" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[api-lock]" time="0.008" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[api-lock-unknown]" time="0.007" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_leverage_request_above_the_cap_is_only_a_request" time="0.022" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_crossed_preference_is_refused" time="0.012" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[USDC]" time="0.025" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[QUARTERLY_DELIVERY]" time="0.024" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[COIN_M_PERPETUAL]" time="0.031" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[COIN_M_DELIVERY]" time="0.027" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_assumed_usdc_pool_pays_nothing" time="0.042" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_an_omitted_coin_m_collateral_pool_fails_closed" time="0.029" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_bet_split_across_two_venues_meets_the_one_bet_rule_and_the_aggregate_cap" time="0.075" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[bench]" time="0.008" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[benchmark]" time="0.006" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[target]" time="0.007" /><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[daily_pnl_display_usd]" time="0.007" /></testsuite></testsuites>

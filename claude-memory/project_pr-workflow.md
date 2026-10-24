@@ -289,3 +289,22 @@ aef68754;5semantic-call exception reviews and32original holds. R11 v4a100source7
 v4bnext100 then v5a267-366/v5b367-467 finish original review; staticeligible notfreshkill.
 No routine permissionhandover, no originaltestrewrite/productguard relaxation for driverpolicy.
 Next close actualH4obligations then finalV/ARM/thorough/scope/exit handoffs; main usermerge only.
+
+
+2026-10-24 LATEST all468 R11 original source decisions FROZEN (not native acceptance).
+402sourceeligible+2acceptedC3+64holds+41historicalmetadata; v5a89/11 andv5b91/10.
+first359c603dfca=356strict+3 exactC2semanticcall qualifications (fa086bcc), original independentc399.
+No rawINFRA relabel or assertion invented; exact caller/answer detachment fault raises InvalidCommit
+from ReservationInputError at valid repository snapshot. No rerun/blanketdriverexception allowance.
+338/339 original portfolio named mappings recovered byteexact8548, nativeR11-HOLDS-READY2candidates
+withrestoredgreenchecks;peerpending.340stillsemantic.64->62static holds only;C2supplement separate.
+Scratchdriver exact1mkdirline validated114PASS(38original/38harmless/38restored),SURVIVED1expected,
+0H4credit,peer17336ae7CLOSED. R0old169 TERMINAL0mutants/33GREEN+1failed+105unrunbaselinegroups;
+R11old165 TERMINAL0mutants/107GREEN+1failed+19unrun;exact source/private restored. Missing scratch
+parents causedtmp_path setup errors. R11hostexitUNKNOWN/hostresultabsent;rootbaselineonly5f0563ef
+andpeer65ea69eb pin native/source assurance, never fabricate hostexit/wholeGREEN. v3reuse140GREEN
+proposalhandOffauthor;root/peernativevalidation before use. NewV5-170PID50500exec87510RUNNINGfrom
+8da0e25c;180READYorigins->170physicaltrials/10aliases.166newplanned+4newnamedwitnesssamefault,
+only1oldactualkill;other3oldwitnessesstillpending. Readterminalbeforeanyrelaunch.
+Phase4prioritycontinues;H4allobligations/gate/finalVtwiceARMthoroughscope/SI1productionfactsuser
+commands remainOPEN. P5WIPpreserved/deferred, main usermerge only, no routerdeploy/LIVE.

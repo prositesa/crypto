@@ -1,0 +1,258 @@
+--- harness-v2/host.py
++++ harness-v3-proposal/host.py
+@@ -40,6 +40,36 @@
+     if not resolved.is_relative_to(workspace()):
+         raise ValueError("All source, bundle and evidence paths must stay inside CRYPTO")
+     return resolved
++
++
++def reuse_inputs(path: Path | None, manifest: dict, manifest_sha256: str) -> dict[str, bytes]:
++    """Explicit readonly data inputs only; no prior code is imported or executed."""
++    if path is None:
++        return {}
++    path = project_path(path)
++    if path.is_symlink() or not path.is_file():
++        raise ValueError("Reuse index must be an ordinary project file")
++    raw = path.read_bytes()
++    index = json.loads(raw)
++    if index.get("schema") != "h4-baseline-reuse-v1":
++        raise ValueError("Wrong opt-in baseline reuse schema")
++    if (index.get("source_head"), index.get("source_manifest_sha256"), index.get("source_archive_sha256")) != (manifest["head"], manifest_sha256, manifest["archive_sha256"]):
++        raise ValueError("Reuse index binds a different frozen source")
++    files = index.get("files")
++    if not isinstance(files, dict) or not files or len(files) > 2048:
++        raise ValueError("Reuse index needs a bounded explicit file inventory")
++    result = {"baseline-reuse-index.json": raw}
++    for name, expected in files.items():
++        if not isinstance(name, str) or not re.fullmatch(r"reuse-[A-Za-z0-9_.-]{1,180}", name) or not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
++            raise ValueError("Reuse artifacts must have exact flat names and SHA256 pins")
++        file = project_path(path.parent / name)
++        if file.is_symlink() or not file.is_file():
++            raise ValueError("Reuse artifact is missing or linked: " + name)
++        data = file.read_bytes()
++        if sha(data) != expected:
++            raise ValueError("Reuse artifact pin differs: " + name)
++        result[name] = data
++    return result
+ 
+ 
+ def prepare(args) -> int:
+@@ -77,6 +107,8 @@
+     for name, raw in scripts.items():
+         compile(raw, name, "exec", dont_inherit=True)
+     scripts.update({"catalogue.json": catalogue_raw, "source-manifest.json": manifest_raw})
++    reuse = reuse_inputs(args.baseline_reuse_index, manifest, sha(manifest_raw))
++    scripts.update(reuse)
+     output.mkdir(parents=True)
+     for name, raw in scripts.items():
+         with (output / name).open("xb") as handle:
+@@ -90,6 +122,7 @@
+         "source_files": files, "prepared_ready_rows": prepared,
+         "all_row_statuses": {row["id"]: row["status"] for row in rows},
+         "native_runs": 0, "mutation_acceptance_complete": False,
++        "baseline_reuse_index": None if not reuse else {"file": "baseline-reuse-index.json", "sha256": sha(reuse["baseline-reuse-index.json"])},
+     }
+     save(output / "bundle.json", bundle, exclusive=True)
+     print(json.dumps({"status": "PREPARED_NOT_EXECUTED", "bundle": str(output), "bundle_sha256": sha((output / "bundle.json").read_bytes()), "ready_rows": len(prepared), "purpose": args.purpose}))
+@@ -199,6 +232,7 @@
+         make.add_argument("--" + name, type=Path, required=True)
+     make.add_argument("--image-id", required=True)
+     make.add_argument("--purpose", choices=("h4", "harness-validation"), required=True)
++    make.add_argument("--baseline-reuse-index", type=Path, default=None)
+     run = commands.add_parser("run")
+     run.add_argument("--bundle", type=Path, required=True)
+     run.add_argument("--bundle-sha256", required=True)
+--- harness-v2/inner.py
++++ harness-v3-proposal/inner.py
+@@ -18,7 +18,7 @@
+ 
+ sys.dont_write_bytecode = True
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+-from common import check_manifest, changed_bytes, clean_private_bytecode, encoded, inside, inventory, label_for, node_matches, read, save, sha, validate_pack
++from common import check_manifest, changed_bytes, clean_private_bytecode, encoded, inside, inventory, label_for, module_name, node_matches, read, save, sha, validate_pack
+ 
+ SOURCE, WORK, HARNESS, EVIDENCE = map(Path, ("/src", "/work", "/harness", "/evidence"))
+ 
+@@ -115,6 +115,152 @@
+     if any(token in item["longrepr"] for item in failures for token in forbidden):
+         return "INFRA"
+     return "KILLED_CANDIDATE"
++
++
++def reused_baselines(bundle: dict, manifest: dict, request: dict, report: dict, groups: dict, gate) -> dict:
++    """Revalidate pinned prior GREEN children; never execute old code or infer whole-run GREEN."""
++    reference = bundle.get("baseline_reuse_index")
++    if reference is None:
++        return {}
++    if not isinstance(reference, dict) or set(reference) != {"file", "sha256"} or reference["file"] != "baseline-reuse-index.json":
++        raise ValueError("Invalid explicit reuse reference")
++    raw = (HARNESS / reference["file"]).read_bytes()
++    if sha(raw) != reference["sha256"] or bundle["harness_sha256"].get(reference["file"]) != reference["sha256"]:
++        raise ValueError("Reuse index pin differs")
++    index = json.loads(raw)
++    if index.get("schema") != "h4-baseline-reuse-v1" or (index.get("source_head"), index.get("source_manifest_sha256"), index.get("source_archive_sha256")) != (bundle["source_head"], bundle["source_manifest_sha256"], manifest["archive_sha256"]):
++        raise ValueError("Reuse source binding differs")
++    files, runs, declared = index.get("files"), index.get("runs"), index.get("groups")
++    if not isinstance(files, dict) or not 1 <= len(files) <= 2048 or not isinstance(runs, dict) or not 1 <= len(runs) <= 8 or not isinstance(declared, dict) or not 1 <= len(declared) <= 256:
++        raise ValueError("Missing/beyond-bound reuse inventory")
++    approved = index.get("approved_prior_inner_sha256")
++    if not isinstance(approved, list) or not 1 <= len(approved) <= 4 or any(not isinstance(value, str) or len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value) for value in approved) or index.get("leg") != "B":
++        raise ValueError("Exact reviewed driver pins and leg-B declaration required")
++
++    def artifact(name):
++        if not isinstance(name, str) or Path(name).name != name or not name.startswith("reuse-") or name not in files or bundle["harness_sha256"].get(name) != files[name]:
++            raise ValueError("Undeclared/nonflat reuse artifact")
++        path = inside(HARNESS, name)
++        if sha(path.read_bytes()) != files[name]:
++            raise ValueError("Reuse artifact changed: " + name)
++        return path
++
++    for name in files:
++        artifact(name)
++    inv = manifest["files"]
++    expected_profile = {"name": "gate", "max_examples": 500, "derandomize": True, "database_is_none": True, "deadline_is_none": True}
++    validated_runs, result = {}, {}
++    for key, group in sorted(groups.items()):
++        if key not in declared:
++            continue
++        declaration = declared[key]
++        wanted = {field: group[field] for field in ("tests", "path", "kind")}
++        if not isinstance(declaration, dict) or declaration.get("group") != wanted or sha(encoded(wanted))[:24] != key:
++            raise ValueError("Reuse group/selector declaration differs: " + key)
++        run_id = declaration.get("run_id")
++        if not isinstance(run_id, str) or run_id not in runs:
++            raise ValueError("Reuse has no exact originating run")
++        if run_id not in validated_runs:
++            origin = runs[run_id]
++            prior = read(artifact(origin["results"]))
++            host = None if origin.get("host_result") is None else read(artifact(origin["host_result"]))
++            prior_request = read(artifact(origin["host_request"]))
++            prior_bundle = read(artifact(origin["bundle"]))
++            prior_launch = read(artifact(origin["launch_spec"]))
++            if host is None:
++                # Only this explicitly reviewed, hash-pinned interrupted-wrapper dataset.
++                recovery_path = artifact(origin["root_baseline_only_recovery_attestation"])
++                recovery = read(recovery_path)
++                if sha(recovery_path.read_bytes()) != "5f0563ef80ddc5b997ee02a1b4ad29858bd5976687cca9c3decec49fec48b760" or recovery.get("type") != "ROOT_BASELINE_ONLY_RECOVERY_ATTESTATION" or recovery.get("pack_id") != "R11-165-CEF" or prior.get("pack_id") != "R11-165-CEF" or prior.get("bundle_sha256") != "b4cad915343f595a0582b89aabef41f2de24c18f753d2f500b3dfaa745575e56" or sha(artifact(origin["results"]).read_bytes()) != "6dcd1bb8710485a7fb3f81f30c755d6a68388b6d9791c784c119b17fe662df03":
++                    raise ValueError("Missing/unreviewed exact R11 baseline-only recovery authority")
++                if recovery.get("source_head") != bundle["source_head"] or recovery.get("source_manifest_sha256") != bundle["source_manifest_sha256"] or recovery.get("source_files_currently_rehashed") != inv or recovery.get("native_completed_mutations") != 0 or recovery.get("native_host_exit") != "UNKNOWN_NO_HOST_RESULT_OR_LAUNCHER_RESULT" or recovery.get("H4_credit") != 0:
++                    raise ValueError("Recovery source/zero-mutation/UNKNOWN-host assurances differ")
++                flags = ("private_inventory_equals_full_frozen_source", "source_currently_rehashed_exact", "native_private_fully_restored", "native_source_unchanged", "native_process_absent_and_no_container")
++                if any(recovery.get(flag) is not True for flag in flags) or prior.get("results") != [] or recovery.get("native_terminal_status") != "INFRASTRUCTURE_FAILURE":
++                    raise ValueError("Recovery has running process or source/private restore debt")
++                for field in ("results", "host_request", "launch_spec", "bundle", "recovery_peer_receipt", "process_snapshot", "prior_manifest"):
++                    if sha(artifact(origin[field]).read_bytes()) not in recovery["files_sha256"].values():
++                        raise ValueError("Recovery authority evidence pin differs: " + field)
++            elif host.get("inner") != prior or host.get("error") is not None or host.get("timed_out") is not False or host.get("source_unchanged") is not True:
++                raise ValueError("Prior host wrapper was not terminal and fully restored")
++            if prior.get("source_unchanged") is not True or prior.get("private_fully_restored") is not True:
++                raise ValueError("Prior run was not terminal and fully restored")
++            baseline_only = prior.get("results") == [] and prior.get("status") == "INFRASTRUCTURE_FAILURE" and prior.get("error") == "ValueError('Baseline failed/changed inventory; no mutation execution permitted')"
++            if baseline_only:
++                if origin.get("baseline_only_restored_attestation") is not True or (host is not None and host.get("exit") != 3):
++                    raise ValueError("Interrupted baseline-only run needs explicit restored attestation")
++            elif host is None or prior.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or prior.get("completed_selected_rows") is not True or host.get("exit") != 0 or any(row.get("byte_exact_restored") is not True or row.get("whole_private_inventory_restored") is not True for row in prior.get("results", [])):
++                raise ValueError("Prior mutation phase did not finish/restored inventory is uncertain")
++            if any(value != bundle["source_head"] for value in (prior.get("source_head"), prior_bundle.get("source_head"), prior_request.get("source_head"))) or (host is not None and host.get("source_head") != bundle["source_head"]) or prior_bundle.get("source_manifest_sha256") != bundle["source_manifest_sha256"] or prior_bundle.get("source_archive_sha256") != manifest["archive_sha256"] or sha(artifact(origin["bundle"]).read_bytes()) != prior.get("bundle_sha256") or prior_request.get("bundle_sha256") != prior.get("bundle_sha256") or prior_bundle.get("source_files") != inv:
++                raise ValueError("Prior bundle/source identity differs")
++            if any(value != inv for value in (prior_request.get("source_files_before"), prior.get("private_postinstall_inventory"))) or (host is not None and host.get("source_files_after") != inv) or prior.get("locks") != report["locks"]:
++                raise ValueError("Prior/current whole inventories or locks differ")
++            if prior.get("environment") != report["environment"] or prior.get("native_runtime") != report["native_runtime"]:
++                raise ValueError("Prior/current native runtime or leg-B environment differs")
++            if prior_request.get("image_id") != request["image_id"] or prior_request.get("actual_image", {}).get("Id") != request["actual_image"]["Id"] or any(prior_request.get(field) != request.get(field) for field in ("network", "pull", "per_test_timeout", "pack_timeout")):
++                raise ValueError("Prior/current image or resource policy differs")
++            current_launch = read(EVIDENCE / "launch-spec.json")
++            if any(prior_launch.get(field) != current_launch.get(field) for field in ("environment", "network", "user", "memory_limit")):
++                raise ValueError("Prior/current container/leg policy differs")
++            harness = prior_bundle.get("harness_sha256", {})
++            if harness.get("common.py") != bundle["harness_sha256"]["common.py"] or harness.get("fresh_pytest.py") != bundle["harness_sha256"]["fresh_pytest.py"] or harness.get("host.py") != "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43" or harness.get("inner.py") not in index.get("approved_prior_inner_sha256", []):
++                raise ValueError("Prior classifier/import/resource driver was not explicitly reviewed")
++            if len(prior.get("preparation", [])) != len(report["preparation"]):
++                raise ValueError("Prior preparation is incomplete")
++            for old, current in zip(prior["preparation"], report["preparation"], strict=True):
++                if old.get("exit") != 0 or old.get("unexpected_live_processes") or old.get("command") != current["command"] or artifact(origin["preparation_logs"][old["log"]]).read_bytes() != (EVIDENCE / current["log"]).read_bytes():
++                    raise ValueError("Prior/current install/package/lock proof differs")
++            validated_runs[run_id] = prior
++        prior = validated_runs[run_id]
++        old = prior["baselines"].get(key)
++        if not isinstance(old, dict) or old.get("status") != "BASELINE_PASS" or classify(old, None, None) != "BASELINE_PASS":
++            raise ValueError("Reuse is not an actual GREEN baseline")
++        refs = declaration.get("artifacts", {})
++        if not isinstance(refs, dict) or set(refs) != {"import_proof", "gate_report", "junit_file", "log", "request"} or type(declaration.get("prior_pid")) is not int:
++            raise ValueError("Missing typed five-artifact/PID reuse declaration")
++        proof, recorded_gate = read(artifact(refs["import_proof"])), read(artifact(refs["gate_report"]))
++        child_request = read(artifact(refs["request"]))
++        if proof != old["proof"] or recorded_gate != old["gate"] or junit(artifact(refs["junit_file"])) != old["junit"]:
++            raise ValueError("Prior raw proof/XML/gate differs from its native entry")
++        label = "baseline-" + key
++        expected_argv = gate.leg_command("/evidence/" + label + ".gate.json", ["-p", "no:cacheprovider", f"--basetemp=/scratch/{label}/basetemp", f"--junitxml=/evidence/{label}.xml", *group["tests"]])
++        expected_argv = [gate.VENV_PYTHON, "/harness/fresh_pytest.py", "/evidence/" + label + ".request.json", "/evidence/" + label + ".imports.json", *expected_argv[3:]]
++        target = {"path": group["path"], "kind": group["kind"], "sha256": inv[group["path"]]}
++        if old["command"] != expected_argv or child_request.get("targets") != group["tests"] or child_request.get("target") != target or child_request.get("expected_private_inventory") != inv:
++            raise ValueError("Prior exact selectors/command/source request differs")
++        if proof.get("profile") != expected_profile or proof.get("profile") != declaration.get("profile") or proof.get("effective_test_settings") != declaration.get("effective_test_settings") or proof.get("source_target") != target or proof.get("pid") != declaration.get("prior_pid") or proof.get("pid") != old["pid"]:
++            raise ValueError("Prior profile/settings/target/PID declaration differs")
++        if proof.get("cwd") != "/work" or proof.get("executable") != gate.VENV_PYTHON or proof.get("version") != "3.14.8" or proof.get("platform") != "linux" or proof.get("machine") != "x86_64" or proof.get("ignore_environment") or proof.get("utf8_mode") != 1 or proof.get("hash_seed") != "1" or proof.get("bytecode_before_imports") or proof.get("bytecode_after_tests"):
++            raise ValueError("Prior child runtime/import isolation differs")
++        if proof.get("target_before") != proof.get("target_after") or proof["target_before"] != {**target, "path": "/work/" + group["path"], **({"module": module_name(group["path"])} if group["kind"] == "python_module" else {})}:
++            raise ValueError("Prior target origin changed")
++        for origins in (proof["module_origins_before"], proof["module_origins"]):
++            for value in origins.values():
++                if "namespace_paths" in value:
++                    if not value["namespace_paths"] or any(not Path(path).resolve().is_relative_to(WORK) for path in value["namespace_paths"]):
++                        raise ValueError("Prior namespace originated outside the private source")
++                elif not value["path"].startswith("/work/") or inv.get(value["path"][6:]) != value["sha256"]:
++                    raise ValueError("Prior source module origin/hash differs")
++        cases = list(ET.parse(artifact(refs["junit_file"])).getroot().iter("testcase"))
++        identities = [(case.attrib["classname"], case.attrib["name"]) for case in cases]
++        wanted_ids = []
++        for node in proof["collected_nodeids"]:
++            parts = node.split("::")
++            wanted_ids.append((parts[0][:-3].replace("/", ".") + ("." + ".".join(parts[1:-1]) if len(parts) > 2 else ""), parts[-1]))
++        if sorted(identities) != sorted(wanted_ids) or any(not any(node_matches(node, primary) for node in proof["collected_nodeids"]) for row in group["rows"] for primary in row["primary_nodes"]):
++            raise ValueError("Prior XML/primary collection differs")
++        # Copies retain exact original bytes/names and commands, with explicit reused provenance.
++        names = {field: old[field] for field in ("import_proof", "gate_report", "junit_file", "log")}
++        names["request"] = Path(old["command"][2]).name
++        for field, name in names.items():
++            if Path(name).name != name or not name.startswith(label + "."):
++                raise ValueError("Nonflat or wrong-group reused evidence name")
++            with (EVIDENCE / name).open("xb") as handle:
++                handle.write(artifact(refs[field]).read_bytes())
++        copied = json.loads(json.dumps(old))
++        copied.update(reused=True, fresh_execution=False, reuse_origin={"run_id": run_id, "prior_bundle_sha256": prior["bundle_sha256"], "index_sha256": reference["sha256"], "prior_results_sha256": files[runs[run_id]["results"]], "prior_pid": old["pid"], "artifact_sha256": {field: files[name] for field, name in refs.items()}})
++        result[key] = copied
++    return result
+ 
+ 
+ def main() -> int:
+@@ -160,6 +306,7 @@
+         if target is not None:
+             expected[target["path"]] = target["sha256"]
+         save(child_request, {"expected_private_inventory": expected, "target": target, "removed_private_bytecode": removed, "targets": targets}, exclusive=True)
++        inside(Path("/scratch"), label).mkdir(parents=True, exist_ok=False)
+         # Preserve gate recorder/verbosity/leg semantics; isolate basetemp per fresh child.
+         argv = gate.leg_command(str(gate_path), ["-p", "no:cacheprovider", f"--basetemp=/scratch/{label}/basetemp", f"--junitxml={xml_path}", *targets])
+         argv = [gate.VENV_PYTHON, "/harness/fresh_pytest.py", str(child_request), str(proof_path), *argv[3:]]
+@@ -221,11 +368,19 @@
+             groups.setdefault(key, {**group, "rows": []})["rows"].append(row)
+             row["_group"] = key
+         report["status"] = "BASELINES_RUNNING"
++        reuse = reused_baselines(bundle, manifest, request, report, groups, gate)
++        report["baseline_reuse"] = {"enabled": bundle.get("baseline_reuse_index") is not None, "group_ids": sorted(reuse), "fresh_groups": 0, "reused_groups": 0, "reused_is_not_fresh_execution": True}
+         checkpoint()
+         for key, group in sorted(groups.items()):
+             target = {"path": group["path"], "kind": group["kind"], "sha256": source_files[group["path"]]}
+-            baseline = run_pytest("baseline-" + key, group["tests"], target)
+-            baseline["status"] = classify(baseline, None, None)
++            if key in reuse:
++                baseline = reuse[key]
++                report["baseline_reuse"]["reused_groups"] += 1
++            else:
++                baseline = run_pytest("baseline-" + key, group["tests"], target)
++                baseline["status"] = classify(baseline, None, None)
++                baseline.update(reused=False, fresh_execution=True)
++                report["baseline_reuse"]["fresh_groups"] += 1
+             report["baselines"][key] = baseline
+             checkpoint()
+             if baseline["status"] != "BASELINE_PASS" or inventory(WORK, gate.PRUNED_DIRECTORIES) != private_base:

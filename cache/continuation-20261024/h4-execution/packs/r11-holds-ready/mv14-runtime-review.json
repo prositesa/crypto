@@ -1,0 +1,322 @@
+{
+  "acceptance_authority": "Root decides bounded acceptance and global full-payload de-duplication; full H4/phase remains open.",
+  "bundle_sha256": "edbe08d67e09905e78a5f9d3f6c3ce925110bfb76670b9274b41088bbf486a5a",
+  "catalogue_sha256": "4b91f5ad04206aa2647da746723e67d1c02c4bbd21dc8911d05587b8734b8912",
+  "causal_reviews": [
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "7a34cde57ffba822f4b140cad04c969ec04cd029de41ba2ec085fd4c6200c3cb",
+          "message": "assert BookMetrics(scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('32.50000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'BTC': Decimal('1.30000000')}), families=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')})) == BookMetrics(scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='XRP', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('32.50000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}), families=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')}))\n  \n  Matching attributes:\n  ['scope',\n   'equity',\n   'gross',\n   'net',\n   'long_side',\n   'short_side',\n   'open_risk',\n   'stress',\n   'margin',\n   'underlyings',\n   'families',\n   'sectors',\n   'instruments',\n   'counted']\n  Differing attributes:\n  ['exposures', 'clusters']\n  \n  Drill down into differing attribute exposures:\n    exposures: (Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000'))) != (Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='XRP', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000')))\n    At index 0 diff: Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')) != Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='XRP', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000'))\n    \n    Full diff:\n      (\n          Exposure(\n              kind=<ExposureKind.POSITION: 'POSITION'>,\n              venue=<VenueId.BINANCE: 'BINANCE'>,\n              segment=<ContractVenue.USD_M: 'USD_M'>,\n              symbol='XRPUSDT',\n              side=<PositionDirection.LONG: 'LONG'>,\n              underlying='XRP',\n    -         cluster='XRP',\n    ?                  ^^^\n    +         cluster='BTC',\n    ?                  ^^^\n              family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,\n              sectors=(),\n              margin_asset='USDT',\n              notional=Decimal('100.00000000'),\n              delta=Decimal('100.00000000'),\n              risk=Decimal('1.00000000'),\n              stress=Decimal('25.00000000'),\n              margin=Decimal('100.00000000'),\n          ),\n          Exposure(\n              kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>,\n              venue=<VenueId.BINANCE: 'BINANCE'>,\n              segment=<ContractVenue.USD_M: 'USD_M'>,\n              symbol='SOLUSDT',\n              side=<PositionDirection.LONG: 'LONG'>,\n              underlying='SOL',\n    -         cluster='ETH',\n    ?                  ^ ^\n    +         cluster='BTC',\n    ?                  ^ ^\n              family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,\n              sectors=(),\n              margin_asset='USDT',\n              notional=Decimal('10.00000000'),\n              delta=Decimal('10.00000000'),\n              risk=Decimal('0.10000000'),\n              stress=Decimal('2.50000000'),\n              margin=Decimal('10.00000000'),\n          ),\n          Exposure(\n              kind=<ExposureKind.RESERVATION: 'RESERVATION'>,\n              venue=<VenueId.BINANCE: 'BINANCE'>,\n              segment=<ContractVenue.USD_M: 'USD_M'>,\n              symbol='ETHUSDT',\n              side=<PositionDirection.LONG: 'LONG'>,\n              underlying='ETH',\n    -         cluster='ETH',\n    ?                  ^ ^\n    +         cluster='BTC',\n    ?                  ^ ^\n              family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,\n              sectors=(),\n              margin_asset='USDT',\n              notional=Decimal('20.00000000'),\n              delta=Decimal('20.00000000'),\n              risk=Decimal('0.20000000'),\n              stress=Decimal('5.00000000'),\n              margin=Decimal('10.00000000'),\n          ),\n      )\n  \n  Drill down into differing attribute clusters:\n    clusters: mappingproxy({'BTC': Decimal('1.30000000')}) != mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')})\n    Left contains 1 more item:\n    {'BTC': Decimal('1.30000000')}\n    Right contains 2 more items:\n    {'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}\n    \n    Full diff:\n      mappingproxy({\n    -     'ETH': Decimal('0.30000000'),\n    ?      ^ ^            ^\n    +     'BTC': Decimal('1.30000000'),\n    ?      ^ ^            ^\n    -     'XRP': Decimal('1.00000000'),\n      })",
+          "nodeid": "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+          "when": "call"
+        }
+      ],
+      "byte_and_whole_private_restore": true,
+      "causal_review": "Configured clusters replace graph clusters: native exposure labels collapse ETH/SOL/XRP into BTC and cluster risk becomes BTC1.3 instead of ETH0.3/XRP1. Stress remains32.5, isolating the cluster-only substitution.",
+      "current_native_kill_qualifies_independent_review": true,
+      "historical_kill_donated_as_current_credit": false,
+      "id": "H4-R11-RV-P-CONFIGURED-CLUSTERS",
+      "mapping_authority": {
+        "actual_historical_failed_nodes": [
+          "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+        ],
+        "current_and_historical_test_module_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+        "current_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\tests\\unit\\risk\\test_portfolio.py",
+        "historical_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\tests\\unit\\risk\\test_portfolio.py",
+        "kind": "RETAINED_ACTUAL_HISTORICAL_FAILURE_NODE_WITH_BYTE_EXACT_CURRENT_TEST_MODULE",
+        "legacy_kills_donated_as_current_acceptance": false,
+        "original_empty_primary_nodes_preserved_in_frozen_overlay": [],
+        "raw_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-RV-P-CONFIGURED-CLUSTERS.log",
+        "raw_log_sha256": "e20136baf835c4538ae41784102a4e9fd8320be16f055516c43edc5f5623c158",
+        "selector_rename": "none; exact original qualified name survives, stronger than a speculative rename"
+      },
+      "mutant_sha256": "e2c437ea5d9f0854400f67b856a1939c85778edaa5e1731cdb18338068bd1202",
+      "original_row_index": 338
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "853b86ac9c33706a257376d2799039c8c24896c1cde4f2d1655a5956843f0b11",
+          "message": "assert BookMetrics(scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('117.00000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'BTC': Decimal('1.30000000')}), families=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')})) == BookMetrics(scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='XRP', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('32.50000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}), families=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')}))\n  \n  Matching attributes:\n  ['scope',\n   'equity',\n   'gross',\n   'net',\n   'long_side',\n   'short_side',\n   'open_risk',\n   'margin',\n   'underlyings',\n   'families',\n   'sectors',\n   'counted']\n  Differing attributes:\n  ['exposures', 'stress', 'clusters', 'instruments']\n  \n  Drill down into differing attribute exposures:\n    exposures: (Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'), margin=Decimal('10.00000000'))) != (Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='XRP', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=<ExposureKind.RESERVATION: 'RESERVATION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='ETH', cluster='ETH', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000')))\n    At index 0 diff: Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='BTC', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')) != Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='XRP', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000'))\n    \n    Full diff:\n      (\n          Exposure(\n              kind=<ExposureKind.POSITION: 'POSITION'>,\n              venue=<VenueId.BINANCE: 'BINANCE'>,\n              segment=<ContractVenue.USD_M: 'USD_M'>,\n              symbol='XRPUSDT',\n              side=<PositionDirection.LONG: 'LONG'>,\n              underlying='XRP',\n    -         cluster='XRP',\n    ?                  ^^^\n    +         cluster='BTC',\n    ?                  ^^^\n              family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,\n              sectors=(),\n              margin_asset='USDT',\n              notional=Decimal('100.00000000'),\n              delta=Decimal('100.00000000'),\n              risk=Decimal('1.00000000'),\n    -         stress=Decimal('25.00000000'),\n    ?                         ^^\n    +         stress=Decimal('90.00000000'),\n    ?                         ^^\n              margin=Decimal('100.00000000'),\n          ),\n          Exposure(\n              kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>,\n              venue=<VenueId.BINANCE: 'BINANCE'>,\n              segment=<ContractVenue.USD_M: 'USD_M'>,\n              symbol='SOLUSDT',\n              side=<PositionDirection.LONG: 'LONG'>,\n              underlying='SOL',\n    -         cluster='ETH',\n    ?                  ^ ^\n    +         cluster='BTC',\n    ?                  ^ ^\n              family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,\n              sectors=(),\n              margin_asset='USDT',\n              notional=Decimal('10.00000000'),\n              delta=Decimal('10.00000000'),\n              risk=Decimal('0.10000000'),\n    -         stress=Decimal('2.50000000'),\n    ?                         ^ ^\n    +         stress=Decimal('9.00000000'),\n    ?                         ^ ^\n              margin=Decimal('10.00000000'),\n          ),\n          Exposure(\n              kind=<ExposureKind.RESERVATION: 'RESERVATION'>,\n              venue=<VenueId.BINANCE: 'BINANCE'>,\n              segment=<ContractVenue.USD_M: 'USD_M'>,\n              symbol='ETHUSDT',\n              side=<PositionDirection.LONG: 'LONG'>,\n              underlying='ETH',\n    -         cluster='ETH',\n    ?                  ^ ^\n    +         cluster='BTC',\n    ?                  ^ ^\n              family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,\n              sectors=(),\n              margin_asset='USDT',\n              notional=Decimal('20.00000000'),\n              delta=Decimal('20.00000000'),\n              risk=Decimal('0.20000000'),\n    -         stress=Decimal('5.00000000'),\n    ?                         ^\n    +         stress=Decimal('18.00000000'),\n    ?                         ^^\n              margin=Decimal('10.00000000'),\n          ),\n      )\n  \n  Drill down into differing attribute stress:\n    stress: Decimal('117.00000000') != Decimal('32.50000000')\n  \n  Drill down into differing attribute clusters:\n    clusters: mappingproxy({'BTC': Decimal('1.30000000')}) != mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')})\n    Left contains 1 more item:\n    {'BTC': Decimal('1.30000000')}\n    Right contains 2 more items:\n    {'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}\n    \n    Full diff:\n      mappingproxy({\n    -     'ETH': Decimal('0.30000000'),\n    ?      ^ ^            ^\n    +     'BTC': Decimal('1.30000000'),\n    ?      ^ ^            ^\n    -     'XRP': Decimal('1.00000000'),\n      })\n  \n  Drill down into differing attribute instruments:\n    instruments: mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))}) != mappingproxy({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))})\n    Differing items:\n    {InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'))} != {InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'))}\n    {InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))} != {InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}\n    {InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'))} != {InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'))}\n    \n    Full diff:\n      mappingproxy({\n          InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'): InstrumentUse(\n              notional=Decimal('20.00000000'),\n              risk=Decimal('0.20000000'),\n    -         stress=Decimal('5.00000000'),\n    ?                         ^\n    +         stress=Decimal('18.00000000'),\n    ?                         ^^\n          ),\n          InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'): InstrumentUse(\n              notional=Decimal('10.00000000'),\n              risk=Decimal('0.10000000'),\n    -         stress=Decimal('2.50000000'),\n    ?                         ^ ^\n    +         stress=Decimal('9.00000000'),\n    ?                         ^ ^\n          ),\n          InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT'): InstrumentUse(\n              notional=Decimal('100.00000000'),\n              risk=Decimal('1.00000000'),\n    -         stress=Decimal('25.00000000'),\n    ?                         ^^\n    +         stress=Decimal('90.00000000'),\n    ?                         ^^\n          ),\n      })",
+          "nodeid": "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "longrepr_sha256": "6d1fba81fce77115f2e0c922af2aefbc8ce24b3d8b3c5bf1b2dd4d393a070b69",
+          "message": "DID NOT RAISE BookError",
+          "nodeid": "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row",
+          "when": "call"
+        }
+      ],
+      "byte_and_whole_private_restore": true,
+      "causal_review": "All configured terms replace graph terms: stress0.9 produces native117 instead of graph0.25 native32.5 and also collapses clusters. Missing-XRP graph moves are masked by configured moves, so original BookError context genuinely reports DID NOT RAISE.",
+      "current_native_kill_qualifies_independent_review": true,
+      "historical_kill_donated_as_current_credit": false,
+      "id": "H4-R11-RV-P-CONFIGURED-TERMS",
+      "mapping_authority": {
+        "actual_historical_failed_nodes": [
+          "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+          "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+        ],
+        "current_and_historical_test_module_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+        "current_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\tests\\unit\\risk\\test_portfolio.py",
+        "historical_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\tests\\unit\\risk\\test_portfolio.py",
+        "kind": "RETAINED_ACTUAL_HISTORICAL_FAILURE_NODE_WITH_BYTE_EXACT_CURRENT_TEST_MODULE",
+        "legacy_kills_donated_as_current_acceptance": false,
+        "original_empty_primary_nodes_preserved_in_frozen_overlay": [],
+        "raw_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-RV-P-CONFIGURED-TERMS.log",
+        "raw_log_sha256": "5ec391cade5a932e63c9f47f93a9d126f56a9bf7dbf0f8ae13796e9a1600e4f7",
+        "selector_rename": "none; exact original qualified name survives, stronger than a speculative rename"
+      },
+      "mutant_sha256": "bdacec43e025b4f90390fa879bae478058003c304128e3798564dc0db69bd38c",
+      "original_row_index": 339
+    }
+  ],
+  "counts": {
+    "actual_call_assertion_failures": 3,
+    "actual_mutants": 2,
+    "baseline_pass": 9,
+    "distinct_complete_faults": 2,
+    "errors_collection_skips": 0,
+    "mutant_case_executions": 18,
+    "named_primary_functions": 2,
+    "native_processes": 5,
+    "restored_pass": 18
+  },
+  "evidence_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-HOLDS-READY\\bundle.json": "edbe08d67e09905e78a5f9d3f6c3ce925110bfb76670b9274b41088bbf486a5a",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-HOLDS-READY\\catalogue.json": "4b91f5ad04206aa2647da746723e67d1c02c4bbd21dc8911d05587b8734b8912",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-HOLDS-READY\\source-manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\launchers\\R11-HOLDS-READY-result.json": "60c7d2792ba698141d87abc307a13056e48eff5a60b7ca13439f16a070509b1d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-HOLDS-READY\\host-request.json": "afdf3009a4e6077125c9c12d1fe031332d6303b8a1b9b01a7d0e48fc88b7ee73"
+  },
+  "frozen_v5a_hold_metadata_unchanged": {
+    "old_primary_lists_remain_empty_there": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5a\\catalogue.json",
+    "sha256": "67bbdb2ed123fcf29f9973e10443b13cdc5d9a1ebb39616271a008d5b9356c2b"
+  },
+  "full_H4_acceptance": false,
+  "launcher_exit": 0,
+  "native_mutants_tests_project_imports_Docker_started_by_reviewer": 0,
+  "native_producer_and_fixture_source_refs": {
+    "src/trader/risk/inputs.py::RiskCollector.collect_book": {
+      "ast_sha256": "c61284e921933dbccd4489d52e8cf4043aeeefa9961e8c0813b2c6362f9f0010",
+      "end_line": 1639,
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "line": 1597,
+      "source_sha256": "ee4723d254c90d99311f19d192e922318bd9a04b1c4b67e4f0896fa4bbadccaa"
+    },
+    "src/trader/risk/inputs.py::_collected_book_terms": {
+      "ast_sha256": "db9814f8c00913671575003857e45a8786212a75249e337a5b208787b7422a7f",
+      "end_line": 1262,
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "line": 1248,
+      "source_sha256": "6f26aa1f63fe31cf37622b68602c99cc0c5976ca3aaa4d000ef39daed878fb45"
+    },
+    "src/trader/risk/portfolio.py::Portfolio.metrics": {
+      "ast_sha256": "a47b0b9c5e30918c8a9713368e63c3c30dac428b73b6ca17c2a93464f297217b",
+      "end_line": 60,
+      "file_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "line": 36,
+      "source_sha256": "cab36b5b3d2a3c85e858255556305a8cc0aee54eacf037d3e54f4db319f62180"
+    },
+    "tests/unit/risk/test_collector.py::_book_graph": {
+      "ast_sha256": "ba93f5e69d3ce3284420b4d0353dd7b517641c62331675f59de53c66aed2dd29",
+      "end_line": 1707,
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "line": 1699,
+      "source_sha256": "195ca1f30966ce1502e82238b3c0f7eace79e31ab2e86985bc65b3b9ea886369"
+    },
+    "tests/unit/risk/test_collector.py::_book_stage_a": {
+      "ast_sha256": "a79a4e3d6ffb876bec766b31796666f3245daa374895c176b44475621a3ed33e",
+      "end_line": 1696,
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "line": 1687,
+      "source_sha256": "8e270594bdc125cdc32b8271a1c1f6fb87be39cce5511a8c7157ad19878eabc5"
+    },
+    "tests/unit/risk/test_collector.py::_held_case": {
+      "ast_sha256": "060e138ccc14783d4716c4962b2e84178662cc72fa577a3d74f389df5fe0a56b",
+      "end_line": 630,
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "line": 591,
+      "source_sha256": "0170c3e4d31013d24c9fd0adcf9602f810db2598548c01e3e1faae1939d97625"
+    },
+    "tests/unit/risk/test_portfolio.py::_metrics": {
+      "ast_sha256": "591f5f2f9df785f63018241f6fbe5b67b95847c5ca3976952ad53026b606fdde",
+      "end_line": 86,
+      "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "line": 83,
+      "source_sha256": "42f6915b0a50786df0d39d8716888c605f2dec2c9efc37324c6b80a97ffbf10b"
+    },
+    "tests/unit/risk/test_portfolio.py::_oracle": {
+      "ast_sha256": "cab1a7443183047add3b3896da9a87526c486e97fc987b1a4ab46bd373a843db",
+      "end_line": 95,
+      "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "line": 89,
+      "source_sha256": "cc535947415203e131d638430279f5349b0bb8db9d7087af97c40b50ecaa169d"
+    },
+    "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row": {
+      "ast_sha256": "e0ac3628a345721810c6e7b3e0b2dea9a24f9fd7bb13fca3749af695ba5c142e",
+      "end_line": 376,
+      "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "line": 363,
+      "source_sha256": "1b3952e23368208d6f2e4a32de41aabd23cf10a21e429defe6661d928b891663"
+    },
+    "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones": {
+      "ast_sha256": "03025957443de2c8c880ecf3c80758e3e51b890b27acf69d8a45de5b4b76ce47",
+      "end_line": 158,
+      "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "line": 128,
+      "source_sha256": "bd0449764514b8343f677cb2c4e660cb021a624f4e01db845e55c3ffa83292db"
+    }
+  },
+  "phase_acceptance": false,
+  "phases": [
+    {
+      "actual_assertion_failures": 0,
+      "actual_cases": 9,
+      "actual_native_module_origins": 197,
+      "effective_test_settings": {},
+      "errors_collection_skips": 0,
+      "native_pid": 17,
+      "origins_target_and_full1257_request_inventory_exact": true,
+      "phase": "baseline",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "baseline-b2d2f613a036d5312fcbc3aa.gate.json": "547a5ac3d3d66c97aefa2c58651a4466a91e651e142c8accbe1b1d19eaa06340",
+        "baseline-b2d2f613a036d5312fcbc3aa.imports.json": "77ab3ac765660f2dc2c536cd6f3262138dc0fbe1399ffa562669f08193310951",
+        "baseline-b2d2f613a036d5312fcbc3aa.log": "7af5540922d039972b524d9fc57354f472a4e46260e51a897de9bbd98ed70d58",
+        "baseline-b2d2f613a036d5312fcbc3aa.request.json": "43436e527805a5f13f7c0f89a9fecf44a146b140f7f4648e100842c81b9fd7d0",
+        "baseline-b2d2f613a036d5312fcbc3aa.xml": "649520c6cf782a2966fcea8e94f21f920c5706d1861919065c6047bd1181fe2d"
+      }
+    },
+    {
+      "actual_assertion_failures": 1,
+      "actual_cases": 9,
+      "actual_native_module_origins": 197,
+      "effective_test_settings": {},
+      "errors_collection_skips": 0,
+      "native_pid": 27,
+      "origins_target_and_full1257_request_inventory_exact": true,
+      "phase": "H4-R11-RV-P-CONFIGURED-CLUSTERS",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e.gate.json": "adfd3151cbbd257c9505308963bff1acba31a03f09df52f224e59c85d361e0c9",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e.imports.json": "a834497e6b3251e1a7653906c4b5889c9971cbe82853c30577e41f9ccc061ea3",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e.log": "000bbe53fb1e08642ef93ab34e8f0f34a5405a5f81c56909d3c4e00a430a28db",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e.request.json": "fb818ce677221c5098c9f71b211cd70f70c82888e891f0cc77f5a0f20e8c62ff",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e.xml": "fa986a47011d396e6dbd65675e5413e2d58f840e7f33538a97b06ae17d7cac0d"
+      }
+    },
+    {
+      "actual_assertion_failures": 0,
+      "actual_cases": 9,
+      "actual_native_module_origins": 197,
+      "effective_test_settings": {},
+      "errors_collection_skips": 0,
+      "native_pid": 37,
+      "origins_target_and_full1257_request_inventory_exact": true,
+      "phase": "H4-R11-RV-P-CONFIGURED-CLUSTERS-restored",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e-restored.gate.json": "547a5ac3d3d66c97aefa2c58651a4466a91e651e142c8accbe1b1d19eaa06340",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e-restored.imports.json": "ef91662f033d7802cbf38be4c34dce2267a6885c197492afdeddda9bd36ffb13",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e-restored.log": "83f0a5299f5685b7c051d0006ef32a152c57b6d2e78f562daab802edb4a062ed",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e-restored.request.json": "43436e527805a5f13f7c0f89a9fecf44a146b140f7f4648e100842c81b9fd7d0",
+        "row-H4-R11-RV-P-CONFIGURED-CLUSTERS-e5f9e115e80e-restored.xml": "14b456262b446a7824ece868f4f5e27b7194897bafde136af7e247160599afbf"
+      }
+    },
+    {
+      "actual_assertion_failures": 2,
+      "actual_cases": 9,
+      "actual_native_module_origins": 197,
+      "effective_test_settings": {},
+      "errors_collection_skips": 0,
+      "native_pid": 47,
+      "origins_target_and_full1257_request_inventory_exact": true,
+      "phase": "H4-R11-RV-P-CONFIGURED-TERMS",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea.gate.json": "7c57ed6c3556aeb5f81d02789be9d1742dc2b26bad7e75736f8927180f27725a",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea.imports.json": "5d4808997a127e1f098ea8cbf966d4acbb774eb840c7e24e00eb24e731e28c8b",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea.log": "8403fd2668a9aa8045b602bf654ef7eb0931beaa417a422787fd37371ca8f22b",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea.request.json": "e4555860944f2988126d3433fec56c2d19ba79f2e8b495369e89cc31e394729a",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea.xml": "3035a523092cf0554a432097bf1f4c0a0eb6ee57abb2691f5f0630f36ff72bc4"
+      }
+    },
+    {
+      "actual_assertion_failures": 0,
+      "actual_cases": 9,
+      "actual_native_module_origins": 197,
+      "effective_test_settings": {},
+      "errors_collection_skips": 0,
+      "native_pid": 57,
+      "origins_target_and_full1257_request_inventory_exact": true,
+      "phase": "H4-R11-RV-P-CONFIGURED-TERMS-restored",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea-restored.gate.json": "547a5ac3d3d66c97aefa2c58651a4466a91e651e142c8accbe1b1d19eaa06340",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea-restored.imports.json": "8542a93f2cebf8e987aa52f1423fddfb36d3ae1357cbdddee305af66399798ab",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea-restored.log": "3356dd7ba7d16dfc887274eb14b4789070c238a2d9f2df61e0a7a17e23b51057",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea-restored.request.json": "43436e527805a5f13f7c0f89a9fecf44a146b140f7f4648e100842c81b9fd7d0",
+        "row-H4-R11-RV-P-CONFIGURED-TERMS-f5b127ddeaea-restored.xml": "aca3dd522352a35c104ee21e996c6539e09758cbddada3730018c98b4ad9435f"
+      }
+    }
+  ],
+  "prior_artifacts_changed": false,
+  "raw_result_sha256_unchanged": "a0369665b1aee55f7ab476ccde192ece6f4dc10398df1862ece90bd16709d142",
+  "resources": {
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "network": "none",
+    "pack_timeout": 7200,
+    "per_test_timeout": 300
+  },
+  "schema": "h4-r11-two-recovered-original-runtime-review-v1",
+  "selector_mapping": "Original338/339 tests/unit/risk/test_portfolio.py module selection preserved. Exact named primary failures recovered from hash-pinned historical logs and byte-identical old/current test module; no invented selector, new test, rename or donated historical kill.",
+  "source_and_private_restored": {
+    "all1257_host_and_private_base_match_manifest": true,
+    "each_target_byte_exact_and_whole_private_inventory_restore": true,
+    "native_private_fully_restored": true,
+    "native_source_unchanged": true
+  },
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "status": "CLOSED_TWO_ACTUAL_NATIVE_CAUSAL_ASSERTION_KILLS_WITH_RESTORED_GREENS"
+}

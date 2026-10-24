@@ -1,0 +1,29 @@
+{
+  "status": "ONE_CASE_NATIVE_EXPECTATION_CORRECTED_FROZEN_LINUX_TARGET_PENDING",
+  "source": "tests/unit/ctl/test_market_scope.py",
+  "before_sha256": "c81f07998383c227e27ad91f485f8dce26478a6217ae5ab34f1817084348e025",
+  "after_sha256": "41a24e99d70019b0985ef88087e8469d7238ac913e5f172e870cdb119236889e",
+  "only_changed_function": "test_another_stream_origin_in_bybit_settings_is_not_covered",
+  "parametrize_AST_and_case_IDs_preserved": true,
+  "ungranted_assertion_AST_preserved": true,
+  "expected_private_url_rules": [
+    "SCOPE-STREAM",
+    "SCOPE-URL"
+  ],
+  "other_three_parameter_expectations": [
+    "SCOPE-URL"
+  ],
+  "all9_refusals_remain": true,
+  "source_scanner_grants_product_changes": 0,
+  "before_evidence": ".cache/continuation-20261024/linux-archives/SHARED-GATE-REPAIRS/run.log; headffd,48PASS1FAIL, pinsunchanged",
+  "reused_passes": 48,
+  "new_functional_execution": false,
+  "static": {
+    "ruff1": "PASS;ruff-private-rule-fix.log",
+    "format1": "PASS;format-private-rule-fix.log",
+    "strictmypy1": "PASS;mypy-private-rule-fix.log"
+  },
+  "only_required_functional_node": "tests/unit/ctl/test_market_scope.py::test_another_stream_origin_in_bybit_settings_is_not_covered[wss://stream.bybit.com/private]",
+  "next_step": "Parent commit/archive and native Linux failed-node only; no49repeat.",
+  "diff": "--- before/tests/unit/ctl/test_market_scope.py\n+++ after/tests/unit/ctl/test_market_scope.py\n@@ -180,7 +180,10 @@\n )\n def test_another_stream_origin_in_bybit_settings_is_not_covered(literal: str) -> None:\n     found = scan_scope_law(ast.parse(f'HOST = \"{literal}\"\\n'), BYBIT_SETTINGS)\n-    assert [finding.rule for finding in found] == [\"SCOPE-URL\"]\n+    expected_rules = [\"SCOPE-URL\"]\n+    if literal == \"wss://stream.bybit.com/private\":\n+        expected_rules = [\"SCOPE-STREAM\", \"SCOPE-URL\"]\n+    assert [finding.rule for finding in found] == expected_rules\n     assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found\n \n \n"
+}

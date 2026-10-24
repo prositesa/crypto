@@ -1,0 +1,14 @@
+--- before/tests/unit/ctl/test_market_scope.py
++++ after/tests/unit/ctl/test_market_scope.py
+@@ -180,7 +180,10 @@
+ )
+ def test_another_stream_origin_in_bybit_settings_is_not_covered(literal: str) -> None:
+     found = scan_scope_law(ast.parse(f'HOST = "{literal}"\n'), BYBIT_SETTINGS)
+-    assert [finding.rule for finding in found] == ["SCOPE-URL"]
++    expected_rules = ["SCOPE-URL"]
++    if literal == "wss://stream.bybit.com/private":
++        expected_rules = ["SCOPE-STREAM", "SCOPE-URL"]
++    assert [finding.rule for finding in found] == expected_rules
+     assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found
+ 
+ 

@@ -1,0 +1,176 @@
+{
+  "status": "INDEPENDENT_OFFLINE_R14_THREE_NATIVE_GREEN_PINS_AND_NONVACUITY_CONFIRMED",
+  "created_utc": "2026-10-24T02:57:58.878906+00:00",
+  "scope": "Saved raw/JSON/AST and exact1255manifest paths only. No pytest, Hypothesis generation, product/test imports, mutation, source change, gate rerun or original receipt overwrite.",
+  "head": "ceee55c9bb1195a7b34a786e0be17ba7f833321b",
+  "original_hashes_before": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\thorough3.log": "edd504ab0776840b6a7c86ff1ef65a5a3e75a95c05aa21837800873104aca4d5",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\thorough3-result.json": "aa543c6e8b847391e36f175487cde5ff484a2b69a0877e972e0a315484ec2474",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\manifest.json": "1ca6e4160b0751544a7b32db8155ce5c14645f38174dc87b04d8bb8119c6e6a9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\source.zip": "d1231ba0ee25488dc3ffaef1f87b2085dac96b5e33f6c54694fa46b3eb63c1eb"
+  },
+  "original_hashes_after": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\thorough3.log": "edd504ab0776840b6a7c86ff1ef65a5a3e75a95c05aa21837800873104aca4d5",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\thorough3-result.json": "aa543c6e8b847391e36f175487cde5ff484a2b69a0877e972e0a315484ec2474",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\manifest.json": "1ca6e4160b0751544a7b32db8155ce5c14645f38174dc87b04d8bb8119c6e6a9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\source.zip": "d1231ba0ee25488dc3ffaef1f87b2085dac96b5e33f6c54694fa46b3eb63c1eb"
+  },
+  "source_pin_audit": {
+    "manifest_files": 1255,
+    "native_snapshot_files": 1255,
+    "matched_paths": 1255,
+    "missing_or_changed": [],
+    "archive_sha256": "d1231ba0ee25488dc3ffaef1f87b2085dac96b5e33f6c54694fa46b3eb63c1eb",
+    "archive_matches": true
+  },
+  "native_pytest": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "seconds_raw": 623.74,
+    "exit": 0,
+    "faulthandler120s": "Diagnostic stack dumps only; actual terminal exit0/native3PASS proves these were not run timeouts."
+  },
+  "statistics": [
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity",
+      "header_line": 66,
+      "count_line": 70,
+      "generate_counts": {
+        "passing": 10000,
+        "failing": 0,
+        "invalid": 0
+      },
+      "stop_line": 76,
+      "stop": "- Stopped because settings.max_examples=10000",
+      "events": [
+        "* 100.00%, positive before",
+        "* 52.38%, quantity decreases",
+        "* 47.62%, quantity unchanged"
+      ]
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles",
+      "header_line": 79,
+      "count_line": 83,
+      "generate_counts": {
+        "passing": 10000,
+        "failing": 0,
+        "invalid": 0
+      },
+      "stop_line": 89,
+      "stop": "- Stopped because settings.max_examples=10000",
+      "events": [
+        "* 75.61%, minimum leverage 2",
+        "* 18.29%, minimum leverage 1",
+        "* 6.10%, minimum leverage 3"
+      ]
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate",
+      "header_line": 92,
+      "count_line": 96,
+      "generate_counts": {
+        "passing": 10000,
+        "failing": 0,
+        "invalid": 0
+      },
+      "stop_line": 101,
+      "stop": "- Stopped because settings.max_examples=10000",
+      "events": [
+        "* 78.68%, gate closed",
+        "* 21.32%, gate open"
+      ]
+    }
+  ],
+  "actual_generate_passing_total": 30000,
+  "all_three_actual_10000": true,
+  "nonvacuity_source_and_events": [
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity",
+      "domain": "Exact ordered .1..1 multipliers on1e-4 grid, after<=before; no sort duplication, unused entropy or assumption filter.",
+      "possible_parameter_tuples": 40513501,
+      "native_use": "Each factor is passed directly to downward_multipliers in separate actual evaluate calls; original quantity monotonicity assertion retained.",
+      "observed_events": [
+        "* 100.00%, positive before",
+        "* 52.38%, quantity decreases",
+        "* 47.62%, quantity unchanged"
+      ],
+      "assessment": "100% positive-before;52.38%quantity decreases/47.62%unchanged, so the test did not pass solely through refusals/zero quantities.",
+      "source": {
+        "path": "tests/unit/risk/test_engine_limit_properties.py",
+        "sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+        "line": 186,
+        "end_line": 195,
+        "source": "def _downward_multiplier_pairs(draw: st.DrawFn) -> tuple[Decimal, Decimal]:\n    \"\"\"Ordered pairs on the same .1..1 interval, now in exact ten-thousandths.\n\n    The bounds make every pair distinct after conversion: no reversed pair is\n    drawn only to be sorted back to an already exercised policy pair.\n    \"\"\"\n    before = draw(st.integers(min_value=1000, max_value=10000))\n    after = draw(st.integers(min_value=1000, max_value=before))\n    return D(before).scaleb(-4), D(after).scaleb(-4)"
+      }
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles",
+      "domain": "Same USD40..100 headroom interval on exact.001grid,60001 distinct values; old40/100edges retained as explicit examples.",
+      "possible_parameter_tuples": 60001,
+      "native_use": "Generated headroom enters actual GuardFacts; approval is required. Independent Fraction fee/headroom ceil chooses lowest leverage and independent liquidation-distance inequalities remain.",
+      "observed_events": [
+        "* 75.61%, minimum leverage 2",
+        "* 18.29%, minimum leverage 1",
+        "* 6.10%, minimum leverage 3"
+      ],
+      "assessment": "Leverage1/2/3all reached(18.29%/75.61%/6.10%); this is not fixed-result or refusal-only coverage.",
+      "source": {
+        "path": "tests/unit/risk/test_engine_limit_properties.py",
+        "sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+        "line": 224,
+        "end_line": 253,
+        "source": "def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: Decimal) -> None:\n    intent, inputs, limits, state, derived, policy = entry_case()\n    assert policy.guard is not None\n    assert policy.ceiling is not None\n    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=D(gap)))\n    assert policy.ceiling is not None\n    answer = evaluate(intent, inputs, limits, state, derived, policy)\n    approval = answer.approval\n    assert approval is not None\n    assert approval.entry_price is not None\n    q, p = Fraction(approval.quantity), Fraction(approval.entry_price)\n    fee = Fraction(policy.ceiling.f_v[VenueId.BINANCE])\n    gap_after_fees = Fraction(gap) * (1 - Fraction(policy.fence_margin)) - 2 * fee * q * p\n    expected = max(1, -(-(q * p) // gap_after_fees))\n    assert approval.target_leverage == expected\n    event(f\"minimum leverage {approval.target_leverage}\")\n    # Independent isolated linear formula, first-tier MMR=.010 and cum=0.\n    lp = p * (1 - Fraction(1, approval.target_leverage)) / (1 - Fraction(\"0.010\"))\n    stop = Fraction(approval.stop.trigger_price)\n    assert inputs.markets[0].mark is not None\n    assert lp < stop < Fraction(inputs.markets[0].mark.mark_price)\n    required = max(\n        (1 + Fraction(limits.min_liq_buffer_ratio)) * (p - stop) / p,\n        Fraction(limits.min_liq_sigma_multiple) * Fraction(\"0.005\"),\n        Fraction(limits.min_liq_distance_fraction),\n    )\n    assert (p - lp) / p >= required"
+      }
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate",
+      "domain": "Six actually required critical input states; disjoint all-good vs unique first-bad construction spans10^6statevectors, times4global states and3forged flags.",
+      "possible_parameter_tuples": 12000000,
+      "native_use": "All6generated states are zipped strictly to connection/mark/book_top/price/book/candles. projected_quality builds native aggregate_symbol with book/candles required=True by defaults, then both raw evaluate_gates and full evaluate are asserted against literal-good sets. NTC propagation and approval/refusal branches remain. Explicit one-bad-kind cases retained.",
+      "observed_events": [
+        "* 78.68%, gate closed",
+        "* 21.32%, gate open"
+      ],
+      "assessment": "21.32%open and78.68%closed observed; no dummy salt, ignored dimension or refusal-only acceptance.",
+      "strategy_source": {
+        "path": "tests/unit/risk/test_engine_gate_properties.py",
+        "sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+        "line": 572,
+        "end_line": 593,
+        "source": "def _p3_critical_states(draw: st.DrawFn) -> tuple[DataState, ...]:\n    \"\"\"Balance positive controls with mixed critical faults, without duplicate branches.\n\n    Every bad vector belongs to its unique first-bad index. Earlier inputs are\n    good, that input is bad, later inputs may be anything. The other branch is\n    wholly good. All six states are consumed by the actual required-input aggregate.\n    \"\"\"\n    first_bad = len(_P3_CRITICAL_KINDS)\n    if draw(st.booleans()):\n        first_bad = draw(st.integers(min_value=0, max_value=first_bad - 1))\n    states: list[DataState] = []\n    for index in range(len(_P3_CRITICAL_KINDS)):\n        choices: tuple[DataState, ...]\n        if index < first_bad:\n            choices = _P3_GOOD_STATES\n        elif index == first_bad:\n            choices = _P3_BAD_STATES\n        else:\n            choices = tuple(DataState)\n        states.append(draw(st.sampled_from(choices)))\n    return tuple(states)"
+      },
+      "projection_source": {
+        "path": "tests/unit/risk/gate_support.py",
+        "sha256": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+        "line": 77,
+        "end_line": 118,
+        "source": "def projected_quality(  # noqa: PLR0913 - each independent gate fact is explicit at the call site\n    *,\n    judged_utc_ns: int,\n    record: ContractRecord | None = None,\n    states: Mapping[InputKind, DataState] | None = None,\n    global_state: GlobalState = GlobalState.OK,\n    global_override: GlobalVerdict | None = None,\n    admission: Admission = Admission.SCORED,\n    provisional: bool = False,\n    book_judged: bool = True,\n    candles_judged: bool = True,\n    omit: tuple[InputKind, ...] = (),\n    forged_gate_open: bool | None = None,\n) -> tuple[SymbolQuality, GlobalQuality]:\n    \"\"\"Project an actual aggregate, with an explicitly named adversarial flag override.\n\n    judged_utc_ns belongs to the aggregate's original judgment moment, not the\n    eventual risk evaluation moment. The paired monotonic judgment is fixed NOW;\n    callers vary risk now or this projected UTC value for freshness boundaries.\n    \"\"\"\n    chosen = make_record() if record is None else record\n    wanted = {} if states is None else states\n    feed = global_verdict(global_state) if global_override is None else global_override\n    inputs = [\n        verdict(kind, wanted.get(kind, DataState.FRESH))\n        for kind in SYMBOL_KINDS\n        if kind not in omit\n    ]\n    aggregate = aggregate_symbol(\n        chosen,\n        admission,\n        inputs,\n        SymbolRequirements(book=book_judged, candles=candles_judged),\n        None if provisional else feed,\n        NOW,\n    )\n    if forged_gate_open is not None:\n        aggregate = replace(aggregate, gate_open=forged_gate_open)\n    return (\n        SymbolQuality.of(aggregate, venue=chosen.venue, as_of_utc_ns=judged_utc_ns),\n        GlobalQuality.of(feed, as_of_utc_ns=judged_utc_ns),\n    )"
+      },
+      "production_required_kinds_source": {
+        "path": "src/trader_domain/market_quality.py",
+        "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+        "line": 2292,
+        "end_line": 2298,
+        "source": "def _required_kinds(requirements: SymbolRequirements) -> tuple[InputKind, ...]:\n    kinds = [InputKind.CONNECTION, InputKind.MARK, InputKind.BOOK_TOP, InputKind.PRICE]\n    if requirements.book:\n        kinds.append(InputKind.BOOK)\n    if requirements.candles:\n        kinds.append(InputKind.CANDLES)\n    return tuple(kinds)"
+      }
+    }
+  ],
+  "comparison_to_running_fullgate180": {
+    "head": "180f343dbf50cae8c6415616fb59f71cc9b9ab42",
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "tests/unit/risk/test_engine_gate_properties.py",
+      "tests/unit/risk/test_engine_limit_properties.py"
+    ],
+    "production_src_changes": [],
+    "qualification": "Current fullgate180source is separate and stillrunning; this audit supplies only3changed-property native evidence."
+  },
+  "limits": [
+    "This proves the three repaired domains and currentceee55pins, not a fresh36-property run on one final source.",
+    "Old33completed10000blocks/native64PASS and currentP5thorough evidence stay separately pinned at their original sources and are not rewritten or repeated here.",
+    "H3/H4/V/finalassembledsource acceptance remains separate; no Phase4 completion claimed."
+  ]
+}

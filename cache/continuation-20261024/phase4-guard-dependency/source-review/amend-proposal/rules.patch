@@ -1,0 +1,33 @@
+--- a/src/trader_safebox/guard/rules.py
++++ b/src/trader_safebox/guard/rules.py
+@@ -673,6 +673,9 @@
+         if request.reduce_only:
+             return GateEffect.RISK_REDUCING
+         return GateEffect.RISK_INCREASING
++    order = request.conditional
++    if not is_cancel_sentinel(order) and not (order.reduce_only or order.whole):
++        return GateEffect.RISK_INCREASING
+     if holding is None or not _is_cover_order(holding, request.target):
+         return GateEffect.RISK_REDUCING
+     rest = _stops_without(holding.position, request.target)
+@@ -1311,6 +1314,7 @@
+     holding = _holding(ctx.venue, request.symbol)
+     wrong = (
+         request.action is Action.CONDITIONAL
++        or (request.action is Action.AMEND and request.conditional is not None)
+         or request.order_type is not OrderType.LIMIT
+         or request.price is None
+         or request.size is None
+@@ -2078,7 +2082,11 @@
+         code = _setting_checks(ctx)
+     elif code is None and effect is GateEffect.RISK_INCREASING:
+         entry = request.action in {Action.ENTRY, Action.CONDITIONAL} or (
+-            request.action is Action.AMEND and request.conditional is None
++            request.action is Action.AMEND
++            and (
++                request.conditional is None
++                or not (request.conditional.reduce_only or request.conditional.whole)
++            )
+         )
+         code = _entry_checks(ctx) if entry else _loosening_checks(ctx)
+     if code is not None:

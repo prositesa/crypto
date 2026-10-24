@@ -1,0 +1,448 @@
+{
+  "references": {
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists": {
+      "actual_assertions": [
+        "assert unknown == set()",
+        "assert set(configured[option]) == expected, option",
+        "assert configured.get(option) == expected_value, option"
+      ],
+      "definition_ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+      "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+      "first_line": 115,
+      "last_line": 123,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/architecture/test_import_contracts.py",
+      "qualified_name": "test_contract_options_match_the_documented_module_lists",
+      "raises_or_fail_calls": [],
+      "selector": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+      "source": "def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:\n    configured = _configured_contracts()[spec.contract_id]\n    for option, expected in spec.options.items():\n        assert set(configured[option]) == expected, option\n    for option, expected_value in spec.scalars.items():\n        assert configured.get(option) == expected_value, option\n    # Any set-valued option the table does not know about would be an undocumented loophole.\n    unknown = {key for key in configured if key.endswith(\"_modules\")} - set(spec.options)\n    assert unknown == set()"
+    },
+    "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it": {
+      "actual_assertions": [
+        "assert run.broken() == {_name(contract_id) for contract_id in broken}, run.output",
+        "assert run.returncode == 1"
+      ],
+      "definition_ast_sha256": "c75abe31c5350b3ca27c5aea48b2defa3b6045ed23585a9e9999e6e0aa5eaf87",
+      "file_sha256": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+      "first_line": 159,
+      "last_line": 164,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/architecture/test_import_contracts_mv.py",
+      "qualified_name": "test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+      "raises_or_fail_calls": [],
+      "selector": "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+      "source": "def test_each_door_breaks_exactly_the_venue_contracts_that_close_it(\n    files: dict[str, str], broken: set[str], tmp_path: Path\n) -> None:\n    run = run_import_linter(build_fixture_project(tmp_path, files))\n    assert run.broken() == {_name(contract_id) for contract_id in broken}, run.output\n    assert run.returncode == 1"
+    },
+    "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources": {
+      "actual_assertions": [
+        "assert set(configured[SEAM]['source_modules']) == {BINANCE_ADAPTER}",
+        "assert set(configured[WS]['source_modules']) == {BINANCE_ADAPTER, 'trader.marketdata'}",
+        "assert set(configured[SEAM_MV]['source_modules']) == VENUE_ADAPTERS_MV",
+        "assert set(configured[WS_MV]['source_modules']) == VENUE_ADAPTERS_MV",
+        "assert set(configured[INDEP]['modules']) == VENUE_ADAPTERS",
+        "assert set(configured[SEAM_KR]['source_modules']) == {KRAKEN_ADAPTER}",
+        "assert set(configured[WS_KR]['source_modules']) == {KRAKEN_ADAPTER}",
+        "assert KRAKEN_ADAPTER == 'trader.adapters.kraken'",
+        "assert {BINANCE_ADAPTER, 'trader.adapters.bybit', 'trader.adapters.okx', 'trader.adapters.kraken'} == VENUE_ADAPTERS",
+        "assert len(VENUE_ADAPTERS) == 4"
+      ],
+      "definition_ast_sha256": "5ed864469b51039f45870fb6c227ac462b43ae891163eed64d859f0e1b478f2b",
+      "file_sha256": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+      "first_line": 65,
+      "last_line": 81,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/architecture/test_import_contracts_mv.py",
+      "qualified_name": "test_the_pinned_binance_contracts_keep_their_own_sources",
+      "raises_or_fail_calls": [],
+      "selector": "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+      "source": "def test_the_pinned_binance_contracts_keep_their_own_sources() -> None:\n    configured = _configured()\n    assert set(configured[SEAM][\"source_modules\"]) == {BINANCE_ADAPTER}\n    assert set(configured[WS][\"source_modules\"]) == {BINANCE_ADAPTER, \"trader.marketdata\"}\n    assert set(configured[SEAM_MV][\"source_modules\"]) == VENUE_ADAPTERS_MV\n    assert set(configured[WS_MV][\"source_modules\"]) == VENUE_ADAPTERS_MV\n    assert set(configured[INDEP][\"modules\"]) == VENUE_ADAPTERS\n    assert set(configured[SEAM_KR][\"source_modules\"]) == {KRAKEN_ADAPTER}\n    assert set(configured[WS_KR][\"source_modules\"]) == {KRAKEN_ADAPTER}\n    assert KRAKEN_ADAPTER == \"trader.adapters.kraken\"\n    assert {\n        BINANCE_ADAPTER,\n        \"trader.adapters.bybit\",\n        \"trader.adapters.okx\",\n        \"trader.adapters.kraken\",\n    } == VENUE_ADAPTERS\n    assert len(VENUE_ADAPTERS) == 4"
+    },
+    "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one": {
+      "actual_assertions": [
+        "assert frozenset({(_RISK_CASH, 'kraken_hourly_rate'), (_RISK_CASH, 'kraken_ml_long'), (_RISK_CASH, 'kraken_ml_short'), (_RISK_CASH, 'kraken_margin_level'), (_RISK_CASH, '_kraken_stop'), (_VENUE_LIQUIDATION, 'kraken_isolated_line')}) == ALLOWED_KRAKEN_KERNELS",
+        "assert label in {label_of(path) for path in _l0_venue_files()}, label",
+        "assert name in defined, (label, name)"
+      ],
+      "definition_ast_sha256": "bf3e6f086b15505a14037c04985b0c93e77dc094a57a0f7c6919cfd9d6d8d183",
+      "file_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "first_line": 1250,
+      "last_line": 1270,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/architecture/test_venue_static.py",
+      "qualified_name": "test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+      "raises_or_fail_calls": [],
+      "selector": "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+      "source": "def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:\n    \"\"\"Kraken tasks KR0 and KR1: the allowed pairs are exactly these, each a function of its own\n    file.\"\"\"\n    assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )\n    for label, name in ALLOWED_KRAKEN_KERNELS:\n        assert label in {label_of(path) for path in _l0_venue_files()}, label\n        tree = ast.parse(PROJECT_ROOT.joinpath(label).read_bytes())\n        defined = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}\n        assert name in defined, (label, name)"
+    },
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded": {
+      "actual_assertions": [
+        "assert _render(scan_files(scan_branches, SRC_CODE)) == []"
+      ],
+      "definition_ast_sha256": "bf590d1cb49a6c79a42daefcd344ea7abb5acf64305b3b751692972f00f0a4eb",
+      "file_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "first_line": 1045,
+      "last_line": 1046,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/architecture/test_venue_static.py",
+      "qualified_name": "test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "raises_or_fail_calls": [],
+      "selector": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "source": "def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:\n    assert _render(scan_files(scan_branches, SRC_CODE)) == []"
+    },
+    "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files": {
+      "actual_assertions": [
+        "assert L0_VENUE_GLOBS == ('risk_*.py', 'venue*.py', 'coin_map.py', 'two_leg.py', 'settlement.py', 'xv.py')",
+        "assert [path.name for path in found] == sorted(planted)",
+        "assert rules == {'VEN-4'}, path.name"
+      ],
+      "definition_ast_sha256": "7fd70502c4d69de443826eb7622828f9f0f1e7b0afa4f6c28f152e971eadbddd",
+      "file_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "first_line": 1273,
+      "last_line": 1299,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/architecture/test_venue_static.py",
+      "qualified_name": "test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files",
+      "raises_or_fail_calls": [],
+      "selector": "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files",
+      "source": "def test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files(tmp_path: Path) -> None:\n    \"\"\"Kraken task KR0 (and its review): VEN-4 reads risk_*.py, venue*.py, coin_map.py, two_leg.py,\n    settlement.py and xv.py of trader_domain, including the two files KR1 and the XV tasks add.\"\"\"\n    assert L0_VENUE_GLOBS == (\n        \"risk_*.py\",\n        \"venue*.py\",\n        \"coin_map.py\",\n        \"two_leg.py\",\n        \"settlement.py\",\n        \"xv.py\",\n    )\n    planted = [\n        \"risk_new.py\",\n        \"venue_new.py\",\n        \"coin_map.py\",\n        \"two_leg.py\",\n        \"settlement.py\",\n        \"xv.py\",\n    ]\n    for name in [*planted, \"settlement_extra.py\", \"xv_new.py\", \"contract_family.py\"]:\n        tmp_path.joinpath(name).write_text(\"ASSET = 'xbt'  # the kraken row\\n\", encoding=\"utf-8\")\n    found = _l0_venue_files(tmp_path)\n    assert [path.name for path in found] == sorted(planted)\n    for path in found:\n        source = path.read_text(encoding=\"utf-8\")\n        rules = {finding.rule for finding in scan_venue_text(ast.parse(source), path.name, source)}\n        assert rules == {\"VEN-4\"}, path.name"
+    },
+    "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse": {
+      "actual_assertions": [
+        "assert set(SEGMENTS_OF) == set(VenueId)",
+        "assert sorted(listed) == sorted(ContractVenue)",
+        "assert SEGMENTS_OF[VenueId.BINANCE] == BINANCE_SEGMENTS",
+        "assert set(VENUE_DESCRIPTORS) == set(VenueId)",
+        "assert {margin_model_of(segment) for segment in ContractVenue} == set(MarginModel)",
+        "assert {quantity_unit_of(segment) for segment in ContractVenue} == set(QuantityUnit)",
+        "assert all((venue_of(segment) is venue for segment in segments))"
+      ],
+      "definition_ast_sha256": "ed67d23c937c0b83f1dc6efec205cf9c288047780bc58542457e25ebe10d197d",
+      "file_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "first_line": 1305,
+      "last_line": 1314,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/architecture/test_venue_static.py",
+      "qualified_name": "test_the_venue_and_segment_tables_are_total_and_inverse",
+      "raises_or_fail_calls": [],
+      "selector": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+      "source": "def test_the_venue_and_segment_tables_are_total_and_inverse() -> None:\n    assert set(SEGMENTS_OF) == set(VenueId)\n    listed = [segment for segments in SEGMENTS_OF.values() for segment in segments]\n    assert sorted(listed) == sorted(ContractVenue)  # each segment exactly once\n    for venue, segments in SEGMENTS_OF.items():\n        assert all(venue_of(segment) is venue for segment in segments)\n    assert SEGMENTS_OF[VenueId.BINANCE] == BINANCE_SEGMENTS\n    assert set(VENUE_DESCRIPTORS) == set(VenueId)\n    assert {margin_model_of(segment) for segment in ContractVenue} == set(MarginModel)\n    assert {quantity_unit_of(segment) for segment in ContractVenue} == set(QuantityUnit)"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings": {
+      "actual_assertions": [
+        "assert kraken_path_denied(path)",
+        "assert rules_of(scan_text(scan_scope_law, f'PATH = {path!r}\\n')) == {'SCOPE-STREAM'}"
+      ],
+      "definition_ast_sha256": "797e73e3a66deb5284ef813bd40ce75ddd36a6e4db070c55985266fd7cc1ffcd",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 321,
+      "last_line": 323,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+      "source": "def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -> None:\n    assert kraken_path_denied(path)\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\")) == {\"SCOPE-STREAM\"}"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group": {
+      "actual_assertions": [
+        "assert kraken_path_denied(path)",
+        "assert kraken_path_denied(f'{HOST}{path}')"
+      ],
+      "definition_ast_sha256": "6cd07e6b5719894c7a0056245929e2e3fede315df7143ab3104965183780f2e8",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 359,
+      "last_line": 366,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_a_segment_with_any_other_character_is_denied_even_under_a_read_group",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group",
+      "source": "def test_a_segment_with_any_other_character_is_denied_even_under_a_read_group(\n    group: str, head: str, odd: str, tail: str\n) -> None:\n    \"\"\"Review of KR0: only letters, digits, ``_``, ``.`` and ``-`` make a segment, so no encoding,\n    separator or marker can hide a traversal behind a read group.\"\"\"\n    path = f\"/derivatives/api/v3/{group}/{head}{odd}{tail}\"\n    assert kraken_path_denied(path)\n    assert kraken_path_denied(f\"{HOST}{path}\")"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding": {
+      "actual_assertions": [
+        "assert 'SCOPE-URL' in rules_of(scan_text(scan_scope_law, f'HOST = {host!r}\\n'))"
+      ],
+      "definition_ast_sha256": "f3ab8e5ff73f6cef427eccffa587bbd8dc4e9c5dc47b7df69fe8db189c2439b7",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 211,
+      "last_line": 212,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_every_kraken_host_is_a_url_finding",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+      "source": "def test_every_kraken_host_is_a_url_finding(host: str) -> None:\n    assert \"SCOPE-URL\" in rules_of(scan_text(scan_scope_law, f\"HOST = {host!r}\\n\"))"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean": {
+      "actual_assertions": [
+        "assert not kraken_path_denied(path)",
+        "assert scan_text(scan_scope_law, f'PATH = {path!r}\\n') == []",
+        "assert scan_text(scan_scope_law, f\"PATH = {path.lstrip('/').upper() + '?count=25'!r}\\n\") == []",
+        "assert rules_of(scan_text(scan_scope_law, f'URL = {url!r}\\n')) == {'SCOPE-URL'}"
+      ],
+      "definition_ast_sha256": "efcb491931b19954595426edf0825c976ec00366e816fd75507de72fe90c5dd4",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 238,
+      "last_line": 244,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_every_listed_read_stays_clean",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean",
+      "source": "def test_every_listed_read_stays_clean(path: str) -> None:\n    assert not kraken_path_denied(path)\n    assert scan_text(scan_scope_law, f\"PATH = {path!r}\\n\") == []\n    assert scan_text(scan_scope_law, f\"PATH = {path.lstrip('/').upper() + '?count=25'!r}\\n\") == []\n    # inside a URL only the host is found (the composition root's SCOPE-URL grant, later)\n    url = f\"{HOST}{path}?symbol=PF_XBTUSD\"\n    assert rules_of(scan_text(scan_scope_law, f\"URL = {url!r}\\n\")) == {\"SCOPE-URL\"}"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing": {
+      "actual_assertions": [
+        "assert kraken_path_denied(f'/{base}/v{version}/{name}')",
+        "assert kraken_path_denied(f'/{base}/v{version}/tickers')"
+      ],
+      "definition_ast_sha256": "8b54f2ccf54e3f1083b18ae4bcbe7ee5cf5c9c47a38991e01ffbb46e4d2a6a4a",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 370,
+      "last_line": 375,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_every_version_the_tables_do_not_name_admits_nothing",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing",
+      "source": "def test_every_version_the_tables_do_not_name_admits_nothing(version: int, name: str) -> None:\n    for base in (\"derivatives/api\", \"api/history\", \"api/auth\", \"api/charts\", \"funding\"):\n        listed = f\"{base}/v{version}\" in KRAKEN_READ_GROUPS\n        if not listed:\n            assert kraken_path_denied(f\"/{base}/v{version}/{name}\")\n            assert kraken_path_denied(f\"/{base}/v{version}/tickers\")"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding": {
+      "actual_assertions": [
+        "assert kraken_path_denied(path)",
+        "assert rules_of(scan_text(scan_scope_law, f'PATH = {path!r}\\n')) == {'SCOPE-STREAM'}",
+        "assert kraken_path_denied(bare)",
+        "assert rules_of(scan_text(scan_scope_law, f'PATH = {bare!r}\\n')) == {'SCOPE-STREAM'}",
+        "assert rules_of(scan_text(scan_scope_law, f'URL = {url!r}\\n')) == {'SCOPE-URL', 'SCOPE-STREAM'}"
+      ],
+      "definition_ast_sha256": "619e063a8be5bf9d73ee7840b3b5c54137b23f004e0dcc63fe7c716ad8439345",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 216,
+      "last_line": 225,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_every_write_and_refused_path_is_a_stream_finding",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+      "source": "def test_every_write_and_refused_path_is_a_stream_finding(path: str) -> None:\n    assert kraken_path_denied(path)\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\")) == {\"SCOPE-STREAM\"}\n    # without the leading slash and in upper case it is still found\n    bare = path.lstrip(\"/\").upper()\n    assert kraken_path_denied(bare)\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {bare!r}\\n\")) == {\"SCOPE-STREAM\"}\n    # inside a URL with a query string: the host and the path are both found\n    url = f\"{HOST}{path}?symbol=PF_XBTUSD\"\n    assert rules_of(scan_text(scan_scope_law, f\"URL = {url!r}\\n\")) == {\"SCOPE-URL\", \"SCOPE-STREAM\"}"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings": {
+      "actual_assertions": [
+        "assert rules_of(scan_text(scan_scope_law, source)) == {'SCOPE-STREAM'}",
+        "assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {'SCOPE-STREAM'}"
+      ],
+      "definition_ast_sha256": "c64f1a49cecdd92c1132be7f7d26f5d62e334cadfa22e6d01a78bcdd4b72e543",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 258,
+      "last_line": 261,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_the_private_frames_written_as_python_data_are_stream_findings",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings",
+      "source": "def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:\n    assert rules_of(scan_text(scan_scope_law, source)) == {\"SCOPE-STREAM\"}\n    # the same in a file of the Kraken adapter package\n    assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {\"SCOPE-STREAM\"}"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings": {
+      "actual_assertions": [
+        "assert rules_of(scan_text(scan_scope_law, f'FRAME = {text!r}\\n')) == {'SCOPE-STREAM'}"
+      ],
+      "definition_ast_sha256": "6a711e94e62ede3edfdb0e608dde61400e129a83b7483e95c4c7db449cb4580e",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 253,
+      "last_line": 254,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_the_private_websocket_login_and_feeds_are_stream_findings",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+      "source": "def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:\n    assert rules_of(scan_text(scan_scope_law, f\"FRAME = {text!r}\\n\")) == {\"SCOPE-STREAM\"}"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones": {
+      "actual_assertions": [
+        "assert dict(KRAKEN_READ_GROUPS) == {'derivatives/api/v3': {'tickers', 'instruments'}, 'api/history/v3': {'market'}, 'api/auth/v1': set(), 'api/charts/v1': {KRAKEN_ANY_PATH}}",
+        "assert dict(KRAKEN_READS) == {'derivatives/api/v3': {'orderbook', 'history', 'historical-funding-rates', 'accounts', 'openpositions', 'openorders', 'fills', 'notifications', 'trading/instruments'}, 'api/history/v3': {'executions', 'orders', 'triggers', 'positions', 'account-log'}, 'api/auth/v1': {'api-keys/v3/check'}, 'api/charts/v1': set()}",
+        "assert KRAKEN_ANY_PATH == '*'"
+      ],
+      "definition_ast_sha256": "1e7224e56f7d48fcb9987ef54988cca91a7fc91cc59f3bddc16b97de51b66c97",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 378,
+      "last_line": 406,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_the_read_tables_are_exactly_the_reviewed_ones",
+      "raises_or_fail_calls": [
+        "pytest.raises(TypeError)",
+        "pytest.raises(TypeError)"
+      ],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+      "source": "def test_the_read_tables_are_exactly_the_reviewed_ones() -> None:\n    \"\"\"A row is added only by the task of the plan that names that read (plan law 11).\"\"\"\n    assert dict(KRAKEN_READ_GROUPS) == {\n        \"derivatives/api/v3\": {\"tickers\", \"instruments\"},\n        \"api/history/v3\": {\"market\"},\n        \"api/auth/v1\": set(),\n        \"api/charts/v1\": {KRAKEN_ANY_PATH},\n    }\n    assert dict(KRAKEN_READS) == {\n        \"derivatives/api/v3\": {\n            \"orderbook\",\n            \"history\",\n            \"historical-funding-rates\",\n            \"accounts\",\n            \"openpositions\",\n            \"openorders\",\n            \"fills\",\n            \"notifications\",\n            \"trading/instruments\",\n        },\n        \"api/history/v3\": {\"executions\", \"orders\", \"triggers\", \"positions\", \"account-log\"},\n        \"api/auth/v1\": {\"api-keys/v3/check\"},\n        \"api/charts/v1\": set(),\n    }\n    assert KRAKEN_ANY_PATH == \"*\"\n    with pytest.raises(TypeError):\n        KRAKEN_READS[\"derivatives/api/v3\"] = frozenset({\"sendorder\"})  # type: ignore[index]\n    with pytest.raises(TypeError):\n        KRAKEN_READ_GROUPS[\"derivatives/api/v4\"] = frozenset({KRAKEN_ANY_PATH})"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package": {
+      "actual_assertions": [
+        "assert KRAKEN_PATH_FILES == ('src/trader/adapters/kraken/',)",
+        "assert {f\"src/{name.replace('.', '/')}/\" for name in KR_PACKAGES} == set(KRAKEN_PATH_FILES)",
+        "assert KRAKEN_FILE.startswith(KRAKEN_PATH_FILES)",
+        "assert not ELSEWHERE.startswith(KRAKEN_PATH_FILES)",
+        "assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {'SCOPE-STREAM'}",
+        "assert scan_text(scan_scope_law, source, ELSEWHERE) == []",
+        "assert scan_text(scan_scope_law, '\"\"\"Signs /api/v3/transfer.\"\"\"\\n', KRAKEN_FILE) == []"
+      ],
+      "definition_ast_sha256": "b2bfc2b885665ea7496b8811e88a926d9ef49d2e9f0fe6c7577c67640ef16d9c",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 467,
+      "last_line": 478,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_the_signing_form_files_are_the_kraken_adapter_package",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package",
+      "source": "def test_the_signing_form_files_are_the_kraken_adapter_package() -> None:\n    \"\"\"The safe-box rows of Kraken (KR15) add their files in the task that writes them.\"\"\"\n    assert KRAKEN_PATH_FILES == (\"src/trader/adapters/kraken/\",)\n    assert {f\"src/{name.replace('.', '/')}/\" for name in KR_PACKAGES} == set(KRAKEN_PATH_FILES)\n    assert KRAKEN_FILE.startswith(KRAKEN_PATH_FILES)\n    assert not ELSEWHERE.startswith(KRAKEN_PATH_FILES)\n    # an f-string that puts a replacement field right after the base is a finding (a bare base)\n    source = 'PATH = f\"/api/v3/{name}\"\\n'\n    assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {\"SCOPE-STREAM\"}\n    assert scan_text(scan_scope_law, source, ELSEWHERE) == []\n    # a docstring is prose, also in the Kraken package\n    assert scan_text(scan_scope_law, '\"\"\"Signs /api/v3/transfer.\"\"\"\\n', KRAKEN_FILE) == []"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package": {
+      "actual_assertions": [
+        "assert kraken_path_denied(path, signing=True) is denied",
+        "assert not kraken_path_denied(path)",
+        "assert rules_of(scan_text(scan_scope_law, f'PATH = {path!r}\\n', KRAKEN_FILE)) == expected",
+        "assert rules_of(scan_text(scan_scope_law, chain, KRAKEN_FILE)) == expected",
+        "assert not any(('api/v3' in finding.detail.lower() for finding in scan_text(scan_scope_law, f'PATH = {path!r}\\n', ELSEWHERE)))"
+      ],
+      "definition_ast_sha256": "9521eb96e8865507e4c8701842c0abcf0a5385fbde6fa669ee6397f200a53ce9",
+      "file_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "first_line": 451,
+      "last_line": 464,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "qualified_name": "test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+      "source": "def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n    \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n    (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n    judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n    assert kraken_path_denied(path, signing=True) is denied\n    assert not kraken_path_denied(path)\n    expected = {\"SCOPE-STREAM\"} if denied else set()\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\n    chain = f\"PATH = {path[:4]!r} + {path[4:]!r}\\n\"\n    assert rules_of(scan_text(scan_scope_law, chain, KRAKEN_FILE)) == expected\n    assert not any(\n        \"api/v3\" in finding.detail.lower()\n        for finding in scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", ELSEWHERE)\n    )"
+    },
+    "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price": {
+      "actual_assertions": [
+        "assert record.quantity_unit is QuantityUnit.BASE",
+        "assert not record.is_inverse",
+        "assert Fraction(notional) == Fraction(qty) * Fraction(price)",
+        "assert record.coin_value(Decimal(price), Decimal(qty)) == Decimal(qty)",
+        "assert flat['venue'] == 'KRAKEN_PF'",
+        "assert 'contract_size' not in flat",
+        "assert 'contract_value' not in flat",
+        "assert flat['family'] == 'CRYPTO_PERPETUAL'"
+      ],
+      "definition_ast_sha256": "03ebdc4b1850743f07979767feba85cc8a8534e9cb5398bcd04087bab4d4501e",
+      "file_sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4",
+      "first_line": 319,
+      "last_line": 332,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/domain/test_contract_segments.py",
+      "qualified_name": "test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price",
+      "source": "def test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price(\n    symbol: str, qty: str, price: str\n) -> None:\n    record = kraken_record(symbol)\n    assert record.quantity_unit is QuantityUnit.BASE\n    assert not record.is_inverse\n    notional = record.notional(Decimal(price), Decimal(qty))\n    assert Fraction(notional) == Fraction(qty) * Fraction(price)\n    assert record.coin_value(Decimal(price), Decimal(qty)) == Decimal(qty)\n    flat = record.to_record()\n    assert flat[\"venue\"] == \"KRAKEN_PF\"\n    assert \"contract_size\" not in flat\n    assert \"contract_value\" not in flat\n    assert flat[\"family\"] == \"CRYPTO_PERPETUAL\""
+    },
+    "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment": {
+      "actual_assertions": [
+        "assert sizes.contract_size is (unit is QuantityUnit.CONTRACT_INVERSE), segment",
+        "assert sizes.contract_value is (unit is QuantityUnit.CONTRACT_LINEAR), segment"
+      ],
+      "definition_ast_sha256": "e04f89b66ad2c0c0bd08cbbb25c31318ae9c5691ea607b2b9132b50d6d964f32",
+      "file_sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4",
+      "first_line": 156,
+      "last_line": 161,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/domain/test_contract_segments.py",
+      "qualified_name": "test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+      "source": "def test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment() -> None:\n    for segment in ContractVenue:\n        sizes = contract_family._SEGMENT_SIZES[segment]\n        unit = contract_family.quantity_unit_of(segment)\n        assert sizes.contract_size is (unit is QuantityUnit.CONTRACT_INVERSE), segment\n        assert sizes.contract_value is (unit is QuantityUnit.CONTRACT_LINEAR), segment"
+    },
+    "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue": {
+      "actual_assertions": [
+        "assert list(VENUE_DESCRIPTORS) == list(VenueId)",
+        "assert (binance.display_name, binance.segments, binance.credential_kinds) == ('Binance', (USD_M, COIN_M), (CredentialKind.KEYPAIR_ED25519,))",
+        "assert (bybit.display_name, bybit.segments, bybit.credential_kinds) == ('Bybit', (BYBIT_LINEAR,), (CredentialKind.KEYPAIR_RSA2048, CredentialKind.HMAC))",
+        "assert (okx.display_name, okx.segments, okx.credential_kinds) == ('OKX', (OKX_SWAP,), (CredentialKind.HMAC_PASSPHRASE,))",
+        "assert (kraken.display_name, kraken.segments, kraken.credential_kinds) == ('Kraken', (KRAKEN_PF,), (CredentialKind.HMAC_SHA512,))",
+        "assert CredentialKind.HMAC not in kraken.credential_kinds",
+        "assert all((VENUE_DESCRIPTORS[venue].venue is venue for venue in VenueId))"
+      ],
+      "definition_ast_sha256": "ecd9622aa9c19f6a3df9e23c2f22a0fd69a1908aba17a0db64d2a6cd1d03f2b4",
+      "file_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "first_line": 332,
+      "last_line": 357,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/domain/test_venues.py",
+      "qualified_name": "test_the_descriptor_of_each_venue",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue",
+      "source": "def test_the_descriptor_of_each_venue() -> None:\n    assert list(VENUE_DESCRIPTORS) == list(VenueId)\n    binance, bybit, okx, kraken = (VENUE_DESCRIPTORS[venue] for venue in VenueId)\n    assert (binance.display_name, binance.segments, binance.credential_kinds) == (\n        \"Binance\",\n        (USD_M, COIN_M),\n        (CredentialKind.KEYPAIR_ED25519,),\n    )\n    assert (bybit.display_name, bybit.segments, bybit.credential_kinds) == (\n        \"Bybit\",\n        (BYBIT_LINEAR,),\n        (CredentialKind.KEYPAIR_RSA2048, CredentialKind.HMAC),\n    )\n    assert (okx.display_name, okx.segments, okx.credential_kinds) == (\n        \"OKX\",\n        (OKX_SWAP,),\n        (CredentialKind.HMAC_PASSPHRASE,),\n    )\n    # Kraken plan 4.1 and 4.7: an API key with its base64 private key, HMAC-SHA512, the only kind\n    assert (kraken.display_name, kraken.segments, kraken.credential_kinds) == (\n        \"Kraken\",\n        (KRAKEN_PF,),\n        (CredentialKind.HMAC_SHA512,),\n    )\n    assert CredentialKind.HMAC not in kraken.credential_kinds  # HMAC is HMAC-SHA256 (mutation K0-6)\n    assert all(VENUE_DESCRIPTORS[venue].venue is venue for venue in VenueId)"
+    },
+    "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only": {
+      "actual_assertions": [
+        "assert venue_of(KRAKEN_PF) is VenueId.KRAKEN",
+        "assert SEGMENTS_OF[VenueId.KRAKEN] == (KRAKEN_PF,)",
+        "assert KRAKEN_PF not in BINANCE_SEGMENTS",
+        "assert quantity_unit_of(KRAKEN_PF) is QuantityUnit.BASE",
+        "assert margin_model_of(KRAKEN_PF) is MarginModel.KRAKEN_PF",
+        "assert InstrumentKey(KRAKEN_PF, 'PF_XBTUSD').venue is VenueId.KRAKEN"
+      ],
+      "definition_ast_sha256": "3fa8f34277d55b7b48a9221164bef159e3e86ba7e6073bc63b745510752cd50d",
+      "file_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "first_line": 416,
+      "last_line": 426,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/domain/test_venues.py",
+      "qualified_name": "test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+      "raises_or_fail_calls": [
+        "pytest.raises(ValueError, match='KRAKEN_PF belongs to KRAKEN, not to Binance')"
+      ],
+      "selector": "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+      "source": "def test_the_kraken_segment_is_kraken_s_and_kraken_s_only() -> None:\n    \"\"\"Mutation K0-1 (venue_of(KRAKEN_PF) = BINANCE) and K0-2 (its unit CONTRACT_LINEAR) disagree\n    with these; the Binance guard refuses it before anything is read (plan 4.1, MV K1).\"\"\"\n    assert venue_of(KRAKEN_PF) is VenueId.KRAKEN\n    assert SEGMENTS_OF[VenueId.KRAKEN] == (KRAKEN_PF,)\n    assert KRAKEN_PF not in BINANCE_SEGMENTS\n    assert quantity_unit_of(KRAKEN_PF) is QuantityUnit.BASE\n    assert margin_model_of(KRAKEN_PF) is MarginModel.KRAKEN_PF\n    assert InstrumentKey(KRAKEN_PF, \"PF_XBTUSD\").venue is VenueId.KRAKEN\n    with pytest.raises(ValueError, match=\"KRAKEN_PF belongs to KRAKEN, not to Binance\"):\n        require_binance_segment(KRAKEN_PF)"
+    },
+    "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment": {
+      "actual_assertions": [
+        "assert quantity_unit_of(segment) is unit",
+        "assert venues.quantity_unit_of is contract_family.quantity_unit_of"
+      ],
+      "definition_ast_sha256": "5619a70a8c32b317bb16198c3041b0538a05fd49f9865fc1b75c8a2734fe1243",
+      "file_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "first_line": 174,
+      "last_line": 176,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/domain/test_venues.py",
+      "qualified_name": "test_the_quantity_unit_of_each_segment",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+      "source": "def test_the_quantity_unit_of_each_segment(segment: ContractVenue, unit: QuantityUnit) -> None:\n    assert quantity_unit_of(segment) is unit\n    assert venues.quantity_unit_of is contract_family.quantity_unit_of"
+    },
+    "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment": {
+      "actual_assertions": [
+        "assert venue_of(segment) is venue"
+      ],
+      "definition_ast_sha256": "052b6dbddf370ab5def8fea63008446387a9ca2becbf7d43aaf13b2e3b488462",
+      "file_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "first_line": 125,
+      "last_line": 126,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/domain/test_venues.py",
+      "qualified_name": "test_venue_of_names_the_account_of_each_segment",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+      "source": "def test_venue_of_names_the_account_of_each_segment(segment: ContractVenue, venue: VenueId) -> None:\n    assert venue_of(segment) is venue"
+    },
+    "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment": {
+      "actual_assertions": [],
+      "definition_ast_sha256": "a75e742be7b3879851e0e942de682bb64713c167306eb1bee7f2229acdce5f20",
+      "file_sha256": "48d015817cadc015f4485bc3b1d7e08fc761cfbc42819fe3ac9eea2393ca0158",
+      "first_line": 97,
+      "last_line": 98,
+      "native_dynamic_collection_proven": false,
+      "path": "tests/unit/venues/test_segment_guards.py",
+      "qualified_name": "test_the_host_of_a_segment",
+      "raises_or_fail_calls": [],
+      "selector": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment",
+      "source": "def test_the_host_of_a_segment(segment: ContractVenue) -> None:\n    refused(lambda: endpoints._host_of(segment))"
+    }
+  },
+  "status": "STATIC_ORIGINAL_SELECTOR_REFERENCES_NOT_NATIVE_COLLECTION"
+}

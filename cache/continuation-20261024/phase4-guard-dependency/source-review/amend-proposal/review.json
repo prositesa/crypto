@@ -1,0 +1,31 @@
+{
+  "status": "CACHE_ONLY_CAUSAL_TEST_AND_MINIMAL_THREE_SITE_REPAIR_PROPOSAL_NOT_EXECUTED",
+  "source_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+  "source_path": ".claude\\worktrees\\codex-phase4-integration\\src\\trader_safebox\\guard\\rules.py",
+  "spec": ".cache/si-design/PLAN.md:598-606,626 G4",
+  "producer_trace": [
+    "classify_effect->_futures_effect->_amend_effect:669-681 returns RED for noncover or flat conditional entry amend",
+    "check:2076-2089 bypasses all RI checks when RED and no envelope; weight1 baseline permits PASS",
+    "classification-only fix still routes conditional AMEND into _loosening_checks:1999ff, which returnsNone when flat",
+    "conditional AMEND needs entry route and explicit G4 FORM even if caller retains LIMIT/price/size fields"
+  ],
+  "named_tests": [
+    "test_a_conditional_entry_amend_is_increasing",
+    "test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane",
+    "test_a_conditional_entry_amend_is_refused_by_form",
+    "test_a_noncover_reduce_only_conditional_amend_remains_reducing"
+  ],
+  "native_cases_proposed": 11,
+  "positive_control": "Existing cover-cancel/tighten/loosen tests preserved + noncover reduce-only TP amend passes under HALT/no envelope",
+  "test_oracle": "Actual public rules.classify_effect and rules.check through existing guard_support; assertions use declared GR1 effect and FORM/ENVELOPE_MISMATCH constants, no engine oracle. Producer not imported or executed by proposal.",
+  "patch_functions_only": [
+    "_amend_effect",
+    "_g4_shape",
+    "check"
+  ],
+  "runtime_and_acceptance_credit": 0,
+  "files": {
+    "rules.patch": "3b15b442b8818e5ad49c33dda1cff935bdf2e4a22346510c80e0678a31b5dbf6",
+    "tests-additive.py": "c5fbd2661fcf137dc143e7c9f87bbf147cce3e771f9b6052aac95d535e15da5a"
+  }
+}

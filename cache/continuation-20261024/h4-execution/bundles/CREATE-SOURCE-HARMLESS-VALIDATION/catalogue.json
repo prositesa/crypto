@@ -1,0 +1,47 @@
+{
+  "mutations": [
+    {
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "# Harmless sealed source-text create validation only.\n"
+      },
+      "base_absent": true,
+      "base_sha256": null,
+      "candidate_mutant_sha256": "3e2223160fbb2cd41b83fce3c66a81943ce5e355484adb616f0a8fae46426c20",
+      "description": "Create only a comment in the exact absent scratch file; no imports/branches/financial behavior",
+      "disposition": "PROPOSED_ONLY_ROOT_PEER_REVIEW_AND_NATIVE_CONTROLS_REQUIRED; no automatic H4 acceptance",
+      "existing_source_guard": {
+        "path": "tests/architecture/test_venue_static.py",
+        "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3"
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "CREATE-VALIDATION-HARMLESS-COMMENT",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-create-proposal\\control-authority.json",
+        "id": "harmless-comment-create",
+        "row_index": 0,
+        "sha256": "2cf9c90f80d18b3b5eb43a3c8c621461c8b77730fbb1d066c8ebf555f3fb62e9",
+        "task": "H4-harness-validation"
+      },
+      "path": "src/trader_domain/scratch_mv0.py",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "recheck_restored": true,
+      "requirement": "MV0 M0-8 + MUT-MV-02; native absence/source-text scan proof before four original/amended fault spellings",
+      "status": "READY",
+      "target_kind": "new_source_text",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ]
+    }
+  ],
+  "pack_id": "create-harmless-comment-validation",
+  "schema": "h4-create-source-pack-v1",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+}

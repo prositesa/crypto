@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-create-proposal\host.py", line 212, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-create-proposal\host.py", line 208, in main
+    return prepare(args) if args.mode == "prepare" else execute(args)
+           ~~~~~~~^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-create-proposal\host.py", line 56, in prepare
+    rows = validate_pack(pack, manifest, sha(manifest_raw))
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-create-proposal\common.py", line 199, in validate_pack
+    raise ValueError(f"{ident}: wrong existing scanner source pin")
+ValueError: CREATE-VALIDATION-HARMLESS-COMMENT: wrong existing scanner source pin

@@ -40,7 +40,14 @@ originals = json.loads(raw)
 initial_raw = (LEGACY / "mutations.json").read_bytes()
 assert sha(initial_raw) == "96fa008b7b5a33a78243940bb59e33e4ce1a64234e894cfdea7f52d26691b9ee"
 initial = json.loads(initial_raw)
-assert len(originals) == 20 and len(initial) == 10 and initial == originals[:10]
+assert len(originals) == 20 and len(initial) == 10
+revision_delta = []
+for before, after in zip(initial, originals[:10]):
+    assert before["id"] == after["id"] and before["tests"] == after["tests"]
+    differing = [key for key in before.keys() | after.keys() if before.get(key) != after.get(key)]
+    if differing:
+        assert before["id"] == "K0-8" and set(differing) == {"old", "new"}
+        revision_delta.append({"id": before["id"], "differences": {key: {"initial": before[key], "retained_r2": after[key]} for key in differing}, "meaning": "Retained reviewer2 updates the regex line's doubled-separator spelling and line split; the declared trading-base v[0-9]+ -> v3 fault and original selectors are unchanged. Both literal editions remain preserved, not silently transplanted."})
 manifest_raw = (ARCHIVE / "manifest.json").read_bytes()
 manifest = json.loads(manifest_raw)
 assert sha(manifest_raw) == "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
@@ -139,7 +146,7 @@ for number, old in enumerate(originals):
 
 pack = {"schema": "h4-pack-v1", "pack_id": "kr0-original-review20-current-cef-proposal", "source_head": manifest["head"], "source_manifest_sha256": sha(manifest_raw), "source_archive_sha256": manifest["archive_sha256"], "status": "SOURCE_PROPOSAL_ROOT_REVIEW_AND_RELEASE_PENDING_NO_EXECUTION", "mutations": rows}
 (OUT / "catalogue.json").write_bytes(encoded(pack))
-(OUT / "originals-preserved.json").write_bytes(encoded({"initial10": authority(LEGACY / "mutations.json"), "review20": authority(LEGACY / "mutations-r2.json"), "first10_structurally_exact_initial10": True, "runner": authority(LEGACY / "run_mutations.py"), "rows": originals, "historical_runner_limit": "Old runner accepted any nonzero failure/error and used optional Windows subsets, so its labels do not establish current native H4 acceptance. No old campaign rerun or credit donation."}))
+(OUT / "originals-preserved.json").write_bytes(encoded({"initial10": authority(LEGACY / "mutations.json"), "review20": authority(LEGACY / "mutations-r2.json"), "first10_ids_and_original_selectors_exact_initial10": True, "initial10_rows": initial, "retained_review_revision_delta": revision_delta, "runner": authority(LEGACY / "run_mutations.py"), "rows": originals, "historical_runner_limit": "Old runner accepted any nonzero failure/error and used optional Windows subsets, so its labels do not establish current native H4 acceptance. No old campaign rerun or credit donation."}))
 (OUT / "native-oracle-source-references.json").write_bytes(encoded({"status": "STATIC_ORIGINAL_SELECTOR_REFERENCES_NOT_NATIVE_COLLECTION", "references": oracle_refs}))
 review = {"status": "FROZEN_KR0_SOURCE_PROPOSAL_18_EXACT_2_LATER_STAGE_REVIEW_HOLDS", "source_manifest": authority(ARCHIVE / "manifest.json"), "source_head": manifest["head"], "catalogue": authority(OUT / "catalogue.json"), "originals": authority(OUT / "originals-preserved.json"), "oracle_source_references": authority(OUT / "native-oracle-source-references.json"), "plan10": [r["id"] for r in rows[:10]], "retained_review10": [r["id"] for r in rows[10:]], "ready_exact": [r["id"] for r in rows if r["status"] == "READY"], "blocked_stage_review": [r["id"] for r in rows if r["status"] == "BLOCKED"], "mapping_proofs": map_proofs, "every_current_candidate_compiles_without_execution": True, "originals_and_all_native_selectors_retained": True, "two_holds_not_silently_waived_or_counted": True, "project_or_harness_imports": 0, "tests_mutants_Docker_process_polls": 0, "source_Git_shared_docs_edits": 0, "runtime_runs": 0, "H4_credit": 0, "phase_acceptance": False, "required_next": "Independent source/causal eligibility review of exact18 and explicit root disposition for two KR1-stage placeholders, full-payload dedup against current accepted registry, then root frozen native baseline/mutant/restore controls. No unreviewed source variants or original selector rewrites."}
 (OUT / "review.json").write_bytes(encoded(review))

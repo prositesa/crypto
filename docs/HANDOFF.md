@@ -7,7 +7,8 @@ commit. History stays in git; this file says only what is true now.
 
 - 2026-10-24: العمل الحالي في المرحلة الرابعة وتوسعات البورصات؛ ملخصات المرحلة الثانية
   القديمة لا تصف الوضع الحالي. أُكملت حالات R12 المركزة (299 حالة متميزة)، وبوابات
-  KR1/MV8/KR5 جارية على مصادر ثابتة وR14/ARM/thorough في الطابور دون إعادة تشغيل.
+  KR1/MV8/KR5 انتهت بنتائج حمراء محفوظة؛ أُصلحت أسبابها المشتركة وجُمعت الفروع
+  للمراجعة. نجح ARM السابق في925 حالة، وفحص thorough الأصلي مستمر دون إعادة تشغيل.
   استُكملت رقع H1/H2 المحفوظة وأُغلقت عيوبها:755 حالة Windows متميزة ناجحة باتحاد
   الفحوص المتأثرة والنتائج السابقة غير المتأثرة، دون احتساب الإعادات. نجح أول فحص
   Linux في1007 حالات بلا فشل أو تخطٍّ؛ البوابات الكاملة وARM واعتماد المرحلة مفتوحة.
@@ -144,6 +145,26 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 / win-naji: FOUR published taskbranches now assembled in
+  codex/phase4-integration at6b6c829cb (ordinary merges, allparents preserved), main untouched.
+  KR1bf045 +MV8335df +KR5ec8d8 +H1/H2856dc retained; canonical sharedsource9e0a31 retained.
+  Docs additive conflicts preserved; newer1007Linux summary wins over obsolete pending summary.
+  cost_to_open automatically retained KR1refusals/doc and delegates to H2rawopening_cost with
+  ONE outer_up. Read-only ASTpreflight receipt integration-preflight.json, one confirmed NEW
+  refusal-boundary finding: generic non-Binance model-budget fallback admits Kraken despite
+  missing approved cost row. Not evidence of full Kraken entry approval; KR12 remains open.
+  Root owns git/HANDOFF/costkernel native probes. kr4_review exclusively owns integration
+  risk_book.py/risk_verify.py +test_cash_pool_cost.py/test_cash_verifier_cost.py to whitelist
+  ONLY existing Bybit/OKX model-budget rows, explicit unsupportedcost refusal; genuine failing
+  negatives before repair. handoff_audit independently checks merged AST/pins and finaldiff.
+  mv14c_review checks old known gate debts/current source without reruns and monitors existing
+  thorough. NEXT close newrefusal +affectednativeprobes, draft combinedPR, then ONE coherent
+  unchangedfullgate. Do not restart oldwholejobs or reimplement completed branches.
+  Current taskheads: KR1bf0451556, MV8335dfc5bc, KR5ec8d8b5f7, H1/H2856dc85d0.
+  All3oldwholegates endedRED,54newleg observations/13distinctnodeIDs/sixcauses; originalraw kept.
+  Shared49distinctLinuxPASS via48reused+onlyfailedprivateURL1PASS; not full49repeat.
+  R14oldsource0525 ARM925PASS/sourceunchanged; originalthorough continues, phaseacceptance OPEN.
 
 - 2026-10-24, Codex01a16a93 / win-naji: CLAIM exact coherent review assembly BEFORE merges:
   codex/phase4-integration at .claude/worktrees/codex-phase4-integration, started from published
@@ -6541,11 +6562,11 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration | CLAIMED before merges; base9e0a31583 +published KR1/MV8/KR5/H1H2 refs. Shared49LinuxPASS; one costkernel semantic overlap under review. Focused resolution then ONE combined full gate; user merges main. |
+| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration | Assembled6b6c829cb from4published taskrefs; shared49LinuxPASS reused. One new unsupported-cost refusal fix under disjoint review, then focused probes and ONE combined full gate. Main user merge only. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
-| P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT + handoff_audit/H1 + kr4_review/H2; codex/p4-hardening-recovery | Claim f6424c666 before source edits. SOURCE FROZEN; independent reviews CLOSED; Windows755distinct causal union, scoped toolsPASS. First focused Linux next; full gate/ARM/phase acceptance OPEN. Canonical gate sources unchanged; user merges main. |
-| KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93 / mv14c_review, branch codex/kr1-risk-recovery | Source336f8432f, independent20/20 secondmutants and1091file identity complete. DraftPR7 dependsPR4; full gate PID46756/exec69186 RUNNING. Do not repeat/restart it. |
-| MV8 OKX public REST/codec, final review repair | win-naji; Codex01a16a93 ROOT, branch codex/mv8-public-read | Sourcec41430baf after explicitcandleprefix fix;139distinctcases union,36affectedLinuxPASS. DraftPR6 dependsPR4; full gate PID21556/exec31832 RUNNING. Old source gate deliberately stopped, rawINFRA preserved. |
+| P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |
+| KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93, codex/kr1-risk-recovery PR7 | Publishedbf045testrepairs; financial336f unchanged, independent20/20mutants preserved. OriginalfullRED kept; included in coherent integration review, no oldgate rerun. |
+| MV8 OKX public REST/codec, final review repair | win-naji; Codex01a16a93, codex/mv8-public-read PR6 | Published335df exactconfigreuse, sourcec414 unchanged;139distinctOKXunion. OriginalfullRED kept; included in coherent integration review, no oldgate rerun. |
 | KR5 Kraken book sync | win-naji; Codex01a16a93 ROOT, branch codex/kr5-book-sync | Sourcebf377c03f,174Windows+174LinuxPASS/3mutants/source review closed. DraftPR5 dependsPR4. Fullgate/ARM/missing46960rawcapture replay OPEN; no task completion claim. |
 | Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex successor 01a16039-a535-7ca0-9f5f-3036fa31388a to interrupted 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE SAME. All8 formalplan B13/B14/B15. CACHE dispatch87/root7a67c7aa+B2grounding75/roota317525b+precall63x4/root87e6bae2 accepted boundedly; actual adapters/READY/account/deliveredbytes/journal pending. v6FAILED/15s/noinstall/causeUNKNOWN; no retry/deploy/tuning/account/model. |
 | Decision-quality uplift (existing B2/B3/B6/B8/LE owners) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |

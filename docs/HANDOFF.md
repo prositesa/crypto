@@ -147,6 +147,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: R14 property-domain source frozen and independently
+  reviewed on codex/r14-property-domains. ONLY3 existing generators in2testfiles broadened
+  with meaningful consumed inputs: exact same .1..1 brake interval, USD40..100 headroom,
+  six actual critical aggregate quality states. Original assertions identical; other62defs
+  unchanged; no product/profile/limit edits. Exact3 gate-profile PASS500each/0fail/0invalid;
+  Ruff/format/strictmypy2PASS. Positive controls observed, no vacuous rejection campaign.
+  Original native64PASS and33x10000 retained; finite100/61/120 are not relabeled accepted.
+  Evidence .cache/continuation-20261024/r14-property-domains/{final-verification,
+  scope-and-oracle-audit,root-independent-review}.json. NEXT immutable archive then native
+  Linux THOROUGH ONLY3 at10000each with exact current-Hypothesis statistics; no33/P5 repeat.
+  Peer cross-review and full integrated acceptance remain pending; current source180 full
+  gate runs separately without source mutation. Main changes only after user's PR merge.
+
 - 2026-10-24, Codex01a16a93 / win-naji: CLAIM two disjoint unfinished items BEFORE edits,
   both review copies from publishedb154/source180 INSIDE originalCRYPTO, samecache/memory/sync.
   R14 property-domain completion: codex/r14-property-domains at .claude/worktrees/codex-r14-properties,

@@ -1025,11 +1025,13 @@ LEGACY_NONE_FIELDS: Final = frozenset(
     {
         ("AccountModes", "unified_wallet"),
         ("AccountModes", "pnl_usd_symbols"),
+        ("AccountState", "settlement_pool"),
         ("RiskInputs", "settlement"),
         ("RiskInputs", "basis"),
+        ("RiskInputs", "settlement_history"),
     }
 )
-"""KR1's exact legacy-byte exceptions: absent means UNKNOWN and is omitted, never a safe value."""
+"""KR1/KR12's exact legacy-byte exceptions: absent is UNKNOWN and omitted, never a safe value."""
 
 
 def test_no_input_field_has_a_default_or_a_float() -> None:

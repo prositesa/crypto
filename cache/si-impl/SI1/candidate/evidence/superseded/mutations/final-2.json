@@ -1,0 +1,635 @@
+{
+ "task": "SB-SI1 mutations",
+ "label": "final-2",
+ "copy": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\SI1\\mut-final-2",
+ "only": null,
+ "catalogue_sha256": "92d314f496be98bf27c70c0789adeffb2b04837249610942549a7ea943f28f5c",
+ "tool_sha256": "be6340c15f9f2427bb7882c2e2f0d776266b29f6feeae230d29a2d3ec5cf8eba",
+ "python": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+ "baseline": {
+  "exit": 0,
+  "summary": "122 passed in 12.86s",
+  "seconds": 15.9
+ },
+ "mutations": [
+  {
+   "id": "M01",
+   "plan": "losses rounded down",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 3 passed in 3.40s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_inverse_w_golden - AssertionEr...",
+   "seconds": 8.1
+  },
+  {
+   "id": "M02",
+   "plan": "B instead of B+1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 13 passed in 2.91s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_golden_d1_gives_21_and_every_distance_clears_four_stop_distances",
+   "seconds": 8.3
+  },
+  {
+   "id": "M03",
+   "plan": "m = 0",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 13 passed in 2.01s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_golden_d1_gives_21_and_every_distance_clears_four_stop_distances",
+   "seconds": 5.0
+  },
+  {
+   "id": "M04",
+   "plan": "m_min used instead of MMR_t",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 14 passed in 2.15s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_goldens_on_kraken_with_c_v_and_the_usd_tier_basis",
+   "seconds": 5.5
+  },
+  {
+   "id": "M05",
+   "plan": "tier-1 MMR used when the notional reaches tier 2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 14 passed in 2.14s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_goldens_on_kraken_with_c_v_and_the_usd_tier_basis",
+   "seconds": 5.3
+  },
+  {
+   "id": "M06",
+   "plan": "c_v dropped on OKX",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 15 passed in 2.07s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_uses_the_tier_containing_the_bound_notional_and_c_v_on_okx",
+   "seconds": 5.0
+  },
+  {
+   "id": "M07",
+   "plan": "c_v omitted on KRAKEN",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 14 passed in 2.26s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_goldens_on_kraken_with_c_v_and_the_usd_tier_basis",
+   "seconds": 6.1
+  },
+  {
+   "id": "M08",
+   "plan": "Kraken tiers on the quantity basis",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 14 passed in 3.66s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_goldens_on_kraken_with_c_v_and_the_usd_tier_basis",
+   "seconds": 7.3
+  },
+  {
+   "id": "M09",
+   "plan": "the (1 - (B+1)d) numerator dropped",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 13 passed in 2.11s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_golden_d1_gives_21_and_every_distance_clears_four_stop_distances",
+   "seconds": 6.0
+  },
+  {
+   "id": "M10",
+   "plan": "the inverse-long line replaced by the linear-long per-side line",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 13 passed in 2.50s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_leverage_golden_d1_gives_21_and_every_distance_clears_four_stop_distances",
+   "seconds": 5.3
+  },
+  {
+   "id": "M11",
+   "plan": "side applied after max(predicted, last)",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 6 passed in 2.12s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_funding_takes_the_larger_adverse_rate_per_side[SHORT--0.010--0.001-0.010]",
+   "seconds": 5.8
+  },
+  {
+   "id": "M12",
+   "plan": "min and max swapped for one side",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 6 passed in 2.66s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_funding_takes_the_larger_adverse_rate_per_side[SHORT--0.010--0.001-0.010]",
+   "seconds": 7.1
+  },
+  {
+   "id": "M13",
+   "plan": "E_kr := portfolioValue",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 22 passed in 3.69s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_kraken_equity_golden_counts_collateral_and_never_open_profit",
+   "seconds": 6.8
+  },
+  {
+   "id": "M14",
+   "plan": "E_kr := portfolioValue + unrealizedFunding",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 22 passed in 2.44s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_kraken_equity_golden_counts_collateral_and_never_open_profit",
+   "seconds": 7.1
+  },
+  {
+   "id": "M15",
+   "plan": "E_kr := balanceValue",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 22 passed in 3.09s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_kraken_equity_golden_counts_collateral_and_never_open_profit",
+   "seconds": 6.8
+  },
+  {
+   "id": "M16",
+   "plan": "E_kr := marginEquity alone",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 22 passed in 2.56s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_kraken_equity_golden_counts_collateral_and_never_open_profit",
+   "seconds": 6.2
+  },
+  {
+   "id": "M17",
+   "plan": "f_v(KRAKEN) = 0.0006",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed in 3.03s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_the_ceiling_defaults_are_his_values_and_kraken_f_v_comes_from_kraken_json",
+   "seconds": 7.3
+  },
+  {
+   "id": "M18",
+   "plan": "HWM fed from margin balance while H_v uses E_v",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 26 passed in 2.28s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_nav_ledger_golden_h_v_on_the_guards_own_e_v_basis",
+   "seconds": 5.3
+  },
+  {
+   "id": "M19",
+   "plan": "the reset applied at the start step whatever the loss",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 29 passed in 2.48s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_reset_floor_golden_20_percent_drawdown_at_the_25_percent_step",
+   "seconds": 5.6
+  },
+  {
+   "id": "M20",
+   "plan": "a RESET_PENDING ladder raised by step.request",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 32 passed in 1.99s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_pending_floor_may_only_fall_and_step_request_is_refused_meanwhile",
+   "seconds": 4.6
+  },
+  {
+   "id": "M21",
+   "plan": "k recomputed upward",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 32 passed in 1.77s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_pending_floor_may_only_fall_and_step_request_is_refused_meanwhile",
+   "seconds": 4.3
+  },
+  {
+   "id": "M22",
+   "plan": "B3 judged at the reset steps while a pre-reset position is open",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 35 passed in 2.16s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_b3_judges_pre_reset_positions_at_the_pre_reset_steps_and_trims_the_largest_payer",
+   "seconds": 4.9
+  },
+  {
+   "id": "M23",
+   "plan": "G9g: a pending entry not counted",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 62 passed in 3.30s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_gap_budget_golden_per_position_terms",
+   "seconds": 6.1
+  },
+  {
+   "id": "M24",
+   "plan": "G9g: isolated margin replaced by W (the q P / L_g margin term dropped)",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 62 passed in 2.55s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_gap_budget_golden_per_position_terms",
+   "seconds": 5.6
+  },
+  {
+   "id": "M25",
+   "plan": "G9g: the stale-venue term dropped",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 64 passed in 2.79s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_stale_venues_gap_snapshot_counts_in_g9g",
+   "seconds": 5.2
+  },
+  {
+   "id": "M26",
+   "plan": "G9g: the flag read as OFF when it is absent",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 1 passed in 1.75s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_ceilings_file_without_the_gap_budget_flag_is_refused_never_read_as_off",
+   "seconds": 3.5
+  },
+  {
+   "id": "M27",
+   "plan": "K_p dropped from A_v",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 20 passed in 1.75s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_v_carries_f_next_and_the_coin_pool_term_once",
+   "seconds": 3.9
+  },
+  {
+   "id": "M28",
+   "plan": "K_p counted per position instead of once per pool",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 100 passed in 3.27s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_k_p_is_counted_once_per_pool",
+   "seconds": 6.6
+  },
+  {
+   "id": "M29",
+   "plan": "an UNRESTORED no-snapshot venue's R_v kept in T",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 67 passed in 2.38s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_venue_without_snapshot_counts_zero_in_r_so_the_others_trade",
+   "seconds": 5.4
+  },
+  {
+   "id": "M30",
+   "plan": "G6F classified categorical",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 10 passed in 2.44s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_funding_golden_f_next_64_6_makes_g6f_refuse",
+   "seconds": 5.1
+  },
+  {
+   "id": "M31",
+   "plan": "the total check of G9 skipped",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 101 passed in 3.69s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_the_total_check_refuses_when_reference_capital_is_mostly_lost",
+   "seconds": 6.9
+  },
+  {
+   "id": "M32",
+   "plan": "the inverse formula replaced by the linear one",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 3 passed in 2.92s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_inverse_w_golden - AssertionEr...",
+   "seconds": 6.3
+  },
+  {
+   "id": "M33",
+   "plan": "the inverse W converted again at the index",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 3 passed in 2.60s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_inverse_w_golden - AssertionEr...",
+   "seconds": 6.2
+  },
+  {
+   "id": "M34",
+   "plan": "an ADD that does not sum its legs",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 102 passed in 3.26s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_an_add_sums_its_legs_at_the_gate",
+   "seconds": 6.3
+  },
+  {
+   "id": "M35",
+   "plan": "two steps up within 7 days",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 37 passed in 3.02s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_step_up_at_7_days_minus_1_s_is_refused_and_at_7_days_admitted",
+   "seconds": 6.7
+  },
+  {
+   "id": "M36",
+   "plan": "no ladder reset on a latch (the daily latch's reset scope dropped)",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 42 passed in 3.33s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_kraken_daily_latch_leaves_binance_at_its_3_percent_step",
+   "seconds": 7.4
+  },
+  {
+   "id": "M37",
+   "plan": "a venue latch resets another venue's ladder",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 42 passed in 2.69s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_kraken_daily_latch_leaves_binance_at_its_3_percent_step",
+   "seconds": 6.3
+  },
+  {
+   "id": "M38",
+   "plan": "a GLOBAL-scope stop leaves a venue ladder unreset",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 34 passed in 2.43s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_stop_live_resets_every_ladder_without_a_flatten",
+   "seconds": 4.8
+  },
+  {
+   "id": "M39",
+   "plan": "a risk-reducing request refused under a latch",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 56 passed in 2.41s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_risk_reducing_requests_pass_under_every_latch_halt_staleness_and_canary",
+   "seconds": 6.5
+  },
+  {
+   "id": "M40",
+   "plan": "a SYSTEM-origin risk-increasing request allowed",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 57 passed in 3.08s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_the_envelope_rules - Assertion...",
+   "seconds": 6.1
+  },
+  {
+   "id": "M41",
+   "plan": "a stop on the profit side accepted",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 103 passed in 2.61s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_stop_on_the_profit_side_of_the_price_is_refused_even_below_the_mark",
+   "seconds": 5.7
+  },
+  {
+   "id": "M42",
+   "plan": "MARKET accepted",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 52 passed in 3.10s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_conditional_entry_and_a_market_entry_are_refused_by_form",
+   "seconds": 6.7
+  },
+  {
+   "id": "M43",
+   "plan": "the canary cap ignored",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 96 passed in 4.02s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g16_caps_r_eff_at_a_quarter_step_and_counts_two_positions",
+   "seconds": 8.4
+  },
+  {
+   "id": "M44",
+   "plan": "the fast budget counting non-ARMING positions",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 68 passed in 2.25s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g10_counts_net_arming_loss_and_checks_each_venue",
+   "seconds": 5.5
+  },
+  {
+   "id": "M45",
+   "plan": "the per-venue fast check removed",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 68 passed in 3.63s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g10_counts_net_arming_loss_and_checks_each_venue",
+   "seconds": 6.7
+  },
+  {
+   "id": "M46",
+   "plan": "gross loss used instead of net",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 68 passed in 2.51s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g10_counts_net_arming_loss_and_checks_each_venue",
+   "seconds": 5.3
+  },
+  {
+   "id": "M47",
+   "plan": "an HWM that is not net of flows (USD instead of NAV units)",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 27 passed in 2.01s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_flows_change_units_not_nav_a_deposit_after_a_drawdown_gives_about_4_6",
+   "seconds": 5.6
+  },
+  {
+   "id": "M48",
+   "plan": "B3 closes whole positions instead of trimming",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 35 passed in 2.94s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_b3_judges_pre_reset_positions_at_the_pre_reset_steps_and_trims_the_largest_payer",
+   "seconds": 5.4
+  },
+  {
+   "id": "M49",
+   "plan": "a partial-quantity stop credited",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 50 passed in 2.53s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_replace_stop_is_reducing_only_with_a_whole_valid_stop_at_or_tighter_than_s_star",
+   "seconds": 5.8
+  },
+  {
+   "id": "M50",
+   "plan": "a STOP-limit stop counted as cover",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 50 passed in 2.80s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_replace_stop_is_reducing_only_with_a_whole_valid_stop_at_or_tighter_than_s_star",
+   "seconds": 7.1
+  },
+  {
+   "id": "M51",
+   "plan": "a trailing stop counted as cover",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 48 passed in 2.39s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_cancels_are_reducing_except_the_cover_stop_of_an_open_position",
+   "seconds": 5.9
+  },
+  {
+   "id": "M52",
+   "plan": "a priceProtect stop counted as cover",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 72 passed in 4.41s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_only_the_pinned_form_is_a_valid_stop[order3]",
+   "seconds": 7.6
+  },
+  {
+   "id": "M53",
+   "plan": "A_v credits a stop tighter than S*_pos without whole cover",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 79 passed in 3.31s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_cover_sums_partial_stops_and_s_star_moves_only_with_whole_cover",
+   "seconds": 6.5
+  },
+  {
+   "id": "M54",
+   "plan": "stopLoss \"0\" on a short classed as tightening",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 49 passed in 2.85s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_amends_are_judged_as_the_order_will_stand_and_zero_is_a_cancel",
+   "seconds": 5.7
+  },
+  {
+   "id": "M55",
+   "plan": "a cancel of a non-only stop classed reducing without a cover check",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 48 passed in 2.73s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_cancels_are_reducing_except_the_cover_stop_of_an_open_position",
+   "seconds": 5.4
+  },
+  {
+   "id": "M56",
+   "plan": "unrealised profit netted against another position's stop loss",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 18 passed in 1.76s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_v_goldens - AssertionError: ...",
+   "seconds": 4.5
+  },
+  {
+   "id": "M57",
+   "plan": "F_next dropped from A_v",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 20 passed in 1.34s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_v_carries_f_next_and_the_coin_pool_term_once",
+   "seconds": 3.2
+  },
+  {
+   "id": "M58",
+   "plan": "a check run against the current view used for classification",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 54 passed in 1.84s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_stop_through_the_mark_is_categorical_only_against_the_cited_mark",
+   "seconds": 4.2
+  },
+  {
+   "id": "M59",
+   "plan": "an unknown hash classed as race",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 57 passed in 2.66s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_the_envelope_rules - Assertion...",
+   "seconds": 5.0
+  },
+  {
+   "id": "M60",
+   "plan": "G12 band applied two-sided",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 89 passed in 3.01s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g12_band_goldens - AssertionEr...",
+   "seconds": 6.1
+  },
+  {
+   "id": "M61",
+   "plan": "G12 the mark bound dropped",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 89 passed in 3.78s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g12_band_goldens - AssertionEr...",
+   "seconds": 6.1
+  },
+  {
+   "id": "M62",
+   "plan": "G12 a stale best ask used",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 90 passed in 4.58s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g12_uses_the_best_ask_only_while_it_is_fresh",
+   "seconds": 10.4
+  },
+  {
+   "id": "M63",
+   "plan": "stale E paired with live-mark A",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 104 passed in 3.89s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_stale_venue_counts_only_its_snapshot_never_its_live_view",
+   "seconds": 8.4
+  },
+  {
+   "id": "M64",
+   "plan": "one stale venue blocking another",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 64 passed in 2.16s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_a_stale_venues_gap_snapshot_counts_in_g9g",
+   "seconds": 4.9
+  },
+  {
+   "id": "M65",
+   "plan": "an estimate tripping the total latch",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 44 passed in 2.50s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_d_v_zero_and_t_zero_fire_their_latches_and_estimates_never_trip",
+   "seconds": 5.2
+  },
+  {
+   "id": "M66",
+   "plan": "a ladder reset that leaves the risk-per-trade ladder (VENUE scope) untouched",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 29 passed in 2.14s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_reset_floor_golden_20_percent_drawdown_at_the_25_percent_step",
+   "seconds": 6.5
+  },
+  {
+   "id": "M67",
+   "plan": "the protection floor (G14 (5)) not enforced",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 83 passed in 2.28s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_entries_wait_for_whole_cover_10_s_after_a_growing_fill",
+   "seconds": 5.1
+  },
+  {
+   "id": "M68",
+   "plan": "a FOREIGN leverage change treated as sbox's own (ENVELOPE_MISMATCH)",
+   "outcome": "KILLED",
+   "exit": 1,
+   "summary": "1 failed, 17 passed in 2.82s",
+   "first_failure": "FAILED tests\\safebox\\test_guard_rules.py::test_g7_refuses_a_leverage_above_the_line_and_classifies_its_races",
+   "seconds": 6.8
+  }
+ ],
+ "counts": {
+  "KILLED": 68
+ },
+ "after": {
+  "exit": 0,
+  "summary": "122 passed in 10.18s"
+ }
+}

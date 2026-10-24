@@ -1,0 +1,1169 @@
+{
+ "task": "SB-SI1",
+ "mutations": [
+  {
+   "id": "M01",
+   "plan": "losses rounded down",
+   "path": "src/trader_safebox/guard/money.py",
+   "preimage_sha256": "6a78aa7a2a915018dd0d37d01f8b63a83cf82305398d89bb28016bf74d8d4408",
+   "edits": [
+    {
+     "old": "    return LOSS_CONTEXT.divide(Decimal(value.numerator), Decimal(value.denominator))",
+     "new": "    return EQUITY_CONTEXT.divide(Decimal(value.numerator), Decimal(value.denominator))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M02",
+   "plan": "B instead of B+1",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "k = (whole(buffer_mult, \"buffer_mult\", 1) + 1) * nonnegative(d, \"d\")",
+     "new": "k = whole(buffer_mult, \"buffer_mult\", 1) * nonnegative(d, \"d\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M03",
+   "plan": "m = 0",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "math.floor((1 - k) / (k + positive(m_eff, \"m_eff\")))",
+     "new": "math.floor((1 - k) / (k + 0 * positive(m_eff, \"m_eff\")))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M04",
+   "plan": "m_min used instead of MMR_t",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "value = max(unit_share(m_min, \"m_min\"), unit_share(mmr, \"mmr\") + unit_share(c_v, \"c_v\"))",
+     "new": "value = max(unit_share(m_min, \"m_min\"), unit_share(c_v, \"c_v\"))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M05",
+   "plan": "tier-1 MMR used when the notional reaches tier 2",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "        if Fraction(tier.floor) <= size:",
+     "new": "        if Fraction(tier.floor) <= 0:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M06",
+   "plan": "c_v dropped on OKX",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "CLOSE_FEE_VENUES: Final = frozenset({Venue.OKX, Venue.KRAKEN})",
+     "new": "CLOSE_FEE_VENUES: Final = frozenset({Venue.KRAKEN})"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M07",
+   "plan": "c_v omitted on KRAKEN",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "CLOSE_FEE_VENUES: Final = frozenset({Venue.OKX, Venue.KRAKEN})",
+     "new": "CLOSE_FEE_VENUES: Final = frozenset({Venue.OKX})"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M08",
+   "plan": "Kraken tiers on the quantity basis",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "    usd = qty * contract_size if contract_size is not None else qty * price",
+     "new": "    usd = qty * contract_size if contract_size is not None else qty"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M09",
+   "plan": "the (1 - (B+1)d) numerator dropped",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "math.floor((1 - k) / (k + positive(m_eff, \"m_eff\")))",
+     "new": "math.floor(1 / (k + positive(m_eff, \"m_eff\")))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M10",
+   "plan": "the inverse-long line replaced by the linear-long per-side line",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "math.floor((1 - k) / (k + positive(m_eff, \"m_eff\")))",
+     "new": "math.floor(1 / (k * (1 - positive(m_eff, \"m_eff\")) + positive(m_eff, \"m_eff\")))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M11",
+   "plan": "side applied after max(predicted, last)",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "return max(ZERO, sign * rational(predicted, \"predicted\"), sign * rational(last, \"last\"))",
+     "new": "return max(ZERO, sign * max(rational(predicted, \"predicted\"), rational(last, \"last\")))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M12",
+   "plan": "min and max swapped for one side",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "return max(ZERO, sign * rational(predicted, \"predicted\"), sign * rational(last, \"last\"))",
+     "new": "return max(ZERO, min(sign * rational(predicted, \"predicted\"), sign * rational(last, \"last\"))) if side is Side.SHORT else max(ZERO, sign * rational(predicted, \"predicted\"), sign * rational(last, \"last\"))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M13",
+   "plan": "E_kr := portfolioValue",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "min(rational(flex.collateral_value, \"collateral\"), rational(flex.margin_equity, \"margin\"))",
+     "new": "rational(flex.portfolio_value, \"portfolio\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M14",
+   "plan": "E_kr := portfolioValue + unrealizedFunding",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "min(rational(flex.collateral_value, \"collateral\"), rational(flex.margin_equity, \"margin\"))",
+     "new": "rational(flex.portfolio_value, \"p\") + rational(flex.unrealized_funding, \"f\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M15",
+   "plan": "E_kr := balanceValue",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "min(rational(flex.collateral_value, \"collateral\"), rational(flex.margin_equity, \"margin\"))",
+     "new": "rational(flex.balance_value, \"balance\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M16",
+   "plan": "E_kr := marginEquity alone",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "min(rational(flex.collateral_value, \"collateral\"), rational(flex.margin_equity, \"margin\"))",
+     "new": "rational(flex.margin_equity, \"margin\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M17",
+   "plan": "f_v(KRAKEN) = 0.0006",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    f_v[Venue.KRAKEN] = kraken_f_v(kraken_document)",
+     "new": "    f_v[Venue.KRAKEN] = Decimal(\"0.0006\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M18",
+   "plan": "HWM fed from margin balance or E_mark (the per-pool margin balance, wallet + uPnL at the mark) while H_v uses E_v",
+   "path": "src/trader_safebox/guard/nav.py",
+   "preimage_sha256": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+   "edits": [
+    {
+     "old": "    return equity, ledger.read(equity)",
+     "new": "    return equity, ledger.read(down(sum((Fraction(p.margin_balance_usd) for p in pools), Fraction(0))))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M19",
+   "plan": "the reset applied at the start step whatever the loss",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "            k = min(ceiling, self._floor(ladder, lost, ceiling))",
+     "new": "            k = 0"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M20",
+   "plan": "a RESET_PENDING ladder raised by step.request",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "            or entry.pending\n",
+     "new": "            or False\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M21",
+   "plan": "k recomputed upward",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "            ceiling = entry.index if entry.pending else (entry.before_reset or 0)",
+     "new": "            ceiling = entry.before_reset or 0"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M22",
+   "plan": "B3 judged at the reset steps while a pre-reset position is open",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "            if pre_reset_open and entry.before_reset is not None:",
+     "new": "            if False:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M23",
+   "plan": "G9g: a pending entry not counted",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "    for entry in pending:\n        notional = nonnegative(entry.notional_usd, \"notional\")",
+     "new": "    for entry in pending[:0]:\n        notional = nonnegative(entry.notional_usd, \"notional\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M24",
+   "plan": "G9g: isolated margin replaced by W (the q P / L_g margin term dropped)",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "        total += notional / leverage + TWO * unit_share(entry.f_v, \"f_v\") * notional",
+     "new": "        total += 0 * notional / leverage + TWO * unit_share(entry.f_v, \"f_v\") * notional"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M25",
+   "plan": "G9g: the stale-venue term dropped",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "        return nonnegative(venue.gap_snapshot_usd, \"gap snapshot\") + Fraction(",
+     "new": "        return 0 * nonnegative(venue.gap_snapshot_usd, \"gap snapshot\") + Fraction("
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M26",
+   "plan": "G9g: the flag read as OFF when it is absent",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if not isinstance(guard, dict) or set(guard) != {\"gap_budget\"}:",
+     "new": "    if not isinstance(guard, dict):"
+    },
+    {
+     "old": "    if type(guard[\"gap_budget\"]) is not bool:",
+     "new": "    if type(guard.get(\"gap_budget\", False)) is not bool:"
+    },
+    {
+     "old": "        gap_budget_on=guard[\"gap_budget\"],",
+     "new": "        gap_budget_on=guard.get(\"gap_budget\", False),"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M27",
+   "plan": "K_p dropped from A_v",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "        total += nonnegative(pool.k_usd, \"k\")",
+     "new": "        total += 0 * nonnegative(pool.k_usd, \"k\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M28",
+   "plan": "K_p counted per position instead of once per pool",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "                low=coin_pool_low(longs),\n                a=a,\n            )",
+     "new": "                low=coin_pool_low(longs),\n                a=a,\n            ) * len(longs)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M29",
+   "plan": "an UNRESTORED no-snapshot venue's R_v kept in T",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "            reference=ZERO,",
+     "new": "            reference=rational(venue.reference_usd, \"R_v\"),"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M30",
+   "plan": "G6F classified categorical",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    return None if w <= budget else GuardCode.FUNDING_RESERVE",
+     "new": "    return None if w <= budget else GuardCode.RISK_PER_TRADE"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M31",
+   "plan": "the total check of G9 skipped",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if increment * own.factors.loss > _total_room(ctx, terms):",
+     "new": "    if False:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M32",
+   "plan": "the inverse formula replaced by the linear one",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "    if leg.contract_size is None:\n        return size * (abs(price - stop)",
+     "new": "    if True:\n        return size * (abs(price - stop)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M33",
+   "plan": "the inverse W converted again at the index",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "    return usd * (abs(price - stop) / min(price, stop) + TWO * fee + slip)",
+     "new": "    return usd * price / stop * (abs(price - stop) / min(price, stop) + TWO * fee + slip)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M34",
+   "plan": "an ADD that does not sum its legs",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    return (old, new)",
+     "new": "    return (new,)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M35",
+   "plan": "two steps up within 7 days",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "            or (entry.last_up_ns is not None and now - entry.last_up_ns < self.specs.pace_ns)",
+     "new": "            or False"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M36",
+   "plan": "no ladder reset on a latch (the daily latch's reset scope dropped)",
+   "path": "src/trader_safebox/guard/latches.py",
+   "preimage_sha256": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+   "edits": [
+    {
+     "old": "Fired(kind=LatchKind.DAILY, venue=venue, reset=StopScope.VENUE, flatten=False)",
+     "new": "Fired(kind=LatchKind.DAILY, venue=venue, reset=StopScope.FAST, flatten=False)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M37",
+   "plan": "a venue latch resets another venue's ladder",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "            venues = [venue]",
+     "new": "            venues = sorted({key[0] for key in self.entries if isinstance(key[0], Venue)})"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M38",
+   "plan": "a GLOBAL-scope stop leaves a venue ladder unreset",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "        elif scope is StopScope.EVERYWHERE:",
+     "new": "        elif False:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M39",
+   "plan": "a risk-reducing request refused under a latch",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    weight, retry = _g18(ctx)",
+     "new": "    weight, retry = (_g11_latches(ctx), None) if _g11_latches(ctx) else _g18(ctx)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M40",
+   "plan": "a SYSTEM-origin risk-increasing request allowed",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "        or envelope.origin is GateOrigin.SYSTEM\n",
+     "new": "        or False\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M41",
+   "plan": "a stop on the profit side accepted",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if looser or not on_loss_side(side, stop, positive(price, \"price\")):",
+     "new": "    if looser:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M42",
+   "plan": "MARKET accepted",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "        or request.order_type is not OrderType.LIMIT\n",
+     "new": "        or request.order_type is None\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M43",
+   "plan": "the canary cap ignored",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if basis.canary_cap is not None:\n        caps.append(basis.canary_cap)",
+     "new": "    if False:\n        caps.append(basis.canary_cap)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M44",
+   "plan": "the fast budget counting non-ARMING positions",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "for item in held if item.arming",
+     "new": "for item in held"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M45",
+   "plan": "the per-venue fast check removed",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if own.fast + w > fast_step * own.day_start:",
+     "new": "    if False:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M46",
+   "plan": "gross loss used instead of net",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "        - nonnegative(day.fees_usd, \"fees\")\n",
+     "new": ""
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M47",
+   "plan": "an HWM that is not net of flows (USD instead of NAV units)",
+   "path": "src/trader_safebox/guard/nav.py",
+   "preimage_sha256": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+   "edits": [
+    {
+     "old": "        return NavLedger(units=up(units), hwm_nav=self.hwm_nav)",
+     "new": "        return NavLedger(units=self.units, hwm_nav=up((Fraction(self.hwm_equity()) + rational(amount, \"flow\")) / Fraction(self.units)))"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M48",
+   "plan": "B3 closes whole positions instead of trimming",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "        chosen = held if cut is None else cut",
+     "new": "        chosen = held"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M49",
+   "plan": "a partial-quantity stop credited",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "        total += Fraction(order.quantity)",
+     "new": "        return None"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M50",
+   "plan": "a STOP-limit stop counted as cover",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "        and order.execution is StopExecution.MARKET\n",
+     "new": "        and True\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M51",
+   "plan": "a trailing stop counted as cover",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "        and order.kind is StopKind.STOP\n",
+     "new": "        and True\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M52",
+   "plan": "a priceProtect stop counted as cover",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "        and not order.price_protect\n",
+     "new": "        and True\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M53",
+   "plan": "A_v credits a stop tighter than S*_pos without whole cover",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "        if tighter and has_whole_cover(position, down(price), stops):",
+     "new": "        if tighter:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M54",
+   "plan": "stopLoss \"0\" on a short classed as tightening",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "    return order.trigger is None or order.trigger == 0",
+     "new": "    return order.trigger is None"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M55",
+   "plan": "a cancel of a non-only stop classed reducing without a cover check",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    (G14 (3)).\"\"\"\n    if holding is None or not _is_cover_order(holding, request.target):",
+     "new": "    (G14 (3)).\"\"\"\n    if True:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M56",
+   "plan": "unrealised profit netted against another position's stop loss",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "        total += max(ZERO, losses[pool.pool_id] + min(ZERO, unrealized))",
+     "new": "        total += max(ZERO, losses[pool.pool_id] + unrealized)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M57",
+   "plan": "F_next dropped from A_v",
+   "path": "src/trader_safebox/guard/accounting.py",
+   "preimage_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+   "edits": [
+    {
+     "old": "            total += nonnegative(item.f_next_usd, \"f_next\")",
+     "new": "            total += 0 * nonnegative(item.f_next_usd, \"f_next\")"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M58",
+   "plan": "a check run against the current view used for classification",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    cited = _cited_basis(ctx)",
+     "new": "    cited = _live_basis(ctx)"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M59",
+   "plan": "an unknown hash classed as race",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "        or ctx.cited is None\n    )",
+     "new": "    )"
+    },
+    {
+     "old": "    if envelope is None or cited is None or ctx.effect is GateEffect.RISK_REDUCING:\n        return False",
+     "new": "    if envelope is None or ctx.effect is GateEffect.RISK_REDUCING:\n        return False\n    if cited is None:\n        return True"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M60",
+   "plan": "G12 band applied two-sided",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "        return price <= bound\n",
+     "new": "        return price <= bound and price >= _ceil_tick(mark * (1 - cap - tol), tick)\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M61",
+   "plan": "G12 the mark bound dropped",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "            _floor_tick(mark * (1 + cap + tol + sp), tick),",
+     "new": "            _floor_tick(reference * (1 + cap + tol), tick),"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M62",
+   "plan": "G12 a stale best ask used",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if price is None or age is None or age > BOOK_MAX_AGE_MS:",
+     "new": "    if price is None or age is None:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M63",
+   "plan": "stale E paired with live-mark A",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if venue.fresh:\n        pairs = ",
+     "new": "    if venue.fresh or venue.snapshot is not None:\n        pairs = "
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M64",
+   "plan": "one stale venue blocking another",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if not venue.fresh:\n        return GuardCode.VIEW_STALE",
+     "new": "    if not all(v.fresh for v in ctx.view.venues.values()):\n        return GuardCode.VIEW_STALE"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M65",
+   "plan": "an estimate tripping the total latch",
+   "path": "src/trader_safebox/guard/latches.py",
+   "preimage_sha256": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+   "edits": [
+    {
+     "old": "        if every_venue_fresh and not any(c.estimated for c in conditions.values()):",
+     "new": "        if True:"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M66",
+   "plan": "a ladder reset that leaves the risk-per-trade ladder (VENUE scope) untouched",
+   "path": "src/trader_safebox/guard/steps.py",
+   "preimage_sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+   "edits": [
+    {
+     "old": "            changes[per_trade] = _started(self._entry(*per_trade), now_ns)\n",
+     "new": "            changes[per_trade] = self._entry(*per_trade)\n"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M67",
+   "plan": "the protection floor (G14 (5)) not enforced",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "    return late and not has_whole_cover(position, position.s_star)",
+     "new": "    return False"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M68",
+   "plan": "a FOREIGN leverage change treated as sbox's own (ENVELOPE_MISMATCH)",
+   "path": "src/trader_safebox/guard/rules.py",
+   "preimage_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+   "edits": [
+    {
+     "old": "    if held.source is LeverageSource.FOREIGN:\n        return GuardCode.LEVERAGE_CHANGED\n",
+     "new": ""
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M69",
+   "plan": "B4 measured against the declared S instead of S*_pos (QR2-07)",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "    entry, star = Fraction(position.entry), Fraction(position.s_star)\n    distance = sign",
+     "new": "    entry, star = Fraction(position.entry), Fraction(position.declared_stop)\n    distance = sign"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M70",
+   "plan": "B4's S' rounded away from the entry (the plan: toward the entry)",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "    price = (math.ceil(ticks) if position.side is Side.LONG else math.floor(ticks)) * step",
+     "new": "    price = (math.floor(ticks) if position.side is Side.LONG else math.ceil(ticks)) * step"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M71",
+   "plan": "B4 places S' although it is not tighter than S*_pos",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "    if price == star or not at_or_tighter(position.side, price, star):\n        return None\n",
+     "new": ""
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  },
+  {
+   "id": "M72",
+   "plan": "B4's S' at abs(entry - LP) / B instead of / (B + 1)",
+   "path": "src/trader_safebox/guard/cover.py",
+   "preimage_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+   "edits": [
+    {
+     "old": "    gap = abs(entry - positive(liquidation_price, \"liquidation_price\")) / (b + 1)",
+     "new": "    gap = abs(entry - positive(liquidation_price, \"liquidation_price\")) / b"
+    }
+   ],
+   "tests": [
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+   ]
+  }
+ ]
+}

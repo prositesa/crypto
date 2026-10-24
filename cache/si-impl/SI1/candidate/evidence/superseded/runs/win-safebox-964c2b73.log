@@ -1,0 +1,8 @@
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe', '-I', '-c', "import importlib, sys\nfor...._bootstrap>", line 1335, in _find_and_load_unlocked\nModuleNotFoundError: No module named \'trader_safebox.guard\'\n').returncode
+
+tests\safebox\frozen\test_boundary.py:144: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\frozen\test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package
+1 failed, 415 passed in 18.45s

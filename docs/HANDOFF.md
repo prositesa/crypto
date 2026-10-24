@@ -5,6 +5,12 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24: العمل الحالي في المرحلة الرابعة وتوسعات البورصات؛ ملخصات المرحلة الثانية
+  القديمة لا تصف الوضع الحالي. أُكملت حالات R12 المركزة (299 حالة متميزة)، وبوابات
+  KR1/MV8/KR5 جارية على مصادر ثابتة وR14/ARM/thorough في الطابور دون إعادة تشغيل.
+  استُعيدت رقع H1/H2 غير المدمجة: أُصلحت25 حالة فشل فعلية؛ H1 نجح في64 حالة مركزة.
+  كشف التوافق6 حالات لتقريب تكلفة الرصيد في H2؛ إصلاحها قيد العمل، والفرع غير معتمد.
+
 - 2026-10-23: انضم Kimi Code مساعداً ثالثاً بالتوازي مع Claude وCodex على نفس الذاكرة
   ونفس GitHub ونفس القواعد (قرار المستخدم، في readme-answers وAGENTS.md §3). مهمته
   الأولى: إكمال صفوف FV في HANDOFF وROADMAP (بقية LA-FV2) ثم مهام S0 بلا بوابة.
@@ -136,7 +142,26 @@ commit. History stays in git; this file says only what is true now.
 - مجلد `.cache` (الخطط وسكربتات الراوتر) يُحفظ في فرع خاص اسمه `sync-state` ولا يدخل الكود.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
-## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex 01a16a93 / win-naji: hardening recovery UPDATE, not a phase acceptance.
+  Original claim was published in f6424c666 before source edits. Both saved-test baselines ran
+  against that unchanged source: H1 44PASS/15actual assertion FAIL (59cases), H2 1PASS/10actual
+  assertion FAIL (11cases), zero collection/import errors. H1 original sandbox timeout kept as
+  INFRA with zero credit; native outside-sandbox run completed. Selective saved-source reuse
+  plus coordinated evaluate/independent-verifier guards now gives H1 64distinct PASS and H2
+  11PASS. H1 static cleanup reran20affected cases only, no additional unique credit; its owned
+  Ruff/format/strictmypy PASS. Root shared compatibility300PASS/5FAIL and H2owned compatibility
+  368PASS/1FAIL expose ONE saved arithmetic defect: unconditional pool money-quantum reserve
+  underfills exact boundaries. Expectations are valid; do not change them or relabel RED.
+  H2owner is preparing native whole-quantity rounded-cost inversion (margin rounds once in
+  asset, fee remains exact, then conversion), including a COIN-M three-contract counterexample.
+  Root owns shared reporting/API changes; H1reviewer reviews arithmetic independently. Saved
+  partial's MARKET pool/CapCandidate.exact migration was completed, PUBLIC provenance retained.
+  Evidence: canonical .cache/continuation-20261024/hardening-recovery/{H1,H2,shared}. Current
+  canonical branch/gate archives unchanged; source work only on codex/p4-hardening-recovery.
+  NEXT finish this concrete boundary repair, rerun failed/affected cases, record source pins,
+  commit/push draft PR and queue first Linux check; do not repeat completed campaigns/gates.
 
 - 2026-10-24, Codex 01a16a93 / win-naji: CLAIM existing stopped H1/H2 hardening recovery
   on codex/p4-hardening-recovery, isolated review copy .claude/worktrees/codex-p4-hardening.
@@ -6403,6 +6428,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT + handoff_audit/H1 + kr4_review/H2; codex/p4-hardening-recovery | Claim f6424c666 before source edits; disjoint ownership in Now. H1 focused64PASS; H2new11PASS; saved pool rounding defect has6existing compatibility failures, repair/review ACTIVE. No phase acceptance; canonical gate sources unchanged. |
 | KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93 / mv14c_review, branch codex/kr1-risk-recovery | Source336f8432f, independent20/20 secondmutants and1091file identity complete. DraftPR7 dependsPR4; full gate PID46756/exec69186 RUNNING. Do not repeat/restart it. |
 | MV8 OKX public REST/codec, final review repair | win-naji; Codex01a16a93 ROOT, branch codex/mv8-public-read | Sourcec41430baf after explicitcandleprefix fix;139distinctcases union,36affectedLinuxPASS. DraftPR6 dependsPR4; full gate PID21556/exec31832 RUNNING. Old source gate deliberately stopped, rawINFRA preserved. |
 | KR5 Kraken book sync | win-naji; Codex01a16a93 ROOT, branch codex/kr5-book-sync | Sourcebf377c03f,174Windows+174LinuxPASS/3mutants/source review closed. DraftPR5 dependsPR4. Fullgate/ARM/missing46960rawcapture replay OPEN; no task completion claim. |

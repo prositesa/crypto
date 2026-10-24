@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.259" timestamp="2026-10-24T05:10:36.214085+00:00" hostname="30495067db5d"><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[-1]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[0]" time="0.008"><failure message="AssertionError: (&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='b20b328254cbc23bc91197f8912c60dbacd4887807ec72c4adbba9445338160f', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0da9455ba0d8fb0ea6bd11f08e1150bce4c72c8c16d91fd911bdc3b1a4c139ab', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">offset = 0
+
+    @pytest.mark.parametrize("offset", [-1, 0, 1])
+    def test_economic_depth_age_includes_equality_when_the_gate_also_allows_it(
+        offset: int,
+    ) -&gt; None:
+        intent, inputs, limits, state, derived, policy = _case()
+        assert policy.gate_policy is not None
+        maximum = min(policy.book_terms.max_price_age_ns, policy.gate_policy.depth_snapshot_max_age_ns)
+        assert maximum &gt; 0
+        # Tighten the economic age to meet the unchanged external gate, so neither masks equality.
+        policy = replace(policy, book_terms=replace(policy.book_terms, max_price_age_ns=maximum))
+        market = inputs.markets[0]
+        assert market.liquidity.depth is not None
+        depth = market.liquidity.depth.model_copy(
+            update={"ask_notional": D(750), "as_of_utc_ns": NOW_UTC_NS - maximum - offset}
+        )
+        market = market.model_copy(
+            update={"liquidity": market.liquidity.model_copy(update={"depth": depth})}
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        if offset &gt; 0:
+            assert answer.verdict.reason_codes == (RiskCode.LIQUIDITY_UNKNOWN,)
+            assert answer.approval is None
+        else:
+&gt;           assert answer.approval is not None, answer.verdict.reason_codes
+E           AssertionError: (&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,)
+E           assert None is not None
+E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='b20b328254cbc23bc91197f8912c60dbacd4887807ec72c4adbba9445338160f', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0da9455ba0d8fb0ea6bd11f08e1150bce4c72c8c16d91fd911bdc3b1a4c139ab', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_boundaries.py:485: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[1]" time="0.007" /></testsuite></testsuites>

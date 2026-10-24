@@ -1,0 +1,316 @@
+{
+  "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set": {
+    "path": "tests/architecture/test_import_contracts.py",
+    "qualified_name": "test_contracts_are_exactly_the_documented_set",
+    "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "line": 90,
+    "end_line": 95,
+    "ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+    "source": "def test_contracts_are_exactly_the_documented_set() -> None:\n    configured = _configured_contracts()\n    assert set(configured) == {spec.contract_id for spec in CONTRACTS}\n    for spec in CONTRACTS:\n        assert configured[spec.contract_id][\"name\"] == spec.name\n        assert configured[spec.contract_id][\"type\"] == spec.kind\n",
+    "assertions": [
+      "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+      "assert configured[spec.contract_id][\"name\"] == spec.name",
+      "assert configured[spec.contract_id][\"type\"] == spec.kind"
+    ]
+  },
+  "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists": {
+    "path": "tests/architecture/test_import_contracts.py",
+    "qualified_name": "test_contract_options_match_the_documented_module_lists",
+    "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "line": 115,
+    "end_line": 123,
+    "ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+    "source": "@pytest.mark.parametrize(\"spec\", CONTRACTS, ids=lambda spec: spec.contract_id)\ndef test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:\n    configured = _configured_contracts()[spec.contract_id]\n    for option, expected in spec.options.items():\n        assert set(configured[option]) == expected, option\n    for option, expected_value in spec.scalars.items():\n        assert configured.get(option) == expected_value, option\n    # Any set-valued option the table does not know about would be an undocumented loophole.\n    unknown = {key for key in configured if key.endswith(\"_modules\")} - set(spec.options)\n    assert unknown == set()\n",
+    "assertions": [
+      "assert unknown == set()",
+      "assert set(configured[option]) == expected, option",
+      "assert configured.get(option) == expected_value, option"
+    ]
+  },
+  "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract": {
+    "path": "tests/architecture/test_import_contracts.py",
+    "qualified_name": "test_the_real_tree_keeps_every_contract",
+    "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "line": 143,
+    "end_line": 146,
+    "ast_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+    "source": "def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:\n    assert real_tree_run.returncode == 0, real_tree_run.output\n    assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output\n    assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output\n",
+    "assertions": [
+      "assert real_tree_run.returncode == 0, real_tree_run.output",
+      "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+      "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+    ]
+  },
+  "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged": {
+    "path": "tests/architecture/test_risk_static.py",
+    "qualified_name": "test_the_clean_risk_fixture_is_not_flagged",
+    "file_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "line": 524,
+    "end_line": 525,
+    "ast_sha256": "51d8c71e839ffa627192d8ec1738147ad10c7be9b96273b84d07d525512e08f6",
+    "source": "def test_the_clean_risk_fixture_is_not_flagged() -> None:\n    assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []\n",
+    "assertions": [
+      "assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []"
+    ]
+  },
+  "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark": {
+    "path": "tests/architecture/test_risk_static.py",
+    "qualified_name": "test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+    "file_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "line": 605,
+    "end_line": 607,
+    "ast_sha256": "48cedc1c2c13fd76ae0c204ffb67a55ce739aafeb7fda94edb98789d67d5f247",
+    "source": "def test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark() -> None:\n    findings = scan_files(scan_risk_static, risk_files())\n    assert [finding.render() for finding in findings] == []\n",
+    "assertions": [
+      "assert [finding.render() for finding in findings] == []"
+    ]
+  },
+  "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14": {
+    "path": "tests/unit/config/test_documented_names.py",
+    "qualified_name": "test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+    "file_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+    "line": 89,
+    "end_line": 96,
+    "ast_sha256": "79aec3abe1229d89f63e53b564d2e019931525e0d2b0f338e97e635c41ac8d32",
+    "source": "@pytest.mark.parametrize(\"rule\", NAMESPACE_RULES, ids=[rule.prefix for rule in NAMESPACE_RULES])\ndef test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14(rule: NamespaceRule) -> None:\n    rows = _gl_2_14_rows()\n    token = _token_of(rule)\n    assert token in rows, f\"GL 2.14 has no row for {token}\"\n    owner, cls, reach = rows[token]\n    assert owner == rule.owner, f\"{token}: owner document differs\"\n    assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"\n    assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\"\n",
+    "assertions": [
+      "assert token in rows, f\"GL 2.14 has no row for {token}\"",
+      "assert owner == rule.owner, f\"{token}: owner document differs\"",
+      "assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"",
+      "assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\""
+    ]
+  },
+  "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai": {
+    "path": "tests/unit/config/test_documented_names.py",
+    "qualified_name": "test_the_session_filter_keys_are_class_h_and_never_ai",
+    "file_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+    "line": 128,
+    "end_line": 134,
+    "ast_sha256": "473ac89f34ae668a93337529430aeb4790f97ed8555ca184a738f65b4329fc0c",
+    "source": "@pytest.mark.parametrize(\"name\", SESSION_FILTER_KEYS)\ndef test_the_session_filter_keys_are_class_h_and_never_ai(name: str) -> None:\n    registry = default_registry()\n    key = registry.resolve(name)\n    rule = registry.rule_for(name)\n    assert key.cls is KeyClass.H\n    assert rule is not None\n    assert rule.ai_reach is AiReach.NEVER\n",
+    "assertions": [
+      "assert key.cls is KeyClass.H",
+      "assert rule is not None",
+      "assert rule.ai_reach is AiReach.NEVER"
+    ]
+  },
+  "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place": {
+    "path": "tests/unit/risk/test_reason_codes.py",
+    "qualified_name": "test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+    "file_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "line": 200,
+    "end_line": 202,
+    "ast_sha256": "52d6c966743a7d8925c7f694e28f13255ece95ddf5fe5f07c9d4af8ee119d691",
+    "source": "def test_c2_the_catalogue_keeps_every_pinned_code_in_its_place() -> None:\n    \"\"\"Nothing is removed, renamed, re-spelled or moved (GLOSSARY 2.12: append-only).\"\"\"\n    assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED\n",
+    "assertions": [
+      "assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED"
+    ]
+  },
+  "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned": {
+    "path": "tests/unit/risk/test_reason_codes.py",
+    "qualified_name": "test_c3_a_new_code_is_appended_and_pinned",
+    "file_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "line": 205,
+    "end_line": 207,
+    "ast_sha256": "cf4da2ca9f24e90a3d93ba7181c1fd33191d3e3435e9bd39942dfcdb03725fe5",
+    "source": "def test_c3_a_new_code_is_appended_and_pinned() -> None:\n    assert len(RiskCode) == len(PINNED)\n    assert len(set(PINNED)) == len(PINNED)\n",
+    "assertions": [
+      "assert len(RiskCode) == len(PINNED)",
+      "assert len(set(PINNED)) == len(PINNED)"
+    ]
+  },
+  "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field": {
+    "path": "tests/unit/risk/test_records.py",
+    "qualified_name": "test_the_ai_view_has_no_money_named_and_no_benchmark_field",
+    "file_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "line": 611,
+    "end_line": 615,
+    "ast_sha256": "8faf73bb70c47e681c28a1767f36721da682aa9e1fddf4da961cc9ab827281c8",
+    "source": "@pytest.mark.parametrize(\"model\", [AiRiskView, LimitHeadroom, FeasibilityAnswer])\ndef test_the_ai_view_has_no_money_named_and_no_benchmark_field(model: type[BaseModel]) -> None:\n    for name in model.model_fields:\n        assert not is_money_name(name), name\n        assert \"bench\" not in name.lower(), name\n        assert \"key\" not in name.lower(), name\n",
+    "assertions": [
+      "assert not is_money_name(name), name",
+      "assert \"bench\" not in name.lower(), name",
+      "assert \"key\" not in name.lower(), name"
+    ]
+  },
+  "tests/architecture/test_import_contracts.py::_configuration": {
+    "path": "tests/architecture/test_import_contracts.py",
+    "qualified_name": "_configuration",
+    "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "line": 69,
+    "end_line": 71,
+    "ast_sha256": "b738d032958db3843c7f6a1b423ab1b1b636db62c8c7e9e1c8c2f7ef13868fdc",
+    "source": "def _configuration() -> dict[str, Any]:\n    with (PROJECT_ROOT / \"pyproject.toml\").open(\"rb\") as handle:\n        return dict(tomllib.load(handle)[\"tool\"][\"importlinter\"])\n",
+    "assertions": []
+  },
+  "tests/architecture/test_import_contracts.py::_configured_contracts": {
+    "path": "tests/architecture/test_import_contracts.py",
+    "qualified_name": "_configured_contracts",
+    "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "line": 74,
+    "end_line": 75,
+    "ast_sha256": "64a5260871d0e05224f97d92092324f4e8e4b597dab896fb23d24048846e12ce",
+    "source": "def _configured_contracts() -> dict[str, dict[str, Any]]:\n    return {contract[\"id\"]: contract for contract in _configuration()[\"contracts\"]}\n",
+    "assertions": []
+  },
+  "tests/architecture/test_import_contracts.py::real_tree_run": {
+    "path": "tests/architecture/test_import_contracts.py",
+    "qualified_name": "real_tree_run",
+    "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "line": 79,
+    "end_line": 80,
+    "ast_sha256": "cf87f8bcb5503e286ef1244a8a86feb327ee3ee069337e63e142c01bd5e6bfc1",
+    "source": "@pytest.fixture(scope=\"module\")\ndef real_tree_run() -> LinterRun:\n    return run_import_linter(PROJECT_ROOT)\n",
+    "assertions": []
+  },
+  "tests/architecture/rules/linter.py::run_import_linter": {
+    "path": "tests/architecture/rules/linter.py",
+    "qualified_name": "run_import_linter",
+    "file_sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb",
+    "line": 59,
+    "end_line": 78,
+    "ast_sha256": "3494bb73e17825f0a2a1c436c0f4bdf59a7d1291a9e66f4b623f92ee5c06bf7c",
+    "source": "def run_import_linter(project: Path) -> LinterRun:\n    \"\"\"Run the linter in ``project`` (pyproject.toml at its root, packages under ``src/``).\"\"\"\n    environment = {\n        **os.environ,\n        \"PYTHONPATH\": str(project / \"src\"),\n        \"PYTHONIOENCODING\": \"utf-8\",\n        \"PYTHONDONTWRITEBYTECODE\": \"1\",\n        \"COLUMNS\": \"1000\",\n        \"NO_COLOR\": \"1\",\n    }\n    done = subprocess.run(\n        [sys.executable, \"-c\", _DRIVER],\n        cwd=project,\n        env=environment,\n        capture_output=True,\n        text=True,\n        encoding=\"utf-8\",\n        check=False,\n    )\n    return parse_output(done.stdout + done.stderr, done.returncode)\n",
+    "assertions": []
+  },
+  "tests/architecture/rules/linter.py::parse_output": {
+    "path": "tests/architecture/rules/linter.py",
+    "qualified_name": "parse_output",
+    "file_sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb",
+    "line": 47,
+    "end_line": 56,
+    "ast_sha256": "e288b148f37a758fcb845e28ec1a73ef2af3b99d4636f5684f562bd6ef46f975",
+    "source": "def parse_output(output: str, returncode: int) -> LinterRun:\n    \"\"\"Read the contract verdicts and the size of the analysed graph from the CLI output.\"\"\"\n    verdicts: dict[str, str] = {}\n    files = edges = 0\n    for line in output.splitlines():\n        if matched := _VERDICT.match(line):\n            verdicts[matched[\"name\"]] = matched[\"verdict\"]\n        elif analysed := _ANALYZED.match(line):\n            files, edges = int(analysed[\"files\"]), int(analysed[\"edges\"])\n    return LinterRun(returncode, verdicts, files, edges, output)\n",
+    "assertions": []
+  },
+  "tests/architecture/rules/sources.py::scan_files": {
+    "path": "tests/architecture/rules/sources.py",
+    "qualified_name": "scan_files",
+    "file_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "line": 57,
+    "end_line": 70,
+    "ast_sha256": "4bb5c9c42467737e697deb794ece3cce8ac6737eb210c72fd1386ecde629df64",
+    "source": "def scan_files(\n    scanner: Scanner,\n    files: Iterable[Path],\n    base: Path = PROJECT_ROOT,\n    exempt: frozenset[str] = frozenset(),\n) -> list[Violation]:\n    \"\"\"Run ``scanner`` over ``files``; a file whose label is in ``exempt`` is skipped.\"\"\"\n    findings: list[Violation] = []\n    for path in files:\n        label = label_of(path, base)\n        if label in exempt:\n            continue\n        findings.extend(scanner(parse_source(path.read_bytes(), label), label))\n    return sorted(findings)\n",
+    "assertions": []
+  },
+  "tests/architecture/rules/sources.py::scan_text": {
+    "path": "tests/architecture/rules/sources.py",
+    "qualified_name": "scan_text",
+    "file_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "line": 73,
+    "end_line": 75,
+    "ast_sha256": "e85b32abf560a416e65fa2497a43ebd5e861ec6200cb54a5f8f67d02b0981605",
+    "source": "def scan_text(scanner: Scanner, source: str, label: str = \"snippet.py\") -> list[Violation]:\n    \"\"\"Run ``scanner`` over a source string (the violating and clean snippets of the unit tests).\"\"\"\n    return scanner(parse_source(source, label), label)\n",
+    "assertions": []
+  },
+  "tests/architecture/test_risk_static.py::scan_risk_static": {
+    "path": "tests/architecture/test_risk_static.py",
+    "qualified_name": "scan_risk_static",
+    "file_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "line": 282,
+    "end_line": 290,
+    "ast_sha256": "ccfb4a152e3311c10191a7d36b241e3b1a5acbba2d258233109ddfdedaf71c33",
+    "source": "def scan_risk_static(tree: ast.Module, label: str) -> list[Violation]:\n    \"\"\"Flag every RSK finding in one module of the risk engine.\"\"\"\n    resolver = Resolver(tree)\n    findings = _import_findings(tree, label)\n    findings += _reference_findings(tree, resolver, label)\n    findings += _bench_findings(tree, label)\n    findings += _host_findings(tree, label)\n    findings += _symbol_key_findings(tree, label)\n    return sorted(set(findings))\n",
+    "assertions": []
+  },
+  "tests/architecture/test_risk_static.py::risk_files": {
+    "path": "tests/architecture/test_risk_static.py",
+    "qualified_name": "risk_files",
+    "file_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "line": 293,
+    "end_line": 299,
+    "ast_sha256": "5296ecdd7c6619455c29349bb24e0da859367e4e1216fb7c3d99408b80c39583",
+    "source": "def risk_files(base: Path = PROJECT_ROOT) -> list[Path]:\n    \"\"\"The files the rules cover: the trader.risk package with everything nested in it, and the\n    L0 risk modules ``risk_*.py`` and ``DOMAIN_RISK_EXTRA`` directly in trader_domain.\"\"\"\n    package = python_files(RISK_PACKAGE_ROOT, base=base)\n    domain = sorted((base / DOMAIN_ROOT).glob(DOMAIN_RISK_PATTERN))\n    extra = [base / DOMAIN_ROOT / name for name in DOMAIN_RISK_EXTRA]\n    return sorted({*package, *domain, *(path for path in extra if path.is_file())})\n",
+    "assertions": []
+  },
+  "src/trader/config/registry.py::NamespaceRule": {
+    "path": "src/trader/config/registry.py",
+    "qualified_name": "NamespaceRule",
+    "file_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "line": 146,
+    "end_line": 167,
+    "ast_sha256": "8de5ce2d97da9d2b3787e9e3951a2786549fb13d3387e43f11ec41fb3dc0bb2e",
+    "source": "@dataclass(frozen=True, slots=True)\nclass NamespaceRule:\n    \"\"\"One row of GL 2.14. A ``prefix`` ending in a dot covers a namespace, otherwise one key.\n\n    ``human_rows_only`` marks a class H namespace that only the user may set: a ``config`` row of\n    any other actor, SYSTEM included, is a ``CLASS_VIOLATION`` (the loader, ``settings.py``).\n    \"\"\"\n\n    prefix: str\n    cls: KeyClass\n    ai_reach: AiReach\n    owner: str\n    write_tool: str | None = None\n    write_roles: frozenset[str] = field(default_factory=frozenset)\n    read_tools: frozenset[str] = field(default_factory=frozenset)\n    note: str = \"\"\n    human_rows_only: bool = False\n\n    def matches(self, name: str) -> bool:\n        \"\"\"True when ``name`` falls under this row.\"\"\"\n        if self.prefix.endswith(\".\"):\n            return name.startswith(self.prefix)\n        return name == self.prefix\n",
+    "assertions": []
+  },
+  "src/trader/config/registry.py::Registry.__init__": {
+    "path": "src/trader/config/registry.py",
+    "qualified_name": "Registry.__init__",
+    "file_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "line": 389,
+    "end_line": 413,
+    "ast_sha256": "676fe8dd27129b0bcbf2f571c6930e4fd469847d37790e740dbd3c10010d76ba",
+    "source": "    def __init__(\n        self,\n        keys: Iterable[AnyKey],\n        *,\n        families: Iterable[KeyFamily] = (),\n        rules: Sequence[NamespaceRule] | None = None,\n    ) -> None:\n        \"\"\"Validate every definition; a defective registry raises ``REGISTRY_INVALID``.\"\"\"\n        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES\n        self._families = tuple(families)\n        issues: list[ConfigIssue] = []\n        by_name: dict[str, AnyKey] = {}\n        adapters: dict[str, TypeAdapter[object]] = {}\n        for key in keys:\n            if key.name in by_name:\n                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, \"defined twice\"))\n                continue\n            by_name[key.name] = key\n            adapter = self._adapter_of(key, issues)\n            if adapter is not None:\n                adapters[key.name] = adapter\n        if issues:\n            raise ConfigError(issues)\n        self._by_name = by_name\n        self._adapters = adapters\n",
+    "assertions": []
+  },
+  "src/trader/config/registry.py::Registry._check_definition": {
+    "path": "src/trader/config/registry.py",
+    "qualified_name": "Registry._check_definition",
+    "file_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "line": 437,
+    "end_line": 462,
+    "ast_sha256": "f9e487a9af59c0a9d2afe6f688947dbd360a20d724e157bdfc5793e9d2df536f",
+    "source": "    def _check_definition(self, key: AnyKey, issues: list[ConfigIssue]) -> None:\n        def bad(detail: str) -> None:\n            issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, detail))\n\n        if not KEY_NAME_RE.match(key.name):\n            bad(\"key name is not lower-case dotted snake_case\")\n        if FORBIDDEN_NAME_RE.search(key.name):\n            bad(\"name is forbidden as configuration (INV-14, INV-15, D-15)\")\n        if RESERVED_NAME_RE.search(key.name):\n            bad(\"name is reserved: no second factor exists (RD-Q-19)\")\n        rule = self.rule_for(key.name)\n        if rule is None:\n            bad(\"no GL 2.14 namespace row covers the key\")\n            return\n        if rule.cls is not key.cls:\n            bad(f\"class {key.cls.value} differs from the namespace row class {rule.cls.value}\")\n        if key.cls is KeyClass.A and key.default.kind is not DefaultKind.OPTIONAL_UNSET:\n            bad(\"a class A key carries no seed value (GL 0.1 rule 4)\")\n        if key.cls is KeyClass.C and key.default.kind is not DefaultKind.VALUE:\n            bad(\"a class C key is a code constant and needs its value\")\n        if key.restrictable and key.cls is not KeyClass.C:\n            bad(\"only a class C key can be restrictable\")\n        if key.restrictable and key.check is None:\n            bad(\"a restrictable key needs a check that enforces the narrowing\")\n        if key.default.kind is DefaultKind.VALUE and key.default.value is None:\n            bad(\"default kind VALUE without a value\")\n",
+    "assertions": []
+  },
+  "src/trader/config/keys.py::default_registry": {
+    "path": "src/trader/config/keys.py",
+    "qualified_name": "default_registry",
+    "file_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "line": 2458,
+    "end_line": 2460,
+    "ast_sha256": "97180dc203a03766ea1a63a3236d1bf9bc887b9d0c487a07d60d2f05aff90ca7",
+    "source": "def default_registry() -> Registry:\n    \"\"\"Build the registry of every registered key. Pure: a new, validated object on every call.\"\"\"\n    return Registry(REGISTERED_KEYS, families=STEP_1B_FAMILIES)\n",
+    "assertions": []
+  },
+  "src/trader/config/errors.py::ConfigError": {
+    "path": "src/trader/config/errors.py",
+    "qualified_name": "ConfigError",
+    "file_sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4",
+    "line": 93,
+    "end_line": 116,
+    "ast_sha256": "a2d5b0b7361766113cff6d082406e865ed21f9650013ba1870f6aadd8755a9ca",
+    "source": "class ConfigError(Exception):\n    \"\"\"The configuration is refused. The program must not start (fail closed).\"\"\"\n\n    issues: tuple[ConfigIssue, ...]\n\n    def __init__(self, issues: Sequence[ConfigIssue]) -> None:\n        \"\"\"Create the error from at least one issue.\"\"\"\n        if not issues:\n            raise ValueError(\"a ConfigError needs at least one issue\")\n        self.issues = tuple(issues)\n        super().__init__(\"; \".join(str(issue) for issue in self.issues))\n\n    @property\n    def kinds(self) -> frozenset[IssueKind]:\n        \"\"\"The distinct issue kinds.\"\"\"\n        return frozenset(issue.kind for issue in self.issues)\n\n    @property\n    def reason_codes(self) -> tuple[str, ...]:\n        \"\"\"Distinct GL 2.12 reason codes, in order of first appearance.\"\"\"\n        seen: dict[str, None] = {}\n        for issue in self.issues:\n            seen.setdefault(issue.reason_code, None)\n        return tuple(seen)\n",
+    "assertions": []
+  },
+  "src/trader/config/errors.py::ConfigIssue": {
+    "path": "src/trader/config/errors.py",
+    "qualified_name": "ConfigIssue",
+    "file_sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4",
+    "line": 66,
+    "end_line": 90,
+    "ast_sha256": "585f956973b52bd3faa3cadd2d556cc4d09639b7c10e3a0b1fe5600b5f47832e",
+    "source": "@dataclass(frozen=True, slots=True)\nclass ConfigIssue:\n    \"\"\"One refused item: the kind, the key (or ``<bootstrap>`` path) and the rule that failed.\n\n    ``key`` is stored redacted when it looks like a secret (``redact_name``): the stored field,\n    the message and ``repr`` therefore never carry a pasted secret that was used as a name.\n    \"\"\"\n\n    kind: IssueKind\n    key: str\n    detail: str\n\n    def __post_init__(self) -> None:\n        \"\"\"Redact a key that looks like a secret (frozen dataclass: set through ``object``).\"\"\"\n        safe = redact_name(self.key)\n        if safe != self.key:\n            object.__setattr__(self, \"key\", safe)\n\n    @property\n    def reason_code(self) -> str:\n        \"\"\"The GL 2.12 reason code of this issue.\"\"\"\n        return _REASON_BY_KIND.get(self.kind, REASON_CONFIG_INVALID)\n\n    def __str__(self) -> str:\n        \"\"\"Render as ``KIND key: detail``; the detail never contains an input value.\"\"\"\n        return f\"{self.kind.value} {self.key}: {self.detail}\"\n",
+    "assertions": []
+  },
+  "src/trader_domain/risk_codes.py::RiskCode": {
+    "path": "src/trader_domain/risk_codes.py",
+    "qualified_name": "RiskCode",
+    "file_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "line": 74,
+    "end_line": 192,
+    "ast_sha256": "2bb1cf7cebb16e1623e0fef63b8a3a5899d23f58598c3717e0320dd2bc3f07b2",
+    "source": "class RiskCode(StrEnum):\n    \"\"\"Every code a risk verdict can carry, in catalogue order (closed, append-only).\"\"\"\n\n    # --- NTC: the no-trade conditions (GLOSSARY 2.12 table order) ---------------------------------\n    STALE_MARKET_DATA = NoTradeCode.STALE_MARKET_DATA.value\n    INVALID_PRICE = NoTradeCode.INVALID_PRICE.value\n    MISSING_ORDER_BOOK = NoTradeCode.MISSING_ORDER_BOOK.value\n    ABNORMAL_LATENCY = NoTradeCode.ABNORMAL_LATENCY.value\n    EXCHANGE_INCONSISTENT = \"NTC.EXCHANGE_INCONSISTENT\"\n    EXCHANGE_DEGRADED = \"NTC.EXCHANGE_DEGRADED\"\n    NETWORK_DOWN = \"NTC.NETWORK_DOWN\"\n    RECONCILIATION_PENDING = \"NTC.RECONCILIATION_PENDING\"\n    RECONCILIATION_FAILED = \"NTC.RECONCILIATION_FAILED\"\n    UNKNOWN_POSITION_STATE = \"NTC.UNKNOWN_POSITION_STATE\"\n    SYMBOL_REDUCE_ONLY = \"NTC.SYMBOL_REDUCE_ONLY\"\n    CLOCK_SKEW = \"NTC.CLOCK_SKEW\"\n    DB_CORRUPTION = \"NTC.DB_CORRUPTION\"\n    AUDIT_UNWRITABLE = \"NTC.AUDIT_UNWRITABLE\"\n    WITHDRAWAL_PERMISSION_DETECTED = \"NTC.WITHDRAWAL_PERMISSION_DETECTED\"\n    AI_UNAVAILABLE = \"NTC.AI_UNAVAILABLE\"\n    MALFORMED_AI_RESPONSE = \"NTC.MALFORMED_AI_RESPONSE\"\n    LIVE_NOT_AUTHORIZED = \"NTC.LIVE_NOT_AUTHORIZED\"\n    # --- RISK: the GLOSSARY 2.12 codes the engine gives (GLOSSARY order) -------------------------\n    LIMIT_LEVERAGE = \"RISK.LIMIT_LEVERAGE\"\n    LIMIT_POSITION_NOTIONAL = \"RISK.LIMIT_POSITION_NOTIONAL\"\n    LIMIT_ACCOUNT_EXPOSURE = \"RISK.LIMIT_ACCOUNT_EXPOSURE\"\n    LIMIT_RISK_PER_TRADE = \"RISK.LIMIT_RISK_PER_TRADE\"\n    LIMIT_DAILY_LOSS = \"RISK.LIMIT_DAILY_LOSS\"\n    LIMIT_DRAWDOWN = \"RISK.LIMIT_DRAWDOWN\"\n    LIMIT_OPEN_POSITIONS = \"RISK.LIMIT_OPEN_POSITIONS\"\n    LIMIT_CORRELATION = \"RISK.LIMIT_CORRELATION\"\n    LIMIT_LIQUIDATION_BUFFER = \"RISK.LIMIT_LIQUIDATION_BUFFER\"\n    LIMIT_OPEN_RISK = \"RISK.LIMIT_OPEN_RISK\"\n    LIMIT_STAGE_ALLOCATION = \"RISK.LIMIT_STAGE_ALLOCATION\"\n    INSUFFICIENT_MARGIN = \"RISK.INSUFFICIENT_MARGIN\"\n    POSITION_CONFLICT = \"RISK.POSITION_CONFLICT\"\n    STOP_ALREADY_CROSSED = \"RISK.STOP_ALREADY_CROSSED\"\n    NO_STOP = \"RISK.NO_STOP\"\n    STOP_WRONG_SIDE = \"RISK.STOP_WRONG_SIDE\"\n    STOP_BEYOND_LIQUIDATION = \"RISK.STOP_BEYOND_LIQUIDATION\"\n    REDUCE_ONLY_REQUIRED = \"RISK.REDUCE_ONLY_REQUIRED\"\n    SYMBOL_NOT_ACTIVE = \"RISK.SYMBOL_NOT_ACTIVE\"\n    SIZE_BELOW_MINIMUM = \"RISK.SIZE_BELOW_MINIMUM\"\n    SIZE_CLIPPED = \"RISK.SIZE_CLIPPED\"\n    INV_NO_MARTINGALE = \"RISK.INV_NO_MARTINGALE\"\n    INV_LOSS_CHASING = \"RISK.INV_LOSS_CHASING\"\n    DUPLICATE_INTENT = \"RISK.DUPLICATE_INTENT\"\n    STALE_INTENT = \"RISK.STALE_INTENT\"\n    CALC_FAILURE = \"RISK.CALC_FAILURE\"\n    # --- RISK: the codes Phase 4 adds (plan task R2, in the order of its table) ------------------\n    LIMIT_CVAR = \"RISK.LIMIT_CVAR\"\n    LIMIT_STRESS_LOSS = \"RISK.LIMIT_STRESS_LOSS\"\n    LIMIT_FAMILY = \"RISK.LIMIT_FAMILY\"\n    LIMIT_SECTOR = \"RISK.LIMIT_SECTOR\"\n    LIMIT_UNDERLYING = \"RISK.LIMIT_UNDERLYING\"\n    LIMIT_MARGIN_BUDGET = \"RISK.LIMIT_MARGIN_BUDGET\"\n    LIMIT_LOSS_VELOCITY = \"RISK.LIMIT_LOSS_VELOCITY\"\n    LIMIT_CONSECUTIVE_LOSSES = \"RISK.LIMIT_CONSECUTIVE_LOSSES\"\n    STOP_TOO_TIGHT = \"RISK.STOP_TOO_TIGHT\"\n    STATS_UNAVAILABLE = \"RISK.STATS_UNAVAILABLE\"\n    KELLY_NO_EDGE = \"RISK.KELLY_NO_EDGE\"\n    KILL_SWITCH_ACTIVE = \"RISK.KILL_SWITCH_ACTIVE\"\n    DELIVERY_TOO_CLOSE = \"RISK.DELIVERY_TOO_CLOSE\"\n    SESSION_CLOSED = \"RISK.SESSION_CLOSED\"\n    FAMILY_NOT_ALLOWED = \"RISK.FAMILY_NOT_ALLOWED\"\n    ACCOUNT_MODE_UNSUPPORTED = \"RISK.ACCOUNT_MODE_UNSUPPORTED\"\n    STATE_NOT_RESTORED = \"RISK.STATE_NOT_RESTORED\"\n    PRICE_OUT_OF_BAND = \"RISK.PRICE_OUT_OF_BAND\"\n    TAKE_PROFIT_WRONG_SIDE = \"RISK.TAKE_PROFIT_WRONG_SIDE\"\n    # plan amendment 1 (the bot trades every pair: per-pair liquidity limits)\n    LIQUIDITY_UNKNOWN = \"RISK.LIQUIDITY_UNKNOWN\"\n    VOLUME_TOO_LOW = \"RISK.VOLUME_TOO_LOW\"\n    SPREAD_TOO_WIDE = \"RISK.SPREAD_TOO_WIDE\"\n    DEPTH_TOO_THIN = \"RISK.DEPTH_TOO_THIN\"\n    LISTING_COOLDOWN = \"RISK.LISTING_COOLDOWN\"\n    # plan amendment 3 (nothing opens or adds to a position without the brains)\n    NO_BRAIN_AUTHORITY = \"RISK.NO_BRAIN_AUTHORITY\"\n    # --- MODE and SYS (GLOSSARY 2.12 order) -------------------------------------------------------\n    STAGE_NOT_ELIGIBLE = \"MODE.STAGE_NOT_ELIGIBLE\"\n    BOOK_DISABLED = \"MODE.BOOK_DISABLED\"\n    INTERNAL_FAULT = \"SYS.INTERNAL_FAULT\"\n    CONFIG_INVALID = \"SYS.CONFIG_INVALID\"\n    CLASS_VIOLATION = \"SYS.CLASS_VIOLATION\"\n    AUDIT_WRITE_FAILED = \"SYS.AUDIT_WRITE_FAILED\"\n    # --- the multi-venue codes (multi-venue plan task MV1, in the order of the plan) -------------\n    UNDERLYING_HELD_ON_OTHER_VENUE = \"RISK.UNDERLYING_HELD_ON_OTHER_VENUE\"\n    VENUE_NOT_ACTIVE = \"RISK.VENUE_NOT_ACTIVE\"\n    VENUE_HALTED = \"RISK.VENUE_HALTED\"\n    VENUE_MISMATCH = \"RISK.VENUE_MISMATCH\"\n    INSTRUMENT_UNMAPPED = \"RISK.INSTRUMENT_UNMAPPED\"\n    ROUTE_NO_ELIGIBLE_VENUE = \"RISK.ROUTE_NO_ELIGIBLE_VENUE\"\n    ROUTE_DISLOCATED = \"RISK.ROUTE_DISLOCATED\"\n    VENUE_STATE_UNKNOWN = \"NTC.VENUE_STATE_UNKNOWN\"\n    # Phase 4 plan amendments 8 and 9, appended without moving earlier catalogue members.\n    GUARD_UNAVAILABLE = \"NTC.GUARD_UNAVAILABLE\"\n    GUARD_BLOCKED = \"NTC.GUARD_BLOCKED\"\n    CEILING_HEADROOM = \"RISK.CEILING_HEADROOM\"\n    LIMIT_COIN_COLLATERAL = \"RISK.LIMIT_COIN_COLLATERAL\"\n    # Kraken plan task KR1 (P4 AMENDMENT 10, R10), appended in the order of the plan.\n    SETTLEMENT_BASIS_EXTREME = \"RISK.SETTLEMENT_BASIS_EXTREME\"\n    SETTLEMENT_FX_UNKNOWN = \"NTC.SETTLEMENT_FX_UNKNOWN\"\n    SETTLEMENT_BASIS_TWO_LEG = \"NTC.SETTLEMENT_BASIS_TWO_LEG\"\n    INSTRUMENT_DISLOCATED = \"RISK.INSTRUMENT_DISLOCATED\"\n    VENUE_POSITION_CAP = \"RISK.VENUE_POSITION_CAP\"\n\n    @property\n    def domain(self) -> CodeDomain:\n        \"\"\"The domain part of the value (``RISK`` of ``RISK.NO_STOP``).\"\"\"\n        return CodeDomain(self.value.split(\".\", 1)[0])\n\n    @property\n    def message(self) -> str:\n        \"\"\"The fixed sentence of this code; it carries no value, name or number.\"\"\"\n        return _MESSAGES[self]\n\n    @property\n    def catalogue_index(self) -> int:\n        \"\"\"The position of this code in the catalogue (0 is the first).\"\"\"\n        return _INDEX[self]\n",
+    "assertions": []
+  },
+  "src/trader_domain/risk_verdict.py::_Answer": {
+    "path": "src/trader_domain/risk_verdict.py",
+    "qualified_name": "_Answer",
+    "file_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "line": 130,
+    "end_line": 131,
+    "ast_sha256": "cf07dae1c192261f46b40041c0c9e5447038ec782943194904e6a84aee383406",
+    "source": "class _Answer(BaseModel):\n    model_config = ConfigDict(frozen=True, extra=\"forbid\", allow_inf_nan=False)\n",
+    "assertions": []
+  },
+  "src/trader_domain/risk_verdict.py::AiRiskView": {
+    "path": "src/trader_domain/risk_verdict.py",
+    "qualified_name": "AiRiskView",
+    "file_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "line": 618,
+    "end_line": 648,
+    "ast_sha256": "dc46fc4248cf8524d501bc65fb4b76ff564cc0a15e0825bf6856d57e151302b3",
+    "source": "class AiRiskView(_Answer):\n    \"\"\"All the AI sees of a verdict (plan decision D-02): fractions of equity and R, never a\n    balance, an amount in a currency or a key name.\"\"\"\n\n    decision: VerdictDecision\n    reason_codes: ReasonCodes\n    binding_constraint: RiskCode | None\n    approved_risk_fraction: NotNegative | None\n    approved_notional_fraction: Positive | None\n    worst_case_loss_r: NotNegative | None\n    effective_leverage: LeverageCap | None\n    liq_distance_fraction: ExactDecimal | None\n    headroom: tuple[LimitHeadroom, ...]\n\n    @classmethod\n    def of(cls, verdict: RiskVerdict) -> Self:\n        \"\"\"The view of ``verdict``: the planned loss fraction is the approved risk fraction.\"\"\"\n        return cls(\n            decision=verdict.decision,\n            reason_codes=verdict.reason_codes,\n            binding_constraint=verdict.binding_constraint,\n            approved_risk_fraction=verdict.max_loss_fraction,\n            approved_notional_fraction=verdict.approved_notional_fraction,\n            worst_case_loss_r=verdict.worst_case_loss_r,\n            effective_leverage=verdict.effective_leverage,\n            liq_distance_fraction=verdict.liq_distance_fraction,\n            headroom=tuple(\n                LimitHeadroom(code=use.code, headroom=use.headroom_after)\n                for use in verdict.utilization\n            ),\n        )\n",
+    "assertions": []
+  }
+}

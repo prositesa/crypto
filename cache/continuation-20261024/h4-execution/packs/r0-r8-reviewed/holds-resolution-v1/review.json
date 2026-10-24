@@ -1,0 +1,94 @@
+{
+  "schema": "r0-r8-bounded-holds-resolution-v1",
+  "status": "FROZEN37_HELD_OBLIGATIONS_8_ROW_SPECIFIC_SENSITIVE_PROPOSALS_NO_EXECUTION",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "original_inventory": 206,
+  "scoped_or_semantic_mapping_holds_preserved": 24,
+  "sensitive_original_holds_reviewed": 8,
+  "additional_already_reviewed_semantic_financial_call_holds": 5,
+  "total_obligations_in_this_receipt": 37,
+  "prior169_strict_source_rows_not_reaudited_or_reexecuted": true,
+  "sensitive8_proposals": {
+    "strict_assertion_metadata_eligible": [
+      "R0.M2b",
+      "R0.M3",
+      "R0.M4",
+      "R0.M4b",
+      "R2.R2-M1",
+      "R2.R2-M5"
+    ],
+    "semantic_union_review_required": [
+      "R0.M2",
+      "R1.R1-M1"
+    ],
+    "proposed_source_text_reclassification_only": [
+      "R0.M3",
+      "R0.M4b"
+    ],
+    "source_text_already_correct": [
+      "R0.M4"
+    ],
+    "no_import_error_or_syntax_error_can_qualify": true
+  },
+  "if_root_accepts6_strict_proposals": {
+    "original_holds32_remaining": 26,
+    "plus_existing_new_semantic5": 31,
+    "strict_source_candidates_added_not_executed": 6,
+    "two_semantic_sensitive_unions_remain_held": true,
+    "actual_h4_credit_added": 0
+  },
+  "execution_policy_boundary": "An explicitly reviewed source_text/metadata target is consumed as data by its actual named architecture oracle. Keep its syntactic validity where applicable and require intended scanner/contract output inside a real call AssertionError. Startup/import/setup/collection errors, missing packages, malformed unrelated fixtures, subprocess tool startup failure or arbitrary nonzero exit never qualify. Ordinary executable model/table rows retain Python syntax/import guards. No global.py compile exemption, broad exception waiver, new assertion or selector removal.",
+  "new5_exception_contracts": {
+    "R2.R2-M6": "IntentSchemaError: public parse_intent_json valid recorded-only numeric JSON loses Decimal parsing and rejects recorded floats",
+    "R4.R4-M18": "ZeroDivisionError: inverse1x legitimate NONE liquidation case denominator exactly0",
+    "R7.R7-O9": "BookError CALC_FAILURE: public book valuation of crossed stop creates negative native risk instead of stress fallback",
+    "R8.R8-M71": "StateError('zero day-start NAV'): genuine zero-equity corrected-midnight state",
+    "R8.R8-M72": "pydantic_core ValidationError: valid withdrawn profits produce nonpositive reference_capital; field greater_than0 rejection only, exact runtime identity pending"
+  },
+  "unresolved_authority_and_dedup": "All24 old remaps still require root independent mapping approval before execution; exact current scopes do not alone prove intended semantic identity. Preserve native H2/KR1 numeric repairs and multi-consumer semantics. Canonical-sort R2M4/M4b are one target mutation with union caller oracles, not two independent new faults.",
+  "inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\catalogue.json": "122289a517b0ecb5415b914f72ae709aeda67e15922ff37c74412959c78c4ace",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json": "fe1d30cf02fcabbc4709102b164d1d24e8cf8c2ee357810c0032611b50250bda",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\review-queue.json": "b2280dac26f102018045d71b96040eebe82c2887b7e29d22a581938e9c874bd6",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-release-review\\semantic-exception-policy-note.json": "091a2397493cfde638d06110f1d6c5b3e7e05f1941d9cdffda226ab9c9f410bc",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-release-review\\independent-review.json": "aef68754ce6f94d630da1da809f82f614d5336935873517255ef56b923140866"
+  },
+  "actual_sensitive_and_support_source_pins": {
+    "pyproject.toml": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "tests/architecture/test_import_contracts.py": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "tests/architecture/rules/contracts.py": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+    "src/trader/risk/__init__.py": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+    "tests/architecture/test_risk_static.py": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "tests/unit/config/test_documented_names.py": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+    "src/trader_domain/risk_codes.py": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "tests/unit/risk/test_reason_codes.py": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "tests/unit/risk/test_records.py": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "tests/architecture/rules/linter.py": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "src/trader/config/keys.py": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "src/trader/config/errors.py": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4"
+  },
+  "artifacts_sha256": {
+    "mapping24-obligations.json": "41a036ffe34de6d16201ff86ece3b6f53b2bf62e3a686b24e2691527d2a0d63c",
+    "semantic5-obligations.json": "faf02a03a6f6f7fbeabf45ec3fa1df20d582b5241b6822143735368639d79090",
+    "sensitive-source-and-oracles.json": "2b46623157db5f1d541620c0e9a85dffb42e2bc60390f75415be324cf0ea0e8c",
+    "sensitive8-review.json": "4e3dc39df0f0249ab4d8713a539b2cd819d510a0766a68c061df0cfd997e1be4",
+    "catalogue-sensitive8-proposed.json": "c1d627fcd352e139cf184f1472b7005e6067ba0bc17c29014621f07d34490c4f"
+  },
+  "activity": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "Docker": 0,
+    "Git": 0,
+    "source_or_shared_docs_edits": 0,
+    "frozen_catalogue_edits": 0,
+    "fresh_credit": 0,
+    "hypothetical_source_ast_or_toml_parse_only": 8
+  },
+  "next": "Root independently approves exact row-specific sensitive/mapping/semantic contracts, then runs only unexecuted approved cases after the existing scratch-parent fix. Do not replay accepted cases or infer full H4/Phase4 closure from this catalogue."
+}

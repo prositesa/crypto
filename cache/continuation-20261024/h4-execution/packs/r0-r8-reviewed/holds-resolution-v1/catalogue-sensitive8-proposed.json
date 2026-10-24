@@ -1,0 +1,1279 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "r0-r8-sensitive8-static-proposals",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "status": "ROOT_REVIEW_PENDING_NO_NATIVE_RELEASE",
+  "mutations": [
+    {
+      "id": "R0.M2",
+      "origin": {
+        "task": "R0",
+        "id": "M2",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 1
+      },
+      "description": "delete the contract AR-P-04-RISK from pyproject.toml (plan R0)",
+      "requirement": "Original R0 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "pyproject.toml",
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "\n# --- the risk engine: ARCHITECTURE.md AR-P-04, AR-R-01, AR-D-01 (added in Phase 4, task R0) ---\n\n[[tool.importlinter.contracts]]\nid = \"AR-P-04-RISK\"\nname = \"AR-P-04: the risk engine imports no other core package and no satellite\"\ntype = \"forbidden\"\nsource_modules = [\"trader.risk\"]\nforbidden_modules = [\n    \"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\",\n    \"trader.intel\", \"trader.execution\", \"trader.recon\", \"trader.adapters\", \"trader.agent\",\n    \"trader.tools\", \"trader.learn\", \"trader.admin\",\n    \"trader_harness\", \"trader_shim\", \"trader_ctl\", \"trader_dash\", \"trader_lab\",\n]\n# Indirect imports are checked on purpose (false, and pinned to false by the test): trader.risk\n# may not reach another core package through a third module either.\nallow_indirect_imports = false\nbroken_contract_guidance = \"AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\"\n",
+        "new": "\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+      ],
+      "target_kind": "metadata",
+      "status": "BLOCKED",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. Deleting AR-P-04-RISK leaves syntactically valid TOML. The first test has an actual contract-set assertion; the other retained options test indexes that missing contract and raises KeyError for its AR-P-04-RISK parameter before assertions. Preserve the full original selector union.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 599,
+        "historical_row_summary": "M2 | delete the contract AR-P-04-RISK from pyproject.toml (plan R0) | KILLED | exit 1 | failed: tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set; failed: tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]; failed: tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-P-04-RISK]; failed: tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-04-RISK]; failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-IND]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-L0]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[SW-4]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-NOCRED]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-ENG]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-SQL]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-VAULT]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-ACYC]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-08-MD]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-T-NOKEYRING]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-04-RISK]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to market data]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the store]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to admin]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the dashboard]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the adapters package]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the Binance adapter]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the adapter interface]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract",
+        "original_row": {
+          "id": "M2",
+          "edit": "delete the contract AR-P-04-RISK from pyproject.toml (plan R0)",
+          "path": "pyproject.toml",
+          "old": "\n# --- the risk engine: ARCHITECTURE.md AR-P-04, AR-R-01, AR-D-01 (added in Phase 4, task R0) ---\n\n[[tool.importlinter.contracts]]\nid = \"AR-P-04-RISK\"\nname = \"AR-P-04: the risk engine imports no other core package and no satellite\"\ntype = \"forbidden\"\nsource_modules = [\"trader.risk\"]\nforbidden_modules = [\n    \"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\",\n    \"trader.intel\", \"trader.execution\", \"trader.recon\", \"trader.adapters\", \"trader.agent\",\n    \"trader.tools\", \"trader.learn\", \"trader.admin\",\n    \"trader_harness\", \"trader_shim\", \"trader_ctl\", \"trader_dash\", \"trader_lab\",\n]\n# Indirect imports are checked on purpose (false, and pinned to false by the test): trader.risk\n# may not reach another core package through a third module either.\nallow_indirect_imports = false\nbroken_contract_guidance = \"AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\"\n",
+          "new": "\n",
+          "tests": [
+            "tests/architecture/test_import_contracts.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+            "source_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 90,
+            "assertions": [
+              "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+              "assert configured[spec.contract_id][\"name\"] == spec.name",
+              "assert configured[spec.contract_id][\"type\"] == spec.kind"
+            ],
+            "raises_calls": []
+          },
+          {
+            "node": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+            "source_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 115,
+            "assertions": [
+              "assert unknown == set()",
+              "assert set(configured[option]) == expected, option",
+              "assert configured.get(option) == expected_value, option"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+          "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+          "function_line": 90,
+          "function_ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+          "assertions": [
+            "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+            "assert configured[spec.contract_id][\"name\"] == spec.name",
+            "assert configured[spec.contract_id][\"type\"] == spec.kind"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configuration",
+            "_configured_contracts",
+            "test_contracts_are_exactly_the_documented_set"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+          "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+          "function_line": 115,
+          "function_ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+          "assertions": [
+            "assert unknown == set()",
+            "assert set(configured[option]) == expected, option",
+            "assert configured.get(option) == expected_value, option"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configuration",
+            "_configured_contracts",
+            "test_contract_options_match_the_documented_module_lists"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "15ac02283be3cd10403b6756c8db26e57576c9bc8b2e137607f56f5ee1d52852",
+      "sensitive_guard_resolution": {
+        "status": "BLOCKED",
+        "classification": "SEMANTIC_EXCEPTION_REVIEW_AFTER_COMPILE_IMPORT_CONCERN_RESOLVED",
+        "target_kind": "metadata",
+        "consumer": "tomllib parses the altered pyproject during named test calls; no Python compilation applies to TOML.",
+        "cause": "Deleting AR-P-04-RISK leaves syntactically valid TOML. The first test has an actual contract-set assertion; the other retained options test indexes that missing contract and raises KeyError for its AR-P-04-RISK parameter before assertions. Preserve the full original selector union.",
+        "expected_exception": {
+          "qualified_class": "builtins.KeyError",
+          "message_exact_static_forecast": "'AR-P-04-RISK'",
+          "primary": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+          "trace": "_configured_contracts()[spec.contract_id]",
+          "path": "tests/architecture/test_import_contracts.py",
+          "function": "test_contract_options_match_the_documented_module_lists"
+        },
+        "outer_syntax": "TOML_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "metadata",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/architecture/test_import_contracts.py",
+            "qualified_name": "test_contracts_are_exactly_the_documented_set",
+            "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 90,
+            "end_line": 95,
+            "ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+            "source": "def test_contracts_are_exactly_the_documented_set() -> None:\n    configured = _configured_contracts()\n    assert set(configured) == {spec.contract_id for spec in CONTRACTS}\n    for spec in CONTRACTS:\n        assert configured[spec.contract_id][\"name\"] == spec.name\n        assert configured[spec.contract_id][\"type\"] == spec.kind\n",
+            "assertions": [
+              "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+              "assert configured[spec.contract_id][\"name\"] == spec.name",
+              "assert configured[spec.contract_id][\"type\"] == spec.kind"
+            ]
+          },
+          {
+            "path": "tests/architecture/test_import_contracts.py",
+            "qualified_name": "test_contract_options_match_the_documented_module_lists",
+            "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 115,
+            "end_line": 123,
+            "ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+            "source": "@pytest.mark.parametrize(\"spec\", CONTRACTS, ids=lambda spec: spec.contract_id)\ndef test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:\n    configured = _configured_contracts()[spec.contract_id]\n    for option, expected in spec.options.items():\n        assert set(configured[option]) == expected, option\n    for option, expected_value in spec.scalars.items():\n        assert configured.get(option) == expected_value, option\n    # Any set-valued option the table does not know about would be an undocumented loophole.\n    unknown = {key for key in configured if key.endswith(\"_modules\")} - set(spec.options)\n    assert unknown == set()\n",
+            "assertions": [
+              "assert unknown == set()",
+              "assert set(configured[option]) == expected, option",
+              "assert configured.get(option) == expected_value, option"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R0.M2b",
+      "origin": {
+        "task": "R0",
+        "id": "M2b",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 2
+      },
+      "description": "delete the ContractSpec AR-P-04-RISK from contracts.py (plan R0, other half)",
+      "requirement": "Original R0 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "tests/architecture/rules/contracts.py",
+      "base_sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    ContractSpec(\n        contract_id=\"AR-P-04-RISK\",\n        name=\"AR-P-04: the risk engine imports no other core package and no satellite\",\n        kind=\"forbidden\",\n        document=\"ARCHITECTURE AR-P-04, AR-R-01, AR-D-01 (Phase 4 plan section 2, task R0)\",\n        options={\n            \"source_modules\": frozenset({RISK_PACKAGE}),\n            \"forbidden_modules\": RISK_FORBIDDEN,\n        },\n        fixture={\"trader/risk/leak.py\": \"import trader.config\\n\"},\n        # Indirect imports ARE checked (pinned to False, not merely absent).\n        scalars={\"allow_indirect_imports\": False},\n    ),\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. The documented-set test compares TOML ids with CONTRACTS. The real-tree named test compares import-linter's unchanged configured verdict set with the shortened CONTRACTS. Both are actual call-phase set assertions; removing one tuple item does not remove a module symbol or invalidly construct a ContractSpec.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": null,
+        "historical_row_summary": "M2b | delete the ContractSpec AR-P-04-RISK from contracts.py (plan R0, other half) | KILLED | exit 1 | failed: tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set; failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-IND]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-L0]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[SW-4]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-NOCRED]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-ENG]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-SQL]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-VAULT]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-ACYC]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-08-MD]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-T-NOKEYRING]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to market data]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the store]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to admin]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the dashboard]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the adapters package]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the Binance adapter]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the adapter interface]; failed: tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract; failed: tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout",
+        "original_row": {
+          "id": "M2b",
+          "edit": "delete the ContractSpec AR-P-04-RISK from contracts.py (plan R0, other half)",
+          "path": "tests/architecture/rules/contracts.py",
+          "old": "    ContractSpec(\n        contract_id=\"AR-P-04-RISK\",\n        name=\"AR-P-04: the risk engine imports no other core package and no satellite\",\n        kind=\"forbidden\",\n        document=\"ARCHITECTURE AR-P-04, AR-R-01, AR-D-01 (Phase 4 plan section 2, task R0)\",\n        options={\n            \"source_modules\": frozenset({RISK_PACKAGE}),\n            \"forbidden_modules\": RISK_FORBIDDEN,\n        },\n        fixture={\"trader/risk/leak.py\": \"import trader.config\\n\"},\n        # Indirect imports ARE checked (pinned to False, not merely absent).\n        scalars={\"allow_indirect_imports\": False},\n    ),\n",
+          "new": "",
+          "tests": [
+            "tests/architecture/test_import_contracts.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+            "source_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 90,
+            "assertions": [
+              "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+              "assert configured[spec.contract_id][\"name\"] == spec.name",
+              "assert configured[spec.contract_id][\"type\"] == spec.kind"
+            ],
+            "raises_calls": []
+          },
+          {
+            "node": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+            "source_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 143,
+            "assertions": [
+              "assert real_tree_run.returncode == 0, real_tree_run.output",
+              "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+              "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+          "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+          "function_line": 90,
+          "function_ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+          "assertions": [
+            "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+            "assert configured[spec.contract_id][\"name\"] == spec.name",
+            "assert configured[spec.contract_id][\"type\"] == spec.kind"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configuration",
+            "_configured_contracts",
+            "test_contracts_are_exactly_the_documented_set"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+          "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+          "function_line": 143,
+          "function_ast_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+          "assertions": [
+            "assert real_tree_run.returncode == 0, real_tree_run.output",
+            "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+            "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_real_tree_keeps_every_contract"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "41865f758df66dac9c920b548b275c50070c958a9c112fc542e0cc0ce51ab586",
+      "sensitive_guard_resolution": {
+        "status": "READY",
+        "classification": "ORDINARY_VALID_PYTHON_TABLE_ASSERTION_PROPOSAL",
+        "target_kind": "python_module",
+        "consumer": "The tests import a valid ContractSpec table with exactly one entry removed; the module still defines every imported symbol. No compile/import bypass needed.",
+        "cause": "The documented-set test compares TOML ids with CONTRACTS. The real-tree named test compares import-linter's unchanged configured verdict set with the shortened CONTRACTS. Both are actual call-phase set assertions; removing one tuple item does not remove a module symbol or invalidly construct a ContractSpec.",
+        "outer_syntax": "PYTHON_AST_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "python_module",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/architecture/test_import_contracts.py",
+            "qualified_name": "test_contracts_are_exactly_the_documented_set",
+            "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 90,
+            "end_line": 95,
+            "ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+            "source": "def test_contracts_are_exactly_the_documented_set() -> None:\n    configured = _configured_contracts()\n    assert set(configured) == {spec.contract_id for spec in CONTRACTS}\n    for spec in CONTRACTS:\n        assert configured[spec.contract_id][\"name\"] == spec.name\n        assert configured[spec.contract_id][\"type\"] == spec.kind\n",
+            "assertions": [
+              "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+              "assert configured[spec.contract_id][\"name\"] == spec.name",
+              "assert configured[spec.contract_id][\"type\"] == spec.kind"
+            ]
+          },
+          {
+            "path": "tests/architecture/test_import_contracts.py",
+            "qualified_name": "test_the_real_tree_keeps_every_contract",
+            "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 143,
+            "end_line": 146,
+            "ast_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+            "source": "def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:\n    assert real_tree_run.returncode == 0, real_tree_run.output\n    assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output\n    assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output\n",
+            "assertions": [
+              "assert real_tree_run.returncode == 0, real_tree_run.output",
+              "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+              "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R0.M3",
+      "origin": {
+        "task": "R0",
+        "id": "M3",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 3
+      },
+      "description": "add `import trader.config` to src/trader/risk/__init__.py (plan R0)",
+      "requirement": "Original R0 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "src/trader/risk/__init__.py",
+      "base_sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n",
+        "new": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n\nimport trader.config\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "target_kind": "source_text",
+      "status": "READY",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. Appending import trader.config creates the forbidden edge out of trader.risk. The existing native test asserts returncode0 and all contractsKEPT. To qualify, later raw evidence must show the named AR-P-04-RISK contract BROKEN from precisely this edge, rather than a subprocess/import/parser startup error.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 0,
+        "historical_row_summary": "M3 | add `import trader.config` to src/trader/risk/__init__.py (plan R0) | KILLED | exit 1 | failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+        "original_row": {
+          "id": "M3",
+          "edit": "add `import trader.config` to src/trader/risk/__init__.py (plan R0)",
+          "path": "src/trader/risk/__init__.py",
+          "old": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n",
+          "new": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n\nimport trader.config\n",
+          "tests": [
+            "tests/architecture/test_import_contracts.py",
+            "tests/architecture/test_tripwires.py",
+            "tests/architecture/test_risk_static.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+            "source_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 143,
+            "assertions": [
+              "assert real_tree_run.returncode == 0, real_tree_run.output",
+              "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+              "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_risk_static.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+          "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+          "function_line": 143,
+          "function_ast_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+          "assertions": [
+            "assert real_tree_run.returncode == 0, real_tree_run.output",
+            "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+            "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_real_tree_keeps_every_contract"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "39411dbc08cf82439f2c98fd98f3209a8abb619700d063ec5ca923d30876d014",
+      "sensitive_guard_resolution": {
+        "status": "READY",
+        "classification": "EXPLICIT_SOURCE_TEXT_ARCHITECTURE_GRAPH_ASSERTION_PROPOSAL",
+        "target_kind": "source_text",
+        "consumer": "The target package source is input to import-linter's graph analysis, not a fabricated imported failing module. run_import_linter returns a LinterRun even when the analyzed contract is BROKEN.",
+        "cause": "Appending import trader.config creates the forbidden edge out of trader.risk. The existing native test asserts returncode0 and all contractsKEPT. To qualify, later raw evidence must show the named AR-P-04-RISK contract BROKEN from precisely this edge, rather than a subprocess/import/parser startup error.",
+        "required_future_native_evidence": "Same exact baseline and selectors, target syntax valid, import-linter graph analyzed, AR-P-04 risk contract explicitly BROKEN, actual primary call AssertionError, no unrelated import/fixture/setup error, unchanged complete source/private inventory after restoration.",
+        "outer_syntax": "PYTHON_AST_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "python_module",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/architecture/test_import_contracts.py",
+            "qualified_name": "test_the_real_tree_keeps_every_contract",
+            "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 143,
+            "end_line": 146,
+            "ast_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+            "source": "def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:\n    assert real_tree_run.returncode == 0, real_tree_run.output\n    assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output\n    assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output\n",
+            "assertions": [
+              "assert real_tree_run.returncode == 0, real_tree_run.output",
+              "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+              "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R0.M4",
+      "origin": {
+        "task": "R0",
+        "id": "M4",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 4
+      },
+      "description": "add `import random` in the clean risk fixture of test_risk_static.py (plan R0)",
+      "requirement": "Original R0 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "tests/architecture/test_risk_static.py",
+      "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "import math\nimport statistics\n",
+        "new": "import math\nimport random\nimport statistics\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged"
+      ],
+      "target_kind": "source_text",
+      "status": "READY",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. The named test requires exactly no findings for its clean snippet. Adding import random to that snippet is its intentional RSK-1 scanner input and gives an actual findings-vs-empty assertion, not a startup exception.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 0,
+        "historical_row_summary": "M4 | add `import random` in the clean risk fixture of test_risk_static.py (plan R0) | KILLED | exit 1 | failed: tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged",
+        "original_row": {
+          "id": "M4",
+          "edit": "add `import random` in the clean risk fixture of test_risk_static.py (plan R0)",
+          "path": "tests/architecture/test_risk_static.py",
+          "old": "import math\nimport statistics\n",
+          "new": "import math\nimport random\nimport statistics\n",
+          "tests": [
+            "tests/architecture/test_risk_static.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged",
+            "source_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+            "line": 524,
+            "assertions": [
+              "assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/architecture/test_risk_static.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged",
+          "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+          "function_line": 524,
+          "function_ast_sha256": "51d8c71e839ffa627192d8ec1738147ad10c7be9b96273b84d07d525512e08f6",
+          "assertions": [
+            "assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_clean_risk_fixture_is_not_flagged"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "5e4b10ee688e18370f83e6f92180abcc2022b9b983ab6320750a8f22e6b1ea81",
+      "sensitive_guard_resolution": {
+        "status": "READY",
+        "classification": "EMBEDDED_SOURCE_TEXT_SCANNER_ASSERTION_PROPOSAL",
+        "target_kind": "source_text",
+        "consumer": "Only the CLEAN_RISK_MODULE string changes. scan_text parses its contents and scan_risk_static reports the deliberate forbidden random import; the outer test module remains valid Python.",
+        "cause": "The named test requires exactly no findings for its clean snippet. Adding import random to that snippet is its intentional RSK-1 scanner input and gives an actual findings-vs-empty assertion, not a startup exception.",
+        "outer_syntax": "PYTHON_AST_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "source_text",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/architecture/test_risk_static.py",
+            "qualified_name": "test_the_clean_risk_fixture_is_not_flagged",
+            "file_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+            "line": 524,
+            "end_line": 525,
+            "ast_sha256": "51d8c71e839ffa627192d8ec1738147ad10c7be9b96273b84d07d525512e08f6",
+            "source": "def test_the_clean_risk_fixture_is_not_flagged() -> None:\n    assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []\n",
+            "assertions": [
+              "assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R0.M4b",
+      "origin": {
+        "task": "R0",
+        "id": "M4b",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 5
+      },
+      "description": "add `import random` to src/trader/risk/__init__.py (plan R0, real tree)",
+      "requirement": "Original R0 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "src/trader/risk/__init__.py",
+      "base_sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n",
+        "new": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n\nimport random\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+      ],
+      "target_kind": "source_text",
+      "status": "READY",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. The real-tree scanner test requires no rendered findings. A random import in risk/__init__.py must produce RSK-1 at exactly that file and an actual list-vs-empty call assertion. Native parser/import failures do not qualify.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 0,
+        "historical_row_summary": "M4b | add `import random` to src/trader/risk/__init__.py (plan R0, real tree) | KILLED | exit 1 | failed: tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+        "original_row": {
+          "id": "M4b",
+          "edit": "add `import random` to src/trader/risk/__init__.py (plan R0, real tree)",
+          "path": "src/trader/risk/__init__.py",
+          "old": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n",
+          "new": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n\nimport random\n",
+          "tests": [
+            "tests/architecture/test_risk_static.py",
+            "tests/architecture/test_tripwires.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+            "source_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+            "line": 605,
+            "assertions": [
+              "assert [finding.render() for finding in findings] == []"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/architecture/test_risk_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+          "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+          "function_line": 605,
+          "function_ast_sha256": "48cedc1c2c13fd76ae0c204ffb67a55ce739aafeb7fda94edb98789d67d5f247",
+          "assertions": [
+            "assert [finding.render() for finding in findings] == []"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "risk_files",
+            "test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "4d615c0ec263bd093a46cf8ac471006fe2ffec06909f747269dd2743bab56549",
+      "sensitive_guard_resolution": {
+        "status": "READY",
+        "classification": "EXPLICIT_SOURCE_TEXT_SCANNER_ASSERTION_PROPOSAL",
+        "target_kind": "source_text",
+        "consumer": "risk_files -> scan_files reads target bytes -> parse_source -> scan_risk_static; this oracle consumes source rather than executing the inserted random import.",
+        "cause": "The real-tree scanner test requires no rendered findings. A random import in risk/__init__.py must produce RSK-1 at exactly that file and an actual list-vs-empty call assertion. Native parser/import failures do not qualify.",
+        "required_future_native_evidence": "Actual RSK-1 forbidden random finding at src/trader/risk/__init__.py in the named AssertionError; valid outer target syntax; zero setup/collection/import errors; baseline/complete restore exact.",
+        "outer_syntax": "PYTHON_AST_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "python_module",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/architecture/test_risk_static.py",
+            "qualified_name": "test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+            "file_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+            "line": 605,
+            "end_line": 607,
+            "ast_sha256": "48cedc1c2c13fd76ae0c204ffb67a55ce739aafeb7fda94edb98789d67d5f247",
+            "source": "def test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark() -> None:\n    findings = scan_files(scan_risk_static, risk_files())\n    assert [finding.render() for finding in findings] == []\n",
+            "assertions": [
+              "assert [finding.render() for finding in findings] == []"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1.R1-M1",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M1",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 0
+      },
+      "description": "the risk.limits row back to class A, AI WRITE with set_risk_limits/get_risk_limits (plan R1)",
+      "requirement": "Original R1 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "src/trader/config/registry.py",
+      "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n",
+        "new": "        \"risk.limits.\",\n        KeyClass.A,\n        AiReach.WRITE,\n        \"RISK_PORTFOLIO\",\n        write_tool=\"set_risk_limits\",\n        write_roles=_RISK_GOVERNOR,\n        read_tools=frozenset({\"get_risk_limits\"}),\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+        "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+        "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai"
+      ],
+      "target_kind": "python_module",
+      "status": "BLOCKED",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. The namespace rule changes H/NEVER to A/WRITE while concrete risk.limits keys remain H. Its direct document-row test has an actual class assertion, but the other retained session-filter test calls default_registry -> Registry._check_definition, which collects REGISTRY_INVALID classH-vs-A issues and raises ConfigError on valid original registry construction. Preserve that semantic failure union rather than drop a selector.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 0,
+        "historical_row_summary": "R1-M1 | the risk.limits row back to class A, AI WRITE with set_risk_limits/get_risk_limits (plan R1) | KILLED | exit 1 | collect: tests/unit/config/test_risk_keys.py; failed: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]; failed: tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]; failed: tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]; failed: tests/unit/config/test_documented_names.py::test_no_registered_key_admits_that_its_name_is_only_proposed; failed: tests/unit/config/test_documented_names.py::test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document",
+        "original_row": {
+          "id": "R1-M1",
+          "edit": "the risk.limits row back to class A, AI WRITE with set_risk_limits/get_risk_limits (plan R1)",
+          "path": "src/trader/config/registry.py",
+          "old": "        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n",
+          "new": "        \"risk.limits.\",\n        KeyClass.A,\n        AiReach.WRITE,\n        \"RISK_PORTFOLIO\",\n        write_tool=\"set_risk_limits\",\n        write_roles=_RISK_GOVERNOR,\n        read_tools=frozenset({\"get_risk_limits\"}),\n",
+          "tests": [
+            "tests/unit/config/test_risk_keys.py",
+            "tests/unit/config/test_documented_names.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+            "source_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+            "line": 89,
+            "assertions": [
+              "assert token in rows, f\"GL 2.14 has no row for {token}\"",
+              "assert owner == rule.owner, f\"{token}: owner document differs\"",
+              "assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"",
+              "assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\""
+            ],
+            "raises_calls": []
+          },
+          {
+            "node": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai",
+            "source_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+            "line": 128,
+            "assertions": [
+              "assert key.cls is KeyClass.H",
+              "assert rule is not None",
+              "assert rule.ai_reach is AiReach.NEVER"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/unit/config/test_risk_keys.py",
+        "tests/unit/config/test_documented_names.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+          "path_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+          "function_line": 89,
+          "function_ast_sha256": "79aec3abe1229d89f63e53b564d2e019931525e0d2b0f338e97e635c41ac8d32",
+          "assertions": [
+            "assert token in rows, f\"GL 2.14 has no row for {token}\"",
+            "assert owner == rule.owner, f\"{token}: owner document differs\"",
+            "assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"",
+            "assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\""
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_gl_2_14_rows",
+            "_read",
+            "_token_of",
+            "test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai",
+          "path_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+          "function_line": 128,
+          "function_ast_sha256": "473ac89f34ae668a93337529430aeb4790f97ed8555ca184a738f65b4329fc0c",
+          "assertions": [
+            "assert key.cls is KeyClass.H",
+            "assert rule is not None",
+            "assert rule.ai_reach is AiReach.NEVER"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_session_filter_keys_are_class_h_and_never_ai"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "29fd356862921dd506c8b0c1d7c13cbd11288a46b444b9a7e07518480943a1ae",
+      "sensitive_guard_resolution": {
+        "status": "BLOCKED",
+        "classification": "SEMANTIC_EXCEPTION_REVIEW_AFTER_COMPILE_IMPORT_CONCERN_RESOLVED",
+        "target_kind": "python_module",
+        "consumer": "Native tests import and read NAMESPACE_RULES. _RISK_GOVERNOR is actually defined before the table, NamespaceRule is a plain valid dataclass, and the modified constructor remains syntax/binding valid. No source_text bypass is appropriate.",
+        "cause": "The namespace rule changes H/NEVER to A/WRITE while concrete risk.limits keys remain H. Its direct document-row test has an actual class assertion, but the other retained session-filter test calls default_registry -> Registry._check_definition, which collects REGISTRY_INVALID classH-vs-A issues and raises ConfigError on valid original registry construction. Preserve that semantic failure union rather than drop a selector.",
+        "expected_exception": {
+          "qualified_class": "trader.config.errors.ConfigError",
+          "structured_issues_required": {
+            "kind": "REGISTRY_INVALID",
+            "keys": "risk.limits.* keys only",
+            "detail_exact": "class H differs from the namespace row class A"
+          },
+          "message_precision": "Full aggregate message not observed; do not invent an exact list/order until native proof. Only this exact namespace contradiction qualifies for future row policy.",
+          "primary": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai",
+          "trace": "default_registry -> Registry.__init__ -> _adapter_of -> _check_definition -> ConfigError(issues)",
+          "path": "src/trader/config/registry.py",
+          "function": "Registry._check_definition"
+        },
+        "outer_syntax": "PYTHON_AST_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "python_module",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/unit/config/test_documented_names.py",
+            "qualified_name": "test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+            "file_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+            "line": 89,
+            "end_line": 96,
+            "ast_sha256": "79aec3abe1229d89f63e53b564d2e019931525e0d2b0f338e97e635c41ac8d32",
+            "source": "@pytest.mark.parametrize(\"rule\", NAMESPACE_RULES, ids=[rule.prefix for rule in NAMESPACE_RULES])\ndef test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14(rule: NamespaceRule) -> None:\n    rows = _gl_2_14_rows()\n    token = _token_of(rule)\n    assert token in rows, f\"GL 2.14 has no row for {token}\"\n    owner, cls, reach = rows[token]\n    assert owner == rule.owner, f\"{token}: owner document differs\"\n    assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"\n    assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\"\n",
+            "assertions": [
+              "assert token in rows, f\"GL 2.14 has no row for {token}\"",
+              "assert owner == rule.owner, f\"{token}: owner document differs\"",
+              "assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"",
+              "assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\""
+            ]
+          },
+          {
+            "path": "tests/unit/config/test_documented_names.py",
+            "qualified_name": "test_the_session_filter_keys_are_class_h_and_never_ai",
+            "file_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+            "line": 128,
+            "end_line": 134,
+            "ast_sha256": "473ac89f34ae668a93337529430aeb4790f97ed8555ca184a738f65b4329fc0c",
+            "source": "@pytest.mark.parametrize(\"name\", SESSION_FILTER_KEYS)\ndef test_the_session_filter_keys_are_class_h_and_never_ai(name: str) -> None:\n    registry = default_registry()\n    key = registry.resolve(name)\n    rule = registry.rule_for(name)\n    assert key.cls is KeyClass.H\n    assert rule is not None\n    assert rule.ai_reach is AiReach.NEVER\n",
+            "assertions": [
+              "assert key.cls is KeyClass.H",
+              "assert rule is not None",
+              "assert rule.ai_reach is AiReach.NEVER"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R2.R2-M1",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M1",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 0
+      },
+      "description": "a code removed: LIMIT_CVAR becomes an alias and leaves the catalogue (plan R2)",
+      "requirement": "Original R2 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "src/trader_domain/risk_codes.py",
+      "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    LIMIT_CVAR = \"RISK.LIMIT_CVAR\"\n",
+        "new": "    LIMIT_CVAR = \"RISK.LIMIT_CORRELATION\"\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+        "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+        "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. The named tests literally pin iteration values and catalogue length. The alias removes a distinct enumerated value and fails those real assertions; module-level CODE_KINDS/INDEX constructions iterate actual members and all referenced member names still exist. No compile/import exemption is needed.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 0,
+        "historical_row_summary": "R2-M1 | a code removed: LIMIT_CVAR becomes an alias and leaves the catalogue (plan R2) | KILLED | exit 1 | failed: tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place; failed: tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned; failed: tests/unit/risk/test_reason_codes.py::test_c6_every_phase_4_line_of_the_glossary_is_a_code_with_its_kind; failed: tests/unit/risk/test_reason_codes.py::test_c6_the_phase_4_lines_are_exactly_the_risk_codes_the_older_row_lacks",
+        "original_row": {
+          "id": "R2-M1",
+          "edit": "a code removed: LIMIT_CVAR becomes an alias and leaves the catalogue (plan R2)",
+          "path": "src/trader_domain/risk_codes.py",
+          "old": "    LIMIT_CVAR = \"RISK.LIMIT_CVAR\"\n",
+          "new": "    LIMIT_CVAR = \"RISK.LIMIT_CORRELATION\"\n",
+          "tests": [
+            "tests/unit/risk/test_reason_codes.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+            "source_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+            "line": 200,
+            "assertions": [
+              "assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED"
+            ],
+            "raises_calls": []
+          },
+          {
+            "node": "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned",
+            "source_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+            "line": 205,
+            "assertions": [
+              "assert len(RiskCode) == len(PINNED)",
+              "assert len(set(PINNED)) == len(PINNED)"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/unit/risk/test_reason_codes.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+          "path_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+          "function_line": 200,
+          "function_ast_sha256": "52d6c966743a7d8925c7f694e28f13255ece95ddf5fe5f07c9d4af8ee119d691",
+          "assertions": [
+            "assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned",
+          "path_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+          "function_line": 205,
+          "function_ast_sha256": "cf4da2ca9f24e90a3d93ba7181c1fd33191d3e3435e9bd39942dfcdb03725fe5",
+          "assertions": [
+            "assert len(RiskCode) == len(PINNED)",
+            "assert len(set(PINNED)) == len(PINNED)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_c3_a_new_code_is_appended_and_pinned"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "ee9925e10f2561bd92ca11f9f5a4a99b47724077c1b26286a6f637dd7d097cbf",
+      "sensitive_guard_resolution": {
+        "status": "READY",
+        "classification": "ORDINARY_VALID_ENUM_VALUE_ASSERTION_PROPOSAL",
+        "target_kind": "python_module",
+        "consumer": "RiskCode is an ordinary undecorated StrEnum; replacing LIMIT_CVAR's value with existing LIMIT_CORRELATION retains the member name and makes an alias, with no @unique startup guard.",
+        "cause": "The named tests literally pin iteration values and catalogue length. The alias removes a distinct enumerated value and fails those real assertions; module-level CODE_KINDS/INDEX constructions iterate actual members and all referenced member names still exist. No compile/import exemption is needed.",
+        "outer_syntax": "PYTHON_AST_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "python_module",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/unit/risk/test_reason_codes.py",
+            "qualified_name": "test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+            "file_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+            "line": 200,
+            "end_line": 202,
+            "ast_sha256": "52d6c966743a7d8925c7f694e28f13255ece95ddf5fe5f07c9d4af8ee119d691",
+            "source": "def test_c2_the_catalogue_keeps_every_pinned_code_in_its_place() -> None:\n    \"\"\"Nothing is removed, renamed, re-spelled or moved (GLOSSARY 2.12: append-only).\"\"\"\n    assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED\n",
+            "assertions": [
+              "assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED"
+            ]
+          },
+          {
+            "path": "tests/unit/risk/test_reason_codes.py",
+            "qualified_name": "test_c3_a_new_code_is_appended_and_pinned",
+            "file_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+            "line": 205,
+            "end_line": 207,
+            "ast_sha256": "cf4da2ca9f24e90a3d93ba7181c1fd33191d3e3435e9bd39942dfcdb03725fe5",
+            "source": "def test_c3_a_new_code_is_appended_and_pinned() -> None:\n    assert len(RiskCode) == len(PINNED)\n    assert len(set(PINNED)) == len(PINNED)\n",
+            "assertions": [
+              "assert len(RiskCode) == len(PINNED)",
+              "assert len(set(PINNED)) == len(PINNED)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R2.R2-M5",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M5",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 6
+      },
+      "description": "a balance field added to AiRiskView (plan R2)",
+      "requirement": "Original R2 mutation row; H4 reapplication PLAN.md:1432-1436",
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    headroom: tuple[LimitHeadroom, ...]\n",
+        "new": "    headroom: tuple[LimitHeadroom, ...]\n    wallet_balance: ExactDecimal | None = None\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "ROOT_INDEPENDENT_REVIEW_PENDING_METADATA_ONLY. Adding wallet_balance is valid Pydantic model syntax/schema. The existing AiRiskView case fails is_money_name(name) in the actual assertion, while LimitHeadroom/FeasibilityAnswer remain controls. This is a money-boundary field oracle, not an incidental import failure.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 0,
+        "historical_row_summary": "R2-M5 | a balance field added to AiRiskView (plan R2) | KILLED | exit 1 | failed: tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field[AiRiskView]",
+        "original_row": {
+          "id": "R2-M5",
+          "edit": "a balance field added to AiRiskView (plan R2)",
+          "path": "src/trader_domain/risk_verdict.py",
+          "old": "    headroom: tuple[LimitHeadroom, ...]\n",
+          "new": "    headroom: tuple[LimitHeadroom, ...]\n    wallet_balance: ExactDecimal | None = None\n",
+          "tests": [
+            "tests/unit/risk/test_records.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field",
+            "source_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+            "line": 611,
+            "assertions": [
+              "assert not is_money_name(name), name",
+              "assert \"bench\" not in name.lower(), name",
+              "assert \"key\" not in name.lower(), name"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/unit/risk/test_records.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field",
+          "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+          "function_line": 611,
+          "function_ast_sha256": "8faf73bb70c47e681c28a1767f36721da682aa9e1fddf4da961cc9ab827281c8",
+          "assertions": [
+            "assert not is_money_name(name), name",
+            "assert \"bench\" not in name.lower(), name",
+            "assert \"key\" not in name.lower(), name"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_ai_view_has_no_money_named_and_no_benchmark_field"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": true,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [
+          "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+        ],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "candidate_mutant_sha256": "3f5e00f3a04689f372e36043a1e70f8e90ac2f0d126a2ceb9f72dd19423fb7cf",
+      "sensitive_guard_resolution": {
+        "status": "READY",
+        "classification": "ORDINARY_VALID_MODEL_FIELD_ASSERTION_PROPOSAL",
+        "target_kind": "python_module",
+        "consumer": "AiRiskView accepts an additional valid ExactDecimal|None defaultNone field; that annotation is already defined in the same module. The named test iterates actual model.model_fields.",
+        "cause": "Adding wallet_balance is valid Pydantic model syntax/schema. The existing AiRiskView case fails is_money_name(name) in the actual assertion, while LimitHeadroom/FeasibilityAnswer remain controls. This is a money-boundary field oracle, not an incidental import failure.",
+        "outer_syntax": "PYTHON_AST_VALID",
+        "no_blanket_compile_or_import_error_acceptance": true,
+        "actual_native_execution": false,
+        "original_target_kind": "python_module",
+        "original_selectors_and_exact_payload_preserved": true,
+        "references": [
+          {
+            "path": "tests/unit/risk/test_records.py",
+            "qualified_name": "test_the_ai_view_has_no_money_named_and_no_benchmark_field",
+            "file_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+            "line": 611,
+            "end_line": 615,
+            "ast_sha256": "8faf73bb70c47e681c28a1767f36721da682aa9e1fddf4da961cc9ab827281c8",
+            "source": "@pytest.mark.parametrize(\"model\", [AiRiskView, LimitHeadroom, FeasibilityAnswer])\ndef test_the_ai_view_has_no_money_named_and_no_benchmark_field(model: type[BaseModel]) -> None:\n    for name in model.model_fields:\n        assert not is_money_name(name), name\n        assert \"bench\" not in name.lower(), name\n        assert \"key\" not in name.lower(), name\n",
+            "assertions": [
+              "assert not is_money_name(name), name",
+              "assert \"bench\" not in name.lower(), name",
+              "assert \"key\" not in name.lower(), name"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "fresh_kill_credit": 0,
+  "phase_acceptance": false
+}

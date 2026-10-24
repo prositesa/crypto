@@ -297,7 +297,6 @@ def main() -> int:
         save(EVIDENCE / "results.json", report)
 
     def run_pytest(label, targets, target):
-        inside(Path("/scratch"), label).mkdir(parents=True, exist_ok=False)
         removed = clean_private_bytecode(WORK)
         proof_path, xml_path, gate_path, child_request = [EVIDENCE / (label + suffix) for suffix in (".imports.json", ".xml", ".gate.json", ".request.json")]
         for path in (proof_path, xml_path, gate_path, child_request):
@@ -307,6 +306,7 @@ def main() -> int:
         if target is not None:
             expected[target["path"]] = target["sha256"]
         save(child_request, {"expected_private_inventory": expected, "target": target, "removed_private_bytecode": removed, "targets": targets}, exclusive=True)
+        inside(Path("/scratch"), label).mkdir(parents=True, exist_ok=False)
         # Preserve gate recorder/verbosity/leg semantics; isolate basetemp per fresh child.
         argv = gate.leg_command(str(gate_path), ["-p", "no:cacheprovider", f"--basetemp=/scratch/{label}/basetemp", f"--junitxml={xml_path}", *targets])
         argv = [gate.VENV_PYTHON, "/harness/fresh_pytest.py", str(child_request), str(proof_path), *argv[3:]]

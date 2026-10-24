@@ -1,0 +1,1489 @@
+{
+  "status": "ORIGINAL24_PROPOSALS_PRESERVED_NO_SILENT_PROMOTION",
+  "rows": [
+    {
+      "id": "R0.M5",
+      "origin": {
+        "task": "R0",
+        "id": "M5",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 6
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n",
+        "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/risk/__init__.py\", \"SCOPE-TRADE\", \"defines place_order\",\n        \"ARCHITECTURE AR-P-04\", \"mutation\",\n    ),\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+        "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+        "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+          "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+          "function_line": 169,
+          "function_ast_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+          "assertions": [
+            "assert [f\"{grant.path} [{grant.rule}] {grant.detail}\" for grant in stale] == []"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+          "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+          "function_line": 307,
+          "function_ast_sha256": "6c8e5892a9ef277529f5dbb862b69fbd72b5e13710201e143b26c00289103982",
+          "assertions": [
+            "assert rows == sorted(PHASE_4_LATER_ROWS)",
+            "assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2",
+            "assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "AMENDMENT_AWARE_MAPPING",
+      "same_obligation_rationale": "R11 completed the two permitted SCOPE-LATER grants. Append the forbidden trade grant without removing either approved grant; the original no-trade-grant obligation still applies.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R0.M14",
+      "origin": {
+        "task": "R0",
+        "id": "M14",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 15
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n",
+        "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n    PHASE_2_GRANTS[0],\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+        "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+        "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+          "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+          "function_line": 298,
+          "function_ast_sha256": "4daa78979f5c31f34d6fd804e5ad49aa6cbda1998d0f72a3b8d9c9fb04cce60d",
+          "assertions": [
+            "assert (PROJECT_ROOT / grant.path).is_file(), grant.path",
+            "assert \"AR-P-04\" in grant.document, grant",
+            "assert grant.reason.strip(), grant"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_phase_4_grants_name_a_file_that_exists_and_a_document"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+          "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+          "function_line": 307,
+          "function_ast_sha256": "6c8e5892a9ef277529f5dbb862b69fbd72b5e13710201e143b26c00289103982",
+          "assertions": [
+            "assert rows == sorted(PHASE_4_LATER_ROWS)",
+            "assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2",
+            "assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "AMENDMENT_AWARE_MAPPING",
+      "same_obligation_rationale": "Retain the native two-grant table and append the Phase2 network grant; the no-restricted-grant identity fence remains the original oracle.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R1.R1-M3",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 6
+      },
+      "path": "src/trader/config/consistency.py",
+      "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_hard_limits",
+        "old": "        *ordering_contradictions(values, (VERDICT_AGE_ORDERING,)),\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key",
+          "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+          "function_line": 612,
+          "function_ast_sha256": "851febe217af884044aa45ee894c352da271ee18a96dffd9c2de9faeb69b3462",
+          "assertions": [
+            "assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]",
+            "assert f\"rule {rule} \" in issues[0].detail",
+            "assert larger in issues[0].detail",
+            "assert check_consistency({smaller: bound, larger: bound}) == []",
+            "assert check_consistency({smaller: _above(bound)}) == []",
+            "assert isinstance(value, Decimal)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_above",
+            "test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Rule10 now has a named constant plus its own evaluation call. Remove that call rather than deleting a declaration and causing NameError.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R1.R1-M3b",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3b",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 7
+      },
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "limit_contradictions",
+        "old": "    if gross is None or leverage is None or margin is None or gross <= leverage * margin:\n",
+        "new": "    if True:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+          "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+          "function_line": 624,
+          "function_ast_sha256": "5d5b9d984808e3eab8e7cb64839ade4b06072f233e35174277377df29698d1bb",
+          "assertions": [
+            "assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, gross)]",
+            "assert \"rule 8 \" in issues[0].detail",
+            "assert check_consistency({gross: D(\"3.0\"), **budget}) == []",
+            "assert check_consistency({gross: D(100), leverage: 5}) == []"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The margin product rule moved to the shared L0 definition; returning existing ordering findings unconditionally drops only rule8.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R1.R1-M3c",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3c",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 8
+      },
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ordering_contradictions",
+        "old": "if smaller is not None and larger is not None and smaller > larger:",
+        "new": "if smaller is not None and larger is not None and smaller >= larger:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+        "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+        "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+          "function_line": 335,
+          "function_ast_sha256": "a708dbe47aed9a797d8682306f42515f662ccbb011462cb2975d7d69de1beb1e",
+          "assertions": [
+            "assert settings.version_of(key) == 1",
+            "assert error.kinds == {IssueKind.CLASS_VIOLATION}, actor.kind",
+            "assert error.reason_codes == (\"SYS.CLASS_VIOLATION\",)"
+          ],
+          "pytest_raises": [
+            "pytest.raises(ConfigError)"
+          ],
+          "local_test_helper_closure": [
+            "accepted",
+            "json_of",
+            "refused",
+            "test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4",
+          "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+          "function_line": 348,
+          "function_ast_sha256": "25a03a748535912b905cdce3d0f0c8168ec91fb659c88d2a4d3819295f8cd110",
+          "assertions": [
+            "assert settings.values[key.name] == D(\"25000\")"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "accepted",
+            "test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The exact shared ordering comparison moved from configuration to L0. Equality is still admissible.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R1.R1-M3d",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3d",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 9
+      },
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    *(LimitOrdering(4, _PER_TRADE, family_key(f, \"max_risk_fraction\")) for f in LIMIT_FAMILIES),\n",
+        "new": "    *(LimitOrdering(4, _PER_TRADE, family_key(f, \"max_risk_fraction\")) for f in LIMIT_FAMILIES[:4]),\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key",
+          "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+          "function_line": 612,
+          "function_ast_sha256": "851febe217af884044aa45ee894c352da271ee18a96dffd9c2de9faeb69b3462",
+          "assertions": [
+            "assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]",
+            "assert f\"rule {rule} \" in issues[0].detail",
+            "assert larger in issues[0].detail",
+            "assert check_consistency({smaller: bound, larger: bound}) == []",
+            "assert check_consistency({smaller: _above(bound)}) == []",
+            "assert isinstance(value, Decimal)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_above",
+            "test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Family rule4 is now declared once in L0 using family_key; restrict the same iteration to the first four families.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R1.R1-M4",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M4",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 10
+      },
+      "path": "src/trader/config/settings.py",
+      "base_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_check_row",
+        "old": "elif rule is not None and rule.human_rows_only and row.actor.kind is not ActorKind.HUMAN:",
+        "new": "elif rule is not None and rule.human_rows_only and row.actor.kind is ActorKind.AI:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+          "function_line": 335,
+          "function_ast_sha256": "a708dbe47aed9a797d8682306f42515f662ccbb011462cb2975d7d69de1beb1e",
+          "assertions": [
+            "assert settings.version_of(key) == 1",
+            "assert error.kinds == {IssueKind.CLASS_VIOLATION}, actor.kind",
+            "assert error.reason_codes == (\"SYS.CLASS_VIOLATION\",)"
+          ],
+          "pytest_raises": [
+            "pytest.raises(ConfigError)"
+          ],
+          "local_test_helper_closure": [
+            "accepted",
+            "json_of",
+            "refused",
+            "test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Namespace metadata replaced the duplicated HUMAN_ONLY_PREFIXES guard. AI already fails the preceding branch, so accepting SYSTEM is the identical fault.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R1.R1-M4b",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M4b",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 11
+      },
+      "path": "src/trader/config/registry.py",
+      "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    NamespaceRule(\n        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n        note=\"user-owned hard limits: M\u00a710, M\u00a725, M\u00a738; RULES-PRECEDENCE resolved 2\",\n        human_rows_only=True,\n    ),",
+        "new": "    NamespaceRule(\n        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n        note=\"user-owned hard limits: M\u00a710, M\u00a725, M\u00a738; RULES-PRECEDENCE resolved 2\",\n        human_rows_only=False,\n    ),",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+          "function_line": 335,
+          "function_ast_sha256": "a708dbe47aed9a797d8682306f42515f662ccbb011462cb2975d7d69de1beb1e",
+          "assertions": [
+            "assert settings.version_of(key) == 1",
+            "assert error.kinds == {IssueKind.CLASS_VIOLATION}, actor.kind",
+            "assert error.reason_codes == (\"SYS.CLASS_VIOLATION\",)"
+          ],
+          "pytest_raises": [
+            "pytest.raises(ConfigError)"
+          ],
+          "local_test_helper_closure": [
+            "accepted",
+            "json_of",
+            "refused",
+            "test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "A misspelled HUMAN-only prefix formerly bypassed only the special actor rule. Native metadata now holds that rule on the risk.limits namespace. Disable its flag while keeping the namespace spelled correctly, so this remains an actor assertion rather than a registry/import fault.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R2.R2-M4",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M4",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 4
+      },
+      "path": "src/trader_domain/canonical_json.py",
+      "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "canonical_bytes",
+        "old": "        sort_keys=True,\n",
+        "new": "        sort_keys=False,\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+        "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+        "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+          "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+          "function_line": 80,
+          "function_ast_sha256": "4956d195c88e4d36e35bd9033fab0471644e32c064cafdb6b4e032c656f7fbfd",
+          "assertions": [
+            "assert canonical_json(value) == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'",
+            "assert canonical_json(dict(reversed(list(value.items())))) == canonical_json(value)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_canonical_text_sorts_keys_and_has_no_white_space"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text",
+          "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+          "function_line": 137,
+          "function_ast_sha256": "9429ca8fbdcb9d811e49feb88e71427a6aa6f712f30fd0a98d370995dcfa38e5",
+          "assertions": [
+            "assert content_hash(value) == expected",
+            "assert content_hash(dict(reversed(list(value.items())))) == expected"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_content_hash_is_the_sha256_of_the_canonical_text"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "SHARED_KERNEL_TWO_DISTINCT_CALLER_ORACLES",
+      "same_obligation_rationale": "Both risk record encoding and trade_intent_id now delegate to the one canonical encoder. Disabling sorting in canonical_bytes is the same original operation; each row retains its distinct record-text or golden-intent-id primary oracle. The two rows share one current kernel mutation and are not two new H4-own designs.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "R2-M4/M4b share one canonical encoder edit with two caller oracles: union their original selectors/primaries and preserve alias attribution; do not credit as two distinct complete target mutations or two new own designs.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R2.R2-M4b",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M4b",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 5
+      },
+      "path": "src/trader_domain/canonical_json.py",
+      "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "canonical_bytes",
+        "old": "        sort_keys=True,\n",
+        "new": "        sort_keys=False,\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+          "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+          "function_line": 481,
+          "function_ast_sha256": "36642a972f53fb134b730603e681ef1a7f91c05d0ec00dc990f00116ab15f49d",
+          "assertions": [
+            "assert text == GOLDEN_KEY_TEXT",
+            "assert _oracle_id(key) == GOLDEN_ID",
+            "assert make_intent().intent_id == GOLDEN_ID",
+            "assert trade_intent_id(make_intent().intent_key) == GOLDEN_ID",
+            "assert make_intent().intent_id != RETIRED_V1_ID"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_key_fields",
+            "_oracle_id",
+            "test_the_golden_intent_id"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id",
+          "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+          "function_line": 519,
+          "function_ast_sha256": "18dcc7b4f254ff0b9b1dc1eb258c95a36319f3ab35295cf69831497e66dacdfe",
+          "assertions": [
+            "assert changed.intent_id != GOLDEN_ID",
+            "assert changed.intent_id == _oracle_id(_key_fields(changed))"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_key_fields",
+            "_oracle_id",
+            "test_every_key_field_changes_the_id"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "SHARED_KERNEL_TWO_DISTINCT_CALLER_ORACLES",
+      "same_obligation_rationale": "Both risk record encoding and trade_intent_id now delegate to the one canonical encoder. Disabling sorting in canonical_bytes is the same original operation; each row retains its distinct record-text or golden-intent-id primary oracle. The two rows share one current kernel mutation and are not two new H4-own designs.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "R2-M4/M4b share one canonical encoder edit with two caller oracles: union their original selectors/primaries and preserve alias attribution; do not credit as two distinct complete target mutations or two new own designs.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R2.R2-M8",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M8",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 9
+      },
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ApprovedOrderIntent.verify",
+        "old": "        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():\n",
+        "new": "        if self.approval_hash == UNSEALED:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+        "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+        "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+          "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+          "function_line": 545,
+          "function_ast_sha256": "ef03d6f8313a1c4c973f81a5d05024a2b4d86a5db2aae1f4d568f5f66cc0f05a",
+          "assertions": [],
+          "pytest_raises": [
+            "pytest.raises(RecordIntegrityError)",
+            "pytest.raises(RecordIntegrityError)"
+          ],
+          "local_test_helper_closure": [
+            "test_a_hand_built_approval_with_a_wrong_hash_is_refused"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused",
+          "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+          "function_line": 553,
+          "function_ast_sha256": "b71dc87c427d04dc747431d91e5a8a679b488358da5acb08859f9ade05419f33",
+          "assertions": [],
+          "pytest_raises": [
+            "pytest.raises(RecordIntegrityError)",
+            "pytest.raises(RecordIntegrityError, match=\"rules\")"
+          ],
+          "local_test_helper_closure": [
+            "test_an_approval_changed_after_sealing_is_refused"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "A later protection approval added a second identical hash check. Scope this original row to ApprovedOrderIntent.verify; do not mutate the protection class.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R2.R2-M11",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M11",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 12
+      },
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskLimitSet.content_hash",
+        "old": "        return limit_values_hash(LIMIT_SET_VERSION, self.to_values())\n",
+        "new": "        return limit_values_hash(LIMIT_SET_VERSION, {**self.to_values(), \"status\": self.status})\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+        "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+        "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+          "path_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+          "function_line": 309,
+          "function_ast_sha256": "f2874b4e02308fa40d1ee57381b146d544b5df1cef3a1dbe0424b5195654192f",
+          "assertions": [
+            "assert make_limits().content_hash == _oracle_hash(LIMIT_VALUES)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_canonical",
+            "_oracle_hash",
+            "test_the_hash_is_the_sha256_of_the_sorted_canonical_values"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status",
+          "path_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+          "function_line": 319,
+          "function_ast_sha256": "a517a745b41ef7a6fe4da5dcf999da5d99b185eeefee56599e196be95a2d80da",
+          "assertions": [
+            "assert isinstance(value, Decimal)",
+            "assert make_limits({SHARE_KEY: padded}).content_hash == make_limits().content_hash",
+            "assert confirmed.content_hash == make_limits().content_hash"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_hash_names_the_numbers_not_their_spelling_or_the_status"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The property now delegates to limit_values_hash and no longer imports content_hash. Include status in its already-canonicalized payload without adding a foreign import; both original fixed-number hash and status-independence assertions detect the same forbidden status coupling.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R3.R3-M10",
+      "origin": {
+        "task": "R3",
+        "id": "R3-M10",
+        "catalogue": ".cache/p4-impl/R3/mutations.json",
+        "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+        "row_index": 11
+      },
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_level_notional",
+        "old": "        return _ARITHMETIC.multiply(quantity, contract_size)\n",
+        "new": "        return _ARITHMETIC.multiply(quantity, price)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+        "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+        "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+          "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+          "function_line": 744,
+          "function_ast_sha256": "b2ccfa82b5065600304aa3362081d827d6246e1fbe4d1466dc8966afb9d4b0dc",
+          "assertions": [
+            "assert sample is not None",
+            "assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)",
+            "assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (\n        bid_notional,\n        ask_notional,\n    )",
+            "assert (sample.best_bid, sample.best_ask) == (bids[0][0], asks[0][0])",
+            "assert sample.bid_complete is (whole or reaches_edge_bid)",
+            "assert sample.band_fraction == DEPTH_BAND_FRACTION"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_band_oracle",
+            "levels",
+            "test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band",
+          "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+          "function_line": 778,
+          "function_ast_sha256": "42caf288e58445e709202c3f2f99d2f0d1e8a6f5b73e9a34789ff011244696a6",
+          "assertions": [
+            "assert sample is not None",
+            "assert not sample.bid_complete",
+            "assert not sample.ask_complete",
+            "assert sample.bid_quantity == sum((q for _, q in levels(body[\"bids\"])), Decimal(0))"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "levels",
+            "test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The inverse branch moved into _level_notional. Replace contract size with price only inside that branch, leaving linear None handling intact. This implements price*contracts on COIN-M with a real numeric oracle rather than an incidental None TypeError.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R3.R3-M15",
+      "origin": {
+        "task": "R3",
+        "id": "R3-M15",
+        "catalogue": ".cache/p4-impl/R3/mutations.json",
+        "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+        "row_index": 16
+      },
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "InstrumentRiskSpec._segment_problems",
+        "old": "            elif not required and value is not None:\n",
+        "new": "            elif not required and value is not None and name != \"contract size\":\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value",
+          "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+          "function_line": 205,
+          "function_ast_sha256": "8fa2028b18ea21d9786e8887b261008273ce1e447444a8a3c5a6cd210cf70375",
+          "assertions": [],
+          "pytest_raises": [
+            "pytest.raises(ValidationError)"
+          ],
+          "local_test_helper_closure": [
+            "test_a_spec_refuses_a_contradiction_or_a_bad_value"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Segment rules now validate contract size/value/minimum-notional together. Skip only the prohibition on unrequired contract size; retain all required-size and other-field checks.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R4.R4-O7",
+      "origin": {
+        "task": "R4",
+        "id": "R4-O7",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 23
+      },
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "loss_per_unit",
+        "old": "    entry_fee = max(_ZERO, Fraction(costs.entry_fee_rate))\n",
+        "new": "    entry_fee = Fraction(costs.entry_fee_rate)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1238,
+          "function_ast_sha256": "98780326cf40fd4eaf7f61c393193f5e4493ce8182c2914ab51a09b9046279a2",
+          "assertions": [
+            "assert loss(\"-0.0001\") == loss(\"0\") == Decimal(\"5.0475\")"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "costs",
+            "test_a_fee_rebate_never_lowers_the_loss"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The loss formula extracted a carry variable, but entry-fee rebates must still be clamped to zero before use.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R4.R4-O9",
+      "origin": {
+        "task": "R4",
+        "id": "R4-O9",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 25
+      },
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "loss_per_unit",
+        "old": "    return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))\n",
+        "new": "    return _snap(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee), MONEY_QUANTUM, ROUND_FLOOR)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1252,
+          "function_ast_sha256": "709c590674f42482c0e8f1fd84ac998d87aad5f91ea134348c468f9006521378",
+          "assertions": [
+            "assert per_contract == Decimal(\"1.81818182\")",
+            "assert coin_loss == Decimal(\"0.00011785\")",
+            "assert exact_usd == 7 * Fraction(100) * 2_000 / 110_000",
+            "assert 7 * Fraction(per_contract) >= exact_usd"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "costs",
+            "test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "H2 moved the inverse per-contract expression to the exact adverse formula. Keep that repaired expression and mutate only its upward quantization into floor.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R4.R4-A4",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A4",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 37
+      },
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "okx_isolated_line",
+        "old": "    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)\n",
+        "new": "    return collateral, Fraction(tier.maint_margin_ratio)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1448,
+          "function_ast_sha256": "a2ee33b54e3c293eee30dd38ec60197c28c6daa9f592e8cd8f03dacd87286497",
+          "assertions": [
+            "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        Decimal(price),\n        tier_index,\n        evaluations,\n    )",
+            "assert residual == 0",
+            "assert oracle_tier_of(oracle_tiers(table), size) == tier_index",
+            "assert Fraction(Decimal(price)) == toward_entry(root, Fraction(Decimal(tick)), sign)",
+            "assert root is not None",
+            "assert value is not None",
+            "assert root is not None",
+            "assert margin.denominator == 1 or (margin * 10**8).denominator == 1"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_base_quantity",
+            "_opening_margin",
+            "_terms",
+            "_venue_estimate",
+            "test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1522,
+          "function_ast_sha256": "4c70f5762c577a14a4d72c7608ded55086ea6f3455d1d1016b5022caf44940e7",
+          "assertions": [
+            "assert okx == usd_m"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_terms",
+            "test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "Drop OKX taker fee from its maintenance rate. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R4.R4-A5",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A5",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 38
+      },
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "okx_isolated_line",
+        "old": "    if tier.cum != 0:\n        return None\n",
+        "new": "    if False:\n        return None\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1574,
+          "function_ast_sha256": "1fecb1333f69332f90e5f0e496812e36c105f91e526fdfb271b1d1fc92f8d45e",
+          "assertions": [
+            "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.CALC_FAILURE,\n        None,\n        0,\n        1,\n    )"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_terms",
+            "test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "Accept an unsupported OKX maintenance deduction. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R4.R4-A6",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A6",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 39
+      },
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "okx_isolated_line",
+        "old": "    collateral = margin + Fraction(terms.extra_margin)\n",
+        "new": "    collateral = margin\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1448,
+          "function_ast_sha256": "a2ee33b54e3c293eee30dd38ec60197c28c6daa9f592e8cd8f03dacd87286497",
+          "assertions": [
+            "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        Decimal(price),\n        tier_index,\n        evaluations,\n    )",
+            "assert residual == 0",
+            "assert oracle_tier_of(oracle_tiers(table), size) == tier_index",
+            "assert Fraction(Decimal(price)) == toward_entry(root, Fraction(Decimal(tick)), sign)",
+            "assert root is not None",
+            "assert value is not None",
+            "assert root is not None",
+            "assert margin.denominator == 1 or (margin * 10**8).denominator == 1"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_base_quantity",
+            "_opening_margin",
+            "_terms",
+            "_venue_estimate",
+            "test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+          "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+          "function_line": 404,
+          "function_ast_sha256": "1b9f7741f1f3c3a171b3083f86c97c8b0a49aaa86af28d5acf3070e91c11308d",
+          "assertions": [
+            "assert held + sign * base * (root - entry) == due",
+            "assert estimate.status is LiquidationStatus.PRICE",
+            "assert estimate.price is not None",
+            "assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)",
+            "assert value is not None",
+            "assert root is not None",
+            "assert sign > 0",
+            "assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)",
+            "assert model is MarginModel.BYBIT_LINEAR"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_price",
+            "_text",
+            "_wallet",
+            "test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "Drop OKX extra collateral. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R4.R4-A16",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A16",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 49
+      },
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "opening_cost",
+        "old": "    if margin_model in VENUE_ROWS:\n",
+        "new": "    if False:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1732,
+          "function_ast_sha256": "703b27da31e3e92900c0c047a28bf731eb7893fdee5fa473188d9b2c5c2cdca6",
+          "assertions": [],
+          "pytest_raises": [
+            "pytest.raises(ValueError, match=\"no cost-to-open row\")"
+          ],
+          "local_test_helper_closure": [
+            "test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "H2 extracted the exact pre-rounding cost kernel (now named opening_cost in the combined native API). Disable venue-row refusal in opening_cost, through which native cost_to_open delegates; never replace the current numeric formula.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R4.R4-A18",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A18",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 51
+      },
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "        MarginModel.BYBIT_LINEAR: bybit_isolated_line,\n        MarginModel.OKX_SWAP: okx_isolated_line,\n",
+        "new": "        MarginModel.BYBIT_LINEAR: okx_isolated_line,\n        MarginModel.OKX_SWAP: bybit_isolated_line,\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1448,
+          "function_ast_sha256": "a2ee33b54e3c293eee30dd38ec60197c28c6daa9f592e8cd8f03dacd87286497",
+          "assertions": [
+            "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        Decimal(price),\n        tier_index,\n        evaluations,\n    )",
+            "assert residual == 0",
+            "assert oracle_tier_of(oracle_tiers(table), size) == tier_index",
+            "assert Fraction(Decimal(price)) == toward_entry(root, Fraction(Decimal(tick)), sign)",
+            "assert root is not None",
+            "assert value is not None",
+            "assert root is not None",
+            "assert margin.denominator == 1 or (margin * 10**8).denominator == 1"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_base_quantity",
+            "_opening_margin",
+            "_terms",
+            "_venue_estimate",
+            "test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers",
+          "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+          "function_line": 1496,
+          "function_ast_sha256": "51f4f1acf8dd240a9c8d26642381308cb01f8f5c5482298051aab9476c356775",
+          "assertions": [
+            "assert estimate(BYBIT, _terms(BYBIT_TAKER, \"0\")) == estimate(USDM, None)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_terms",
+            "test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The old Bybit/OKX conditional dispatch became a native frozen _LINES mapping. Swap only those two function values; preserve the Kraken line and all held native numeric bodies.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R5.A2",
+      "origin": {
+        "task": "R5",
+        "id": "A2",
+        "catalogue": ".cache/p4-impl/R5/mutations.json",
+        "sha256": "e470ef5e19a15f46f316ebdd52f49f98feb4fe095d61e2214e1119c2130a9518",
+        "row_index": 13
+      },
+      "path": "src/trader_domain/risk_stats.py",
+      "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    steps = math.floor(low / step)\n",
+        "new": "    steps = math.floor(high / step)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+        "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+        "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+          "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+          "function_line": 1040,
+          "function_ast_sha256": "cf525c0859daf683ef494cac92f4bed01b3b21236d8dd12d69dfaf9591c3ae16",
+          "assertions": [
+            "assert max_add_under_cvar(model, {}, candidate, budget=Decimal(\"6999999.99999999\")) == 6",
+            "assert max_add_under_cvar(model, {}, candidate, budget=Decimal(7_000_000)) == 7"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_cv02_the_answer_is_the_feasible_end_floored_to_the_step"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step",
+          "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+          "function_line": 1021,
+          "function_ast_sha256": "5566411b442d4950f6bcc5338d30b17a6680340f256b39a1bdb1145a72b806b3",
+          "assertions": [
+            "assert Decimal(0) < quantity < Decimal(500)",
+            "assert quantity % step == 0",
+            "assert used(quantity) <= budget < used(quantity + step)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_cv02_the_bisection_is_maximal_within_one_step"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The bisection output now names its step count and checks the next step for maximality. Select the infeasible high end instead of the feasible low end, preserving the native maximality check.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R6.R6-O2",
+      "origin": {
+        "task": "R6",
+        "id": "R6-O2",
+        "catalogue": ".cache/p4-impl/R6/mutations.json",
+        "sha256": "292e4ca1bc2130ced9415b6cbe0cab54b21c333bd9402c73dabc4b1a08791caf",
+        "row_index": 8
+      },
+      "path": "src/trader_domain/risk_sizing.py",
+      "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "add_on_loss_side",
+        "old": "    return sign * (mark - combined) < 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0\n",
+        "new": "    return sign * (mark - combined) > 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down",
+          "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+          "function_line": 852,
+          "function_ast_sha256": "3bc60c5756714bab3f0f87ace5a706069f526c0377c683ad5692edbdf799ed66",
+          "assertions": [
+            "assert add_on_loss_side(side=LONG, mark_price=Decimal(94), legs=legs, contract_size=None)",
+            "assert not add_on_loss_side(side=LONG, mark_price=Decimal(96), legs=legs, contract_size=None)",
+            "assert add_on_loss_side(side=SHORT, mark_price=Decimal(96), legs=short_legs, contract_size=None)",
+            "assert not add_on_loss_side(\n        side=SHORT, mark_price=Decimal(94), legs=short_legs, contract_size=None\n    )",
+            "assert not add_on_loss_side(\n        side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=Decimal(10)\n    )",
+            "assert add_on_loss_side(side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=None)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The original weighted-entry variable is now combined and RK55 gained two additional independent adverse checks. Flip only the original combined-entry sign; preserve the two later safeguards. Existing healthy-side assertions remain a decisive oracle.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    },
+    {
+      "id": "R7.R7-O2",
+      "origin": {
+        "task": "R7",
+        "id": "R7-O2",
+        "catalogue": ".cache/p4-impl/R7/mutations.json",
+        "sha256": "c60820ffad68b7f407c57381435f69394f6454eb56b2ccc4e40fb99de405b6d3",
+        "row_index": 8
+      },
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_pool_room",
+        "old": "    available = _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available)\n",
+        "new": "    available = Fraction(10**9) if candidate.pool_available is None else Fraction(candidate.pool_available)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+      ],
+      "existing_named_assertion_proof": [
+        {
+          "selector": "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin",
+          "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+          "function_line": 733,
+          "function_ast_sha256": "c1eea82fd99d5b383a20b1ba554395611cc93045a67c683a2e82d39df0eece21",
+          "assertions": [
+            "assert pool_available_usd(inputs, BTCUSDC, TERMS) is None",
+            "assert pool.code is RiskCode.INSUFFICIENT_MARGIN",
+            "assert pool.max_quantity == 0",
+            "assert binding is not None",
+            "assert binding.code is RiskCode.INSUFFICIENT_MARGIN"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "candidate",
+            "cap_of",
+            "metrics_of",
+            "test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "H2 exact native whole-order pool inversion extracted _pool_room. Change only missing-pool zero to fictitious availability; preserve PoolCost one-rounding and native step bisection.",
+      "original_mapping_authority": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "status": "ROOT_INDEPENDENT_MAPPING_APPROVAL_PENDING_NO_EXECUTION",
+      "full_mutant_byte_dedup_requirement": "Check full current target edit identity when root composes the next bundle; no new distinct credit from an ID/remap.",
+      "no_obsolete_producer_transplant": true,
+      "fresh_credit": 0
+    }
+  ],
+  "count": 24,
+  "source_binding_manifest_matches": true
+}

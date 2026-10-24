@@ -1,5 +1,10 @@
 > **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
 
+> **Current runtime placement (user amendment, 2026-10-15; reaffirmed 2026-10-25):** the complete product runs on Linux in the CCR2116 router containers; the laptop is for development, builds, Linux tests, synchronization and browser access only. Windows stores, process controls, logon and laptop uptime are not product requirements. See [rules precedence](RULES-PRECEDENCE.md) and [current architecture](../ARCHITECTURE.md). Original dated platform measurements and answers remain historical references; they do not establish Linux implementation or deployment. The actual legacy CLI vault dependency is tracked as OPEN in HANDOFF until the Linux replacement passes.
+
+> UD-01/UD-04 now show the later platform amendment. The dated machine inventory and original answer records below describe development hardware only. Current product decisions always follow master-prompt and RULES-PRECEDENCE.
+
+
 # User decisions and context (2026-10-08)
 
 Source: the user's chat answers. This file is binding input for the architecture documents. "Start over" was requested after the earlier project (a 12-phase deterministic-core design) was deleted on 2026-10-08; nothing from it exists on disk, so §46 items 2-5 ("preserve existing ...") have nothing to preserve and the Order State Machine, Reconciliation and Risk Engine are designed again here, small and lean.
@@ -8,10 +13,10 @@ Source: the user's chat answers. This file is binding input for the architecture
 
 | ID | Decision | Source |
 |---|---|---|
-| UD-01 | The user flow to support: install on Windows, sign in to the AI subscriptions, connect Binance, press RUN; the AI then decides and trades by itself within hard limits. RUN starts OBSERVE; LIVE needs explicit manual enabling (spec §21) | chat |
+| UD-01 | Current platform amendment: deploy on Linux in the CCR2116 router containers. The original 2026-10-08 Windows-install wording is superseded; the retained flow is to sign in to the AI subscriptions, connect Binance, press RUN; the AI then decides and trades by itself within hard limits. RUN starts OBSERVE; LIVE needs explicit manual enabling (spec §21) | chat |
 | UD-02 | AI engines: the user's consumer subscriptions of Claude, ChatGPT and Gemini (NOT API keys), plus a local model (Ollama) as fallback. The agent is built from all three plus the local model "to reach the strongest result". Each external provider is enabled only if its official, permitted workflow exists and is verified; otherwise it is DISABLED (spec §3, §33). No browser automation of chat websites, no token extraction, no CAPTCHA/MFA bypass. Pay-per-token API is never assumed; an API-key provider may exist only as an optional adapter, off by default | chat |
 | UD-03 | No mandatory trading session window: the AI decides when to trade, around the clock. (An optional session filter may exist as a configuration, OFF by default.) | chat |
-| UD-04 | Runs on the user's own Windows PC; no VPS (spec §2, §22). Docker Desktop is installed (29.8.1) and may be used; native runtime is also allowed | chat, machine |
+| UD-04 | SUPERSEDED for runtime placement by the user's 2026-10-15 amendment: all product runtime is Linux in the CCR2116 router containers (a private VPS); the laptop is development/test/sync/browser only. Original Windows/no-VPS choice and local Docker observation are historical, not current deployment permission | chat, machine |
 | UD-05 | Exchange: Binance USD-M Futures first, behind exchange adapters (spec §30) | spec |
 | UD-06 | The user's stated goal is to make large profits. The architecture makes no profit promise; evidence-gated progression OBSERVE -> PAPER -> SHADOW -> LIVE is mandatory | assistant, accepted by spec §21 |
 | UD-07 | The assistant (Claude in this chat) designs and builds the software; it does not run it, does not place trades, and never sees or handles exchange or provider credentials. The built program, using the AI engines above, is the trader | assistant hard limit |

@@ -38,7 +38,8 @@ WORLD_IDS = ("human005-small", "human001-large")
 
 def _human_identity(risk: Decimal) -> str:
     """Explicit fixture-only HUMAN class-H identity; no core output supplies it."""
-    return sha256(f"INDEP-02 HUMAN risk {risk} at documented ladder .10 v1".encode("ascii")).hexdigest()
+    description = f"INDEP-02 HUMAN risk {risk} at documented ladder .10 v1"
+    return sha256(description.encode("ascii")).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,14 +191,19 @@ def _assert_raw_fixture(case: EngineCase, bracket_sha: str) -> None:
     """The narrow USD_M adapter never guesses units or adopts a computed approval as input."""
     intent, inputs, _, _, _, policy = case
     spec, market, account, table = (
-        inputs.instruments[0], inputs.markets[0], inputs.accounts[0], inputs.brackets[0]
+        inputs.instruments[0],
+        inputs.markets[0],
+        inputs.accounts[0],
+        inputs.brackets[0],
     )
     assert inputs.book is intent.book is RiskBook.LIVE
     assert (spec.venue, spec.symbol, spec.base_asset) == (ContractVenue.USD_M, "BTCUSDT", "BTC")
     assert spec.quantity_unit is QuantityUnit.BASE
     assert spec.contract_size is spec.contract_value is None
     assert (spec.step, spec.tick, spec.onboard_ms) == (D(".001"), D(".01"), 1_567_965_300_000)
-    assert (market.mark.mark_price, market.mark.as_of_utc_ns) == (D(100), NOW_UTC_NS)
+    mark = market.mark
+    assert mark is not None
+    assert (mark.mark_price, mark.as_of_utc_ns) == (D(100), NOW_UTC_NS)
     liquidity = market.liquidity
     assert liquidity is not None and liquidity.top is not None and liquidity.volume is not None
     assert (liquidity.top.best_bid, liquidity.top.best_ask) == (D(100), D("100.01"))
@@ -207,11 +213,21 @@ def _assert_raw_fixture(case: EngineCase, bracket_sha: str) -> None:
     assert table.tiers[0].max_leverage == 50
     assert canonical_sha256(table.model_dump()) == bracket_sha
     assert len(account.pools) == 1 and not account.positions
-    assert (account.pools[0].wallet_balance, account.pools[0].margin_balance) == (D(10_000), D(10_000))
+    assert (account.pools[0].wallet_balance, account.pools[0].margin_balance) == (
+        D(10_000), D(10_000)
+    )
     assert len(policy.funding) == 1
     assert (policy.funding[0].predicted_rate, policy.funding[0].last_rate) == (D(0), D(0))
     assert policy.guard_leverage is not None
-    assert (policy.guard_leverage.m_eff, policy.guard_leverage.bracket_sha256) == (D(".005"), bracket_sha)
+    assert (policy.guard_leverage.m_eff, policy.guard_leverage.bracket_sha256) == (
+        D(".005"), bracket_sha
+    )
+    assert policy.fence_margin == D(".02")
+    # Only his independent mirror is tighter; native registry limits are not raised for the test.
+    assert case[2].max_position_notional_fraction == D(".25")
+    assert case[2].max_underlying_notional_fraction == D(".25")
+    assert case[2].max_position_stress_fraction == D(".03")
+    assert case[2].initial_risk_fraction == D(".0025")
 
 
 def _raw_output(approval: ApprovedOrderIntent) -> tuple[rules.GuardRequest, wire.GateEnvelope]:
@@ -223,6 +239,7 @@ def _raw_output(approval: ApprovedOrderIntent) -> tuple[rules.GuardRequest, wire
     assert approval.target_leverage == 1
     assert approval.target_margin_type.value == "ISOLATED"
     assert approval.side.value == "BUY" and approval.order_kind.value == "LIMIT"
+    assert approval.entry_price is not None
     assert provenance.origin.value == "MANUAL"
     assert provenance.authority_ref is provenance.authority_kind is None
     request = g.entry(

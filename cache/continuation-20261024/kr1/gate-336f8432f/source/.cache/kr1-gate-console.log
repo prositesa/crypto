@@ -2,3 +2,25 @@ gate KR1: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/KR1/run-0
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'KR1' is not a task label (L<n>)
+  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - new pytest failed in leg B: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group
+  - new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group
+  - new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+  - new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+  - new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float
+  - new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float
+  - new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs
+  - new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs
+  - new pytest failed in leg A: tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+  - new pytest failed in leg B: tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+  - new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+  - new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+  - new pytest failed in leg A: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]
+  - new pytest failed in leg B: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]
+RED KR1: 20 finding(s) against the ledger; pytest-B {'collect': 3, 'failed': 15, 'passed': 32568, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 15, 'passed': 32568, 'skipped': 115}; .cache/linux-gate/KR1/run-0001

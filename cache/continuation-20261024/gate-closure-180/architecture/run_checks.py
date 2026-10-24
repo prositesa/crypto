@@ -47,13 +47,15 @@ def pins():
 
 
 if sys.argv[1] == "_pytest":
+    run_name = sys.argv[2]
+    selected = [selector for selector in SELECTORS if selector.startswith(OWNED[0] + "::")]
     os.chdir(WORKTREE)
     sys.path[:0] = [str(WORKTREE / "src"), str(WORKTREE)]
     import pytest
 
     class EvidencePlugin:
         def pytest_collection_finish(self, session):
-            save("collected-nodeids.json", [item.nodeid for item in session.items])
+            save(run_name + "-collected-nodeids.json", [item.nodeid for item in session.items])
 
         def pytest_sessionfinish(self, session, exitstatus):
             origins = {}
@@ -67,13 +69,13 @@ if sys.argv[1] == "_pytest":
                             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                         }
             wrong = [row for row in origins.values() if not Path(row["path"]).is_relative_to(WORKTREE)]
-            save("module-origins.json", {"modules": origins, "wrong_origins": wrong, "pytest_exitstatus": int(exitstatus)})
+            save(run_name + "-module-origins.json", {"modules": origins, "wrong_origins": wrong, "pytest_exitstatus": int(exitstatus)})
             assert not wrong, wrong
 
     sys.exit(pytest.main([
         "-q", "--tb=long", "-o", f"cache_dir={EVIDENCE / 'pytest-cache'}",
         f"--basetemp={EVIDENCE / 'pytest-temp'}",
-        f"--junitxml={EVIDENCE / 'affected.xml'}", *SELECTORS,
+        f"--junitxml={EVIDENCE / (run_name + '.xml')}", *selected,
     ], plugins=[EvidencePlugin()]))
 
 mode = sys.argv[1]
@@ -82,8 +84,8 @@ env = os.environ.copy()
 env["PYTHONPATH"] = os.pathsep.join([str(WORKTREE / "src"), str(WORKTREE)])
 env["PYTHONDONTWRITEBYTECODE"] = "1"
 commands = (
-    [("pytest", [sys.executable, str(Path(__file__).resolve()), "_pytest"])]
-    if mode == "pytest" else [
+    [("venue", [sys.executable, str(Path(__file__).resolve()), "_pytest", mode])]
+    if mode == "venue" else [
         ("ruff", [sys.executable, "-m", "ruff", "check", "--cache-dir", str(EVIDENCE / "ruff"), *OWNED]),
         ("format", [sys.executable, "-m", "ruff", "format", "--check", *OWNED]),
         ("mypy", [sys.executable, "-m", "mypy", "--cache-dir", str(EVIDENCE / "mypy"), *OWNED]),
@@ -96,6 +98,6 @@ for name, command in commands:
         result = subprocess.run(command, cwd=WORKTREE, env=env, stdout=output, stderr=subprocess.STDOUT)
     results.append({"name": name, "command": command, "exit_code": result.returncode, "elapsed_seconds": time.perf_counter() - started})
 after = pins()
-save(mode + "-result.json", {"python": sys.executable, "worktree": str(WORKTREE), "before_pins": before, "after_pins": after, "pins_unchanged": before == after, "results": results, "selection": SELECTORS if mode == "pytest" else OWNED})
+save(mode + "-result.json", {"python": sys.executable, "worktree": str(WORKTREE), "before_pins": before, "after_pins": after, "pins_unchanged": before == after, "results": results, "selection": [selector for selector in SELECTORS if selector.startswith(OWNED[0] + "::")] if mode == "venue" else OWNED})
 print(json.dumps({"mode": mode, "pins_unchanged": before == after, "results": results}))
 sys.exit(0 if before == after and all(row["exit_code"] == 0 for row in results) else 1)

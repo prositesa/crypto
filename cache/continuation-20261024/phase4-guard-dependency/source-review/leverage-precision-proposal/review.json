@@ -1,0 +1,22 @@
+{
+  "status": "CACHE_ONLY_FRACTION_BOUNDARY_TEST_PROPOSAL_NOT_EXECUTED",
+  "tests_sha256": "b0907b991beba6a2d2c1b96318323aba5fe5a3113da546449801870685064454",
+  "native_cases_proposed": 2,
+  "functions": [
+    "rules._g7_line",
+    "accounting.guard_leverage_bound"
+  ],
+  "exact_numbers": {
+    "qty": "1.00000000000000000000000000000000001",
+    "tier_floor": "105.000000000000000000000000000000001",
+    "bound_notional": "2100000000000000000000000000000000021/20000000000000000000000000000000000",
+    "floor_digits": 36,
+    "quantity_digits": 36,
+    "lmax_tier1": 21,
+    "lmax_tier2": 10,
+    "candidate_L": 20
+  },
+  "repair_recommendation": "Keep exact Fraction average entry, full sum position quantity and original declared stop through tier_size/stop_distance. Factor accounting.guard_leverage_bound arithmetic into a same-module private exact-Fraction kernel, keep existing Decimal-only public wrapper validating its external inputs, and call private exact kernel from rules._g7_line after _legs/_declared_stop validation. Avoid choosing per-side ROUND_UP/DOWN intermediate prices because those can cross accepted exact tier floors; no40digitinputrejection or limit changes. Parent can choose exact helper name/style. No supplied source patch that silently broadens the public Decimal API.",
+  "positive_control": "Same precise tier table at qty1 gives exactbound105 below tierfloor and retains PASS. top risk/daily/dd removes unrelated budget masking.",
+  "project_execution": 0
+}

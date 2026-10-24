@@ -1,0 +1,549 @@
+{
+  "actual_scope_helper_origins": [
+    {
+      "module": "tests.architecture.rules.scope",
+      "path": "/work/tests/architecture/rules/scope.py",
+      "pid": 35,
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    {
+      "module": "tests.architecture.rules.scope_mv",
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "pid": 35,
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    },
+    {
+      "module": "tests.architecture.rules.scope",
+      "path": "/work/tests/architecture/rules/scope.py",
+      "pid": 79,
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    {
+      "module": "tests.architecture.rules.scope_mv",
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "pid": 79,
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    },
+    {
+      "module": "tests.architecture.rules.scope",
+      "path": "/work/tests/architecture/rules/scope.py",
+      "pid": 169,
+      "sha256": "a60247f3f77f7cc6517b7febe080fc5d2bda3f0927797cb88a4f900b6f16e034"
+    },
+    {
+      "module": "tests.architecture.rules.scope_mv",
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "pid": 169,
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    },
+    {
+      "module": "tests.architecture.rules.scope",
+      "path": "/work/tests/architecture/rules/scope.py",
+      "pid": 176,
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    {
+      "module": "tests.architecture.rules.scope_mv",
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "pid": 176,
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    },
+    {
+      "module": "tests.architecture.rules.scope",
+      "path": "/work/tests/architecture/rules/scope.py",
+      "pid": 183,
+      "sha256": "1808f73c932a1f194118982c7330dde3c11541f79f6ea9e798a1a2227dab0432"
+    },
+    {
+      "module": "tests.architecture.rules.scope_mv",
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "pid": 183,
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    },
+    {
+      "module": "tests.architecture.rules.scope",
+      "path": "/work/tests/architecture/rules/scope.py",
+      "pid": 225,
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    {
+      "module": "tests.architecture.rules.scope_mv",
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "pid": 225,
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    }
+  ],
+  "baseline_groups_green": 12,
+  "bundle_sha256": "1fb6224af2990967eb0beebbb4fa76886fe8b0069d4f5f1dfba3b2a9eb0c8615",
+  "call_failures": 25,
+  "catalogue_sha256": "9bc7bcc8fc1ff4c5c6d28ef523a22630db2e1e47f58e4ccbbba8113f0ee5a4a9",
+  "distinct_case_ids": 80,
+  "fresh_native_processes": 36,
+  "issues": [],
+  "limits": [
+    "Strict raw classifications retained. Two call-semantic failures need explicit root per-row acceptance; no automatic or arbitrary exception credit.",
+    "Four absent-file MV0 M0-8 spellings are outside these 12 rows.",
+    "No tests, imports, Docker, mutants or source changes by independent reviewer.",
+    "No claim that M1-5 duplicate loop completed all later controls after its first failure."
+  ],
+  "named_primary_causes": [
+    {
+      "cause": "Native VEN-1 detects unguarded _host_of; three unsupported venue host calls also DID NOT RAISE ValueError.",
+      "id": "H4-MV0-M0-1",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert ['src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'] == []\n  \n  Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'\n  \n  Full diff:\n  - []\n  + [\n  +     'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded '\n  +     'branch in _host_of',\n  + ]",
+          "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[KRAKEN_PF]",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Native inverse-table and OKX->OKX account identity assertions fail on mutated OKX->BINANCE mapping.",
+      "id": "H4-MV0-M0-2",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert False\n +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x7bb66ff857e0>)",
+          "nodeid": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>\n +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.OKX_SWAP: 'OKX_SWAP'>)",
+          "nodeid": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Five Fraction notional oracles and fixed BTC K6 literal fail when contract value is omitted.",
+      "id": "H4-MV0-M0-3",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert Fraction(1624419, 2000) == (Fraction(1, 10000) * Fraction(1624419, 20))\n +  where Fraction(1624419, 2000) = Fraction(Decimal('812.2095'))\n +    where Decimal('812.2095') = notional(Decimal('81220.95'), Decimal('0.01'))\n +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.01')).notional\n +      and   Decimal('81220.95') = Decimal('81220.95')\n +      and   Decimal('0.01') = Decimal('0.01')\n +  and   Fraction(1624419, 20) = Fraction('81220.95')",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.01-81220.95]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert Fraction(4873257, 1000) == (Fraction(3, 5000) * Fraction(1624419, 20))\n +  where Fraction(4873257, 1000) = Fraction(Decimal('4873.2570'))\n +    where Decimal('4873.2570') = notional(Decimal('81220.95'), Decimal('0.06'))\n +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.01')).notional\n +      and   Decimal('81220.95') = Decimal('81220.95')\n +      and   Decimal('0.06') = Decimal('0.06')\n +  and   Fraction(1624419, 20) = Fraction('81220.95')",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.06-81220.95]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert Fraction(400037, 10000) == (Fraction(1, 1000) * Fraction(400037, 100))\n +  where Fraction(400037, 10000) = Fraction(Decimal('40.0037'))\n +    where Decimal('40.0037') = notional(Decimal('4000.37'), Decimal('0.01'))\n +      where notional = ContractRecord(symbol='ETH-USDT-SWAP', pair='ETH-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.01'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.1')).notional\n +      and   Decimal('4000.37') = Decimal('4000.37')\n +      and   Decimal('0.01') = Decimal('0.01')\n +  and   Fraction(400037, 100) = Fraction('4000.37')",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[ETH-USDT-SWAP-0.01-4000.37]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert Fraction(9871, 10000000000) == (Fraction(1000000, 1) * Fraction(9871, 1000000000))\n +  where Fraction(9871, 10000000000) = Fraction(Decimal('9.871E-7'))\n +    where Decimal('9.871E-7') = notional(Decimal('0.000009871'), Decimal('0.1'))\n +      where notional = ContractRecord(symbol='PEPE-USDT-SWAP', pair='PEPE-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='PEPE', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1E-9'), step_size=Decimal('0.1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('10000000')).notional\n +      and   Decimal('0.000009871') = Decimal('0.000009871')\n +      and   Decimal('0.1') = Decimal('0.1')\n +  and   Fraction(9871, 1000000000) = Fraction('0.000009871')",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[PEPE-USDT-SWAP-0.1-0.000009871]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert Fraction(31929, 2) == (Fraction(3, 10000) * Fraction(10643, 2))\n +  where Fraction(31929, 2) = Fraction(Decimal('15964.5'))\n +    where Decimal('15964.5') = notional(Decimal('5321.5'), Decimal('3'))\n +      where notional = ContractRecord(symbol='YFI-USDT-SWAP', pair='YFI-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='YFI', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1'), step_size=Decimal('1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.0001')).notional\n +      and   Decimal('5321.5') = Decimal('5321.5')\n +      and   Decimal('3') = Decimal('3')\n +  and   Fraction(10643, 2) = Fraction('5321.5')",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[YFI-USDT-SWAP-3-5321.5]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert Decimal('4873.2570') == Decimal('48.732570')\n +  where Decimal('48.732570') = Decimal('48.732570')",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Native USD-M with an OKX contract_value incorrectly passes: DID NOT RAISE ValidationError.",
+      "id": "H4-MV0-M0-4",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "message": "DID NOT RAISE ValidationError",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields[make_record-changes0-a USD-M contract has no contract value]",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Actual imported native scope helper omits two Bybit URL findings; both named SCOPE-URL assertions fail.",
+      "id": "H4-MV0-M0-5",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert set() == {'SCOPE-URL'}\n  \n  Extra items in the right set:\n  'SCOPE-URL'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-URL',\n  - }",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert set() == {'SCOPE-URL'}\n  \n  Extra items in the right set:\n  'SCOPE-URL'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-URL',\n  - }",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Actual imported native scope helper allows write paths: two SCOPE-STREAM assertions and exact read-table assertion fail.",
+      "id": "H4-MV0-M0-6",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert {'': frozenset({'position/list', 'user/query-api', 'account/fee-rate', 'account/info', 'announcements/index', 'system/status', 'account/wallet-balance'}), 'api/': frozenset({'trade/fills', 'trade/orders-history', 'trade/orders-algo-pending', 'account/config', 'trade/order', 'system/status', 'account/balance', 'account/trade-fee', 'asset/balances', 'trade/orders-pending', 'account/positions'}), 'ws/': frozenset({'business'})} == {'': {'position/list', 'user/query-api', 'account/fee-rate', 'account/info', 'announcements/index', 'system/status', 'account/wallet-balance'}, 'api/': {'trade/fills', 'trade/orders-history', 'trade/orders-algo-pending', 'account/config', 'account/trade-fee', 'system/status', 'account/balance', 'asset/balances', 'trade/orders-pending', 'account/positions'}, 'ws/': {'business'}}\n  \n  Common items:\n  {'': frozenset({'account/fee-rate',\n                  'account/info',\n                  'account/wallet-balance',\n                  'announcements/index',\n                  'position/list',\n                  'system/status',\n                  'user/query-api'}),\n   'ws/': frozenset({'business'})}\n  Differing items:\n  {'api/': frozenset({'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...})} != {'api/': {'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...}}\n  \n  Full diff:\n    {\n  -     '': {\n  +     '': frozenset({\n            'account/fee-rate',\n            'account/info',\n            'account/wallet-balance',\n            'announcements/index',\n            'position/list',\n            'system/status',\n            'user/query-api',\n  -     },\n  +     }),\n  ?      +\n  -     'api/': {\n  +     'api/': frozenset({\n            'account/balance',\n            'account/config',\n            'account/positions',\n            'account/trade-fee',\n            'asset/balances',\n            'system/status',\n            'trade/fills',\n  +         'trade/order',\n            'trade/orders-algo-pending',\n            'trade/orders-history',\n            'trade/orders-pending',\n  -     },\n  +     }),\n  ?      +\n  -     'ws/': {\n  +     'ws/': frozenset({\n            'business',\n  -     },\n  +     }),\n  ?      +\n    }",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Native pyproject contract-set oracle reports removed AR-MV-INDEP. No import/compile failure used.",
+      "id": "H4-MV0-M0-7",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'AR-P-04-RISK', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-P-04-RISK', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}\n  \n  Extra items in the right set:\n  'AR-MV-INDEP'\n  \n  Full diff:\n    {\n        'AR-B-01-NOCRED',\n        'AR-B-01-VAULT',\n        'AR-D-01-ACYC',\n        'AR-D-01-L0',\n        'AR-D-06-SEAM',\n        'AR-D-06-SEAM-KR',\n        'AR-D-06-SEAM-MV',\n        'AR-D-06-WS',\n        'AR-D-06-WS-KR',\n        'AR-D-06-WS-MV',\n        'AR-D-08-MD',\n  -     'AR-MV-INDEP',\n        'AR-P-04-RISK',\n        'AR-R-01',\n        'AR-R-01-ENG',\n        'AR-R-01-IND',\n        'AR-R-01-SQL',\n        'AR-SB-01',\n        'AR-SB-02',\n        'AR-SB-03',\n        'AR-T-NOKEYRING',\n        'SW-4',\n    }",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Valid same-symbol distinct-venue RiskInputs constructor raises pydantic ValidationError: an instrument repeats. Call phase, not setup/import. Strict INFRA preserved; manual semantic acceptance required.",
+      "id": "H4-MV1-M1-1",
+      "primary_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "message": "1 validation error for RiskInputs\n  Value error, an instrument repeats [type=value_error, input_value={'book': <RiskBook.PAPER:...ve_authorization': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+          "when": "call"
+        }
+      ],
+      "raw_status": "INFRA"
+    },
+    {
+      "cause": "Valid OKX intent authority reference-symbol positive assertion becomes False.",
+      "id": "H4-MV1-M1-2",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert False\n +  where False = authority_covers(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <PositionDirection.LONG: 'LONG'>)\n +    where authority_covers = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760.00'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='dec_01JA0000000000000000000000', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000).authority_covers",
+          "nodeid": "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Fixed golden ID and three-segment ID uniqueness assertions both fail.",
+      "id": "H4-MV1-M1-3",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A' == 'ti_J02WC314PP7HE3S7PNVZS58E0F'\n  \n  - ti_J02WC314PP7HE3S7PNVZS58E0F\n  + ti_1DBZ1M0E1D7RFGRNE1YP84DX1A",
+          "nodeid": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert 2 == 3\n +  where 2 = len({'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A', 'ti_1BWD3KW8VMWDRNG3HBPX21RWFK'})",
+          "nodeid": "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "cause": "Native missing-rule negative intentionally removes OKX row; mutated direct subscript raises KeyError instead of documented ValidationError/no instrument rule. Call phase only; strict INFRA preserved.",
+      "id": "H4-MV1-M1-4",
+      "primary_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "KeyError",
+          "message": "<ContractVenue.OKX_SWAP: 'OKX_SWAP'>",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error",
+          "when": "call"
+        }
+      ],
+      "raw_status": "INFRA"
+    },
+    {
+      "cause": "Duplicate account/venue facts are admitted: DID NOT RAISE ValidationError. Trace does not prove later loop iterations reached.",
+      "id": "H4-MV1-M1-5",
+      "primary_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "message": "DID NOT RAISE ValidationError",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue",
+          "when": "call"
+        }
+      ],
+      "raw_status": "KILLED_CANDIDATE"
+    }
+  ],
+  "raw_sha256": {
+    ".cache/continuation-20261024/h4-execution/launchers/MV01-12-CEF-result.json": "59dd3153e696f1be9a6c09f8f0a8794a450d94e712901c46fd84032fcf21eba8",
+    ".cache/continuation-20261024/h4-execution/packs/mv01-12-cef/catalogue.json": "9bc7bcc8fc1ff4c5c6d28ef523a22630db2e1e47f58e4ccbbba8113f0ee5a4a9",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-3316e6ad524eab2a59410e77.gate.json": "71fadf50af4eb604867a08a68bb1610a0bd08032ede092353d50df7b4042dc5e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-3316e6ad524eab2a59410e77.imports.json": "d94729f535d40fa3c23789e6ba0db9818bc2795663157f174c313b742e1c29ad",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-3316e6ad524eab2a59410e77.log": "c77b20d64289b86c995a30c3e8723255b1692bc9b8945d778bfc895876ebff6d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-3316e6ad524eab2a59410e77.request.json": "5df2353890379d6f8e4ea1c19eb7c9bb778f4ce1c1f419b5937d876f8c888bd4",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-3316e6ad524eab2a59410e77.xml": "53cb6093ca0eeb98e653738e6b3239d0784ae73931d34ce2272797fbd144a85d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-368ac754eff9bee51ea50b6f.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-368ac754eff9bee51ea50b6f.imports.json": "44a1582260b0d5a7ae485cb0be29bf85c49550c5f6a26e74a5574f52cd0cb7f8",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-368ac754eff9bee51ea50b6f.log": "ea1e061c27e6d298c1d2880db333e777f6b97cea348da885a5aca09ce6f354a2",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-368ac754eff9bee51ea50b6f.request.json": "b58a9b9c96c45d63a44c522a9ad1410ca63629b83b604c00aa903f4b970f8b92",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-368ac754eff9bee51ea50b6f.xml": "6b610ae94fdec116cb29d92c7af8cba81c7f54cd8b298eebe0b528f16adda290",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-5640f11b76e55dd9b20155f2.gate.json": "4484261d5e3813ae12d6a36a0e5129e625855bc900c10e7a1f92ff6471b83bb7",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-5640f11b76e55dd9b20155f2.imports.json": "281b0651f0ca5e9a6125c11b3001e67951ba32a5f104019af65425565cd07be8",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-5640f11b76e55dd9b20155f2.log": "9b1313cb25793db354216293e19ab0d6dddd3c94213bcd8d91d19fea9e29ad19",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-5640f11b76e55dd9b20155f2.request.json": "316bc022491a5dc388c29c7bafa433b85c1172639f3ad91e5f71a5c374baefdb",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-5640f11b76e55dd9b20155f2.xml": "88d5d3255d4a3118f67a0475054b6e9349dcdd2d5c151fcdf1973023db85bab9",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-7fd77700b97d4a8975858cc3.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-7fd77700b97d4a8975858cc3.imports.json": "fc026582b023065b698df785e9d84779f2f2a879c0f0084edac01a9a86d7a62c",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-7fd77700b97d4a8975858cc3.log": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-7fd77700b97d4a8975858cc3.request.json": "6954814de5a9ff811da8191df5d6ee70b667f221619a72e194915bfa40fdf526",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-7fd77700b97d4a8975858cc3.xml": "a60385b83e5c6887705f9104c113e55ac45c92043f500acc3bf7d9369d72d45d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-85941f6c3dcba80301e0e33d.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-85941f6c3dcba80301e0e33d.imports.json": "8d35587f8d025079af8c651fe1b1412b3011f34314e5b3facb9904b723ffee5c",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-85941f6c3dcba80301e0e33d.log": "0b7ede8c8682c95da8ee490cf24dab3160596fde2b4a9c8da2658980b3dec7fc",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-85941f6c3dcba80301e0e33d.request.json": "b12738ce0ea03ed07098ba91a2afd590f0e11a8acbe0aca0b6050a593b017e9c",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-85941f6c3dcba80301e0e33d.xml": "825b5da6213900c1d2b03770bc7ce0e8253424891e2dce5cb77b89d13a9a8ff1",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-985441bbb6caee91280d312b.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-985441bbb6caee91280d312b.imports.json": "8600146aee84bfe4362acb79beddfb679a780d740e0986130d333b71c26f5086",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-985441bbb6caee91280d312b.log": "ac03dc55bdc1ce87ab5a711fdf5a7d72d345e62c471c4cb4e9de283e03475f14",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-985441bbb6caee91280d312b.request.json": "4f5d0d7005cdb90054eb28e6c5dea56d0aa8b65cce97cd748a4997186320f4e9",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-985441bbb6caee91280d312b.xml": "58e67bdff5f566cb9b08f1ab77dcae2b7c8200f1191613cd3bbe6adc60703544",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-99eb3ced6e2dad20de877f95.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-99eb3ced6e2dad20de877f95.imports.json": "0a96f35e6a9a7261914790b9b76ee005517f21d9c79b412224153637044abc2b",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-99eb3ced6e2dad20de877f95.log": "79c6fcdea4341890f7bea4d591ad8c23b64d7c1960aaba80c1d1efc3bd75002d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-99eb3ced6e2dad20de877f95.request.json": "c4762b29e91284ccb5aadd88408f536e5a75f5c27fb467cb6180e8e1a35a6710",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-99eb3ced6e2dad20de877f95.xml": "02dde41f399033538cb2214695accfd79cc862ffc7a9859e29853f1fba390794",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-b642325d1c32a9ede9ecd716.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-b642325d1c32a9ede9ecd716.imports.json": "6948002bf919526b3fca88168d5a478bc0549c51007dd566993517bb9f425531",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-b642325d1c32a9ede9ecd716.log": "c304fbc9cb841a9cacc373cc580b3ad75a8714ecd79505c1e8ec817abb589769",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-b642325d1c32a9ede9ecd716.request.json": "1b511a47c8790eaef8e8c485cc89081434a36bd8a43f88d18a637d0b3092126e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-b642325d1c32a9ede9ecd716.xml": "53744584c6be04d5a6f255e3a375dfd7fdf4590029c14c154cb709d23498fbb1",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-bfa5ee37c2b3c3ceba9b8693.gate.json": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-bfa5ee37c2b3c3ceba9b8693.imports.json": "92fa3130c83f7215f55008baf938ba6b2f12736aa46b45948964a0e5ab8c13d8",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-bfa5ee37c2b3c3ceba9b8693.log": "c7331c069370861d5353e74abe2e688eda9273fa03a4b5cb5e9fa85983f926d0",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-bfa5ee37c2b3c3ceba9b8693.request.json": "1a5f77b10acd212edc9995a378f7f2e2cc4e9ee267428ddc28ea37a5fd3b6cff",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-bfa5ee37c2b3c3ceba9b8693.xml": "35265d1fe3a47249b372b68cd0c2f22e276eb80315a977815e776be8b57e2afc",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-c7553d90fedcc9551b1dde37.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-c7553d90fedcc9551b1dde37.imports.json": "d89f1df76e57d47ad75e9d5f2077cb3fff56a196e0f137d495025ed212b33a2c",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-c7553d90fedcc9551b1dde37.log": "3a6504404ab639ac8fe2940ac1654603c072a999c0ae65ca7ef9701ab97a0954",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-c7553d90fedcc9551b1dde37.request.json": "37aaa0b23c7d7335df2c5e6c8d7ae4e24a686472bb432dc762ca8e8427185a89",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-c7553d90fedcc9551b1dde37.xml": "0af7c7d93079758c93b040344be0e91a473566e69b5231322156e982c184762e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-ca8f63fd503a78931b118966.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-ca8f63fd503a78931b118966.imports.json": "657305e6bf112e8e3a9be77960cbb26494f70b72a710109967fb54500ea8fdbe",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-ca8f63fd503a78931b118966.log": "fc4efa05ec8ff7ed11c8f5fb2578bb82b5de5a8d34ed02c3e116981f5db95c2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-ca8f63fd503a78931b118966.request.json": "e16cd3cb50d4f8abbac91d44f8ca631c8a0efbc0525f248000d4a83e0a08da79",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-ca8f63fd503a78931b118966.xml": "ae34c37132047b312a3c2650192fe829f0e682b1b1821d06babfde16480d6c7e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-e44c98a778109e309e194604.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-e44c98a778109e309e194604.imports.json": "04b9997aea8c6aeb68662e73e19501a2b972ed15b39c9750e655a9f1405e0ec6",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-e44c98a778109e309e194604.log": "3a6504404ab639ac8fe2940ac1654603c072a999c0ae65ca7ef9701ab97a0954",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-e44c98a778109e309e194604.request.json": "a00c9f52cd8205e9fb4f9fe15b93e1ae809910770baf50db214c2e9fd8f94775",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/baseline-e44c98a778109e309e194604.xml": "8add02a280c3e94664ba197220e62eed4e1879b12ef1bca09c6d19163a6fe154",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/host-request.json": "a636c17805abb084ed6f84da70fc69054a6b230e48e3a7e3b4d3825f4fa839b0",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/host-result.json": "849c8baa8e2b467553fe4c8fd4ec433c8cd30d3785195d73c50ec2d8eb6228ec",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/results.json": "fe2df615bfcbc3183af5dc6cd1691b261b057f247e81046360f869fbe6654fda",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e-restored.gate.json": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e-restored.imports.json": "21ed0f28db89fd4c094bc2ecafcfbdd96c36c08ecd960fe55e833e51bd7016f7",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e-restored.log": "d391ff9978cac46a1ed4676df3465c050c89911443564a343a57730b95c49dfd",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e-restored.request.json": "1a5f77b10acd212edc9995a378f7f2e2cc4e9ee267428ddc28ea37a5fd3b6cff",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e-restored.xml": "0f9286bad21d2545a6f05ddcb704c8d6f4cc2c43cfabc3b71fa017ddd9f31550",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e.gate.json": "5f22db8a4a4dc9b79ffc6f548f90e1ef8d165842d2b387de72149f1dac0d45e6",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e.imports.json": "d5237879a0b08c3e32a8cc8138dc62f5e87332277c47af27a1f0a2edc6e3d0cc",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e.log": "5e12195078dd39c1e0059d9b51495df010e261e8a52ac39d30924297cd23b1b3",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e.request.json": "0512996540836bf858ef5e3f447b00d8e2bfc8f4a16e0e21693e43d9f93bc933",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-1-5ac088359b0e.xml": "4fd0f1530e42f432ef0101cb8887a7cb1c4aa126321693992b513d7d9a0ac5cb",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38-restored.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38-restored.imports.json": "eb8a5b858faad2667b25cd39778fe0e3402ace0320856bbbdcf2a34805759435",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38-restored.log": "e3184752be711e1a9894f4e87ac586c9888a5cebd407de809432fd27354b8bcc",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38-restored.request.json": "c4762b29e91284ccb5aadd88408f536e5a75f5c27fb467cb6180e8e1a35a6710",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38-restored.xml": "64aa3fd3faf3e9fa7983c3b48d6659a402c9c8081522dfe884b0c855a93e1e6d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38.gate.json": "ab8af37a92743141b477d5a859a4a21e9edfd4e0426bf673b492836e9b543624",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38.imports.json": "1fa5615242e7af5a20c32865423b08ab0ec7eadc397785ed1f6bd446813ce5c9",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38.log": "547f334621465e97b8aee65bbc4bd3b5e2e0fb474476930102d786d94b053477",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38.request.json": "bd3ab44bed9793f0840c263c26f81b2f94a26393a83c53fcf172160d13064b58",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-2-5045bfed0f38.xml": "8b498a1d196efcb33f8863261e5e6a8b41a1b7e1e61628ca231ec52681296247",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3-restored.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3-restored.imports.json": "426713f9ba031bbb143e5102788277855ddefc01f0f491c50cccbade11ce2738",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3-restored.log": "1cce3ba4edbd626a3afe9b79c68de56d985784bdc8b31bee3c1ee66bccaef9b9",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3-restored.request.json": "b58a9b9c96c45d63a44c522a9ad1410ca63629b83b604c00aa903f4b970f8b92",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3-restored.xml": "665b6a6e48414c2b81cfe278eccd73119eb26f0c9badf9790acfdd6cce6861ff",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3.gate.json": "e1f7933fb1fe7d612b6ca5ccb1d38b616a2e1122c96520f5fff3ba02de38cbd3",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3.imports.json": "6f502c2b72de2e24eb819050093768ac1cb121983285059054ce3131aa583881",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3.log": "46dc686505ed36a5fcb48f09e9e36325ca7b9013e8f149a7539dec9f9880ebf8",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3.request.json": "d360ecea544e66445f11e658664b0518a27db5c5f4617832b52ffea75695b32f",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-3-5f691c5692b3.xml": "28b4202cc270c76f73ed0d5e5e5464c9095ff11af291fa2c4914e4fe23b5bc07",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe-restored.gate.json": "71fadf50af4eb604867a08a68bb1610a0bd08032ede092353d50df7b4042dc5e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe-restored.imports.json": "ba15787e17da246a20713ee8df950843038a61b3f62175809641623a0f730c86",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe-restored.log": "c77b20d64289b86c995a30c3e8723255b1692bc9b8945d778bfc895876ebff6d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe-restored.request.json": "5df2353890379d6f8e4ea1c19eb7c9bb778f4ce1c1f419b5937d876f8c888bd4",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe-restored.xml": "7236dda75a7f0a3e79d32736a3338ab22cc793617e03171e2d7d7c2d76400170",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe.gate.json": "faa8680b9d6c4a39600e11f5bf4c05659ff849c870aca7b74e36c5e51c53e05d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe.imports.json": "31919e3efed490212440d84cb13d63f17850a18fa75e8b95cb628cf543a5b969",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe.log": "329d0d3957b30f4857d551964aa515780402be0bd18549cbc2340630b021b332",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe.request.json": "b255aae8c3bf9a01c5453f2accfc7fb1e21373cd555e4fba1e1b93d88ba107b5",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-4-1d9ae72e9ffe.xml": "fd24d808aa024c0ea48e75f1b8e1daaafd3366f6003b8d4b07a6152e95feea03",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57-restored.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57-restored.imports.json": "a00f401520e9303d3400226bb9558c5b25eaff106c1a0ea2f2e2cb0c31887945",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57-restored.log": "0b7ede8c8682c95da8ee490cf24dab3160596fde2b4a9c8da2658980b3dec7fc",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57-restored.request.json": "b12738ce0ea03ed07098ba91a2afd590f0e11a8acbe0aca0b6050a593b017e9c",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57-restored.xml": "e708032bb16083a236b1fce37a916da38d911cc6176c4fde11dcf525316d74ae",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57.gate.json": "b61c34f5acf1fd6f3cdd23e0ed740b74258643032475a0f8b4bee1aa78300e34",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57.imports.json": "1e992645cc2f0c39df2b17bd5c9656e631d01067fba1e23d646c7efaf884ff52",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57.log": "51e299d27dd3e9d91b15796e3e31ab80c896dcb9a16cd8f94ae80cefd3598d64",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57.request.json": "c7678cbdced7df074010f9193782654417d0d663bd64643d8c202ff36ef20f22",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-5-867281bc0d57.xml": "de657b2ba0441eb9818fd8dcb9e1c20e653c3045b6742cc28e37263f799b6b6c",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec-restored.gate.json": "4484261d5e3813ae12d6a36a0e5129e625855bc900c10e7a1f92ff6471b83bb7",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec-restored.imports.json": "0e05e9aff63fa8f6f62a8480c5986118d80aef55c88962c6811b90edf60ab372",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec-restored.log": "0836c391b4c8fa23a8d83d4771aeda004a74443b96d131a9cff33ac284097715",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec-restored.request.json": "316bc022491a5dc388c29c7bafa433b85c1172639f3ad91e5f71a5c374baefdb",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec-restored.xml": "3ff91866ab57a247884debfb0119240913f6eeab4182ca1e7d9d820574fbed56",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec.gate.json": "3bc182e748bf7e4aa808aa000066b8bf819e34a48280698373cc433f31cf2528",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec.imports.json": "c50d565c2d17c18e94fe475a51c23230ce7381bf12567ccc4ce87b7f85620341",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec.log": "652f02abf95dfb482bb504088447fe3674b0ab77464e1492b1611f46ad21051b",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec.request.json": "691ecac1b31a91e00a1825e34358331748faa79bfa87a1bfebc3c9175c448595",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-6-94d146eef9ec.xml": "dbddbb064d779808e202d335bced9b6692acc4b4e2768cbedc8abaed6ecb543d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b-restored.imports.json": "5e1fdbf9c4c794402c4674187304d4fa8ae9ec13c0fb07fe2d092576ad31a62e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b-restored.log": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b-restored.request.json": "6954814de5a9ff811da8191df5d6ee70b667f221619a72e194915bfa40fdf526",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b-restored.xml": "0c6f3fad9245f4fec6425bb87b3a2cf36563d82961cd0150d94ea308bd0ea363",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b.gate.json": "24dd3fbf82aa673a2efe11d1447eea837ac413d802a1a891caffa89341cfe878",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b.imports.json": "0531520294d2f6470e78c66a47c58bcc2410da97d90e5dbba9e1c1a3b38657f2",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b.log": "bec445d5d79f9467a873637fa1668b4881d5f07958f6a80a44a121c5b8d1528d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b.request.json": "f5ddddc3dfca488884c91a9674ca1f2ab8a19c8b243119c9e355537b082de867",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV0-M0-7-d34f865e6f2b.xml": "d5441d447449f865e5973f5fbfce85685fe0e6669486a73553a9241104178d19",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c-restored.imports.json": "25ebd396db6ff16a520a99ae9a2ced6f13d68398c8d3a4bb1b697b944695501a",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c-restored.log": "3be62f393f5921607a873beb897436b1f6af7bf8e959115d728ee0ecc5bd3a34",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c-restored.request.json": "e16cd3cb50d4f8abbac91d44f8ca631c8a0efbc0525f248000d4a83e0a08da79",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c-restored.xml": "1d0be6ab962eba403ec1d899201bb8334c11175d95c1246410996f7c3fa4b0f5",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c.gate.json": "1fbcfc1e0f3e4d2b1e0546e2e01a2b84cdbc2e556b593638d4315d0f0ef79bd1",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c.imports.json": "6f8177a5fa48164510ccd2398f8b1902fe72a74ca602002b654c72e06fc2e88d",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c.log": "47d5b21ce62e6a1e73a50363d3f025be01e7633eca306957fcf9bbc05aceb94a",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c.request.json": "20b8978f8328b67213c3ef9b78f00250e93c9c3e17b62b056a6ed7bd73b35975",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-1-bb4537be030c.xml": "16d8b23d523d96c6697f10ae1817b1c2af3efbf587599a4e1ffe83a6ec46679b",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d-restored.imports.json": "1fec644353773ba2feb56b4df0d30c494a0a27f74112dfc615809b6cf0ce8068",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d-restored.log": "59b9466559aeabf218a54ec041fd83cd357cf9bf1d80a17c47aab62ed0c205bf",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d-restored.request.json": "4f5d0d7005cdb90054eb28e6c5dea56d0aa8b65cce97cd748a4997186320f4e9",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d-restored.xml": "fa6ffc79e702e3baf643c0c182e8d2b03faa361e08f4497f2a9390a045841aa6",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d.gate.json": "d94eb2c5269be9d697b66416e71fad5ba8726b1d9e8240029f033ab4d6e2e422",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d.imports.json": "f30e11241bfcb57d7f5365e270db5a0b8899818b0ddb47cee4accdf3dffb69f7",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d.log": "27fcd3563787182e45ddf76408d2c6d0fdee674b1c3edecd1c20f052e9e51bec",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d.request.json": "4b52589060530df408432991f043e72d3e4bae3d54ea497bc1d46f557039722c",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-2-72cd9757bf2d.xml": "f06c75ee985ab1ea9c23dc43dcbba4e2bd846e45546d17595d7860b5ae91c871",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9-restored.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9-restored.imports.json": "0e13846bc24617d3ea8d3f0aaf315104d8e96fa8bed3adacb47b4da3aadffb07",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9-restored.log": "bab70b6bbd9479a9d94ec8ea0388e7542f0a09cdf670c0f5874e907f024ca6d0",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9-restored.request.json": "1b511a47c8790eaef8e8c485cc89081434a36bd8a43f88d18a637d0b3092126e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9-restored.xml": "a6e04cb37d09c9e8f90e89e6b453ca7e3c55d7c72202d869857e08c57b31b37f",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9.gate.json": "349b594ab0a379bb426b5a45039eb14620b95fd3b11925e8766c4368019e34b2",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9.imports.json": "fe0d88c04f1c96ac11f32b294a860b650e4d4d718ec9fbea2ee5d0ec65f2a715",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9.log": "bba2a1135a5c3eb376fc1ebd0baaf99596b1291826af1d79912309e840f5c416",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9.request.json": "93892d9c966373dfaa334a2699d805a432f141794a84ddf5bb2b5fb3773481b8",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-3-cd6dab5fc4e9.xml": "5573fbb40e1582728732ba1e8ae9563ca326f8bdbf36795ce00a733f40cb0248",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268-restored.imports.json": "09d40a876c430dd06494d7db0ecd3dd440612899f05c7192c5f6f88330c38364",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268-restored.log": "7d42ef5504b9f8dea803cd978f146b4a7a910815a154ed9e4e59883957d8862e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268-restored.request.json": "a00c9f52cd8205e9fb4f9fe15b93e1ae809910770baf50db214c2e9fd8f94775",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268-restored.xml": "3d378e66f352d16f592fd78e82b2e9233fe7796ee6b24c8e93c9d8c4e18450d5",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268.gate.json": "381d809918ab35019ac23dd03791dceac4b080b1e199a904d16627c3cd495d54",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268.imports.json": "5622a0988557936e4f9f75e8db3ba3468f0cd816223d0ce5254cf29369c9a811",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268.log": "8d12cd5a8baa38638763044f478ae3445930ede643a93dc50422378592815140",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268.request.json": "dd5a185bf523e970558a8479878e87ae779692c7114c76c1a29035a2f44925d1",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-4-816ea296c268.xml": "9061c0845636760ed15628af5e88d636640e3b3e50ba221347fe93cda69148df",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de-restored.imports.json": "42ce47571f1f8238652fd5dfac5372020372c1b7b987f2f82f7215e5c2a6f4df",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de-restored.log": "c9bcb144c21494e85f380ae0032b056c0b060b27bbfcfada9bc048d41195af09",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de-restored.request.json": "37aaa0b23c7d7335df2c5e6c8d7ae4e24a686472bb432dc762ca8e8427185a89",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de-restored.xml": "7e55c1c5b097eb6bf3e19403090e01098f2bbdf48e55f04b6c0e77de0ea3bbbf",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de.gate.json": "f2c25445de1570158c75b2f2b446ad5f1269edb89a7766afefc04a1a26dc76f4",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de.imports.json": "e7af14c7caebfbed658da9654718c20b27d583ace0c243878385d006032dfdbd",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de.log": "8afd51e6bf7c243d370a7e863d878d537465338c937f0a6e9473a0ffe8e3b4af",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de.request.json": "c4fbda13ab783307dbe439f51339c6591035e647267c6036a9b91468f0f3b614",
+    ".cache/continuation-20261024/h4-execution/runs/MV01-12-CEF/row-H4-MV1-M1-5-12ff0f0c33de.xml": "06dcf494d8a12b1b2a72fcf213e91582190de5f5331c89e059e29587be6cac15",
+    ".cache/continuation-20261024/linux-archives/P4-H4-041-BOUNDARY/manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+  },
+  "raw_summary": {
+    "INFRA": 2,
+    "KILLED_CANDIDATE": 10
+  },
+  "skips": 0,
+  "source_and_private_full_inventory_restored": true,
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "status": "CLOSED_INDEPENDENT_MV01_12_NATIVE_RAW_REVIEW_10_STRICT_2_SEMANTIC_HOLDS",
+  "test_executions": 240,
+  "xml_errors": 0
+}

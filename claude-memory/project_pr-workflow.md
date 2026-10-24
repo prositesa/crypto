@@ -158,3 +158,14 @@ Currentwhole34204 cancelled deliberately after x64sharedproof/freshPIDargv+exact
 OldR14thorough22320stillrunning, P5native10kpassesproofreused. KR6offlinefoundation claimed/synced
 a559branch, assignedkr4 onlynew2modules/tests, nofinancialfiles. NEXT justifiedpins+failedaffected
 native/ARM thenoneauthoritativefullgate, followHANDOFF and allrawRED; currentphaseNOTaccepted.
+
+
+2026-10-24 LATEST correctedsource180f343 onlytestdeterminism changes,316produnchanged; nativefailed-only
+75PASS17.39s/0fail/skip/1255pinsunchanged. No75rerun. P4-INTEGRATED-COUNT immutablearchive; required
+ARM PID41096/exec91135 labelP4-INTEGRATED-COUNT-ARM RUNNING, nofullgateuntilthisgreen.
+IndependentfinalASTreview closed, exactly10reviewedoutputhashpins+literalcount3/limit6/headroom3,
+all6input/policy/derivedpins kept. Original1fARMRED851/75, x64firstFAILsamehash, wholecancelledexactly
+34204/A-Bids/source withrawkept/0acceptance. P5native10000proofreusedunchanged; oldR14thorough22320
+stillrunning/readterminalJSON beforeanything. KR6foundationa559claimed/synced,new2publicmodules/tests
+kr4owner, handoff_auditreadonlyreview, noauth/network/runtimeadoption. NEXT ARM+oldthoroughresults,
+finishnewKR6boundedproof, ONEcorrectedsourcefullgate; followHANDOFF latest. No mainmerge/phaseapproval.

@@ -1,0 +1,182 @@
+too-many-return-statements: Too many return statements (7 > 6)
+  --> src\trader\adapters\kraken\outcomes.py:91:5
+   |
+91 | def _listed_error(body: dict[str, object], status: int) -> ClassifiedOutcome:
+   |     ^^^^^^^^^^^^^
+92 |     errors = body.get("errors")
+93 |     label = body.get("status")
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `400` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:103:22
+    |
+101 |         if type(code) is not int or type(message) is not str or not message:
+102 |             return _unknown("kraken:malformed_errors", status)
+103 |         if status == 400 and label == "BAD_REQUEST" and code == 11:
+    |                      ^^^
+104 |             if not message.startswith("Argument invalid:"):
+105 |                 return _unknown("kraken:unknown_error", status)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `11` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:103:65
+    |
+101 |         if type(code) is not int or type(message) is not str or not message:
+102 |             return _unknown("kraken:malformed_errors", status)
+103 |         if status == 400 and label == "BAD_REQUEST" and code == 11:
+    |                                                                 ^^
+104 |             if not message.startswith("Argument invalid:"):
+105 |                 return _unknown("kraken:unknown_error", status)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `404` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:106:24
+    |
+104 |             if not message.startswith("Argument invalid:"):
+105 |                 return _unknown("kraken:unknown_error", status)
+106 |         elif status == 404 and label == "NOT_FOUND" and code == 0:
+    |                        ^^^
+107 |             if message != "404 NOT_FOUND":
+108 |                 return _unknown("kraken:unknown_error", status)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:118:22
+    |
+116 |     result = body.get("result")
+117 |     if result == "success":
+118 |         if status == 200 and _success_envelope(body):
+    |                      ^^^
+119 |             return _outcome(OutcomeClass.ACCEPTED, "kraken:v3_success", status)
+120 |         return _unknown("kraken:malformed_success", status)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `404` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:121:18
+    |
+119 |             return _outcome(OutcomeClass.ACCEPTED, "kraken:v3_success", status)
+120 |         return _unknown("kraken:malformed_success", status)
+121 |     if status == 404 and body == {"status": "NOT_FOUND"}:
+    |                  ^^^
+122 |         return _outcome(OutcomeClass.REJECTED, "kraken:not_found", status)
+123 |     if result != "error":
+    |
+
+too-many-return-statements: Too many return statements (9 > 6)
+   --> src\trader\adapters\kraken\outcomes.py:130:5
+    |
+130 | def classify_kraken_read(
+    |     ^^^^^^^^^^^^^^^^^^^^
+131 |     *,
+132 |     http_status: int | None = None,
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `100` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:143:44
+    |
+141 |     envelopes are INDETERMINATE (plan 4.6); nothing here retries or authorizes a request.
+142 |     """
+143 |     if type(http_status) is not int or not 100 <= http_status <= 599:
+    |                                            ^^^
+144 |         return _unknown("kraken:invalid_status", None)
+145 |     if http_status in {403, 429}:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `599` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:143:66
+    |
+141 |     envelopes are INDETERMINATE (plan 4.6); nothing here retries or authorizes a request.
+142 |     """
+143 |     if type(http_status) is not int or not 100 <= http_status <= 599:
+    |                                                                  ^^^
+144 |         return _unknown("kraken:invalid_status", None)
+145 |     if http_status in {403, 429}:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `403` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:146:48
+    |
+144 |         return _unknown("kraken:invalid_status", None)
+145 |     if http_status in {403, 429}:
+146 |         rule = RULE_HTTP_403 if http_status == 403 else RULE_HTTP_429
+    |                                                ^^^
+147 |         return _outcome(OutcomeClass.RATE_LIMITED, rule, http_status, rate_limit_reset)
+148 |     if type(body) is str and "cloudflare" in body.casefold() and _CF_1015.search(body):
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `500` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:154:8
+    |
+152 |     if fault_phase is not None:
+153 |         return _unknown("kraken:incomplete_response", http_status)
+154 |     if 500 <= http_status <= 599:
+    |        ^^^
+155 |         return _unknown("kraken:server_failure", http_status)
+156 |     if type(body) is str:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `599` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:154:30
+    |
+152 |     if fault_phase is not None:
+153 |         return _unknown("kraken:incomplete_response", http_status)
+154 |     if 500 <= http_status <= 599:
+    |                              ^^^
+155 |         return _unknown("kraken:server_failure", http_status)
+156 |     if type(body) is str:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `400` with a constant variable
+   --> src\trader\adapters\kraken\outcomes.py:157:27
+    |
+155 |         return _unknown("kraken:server_failure", http_status)
+156 |     if type(body) is str:
+157 |         if http_status == 400 and body == "Invalid resolution":
+    |                           ^^^
+158 |             return _outcome(OutcomeClass.REJECTED, "kraken:charts_resolution", http_status)
+159 |         return _unknown("kraken:unknown_text", http_status)
+    |
+
+implicit-namespace-package: File `tests\unit\adapters\kraken\test_budget.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\adapters\kraken\test_budget.py:1:1
+
+ambiguous-unicode-character-string: String contains ambiguous `１` (FULLWIDTH DIGIT ONE). Did you mean `1` (DIGIT ONE)?
+   --> tests\unit\adapters\kraken\test_budget.py:128:74
+    |
+128 | @pytest.mark.parametrize("reset", [None, "0", "17", "-1", "1.5", "bad", "１２"])
+    |                                                                          ^^
+129 | def test_missing_short_or_malformed_reset_cannot_shorten_the_600_second_stop(
+130 |     reset: str | None,
+    |
+
+ambiguous-unicode-character-string: String contains ambiguous `２` (FULLWIDTH DIGIT TWO). Did you mean `2` (DIGIT TWO)?
+   --> tests\unit\adapters\kraken\test_budget.py:128:75
+    |
+128 | @pytest.mark.parametrize("reset", [None, "0", "17", "-1", "1.5", "bad", "１２"])
+    |                                                                            ^^
+129 | def test_missing_short_or_malformed_reset_cannot_shorten_the_600_second_stop(
+130 |     reset: str | None,
+    |
+
+implicit-namespace-package: File `tests\unit\adapters\kraken\test_outcomes.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\adapters\kraken\test_outcomes.py:1:1
+
+ambiguous-unicode-character-string: String contains ambiguous `１` (FULLWIDTH DIGIT ONE). Did you mean `1` (DIGIT ONE)?
+  --> tests\unit\adapters\kraken\test_outcomes.py:71:73
+   |
+71 | @pytest.mark.parametrize("reset", [None, "", "-1", "+2", "1.5", "1e3", "１２", "12\n", True, 10])
+   |                                                                         ^^
+72 | def test_malformed_doc_reset_never_becomes_a_duration(reset: Any) -> None:
+73 |     outcome = classify_kraken_read(http_status=429, body=None, rate_limit_reset=reset)
+   |
+
+ambiguous-unicode-character-string: String contains ambiguous `２` (FULLWIDTH DIGIT TWO). Did you mean `2` (DIGIT TWO)?
+  --> tests\unit\adapters\kraken\test_outcomes.py:71:74
+   |
+71 | @pytest.mark.parametrize("reset", [None, "", "-1", "+2", "1.5", "1e3", "１２", "12\n", True, 10])
+   |                                                                           ^^
+72 | def test_malformed_doc_reset_never_becomes_a_duration(reset: Any) -> None:
+73 |     outcome = classify_kraken_read(http_status=429, body=None, rate_limit_reset=reset)
+   |
+
+Found 19 errors.

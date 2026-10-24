@@ -8,9 +8,10 @@ import pytest
 from pydantic import ValidationError
 
 from tests.unit.risk.engine_support import entry_case
-from tests.unit.risk.input_support import NOW_UTC_NS, make_account, make_pool
+from tests.unit.risk.input_support import NOW_UTC_NS, make_account, make_pool, make_position, make_reservation
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_aggregate import (
+    activate_settlement_venue,
     aggregate_equity,
     aggregate_valuation,
     pool_equity_agg,
@@ -18,7 +19,7 @@ from trader_domain.risk_aggregate import (
     settlement_reading,
     venue_standings,
 )
-from trader_domain.risk_book import RiskScope, equity_for_sizing
+from trader_domain.risk_book import BookError, RiskScope, book_exposures, equity_for_sizing
 from trader_domain.risk_inputs import (
     AccountState,
     RiskInputs,
@@ -26,6 +27,7 @@ from trader_domain.risk_inputs import (
     SettlementHistory,
     SettlementPool,
 )
+from trader_domain.risk_state import NavLedger
 from trader_domain.settlement import (
     BasisState,
     SettlementAsset,
@@ -284,3 +286,63 @@ def test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear()
         basis_state(late, 6_600_000, LIMITS, started.held, started.since_ms).state
         is BasisState.TWO_LEG_BLOCKED
     )
+
+
+def test_activation_golden_has_distinct_usd_venue_and_aggregate_capital() -> None:
+    pool = component_pool(quantity="200", price=".99864")
+    quote = SettlementQuote(usdt_usd=D(".99864"), source="recorded.activation", as_of_ms=0)
+    joined = activate_settlement_venue(
+        NavLedger.start(D(600)), rows=pool, quote=quote, p_last=D(".99864"), now_ms=0, limits=LIMITS
+    )
+    assert joined.venue.equity == joined.venue.reference_capital == D("198.72936")
+    assert joined.venue.nav.fraction == 1
+    assert joined.aggregate.equity == joined.aggregate.reference_capital == D(799)
+    assert joined.aggregate.units.fraction == 799
+    assert joined.aggregate.nav.fraction == 1
+
+
+@pytest.mark.parametrize("first", [False, True])
+def test_unknown_activation_preserves_the_declared_reference_and_nav_projections(
+    first: bool,
+) -> None:
+    pool = component_pool(quantity="0", usd="100")
+    original = None if first else NavLedger.start(D(600)).mark(D(570))
+    joined = activate_settlement_venue(
+        original, rows=pool, quote=None, p_last=D(1), now_ms=120_001, limits=LIMITS
+    )
+    assert joined.venue == NavLedger.start(D(100))
+    reference = Fraction(100) / Fraction("1.02")
+    rounded_reference = D(
+        (reference * 100_000_000).numerator // (reference * 100_000_000).denominator
+    ).scaleb(-8)
+    if original is None:
+        assert joined.aggregate.equity == D(100)
+        assert joined.aggregate.reference_capital == rounded_reference
+        assert joined.aggregate.units.fraction == 100
+        assert joined.aggregate.nav.fraction == 1
+    else:
+        assert joined.aggregate.reference_capital == original.reference_capital + rounded_reference
+        assert joined.aggregate.nav == original.nav
+        assert joined.aggregate.drawdown == original.drawdown
+        assert joined.aggregate.hwm_nav == original.hwm_nav
+        assert joined.aggregate.equity == D(670)
+
+
+@pytest.mark.parametrize('kind',['isolated_position','reservation'])
+def test_non_kraken_rows_cannot_borrow_usd_parity_from_another_venue(kind: str) -> None:
+    case=entry_case()
+    original=case[1]
+    if kind=='isolated_position':
+        account=original.accounts[0].model_copy(update={'positions':(make_position(margin_asset='USD'),)})
+        original=original.model_copy(update={'accounts':(account,)})
+    else:
+        original=original.model_copy(update={'reservations':(make_reservation(margin_asset='USD'),)})
+    original=RiskInputs.model_validate(original.model_dump())
+    # Existing no-index refusal is the native control; a separate Kraken account must not
+    # donate USD settlement semantics to this validated but inconsistent foreign row.
+    with pytest.raises(BookError):
+        book_exposures(original,case[5].book_terms)
+    inputs=with_settlement(original,component_pool(quantity='0',usd='200'))
+    with pytest.raises(BookError):
+        book_exposures(inputs,case[5].book_terms)
+    assert equity_for_sizing(inputs,RiskScope.of_venue(VenueId.KRAKEN),case[5].book_terms)==D(200)

@@ -1,9 +1,10 @@
-"""The pinned provider specs of Claude and Gemini (brain plan task B5, section 5.2).
+"""The pinned provider specs of Claude, Gemini and ChatGPT (brain plan tasks B5 and B13).
 
 Every table here is typed in from the brain plan and the O2 captures, never read back from
 ``trader_domain.brain_specs``: a flag that appears or disappears, an environment name that moves
 into or out of the forbidden set, a pin, a sign-in host or an error text that changes its reason
-fails here.
+fails here. The ChatGPT tables of task B13's Codex slice are typed in by
+``test_specs_codex.py``; this file keeps the shared invariants.
 """
 
 import dataclasses
@@ -19,6 +20,7 @@ from trader_domain.brain_specs import (
     AGY_SPEC,
     BASE_ENV,
     CLAUDE_SPEC,
+    CODEX_SPEC,
     MAX_ARG_BYTES,
     SPECS,
     IoMode,
@@ -120,15 +122,16 @@ AGY_TEXTS: Final = (
 )  # fmt: skip
 
 
-def test_the_runner_can_call_claude_and_gemini_now_and_nothing_else() -> None:
-    assert set(SPECS) == {ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI}
+def test_the_runner_can_call_claude_gemini_and_chatgpt_now_and_nothing_else() -> None:
+    assert set(SPECS) == {ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI}
     assert SPECS[ProviderId.CLAUDE_CLI] is CLAUDE_SPEC
     assert SPECS[ProviderId.AGY_CLI] is AGY_SPEC
+    assert SPECS[ProviderId.CODEX_CLI] is CODEX_SPEC
     for provider, spec in SPECS.items():
         assert spec.provider is provider
         assert spec_of(provider) is spec
-    with pytest.raises(ValueError, match="no provider spec for codex_cli"):
-        spec_of(ProviderId.CODEX_CLI)
+    with pytest.raises(ValueError, match="no provider spec for grok_cli"):
+        spec_of(ProviderId.GROK_CLI)
 
 
 def test_the_specs_are_frozen() -> None:
@@ -222,7 +225,9 @@ def test_the_child_environment_is_built_from_constants() -> None:
     assert CLAUDE_SPEC.autoupdate_env == ("DISABLE_AUTOUPDATER", "1")
     assert AGY_SPEC.autoupdate_env == ("AGY_CLI_DISABLE_AUTO_UPDATE", "1")
     for spec in SPECS.values():
-        assert spec.autoupdate_env in spec.env_required
+        if spec.autoupdate_env is not None:
+            # codex switches its update check off in the argv instead (O2 case4, CAPTURED)
+            assert spec.autoupdate_env in spec.env_required
 
 
 def test_render_env_gives_the_whole_claude_environment() -> None:

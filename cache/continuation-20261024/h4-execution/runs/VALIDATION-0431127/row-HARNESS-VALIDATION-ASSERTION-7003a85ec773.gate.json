@@ -1,0 +1,55 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[0-120001-0.95]",
+   "kind": "failed",
+   "fingerprint": "6c80253447c22ba07e76f546030fab1fa865a03eddbab1d8ec5a9037b9fe3a3c",
+   "lines": [
+    "E           AssertionError: assert Fraction(1, 1) == Fraction(50, 51)",
+    "E            +  where Fraction(1, 1) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EQUITY: 'EQUITY'>, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+    "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD",
+    "E            +    and   Decimal('0.95') = Decimal('0.95')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[0-120001-1.05]",
+   "kind": "failed",
+   "fingerprint": "8edf6aea486b7e2ff38c59c5d4b5fff124d84d19fa26f21886e8dd79ebc5ddae",
+   "lines": [
+    "E           AssertionError: assert Fraction(1, 1) == Fraction(20, 21)",
+    "E            +  where Fraction(1, 1) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EQUITY: 'EQUITY'>, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('1.05'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+    "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD",
+    "E            +    and   Decimal('1.05') = Decimal('1.05')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[1-0-0.95]",
+   "kind": "failed",
+   "fingerprint": "f8fcec6d852ea8235c263b83eb862dbf6576565c8f64737966877ff7f04308c6",
+   "lines": [
+    "E           AssertionError: assert Fraction(1, 1) == Fraction(50, 51)",
+    "E            +  where Fraction(1, 1) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EQUITY: 'EQUITY'>, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=1), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+    "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD",
+    "E            +    and   Decimal('0.95') = Decimal('0.95')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[1-0-1.05]",
+   "kind": "failed",
+   "fingerprint": "5c161338fbca04be3e68fb02265d26981e3a96f0abbbe516fd5b4fb23da1d99d",
+   "lines": [
+    "E           AssertionError: assert Fraction(1, 1) == Fraction(20, 21)",
+    "E            +  where Fraction(1, 1) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EQUITY: 'EQUITY'>, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=1), Decimal('1.05'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+    "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD",
+    "E            +    and   Decimal('1.05') = Decimal('1.05')"
+   ]
+  }
+ ],
+ "skips": {}
+}

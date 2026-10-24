@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="6" time="0.180" timestamp="2026-10-24T04:05:59.733889+00:00" hostname="3d92dd0b583b"><testcase classname="tests.unit.risk.test_settlement" name="test_quote_age_boundaries_and_worse_last_price[0-120001-0.95]" time="0.001"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(50, 51)&#10; +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD&#10; +    and   Decimal('0.95') = Decimal('0.95')">price = '0.95', at_ms = 0, now_ms = 120001
+
+    @pytest.mark.parametrize("price", ["0.95", "1.05"])
+    @pytest.mark.parametrize(("at_ms", "now_ms"), [(0, 120_001), (1, 0), (0, 120_000)])
+    def test_quote_age_boundaries_and_worse_last_price(price: str, at_ms: int, now_ms: int) -&gt; None:
+        observed = quote("1", at_ms)
+        fresh = 0 &lt;= now_ms - at_ms &lt;= 120_000
+        last = Fraction(price)
+        for role in FxRole:
+            down = role in {FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW}
+            expected = (
+                Fraction(1)
+                if fresh
+                else (
+                    min(Fraction(50, 51), 1, 1 / last) if down else max(Fraction(50, 49), 1, 1 / last)
+                )
+            )
+&gt;           assert (
+                fx_factor(SettlementAsset.USD, role, observed, Decimal(price), now_ms, LIMITS)
+                == expected
+            )
+E           AssertionError: assert Fraction(1, 1) == Fraction(50, 51)
+E            +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD
+E            +    and   Decimal('0.95') = Decimal('0.95')
+
+tests/unit/risk/test_settlement.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_settlement" name="test_quote_age_boundaries_and_worse_last_price[0-120001-1.05]" time="0.001"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(20, 21)&#10; +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('1.05'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD&#10; +    and   Decimal('1.05') = Decimal('1.05')">price = '1.05', at_ms = 0, now_ms = 120001
+
+    @pytest.mark.parametrize("price", ["0.95", "1.05"])
+    @pytest.mark.parametrize(("at_ms", "now_ms"), [(0, 120_001), (1, 0), (0, 120_000)])
+    def test_quote_age_boundaries_and_worse_last_price(price: str, at_ms: int, now_ms: int) -&gt; None:
+        observed = quote("1", at_ms)
+        fresh = 0 &lt;= now_ms - at_ms &lt;= 120_000
+        last = Fraction(price)
+        for role in FxRole:
+            down = role in {FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW}
+            expected = (
+                Fraction(1)
+                if fresh
+                else (
+                    min(Fraction(50, 51), 1, 1 / last) if down else max(Fraction(50, 49), 1, 1 / last)
+                )
+            )
+&gt;           assert (
+                fx_factor(SettlementAsset.USD, role, observed, Decimal(price), now_ms, LIMITS)
+                == expected
+            )
+E           AssertionError: assert Fraction(1, 1) == Fraction(20, 21)
+E            +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('1.05'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD
+E            +    and   Decimal('1.05') = Decimal('1.05')
+
+tests/unit/risk/test_settlement.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_settlement" name="test_quote_age_boundaries_and_worse_last_price[1-0-0.95]" time="0.001"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(50, 51)&#10; +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=1), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD&#10; +    and   Decimal('0.95') = Decimal('0.95')">price = '0.95', at_ms = 1, now_ms = 0
+
+    @pytest.mark.parametrize("price", ["0.95", "1.05"])
+    @pytest.mark.parametrize(("at_ms", "now_ms"), [(0, 120_001), (1, 0), (0, 120_000)])
+    def test_quote_age_boundaries_and_worse_last_price(price: str, at_ms: int, now_ms: int) -&gt; None:
+        observed = quote("1", at_ms)
+        fresh = 0 &lt;= now_ms - at_ms &lt;= 120_000
+        last = Fraction(price)
+        for role in FxRole:
+            down = role in {FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW}
+            expected = (
+                Fraction(1)
+                if fresh
+                else (
+                    min(Fraction(50, 51), 1, 1 / last) if down else max(Fraction(50, 49), 1, 1 / last)
+                )
+            )
+&gt;           assert (
+                fx_factor(SettlementAsset.USD, role, observed, Decimal(price), now_ms, LIMITS)
+                == expected
+            )
+E           AssertionError: assert Fraction(1, 1) == Fraction(50, 51)
+E            +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=1), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD
+E            +    and   Decimal('0.95') = Decimal('0.95')
+
+tests/unit/risk/test_settlement.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_settlement" name="test_quote_age_boundaries_and_worse_last_price[1-0-1.05]" time="0.001"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(20, 21)&#10; +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=1), Decimal('1.05'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD&#10; +    and   Decimal('1.05') = Decimal('1.05')">price = '1.05', at_ms = 1, now_ms = 0
+
+    @pytest.mark.parametrize("price", ["0.95", "1.05"])
+    @pytest.mark.parametrize(("at_ms", "now_ms"), [(0, 120_001), (1, 0), (0, 120_000)])
+    def test_quote_age_boundaries_and_worse_last_price(price: str, at_ms: int, now_ms: int) -&gt; None:
+        observed = quote("1", at_ms)
+        fresh = 0 &lt;= now_ms - at_ms &lt;= 120_000
+        last = Fraction(price)
+        for role in FxRole:
+            down = role in {FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW}
+            expected = (
+                Fraction(1)
+                if fresh
+                else (
+                    min(Fraction(50, 51), 1, 1 / last) if down else max(Fraction(50, 49), 1, 1 / last)
+                )
+            )
+&gt;           assert (
+                fx_factor(SettlementAsset.USD, role, observed, Decimal(price), now_ms, LIMITS)
+                == expected
+            )
+E           AssertionError: assert Fraction(1, 1) == Fraction(20, 21)
+E            +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EQUITY: 'EQUITY'&gt;, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=1), Decimal('1.05'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD
+E            +    and   Decimal('1.05') = Decimal('1.05')
+
+tests/unit/risk/test_settlement.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_settlement" name="test_quote_age_boundaries_and_worse_last_price[0-120000-0.95]" time="0.001" /><testcase classname="tests.unit.risk.test_settlement" name="test_quote_age_boundaries_and_worse_last_price[0-120000-1.05]" time="0.000" /></testsuite></testsuites>

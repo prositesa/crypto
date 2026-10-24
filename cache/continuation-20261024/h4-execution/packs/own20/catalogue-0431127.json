@@ -1,0 +1,1584 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "OWN20-0431127",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "source_file_count": 1257,
+  "mutations": [
+    {
+      "id": "H4-OWN-01",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-01",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 0
+      },
+      "description": "The selected test's exact POSITION_CONFLICT assertion must fail. The independent verifier may retain safe refusal as CALC_FAILURE; that is an evaluator admission-contract kill, not unsafe approval.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_target_codes",
+        "old": "if held is None or working or reserved:",
+        "new": "if held is None or reserved:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "POSITION_CONFLICT"
+        ]
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "The selected test's exact POSITION_CONFLICT assertion must fail. The independent verifier may retain safe refusal as CALC_FAILURE; that is an evaluator admission-contract kill, not unsafe approval.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 243,
+          "last_line": 255,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "H1 introduced a same-key sole-pending ADD admission predicate, absent from old task payloads. This is not removal of reservation exposures.",
+        "related_but_distinct_legacy": [
+          "R7-M07",
+          "R9-ADD-whole-risk"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "ADMISSION_DIRECT"
+    },
+    {
+      "id": "H4-OWN-02",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-02",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 1
+      },
+      "description": "Reserved unsent first ADD still owns whole-trade budget; second must have exact POSITION_CONFLICT.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_target_codes",
+        "old": "if held is None or working or reserved:",
+        "new": "if held is None or working:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "POSITION_CONFLICT"
+        ]
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Reserved unsent first ADD still owns whole-trade budget; second must have exact POSITION_CONFLICT.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 243,
+          "last_line": 255,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New H1 reservation conflict before sizing, distinct from cash/guard reservation accounting.",
+        "related_but_distinct_legacy": [
+          "R7-M07",
+          "RV-D-G9-reserved-risk"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_concurrent_add_legs_and_an_interleaved_recheck_never_jointly_breach",
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_dry_run_leaks_no_reservation_and_counts_the_stored_one"
+      ],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "ADMISSION_DIRECT"
+    },
+    {
+      "id": "H4-OWN-03",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-03",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 2
+      },
+      "description": "Test deliberately disables evaluator target rule: verifier must independently refuse reserved split ADD; removing this line lets its CALC_FAILURE control fail.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Check._sole_pending",
+        "old": "        _require(not any(item.key == key for item in self.inputs.reservations))\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Test deliberately disables evaluator target rule: verifier must independently refuse reserved split ADD; removing this line lets its CALC_FAILURE control fail.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 259,
+          "last_line": 276,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "Independent H1 raw pending predicate in newly added _sole_pending; distinct executable authority boundary from OWN02.",
+        "related_but_distinct_legacy": [
+          "R11 RV-D-G8-reserved-pairs"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INDEPENDENT_REFUSAL_DIRECT"
+    },
+    {
+      "id": "H4-OWN-04",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-04",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 3
+      },
+      "description": "With evaluator rule disabled, a resting first leg must still make verifier reject the new ADD.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Check._sole_pending",
+        "old": "            _require(not working)\n",
+        "new": "            _require(True)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[working]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[working]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "With evaluator rule disabled, a resting first leg must still make verifier reject the new ADD.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 259,
+          "last_line": 276,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New independent working-order coalescence exclusion; not generic aggregate cap removal.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_widening_beside_a_pending_leg_on_its_own"
+      ],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INDEPENDENT_REFUSAL_DIRECT"
+    },
+    {
+      "id": "H4-OWN-05",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-05",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 4
+      },
+      "description": "REPLACE_ENTRY cannot add to already-held trade, exact POSITION_CONFLICT required before sizing.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_target_codes",
+        "old": "working != (intent.target_ref,) or positioned or reserved",
+        "new": "working != (intent.target_ref,) or reserved",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "POSITION_CONFLICT"
+        ]
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "REPLACE_ENTRY cannot add to already-held trade, exact POSITION_CONFLICT required before sizing.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 353,
+          "last_line": 364,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "H1 newly distinguishes sole working replacement from ADD of held position; old RK55/whole-risk variants do not remove this target classification.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "ADMISSION_DIRECT"
+    },
+    {
+      "id": "H4-OWN-06",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-06",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 5
+      },
+      "description": "Independent checker must reject held-trade replacement after evaluator target rule is deliberately removed.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Check._sole_pending",
+        "old": "_require(self.held is None and working == [self.intent.target_ref])",
+        "new": "_require(working == [self.intent.target_ref])",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Independent checker must reject held-trade replacement after evaluator target rule is deliberately removed.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 367,
+          "last_line": 377,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New H1 independent REPLACE identity/held exclusion. Separate consumer from OWN05.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INDEPENDENT_REFUSAL_DIRECT"
+    },
+    {
+      "id": "H4-OWN-07",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-07",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 6
+      },
+      "description": "Target merely present is insufficient: exactly one working entry of the key may be replaced.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_target_codes",
+        "old": "working != (intent.target_ref,) or positioned or reserved",
+        "new": "intent.target_ref not in working or positioned or reserved",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "POSITION_CONFLICT"
+        ]
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Target merely present is insufficient: exactly one working entry of the key may be replaced.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 353,
+          "last_line": 364,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New sole-target cardinality guard, different failure than held-trade existence or reserved replacement.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "ADMISSION_DIRECT"
+    },
+    {
+      "id": "H4-OWN-08",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-08",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 7
+      },
+      "description": "Requires a standalone verifier control with evaluator target gate disabled, then extra working entry must fail independently.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Check._sole_pending",
+        "old": "_require(self.held is None and working == [self.intent.target_ref])",
+        "new": "_require(self.held is None and self.intent.target_ref in working)",
+        "expected_matches": 1
+      },
+      "tests": [],
+      "primary_nodes": [],
+      "target_kind": "python_module",
+      "status": "BLOCKED",
+      "disposition": "Missing standalone independent verifier assertion. No execution or credit until root separately claims/adds/pins that control.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Requires a standalone verifier control with evaluator target gate disabled, then extra working entry must fail independently.",
+        "test_source": null,
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New independent exact-list versus membership replacement contract; old task target/store CAS identities are different.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": "tests/unit/risk/test_hardening_bypass.py::test_h4_the_verifier_refuses_a_replacement_with_another_resting_entry_on_its_own",
+      "author_witness_class": "BLOCKED_NO_STANDALONE_ASSERTION"
+    },
+    {
+      "id": "H4-OWN-09",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-09",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 8
+      },
+      "description": "Second replacement while first replacement reserved must be POSITION_CONFLICT.",
+      "requirement": "H1: same-InstrumentKey sole-pending ADD/replacement admission; evaluator and independent verifier enforce their own boundary. H4: >=20 new risk-critical mutants, not repeated old-task credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_target_codes",
+        "old": "working != (intent.target_ref,) or positioned or reserved",
+        "new": "working != (intent.target_ref,) or positioned",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "POSITION_CONFLICT"
+        ]
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Second replacement while first replacement reserved must be POSITION_CONFLICT.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_bypass.py",
+          "first_line": 353,
+          "last_line": 364,
+          "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New H1 REPLACE reservation guard; distinct action and source branch from ADD pending guard OWN02.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "ADMISSION_DIRECT"
+    },
+    {
+      "id": "H4-OWN-10",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-10",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 9
+      },
+      "description": "Exact literal200.0000000102 must fail if native fractional margin is rounded down.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "PoolCost.use",
+        "old": "math.ceil(margin / self.quantum) * self.quantum",
+        "new": "math.floor(margin / self.quantum) * self.quantum",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Exact literal200.0000000102 must fail if native fractional margin is rounded down.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 510,
+          "last_line": 522,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New whole-order PoolCost currency-quantum kernel introduced H2; risk_money.initial_margin rounding mutates a different kernel not called by this cash predicate.",
+        "related_but_distinct_legacy": [
+          "R4-O14"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "LITERAL_NATIVE_CASH_DIRECT"
+    },
+    {
+      "id": "H4-OWN-11",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-11",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 10
+      },
+      "description": "Three contracts cost exactly300USD and must fit; per-unit ceiling multiplies away an extra quantum and underfills.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "PoolCost.use",
+        "old": "margin = math.ceil(margin / self.quantum) * self.quantum",
+        "new": "margin = amount * math.ceil(self.margin / self.quantum) * self.quantum",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Three contracts cost exactly300USD and must fit; per-unit ceiling multiplies away an extra quantum and underfills.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 497,
+          "last_line": 507,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "H2 confirmed fresh whole-versus-unit cash rounding defect; no legacy PoolCost kernel existed.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "MAXIMUM_NATIVE_GRID_DIRECT"
+    },
+    {
+      "id": "H4-OWN-12",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-12",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 11
+      },
+      "description": "Native margin is rounded but fee stays exact; expected200.0000000102 must not become200.00000004.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "PoolCost.use",
+        "old": "return margin + amount * self.fee",
+        "new": "return (math.ceil((margin + amount * self.fee) / self.quantum) * self.quantum if self.quantum else margin + amount * self.fee)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Native margin is rounded but fee stays exact; expected200.0000000102 must not become200.00000004.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 510,
+          "last_line": 522,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "Distinct newly explicit fee-versus-margin quantization boundary, rather than whole-versus-unit multiplication in OWN11.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "LITERAL_NATIVE_FEE_DIRECT"
+    },
+    {
+      "id": "H4-OWN-13",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-13",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 12
+      },
+      "description": "Quantity2 must pay fee on200USD face, not on one100USD unit.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "PoolCost.use",
+        "old": "return margin + amount * self.fee",
+        "new": "return margin + self.fee",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Quantity2 must pay fee on200USD face, not on one100USD unit.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 510,
+          "last_line": 522,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New separate raw fee addend in PoolCost; existing funding or generic fee-loss mutations do not touch native pool-cash whole-order fee scaling.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "LITERAL_NATIVE_FEE_SCALE_DIRECT"
+    },
+    {
+      "id": "H4-OWN-14",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-14",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 13
+      },
+      "description": "A1e-8BTC quantum is3e-8USD at index3; USD rounding quantum cannot silently become1e-8USD.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_pool_cost_exact",
+        "old": "quantum=Fraction(MONEY_QUANTUM) * index",
+        "new": "quantum=Fraction(MONEY_QUANTUM)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "A1e-8BTC quantum is3e-8USD at index3; USD rounding quantum cannot silently become1e-8USD.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 510,
+          "last_line": 522,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "Fresh H2 asset-first quantum representation; old native cash/collateral mutations did not represent PoolCost.quantum independently.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "LITERAL_ASSET_QUANTUM_DIRECT"
+    },
+    {
+      "id": "H4-OWN-15",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-15",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 14
+      },
+      "description": "100BTC available equals300USD; rawBTC margin cannot be compared directly againstUSD room.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_pool_cost_exact",
+        "old": "margin=cost * index, fee=fee",
+        "new": "margin=cost, fee=fee",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "100BTC available equals300USD; rawBTC margin cannot be compared directly againstUSD room.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 497,
+          "last_line": 507,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New raw whole-order PoolCost margin/index pair; distinct dimension from quantum index in OWN14, and from old collateral-risk stress accounting.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "MAXIMUM_NATIVE_ASSET_VALUE_DIRECT"
+    },
+    {
+      "id": "H4-OWN-16",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-16",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 15
+      },
+      "description": "Exact300USD funding is feasible, so strict comparison must not underfill to2.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_pool_room",
+        "old": "cost.use(_grid(middle, candidate.step)) <= available",
+        "new": "cost.use(_grid(middle, candidate.step)) < available",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Exact300USD funding is feasible, so strict comparison must not underfill to2.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 497,
+          "last_line": 507,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New nonlinear integer-grid cash inversion equality, absent from old linear cap and CVaR solvers.",
+        "related_but_distinct_legacy": [
+          "R9-M02 generic cap comparisons"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "NATIVE_EQUALITY_DIRECT"
+    },
+    {
+      "id": "H4-OWN-17",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-17",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 16
+      },
+      "description": "The returned maximum3 must fit; returning4 violates independent next-step native approval cost oracle.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_pool_room",
+        "old": "_grid(lower, candidate.step),",
+        "new": "_grid(lower + 1, candidate.step),",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "The returned maximum3 must fit; returning4 violates independent next-step native approval cost oracle.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 497,
+          "last_line": 507,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New exact cash-bisection endpoint contract; old R5-A2 mutates FHS/CVaR search, not this monotone rounded cash budget.",
+        "related_but_distinct_legacy": [
+          "R5-A2"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "NATIVE_MAXIMUM_ENDPOINT_DIRECT"
+    },
+    {
+      "id": "H4-OWN-18",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-18",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 17
+      },
+      "description": "Reported used/headroom must include the actual whole-order native rounding; rawunit*q understates by1e-8USD.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_cap_use",
+        "old": "return cap.pool_cost.use(quantity)",
+        "new": "return Fraction(quantity) * (cap.pool_cost.margin + cap.pool_cost.fee)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_approved_pool_utilization_reports_actual_whole_order_rounded_margin"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_approved_pool_utilization_reports_actual_whole_order_rounded_margin"
+      ],
+      "target_kind": "python_module",
+      "status": "BLOCKED",
+      "disposition": "Preserved conditional integration reserve: verifier may safely refuse before numeric tail. Not selected for direct20 campaign; needs separate causal review, zero credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Reported used/headroom must include the actual whole-order native rounding; rawunit*q understates by1e-8USD.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 525,
+          "last_line": 537,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New H2 reporting adapter delegates whole quantity to PoolCost; old cap-enforcement/guard G8 mutations do not test truthful utilization reporting.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INTEGRATION_CONDITIONAL"
+    },
+    {
+      "id": "H4-OWN-19",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-19",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 18
+      },
+      "description": "Coin-M short MARKET converted to LIMIT must fund that real executable LIMIT, while original lot semantics remain.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_EntryCase._cap_candidate",
+        "old": "order_kind=OrderKind.LIMIT\n            if market_limit\n            else self.intent.order_kind or OrderKind.LIMIT,",
+        "new": "order_kind=self.intent.order_kind or OrderKind.LIMIT,",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes"
+      ],
+      "target_kind": "python_module",
+      "status": "BLOCKED",
+      "disposition": "Preserved conditional integration reserve: verifier may safely refuse before numeric tail. Not selected for direct20 campaign; needs separate causal review, zero credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Coin-M short MARKET converted to LIMIT must fund that real executable LIMIT, while original lot semantics remain.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 257,
+          "last_line": 278,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New H2 coherent exact candidate builder fixes MARKET-to-LIMIT pool-cost migration; old market entry-price/slippage mutants target a different operand.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INTEGRATION_CONDITIONAL"
+    },
+    {
+      "id": "H4-OWN-20",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-20",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 19
+      },
+      "description": "Golden quantity15 still adds one instrument, so row.used3 and headroom must not scale to17.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_cap_use",
+        "old": "return Fraction(cap.unit_use) if quantity > 0 else Fraction(0)",
+        "new": "return Fraction(cap.unit_use) * Fraction(quantity)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_the_open_position_row_counts_instruments_not_quantity"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_the_open_position_row_counts_instruments_not_quantity"
+      ],
+      "target_kind": "python_module",
+      "status": "BLOCKED",
+      "disposition": "Preserved conditional integration reserve: verifier may safely refuse before numeric tail. Not selected for direct20 campaign; needs separate causal review, zero credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Golden quantity15 still adds one instrument, so row.used3 and headroom must not scale to17.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 167,
+          "last_line": 181,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New H2 count utilization fix, distinct from disabling new-symbol +1 in cap sizing or reserved-pair guard counts.",
+        "related_but_distinct_legacy": [
+          "R7-O3",
+          "RV-D-G8-reserved-pairs"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INTEGRATION_CONDITIONAL"
+    },
+    {
+      "id": "H4-OWN-21",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-21",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 20
+      },
+      "description": "Independent native oracle for3contracts must remain exactly300, not rounded unitcost times3.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "approval_pool_requirement_usd",
+        "old": "cost = _up(n / min(assumed, mark) + n * max(_ZERO, -sign * (1 / price - 1 / mark)))",
+        "new": "cost = q * _up((n / q) / min(assumed, mark) + (n / q) * max(_ZERO, -sign * (1 / price - 1 / mark)))",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Independent native oracle for3contracts must remain exactly300, not rounded unitcost times3.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 497,
+          "last_line": 507,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "Independent fresh full-quantity cash primitive must not inherit evaluator per-unit error OWN11; separate executable consumer and literal oracle.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INDEPENDENT_LITERAL_NATIVE_CASH_DIRECT"
+    },
+    {
+      "id": "H4-OWN-22",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-22",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 21
+      },
+      "description": "Independent fee stays exact; literal200.0000000102 must fail if fee is rounded as another native margin payment.",
+      "requirement": "H2: native whole-order collateral rounding, exact fee/index, maximum feasible native quantity step and actual cash/count utilization; independent approval cash primitive stays independent. H4 new-own credit.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "approval_pool_requirement_usd",
+        "old": "return index * cost + fee * n",
+        "new": "return index * _up(cost + fee * n / index)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Independent fee stays exact; literal200.0000000102 must fail if fee is rounded as another native margin payment.",
+        "test_source": {
+          "path": "tests/unit/risk/test_hardening_arithmetic.py",
+          "first_line": 510,
+          "last_line": 522,
+          "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "New independent quantity-level cash kernel, separately protected from PoolCost implementation by direct Fraction literal.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "INDEPENDENT_LITERAL_NATIVE_FEE_DIRECT"
+    },
+    {
+      "id": "H4-OWN-23",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-23",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 22
+      },
+      "description": "Forged unreduced originalFraction must be refused before constructor normalization can erase tampering.",
+      "requirement": "H2 independent approval cash primitive: validate the exact original captured Fraction before copying/normalizing away malformed fields.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "approval_pool_requirement_usd",
+        "old": "    _require(gcd(collateral_usd_price.numerator, collateral_usd_price.denominator) == 1)\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Forged unreduced originalFraction must be refused before constructor normalization can erase tampering.",
+        "test_source": {
+          "path": "tests/unit/risk/test_cash_verifier_cost.py",
+          "first_line": 180,
+          "last_line": 192,
+          "sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "Fresh H2 original rational-field validation, not old canonical JSON/hash order or raw monetary fee arithmetic.",
+        "related_but_distinct_legacy": [
+          "R10-D7 canonical/hash checks"
+        ],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "ORIGINAL_FRACTION_REFUSAL_DIRECT"
+    },
+    {
+      "id": "H4-OWN-24",
+      "origin": {
+        "task": "H4 newly introduced H1/H2 recovery boundaries",
+        "id": "H4-OWN-24",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\own20-proposal.json",
+        "sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+        "row_index": 23
+      },
+      "description": "Boolean masquerading as an original Fraction numerator must not silently normalize to financial index1.",
+      "requirement": "H2 independent approval cash primitive: validate the exact original captured Fraction before copying/normalizing away malformed fields.",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "approval_pool_requirement_usd",
+        "old": "    if (\n        type(collateral_usd_price.numerator) is not int\n        or type(collateral_usd_price.denominator) is not int\n    ):\n        raise TypeError(\"collateral index fields must be exact integers\")\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static direct-witness candidate, rebound once to corrected source; independent root/peer review and native baseline/mutant proof still required. No kill credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "primary_causal_review": {
+        "required": true,
+        "expected_failure": "Boolean masquerading as an original Fraction numerator must not silently normalize to financial index1.",
+        "test_source": {
+          "path": "tests/unit/risk/test_cash_verifier_cost.py",
+          "first_line": 180,
+          "last_line": 192,
+          "sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91"
+        },
+        "valid_failure_kinds": [
+          "call-phase AssertionError",
+          "DID NOT RAISE"
+        ],
+        "not_credit": [
+          "syntax/application failure",
+          "import/collection/setup error",
+          "timeout",
+          "unrelated assertion",
+          "masked survivor",
+          "semantic duplicate or equivalent"
+        ]
+      },
+      "novelty": {
+        "reason": "Fresh H2 native original-field type boundary; distinct from reducedness in OWN23 and from old input DTO/hash validation.",
+        "related_but_distinct_legacy": [],
+        "exact_legacy_payload_duplicates": [],
+        "semantic_dedup_disposition": "NEW_RECOVERY_ENFORCEMENT_BOUNDARY; related generic arithmetic or different E/V consumer is explicitly distinguished; root independent review required before own20 credit"
+      },
+      "additional_context_not_selected": [],
+      "planned_primary_node_not_executable": null,
+      "author_witness_class": "ORIGINAL_FRACTION_TYPE_REFUSAL_DIRECT"
+    }
+  ],
+  "pre_execution_only": true,
+  "ready_count": 23,
+  "blocked_count": 1,
+  "actual_baseline_tests": 0,
+  "actual_mutant_executions": 0,
+  "actual_kills": 0,
+  "own20_acceptance_complete": false,
+  "binding_provenance": {
+    "original_catalogue_sha256": "2aab716df6ddce0d876fc8e2de31a7f81aa76cee686bef8fac41c8b64fddc975",
+    "author_witness_review_sha256": "f5e206af53e5a86d21696827efd06f5f22a3931cd6a8ad0ca4c689bfa955ec52",
+    "independent_review": "PENDING",
+    "runtime_execution": "NOT_RUN"
+  }
+}

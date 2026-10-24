@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+   "kind": "failed",
+   "fingerprint": "d74818079414bf721416cd4a0341e07ad63541399e2c54c99c2e7887ce276dc9",
+   "lines": [
+    "E       AssertionError: assert 'CRYPTO_PERPETUAL 50x' in 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)'",
+    "E        +  where 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)' = text()",
+    "E        +    where text = LeverageCaps(global_cap=50, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 80, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set,"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+   "kind": "failed",
+   "fingerprint": "43d954d096f4fae0eccb8be3142571bd5776a822eeedb54edf291cf87ca36652",
+   "lines": [
+    "E       AssertionError: assert 'CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)' == 'CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)'",
+    "E",
+    "E         - CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)",
+    "E         ?                  ^",
+    "E         + CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)",
+    "E         ?                  ^^"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,6 +1,20 @@
 {
-  "status": "RAW_AUDIT_COMPLETE_MANUAL_CAUSAL_REVIEW_PENDING",
-  "issues": [],
+  "status": "CLOSED_INDEPENDENT_R9_RUNTIME_REVIEW_WITH_ONE_SURVIVOR",
+  "issues": [
+    {
+      "id": "H4-R9-R9-M02-041",
+      "classification": "CONFIRMED_CURRENT_WITNESS_COVERAGE_GAP_WITH_INDEPENDENT_GATE_MASKING",
+      "fresh_kill_credit": 0,
+      "mutant_sha256": "e98024d1b622668b2d4df1e7922cc8fbec3f8628b7a2871bb8a7ba168be7c83f",
+      "actual_result": "Genuine15PASS in fresh native mutated process PID528; exact mutant imported, baseline matched, no errors, byte-exact restore.",
+      "mutation": "_EntryCase._liquidity_quantity changes depth age <=BookTerms.max_price_age_ns to<; current family fixture BookTerms maximum10seconds.",
+      "cause": "Existing named15-case test clamps depth age to min(BookTerms10seconds,GatePolicy5seconds), probing5seconds\u00b11ns. Separate _GateRun.liquidity unconditionally applies GatePolicy5seconds, even for judged books, so simply deleting/conditioning test min would fail pristine baseline. _GateRun.quality has a second unjudged-only depth check but is not the sole gate.",
+      "minimal_proposal": "Add one separate3-case economic-depth boundary test; preserve original15-case function exactly. Tighten fixture BookTerms.max_price_age_ns10seconds\u2192existing GatePolicy5seconds via dataclasses.replace, keep default GatePolicy unchanged. At depth5seconds\u22121ns/equality, assert native .750 approval with Fraction depth budget oracle; at+1ns assert LIQUIDITY_UNKNOWN/noapproval. Exact041 strict< should causally fail equality. Must first prove fresh pristine3PASS, then fresh041 actual assertion, exact restore; no execution by reviewer.",
+      "validity": "BookTerms.__post_init__ accepts nonnegative integer max_price_age_ns; replacing age retains stress_moves/clusters. Other market/account/quality/statistics/guard facts remain freshNOW. Tighter age does not alter financial limits, production defaults, source fences or verifier.",
+      "current_equivalence": "Not established. This survivor is not automatically equivalent and never receives fresh kill credit.",
+      "review_correction_provenance": "An initial interim read considered only _GateRun.quality and proposed conditioning the min on book_judged. Reviewer found unconditional _GateRun.liquidity depth gate before any claim/edit, explicitly retracted that proposal, and root retained source unchanged. Conservative fixture tightening supersedes earlier10second gate-raising alternative."
+    }
+  ],
   "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
   "source_files": 1257,
   "bundle_sha256": "5b9ede4fea0b4c2836cb72a7d36c64a53cabfcf995f22854bbce75d77d934d7a",
@@ -1519,7 +1533,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>"
     },
     {
       "id": "H4-R9-R9-M01-underlying",
@@ -1560,7 +1576,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-gross",
@@ -1601,7 +1619,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-net",
@@ -1642,7 +1662,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>"
     },
     {
       "id": "H4-R9-R9-M01-open-risk",
@@ -1683,7 +1705,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-cluster",
@@ -1724,7 +1748,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-position-stress",
@@ -1765,7 +1791,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-total-stress",
@@ -1806,7 +1834,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-margin",
@@ -1847,7 +1877,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-positions",
@@ -1919,7 +1951,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,)"
     },
     {
       "id": "H4-R9-R9-M01-family",
@@ -1960,7 +1994,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-sector",
@@ -2001,7 +2037,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-pool",
@@ -2043,7 +2081,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-cvar",
@@ -2084,7 +2124,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-exchange-quantity",
@@ -2170,7 +2212,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-stage",
@@ -2227,7 +2271,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-volume",
@@ -2268,7 +2314,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-depth",
@@ -2324,7 +2372,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-impact",
@@ -2365,7 +2415,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-collateral",
@@ -2406,7 +2458,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-hard-risk",
@@ -2447,7 +2501,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-working-risk",
@@ -2488,7 +2544,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-kelly",
@@ -2529,7 +2587,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-reentry-risk",
@@ -2570,7 +2630,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-reentry-quantity",
@@ -2611,7 +2673,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-guard-daily",
@@ -2652,7 +2716,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('18.60000000') == Decimal('8.8')"
     },
     {
       "id": "H4-R9-R9-M01-guard-drawdown",
@@ -2702,7 +2768,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-guard-total",
@@ -2743,7 +2811,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M01-guard-fast-venue",
@@ -2793,7 +2863,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M01-guard-fast-total",
@@ -2834,7 +2906,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M01-guard-count",
@@ -2875,7 +2949,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M01-canary-count",
@@ -2916,7 +2992,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M02-001",
@@ -2957,7 +3035,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,)"
     },
     {
       "id": "H4-R9-R9-M02-002",
@@ -2998,7 +3078,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,)"
     },
     {
       "id": "H4-R9-R9-M02-003",
@@ -3041,7 +3123,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,) == (<RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>)"
     },
     {
       "id": "H4-R9-R9-M02-004",
@@ -3084,7 +3168,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,) == (<RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>)"
     },
     {
       "id": "H4-R9-R9-M02-005",
@@ -3127,7 +3213,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,) == (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>)"
     },
     {
       "id": "H4-R9-R9-M02-006",
@@ -3169,7 +3257,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.PRICE_OUT_OF_BAND: 'RISK.PRICE_OUT_OF_BAND'>,)"
     },
     {
       "id": "H4-R9-R9-M02-007",
@@ -3211,7 +3301,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.PRICE_OUT_OF_BAND: 'RISK.PRICE_OUT_OF_BAND'>,)"
     },
     {
       "id": "H4-R9-R9-M02-008",
@@ -3254,7 +3346,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()"
     },
     {
       "id": "H4-R9-R9-M02-009",
@@ -3297,7 +3391,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()"
     },
     {
       "id": "H4-R9-R9-M02-010",
@@ -3353,7 +3449,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-011",
@@ -3408,7 +3506,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-012",
@@ -3450,7 +3550,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>,)"
     },
     {
       "id": "H4-R9-R9-M02-013",
@@ -3492,7 +3594,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>,) == (<RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-015",
@@ -3548,7 +3652,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-016",
@@ -3603,7 +3709,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-017",
@@ -3644,7 +3752,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-018",
@@ -3685,7 +3795,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)"
     },
     {
       "id": "H4-R9-R9-M02-019",
@@ -3726,7 +3838,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)"
     },
     {
       "id": "H4-R9-R9-M02-021",
@@ -3767,7 +3881,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)"
     },
     {
       "id": "H4-R9-R9-M02-022",
@@ -3943,7 +4059,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-023",
@@ -3991,7 +4109,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-024",
@@ -4167,7 +4287,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-025",
@@ -4343,7 +4465,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-026",
@@ -4391,7 +4515,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-028",
@@ -4434,7 +4560,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)"
     },
     {
       "id": "H4-R9-R9-M02-029",
@@ -4476,7 +4604,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>"
     },
     {
       "id": "H4-R9-R9-M02-030",
@@ -4532,7 +4662,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>"
     },
     {
       "id": "H4-R9-R9-M02-031",
@@ -4573,7 +4705,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> is <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>"
     },
     {
       "id": "H4-R9-R9-M02-032",
@@ -4614,7 +4748,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)"
     },
     {
       "id": "H4-R9-R9-M02-033",
@@ -4655,7 +4791,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>"
     },
     {
       "id": "H4-R9-R9-M02-034",
@@ -4697,7 +4835,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>"
     },
     {
       "id": "H4-R9-R9-M02-035",
@@ -4738,7 +4878,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+      "lineage_review": "Original native run0003 survivor remains historical. Current identical impact lower-age <=\u2192< mutant actually skips as_of==now sample, causing native CALC_FAILURE instead of .800 approval; current primary first proves exact .800 budget and .801 excess with Fraction then real expected-approval AssertionError. This current kill does not rewrite old survivor history."
     },
     {
       "id": "H4-R9-R9-M02-036",
@@ -4793,7 +4936,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-037",
@@ -4834,7 +4979,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-038",
@@ -4890,7 +5037,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)"
     },
     {
       "id": "H4-R9-R9-M02-039",
@@ -4945,7 +5094,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)"
     },
     {
       "id": "H4-R9-R9-M02-040",
@@ -5001,7 +5152,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)"
     },
     {
       "id": "H4-R9-R9-M02-041",
@@ -5040,7 +5193,9 @@
       "causal_primary_failures": [],
       "all_failures": [],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "GENUINE_SURVIVOR_ZERO_CREDIT_DEPTH_BOUNDARY_NOT_EXERCISED",
+      "fresh_kill_credit": 0
     },
     {
       "id": "H4-R9-R9-M02-043",
@@ -5082,7 +5237,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('0.800') == Decimal('1')"
     },
     {
       "id": "H4-R9-R9-M02-045",
@@ -5124,7 +5281,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('0.800') == Decimal('1')"
     },
     {
       "id": "H4-R9-R9-M02-046",
@@ -5300,7 +5459,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)"
     },
     {
       "id": "H4-R9-R9-M02-047",
@@ -5356,7 +5517,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-048",
@@ -5398,7 +5561,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('0.979') == Decimal('0.980')"
     },
     {
       "id": "H4-R9-R9-M02-049",
@@ -5440,7 +5605,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-050",
@@ -5481,7 +5648,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,) == (<RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,)"
     },
     {
       "id": "H4-R9-R9-M02-051",
@@ -5522,7 +5691,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "quantity search revisited a converged interval"
     },
     {
       "id": "H4-R9-R9-M02-052",
@@ -5564,7 +5735,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-053",
@@ -5620,7 +5793,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>"
     },
     {
       "id": "H4-R9-R9-M02-054",
@@ -5661,7 +5836,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)"
     },
     {
       "id": "H4-R9-R9-M02-055",
@@ -5717,7 +5894,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-056",
@@ -5758,7 +5937,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)"
     },
     {
       "id": "H4-R9-R9-M02-057",
@@ -5815,7 +5996,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)"
     },
     {
       "id": "H4-R9-R9-M02-058",
@@ -5858,7 +6041,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)"
     },
     {
       "id": "H4-R9-R9-M02-059",
@@ -5899,7 +6084,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-060",
@@ -5940,7 +6127,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-061",
@@ -5981,7 +6170,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-062",
@@ -6022,7 +6213,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert False"
     },
     {
       "id": "H4-R9-R9-M02-064",
@@ -6078,7 +6271,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)"
     },
     {
       "id": "H4-R9-R9-M02-065",
@@ -6198,7 +6393,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('0.979') == Decimal('0.980')"
     },
     {
       "id": "H4-R9-R9-M02-066",
@@ -6240,7 +6437,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert False"
     },
     {
       "id": "H4-R9-R9-M02-067",
@@ -6332,7 +6531,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('0.979') == Decimal('0.980')"
     },
     {
       "id": "H4-R9-R9-M02-068",
@@ -6374,7 +6575,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert False"
     },
     {
       "id": "H4-R9-R9-M02-069",
@@ -6415,7 +6618,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert False"
     },
     {
       "id": "H4-R9-R9-M02-070",
@@ -6456,7 +6661,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M02-077",
@@ -6497,7 +6704,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('0') == None"
     },
     {
       "id": "H4-R9-R9-M03-entry",
@@ -6538,7 +6747,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>"
     },
     {
       "id": "H4-R9-R9-M03-management",
@@ -6579,7 +6790,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>"
     },
     {
       "id": "H4-R9-R9-M04",
@@ -6621,7 +6834,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M05",
@@ -6663,7 +6878,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M08",
@@ -6704,7 +6921,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('10400.00000000') == Decimal('10300')"
     },
     {
       "id": "H4-R9-R9-M14",
@@ -6745,7 +6964,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert None is not None"
     },
     {
       "id": "H4-R9-R9-M15",
@@ -6786,7 +7007,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)"
     },
     {
       "id": "H4-R9-R9-M16",
@@ -6827,7 +7050,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>"
     },
     {
       "id": "H4-R9-R9-M44",
@@ -6868,7 +7093,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)"
     },
     {
       "id": "H4-R9-R9-M96-reduce-only",
@@ -6909,7 +7136,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>"
     },
     {
       "id": "H4-R9-R9-M96-stop",
@@ -6950,7 +7179,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>"
     },
     {
       "id": "H4-R9-R9-reduction-market-read",
@@ -6991,7 +7222,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'markets' not in {'markets', 'live_authorization', 'global_quality', 'operating', 'reservations', 'instruments', 'outcomes', 'fees', 'brackets'}"
     },
     {
       "id": "H4-R9-R9-first-code-only",
@@ -7032,7 +7265,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>) == (<RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>, <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>)"
     },
     {
       "id": "H4-R9-R9-M97",
@@ -7073,7 +7308,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-M98",
@@ -7114,7 +7351,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>"
     },
     {
       "id": "H4-R9-R9-M99",
@@ -7155,7 +7394,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 27 == 21"
     },
     {
       "id": "H4-R9-R9-M100-fence_risk",
@@ -7196,7 +7437,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M100-fence_headroom",
@@ -7237,7 +7480,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('9.00000000') == Decimal('8.8')"
     },
     {
       "id": "H4-R9-R9-M100-fence_gap",
@@ -7278,7 +7523,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M101",
@@ -7319,7 +7566,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>"
     },
     {
       "id": "H4-R9-R9-M102",
@@ -7360,7 +7609,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 24 == 21"
     },
     {
       "id": "H4-R9-R9-M103",
@@ -7401,7 +7652,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 22 == 21"
     },
     {
       "id": "H4-R9-R9-M104",
@@ -7442,7 +7695,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M105",
@@ -7483,7 +7738,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R9-R9-M106",
@@ -7524,7 +7781,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('80.00000000') == Decimal('54.76')"
     },
     {
       "id": "H4-R9-R9-M107",
@@ -7565,7 +7824,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('0.001') == Decimal('0.01')"
     },
     {
       "id": "H4-R9-R9-A9-collateral-in-cluster",
@@ -7606,7 +7867,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)"
     },
     {
       "id": "H4-R9-R9-A9-sign",
@@ -7647,7 +7910,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-A9-hedge-delta",
@@ -7688,7 +7953,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)"
     },
     {
       "id": "H4-R9-R9-ADD-whole-risk",
@@ -7729,7 +7996,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R9-R9-G9-positive-X-credit",
@@ -7770,7 +8039,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)"
     },
     {
       "id": "H4-R9-R9-Q24-reserve-in-G6",
@@ -7811,7 +8082,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (None is not None) is True"
     },
     {
       "id": "H4-R9-R9-management-raw-stop",
@@ -7852,7 +8125,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert None is not None"
     }
   ],
   "summary": {
@@ -7860,9 +8135,16 @@
     "SURVIVED": 1
   },
   "source_unchanged_and_fully_restored": true,
-  "H4_credit": 0,
+  "H4_credit": "129 bounded existing R9 reapplication kills; survivor041 and10originalequivalents+2blocked rows zero credit; wholeH4 acceptance pending",
   "phase_acceptance": false,
-  "acceptance_limits": "Raw candidates await independent manual named assertion review; normal-form-only and original equivalent dispositions must remain explicit. This receipt does not establish whole H4 or Phase4 acceptance. The10 original equivalences stay zero-credit;071/076 conditional equivalence-domain debt and historicalM035 survivor lineage remain explicit.",
+  "acceptance_limits": [
+    "All129 candidates have genuine designated call-phase AssertionError on same-selector green baseline, exact current native import SHA and full private/source restore. No unexpected runtime/import/collection/setup exception is credited. Native fail-closed CALC_FAILURE followed by expected approval/code AssertionError is a changed product result; it is not an uncaught infrastructure exception.",
+    "041survivor preserves full15 native passes and zero credit; targeted fresh positive and causal mutation proof remain required before reclassifying it. No old result is donated.",
+    "Ten original equivalents remain unexecuted and zero-credit.071/076 retain original equivalent lineage but current optional exact/per_unit denominator-domain proof is BLOCKED; no fabricated inconsistent/private inputs or ZeroDivisionError kill.",
+    "M035 old native survivor history remains intact; current fresh causal impact witness is independently accepted on current source.",
+    "145 baseline case executions across80groups represent132distinct case identities, not145 unique passes; all210 baseline/mutant process PIDs distinct.",
+    "Adding a new disjoint test later permits causal reuse of these129 only after source and all old function/fixture AST/byte effects are confirmed unchanged. This receipt makes no future-source acceptance claim."
+  ],
   "raw_artifact_sha256": {
     "baseline-04b8e2dbc563d1479d64bb07.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
     "baseline-04b8e2dbc563d1479d64bb07.imports.json": "4ef555df562008b16db63f6da6859df8c4264b31e3aca3d19a690aaf7495d854",
@@ -9055,5 +9337,27 @@
     "setup-packages.log": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1",
     "setup-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
   },
-  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits."
+  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits.",
+  "manual_review_complete": true,
+  "independently_accepted_reapplication_kills": 129,
+  "survived_zero_credit": [
+    "H4-R9-R9-M02-041"
+  ],
+  "original_equivalent_zero_credit_count": 10,
+  "blocked_conditional_domain_debt": [
+    "H4-R9-R9-M02-071",
+    "H4-R9-R9-M02-076"
+  ],
+  "fresh_baseline_groups": 80,
+  "baseline_case_executions": 145,
+  "baseline_unique_case_ids": 132,
+  "fresh_process_count": 210,
+  "actual_failure_types": {
+    "AssertionError": 190
+  },
+  "actual_failure_phases": {
+    "call": 190
+  },
+  "helper_sha256": "5dd410b861d6dc3dd8f3de02713d9e978d7ae2c5a9fb152a6c41ac987652dd19",
+  "independent_review_method": "Cache-only standard-library verification plus manual actual named-primary trace review and bounded041 source/fixture diagnosis. No project imports, tests, mutants, Docker, source edits or Git operations."
 }

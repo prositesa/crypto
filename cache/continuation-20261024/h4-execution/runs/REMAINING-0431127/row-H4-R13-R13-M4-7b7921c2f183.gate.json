@@ -1,0 +1,44 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps",
+   "kind": "failed",
+   "fingerprint": "7794d06027150e3f715f3decc070f4c01fcb404a1221132efdc7786831c8ca1e",
+   "lines": [
+    "E       assert (5, 5) == (4, 4)",
+    "E",
+    "E         At index 0 diff: 5 != 4",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     4,",
+    "E         ?     ^",
+    "E         +     5,",
+    "E         ?     ^",
+    "E         -     4,",
+    "E         ?     ^",
+    "E         +     5,",
+    "E         ?     ^",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+   "kind": "failed",
+   "fingerprint": "a92158dba9c7daecdb8d7d601105e173a7e17d64de26ca9e4cea94756fa83da6",
+   "lines": [
+    "E       assert <CheckStatus.PASS: 'PASS'> is <CheckStatus.FAIL: 'FAIL'>",
+    "E        +  where <CheckStatus.PASS: 'PASS'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.PASS: 'PASS'>, observed='open within the cap: BTCUSDT 6x (cap 20x); flat (information): ETHUSDT 1x', required=\"every open position at most its cap (test): CRYPTO_PERPETUAL 20x (global 5x); the family from the listing's contractTy",
+    "E        +    where CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.PASS: 'PASS'>, observed='open within the cap: BTCUSDT 6x (cap 20x); flat (information): ETHUSDT 1x', required=\"every open position at most its cap (test): CRYPTO_PERPETUAL 20x (global 5x); the family from the listing's contractType alone\", detail=\"Only ope",
+    "E        +      where <function check_leverage_cap at 0x?> = checks.check_leverage_cap",
+    "E        +  and   <CheckStatus.FAIL: 'FAIL'> = CheckStatus.FAIL"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.082" timestamp="2026-10-24T04:45:34.256425+00:00" hostname="d39be3153937"><testcase classname="tests.unit.ctl.test_preflight_checks" name="test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag" time="0.002"><failure message="assert &quot;every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone&quot; == 'every open position at most its cap (--max-leverage): 5x'&#10;  &#10;  - every open position at most its cap (--max-leverage): 5x&#10;  + every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone">def test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag() -&gt; None:
+        result = checks.check_leverage_cap(clean_facts(), None)
+        assert result.status is CheckStatus.UNKNOWN
+        assert "--max-leverage" in result.detail
+        assert "RK-L09" in result.required
+        # a cap that exists is judged
+        flagged = checks.check_leverage_cap(clean_facts(), checks.LeverageCaps.flag(5))
+        assert flagged.status is CheckStatus.PASS
+&gt;       assert flagged.required == "every open position at most its cap (--max-leverage): 5x"
+E       assert "every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone" == 'every open position at most its cap (--max-leverage): 5x'
+E         
+E         - every open position at most its cap (--max-leverage): 5x
+E         + every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone
+
+tests/unit/ctl/test_preflight_checks.py:1029: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,88 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
+   "kind": "failed",
+   "fingerprint": "f8c0542409f4afc4353991fd46bade8f0d0c5c5de7296ecdc413e88787a10971",
+   "lines": [
+    "E           AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E            +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_RCPACAZCFN7CW4AHX48F15E1RZ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.010'), approved_notional_usd=Decim",
+    "E            +    where RiskVerdict(intent_id='ti_RCPACAZCFN7CW4AHX48F15E1RZ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.010'), approved_notional_usd=Decimal('1000.00000000'), approved_notional_",
+    "E            +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED",
+    "E           (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+    "E           Failing explicit example: test_mvp3_one_bet_per_coin_across_venues(",
+    "E               draw=MvDraw(venues=(MvVenue(venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E                  equity=Decimal('10000'),",
+    "E                  flaw='fresh'),",
+    "E                 MvVenue(venue=<VenueId.OKX: 'OKX'>, equity=Decimal('5000'), flaw='old')),",
+    "E                rows=(MvRow(venue=<VenueId.OKX: 'OKX'>,",
+    "E                  kind=<ExposureKind.POSITION: 'POSITION'>,",
+    "E                  coin='PEPE',",
+    "E                  side=<PositionDirection.SHORT: 'SHORT'>,",
+    "E                  cents=300,",
+    "E                  stop_bp=500,",
+    "E                  leverage=2,",
+    "E                  dispatched=False),),",
+    "E                coin='PEPE',",
+    "E                request_bp=1000),",
+    "E               registered=True,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes",
+   "kind": "failed",
+   "fingerprint": "9cfd8a7d26ca5ef5c81097ee96f747ab7a82fd1e65a0a5ce468dc76622eaa086",
+   "lines": [
+    "E           AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E            +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('10.000'), approved_notional_usd=Deci",
+    "E            +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('10.000'), approved_notional_usd=Decimal('1000.00000000'), approved_notional",
+    "E            +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED",
+    "E           (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+    "E           Failing explicit example: test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes(",
+    "E               stops=(([], 40), ([], 0), ([], 0), ([], 0)),",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+   "kind": "failed",
+   "fingerprint": "51fc1d5c06cf7271ff2c1f95ec4608ce0f78afc32a29478ac53c745261095a24",
+   "lines": [
+    "E       AssertionError: assert ('family', 'open') == ()",
+    "E",
+    "E         Left contains 2 more items, first extra item: 'family'",
+    "E",
+    "E         Full diff:",
+    "E         - ()",
+    "E         + (",
+    "E         +     'family',",
+    "E         +     'open',",
+    "E         + )",
+    "E       (note: 4 other explicit examples also failed with this error; use Verbosity.verbose to view)",
+    "E       Failing explicit example: test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting(",
+    "E           draw=MvDraw(venues=(MvVenue(venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E              equity=Decimal('10000'),",
+    "E              flaw='fresh'),",
+    "E             MvVenue(venue=<VenueId.OKX: 'OKX'>, equity=Decimal('5000'), flaw='old')),",
+    "E            rows=(MvRow(venue=<VenueId.OKX: 'OKX'>,",
+    "E              kind=<ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'>,",
+    "E              coin='ETH',",
+    "E              side=<PositionDirection.LONG: 'LONG'>,",
+    "E              cents=2175,",
+    "E              stop_bp=1000,",
+    "E              leverage=1,",
+    "E              dispatched=False),),",
+    "E            coin='BTC',",
+    "E            request_bp=1500),",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

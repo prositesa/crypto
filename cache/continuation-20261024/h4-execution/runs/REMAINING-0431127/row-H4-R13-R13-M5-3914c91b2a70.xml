@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.068" timestamp="2026-10-24T04:44:41.791293+00:00" hostname="d39be3153937"><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing" time="0.002"><failure message="AssertionError: assert &lt;CheckStatus.FAIL: 'FAIL'&gt; is &lt;CheckStatus.PASS: 'PASS'&gt;&#10; +  where &lt;CheckStatus.FAIL: 'FAIL'&gt; = &lt;function test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing.&lt;locals&gt;.judged at 0x75743fc6f3d0&gt;(ConfiguredStatusOptions(symbols=('BTCUSDT',), max_leverage=10, leverage_caps=LeverageCaps(global_cap=5, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, offline ceiling copy')))&#10; +  and   &lt;CheckStatus.PASS: 'PASS'&gt; = CheckStatus.PASS">def test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing() -&gt; None:
+        caps = exchange.effective_leverage_caps()
+        facts = clean_facts(
+            positions=(make_position(symbol="BTCUSDT"),),
+            symbol_configs=(SymbolConfig(**symbol_config_fields(symbol="BTCUSDT", leverage=8)),),
+            margin_scope=("BTCUSDT",),
+        )
+    
+        def judged(options: StatusOptions) -&gt; CheckStatus:
+            report = evaluate_exchange_status(
+                facts, options, sqlite_record(), None, AS_OF_NS, ExchangeKeyModel.SEPARATE_READ_TRADE
+            )
+            return next(c.status for c in report.checks if c.check_id == LEVERAGE_CHECK)
+    
+        flagged = ConfiguredStatusOptions(symbols=("BTCUSDT",), max_leverage=10, leverage_caps=caps)
+&gt;       assert judged(flagged) is CheckStatus.PASS  # the flag wins over the limit set's 5x
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert &lt;CheckStatus.FAIL: 'FAIL'&gt; is &lt;CheckStatus.PASS: 'PASS'&gt;
+E        +  where &lt;CheckStatus.FAIL: 'FAIL'&gt; = &lt;function test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing.&lt;locals&gt;.judged at 0x75743fc6f3d0&gt;(ConfiguredStatusOptions(symbols=('BTCUSDT',), max_leverage=10, leverage_caps=LeverageCaps(global_cap=5, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, offline ceiling copy')))
+E        +  and   &lt;CheckStatus.PASS: 'PASS'&gt; = CheckStatus.PASS
+
+tests/unit/ctl/test_exchange_commands.py:647: AssertionError</failure></testcase></testsuite></testsuites>

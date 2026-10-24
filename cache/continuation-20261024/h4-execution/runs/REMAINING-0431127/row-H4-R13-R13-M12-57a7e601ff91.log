@@ -1,0 +1,196 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_a_position_row_with_no_quantity_never_fails_the_command _________
+
+    def test_a_position_row_with_no_quantity_never_fails_the_command() -> None:
+        """Binance answers positionRisk with a zero row for a symbol that has only an order."""
+        wiring = _holding("BTCUSDT", 125)
+        wiring.adapter.position_rows = (make_position(symbol="BTCUSDT", position_amount="0"),)
+        result = run_ctl(["exchange", "status", "--symbols", "BTCUSDT"], wiring)
+>       assert result.code == EXIT_OK, result.stdout
+E       AssertionError: Binance USD-M read-key status (BX-DC-13, BX-DC-14)
+E           at 2026-10-09 00:00:00 UTC
+E           read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is
+E           stored and is never shown
+E         
+E         KEY MODEL (sec.exchange_key.model)
+E           SEPARATE_READ_TRADE: this key is the READ key (SECURITY SC-D03): it reads only, so every trading
+E           and transfer permission must be off.
+E           Under every key model withdrawals, internal transfer and portfolio margin must be off (FAIL
+E           otherwise).
+E           The model comes from the configuration key sec.exchange_key.model. Until the stored configuration
+E           is read (Phase 5) the model in force is the default, SINGLE_KEY_FULL_TRADING. There is
+E           deliberately no command-line switch for it.
+E         
+E         CLOCK (this PC against the exchange)
+E           offset +1 ms (exchange minus this PC), uncertainty +/-6 ms
+E           state OK
+E           samples usable 8 of 8 held
+E         
+E         ACCOUNT MODES
+E           position mode  one-way
+E           asset mode     single-asset
+E           can trade      yes
+E         
+E         BALANCES
+E           totals  wallet 1000   margin 998.75   available 900
+E           unrealized PnL -1.25
+E           USDT        wallet 1000   available 900
+E         
+E         OPEN POSITIONS
+E           none
+E         
+E         WORKING ORDERS (both stores)
+E           normal store 0   algo store 0
+E         
+E         COIN-M SIDE (COIN-M host; position mode is shared with USD-M)
+E           1 position rows, 0 with a quantity; 0 working orders
+E         
+E         SYMBOLS IN SCOPE
+E           BTCUSDT       margin ISOLATED leverage 125x  auto-add margin no
+E         
+E         TRADING STATUS (apiTradingStatus, as the exchange reports it)
+E           2 indicators, 0 blocking trading
+E           ACCOUNT       TMV     not locked  no recovery time given  (value 0.05, trigger 0.995)
+E           BTCUSDT       UFR     not locked  no recovery time given  (value 0.05, trigger 0.995)
+E         
+E         API KEY RESTRICTIONS (as the exchange reports them)
+E           enableReading                 true
+E           enableWithdrawals             false
+E           enableInternalTransfer        false
+E           permitsUniversalTransfer      false
+E           enableFutures                 false
+E           enableSpotAndMarginTrading    false
+E           enableMargin                  false
+E           enablePortfolioMarginTrading  false
+E           enableVanillaOptions          false
+E           enableFixApiTrade             false
+E           ipRestrict                    true
+E         
+E         EXCHANGE INFO
+E           1 symbols, 1 in status TRADING
+E         
+E         LIVE BOOK (best bid and ask of every symbol, public)
+E           1 symbols with a live book row
+E         
+E         READ NOTES (what this code did not understand)
+E           unknown enumeration values: none
+E           listing stamp (exchangeInfo.serverTime): not determined (no usable clock offset or no time in the
+E           answer); an observation only, not a freshness proof: Binance has been seen to serve a fixed stamp
+E           here while the content was current, so the check compares the listing with the live book
+E           symbols left out of the listing: none
+E           rows left out of the live book: none
+E         
+E         CHECKS
+E           [PASS]    DP-HC05  Clock offset against the exchange
+E                      observed: offset +1 ms (exchange minus this PC), uncertainty +/-6 ms, state OK
+E           [PASS]    BX-DC-13.position_mode  Position mode is one-way
+E                      observed: one-way
+E           [PASS]    BX-DC-13.asset_mode  Asset mode is single-asset
+E                      observed: single-asset
+E           [PASS]    BX-DC-13.can_trade  Account is allowed to trade
+E                      observed: canTrade true
+E           [PASS]    BX-DC-13.api_trading_status  apiTradingStatus shows no lock
+E                      observed: 2 indicators, none locked, no recovery time ahead
+E           [PASS]    BX-DC-13.margin_type  Margin type of the symbols in scope (information)
+E                      observed: BTCUSDT ISOLATED
+E                      note:     Information only, not a requirement: the program sets the margin type itself
+E                      in Phase 5, so CROSSED and ISOLATED both pass and nothing is asked of you.
+E           [FAIL]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap
+E                      observed: open above the cap: BTCUSDT 125x (cap 5x)
+E                      required: every open position at most its cap (the limit set, offline ceiling copy):
+E                      CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x,
+E                      COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone
+E                      why/fix:  An open position runs above its cap. It is foreign (BX-DC-13.foreign_state):
+E                      reported and never touched (RD-Q-30); the program changes a symbol's leverage only
+E                      while it is flat (Phase 5). A flat symbol's leverage is information only.
+E           [PASS]    RK-07.auto_add_margin  Auto-add margin is off on the symbols in scope
+E                      observed: off
+E           [PASS]    BX-DC-13.foreign_state  No foreign orders or positions on the traded symbols
+E                      observed: none on BTCUSDT (both order stores read)
+E           [PASS]    BX-DC-13.coinm_flat  COIN-M side is flat
+E                      observed: 1 position row, none with a quantity; no working order
+E                      note:     Read with openOrders (no symbol) and positionRisk on the COIN-M host. The
+E                      edge of this read: positionRisk lists the TRADING contracts, so a position on a
+E                      contract in settlement would not show; and the exchange's page does not say in so many
+E                      words that openOrders without a symbol means every symbol (BX-PROBE-23).
+E           [PASS]    BX-DC-14.no_withdrawal_or_transfer  API key has no withdrawal or transfer permission
+E                      observed: all three false
+E                      note:     As the exchange reports them; the field semantics are not independently
+E                      proven.
+E           [PASS]    BX-DC-14.trading_scope  API key has no spot, margin or portfolio-margin trading
+E                      observed: all three false
+E           [PASS]    BX-DC-14.futures_permission  READ key has no futures permission
+E                      observed: enableFutures false
+E           [PASS]    BX-DC-14.other_trading_permissions  API key has no options or FIX trading permission
+E                      observed: enableVanillaOptions false; enableFixApiTrade false
+E           [PASS]    BX-FLT-01.listing_live  Exchange info is readable and matches the live order books
+E                      observed: 1 symbols, 1 in status TRADING; every TRADING symbol has a live book row; 1
+E                      live book rows, 0 of them expired delivery contracts
+E                      note:     0 of 1 TRADING symbols have a book time older than 10 minutes (information
+E                      only: a TradFi perpetual is quiet outside its market hours).
+E           [PASS]    DP-HC01  SQLite release grade of the Store
+E                      observed: SQLite 3.51.3: PASS
+E         
+E         NOT VERIFIED BY THIS RUN (UNPROVEN; none of these is judged above)
+E           - NV-FLAG-MEANING: The API restriction flags mean what their names say.
+E               why not:  The exchange page lists the names only (BX-SEC-05); the probe BX-PROBE-15 asks what
+E               they mean in practice and no answer is recorded.
+E               to close: Compare the flags with the key's page in API Management by eye, once.
+E           - NV-STORE-HANDLES: The single-writer invariants hold on real database handles.
+E               why not:  This command opens no database, so the SQLite grade is that of the release alone
+E               (the invariants are true of zero handles); core.db does not exist yet.
+E               to close: The Store re-grades with real handles at every start of core (AR-D-07).
+E           - NV-CLOCK-THRESHOLDS: The clock thresholds are right for this PC.
+E               why not:  Only the 1000 ms uncertainty cap comes from the documents; the 500 ms alarm
+E               (BX-CFG-03 proposed 300 ms) was set from one slow link and the other estimator numbers are
+E               engineering defaults, not yet calibrated.
+E               to close: Calibrate from the evidence of repeated runs on this PC.
+E         
+E         PROBE ANSWERS (only what this run observed)
+E           BX-PROBE-14 [ANSWERED] Does fapi REST accept Ed25519 signatures? Can this API key create a
+E               listenKey?
+E               ACCEPTED: the futures host answered a signed read made with the Ed25519 key. The listenKey
+E               half was NOT RUN (no listenKey code exists in Phase 2).
+E           BX-PROBE-15 [ANSWERED] Is GET /sapi/v1/account/apiRestrictions callable by this key?
+E               CALLABLE: the spot host answered for this key. What each flag means in practice is still
+E               unproven; the checks use only the explicit false values.
+E           BX-PROBE-12 [NOT_RUN] User-stream filter and listenKey behaviour
+E               No listenKey or stream code exists in Phase 2; the reason is recorded.
+E           BX-PROBE-23 [ANSWERED] Does the COIN-M host answer a signed read made with this key (is COIN-M
+E               covered by the key's futures permission)?
+E               ACCEPTED: the COIN-M host answered signed reads of openOrders and positionRisk made with this
+E               key, so the key may read COIN-M. Anything beyond reading is not shown.
+E         
+E         RESULT
+E           FAILED: 1 of 16 checks failed (15 PASS, 1 FAIL).
+E           exit code 1
+E           This says only that the listed checks gave this result at this moment. It is not a statement that
+E           the account is ready.
+E           3 items are listed under NOT VERIFIED: this run did not establish them and they are not part of
+E           the result.
+E           This command only reads. It placed no order and changed nothing on the exchange or in your
+E           account.
+E         
+E       assert 1 == 0
+E        +  where 1 = CtlResult(code=1, stdout="Binance USD-M read-key status (BX-DC-13, BX-DC-14)\n  at 2026-10-09 00:00:00 UTC\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\n  stored and is never shown\n\nKEY MODEL (sec.exchange_key.model)\n  SEPARATE_READ_TRADE: this key is the READ key (SECURITY SC-D03): it reads only, so every trading\n  and transfer permission must be off.\n  Under every key model withdrawals, internal transfer and portfolio margin must be off (FAIL\n  otherwise).\n  The model comes from the configuration key sec.exchange_key.model. Until the stored configuration\n  is read (Phase 5) the model in force is the default, SINGLE_KEY_FULL_TRADING. There is\n  deliberately no command-line switch for it.\n\nCLOCK (this PC against the exchange)\n  offset +1 ms (exchange minus this PC), uncertainty +/-6 ms\n  state OK\n  samples usable 8 of 8 held\n\nACCOUNT MODES\n  position mode  one-way\n  asset mode     single-asset\n  can trade      yes\n\nBALANCES\n  totals  wallet 1000   margin 998.75   available 900\n  unrealized PnL -1.25\n  USDT        wallet 1000   available 900\n\nOPEN POSITIONS\n  none\n\nWORKING ORDERS (both stores)\n  normal store 0   algo store 0\n\nCOIN-M SIDE (COIN-M host; position mode is shared with USD-M)\n  1 position rows, 0 with a quantity; 0 working orders\n\nSYMBOLS IN SCOPE\n  BTCUSDT       margin ISOLATED leverage 125x  auto-add margin no\n\nTRADING STATUS (apiTradingStatus, as the exchange reports it)\n  2 indicators, 0 blocking trading\n  ACCOUNT       TMV     not locked  no recovery time given  (value 0.05, trigger 0.995)\n  BTCUSDT       UFR     not locked  no recovery time given  (value 0.05, trigger 0.995)\n\nAPI KEY RESTRICTIONS (as the exchange reports them)\n  enableReading                 true\n  enableWithdrawals             false\n  enableInternalTransfer        false\n  permitsUniversalTransfer      false\n  enableFutures                 false\n  enableSpotAndMarginTrading    false\n  enableMargin                  false\n  enablePortfolioMarginTrading  false\n  enableVanillaOptions          false\n  enableFixApiTrade             false\n  ipRestrict                    true\n\nEXCHANGE INFO\n  1 symbols, 1 in status TRADING\n\nLIVE BOOK (best bid and ask of every symbol, public)\n  1 symbols with a live book row\n\nREAD NOTES (what this code did not understand)\n  unknown enumeration values: none\n  listing stamp (exchangeInfo.serverTime): not determined (no usable clock offset or no time in the\n  answer); an observation only, not a freshness proof: Binance has been seen to serve a fixed stamp\n  here while the content was current, so the check compares the listing with the live book\n  symbols left out of the listing: none\n  rows left out of the live book: none\n\nCHECKS\n  [PASS]    DP-HC05  Clock offset against the exchange\n             observed: offset +1 ms (exchange minus this PC), uncertainty +/-6 ms, state OK\n  [PASS]    BX-DC-13.position_mode  Position mode is one-way\n             observed: one-way\n  [PASS]    BX-DC-13.asset_mode  Asset mode is single-asset\n             observed: single-asset\n  [PASS]    BX-DC-13.can_trade  Account is allowed to trade\n             observed: canTrade true\n  [PASS]    BX-DC-13.api_trading_status  apiTradingStatus shows no lock\n             observed: 2 indicators, none locked, no recovery time ahead\n  [PASS]    BX-DC-13.margin_type  Margin type of the symbols in scope (information)\n             observed: BTCUSDT ISOLATED\n             note:     Information only, not a requirement: the program sets the margin type itself\n             in Phase 5, so CROSSED and ISOLATED both pass and nothing is asked of you.\n  [FAIL]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap\n             observed: open above the cap: BTCUSDT 125x (cap 5x)\n             required: every open position at most its cap (the limit set, offline ceiling copy):\n             CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x,\n             COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone\n             why/fix:  An open position runs above its cap. It is foreign (BX-DC-13.foreign_state):\n             reported and never touched (RD-Q-30); the program changes a symbol's leverage only\n             while it is flat (Phase 5). A flat symbol's leverage is information only.\n  [PASS]    RK-07.auto_add_margin  Auto-add margin is off on the symbols in scope\n             observed: off\n  [PASS]    BX-DC-13.foreign_state  No foreign orders or positions on the traded symbols\n             observed: none on BTCUSDT (both order stores read)\n  [PASS]    BX-DC-13.coinm_flat  COIN-M side is flat\n             observed: 1 position row, none with a quantity; no working order\n             note:     Read with openOrders (no symbol) and positionRisk on the COIN-M host. The\n             edge of this read: positionRisk lists the TRADING contracts, so a position on a\n             contract in settlement would not show; and the exchange's page does not say in so many\n             words that openOrders without a symbol means every symbol (BX-PROBE-23).\n  [PASS]    BX-DC-14.no_withdrawal_or_transfer  API key has no withdrawal or transfer permission\n             observed: all three false\n             note:     As the exchange reports them; the field semantics are not independently\n             proven.\n  [PASS]    BX-DC-14.trading_scope  API key has no spot, margin or portfolio-margin trading\n             observed: all three false\n  [PASS]    BX-DC-14.futures_permission  READ key has no futures permission\n             observed: enableFutures false\n  [PASS]    BX-DC-14.other_trading_permissions  API key has no options or FIX trading permission\n             observed: enableVanillaOptions false; enableFixApiTrade false\n  [PASS]    BX-FLT-01.listing_live  Exchange info is readable and matches the live order books\n             observed: 1 symbols, 1 in status TRADING; every TRADING symbol has a live book row; 1\n             live book rows, 0 of them expired delivery contracts\n             note:     0 of 1 TRADING symbols have a book time older than 10 minutes (information\n             only: a TradFi perpetual is quiet outside its market hours).\n  [PASS]    DP-HC01  SQLite release grade of the Store\n             observed: SQLite 3.51.3: PASS\n\nNOT VERIFIED BY THIS RUN (UNPROVEN; none of these is judged above)\n  - NV-FLAG-MEANING: The API restriction flags mean what their names say.\n      why not:  The exchange page lists the names only (BX-SEC-05); the probe BX-PROBE-15 asks what\n      they mean in practice and no answer is recorded.\n      to close: Compare the flags with the key's page in API Management by eye, once.\n  - NV-STORE-HANDLES: The single-writer invariants hold on real database handles.\n      why not:  This command opens no database, so the SQLite grade is that of the release alone\n      (the invariants are true of zero handles); core.db does not exist yet.\n      to close: The Store re-grades with real handles at every start of core (AR-D-07).\n  - NV-CLOCK-THRESHOLDS: The clock thresholds are right for this PC.\n      why not:  Only the 1000 ms uncertainty cap comes from the documents; the 500 ms alarm\n      (BX-CFG-03 proposed 300 ms) was set from one slow link and the other estimator numbers are\n      engineering defaults, not yet calibrated.\n      to close: Calibrate from the evidence of repeated runs on this PC.\n\nPROBE ANSWERS (only what this run observed)\n  BX-PROBE-14 [ANSWERED] Does fapi REST accept Ed25519 signatures? Can this API key create a\n      listenKey?\n      ACCEPTED: the futures host answered a signed read made with the Ed25519 key. The listenKey\n      half was NOT RUN (no listenKey code exists in Phase 2).\n  BX-PROBE-15 [ANSWERED] Is GET /sapi/v1/account/apiRestrictions callable by this key?\n      CALLABLE: the spot host answered for this key. What each flag means in practice is still\n      unproven; the checks use only the explicit false values.\n  BX-PROBE-12 [NOT_RUN] User-stream filter and listenKey behaviour\n      No listenKey or stream code exists in Phase 2; the reason is recorded.\n  BX-PROBE-23 [ANSWERED] Does the COIN-M host answer a signed read made with this key (is COIN-M\n      covered by the key's futures permission)?\n      ACCEPTED: the COIN-M host answered signed reads of openOrders and positionRisk made with this\n      key, so the key may read COIN-M. Anything beyond reading is not shown.\n\nRESULT\n  FAILED: 1 of 16 checks failed (15 PASS, 1 FAIL).\n  exit code 1\n  This says only that the listed checks gave this result at this moment. It is not a statement that\n  the account is ready.\n  3 items are listed under NOT VERIFIED: this run did not establish them and they are not part of\n  the result.\n  This command only reads. It placed no order and changed nothing on the exchange or in your\n  account.\n", stderr='', context=CommandContext(vault=InMemoryVault(namespace='trader-desktop', entries=0), clock=<trader_domain.clock.ManualClock object at 0x7ca936ab4830>, console=FakeConsole(hidden=[], visible=[], prompts=[], interactive=True, interactive_checks=['exchange status signs requests with your key and sends them to the real exchange']), out=<trader.admin.vault.scrub.Emitter object at 0x7ca9347d9010>, err=<trader.admin.vault.scrub.Emitter object at 0x7ca936ac11d0>, masker=<trader.admin.vault.scrub.Masker object at 0x7ca9347d8ec0>, keys=<trader.admin.vault.keypairs.KeyManager object at 0x7ca9347d9160>), console=FakeConsole(hidden=[], visible=[], prompts=[], interactive=True, interactive_checks=['exchange status signs requests with your key and sends them to the real exchange'])).code
+
+tests/unit/ctl/test_exchange_commands.py:432: AssertionError
+______ test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap _______
+
+    def test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap() -> None:
+        """positionRisk keeps a zero row (a symbol with only an order, or the empty side in hedge
+        mode); only ``Position.is_open`` makes a symbol open, so a zero row never makes it fail."""
+        zero = make_position(symbol="BTCUSDT", position_amount="0")
+        facts = clean_facts(positions=(zero,), symbol_configs=_leverages(BTCUSDT=125, ETHUSDT=3))
+        flat = checks.check_leverage_cap(facts, LIMIT_CAPS)
+>       assert flat.status is CheckStatus.PASS
+E       assert <CheckStatus.FAIL: 'FAIL'> is <CheckStatus.PASS: 'PASS'>
+E        +  where <CheckStatus.FAIL: 'FAIL'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.FAIL: 'FAIL'>, observed='open above the cap: BTCUSDT 125x (cap 5x); flat (information): ETHUSDT 3x', required="every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone", detail="An open position runs above its cap. It is foreign (BX-DC-13.foreign_state): reported and never touched (RD-Q-30); the program changes a symbol's leverage only while it is flat (Phase 5). A flat symbol's leverage is information only.", sources=('BX-DC-13', 'BX-ACC-04', 'RK-L09', 'Account setup 2026-10-10')).status
+E        +  and   <CheckStatus.PASS: 'PASS'> = CheckStatus.PASS
+
+tests/unit/ctl/test_preflight_checks.py:598: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command
+FAILED tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap
+2 failed in 1.29s

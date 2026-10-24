@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.170" timestamp="2026-10-24T04:45:17.168441+00:00" hostname="d39be3153937"><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one" time="0.001"><failure message="AssertionError: assert 'CRYPTO_PERPETUAL 50x' in 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)'&#10; +  where 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)' = text()&#10; +    where text = LeverageCaps(global_cap=50, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 80, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, offline ceiling copy').text">def test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one() -&gt; None:
+        """Decision D11: effective = min(family max_leverage, LEVERAGE ceiling)."""
+        crypto = "risk__limits__family__crypto_perpetual__max_leverage"
+        loose = exchange.effective_leverage_caps(
+            _Values(risk__limits__max_leverage=100, **{crypto: 80})
+        )
+        assert loose.global_cap == exchange.OFFLINE_CEILING_LEVERAGE == 50
+        assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (50, 50)
+        assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)  # below the ceiling: kept
+&gt;       assert "CRYPTO_PERPETUAL 50x" in loose.text()  # the cap in force is printed, not the key
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'CRYPTO_PERPETUAL 50x' in 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)'
+E        +  where 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)' = text()
+E        +    where text = LeverageCaps(global_cap=50, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 80, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, offline ceiling copy').text
+
+tests/unit/ctl/test_exchange_commands.py:511: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_preflight_checks" name="test_the_printed_caps_are_the_caps_in_force" time="0.001"><failure message="AssertionError: assert 'CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)' == 'CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)'&#10;  &#10;  - CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)&#10;  ?                  ^&#10;  + CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)&#10;  ?                  ^^">def test_the_printed_caps_are_the_caps_in_force() -&gt; None:
+        """The report prints min(global cap, family cap), never a family key above the global cap."""
+        caps = checks.LeverageCaps(
+            global_cap=5,
+            family_caps={ContractFamily.CRYPTO_PERPETUAL: 20, ContractFamily.TRADIFI_PERPETUAL: 3},
+            source="test",
+        )
+&gt;       assert caps.text() == "CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)"
+E       AssertionError: assert 'CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)' == 'CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)'
+E         
+E         - CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)
+E         ?                  ^
+E         + CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)
+E         ?                  ^^
+
+tests/unit/ctl/test_preflight_checks.py:666: AssertionError</failure></testcase></testsuite></testsuites>

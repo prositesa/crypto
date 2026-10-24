@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="7" time="0.345" timestamp="2026-10-24T04:45:28.239410+00:00" hostname="d39be3153937"><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[unavailable]" time="0.001" /><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[not-a-view]" time="0.000" /><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[fraction]" time="0.001"><failure message="AssertionError: assert LeverageCaps(global_cap=2, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, safe-box ceiling version 7') is None&#10; +  where LeverageCaps(global_cap=2, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, safe-box ceiling version 7') = &lt;function mirrored_leverage_caps at 0x7707a38190c0&gt;(&lt;tests.unit.ctl.test_exchange_commands._Mirror object at 0x7707a3580550&gt;)&#10; +    where &lt;function mirrored_leverage_caps at 0x7707a38190c0&gt; = exchange.mirrored_leverage_caps">answer = CeilingView(values={&lt;CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'&gt;: Decimal('1'), &lt;CeilingKey.DAILY_LOSS: 'DAILY_LOSS'&gt;...'), version=7, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1791504000000000000)
+
+    @pytest.mark.parametrize(
+        "answer",
+        [
+            GuardUnavailable("the mirror has no view"),
+            "not a view",
+            _view(Decimal("2.5")),
+            _view(Decimal(0)),
+            _view(Decimal("Infinity")),
+            _view(Decimal("NaN")),
+            _view(3),
+        ],
+        ids=["unavailable", "not-a-view", "fraction", "zero", "infinite", "nan", "not-a-decimal"],
+    )
+    def test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy(answer: object) -&gt; None:
+        """M1: the offline copy never stands in for his mirror on the real account; UNKNOWN instead."""
+        mirror = _Mirror(answer)
+&gt;       assert exchange.mirrored_leverage_caps(mirror) is None
+E       AssertionError: assert LeverageCaps(global_cap=2, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, safe-box ceiling version 7') is None
+E        +  where LeverageCaps(global_cap=2, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, safe-box ceiling version 7') = &lt;function mirrored_leverage_caps at 0x7707a38190c0&gt;(&lt;tests.unit.ctl.test_exchange_commands._Mirror object at 0x7707a3580550&gt;)
+E        +    where &lt;function mirrored_leverage_caps at 0x7707a38190c0&gt; = exchange.mirrored_leverage_caps
+
+tests/unit/ctl/test_exchange_commands.py:593: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[zero]" time="0.000" /><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[infinite]" time="0.000" /><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[nan]" time="0.000" /><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[not-a-decimal]" time="0.000" /></testsuite></testsuites>

@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+   "kind": "failed",
+   "fingerprint": "f78960eb604f1f52f9066dd4a6f6cb66bd18ac0abf81e7fd2e36c25605b2083f",
+   "lines": [
+    "E       AssertionError: assert 100 == 50",
+    "E        +  where 100 = LeverageCaps(global_cap=100, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 80, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, o",
+    "E        +  and   50 = exchange.OFFLINE_CEILING_LEVERAGE"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+   "kind": "failed",
+   "fingerprint": "9a99bb889210e554668d2759e9c7a14e35edc462bace8b6ecbf120f70b772736",
+   "lines": [
+    "E       AssertionError: assert 5 == 3",
+    "E        +  where 5 = LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, safe-b"
+   ]
+  }
+ ],
+ "skips": {}
+}

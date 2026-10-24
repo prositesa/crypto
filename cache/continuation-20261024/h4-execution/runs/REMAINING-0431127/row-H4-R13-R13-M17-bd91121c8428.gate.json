@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[unavailable]",
+   "kind": "failed",
+   "fingerprint": "e551d2946f04397452c743f2363292ffa7bfe69ae29814d6ad8e81ebd9610e09",
+   "lines": [
+    "E       AssertionError: assert LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit se",
+    "E        +  where LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, offline ce",
+    "E        +    where <function mirrored_leverage_caps at 0x?> = exchange.mirrored_leverage_caps"
+   ]
+  }
+ ],
+ "skips": {}
+}

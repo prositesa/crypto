@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+   "kind": "failed",
+   "fingerprint": "b77989de8e89bbe32fe312848427365f0d1d30c96751162a011fc3ff7950d7a5",
+   "lines": [
+    "E       assert <CheckStatus.PASS: 'PASS'> is <CheckStatus.UNKNOWN: 'UNKNOWN'>",
+    "E        +  where <CheckStatus.PASS: 'PASS'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.PASS: 'PASS'>, observed='open within the cap: ETHUSDT 4x (cap 5x); flat (information): BTCUSDT 1x', required=\"every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETU",
+    "E        +  and   <CheckStatus.UNKNOWN: 'UNKNOWN'> = CheckStatus.UNKNOWN"
+   ]
+  }
+ ],
+ "skips": {}
+}

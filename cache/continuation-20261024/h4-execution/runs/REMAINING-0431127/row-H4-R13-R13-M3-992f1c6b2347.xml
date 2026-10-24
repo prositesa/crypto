@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.365" timestamp="2026-10-24T04:44:35.506855+00:00" hostname="d39be3153937"><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one" time="0.001"><failure message="AssertionError: assert 100 == 50&#10; +  where 100 = LeverageCaps(global_cap=100, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 80, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, offline ceiling copy').global_cap&#10; +  and   50 = exchange.OFFLINE_CEILING_LEVERAGE">def test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one() -&gt; None:
+        """Decision D11: effective = min(family max_leverage, LEVERAGE ceiling)."""
+        crypto = "risk__limits__family__crypto_perpetual__max_leverage"
+        loose = exchange.effective_leverage_caps(
+            _Values(risk__limits__max_leverage=100, **{crypto: 80})
+        )
+&gt;       assert loose.global_cap == exchange.OFFLINE_CEILING_LEVERAGE == 50
+E       AssertionError: assert 100 == 50
+E        +  where 100 = LeverageCaps(global_cap=100, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 80, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, offline ceiling copy').global_cap
+E        +  and   50 = exchange.OFFLINE_CEILING_LEVERAGE
+
+tests/unit/ctl/test_exchange_commands.py:508: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_exchange_commands" name="test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one" time="0.001"><failure message="AssertionError: assert 5 == 3&#10; +  where 5 = LeverageCaps(global_cap=5, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, safe-box ceiling version 7').global_cap">def test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one() -&gt; None:
+        """P4 line 1784: the leverage ceiling value comes from the mirror of his safe box (D11)."""
+        tight = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(3))))
+        assert tight is not None
+        assert tight.source == "the limit set, safe-box ceiling version 7"
+&gt;       assert tight.global_cap == 3
+E       AssertionError: assert 5 == 3
+E        +  where 5 = LeverageCaps(global_cap=5, family_caps=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: 5, &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'&gt;: 3}), source='the limit set, safe-box ceiling version 7').global_cap
+
+tests/unit/ctl/test_exchange_commands.py:560: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,42 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one ________
+
+    def test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one() -> None:
+        """Decision D11: effective = min(family max_leverage, LEVERAGE ceiling)."""
+        crypto = "risk__limits__family__crypto_perpetual__max_leverage"
+        loose = exchange.effective_leverage_caps(
+            _Values(risk__limits__max_leverage=100, **{crypto: 80})
+        )
+        assert loose.global_cap == exchange.OFFLINE_CEILING_LEVERAGE == 50
+        assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (50, 50)
+        assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)  # below the ceiling: kept
+>       assert "CRYPTO_PERPETUAL 50x" in loose.text()  # the cap in force is printed, not the key
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'CRYPTO_PERPETUAL 50x' in 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)'
+E        +  where 'CRYPTO_PERPETUAL 80x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 50x)' = text()
+E        +    where text = LeverageCaps(global_cap=50, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 80, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, offline ceiling copy').text
+
+tests/unit/ctl/test_exchange_commands.py:511: AssertionError
+_________________ test_the_printed_caps_are_the_caps_in_force __________________
+
+    def test_the_printed_caps_are_the_caps_in_force() -> None:
+        """The report prints min(global cap, family cap), never a family key above the global cap."""
+        caps = checks.LeverageCaps(
+            global_cap=5,
+            family_caps={ContractFamily.CRYPTO_PERPETUAL: 20, ContractFamily.TRADIFI_PERPETUAL: 3},
+            source="test",
+        )
+>       assert caps.text() == "CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)"
+E       AssertionError: assert 'CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)' == 'CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)'
+E         
+E         - CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)
+E         ?                  ^
+E         + CRYPTO_PERPETUAL 20x, TRADIFI_PERPETUAL 3x (global 5x)
+E         ?                  ^^
+
+tests/unit/ctl/test_preflight_checks.py:666: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one
+FAILED tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force
+2 failed in 1.23s

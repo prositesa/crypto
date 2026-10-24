@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+   "kind": "failed",
+   "fingerprint": "b0d8a1e82d9c9d5790a1212cab3850eda2c79d9a1bb5c251eb162b379fdefc9d",
+   "lines": [
+    "E       assert 1 == 0",
+    "E        +  where 1 = CtlResult(code=1, stdout=\"Binance USD-M read-key status (BX-DC-13, BX-DC-14)\\n  at 2026-10-09 00:00:00 UTC\\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\\n  stored and is never shown\\n\\nKEY MODEL (sec.exchange_key.model)\\n  SEPARATE_READ_TRADE: this key is the READ key (SECURITY SC-D03): it reads only, so every trading\\n  a"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+   "kind": "failed",
+   "fingerprint": "4c9834c6da1596ba8136fb66467a3e2870d23899545bd52ee0354e7adc0ce181",
+   "lines": [
+    "E       assert <CheckStatus.FAIL: 'FAIL'> is <CheckStatus.PASS: 'PASS'>",
+    "E        +  where <CheckStatus.FAIL: 'FAIL'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.FAIL: 'FAIL'>, observed='open above the cap: BTCUSDT 125x (cap 5x)', required=\"every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COI",
+    "E        +  and   <CheckStatus.PASS: 'PASS'> = CheckStatus.PASS"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+   "kind": "failed",
+   "fingerprint": "4c9834c6da1596ba8136fb66467a3e2870d23899545bd52ee0354e7adc0ce181",
+   "lines": [
+    "E       assert <CheckStatus.FAIL: 'FAIL'> is <CheckStatus.PASS: 'PASS'>",
+    "E        +  where <CheckStatus.FAIL: 'FAIL'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.FAIL: 'FAIL'>, observed='open above the cap: BTCUSDT 125x (cap 5x)', required=\"every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COI",
+    "E        +  and   <CheckStatus.PASS: 'PASS'> = CheckStatus.PASS"
+   ]
+  }
+ ],
+ "skips": {}
+}

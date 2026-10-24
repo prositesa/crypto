@@ -1,0 +1,48 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one ____
+
+    def test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one() -> None:
+        """P4 line 1784: the leverage ceiling value comes from the mirror of his safe box (D11)."""
+        tight = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(3))))
+        assert tight is not None
+        assert tight.source == "the limit set, safe-box ceiling version 7"
+>       assert tight.global_cap == 3
+E       AssertionError: assert 5 == 3
+E        +  where 5 = LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, safe-box ceiling version 7').global_cap
+
+tests/unit/ctl/test_exchange_commands.py:560: AssertionError
+_____ test_the_report_judges_an_open_position_against_his_mirrored_ceiling _____
+
+    def test_the_report_judges_an_open_position_against_his_mirrored_ceiling() -> None:
+        """4x on a crypto perpetual is within the offline 5x and above his mirrored 3x."""
+        facts = clean_facts(
+            positions=(make_position(symbol="BTCUSDT"),),
+            symbol_configs=(SymbolConfig(**symbol_config_fields(symbol="BTCUSDT", leverage=4)),),
+            margin_scope=("BTCUSDT",),
+            exchange_info=ExchangeInfo(
+                symbols=(make_instrument(symbol="BTCUSDT", pair="BTCUSDT", contract_type="PERPETUAL"),),
+                as_of_utc_ns=AS_OF_NS,
+            ),
+        )
+    
+        def judged(caps: LeverageCaps) -> CheckStatus:
+            options = ConfiguredStatusOptions(symbols=("BTCUSDT",), leverage_caps=caps)
+            report = evaluate_exchange_status(
+                facts, options, sqlite_record(), None, AS_OF_NS, ExchangeKeyModel.SEPARATE_READ_TRADE
+            )
+            return next(c.status for c in report.checks if c.check_id == LEVERAGE_CHECK)
+    
+        mirrored = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(3))))
+        assert mirrored is not None
+        assert judged(exchange.effective_leverage_caps()) is CheckStatus.PASS
+>       assert judged(mirrored) is CheckStatus.FAIL
+E       AssertionError: assert <CheckStatus.PASS: 'PASS'> is <CheckStatus.FAIL: 'FAIL'>
+E        +  where <CheckStatus.PASS: 'PASS'> = <function test_the_report_judges_an_open_position_against_his_mirrored_ceiling.<locals>.judged at 0x723be6847d70>(LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, safe-box ceiling version 7'))
+E        +  and   <CheckStatus.FAIL: 'FAIL'> = CheckStatus.FAIL
+
+tests/unit/ctl/test_exchange_commands.py:629: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one
+FAILED tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling
+2 failed in 0.43s

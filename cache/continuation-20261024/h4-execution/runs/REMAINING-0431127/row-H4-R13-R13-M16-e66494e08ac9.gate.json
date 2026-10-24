@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+   "kind": "failed",
+   "fingerprint": "9a99bb889210e554668d2759e9c7a14e35edc462bace8b6ecbf120f70b772736",
+   "lines": [
+    "E       AssertionError: assert 5 == 3",
+    "E        +  where 5 = LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, safe-b"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling",
+   "kind": "failed",
+   "fingerprint": "189a75d839e9d8ecdfb6eea7a0f266332f3935bb748b7946c0fd3cab0b955f32",
+   "lines": [
+    "E       AssertionError: assert <CheckStatus.PASS: 'PASS'> is <CheckStatus.FAIL: 'FAIL'>",
+    "E        +  where <CheckStatus.PASS: 'PASS'> = <function test_the_report_judges_an_open_position_against_his_mirrored_ceiling.<locals>.judged at 0x?>(LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.C",
+    "E        +  and   <CheckStatus.FAIL: 'FAIL'> = CheckStatus.FAIL"
+   ]
+  }
+ ],
+ "skips": {}
+}

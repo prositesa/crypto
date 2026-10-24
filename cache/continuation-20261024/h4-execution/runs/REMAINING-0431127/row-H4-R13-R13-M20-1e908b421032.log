@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag ______
+
+    def test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag() -> None:
+        result = checks.check_leverage_cap(clean_facts(), None)
+        assert result.status is CheckStatus.UNKNOWN
+        assert "--max-leverage" in result.detail
+        assert "RK-L09" in result.required
+        # a cap that exists is judged
+        flagged = checks.check_leverage_cap(clean_facts(), checks.LeverageCaps.flag(5))
+        assert flagged.status is CheckStatus.PASS
+>       assert flagged.required == "every open position at most its cap (--max-leverage): 5x"
+E       assert "every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone" == 'every open position at most its cap (--max-leverage): 5x'
+E         
+E         - every open position at most its cap (--max-leverage): 5x
+E         + every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone
+
+tests/unit/ctl/test_preflight_checks.py:1029: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag
+1 failed in 1.14s

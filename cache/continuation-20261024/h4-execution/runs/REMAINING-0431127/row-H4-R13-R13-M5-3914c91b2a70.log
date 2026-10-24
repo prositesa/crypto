@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing _____
+
+    def test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing() -> None:
+        caps = exchange.effective_leverage_caps()
+        facts = clean_facts(
+            positions=(make_position(symbol="BTCUSDT"),),
+            symbol_configs=(SymbolConfig(**symbol_config_fields(symbol="BTCUSDT", leverage=8)),),
+            margin_scope=("BTCUSDT",),
+        )
+    
+        def judged(options: StatusOptions) -> CheckStatus:
+            report = evaluate_exchange_status(
+                facts, options, sqlite_record(), None, AS_OF_NS, ExchangeKeyModel.SEPARATE_READ_TRADE
+            )
+            return next(c.status for c in report.checks if c.check_id == LEVERAGE_CHECK)
+    
+        flagged = ConfiguredStatusOptions(symbols=("BTCUSDT",), max_leverage=10, leverage_caps=caps)
+>       assert judged(flagged) is CheckStatus.PASS  # the flag wins over the limit set's 5x
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert <CheckStatus.FAIL: 'FAIL'> is <CheckStatus.PASS: 'PASS'>
+E        +  where <CheckStatus.FAIL: 'FAIL'> = <function test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing.<locals>.judged at 0x75743fc6f3d0>(ConfiguredStatusOptions(symbols=('BTCUSDT',), max_leverage=10, leverage_caps=LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, offline ceiling copy')))
+E        +  and   <CheckStatus.PASS: 'PASS'> = CheckStatus.PASS
+
+tests/unit/ctl/test_exchange_commands.py:647: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing
+1 failed in 1.15s

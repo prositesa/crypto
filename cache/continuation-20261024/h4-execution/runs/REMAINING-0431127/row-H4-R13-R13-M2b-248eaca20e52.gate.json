@@ -1,0 +1,46 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys",
+   "kind": "failed",
+   "fingerprint": "b0f92769afe27caee48d5940204f45fd6a88152610fad3ae52bbcb4853b6e148",
+   "lines": [
+    "E       AssertionError: assert {} == {<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}",
+    "E",
+    "E         Right contains 5 more items:",
+    "E         {<ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3,",
+    "E          <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3,",
+    "E          <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5,",
+    "E          <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5,",
+    "E          <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3}",
+    "E",
+    "E         Full diff:",
+    "E         + {}",
+    "E         - {",
+    "E         -     <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5,",
+    "E         -     <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5,",
+    "E         -     <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3,",
+    "E         -     <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3,",
+    "E         -     <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3,",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+   "kind": "failed",
+   "fingerprint": "9d0286637c8186b72c72faaa4e470a20c133898f2723eeddea38bed89671dec6",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = <built-in method startswith of str object at 0x?>('[FAIL]')",
+    "E        +    where <built-in method startswith of str object at 0x?> = '[PASS]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap'.startswith",
+    "E        +      where '[PASS]    BX-DC-13.leverage_cap  Leverage of the open positions is within the cap' = _leverage_line(CtlResult(code=1, stdout=\"Binance USD-M read-key status (BX-DC-13, BX-DC-14)\\n  at 2026-10-09 00:00:00 UTC\\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\\n  stored and is never shown\\n\\nKEY MODEL (sec.exchange_key.model)\\n  "
+   ]
+  }
+ ],
+ "skips": {}
+}

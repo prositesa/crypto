@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+   "kind": "failed",
+   "fingerprint": "d9ea8d8b9ce84ad4f8fccefd518dcb44a63d798fffcc71aa33bd76cbfd380a6c",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = <built-in method startswith of str object at 0x?>('[PASS]')",
+    "E        +    where <built-in method startswith of str object at 0x?> = '[UNKNOWN] BX-DC-13.leverage_cap  Leverage of the open positions is within the cap'.startswith",
+    "E        +      where '[UNKNOWN] BX-DC-13.leverage_cap  Leverage of the open positions is within the cap' = _leverage_line(CtlResult(code=1, stdout=\"Binance USD-M read-key status (BX-DC-13, BX-DC-14)\\n  at 2026-10-09 00:00:00 UTC\\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\\n  stored and is never shown\\n\\nKEY MODEL (sec.exchange_key.model)\\n  "
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+   "kind": "failed",
+   "fingerprint": "223fae692ecce7ef5a3626263c2c882c7ad985850ecd20389dcbdffd0affc278",
+   "lines": [
+    "E       assert <CheckStatus.UNKNOWN: 'UNKNOWN'> is <CheckStatus.PASS: 'PASS'>",
+    "E        +  where <CheckStatus.UNKNOWN: 'UNKNOWN'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.UNKNOWN: 'UNKNOWN'>, observed='not judged: BTCUSDT 5x, family not known (cap 5x to 5x); flat (information): ETHUSDT 3x', required=\"every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_D",
+    "E        +  and   <CheckStatus.PASS: 'PASS'> = CheckStatus.PASS"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag",
+   "kind": "failed",
+   "fingerprint": "001a1aae29556eeebfeab9aa3ee9910c2ec38a1d7e239192b5faf1a5673c5e3a",
+   "lines": [
+    "E       assert \"every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone\" == 'every open position at most its cap (--max-leverage): 5x'",
+    "E",
+    "E         - every open position at most its cap (--max-leverage): 5x",
+    "E         + every open position at most its cap (--max-leverage): 5x; the family from the listing's contractType alone"
+   ]
+  }
+ ],
+ "skips": {}
+}

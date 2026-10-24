@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees _
+
+    def test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees() -> None:
+        """Not listed: within the tightest cap passes, above the global cap fails, else UNKNOWN."""
+    
+        def judged(leverage: int, listing: ExchangeInfo | None) -> CheckResult:
+            failure = read_failure("exchange_info", UNREAD)
+            facts = clean_facts(
+                positions=(make_position(symbol="ETHUSDT"),),
+                symbol_configs=_configs(BTCUSDT={"leverage": 1}, ETHUSDT={"leverage": leverage}),
+                exchange_info=listing,
+                failures={} if listing is not None else {"exchange_info": failure},
+            )
+            return checks.check_leverage_cap(facts, LIMIT_CAPS)
+    
+        unlisted = _listing(BTCUSDT="PERPETUAL")
+        assert judged(3, unlisted).status is CheckStatus.PASS
+        assert judged(6, unlisted).status is CheckStatus.FAIL
+        between = judged(4, unlisted)
+>       assert between.status is CheckStatus.UNKNOWN
+E       assert <CheckStatus.PASS: 'PASS'> is <CheckStatus.UNKNOWN: 'UNKNOWN'>
+E        +  where <CheckStatus.PASS: 'PASS'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.PASS: 'PASS'>, observed='open within the cap: ETHUSDT 4x (cap 5x); flat (information): BTCUSDT 1x', required="every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone", detail="Only open positions are judged. A flat symbol's leverage is information: the program sets a symbol's leverage itself, and only while it is flat (Phase 5), so nothing is asked of you.", sources=('BX-DC-13', 'BX-ACC-04', 'RK-L09', 'Account setup 2026-10-10')).status
+E        +  and   <CheckStatus.UNKNOWN: 'UNKNOWN'> = CheckStatus.UNKNOWN
+
+tests/unit/ctl/test_preflight_checks.py:722: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees
+1 failed in 1.12s

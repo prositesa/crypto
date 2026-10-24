@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+   "kind": "failed",
+   "fingerprint": "4129ced1811ef72fd91d566014b94d51b67d7a373c8032cbecf2d228b2b9738c",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = <built-in method endswith of str object at 0x?>(\"; the family from the listing's contractType alone\")",
+    "E        +    where <built-in method endswith of str object at 0x?> = 'every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x)'.endswith",
+    "E        +      where 'every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x)' = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.FAIL: 'FAIL'>, observed='open above the cap: BTCUSDT 6x (cap 5x); flat ("
+   ]
+  }
+ ],
+ "skips": {}
+}

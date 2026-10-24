@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+   "kind": "failed",
+   "fingerprint": "c952c8e10d114148ce06084fafb9e7e8fdfff517c79d248ac5c2c68158bba34d",
+   "lines": [
+    "E       assert 3 == 0",
+    "E        +  where 3 = CtlResult(code=3, stdout=\"Binance USD-M read-key status (BX-DC-13, BX-DC-14)\\n  at 2026-10-09 00:00:00 UTC\\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\\n  stored and is never shown\\n\\nKEY MODEL (sec.exchange_key.model)\\n  SEPARATE_READ_TRADE: this key is the READ key (SECURITY SC-D03): it reads only, so every trading\\n  a"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+   "kind": "failed",
+   "fingerprint": "92d53afa3e0fd6385c3848faa14d0c3f79018fe83f7d8868fe215c90cad0a9d9",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = <built-in method startswith of str object at 0x?>('[FAIL]')",
+    "E        +    where <built-in method startswith of str object at 0x?> = '[UNKNOWN] BX-DC-13.leverage_cap  Leverage of the open positions is within the cap'.startswith",
+    "E        +      where '[UNKNOWN] BX-DC-13.leverage_cap  Leverage of the open positions is within the cap' = _leverage_line(CtlResult(code=1, stdout=\"Binance USD-M read-key status (BX-DC-13, BX-DC-14)\\n  at 2026-10-09 00:00:00 UTC\\n  read key 'binance_read' (ed25519), public-key fingerprint abababababababab...; its API key id is\\n  stored and is never shown\\n\\nKEY MODEL (sec.exchange_key.model)\\n  "
+   ]
+  }
+ ],
+ "skips": {}
+}

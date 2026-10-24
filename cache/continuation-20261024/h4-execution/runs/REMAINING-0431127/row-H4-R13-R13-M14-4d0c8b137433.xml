@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.275" timestamp="2026-10-24T04:45:13.584930+00:00" hostname="d39be3153937"><testcase classname="tests.unit.ctl.test_preflight_checks" name="test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees" time="0.003"><failure message="assert &lt;CheckStatus.FAIL: 'FAIL'&gt; is &lt;CheckStatus.UNKNOWN: 'UNKNOWN'&gt;&#10; +  where &lt;CheckStatus.FAIL: 'FAIL'&gt; = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=&lt;CheckStatus.FAIL: 'FAIL'&gt;, observed='open above the cap: ETHUSDT 5x (cap 5x); flat (information): BTCUSDT 1x', required=&quot;every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone&quot;, detail=&quot;An open position runs above its cap. It is foreign (BX-DC-13.foreign_state): reported and never touched (RD-Q-30); the program changes a symbol's leverage only while it is flat (Phase 5). A flat symbol's leverage is information only.&quot;, sources=('BX-DC-13', 'BX-ACC-04', 'RK-L09', 'Account setup 2026-10-10')).status&#10; +  and   &lt;CheckStatus.UNKNOWN: 'UNKNOWN'&gt; = CheckStatus.UNKNOWN">def test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees() -&gt; None:
+        """Not listed: within the tightest cap passes, above the global cap fails, else UNKNOWN."""
+    
+        def judged(leverage: int, listing: ExchangeInfo | None) -&gt; CheckResult:
+            failure = read_failure("exchange_info", UNREAD)
+            facts = clean_facts(
+                positions=(make_position(symbol="ETHUSDT"),),
+                symbol_configs=_configs(BTCUSDT={"leverage": 1}, ETHUSDT={"leverage": leverage}),
+                exchange_info=listing,
+                failures={} if listing is not None else {"exchange_info": failure},
+            )
+            return checks.check_leverage_cap(facts, LIMIT_CAPS)
+    
+        unlisted = _listing(BTCUSDT="PERPETUAL")
+        assert judged(3, unlisted).status is CheckStatus.PASS
+        assert judged(6, unlisted).status is CheckStatus.FAIL
+        between = judged(4, unlisted)
+        assert between.status is CheckStatus.UNKNOWN
+        assert "ETHUSDT 4x, family not known (cap 3x to 5x)" in between.observed
+        at_global = judged(5, unlisted)  # within the crypto 5x, above the TradFi 3x: not known
+&gt;       assert at_global.status is CheckStatus.UNKNOWN
+E       assert &lt;CheckStatus.FAIL: 'FAIL'&gt; is &lt;CheckStatus.UNKNOWN: 'UNKNOWN'&gt;
+E        +  where &lt;CheckStatus.FAIL: 'FAIL'&gt; = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=&lt;CheckStatus.FAIL: 'FAIL'&gt;, observed='open above the cap: ETHUSDT 5x (cap 5x); flat (information): BTCUSDT 1x', required="every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone", detail="An open position runs above its cap. It is foreign (BX-DC-13.foreign_state): reported and never touched (RD-Q-30); the program changes a symbol's leverage only while it is flat (Phase 5). A flat symbol's leverage is information only.", sources=('BX-DC-13', 'BX-ACC-04', 'RK-L09', 'Account setup 2026-10-10')).status
+E        +  and   &lt;CheckStatus.UNKNOWN: 'UNKNOWN'&gt; = CheckStatus.UNKNOWN
+
+tests/unit/ctl/test_preflight_checks.py:725: AssertionError</failure></testcase></testsuite></testsuites>

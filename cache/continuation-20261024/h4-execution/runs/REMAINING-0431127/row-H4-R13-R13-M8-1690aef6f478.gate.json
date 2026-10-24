@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+   "kind": "failed",
+   "fingerprint": "6709bb56e853b7f9e955f73c51f7eadf151d2857e35a4f2300ca2911b6687ccc",
+   "lines": [
+    "E       assert <CheckStatus.PASS: 'PASS'> is <CheckStatus.UNKNOWN: 'UNKNOWN'>",
+    "E        +  where <CheckStatus.PASS: 'PASS'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.PASS: 'PASS'>, observed='no open position; flat (information): BTCUSDT 20x, ETHUSDT 3x', required=\"every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN",
+    "E        +  and   <CheckStatus.UNKNOWN: 'UNKNOWN'> = CheckStatus.UNKNOWN"
+   ]
+  }
+ ],
+ "skips": {}
+}

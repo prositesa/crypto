@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged _
+
+    def test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged() -> None:
+        """FAIL outranks UNKNOWN: a position that cannot be judged never hides one above its cap."""
+        facts = clean_facts(
+            positions=(make_position(symbol="BTCUSDT"), make_position(symbol="ETHUSDT")),
+            symbol_configs=_leverages(BTCUSDT=6),
+            exchange_info=_listing(BTCUSDT="PERPETUAL"),
+        )
+        result = checks.check_leverage_cap(facts, LIMIT_CAPS)
+>       assert result.status is CheckStatus.FAIL
+E       assert <CheckStatus.UNKNOWN: 'UNKNOWN'> is <CheckStatus.FAIL: 'FAIL'>
+E        +  where <CheckStatus.UNKNOWN: 'UNKNOWN'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.UNKNOWN: 'UNKNOWN'>, observed='not judged: ETHUSDT leverage not reported', required="every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone", detail='A position that may be open and cannot be judged is UNKNOWN, never a pass.', sources=('BX-DC-13', 'BX-ACC-04', 'RK-L09', 'Account setup 2026-10-10')).status
+E        +  and   <CheckStatus.FAIL: 'FAIL'> = CheckStatus.FAIL
+
+tests/unit/ctl/test_preflight_checks.py:625: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged
+1 failed in 1.17s

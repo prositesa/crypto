@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_an_open_position_at_its_cap_passes_and_one_above_fails __________
+
+    def test_an_open_position_at_its_cap_passes_and_one_above_fails() -> None:
+        at_cap = checks.check_leverage_cap(_held("BTCUSDT", BTCUSDT=5, ETHUSDT=3), LIMIT_CAPS)
+        assert at_cap.status is CheckStatus.PASS
+        assert "open within the cap: BTCUSDT 5x (cap 5x)" in at_cap.observed
+        over = checks.check_leverage_cap(_held("BTCUSDT", BTCUSDT=6, ETHUSDT=3), LIMIT_CAPS)
+        assert over.status is CheckStatus.FAIL
+        assert over.observed.startswith("open above the cap: BTCUSDT 6x (cap 5x)")
+        assert "CRYPTO_PERPETUAL 5x" in over.required
+        assert "the limit set (test)" in over.required
+>       assert over.required.endswith("; the family from the listing's contractType alone")
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0x730c73aecd50>("; the family from the listing's contractType alone")
+E        +    where <built-in method endswith of str object at 0x730c73aecd50> = 'every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x)'.endswith
+E        +      where 'every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x)' = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.FAIL: 'FAIL'>, observed='open above the cap: BTCUSDT 6x (cap 5x); flat (information): ETHUSDT 3x', required='every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x)', detail="An open position runs above its cap. It is foreign (BX-DC-13.foreign_state): reported and never touched (RD-Q-30); the program changes a symbol's leverage only while it is flat (Phase 5). A flat symbol's leverage is information only.", sources=('BX-DC-13', 'BX-ACC-04', 'RK-L09', 'Account setup 2026-10-10')).required
+
+tests/unit/ctl/test_preflight_checks.py:572: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails
+1 failed in 1.15s

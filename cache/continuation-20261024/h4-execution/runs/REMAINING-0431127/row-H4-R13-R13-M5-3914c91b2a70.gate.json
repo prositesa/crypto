@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing",
+   "kind": "failed",
+   "fingerprint": "1aaecf7ceda2ab7372b0b076398f5dbdcb9fecda42c5e1822730f168bc6a4d88",
+   "lines": [
+    "E       AssertionError: assert <CheckStatus.FAIL: 'FAIL'> is <CheckStatus.PASS: 'PASS'>",
+    "E        +  where <CheckStatus.FAIL: 'FAIL'> = <function test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing.<locals>.judged at 0x?>(ConfiguredStatusOptions(symbols=('BTCUSDT',), max_leverage=10, leverage_caps=LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, ",
+    "E        +  and   <CheckStatus.PASS: 'PASS'> = CheckStatus.PASS"
+   ]
+  }
+ ],
+ "skips": {}
+}

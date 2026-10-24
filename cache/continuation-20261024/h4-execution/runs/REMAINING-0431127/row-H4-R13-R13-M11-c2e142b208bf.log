@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_positions_that_were_not_read_are_never_judged_flat ____________
+
+    def test_positions_that_were_not_read_are_never_judged_flat() -> None:
+        unread = {"positions": None, "failures": {"positions": read_failure("positions")}}
+        configs = _configs(BTCUSDT={"leverage": 20}, ETHUSDT={"leverage": 3})
+        above = checks.check_leverage_cap(clean_facts(symbol_configs=configs, **unread), LIMIT_CAPS)
+>       assert above.status is CheckStatus.UNKNOWN  # it may be open: never a pass, never a FAIL
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert <CheckStatus.FAIL: 'FAIL'> is <CheckStatus.UNKNOWN: 'UNKNOWN'>
+E        +  where <CheckStatus.FAIL: 'FAIL'> = CheckResult(check_id='BX-DC-13.leverage_cap', title='Leverage of the open positions is within the cap', status=<CheckStatus.FAIL: 'FAIL'>, observed='open above the cap: BTCUSDT 20x (cap 5x)', required="every open position at most its cap (the limit set (test)): CRYPTO_PERPETUAL 5x, QUARTERLY_DELIVERY 5x, TRADIFI_PERPETUAL 3x, COIN_M_PERPETUAL 3x, COIN_M_DELIVERY 3x (global 5x); the family from the listing's contractType alone", detail="An open position runs above its cap. It is foreign (BX-DC-13.foreign_state): reported and never touched (RD-Q-30); the program changes a symbol's leverage only while it is flat (Phase 5). A flat symbol's leverage is information only.", sources=('BX-DC-13', 'BX-ACC-04', 'RK-L09', 'Account setup 2026-10-10')).status
+E        +  and   <CheckStatus.UNKNOWN: 'UNKNOWN'> = CheckStatus.UNKNOWN
+
+tests/unit/ctl/test_preflight_checks.py:736: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat
+1 failed in 1.34s

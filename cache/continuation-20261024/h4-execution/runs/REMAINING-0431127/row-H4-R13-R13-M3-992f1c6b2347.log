@@ -1,0 +1,32 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one ________
+
+    def test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one() -> None:
+        """Decision D11: effective = min(family max_leverage, LEVERAGE ceiling)."""
+        crypto = "risk__limits__family__crypto_perpetual__max_leverage"
+        loose = exchange.effective_leverage_caps(
+            _Values(risk__limits__max_leverage=100, **{crypto: 80})
+        )
+>       assert loose.global_cap == exchange.OFFLINE_CEILING_LEVERAGE == 50
+E       AssertionError: assert 100 == 50
+E        +  where 100 = LeverageCaps(global_cap=100, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 80, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, offline ceiling copy').global_cap
+E        +  and   50 = exchange.OFFLINE_CEILING_LEVERAGE
+
+tests/unit/ctl/test_exchange_commands.py:508: AssertionError
+___ test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one ____
+
+    def test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one() -> None:
+        """P4 line 1784: the leverage ceiling value comes from the mirror of his safe box (D11)."""
+        tight = exchange.mirrored_leverage_caps(_Mirror(_view(Decimal(3))))
+        assert tight is not None
+        assert tight.source == "the limit set, safe-box ceiling version 7"
+>       assert tight.global_cap == 3
+E       AssertionError: assert 5 == 3
+E        +  where 5 = LeverageCaps(global_cap=5, family_caps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 5, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: 5, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: 3}), source='the limit set, safe-box ceiling version 7').global_cap
+
+tests/unit/ctl/test_exchange_commands.py:560: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one
+FAILED tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one
+2 failed in 0.42s

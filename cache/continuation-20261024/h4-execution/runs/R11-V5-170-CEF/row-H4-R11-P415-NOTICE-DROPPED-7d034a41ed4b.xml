@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="7" time="1.148" timestamp="2026-10-24T08:47:57.763746+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[DATA_OUTAGE-clean-900000000000]" time="0.061"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b', kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='b3ecf6e55ce9788de95eac7c751fab02f288a960dfc2800cbb90c8899071edc9', text='Resumed DATA_OUTAGE: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0, record_hash='b3ecf6e55ce9788de95eac7c751fab02f288a960dfc2800cbb90c8899071edc9', text='Resumed DATA_OUTAGE: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b',&#10;  -         kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700000901000000000,&#10;  -         record_hash='b3ecf6e55ce9788de95eac7c751fab02f288a960dfc2800cbb90c8899071edc9',&#10;  -         text='Resumed DATA_OUTAGE: BINANCE',&#10;  -     ),&#10;  - )">kind = &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, anchor = 'clean'
+cool = 900000000000
+
+    @pytest.mark.parametrize(("kind", "anchor", "cool"), COOL_OFFS)
+    def test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary(
+        kind: TripKind, anchor: str, cool: int
+    ) -&gt; None:
+        rig = _rig(_stopped(kind))
+        trip = _trip(_stored(rig), kind)
+        since = trip.clean_since_ns if anchor == "clean" else trip.started_ns
+        assert since is not None
+        _at(rig, since + cool - 1)
+        early = _run(rig)
+        assert early.at_utc_ns == since + cool - 1
+        assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])
+        assert (rig.tap.records, rig.sink.notices) == ([], ())
+        _at(rig, since + cool)
+        run = _run(rig)
+        assert run.held == ()
+        (resumed,) = run.resumed
+        assert resumed.delivered
+        assert resumed.notice == ResumeNotice(
+            book=PAPER,
+            scope=BINANCE,
+            trip_id=trip.trip_id,
+            kind=kind,
+            actor=ResumeActor.SYSTEM,
+            at_utc_ns=since + cool,
+            record_hash=rig.tap.records[0].record_hash,
+            text=f"Resumed {kind.value}: BINANCE",
+        )
+        after = _stored(rig)
+        assert after.trips == ()
+        assert not after.blocks(IntentEffect.RISK_INCREASING)
+        assert (after.resume_remaining, after.resume_multiplier) == (5, D("0.5"))
+        _assert_audited(
+            rig, resumed, trip, ResumeActor.SYSTEM, ReleaseCause.SYSTEM_COOLDOWN, AUTOMATIC_REASON
+        )
+&gt;       assert rig.sink.notices == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b', kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='b3ecf6e55ce9788de95eac7c751fab02f288a960dfc2800cbb90c8899071edc9', text='Resumed DATA_OUTAGE: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0, record_hash='b3ecf6e55ce9788de95eac7c751fab02f288a960dfc2800cbb90c8899071edc9', text='Resumed DATA_OUTAGE: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b',
+E         -         kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700000901000000000,
+E         -         record_hash='b3ecf6e55ce9788de95eac7c751fab02f288a960dfc2800cbb90c8899071edc9',
+E         -         text='Resumed DATA_OUTAGE: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:399: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[AI_FAULT-clean-900000000000]" time="0.018"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', kind=&lt;TripKind.AI_FAULT: 'AI_FAULT'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='cfbe53fd22cd51f9c9d04b65a0b29c1042876805cc19d53685ee65f1a305340a', text='Resumed AI_FAULT: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0000, record_hash='cfbe53fd22cd51f9c9d04b65a0b29c1042876805cc19d53685ee65f1a305340a', text='Resumed AI_FAULT: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5',&#10;  -         kind=&lt;TripKind.AI_FAULT: 'AI_FAULT'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700000901000000000,&#10;  -         record_hash='cfbe53fd22cd51f9c9d04b65a0b29c1042876805cc19d53685ee65f1a305340a',&#10;  -         text='Resumed AI_FAULT: BINANCE',&#10;  -     ),&#10;  - )">kind = &lt;TripKind.AI_FAULT: 'AI_FAULT'&gt;, anchor = 'clean', cool = 900000000000
+
+    @pytest.mark.parametrize(("kind", "anchor", "cool"), COOL_OFFS)
+    def test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary(
+        kind: TripKind, anchor: str, cool: int
+    ) -&gt; None:
+        rig = _rig(_stopped(kind))
+        trip = _trip(_stored(rig), kind)
+        since = trip.clean_since_ns if anchor == "clean" else trip.started_ns
+        assert since is not None
+        _at(rig, since + cool - 1)
+        early = _run(rig)
+        assert early.at_utc_ns == since + cool - 1
+        assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])
+        assert (rig.tap.records, rig.sink.notices) == ([], ())
+        _at(rig, since + cool)
+        run = _run(rig)
+        assert run.held == ()
+        (resumed,) = run.resumed
+        assert resumed.delivered
+        assert resumed.notice == ResumeNotice(
+            book=PAPER,
+            scope=BINANCE,
+            trip_id=trip.trip_id,
+            kind=kind,
+            actor=ResumeActor.SYSTEM,
+            at_utc_ns=since + cool,
+            record_hash=rig.tap.records[0].record_hash,
+            text=f"Resumed {kind.value}: BINANCE",
+        )
+        after = _stored(rig)
+        assert after.trips == ()
+        assert not after.blocks(IntentEffect.RISK_INCREASING)
+        assert (after.resume_remaining, after.resume_multiplier) == (5, D("0.5"))
+        _assert_audited(
+            rig, resumed, trip, ResumeActor.SYSTEM, ReleaseCause.SYSTEM_COOLDOWN, AUTOMATIC_REASON
+        )
+&gt;       assert rig.sink.notices == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', kind=&lt;TripKind.AI_FAULT: 'AI_FAULT'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='cfbe53fd22cd51f9c9d04b65a0b29c1042876805cc19d53685ee65f1a305340a', text='Resumed AI_FAULT: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0000, record_hash='cfbe53fd22cd51f9c9d04b65a0b29c1042876805cc19d53685ee65f1a305340a', text='Resumed AI_FAULT: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5',
+E         -         kind=&lt;TripKind.AI_FAULT: 'AI_FAULT'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700000901000000000,
+E         -         record_hash='cfbe53fd22cd51f9c9d04b65a0b29c1042876805cc19d53685ee65f1a305340a',
+E         -         text='Resumed AI_FAULT: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:399: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[EXCHANGE_FAULT-clean-900000000000]" time="0.018"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_676254bd92d85e17c39c2e5994db5f9e8390f722d000edddc764ef9dd38791b3', kind=&lt;TripKind.EXCHANGE_FAULT: 'EXCHANGE_FAULT'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='0b855e9b145fac6596c182348039f46753ec40addce6601f2247d4931c3dda7a', text='Resumed EXCHANGE_FAULT: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...record_hash='0b855e9b145fac6596c182348039f46753ec40addce6601f2247d4931c3dda7a', text='Resumed EXCHANGE_FAULT: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_676254bd92d85e17c39c2e5994db5f9e8390f722d000edddc764ef9dd38791b3',&#10;  -         kind=&lt;TripKind.EXCHANGE_FAULT: 'EXCHANGE_FAULT'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700000901000000000,&#10;  -         record_hash='0b855e9b145fac6596c182348039f46753ec40addce6601f2247d4931c3dda7a',&#10;  -         text='Resumed EXCHANGE_FAULT: BINANCE',&#10;  -     ),&#10;  - )">kind = &lt;TripKind.EXCHANGE_FAULT: 'EXCHANGE_FAULT'&gt;, anchor = 'clean'
+cool = 900000000000
+
+    @pytest.mark.parametrize(("kind", "anchor", "cool"), COOL_OFFS)
+    def test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary(
+        kind: TripKind, anchor: str, cool: int
+    ) -&gt; None:
+        rig = _rig(_stopped(kind))
+        trip = _trip(_stored(rig), kind)
+        since = trip.clean_since_ns if anchor == "clean" else trip.started_ns
+        assert since is not None
+        _at(rig, since + cool - 1)
+        early = _run(rig)
+        assert early.at_utc_ns == since + cool - 1
+        assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])
+        assert (rig.tap.records, rig.sink.notices) == ([], ())
+        _at(rig, since + cool)
+        run = _run(rig)
+        assert run.held == ()
+        (resumed,) = run.resumed
+        assert resumed.delivered
+        assert resumed.notice == ResumeNotice(
+            book=PAPER,
+            scope=BINANCE,
+            trip_id=trip.trip_id,
+            kind=kind,
+            actor=ResumeActor.SYSTEM,
+            at_utc_ns=since + cool,
+            record_hash=rig.tap.records[0].record_hash,
+            text=f"Resumed {kind.value}: BINANCE",
+        )
+        after = _stored(rig)
+        assert after.trips == ()
+        assert not after.blocks(IntentEffect.RISK_INCREASING)
+        assert (after.resume_remaining, after.resume_multiplier) == (5, D("0.5"))
+        _assert_audited(
+            rig, resumed, trip, ResumeActor.SYSTEM, ReleaseCause.SYSTEM_COOLDOWN, AUTOMATIC_REASON
+        )
+&gt;       assert rig.sink.notices == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_676254bd92d85e17c39c2e5994db5f9e8390f722d000edddc764ef9dd38791b3', kind=&lt;TripKind.EXCHANGE_FAULT: 'EXCHANGE_FAULT'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='0b855e9b145fac6596c182348039f46753ec40addce6601f2247d4931c3dda7a', text='Resumed EXCHANGE_FAULT: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...record_hash='0b855e9b145fac6596c182348039f46753ec40addce6601f2247d4931c3dda7a', text='Resumed EXCHANGE_FAULT: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_676254bd92d85e17c39c2e5994db5f9e8390f722d000edddc764ef9dd38791b3',
+E         -         kind=&lt;TripKind.EXCHANGE_FAULT: 'EXCHANGE_FAULT'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700000901000000000,
+E         -         record_hash='0b855e9b145fac6596c182348039f46753ec40addce6601f2247d4931c3dda7a',
+E         -         text='Resumed EXCHANGE_FAULT: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:399: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[GUARD_DISAGREE-clean-900000000000]" time="0.017"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_ad64b9edfb34ca9dc0fb8558aa00b36aefbd8fcf4b15d8470487cae335d76594', kind=&lt;TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='7683c41d9ab6f5baea42fc452fa14c4d09df13a7025d326669b702b888d8bb8c', text='Resumed GUARD_DISAGREE: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...record_hash='7683c41d9ab6f5baea42fc452fa14c4d09df13a7025d326669b702b888d8bb8c', text='Resumed GUARD_DISAGREE: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_ad64b9edfb34ca9dc0fb8558aa00b36aefbd8fcf4b15d8470487cae335d76594',&#10;  -         kind=&lt;TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700000901000000000,&#10;  -         record_hash='7683c41d9ab6f5baea42fc452fa14c4d09df13a7025d326669b702b888d8bb8c',&#10;  -         text='Resumed GUARD_DISAGREE: BINANCE',&#10;  -     ),&#10;  - )">kind = &lt;TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'&gt;, anchor = 'clean'
+cool = 900000000000
+
+    @pytest.mark.parametrize(("kind", "anchor", "cool"), COOL_OFFS)
+    def test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary(
+        kind: TripKind, anchor: str, cool: int
+    ) -&gt; None:
+        rig = _rig(_stopped(kind))
+        trip = _trip(_stored(rig), kind)
+        since = trip.clean_since_ns if anchor == "clean" else trip.started_ns
+        assert since is not None
+        _at(rig, since + cool - 1)
+        early = _run(rig)
+        assert early.at_utc_ns == since + cool - 1
+        assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])
+        assert (rig.tap.records, rig.sink.notices) == ([], ())
+        _at(rig, since + cool)
+        run = _run(rig)
+        assert run.held == ()
+        (resumed,) = run.resumed
+        assert resumed.delivered
+        assert resumed.notice == ResumeNotice(
+            book=PAPER,
+            scope=BINANCE,
+            trip_id=trip.trip_id,
+            kind=kind,
+            actor=ResumeActor.SYSTEM,
+            at_utc_ns=since + cool,
+            record_hash=rig.tap.records[0].record_hash,
+            text=f"Resumed {kind.value}: BINANCE",
+        )
+        after = _stored(rig)
+        assert after.trips == ()
+        assert not after.blocks(IntentEffect.RISK_INCREASING)
+        assert (after.resume_remaining, after.resume_multiplier) == (5, D("0.5"))
+        _assert_audited(
+            rig, resumed, trip, ResumeActor.SYSTEM, ReleaseCause.SYSTEM_COOLDOWN, AUTOMATIC_REASON
+        )
+&gt;       assert rig.sink.notices == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_ad64b9edfb34ca9dc0fb8558aa00b36aefbd8fcf4b15d8470487cae335d76594', kind=&lt;TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700000901000000000, record_hash='7683c41d9ab6f5baea42fc452fa14c4d09df13a7025d326669b702b888d8bb8c', text='Resumed GUARD_DISAGREE: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...record_hash='7683c41d9ab6f5baea42fc452fa14c4d09df13a7025d326669b702b888d8bb8c', text='Resumed GUARD_DISAGREE: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_ad64b9edfb34ca9dc0fb8558aa00b36aefbd8fcf4b15d8470487cae335d76594',
+E         -         kind=&lt;TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700000901000000000,
+E         -         record_hash='7683c41d9ab6f5baea42fc452fa14c4d09df13a7025d326669b702b888d8bb8c',
+E         -         text='Resumed GUARD_DISAGREE: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:399: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[CONSECUTIVE_LOSSES-started-86400000000000]" time="0.017"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_f188f6486f4eaed5dc29d03da24f579c3492189ce6fc068f4c4da328813a9193', kind=&lt;TripKind.CONSECUTIVE_LOSSES: 'CONSECUTIVE_LOSSES'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='42506e4c221d4cbfa88bc8c9e0d89909cbe984d9c01e3e25b4b2d20794e5cf70', text='Resumed CONSECUTIVE_LOSSES: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...rd_hash='42506e4c221d4cbfa88bc8c9e0d89909cbe984d9c01e3e25b4b2d20794e5cf70', text='Resumed CONSECUTIVE_LOSSES: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_f188f6486f4eaed5dc29d03da24f579c3492189ce6fc068f4c4da328813a9193',&#10;  -         kind=&lt;TripKind.CONSECUTIVE_LOSSES: 'CONSECUTIVE_LOSSES'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700086400000000000,&#10;  -         record_hash='42506e4c221d4cbfa88bc8c9e0d89909cbe984d9c01e3e25b4b2d20794e5cf70',&#10;  -         text='Resumed CONSECUTIVE_LOSSES: BINANCE',&#10;  -     ),&#10;  - )">kind = &lt;TripKind.CONSECUTIVE_LOSSES: 'CONSECUTIVE_LOSSES'&gt;, anchor = 'started'
+cool = 86400000000000
+
+    @pytest.mark.parametrize(("kind", "anchor", "cool"), COOL_OFFS)
+    def test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary(
+        kind: TripKind, anchor: str, cool: int
+    ) -&gt; None:
+        rig = _rig(_stopped(kind))
+        trip = _trip(_stored(rig), kind)
+        since = trip.clean_since_ns if anchor == "clean" else trip.started_ns
+        assert since is not None
+        _at(rig, since + cool - 1)
+        early = _run(rig)
+        assert early.at_utc_ns == since + cool - 1
+        assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])
+        assert (rig.tap.records, rig.sink.notices) == ([], ())
+        _at(rig, since + cool)
+        run = _run(rig)
+        assert run.held == ()
+        (resumed,) = run.resumed
+        assert resumed.delivered
+        assert resumed.notice == ResumeNotice(
+            book=PAPER,
+            scope=BINANCE,
+            trip_id=trip.trip_id,
+            kind=kind,
+            actor=ResumeActor.SYSTEM,
+            at_utc_ns=since + cool,
+            record_hash=rig.tap.records[0].record_hash,
+            text=f"Resumed {kind.value}: BINANCE",
+        )
+        after = _stored(rig)
+        assert after.trips == ()
+        assert not after.blocks(IntentEffect.RISK_INCREASING)
+        assert (after.resume_remaining, after.resume_multiplier) == (5, D("0.5"))
+        _assert_audited(
+            rig, resumed, trip, ResumeActor.SYSTEM, ReleaseCause.SYSTEM_COOLDOWN, AUTOMATIC_REASON
+        )
+&gt;       assert rig.sink.notices == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_f188f6486f4eaed5dc29d03da24f579c3492189ce6fc068f4c4da328813a9193', kind=&lt;TripKind.CONSECUTIVE_LOSSES: 'CONSECUTIVE_LOSSES'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='42506e4c221d4cbfa88bc8c9e0d89909cbe984d9c01e3e25b4b2d20794e5cf70', text='Resumed CONSECUTIVE_LOSSES: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...rd_hash='42506e4c221d4cbfa88bc8c9e0d89909cbe984d9c01e3e25b4b2d20794e5cf70', text='Resumed CONSECUTIVE_LOSSES: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_f188f6486f4eaed5dc29d03da24f579c3492189ce6fc068f4c4da328813a9193',
+E         -         kind=&lt;TripKind.CONSECUTIVE_LOSSES: 'CONSECUTIVE_LOSSES'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700086400000000000,
+E         -         record_hash='42506e4c221d4cbfa88bc8c9e0d89909cbe984d9c01e3e25b4b2d20794e5cf70',
+E         -         text='Resumed CONSECUTIVE_LOSSES: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:399: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[LOSS_VELOCITY-started-86400000000000]" time="0.017"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_e2bc59b5fc99328122c19d40d997d30765c3cfe8edaf62ccb7e08ba32244058d', kind=&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='91af521becb2eb101f20812bd8019f935b5f6dec6758841f23a03e33e9d5ec8e', text='Resumed LOSS_VELOCITY: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ... record_hash='91af521becb2eb101f20812bd8019f935b5f6dec6758841f23a03e33e9d5ec8e', text='Resumed LOSS_VELOCITY: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_e2bc59b5fc99328122c19d40d997d30765c3cfe8edaf62ccb7e08ba32244058d',&#10;  -         kind=&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700086400000000000,&#10;  -         record_hash='91af521becb2eb101f20812bd8019f935b5f6dec6758841f23a03e33e9d5ec8e',&#10;  -         text='Resumed LOSS_VELOCITY: BINANCE',&#10;  -     ),&#10;  - )">kind = &lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, anchor = 'started'
+cool = 86400000000000
+
+    @pytest.mark.parametrize(("kind", "anchor", "cool"), COOL_OFFS)
+    def test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary(
+        kind: TripKind, anchor: str, cool: int
+    ) -&gt; None:
+        rig = _rig(_stopped(kind))
+        trip = _trip(_stored(rig), kind)
+        since = trip.clean_since_ns if anchor == "clean" else trip.started_ns
+        assert since is not None
+        _at(rig, since + cool - 1)
+        early = _run(rig)
+        assert early.at_utc_ns == since + cool - 1
+        assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])
+        assert (rig.tap.records, rig.sink.notices) == ([], ())
+        _at(rig, since + cool)
+        run = _run(rig)
+        assert run.held == ()
+        (resumed,) = run.resumed
+        assert resumed.delivered
+        assert resumed.notice == ResumeNotice(
+            book=PAPER,
+            scope=BINANCE,
+            trip_id=trip.trip_id,
+            kind=kind,
+            actor=ResumeActor.SYSTEM,
+            at_utc_ns=since + cool,
+            record_hash=rig.tap.records[0].record_hash,
+            text=f"Resumed {kind.value}: BINANCE",
+        )
+        after = _stored(rig)
+        assert after.trips == ()
+        assert not after.blocks(IntentEffect.RISK_INCREASING)
+        assert (after.resume_remaining, after.resume_multiplier) == (5, D("0.5"))
+        _assert_audited(
+            rig, resumed, trip, ResumeActor.SYSTEM, ReleaseCause.SYSTEM_COOLDOWN, AUTOMATIC_REASON
+        )
+&gt;       assert rig.sink.notices == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_e2bc59b5fc99328122c19d40d997d30765c3cfe8edaf62ccb7e08ba32244058d', kind=&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='91af521becb2eb101f20812bd8019f935b5f6dec6758841f23a03e33e9d5ec8e', text='Resumed LOSS_VELOCITY: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ... record_hash='91af521becb2eb101f20812bd8019f935b5f6dec6758841f23a03e33e9d5ec8e', text='Resumed LOSS_VELOCITY: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_e2bc59b5fc99328122c19d40d997d30765c3cfe8edaf62ccb7e08ba32244058d',
+E         -         kind=&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700086400000000000,
+E         -         record_hash='91af521becb2eb101f20812bd8019f935b5f6dec6758841f23a03e33e9d5ec8e',
+E         -         text='Resumed LOSS_VELOCITY: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:399: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[DRAWDOWN-started-86400000000000]" time="0.017"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_162a6238c84bfc3d2b8617479e75b9bc6494e4c1fb479034d360694b08c41166', kind=&lt;TripKind.DRAWDOWN: 'DRAWDOWN'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='06092815d2aec66227350482ffc2633b78d322c5fb604c6c16fc571d51a21166', text='Resumed DRAWDOWN: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0000, record_hash='06092815d2aec66227350482ffc2633b78d322c5fb604c6c16fc571d51a21166', text='Resumed DRAWDOWN: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_162a6238c84bfc3d2b8617479e75b9bc6494e4c1fb479034d360694b08c41166',&#10;  -         kind=&lt;TripKind.DRAWDOWN: 'DRAWDOWN'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700086400000000000,&#10;  -         record_hash='06092815d2aec66227350482ffc2633b78d322c5fb604c6c16fc571d51a21166',&#10;  -         text='Resumed DRAWDOWN: BINANCE',&#10;  -     ),&#10;  - )">kind = &lt;TripKind.DRAWDOWN: 'DRAWDOWN'&gt;, anchor = 'started'
+cool = 86400000000000
+
+    @pytest.mark.parametrize(("kind", "anchor", "cool"), COOL_OFFS)
+    def test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary(
+        kind: TripKind, anchor: str, cool: int
+    ) -&gt; None:
+        rig = _rig(_stopped(kind))
+        trip = _trip(_stored(rig), kind)
+        since = trip.clean_since_ns if anchor == "clean" else trip.started_ns
+        assert since is not None
+        _at(rig, since + cool - 1)
+        early = _run(rig)
+        assert early.at_utc_ns == since + cool - 1
+        assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])
+        assert (rig.tap.records, rig.sink.notices) == ([], ())
+        _at(rig, since + cool)
+        run = _run(rig)
+        assert run.held == ()
+        (resumed,) = run.resumed
+        assert resumed.delivered
+        assert resumed.notice == ResumeNotice(
+            book=PAPER,
+            scope=BINANCE,
+            trip_id=trip.trip_id,
+            kind=kind,
+            actor=ResumeActor.SYSTEM,
+            at_utc_ns=since + cool,
+            record_hash=rig.tap.records[0].record_hash,
+            text=f"Resumed {kind.value}: BINANCE",
+        )
+        after = _stored(rig)
+        assert after.trips == ()
+        assert not after.blocks(IntentEffect.RISK_INCREASING)
+        assert (after.resume_remaining, after.resume_multiplier) == (5, D("0.5"))
+        _assert_audited(
+            rig, resumed, trip, ResumeActor.SYSTEM, ReleaseCause.SYSTEM_COOLDOWN, AUTOMATIC_REASON
+        )
+&gt;       assert rig.sink.notices == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_162a6238c84bfc3d2b8617479e75b9bc6494e4c1fb479034d360694b08c41166', kind=&lt;TripKind.DRAWDOWN: 'DRAWDOWN'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='06092815d2aec66227350482ffc2633b78d322c5fb604c6c16fc571d51a21166', text='Resumed DRAWDOWN: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0000, record_hash='06092815d2aec66227350482ffc2633b78d322c5fb604c6c16fc571d51a21166', text='Resumed DRAWDOWN: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_162a6238c84bfc3d2b8617479e75b9bc6494e4c1fb479034d360694b08c41166',
+E         -         kind=&lt;TripKind.DRAWDOWN: 'DRAWDOWN'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700086400000000000,
+E         -         record_hash='06092815d2aec66227350482ffc2633b78d322c5fb604c6c16fc571d51a21166',
+E         -         text='Resumed DRAWDOWN: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:399: AssertionError</failure></testcase></testsuite></testsuites>

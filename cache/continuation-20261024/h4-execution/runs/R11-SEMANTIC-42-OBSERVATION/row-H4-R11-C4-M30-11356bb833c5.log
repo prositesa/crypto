@@ -1,0 +1,60 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_leverage_bound_is_unknown_unless_current_for_that_instrument _______
+
+    def test_leverage_bound_is_unknown_unless_current_for_that_instrument() -> None:
+        _intent, _inputs, _limits, _state, _derived, policy = entry_case()
+        bound = policy.guard_leverage
+        assert bound is not None
+        key = bound.key
+        other = InstrumentKey(key.segment, "ETHUSDT")
+        selection = _virtual_selection(virtual_leverage=StaticLeverage({key: bound, other: bound}))
+        assert selection.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) == bound
+        oldest = NOW_UTC_NS + MAX_AGE_NS
+        assert selection.leverage_bound(key, now_utc_ns=oldest, max_age_ns=MAX_AGE_NS) == bound
+        assert selection.leverage_bound(key, now_utc_ns=oldest + 1, max_age_ns=MAX_AGE_NS) is None
+        assert selection.leverage_bound(key, now_utc_ns=NOW_UTC_NS - 1, max_age_ns=MAX_AGE_NS) is None
+        assert selection.leverage_bound(other, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None
+        missing = _virtual_selection(virtual_leverage=StaticLeverage())
+        assert missing.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None
+        # A source answering another type (the bound's own fields as a mapping) is unknown.
+        dumped: Any = bound.model_dump()
+        untyped = _virtual_selection(virtual_leverage=StaticLeverage({key: dumped}))
+>       assert untyped.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_guard_selection.py:1254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/inputs.py:303: in leverage_bound
+    return self.judge_leverage(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GuardSelection(book=<RiskBook.PAPER: 'PAPER'>, ceiling=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE...42', 'max_leverage': 50, 'as_of_utc_ns': 1791619201000000000}}, reads=1), note='guard facts: PAPER (sbox unavailable)')
+bound = {'symbol': 'BTCUSDT', 'venue': <ContractVenue.USD_M: 'USD_M'>, 'm_eff': Decimal('0.010'), 'bracket_sha256': '818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', ...}
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')
+now_utc_ns = 1791619201000000000, max_age_ns = 0
+
+    def judge_leverage(
+        self,
+        bound: GuardLeverageBound | None,
+        key: InstrumentKey,
+        *,
+        now_utc_ns: int,
+        max_age_ns: int,
+    ) -> GuardLeverageBound | None:
+        """``bound`` (read before the pin with ``GuardRead.read_leverage``) at the pinned
+        moment: None when there are no facts, or it is of another instrument, from after
+        ``now_utc_ns`` or older than ``max_age_ns``."""
+        if (
+            self.guard is None
+            or bound is None
+>           or bound.key != key
+               ^^^^^^^^^
+            or not 0 <= now_utc_ns - bound.as_of_utc_ns <= max_age_ns
+        ):
+E       AttributeError: 'dict' object has no attribute 'key'. Did you mean: 'keys'?
+
+src/trader/risk/inputs.py:321: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument
+1 failed in 0.68s

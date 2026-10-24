@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.629" timestamp="2026-10-24T08:48:42.091357+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_guard_selection" name="test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash" time="0.004"><failure message="AttributeError: 'NoneType' object has no attribute 'facts'">def test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash() -&gt; None:
+        """The collector may hold the ceiling client before the facts client: the selection is
+        then unknown (L0 answers NTC.GUARD_UNAVAILABLE), never an AttributeError."""
+        ceilings = StaticGuard()
+&gt;       selection = select_guard(
+            LIVE,
+            live_ceilings=ceilings,
+            live_facts=None,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=NOW_UTC_NS,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_Forbidden(),
+        )
+
+tests/unit/risk/test_guard_selection.py:422: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/inputs.py:608: in select_guard
+    return read_guard(
+src/trader/risk/inputs.py:562: in read_guard
+    return _select_live(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+live_ceilings = StaticGuard(view=CeilingView(values={&lt;CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'&gt;: Decimal('0.10'), &lt;CeilingKey.DAILY...aaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_42', facts_seq=1, as_of_ns=10000000000), ceiling_reads=1, facts_reads=0)
+live_facts = None
+live_leverage = &lt;tests.unit.risk.test_guard_selection._Forbidden object at 0x772c66c50f50&gt;
+canary_other_venues = None
+
+    def _select_live(
+        *,
+        live_ceilings: CeilingSource | None,
+        live_facts: GuardFactsSource | None,
+        live_leverage: LeverageBoundSource | None,
+        canary_other_venues: CanaryOtherVenues | None,
+    ) -&gt; GuardRead:
+        book = RiskBook.LIVE
+        ceiling = _read_ceiling(live_ceilings)
+        if ceiling is None:
+            return _unknown(book, None, "ceilings")
+        try:
+&gt;           facts = live_facts.facts()
+                    ^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'facts'
+
+src/trader/risk/inputs.py:476: AttributeError</failure></testcase></testsuite></testsuites>

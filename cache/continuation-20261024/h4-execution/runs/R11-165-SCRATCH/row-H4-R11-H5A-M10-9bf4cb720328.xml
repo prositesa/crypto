@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="12" time="1.455" timestamp="2026-10-24T08:48:50.402537+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[BACKTEST]" time="0.002"><failure message="AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Common items:&#10;  {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;   &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}&#10;  Differing items:&#10;  {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Full diff:&#10;    {&#10;        &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',&#10;        &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;  -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',&#10;  ?                                                               --- -&#10;  +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',&#10;  ?                                                              ++&#10;    }">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book(book: RiskBook) -&gt; None:
+        """Hand-off H-5: the schema takes the lab's kind on every book and the engine admits it only on
+        BACKTEST and SIMULATION; it stands for an arming, carries the arming prefix and is covered by
+        a registered ARMING."""
+        assert [kind.value for kind in AuthorityKind] == ["PLAN", "ARMING", "LAB_ASSUMED_ARMED"]
+        assert set(AUTHORITY_PREFIX) == set(AuthorityKind)
+&gt;       assert dict(REGISTERED_KIND) == {
+            AuthorityKind.PLAN: "PLAN",
+            AuthorityKind.ARMING: "ARMING",
+            AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+        }
+E       AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Common items:
+E         {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E          &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}
+E         Differing items:
+E         {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Full diff:
+E           {
+E               &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',
+E               &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E         -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',
+E         ?                                                               --- -
+E         +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',
+E         ?                                                              ++
+E           }
+
+tests/unit/risk/test_intent_schema.py:417: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[SIMULATION]" time="0.001"><failure message="AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Common items:&#10;  {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;   &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}&#10;  Differing items:&#10;  {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Full diff:&#10;    {&#10;        &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',&#10;        &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;  -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',&#10;  ?                                                               --- -&#10;  +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',&#10;  ?                                                              ++&#10;    }">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book(book: RiskBook) -&gt; None:
+        """Hand-off H-5: the schema takes the lab's kind on every book and the engine admits it only on
+        BACKTEST and SIMULATION; it stands for an arming, carries the arming prefix and is covered by
+        a registered ARMING."""
+        assert [kind.value for kind in AuthorityKind] == ["PLAN", "ARMING", "LAB_ASSUMED_ARMED"]
+        assert set(AUTHORITY_PREFIX) == set(AuthorityKind)
+&gt;       assert dict(REGISTERED_KIND) == {
+            AuthorityKind.PLAN: "PLAN",
+            AuthorityKind.ARMING: "ARMING",
+            AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+        }
+E       AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Common items:
+E         {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E          &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}
+E         Differing items:
+E         {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Full diff:
+E           {
+E               &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',
+E               &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E         -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',
+E         ?                                                               --- -
+E         +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',
+E         ?                                                              ++
+E           }
+
+tests/unit/risk/test_intent_schema.py:417: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[PAPER]" time="0.001"><failure message="AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Common items:&#10;  {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;   &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}&#10;  Differing items:&#10;  {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Full diff:&#10;    {&#10;        &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',&#10;        &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;  -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',&#10;  ?                                                               --- -&#10;  +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',&#10;  ?                                                              ++&#10;    }">book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book(book: RiskBook) -&gt; None:
+        """Hand-off H-5: the schema takes the lab's kind on every book and the engine admits it only on
+        BACKTEST and SIMULATION; it stands for an arming, carries the arming prefix and is covered by
+        a registered ARMING."""
+        assert [kind.value for kind in AuthorityKind] == ["PLAN", "ARMING", "LAB_ASSUMED_ARMED"]
+        assert set(AUTHORITY_PREFIX) == set(AuthorityKind)
+&gt;       assert dict(REGISTERED_KIND) == {
+            AuthorityKind.PLAN: "PLAN",
+            AuthorityKind.ARMING: "ARMING",
+            AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+        }
+E       AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Common items:
+E         {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E          &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}
+E         Differing items:
+E         {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Full diff:
+E           {
+E               &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',
+E               &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E         -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',
+E         ?                                                               --- -
+E         +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',
+E         ?                                                              ++
+E           }
+
+tests/unit/risk/test_intent_schema.py:417: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[LIVE]" time="0.001"><failure message="AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Common items:&#10;  {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;   &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}&#10;  Differing items:&#10;  {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}&#10;  &#10;  Full diff:&#10;    {&#10;        &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',&#10;        &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',&#10;  -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',&#10;  ?                                                               --- -&#10;  +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',&#10;  ?                                                              ++&#10;    }">book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book(book: RiskBook) -&gt; None:
+        """Hand-off H-5: the schema takes the lab's kind on every book and the engine admits it only on
+        BACKTEST and SIMULATION; it stands for an arming, carries the arming prefix and is covered by
+        a registered ARMING."""
+        assert [kind.value for kind in AuthorityKind] == ["PLAN", "ARMING", "LAB_ASSUMED_ARMED"]
+        assert set(AUTHORITY_PREFIX) == set(AuthorityKind)
+&gt;       assert dict(REGISTERED_KIND) == {
+            AuthorityKind.PLAN: "PLAN",
+            AuthorityKind.ARMING: "ARMING",
+            AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+        }
+E       AssertionError: assert {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} == {&lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN', &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING', &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Common items:
+E         {&lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E          &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN'}
+E         Differing items:
+E         {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN'} != {&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING'}
+E         
+E         Full diff:
+E           {
+E               &lt;AuthorityKind.PLAN: 'PLAN'&gt;: 'PLAN',
+E               &lt;AuthorityKind.ARMING: 'ARMING'&gt;: 'ARMING',
+E         -     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'ARMING',
+E         ?                                                               --- -
+E         +     &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;: 'PLAN',
+E         ?                                                              ++
+E           }
+
+tests/unit/risk/test_intent_schema.py:417: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation[BACKTEST]" time="0.020"><failure message="AssertionError: (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; is &lt;VerdictDecision.APPROVED: 'APPROVED'&gt;&#10; +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='ee769c0cccea6fd502545861dead4d07d65337cc156857bd817342fb0443fd7d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='acb30ac5568f286438c21be2c108c0270ca4b89c1468066e742546e1d6454e67', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='ee769c0cccea6fd502545861dead4d07d65337cc156857bd817342fb0443fd7d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='acb30ac5568f286438c21be2c108c0270ca4b89c1468066e742546e1d6454e67', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='ee769c0cccea6fd502545861dead4d07d65337cc156857bd817342fb0443fd7d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='acb30ac5568f286438c21be2c108c0270ca4b89c1468066e742546e1d6454e67', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = VerdictDecision.APPROVED">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation(
+        book: RiskBook,
+    ) -&gt; None:
+        """Hand-off H-5 (conflict C4 of the Phase 12-13 plan): the lab measures a code rule as if the
+        brains had armed it, so its entry is approved on the lab's books against the ARMING registered
+        for the assumption, the independent verifier accepts it, and the approval names the kind."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+&gt;       assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E       assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; is &lt;VerdictDecision.APPROVED: 'APPROVED'&gt;
+E        +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='ee769c0cccea6fd502545861dead4d07d65337cc156857bd817342fb0443fd7d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='acb30ac5568f286438c21be2c108c0270ca4b89c1468066e742546e1d6454e67', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='ee769c0cccea6fd502545861dead4d07d65337cc156857bd817342fb0443fd7d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='acb30ac5568f286438c21be2c108c0270ca4b89c1468066e742546e1d6454e67', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='ee769c0cccea6fd502545861dead4d07d65337cc156857bd817342fb0443fd7d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='acb30ac5568f286438c21be2c108c0270ca4b89c1468066e742546e1d6454e67', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = VerdictDecision.APPROVED
+
+tests/unit/risk/test_verify_independence.py:1518: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation[SIMULATION]" time="0.018"><failure message="AssertionError: (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; is &lt;VerdictDecision.APPROVED: 'APPROVED'&gt;&#10; +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='eaf3f4f68e9fae3febcea8e59670ccb7866b2f9b04560e5e1862b45947e377fb', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='155b97369612b1220eeea7ca79ced555fde22bb8e3cbaf18044adce9e462a42f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='eaf3f4f68e9fae3febcea8e59670ccb7866b2f9b04560e5e1862b45947e377fb', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='155b97369612b1220eeea7ca79ced555fde22bb8e3cbaf18044adce9e462a42f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='eaf3f4f68e9fae3febcea8e59670ccb7866b2f9b04560e5e1862b45947e377fb', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='155b97369612b1220eeea7ca79ced555fde22bb8e3cbaf18044adce9e462a42f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict&#10; +  and   &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = VerdictDecision.APPROVED">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation(
+        book: RiskBook,
+    ) -&gt; None:
+        """Hand-off H-5 (conflict C4 of the Phase 12-13 plan): the lab measures a code rule as if the
+        brains had armed it, so its entry is approved on the lab's books against the ARMING registered
+        for the assumption, the independent verifier accepts it, and the approval names the kind."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+&gt;       assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E       assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; is &lt;VerdictDecision.APPROVED: 'APPROVED'&gt;
+E        +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='eaf3f4f68e9fae3febcea8e59670ccb7866b2f9b04560e5e1862b45947e377fb', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='155b97369612b1220eeea7ca79ced555fde22bb8e3cbaf18044adce9e462a42f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='eaf3f4f68e9fae3febcea8e59670ccb7866b2f9b04560e5e1862b45947e377fb', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='155b97369612b1220eeea7ca79ced555fde22bb8e3cbaf18044adce9e462a42f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='eaf3f4f68e9fae3febcea8e59670ccb7866b2f9b04560e5e1862b45947e377fb', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='155b97369612b1220eeea7ca79ced555fde22bb8e3cbaf18044adce9e462a42f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E        +  and   &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = VerdictDecision.APPROVED
+
+tests/unit/risk/test_verify_independence.py:1518: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[BACKTEST-PLAN]" time="0.036"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, registry = &lt;AuthorityKind.PLAN: 'PLAN'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[BACKTEST-TWO_LEG]" time="0.018" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[BACKTEST-DRILL]" time="0.017" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[SIMULATION-PLAN]" time="0.039"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+registry = &lt;AuthorityKind.PLAN: 'PLAN'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[SIMULATION-TWO_LEG]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[SIMULATION-DRILL]" time="0.024" /></testsuite></testsuites>

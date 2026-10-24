@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[False]",
+   "kind": "failed",
+   "fingerprint": "c7a44561824b2ed255de9ce938986ee4535d5293192d0e87378c5cb551f58d36",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = GateReport(codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open",
+    "E        +    where GateReport(codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')) = evaluate_gates(TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[True]",
+   "kind": "failed",
+   "fingerprint": "f5cd3098a0c40ec9db24a1549e2b8ae2dc8f9b3c4275800a268f7c8b161e8d70",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = GateReport(codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)')).open",
+    "E        +    where GateReport(codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)')) = evaluate_gates(TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC00000"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_refused_notice_keeps_the_committed_resume_and_its_notice",
+   "kind": "failed",
+   "fingerprint": "805997b6bd434e2956540584b259a68172f6ab45a3f603683938a8106527bf9a",
+   "lines": [
+    "E       AssertionError: assert () == (ResumeNotice(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b', kind=<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, actor=<ResumeActor.SYSTEM: 'SYSTEM'>, at_utc_ns=1700086400000000000, record_hash='e38d045d1952fe93cc23a8eb",
+    "E",
+    "E         Right contains one more item: ResumeNotice(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: ...0, record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9', text='Resumed DATA_OUTAGE: BINANCE')",
+    "E",
+    "E         Full diff:",
+    "E         + ()",
+    "E         - (",
+    "E         -     ResumeNotice(",
+    "E         -         book=<RiskBook.PAPER: 'PAPER'>,",
+    "E         -         scope=RiskScope(",
+    "E         -                   kind=<ScopeKind.VENUE: 'VENUE'>,",
+    "E         -                   venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E         -               ),",
+    "E         -         trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b',",
+    "E         -         kind=<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         actor=<ResumeActor.SYSTEM: 'SYSTEM'>,",
+    "E         -         at_utc_ns=1700086400000000000,",
+    "E         -         record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9',",
+    "E         -         text='Resumed DATA_OUTAGE: BINANCE',",
+    "E         -     ),",
+    "E         - )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,48 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance] _
+
+failure = 'stepped-back-within-tolerance'
+
+    @pytest.mark.parametrize(
+        "failure", ["invalidated", "expired", "stepped-back", "stepped-back-within-tolerance"]
+    )
+    def test_unusable_owned_clock_makes_the_account_unavailable(failure: str) -> None:
+        world = pending_world()
+        world.initialize()
+        if failure == "invalidated":
+            world.repo.clock_source().invalidate()
+        elif failure == "expired":
+            policy = world.repo.clock_source().capture().snapshot.policy
+            world.clock.advance_ns((policy.max_sample_age_s + 1) * SECOND)
+        elif failure == "stepped-back":
+            world.clock.step_utc_ns(-SECOND)
+        else:
+            # The offset still projects, but to a moment before the genesis: never a past read.
+            world.clock.step_utc_ns(-MS)
+        root = world.repo._capture_root()
+>       assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_virtual_account.py:774: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/virtual_account.py:258: in account
+    return virtual_account_state(genesis, self._config.static_positions, now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/virtual_account.py:530: in virtual_account_state
+    return _account_state(capital, rows, _read_time(now_utc_ns, created))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+now_utc_ns = 1791619200019500000, created = 1791619200020500000
+
+    def _read_time(now_utc_ns: int, created: int) -> int:
+        now = _time(now_utc_ns)
+        if now < created:
+>           raise ValueError("a virtual read cannot precede its genesis")
+E           ValueError: a virtual read cannot precede its genesis
+
+src/trader_domain/virtual_account.py:513: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]
+1 failed in 1.22s

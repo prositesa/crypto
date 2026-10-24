@@ -1,0 +1,98 @@
+..FFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False] _
+
+kind = <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>, live = False
+
+    @pytest.mark.parametrize("live", [False, True])
+    @pytest.mark.parametrize("kind", [IntentAuthorityKind.ARMING, _LAB])
+    def test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live(
+        kind: IntentAuthorityKind, *, live: bool
+    ) -> None:
+        """Hand-off H-5 in the verifier, on its own: a real arming approval on PAPER or LIVE, resealed
+        for the same entry under the lab's assumption, fails although the registered ARMING still
+        matches the assumption; the arming itself, resealed the same way, passes."""
+        armed = _authorised(RiskBook.PAPER, IntentAuthorityKind.ARMING)
+        claimed = _authorised(RiskBook.PAPER, kind)
+        if live:
+            armed, claimed = _on_live(armed), _on_live(claimed)
+        original, inputs, limits, current, derived, policy = armed
+        answer = evaluate(original, inputs, limits, current, derived, policy)
+        assert answer.approval is not None, answer.verdict.reason_codes
+        assert verify_approval(original, inputs, limits, current, derived, policy, answer)
+        intent = claimed[0]
+        assert intent.book is (RiskBook.LIVE if live else RiskBook.PAPER)
+        assert intent.authority_kind is kind
+        assert claimed[5].guard == policy.guard
+        forged = _resealed(answer, intent, policy)
+        verified = verify_approval(intent, inputs, limits, current, derived, policy, forged)
+>       assert verified is (kind is not _LAB)
+E       AssertionError: assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)
+
+tests/unit/risk/test_verify_independence.py:1641: AssertionError
+_ test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-True] _
+
+kind = <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>, live = True
+
+    @pytest.mark.parametrize("live", [False, True])
+    @pytest.mark.parametrize("kind", [IntentAuthorityKind.ARMING, _LAB])
+    def test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live(
+        kind: IntentAuthorityKind, *, live: bool
+    ) -> None:
+        """Hand-off H-5 in the verifier, on its own: a real arming approval on PAPER or LIVE, resealed
+        for the same entry under the lab's assumption, fails although the registered ARMING still
+        matches the assumption; the arming itself, resealed the same way, passes."""
+        armed = _authorised(RiskBook.PAPER, IntentAuthorityKind.ARMING)
+        claimed = _authorised(RiskBook.PAPER, kind)
+        if live:
+            armed, claimed = _on_live(armed), _on_live(claimed)
+        original, inputs, limits, current, derived, policy = armed
+        answer = evaluate(original, inputs, limits, current, derived, policy)
+        assert answer.approval is not None, answer.verdict.reason_codes
+        assert verify_approval(original, inputs, limits, current, derived, policy, answer)
+        intent = claimed[0]
+        assert intent.book is (RiskBook.LIVE if live else RiskBook.PAPER)
+        assert intent.authority_kind is kind
+        assert claimed[5].guard == policy.guard
+        forged = _resealed(answer, intent, policy)
+        verified = verify_approval(intent, inputs, limits, current, derived, policy, forged)
+>       assert verified is (kind is not _LAB)
+E       AssertionError: assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)
+
+tests/unit/risk/test_verify_independence.py:1641: AssertionError
+______ test_the_verifier_rereads_the_lab_books_without_the_engine_helper _______
+
+    def test_the_verifier_rereads_the_lab_books_without_the_engine_helper() -> None:
+        """Hand-off H-5 in the verifier: its own book set, read from the raw intent.
+    
+        The behaviour is proven by the resealed approvals above; this pins the form: the re-check is
+        an unconditional statement of every AI intent's branch, before the registry is read, and the
+        verifier does not call the engine's ``authority_admissible``.
+        """
+        source = PROJECT_ROOT / "src/trader_domain/risk_verify.py"
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+        method = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "_authority"
+        )
+        branch = next(
+            node
+            for node in method.body
+            if isinstance(node, ast.If)
+            and ast.unparse(node.test) == "self.intent.origin is IntentOrigin.AI"
+        )
+        statements = [ast.unparse(node) for node in branch.body]
+>       recheck = statements.index(
+            "_require(self.intent.authority_kind is not None and "
+            "(self.intent.authority_kind.value != 'LAB_ASSUMED_ARMED' "
+            "or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}))"
+        )
+E       ValueError: list.index(x): x not in list
+
+tests/unit/risk/test_verify_independence.py:1738: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False]
+FAILED tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-True]
+FAILED tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper
+3 failed, 2 passed in 0.94s

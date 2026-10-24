@@ -1,0 +1,163 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 8,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[BACKTEST]",
+   "kind": "failed",
+   "fingerprint": "a7258d5dd9477f49cc935b5bda83fd801e6453728810af08009839463a39d24a",
+   "lines": [
+    "E       AssertionError: assert {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} == {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Common items:",
+    "E         {<AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E          <AuthorityKind.PLAN: 'PLAN'>: 'PLAN'}",
+    "E         Differing items:",
+    "E         {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} != {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               <AuthorityKind.PLAN: 'PLAN'>: 'PLAN',",
+    "E               <AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E         -     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING',",
+    "E         ?                                                               --- -",
+    "E         +     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN',",
+    "E         ?                                                              ++",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "a7258d5dd9477f49cc935b5bda83fd801e6453728810af08009839463a39d24a",
+   "lines": [
+    "E       AssertionError: assert {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} == {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Common items:",
+    "E         {<AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E          <AuthorityKind.PLAN: 'PLAN'>: 'PLAN'}",
+    "E         Differing items:",
+    "E         {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} != {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               <AuthorityKind.PLAN: 'PLAN'>: 'PLAN',",
+    "E               <AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E         -     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING',",
+    "E         ?                                                               --- -",
+    "E         +     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN',",
+    "E         ?                                                              ++",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[PAPER]",
+   "kind": "failed",
+   "fingerprint": "a7258d5dd9477f49cc935b5bda83fd801e6453728810af08009839463a39d24a",
+   "lines": [
+    "E       AssertionError: assert {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} == {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Common items:",
+    "E         {<AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E          <AuthorityKind.PLAN: 'PLAN'>: 'PLAN'}",
+    "E         Differing items:",
+    "E         {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} != {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               <AuthorityKind.PLAN: 'PLAN'>: 'PLAN',",
+    "E               <AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E         -     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING',",
+    "E         ?                                                               --- -",
+    "E         +     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN',",
+    "E         ?                                                              ++",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[LIVE]",
+   "kind": "failed",
+   "fingerprint": "a7258d5dd9477f49cc935b5bda83fd801e6453728810af08009839463a39d24a",
+   "lines": [
+    "E       AssertionError: assert {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} == {<AuthorityKind.PLAN: 'PLAN'>: 'PLAN', <AuthorityKind.ARMING: 'ARMING'>: 'ARMING', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Common items:",
+    "E         {<AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E          <AuthorityKind.PLAN: 'PLAN'>: 'PLAN'}",
+    "E         Differing items:",
+    "E         {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN'} != {<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING'}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               <AuthorityKind.PLAN: 'PLAN'>: 'PLAN',",
+    "E               <AuthorityKind.ARMING: 'ARMING'>: 'ARMING',",
+    "E         -     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'ARMING',",
+    "E         ?                                                               --- -",
+    "E         +     <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>: 'PLAN',",
+    "E         ?                                                              ++",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation[BACKTEST]",
+   "kind": "failed",
+   "fingerprint": "4a2e1dfb4f004cf83087ae2a1b8200bd9f41233717ffa17bb788ff075bb21280",
+   "lines": [
+    "E       AssertionError: (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), binding_constraint=None, appr",
+    "E        +    where RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), binding_constraint=None, approved_quantity=None, approved_notional_u",
+    "E        +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "979fe505f7b5a2f0dc0383a7d55f62f2a850f7e4258059d47b4d6d1baf2027cc",
+   "lines": [
+    "E       AssertionError: (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), binding_constraint=None, ",
+    "E        +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), binding_constraint=None, approved_quantity=None, approved_notion",
+    "E        +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[BACKTEST-PLAN]",
+   "kind": "failed",
+   "fingerprint": "8c8324debc3028cbcf4c14cbabd7966f991533f9bd4fc3d68c0b3f71290a93fb",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[SIMULATION-PLAN]",
+   "kind": "failed",
+   "fingerprint": "8c8324debc3028cbcf4c14cbabd7966f991533f9bd4fc3d68c0b3f71290a93fb",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

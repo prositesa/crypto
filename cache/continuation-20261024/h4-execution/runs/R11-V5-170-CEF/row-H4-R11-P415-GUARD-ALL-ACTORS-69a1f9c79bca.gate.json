@@ -1,0 +1,73 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]",
+   "kind": "failed",
+   "fingerprint": "f1a86765204fbe5f7dcdfe80c8d526d3c4cfb0e9f611b0c575c78f7e12b76198",
+   "lines": [
+    "E       AssertionError: assert 3 == 0",
+    "E        +  where 3 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[USER_STOP-STOP_LIVE]",
+   "kind": "failed",
+   "fingerprint": "f870bde72250b82a6e8739e5921f97abfcce321b52c3421c13f2ad1c93e25e7b",
+   "lines": [
+    "E       AssertionError: assert 3 == 0",
+    "E        +  where 3 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[RECON_UNRESOLVED-RECON_UNRESOLVED]",
+   "kind": "failed",
+   "fingerprint": "0d4a810fb35dd7acb5112000704b676318484a85b2d35d85b749e70ab079ee65",
+   "lines": [
+    "E       AssertionError: assert 3 == 0",
+    "E        +  where 3 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[LIQUIDATION-LIQUIDATION]",
+   "kind": "failed",
+   "fingerprint": "6c78f92fe9d367811da281d48db7fd8cd8969bff0d83008cb97cf0a6b0d469ff",
+   "lines": [
+    "E       AssertionError: assert 3 == 0",
+    "E        +  where 3 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]",
+   "kind": "failed",
+   "fingerprint": "309b9fd1e29b9ed7ec276c57c0075da76273e9d1d63ab2d47a2e901f60e708e0",
+   "lines": [
+    "E       AssertionError: assert 3 == 0",
+    "E        +  where 3 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]",
+   "kind": "failed",
+   "fingerprint": "f392426ffbced175e3cb97e9e0447f6e4c7eccfc773f1135a6a631aae78583a9",
+   "lines": [
+    "E       AssertionError: assert 3 == 0",
+    "E        +  where 3 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[TOTAL_LOSS-TOTAL_LOSS]",
+   "kind": "failed",
+   "fingerprint": "ac211660dde3fa0e01defafb37d30f463f5ae439b75d0164d822cce33b4c2ab3",
+   "lines": [
+    "E       AssertionError: assert 3 == 0",
+    "E        +  where 3 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  }
+ ],
+ "skips": {}
+}

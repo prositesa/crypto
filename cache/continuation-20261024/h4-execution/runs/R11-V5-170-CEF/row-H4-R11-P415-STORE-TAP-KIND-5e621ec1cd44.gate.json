@@ -1,0 +1,40 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act",
+   "kind": "failed",
+   "fingerprint": "815faf38b3f4d24b3e4a2fddfff80e51cbd5fbd4314e42d172eb60843d90d3f6",
+   "lines": [
+    "E       AssertionError: assert [('trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', 'the store refused the resume unit as inconsistent; nothing was published'), ('trip_e9e2a1db1c0c4158ab6f8ba155c2493d84b0370ab154de95f11825739ab0ef67', 'an earlier resume of this book was not audited; waiting for his safe-box act'), ('trip_52e984949f499a5c3e9b581f9cd50216c293a0856dabeef7bf364ea",
+    "E",
+    "E         At index 0 diff: ('trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', 'the store refused the resume unit as inconsistent; nothing was published') != ('trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', 'the audit write failed; nothing was published')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   'trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5',",
+    "E         -         'the audit write failed; nothing was published',",
+    "E         +         'the store refused the resume unit as inconsistent; nothing was '",
+    "E         +         'published',",
+    "E               ),",
+    "E               (",
+    "E                   'trip_e9e2a1db1c0c4158ab6f8ba155c2493d84b0370ab154de95f11825739ab0ef67',",
+    "E                   'an earlier resume of this book was not audited; waiting for his '",
+    "E                   'safe-box act',",
+    "E               ),",
+    "E               (",
+    "E                   'trip_52e984949f499a5c3e9b581f9cd50216c293a0856dabeef7bf364ea354dc7e61',",
+    "E                   'an earlier resume of this book was not audited; waiting for his '",
+    "E                   'safe-box act',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

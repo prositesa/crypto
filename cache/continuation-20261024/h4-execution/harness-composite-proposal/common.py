@@ -174,6 +174,8 @@ def validate_pack(pack: dict, manifest: dict, manifest_sha: str) -> list[dict]:
             raise ValueError(f"{ident}: invalid provenance pin/row")
         if status != "READY":
             continue
+        if "recheck_restored" in row and type(row["recheck_restored"]) is not bool:
+            raise ValueError(f"{ident}: restored recheck must be an exact boolean")
         if any(field in row for field in ("path", "base_sha256", "application", "target_kind")):
             raise ValueError(f"{ident}: legacy single-target fields are forbidden")
         targets = row.get("targets")

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act",
+   "kind": "failed",
+   "fingerprint": "07f23d141374a9f80d91bb1bc8973f256537a7cb5d243ff47cba5265567f3f02",
+   "lines": [
+    "E       AssertionError: assert 'Resumed USER_STOP: AGGREGATE Resumed USER_STOP: AGGREGATE' == 'Resumed USER_STOP: AGGREGATE'",
+    "E",
+    "E         - Resumed USER_STOP: AGGREGATE",
+    "E         + Resumed USER_STOP: AGGREGATE Resumed USER_STOP: AGGREGATE"
+   ]
+  }
+ ],
+ "skips": {}
+}

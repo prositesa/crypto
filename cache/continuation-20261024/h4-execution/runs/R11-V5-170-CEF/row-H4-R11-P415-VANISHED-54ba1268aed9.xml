@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.844" timestamp="2026-10-24T08:47:52.279237+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_trip_released_by_a_competitor_is_held_as_unknown" time="0.062"><failure message="AssertionError: assert [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'every publication race was lost; nothing was published')] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'unknown trip')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'every publication race was lost; nothing was published') != (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'unknown trip')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,&#10;  -         'unknown trip',&#10;  +         'every publication race was lost; nothing was published',&#10;        ),&#10;    ]">def test_a_trip_released_by_a_competitor_is_held_as_unknown() -&gt; None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        _at(rig, START + DAY)
+        released: list[StateEventsCommitted] = []
+    
+        def release_once() -&gt; None:
+            if released:
+                return
+            snapshot = rig.repository.read(PAPER)
+            assert snapshot is not None
+            transition = _released(_stored(rig), START + DAY)
+            records = transition_records(
+                transition, at_utc_ns=START + DAY, prev_hash=snapshot.stamp.audit_head
+            )
+            unit = PreparedStateEvents(snapshot.stamp, (transition.state,), records)
+            committed = rig.repository.commit_state_events(unit)
+            assert isinstance(committed, StateEventsCommitted)
+            released.append(committed)
+    
+        rig.conditions.before = release_once
+&gt;       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, "unknown trip")]
+E       AssertionError: assert [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'every publication race was lost; nothing was published')] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'unknown trip')]
+E         
+E         At index 0 diff: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'every publication race was lost; nothing was published') != (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'unknown trip')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,
+E         -         'unknown trip',
+E         +         'every publication race was lost; nothing was published',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:967: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,42 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_a_trip_released_by_a_competitor_is_held_as_unknown ____________
+
+    def test_a_trip_released_by_a_competitor_is_held_as_unknown() -> None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        _at(rig, START + DAY)
+        released: list[StateEventsCommitted] = []
+    
+        def release_once() -> None:
+            if released:
+                return
+            snapshot = rig.repository.read(PAPER)
+            assert snapshot is not None
+            transition = _released(_stored(rig), START + DAY)
+            records = transition_records(
+                transition, at_utc_ns=START + DAY, prev_hash=snapshot.stamp.audit_head
+            )
+            unit = PreparedStateEvents(snapshot.stamp, (transition.state,), records)
+            committed = rig.repository.commit_state_events(unit)
+            assert isinstance(committed, StateEventsCommitted)
+            released.append(committed)
+    
+        rig.conditions.before = release_once
+>       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, "unknown trip")]
+E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'every publication race was lost; nothing was published')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'unknown trip')]
+E         
+E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'every publication race was lost; nothing was published') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'unknown trip')
+E         
+E         Full diff:
+E           [
+E               (
+E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E         -         'unknown trip',
+E         +         'every publication race was lost; nothing was published',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:967: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_trip_released_by_a_competitor_is_held_as_unknown
+1 failed in 0.92s

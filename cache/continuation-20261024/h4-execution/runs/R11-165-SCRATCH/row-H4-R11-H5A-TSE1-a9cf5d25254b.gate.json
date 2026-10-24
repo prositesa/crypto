@@ -1,0 +1,45 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-PAPER]",
+   "kind": "failed",
+   "fingerprint": "db533dcaa5f6dc92778907b96ee745ae8efdda7401c36039766126d889968a5d",
+   "lines": [
+    "E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-LIVE]",
+   "kind": "failed",
+   "fingerprint": "db533dcaa5f6dc92778907b96ee745ae8efdda7401c36039766126d889968a5d",
+   "lines": [
+    "E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

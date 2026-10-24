@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.856" timestamp="2026-10-24T08:47:22.201471+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act" time="0.072"><failure message="AssertionError: assert ((Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, source=&lt;TripSource.ENGINE: 'ENGINE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),), ()) == ((), ('hr_1',))&#10;  &#10;  At index 0 diff: (Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, source=&lt;TripSource.ENGINE: 'ENGINE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),) != ()&#10;  &#10;  Full diff:&#10;    (&#10;  +     (&#10;  +         Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, source=&lt;TripSource.ENGINE: 'ENGINE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),&#10;  +     ),&#10;        (),&#10;  -     (&#10;  -         'hr_1',&#10;  -     ),&#10;    )">def test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act() -&gt; None:
+        """STOP LIVE engaged in two venue states at one moment has one AGGREGATE id in both (AMENDMENT
+        5); his act releases both slots in one unit (two release events, two state records) with one
+        notice, and each state consumes his record."""
+        stopped = (_stopped(TripKind.USER_STOP), _stopped(TripKind.USER_STOP, scope=BYBIT))
+        trip = _trip(stopped[0], TripKind.USER_STOP)
+        assert _trip(stopped[1], TripKind.USER_STOP) == trip
+        rig = _rig(*stopped, guard=_safe_box(HumanResumeKind.STOP_LIVE))
+        _at(rig, START + DAY)
+        assert _held(_run(rig)) == [(TripKind.USER_STOP, ONLY_SAFEBOX)]  # one stop, one entry
+        resumed = _act(rig, trip.trip_id, ResumeActor.HUMAN_SAFEBOX, "confirmed")
+        for scope in (BINANCE, BYBIT):
+            state = _stored(rig, scope)
+&gt;           assert (state.trips, state.consumed_resumes) == ((), ("hr_1",))
+E           AssertionError: assert ((Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, source=&lt;TripSource.ENGINE: 'ENGINE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),), ()) == ((), ('hr_1',))
+E             
+E             At index 0 diff: (Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, source=&lt;TripSource.ENGINE: 'ENGINE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),) != ()
+E             
+E             Full diff:
+E               (
+E             +     (
+E             +         Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, source=&lt;TripSource.ENGINE: 'ENGINE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),
+E             +     ),
+E                   (),
+E             -     (
+E             -         'hr_1',
+E             -     ),
+E               )
+
+tests/unit/risk/test_resume_app.py:691: AssertionError</failure></testcase></testsuite></testsuites>

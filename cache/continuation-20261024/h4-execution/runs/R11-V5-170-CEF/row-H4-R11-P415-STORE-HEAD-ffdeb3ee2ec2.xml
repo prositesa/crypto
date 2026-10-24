@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.831" timestamp="2026-10-24T08:48:52.611249+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain" time="0.066"><failure message="Failed: DID NOT RAISE AuditTapRefused">def test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain() -&gt; None:
+        """The tap keeps the release event, then refuses the state record: nothing is published and
+        the tap no longer stands at the store's head, so no later unit is tapped onto that fork."""
+    
+        def refuse_state(record: ChainedRecord) -&gt; None:
+            if isinstance(record, RiskStateRecord):
+                raise AuditWriteError("the sink refused the state record")
+    
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        rig.tap.probe = refuse_state
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, AUDIT_FAILED)]
+        assert [record.record_kind for record in rig.tap.records] == [RecordKind.RISK_EVENT]
+        assert (_stamp(rig), rig.sink.notices) == (before, ())
+        rig.tap.probe = None
+        released = _released(stopped, START + DAY)
+        records = transition_records(released, at_utc_ns=START + DAY, prev_hash=before.audit_head)
+&gt;       with pytest.raises(AuditTapRefused, match="does not stand at the store's head"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditTapRefused
+
+tests/unit/risk/test_resume_app.py:853: Failed</failure></testcase></testsuite></testsuites>

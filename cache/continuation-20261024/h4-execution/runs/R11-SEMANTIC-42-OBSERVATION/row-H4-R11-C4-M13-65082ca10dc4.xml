@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.646" timestamp="2026-10-24T08:48:37.238476+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_guard_selection" name="test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]" time="0.002"><failure message="ValueError: selected facts belong to this book and its ceiling view">fault = 'other-book'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["unavailable", "other-book", "sbox-source", "claims-sbox-canary", "stale", "ceiling-hash"],
+    )
+    def test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected(fault: str) -&gt; None:
+        view = quiet_ceiling()
+    
+        class Offered:
+            def ceilings(self) -&gt; CeilingView:
+                return view
+    
+            def guard_snapshot(
+                self,
+                canary: Mapping[VenueId, CanaryFacts] | None,
+                canary_other_venues: CanaryOtherVenues | None,
+            ) -&gt; tuple[GuardFacts, GuardOrigin]:
+                assert (canary, canary_other_venues) == (None, None)
+                source = CanarySource.UNAVAILABLE
+                if fault == "claims-sbox-canary":
+                    source = CanarySource.SBOX_LAST
+                account = _account(SIMULATION if fault == "other-book" else PAPER)
+                if fault == "stale":
+                    account = _account(as_of_ns=NOW_UTC_NS - MAX_AGE_NS - 1)
+                facts, origin = paper_guard_snapshot(
+                    account,
+                    view,
+                    STEPS,
+                    None,
+                    canary_source=CanarySource.UNAVAILABLE,
+                    canary_other_venues=None,
+                )
+                if fault == "ceiling-hash":
+                    facts = replace(facts, ceiling_set_sha256="b" * 64)
+                # model_copy skips GuardOrigin's validator, as a forged producer would.
+                forged: dict[str, Any] = {"canary_source": source}
+                if fault == "sbox-source":
+                    forged["source"] = GuardSource.SBOX_CLIENT
+                return facts, origin.model_copy(update=forged)
+    
+        virtual: VirtualGuardSource = Offered()
+        if fault == "unavailable":
+            virtual = StaticVirtualGuard(_account(), view, STEPS, available=False)
+&gt;       selection = select_guard(
+            PAPER,
+            live_ceilings=None,
+            live_facts=None,
+            virtual_guard=virtual,
+            now_utc_ns=NOW_UTC_NS,
+            max_age_ns=MAX_AGE_NS,
+            virtual_leverage=StaticLeverage(),
+        )
+
+tests/unit/risk/test_guard_selection.py:543: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/inputs.py:617: in select_guard
+    ).select(now_utc_ns=now_utc_ns, max_age_ns=max_age_ns)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:409: in select
+    return GuardSelection(
+&lt;string&gt;:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = GuardSelection(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, ceiling=CeilingView(values={&lt;CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE..., canary_other_venues=None), leverage=StaticLeverage(bounds={}, reads=0), note='guard facts: PAPER (sbox unavailable)')
+
+    def __post_init__(self) -&gt; None:
+        if type(self.book) is not RiskBook or type(self.note) is not str or not self.note:
+            raise TypeError("a guard selection names its book and its source")
+        if self.ceiling is not None and type(self.ceiling) is not CeilingView:
+            raise TypeError("ceiling must be an exact CeilingView")
+        if (self.guard is None) != (self.origin is None):
+            raise ValueError("guard facts and their origin are selected together")
+        if self.guard is not None and (
+            type(self.guard) is not GuardFacts
+            or type(self.origin) is not GuardOrigin
+            or self.origin.book is not self.book
+            or self.ceiling is None
+        ):
+&gt;           raise ValueError("selected facts belong to this book and its ceiling view")
+E           ValueError: selected facts belong to this book and its ceiling view
+
+src/trader/risk/inputs.py:288: ValueError</failure></testcase></testsuite></testsuites>

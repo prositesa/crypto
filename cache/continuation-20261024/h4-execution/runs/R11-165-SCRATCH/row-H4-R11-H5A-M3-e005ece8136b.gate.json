@@ -1,0 +1,137 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 10,
+  "passed": 20
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[PAPER]",
+   "kind": "failed",
+   "fingerprint": "edbc0d17f227b1b5f657c3be6cd037f65f29504ce9d579c31395b115ab602cf9",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = authority_admissible(<RiskBook.PAPER: 'PAPER'>, <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+    "E        +    where <RiskBook.PAPER: 'PAPER'> = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trad",
+    "E        +    and   <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.EN"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[LIVE]",
+   "kind": "failed",
+   "fingerprint": "ea194f163952043c32144f7f83afbd2c6777c7d77682f67676bc019f481a28f8",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = authority_admissible(<RiskBook.LIVE: 'LIVE'>, <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+    "E        +    where <RiskBook.LIVE: 'LIVE'> = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_re",
+    "E        +    and   <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming[LAB_ASSUMED_ARMED-PAPER]",
+   "kind": "failed",
+   "fingerprint": "c2f46299f6263ee97a13f697af856f0b08802f5241a29a5c68ad2c7c488058de",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = authority_admissible(<RiskBook.PAPER: 'PAPER'>, <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming[LAB_ASSUMED_ARMED-LIVE]",
+   "kind": "failed",
+   "fingerprint": "ee7be02b3b45d631171741eb7555518d88df463e6b4b9767b6e3efb2a188bcdb",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = authority_admissible(<RiskBook.LIVE: 'LIVE'>, <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-PAPER]",
+   "kind": "failed",
+   "fingerprint": "db533dcaa5f6dc92778907b96ee745ae8efdda7401c36039766126d889968a5d",
+   "lines": [
+    "E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-LIVE]",
+   "kind": "failed",
+   "fingerprint": "db533dcaa5f6dc92778907b96ee745ae8efdda7401c36039766126d889968a5d",
+   "lines": [
+    "E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[REPLACE_ENTRY-PAPER]",
+   "kind": "failed",
+   "fingerprint": "db533dcaa5f6dc92778907b96ee745ae8efdda7401c36039766126d889968a5d",
+   "lines": [
+    "E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[REPLACE_ENTRY-LIVE]",
+   "kind": "failed",
+   "fingerprint": "db533dcaa5f6dc92778907b96ee745ae8efdda7401c36039766126d889968a5d",
+   "lines": [
+    "E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[False]",
+   "kind": "failed",
+   "fingerprint": "a990431d64101798aeddd3c5354c4e7cfd22a433ef4bc4f1e49547ae3dda9a77",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[True]",
+   "kind": "failed",
+   "fingerprint": "e0c041925080951fffd130866077903a3179a022f74ded3746a6fa23b14852be",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+   ]
+  }
+ ],
+ "skips": {}
+}

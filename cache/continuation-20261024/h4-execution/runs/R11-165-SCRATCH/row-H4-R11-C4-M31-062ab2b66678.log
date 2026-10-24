@@ -1,0 +1,45 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_a_guard_selection_binds_its_facts_origin_book_and_view __________
+
+    def test_a_guard_selection_binds_its_facts_origin_book_and_view() -> None:
+        selection = _virtual_selection()
+        assert selection.guard is not None
+        assert selection.origin is not None
+        with pytest.raises(ValueError, match="together"):
+            replace(selection, origin=None)
+        with pytest.raises(ValueError, match="belong to this book"):
+            replace(selection, book=SIMULATION)
+        with pytest.raises(ValueError, match="belong to this book"):
+            replace(selection, ceiling=None)
+        with pytest.raises(TypeError, match="names its book"):
+            replace(selection, note="")
+        with pytest.raises(TypeError, match="exact CeilingView"):
+            replace(selection, ceiling=object())  # type: ignore[arg-type]
+        with pytest.raises(TypeError, match="RiskBook"):
+            select_guard(
+                "PAPER",  # type: ignore[arg-type]
+                live_ceilings=None,
+                live_facts=None,
+                virtual_guard=None,
+                now_utc_ns=NOW_UTC_NS,
+                max_age_ns=MAX_AGE_NS,
+            )
+        for now, age in ((-1, MAX_AGE_NS), (NOW_UTC_NS, -1), (True, MAX_AGE_NS)):
+            with pytest.raises(ValueError, match="nonnegative"):
+                select_guard(
+                    PAPER,
+                    live_ceilings=None,
+                    live_facts=None,
+                    virtual_guard=None,
+                    now_utc_ns=now,
+                    max_age_ns=age,
+                )
+>       with pytest.raises(TypeError, match="CanaryOtherVenues"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_guard_selection.py:1319: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_a_guard_selection_binds_its_facts_origin_book_and_view
+1 failed in 0.77s

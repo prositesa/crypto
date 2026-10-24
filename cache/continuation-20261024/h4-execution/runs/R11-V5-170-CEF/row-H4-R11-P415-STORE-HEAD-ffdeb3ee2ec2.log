@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain _
+
+    def test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain() -> None:
+        """The tap keeps the release event, then refuses the state record: nothing is published and
+        the tap no longer stands at the store's head, so no later unit is tapped onto that fork."""
+    
+        def refuse_state(record: ChainedRecord) -> None:
+            if isinstance(record, RiskStateRecord):
+                raise AuditWriteError("the sink refused the state record")
+    
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        rig.tap.probe = refuse_state
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, AUDIT_FAILED)]
+        assert [record.record_kind for record in rig.tap.records] == [RecordKind.RISK_EVENT]
+        assert (_stamp(rig), rig.sink.notices) == (before, ())
+        rig.tap.probe = None
+        released = _released(stopped, START + DAY)
+        records = transition_records(released, at_utc_ns=START + DAY, prev_hash=before.audit_head)
+>       with pytest.raises(AuditTapRefused, match="does not stand at the store's head"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditTapRefused
+
+tests/unit/risk/test_resume_app.py:853: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain
+1 failed in 0.91s

@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]",
+   "kind": "failed",
+   "fingerprint": "1f8b7ad549c39e8bcb2c599d2abd252825cfb13c9fd5e74462ab0da7f94861f3",
+   "lines": [
+    "E           ValueError: a virtual read cannot precede its genesis"
+   ]
+  }
+ ],
+ "skips": {}
+}

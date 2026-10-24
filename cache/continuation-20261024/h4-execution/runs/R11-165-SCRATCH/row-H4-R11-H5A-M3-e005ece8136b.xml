@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="30" time="1.602" timestamp="2026-10-24T08:48:27.474433+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[BACKTEST]" time="0.002" /><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[SIMULATION]" time="0.001" /><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[PAPER]" time="0.001"><failure message="AssertionError: assert True is False&#10; +  where True = authority_admissible(&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)&#10; +    where &lt;RiskBook.PAPER: 'PAPER'&gt; = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).book&#10; +    and   &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt; = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).authority_kind">book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book(book: RiskBook) -&gt; None:
+        """Hand-off H-5: the schema takes the lab's kind on every book and the engine admits it only on
+        BACKTEST and SIMULATION; it stands for an arming, carries the arming prefix and is covered by
+        a registered ARMING."""
+        assert [kind.value for kind in AuthorityKind] == ["PLAN", "ARMING", "LAB_ASSUMED_ARMED"]
+        assert set(AUTHORITY_PREFIX) == set(AuthorityKind)
+        assert dict(REGISTERED_KIND) == {
+            AuthorityKind.PLAN: "PLAN",
+            AuthorityKind.ARMING: "ARMING",
+            AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+        }
+        intent = parse_intent_json(
+            intent_json(book=book.value, authority_ref=ARMING_ID, authority_kind="LAB_ASSUMED_ARMED")
+        )
+        assert intent.book is book
+        assert intent.authority_kind is AuthorityKind.LAB_ASSUMED_ARMED
+        assert authority_ref_valid(intent.authority_ref, intent.authority_kind)
+        lab = book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+&gt;       assert authority_admissible(intent.book, intent.authority_kind) is lab
+E       AssertionError: assert True is False
+E        +  where True = authority_admissible(&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)
+E        +    where &lt;RiskBook.PAPER: 'PAPER'&gt; = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).book
+E        +    and   &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt; = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).authority_kind
+
+tests/unit/risk/test_intent_schema.py:429: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_intent_schema" name="test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book[LIVE]" time="0.001"><failure message="AssertionError: assert True is False&#10; +  where True = authority_admissible(&lt;RiskBook.LIVE: 'LIVE'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)&#10; +    where &lt;RiskBook.LIVE: 'LIVE'&gt; = TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).book&#10; +    and   &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt; = TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).authority_kind">book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book(book: RiskBook) -&gt; None:
+        """Hand-off H-5: the schema takes the lab's kind on every book and the engine admits it only on
+        BACKTEST and SIMULATION; it stands for an arming, carries the arming prefix and is covered by
+        a registered ARMING."""
+        assert [kind.value for kind in AuthorityKind] == ["PLAN", "ARMING", "LAB_ASSUMED_ARMED"]
+        assert set(AUTHORITY_PREFIX) == set(AuthorityKind)
+        assert dict(REGISTERED_KIND) == {
+            AuthorityKind.PLAN: "PLAN",
+            AuthorityKind.ARMING: "ARMING",
+            AuthorityKind.LAB_ASSUMED_ARMED: "ARMING",
+        }
+        intent = parse_intent_json(
+            intent_json(book=book.value, authority_ref=ARMING_ID, authority_kind="LAB_ASSUMED_ARMED")
+        )
+        assert intent.book is book
+        assert intent.authority_kind is AuthorityKind.LAB_ASSUMED_ARMED
+        assert authority_ref_valid(intent.authority_ref, intent.authority_kind)
+        lab = book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+&gt;       assert authority_admissible(intent.book, intent.authority_kind) is lab
+E       AssertionError: assert True is False
+E        +  where True = authority_admissible(&lt;RiskBook.LIVE: 'LIVE'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)
+E        +    where &lt;RiskBook.LIVE: 'LIVE'&gt; = TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).book
+E        +    and   &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt; = TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=&lt;IntentAction.ENTER_LONG: 'ENTER_LONG'&gt;, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('82760.00'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, sizing=SizingSpec(basis=&lt;SizingBasis.RISK_FRACTION: 'RISK_FRACTION'&gt;, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=&lt;Timeframe.H1: '1h'&gt;, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='arm_01JB0000000000000000000000', authority_kind=&lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(&lt;PositionDirection.LONG: 'LONG'&gt;,)), created_utc_ns=1791619200000000000).authority_kind
+
+tests/unit/risk/test_intent_schema.py:429: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[PLAN-BACKTEST]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[PLAN-SIMULATION]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[PLAN-PAPER]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[PLAN-LIVE]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[ARMING-BACKTEST]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[ARMING-SIMULATION]" time="0.000" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[ARMING-PAPER]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[ARMING-LIVE]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[LAB_ASSUMED_ARMED-BACKTEST]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[LAB_ASSUMED_ARMED-SIMULATION]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[LAB_ASSUMED_ARMED-PAPER]" time="0.001"><failure message="AssertionError: assert True is False&#10; +  where True = authority_admissible(&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)">book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+kind = &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("kind", [*AuthorityKind, None])
+    def test_only_backtest_and_simulation_admit_the_lab_assumed_arming(
+        book: RiskBook, kind: AuthorityKind | None
+    ) -&gt; None:
+        """Hand-off H-5 (P4 amendment 4): PAPER and LIVE refuse it, a brain's own kind passes
+        everywhere, and a missing kind is left to ``authority_ref_valid``."""
+        lab = book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        expected = lab or kind is not AuthorityKind.LAB_ASSUMED_ARMED
+&gt;       assert authority_admissible(book, kind) is expected
+E       AssertionError: assert True is False
+E        +  where True = authority_admissible(&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)
+
+tests/unit/risk/test_r9_contracts.py:163: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[LAB_ASSUMED_ARMED-LIVE]" time="0.001"><failure message="AssertionError: assert True is False&#10; +  where True = authority_admissible(&lt;RiskBook.LIVE: 'LIVE'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)">book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+kind = &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("kind", [*AuthorityKind, None])
+    def test_only_backtest_and_simulation_admit_the_lab_assumed_arming(
+        book: RiskBook, kind: AuthorityKind | None
+    ) -&gt; None:
+        """Hand-off H-5 (P4 amendment 4): PAPER and LIVE refuse it, a brain's own kind passes
+        everywhere, and a missing kind is left to ``authority_ref_valid``."""
+        lab = book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        expected = lab or kind is not AuthorityKind.LAB_ASSUMED_ARMED
+&gt;       assert authority_admissible(book, kind) is expected
+E       AssertionError: assert True is False
+E        +  where True = authority_admissible(&lt;RiskBook.LIVE: 'LIVE'&gt;, &lt;AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'&gt;)
+
+tests/unit/risk/test_r9_contracts.py:163: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[None-BACKTEST]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[None-SIMULATION]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[None-PAPER]" time="0.001" /><testcase classname="tests.unit.risk.test_r9_contracts" name="test_only_backtest_and_simulation_admit_the_lab_assumed_arming[None-LIVE]" time="0.001" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-BACKTEST]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-SIMULATION]" time="0.016" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-PAPER]" time="0.015"><failure message="AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    {&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;        &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,&#10;    }">action = &lt;IntentAction.ADD: 'ADD'&gt;, book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("action", [IntentAction.ADD, IntentAction.REPLACE_ENTRY])
+    def test_every_entry_action_under_the_lab_kind_is_gated_by_its_book(
+        action: IntentAction, book: RiskBook
+    ) -&gt; None:
+        """An ADD and a REPLACE_ENTRY open risk like a new entry: under the lab's assumption the gate
+        adds exactly RISK.NO_BRAIN_AUTHORITY on PAPER and LIVE, and nothing on the lab's books, to the
+        codes the same intent meets under an arming."""
+        virtual = RiskBook.PAPER if book is RiskBook.LIVE else book
+        armed = _authorised(virtual, IntentAuthorityKind.ARMING)
+        if book is RiskBook.LIVE:
+            armed = _on_live(armed)
+        intent, inputs, limits, current, _, policy = armed
+        assert intent.book is book
+        update: dict[str, Any] = {"action": action, "trade_ref": TRADE_ID, "leg": 1}
+        if action is IntentAction.REPLACE_ENTRY:
+            update["target_ref"] = "x-replace-0001"
+        control = intent.model_copy(update=update)
+        assumed = control.model_copy(update={"authority_kind": _LAB})
+        base = set(evaluate_gates(control, inputs, limits, current, policy).codes)
+        codes = set(evaluate_gates(assumed, inputs, limits, current, policy).codes)
+        assert RiskCode.NO_BRAIN_AUTHORITY not in base
+        refused = set() if book in _LAB_BOOKS else {RiskCode.NO_BRAIN_AUTHORITY}
+&gt;       assert codes == base | refused
+E       AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}
+E         
+E         Extra items in the right set:
+E         &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           {
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E               &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,
+E           }
+
+tests/unit/risk/test_verify_independence.py:1590: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-LIVE]" time="0.020"><failure message="AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    {&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;        &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,&#10;    }">action = &lt;IntentAction.ADD: 'ADD'&gt;, book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("action", [IntentAction.ADD, IntentAction.REPLACE_ENTRY])
+    def test_every_entry_action_under_the_lab_kind_is_gated_by_its_book(
+        action: IntentAction, book: RiskBook
+    ) -&gt; None:
+        """An ADD and a REPLACE_ENTRY open risk like a new entry: under the lab's assumption the gate
+        adds exactly RISK.NO_BRAIN_AUTHORITY on PAPER and LIVE, and nothing on the lab's books, to the
+        codes the same intent meets under an arming."""
+        virtual = RiskBook.PAPER if book is RiskBook.LIVE else book
+        armed = _authorised(virtual, IntentAuthorityKind.ARMING)
+        if book is RiskBook.LIVE:
+            armed = _on_live(armed)
+        intent, inputs, limits, current, _, policy = armed
+        assert intent.book is book
+        update: dict[str, Any] = {"action": action, "trade_ref": TRADE_ID, "leg": 1}
+        if action is IntentAction.REPLACE_ENTRY:
+            update["target_ref"] = "x-replace-0001"
+        control = intent.model_copy(update=update)
+        assumed = control.model_copy(update={"authority_kind": _LAB})
+        base = set(evaluate_gates(control, inputs, limits, current, policy).codes)
+        codes = set(evaluate_gates(assumed, inputs, limits, current, policy).codes)
+        assert RiskCode.NO_BRAIN_AUTHORITY not in base
+        refused = set() if book in _LAB_BOOKS else {RiskCode.NO_BRAIN_AUTHORITY}
+&gt;       assert codes == base | refused
+E       AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}
+E         
+E         Extra items in the right set:
+E         &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           {
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E               &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,
+E           }
+
+tests/unit/risk/test_verify_independence.py:1590: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[REPLACE_ENTRY-BACKTEST]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[REPLACE_ENTRY-SIMULATION]" time="0.015" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[REPLACE_ENTRY-PAPER]" time="0.017"><failure message="AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    {&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;        &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,&#10;    }">action = &lt;IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'&gt;
+book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("action", [IntentAction.ADD, IntentAction.REPLACE_ENTRY])
+    def test_every_entry_action_under_the_lab_kind_is_gated_by_its_book(
+        action: IntentAction, book: RiskBook
+    ) -&gt; None:
+        """An ADD and a REPLACE_ENTRY open risk like a new entry: under the lab's assumption the gate
+        adds exactly RISK.NO_BRAIN_AUTHORITY on PAPER and LIVE, and nothing on the lab's books, to the
+        codes the same intent meets under an arming."""
+        virtual = RiskBook.PAPER if book is RiskBook.LIVE else book
+        armed = _authorised(virtual, IntentAuthorityKind.ARMING)
+        if book is RiskBook.LIVE:
+            armed = _on_live(armed)
+        intent, inputs, limits, current, _, policy = armed
+        assert intent.book is book
+        update: dict[str, Any] = {"action": action, "trade_ref": TRADE_ID, "leg": 1}
+        if action is IntentAction.REPLACE_ENTRY:
+            update["target_ref"] = "x-replace-0001"
+        control = intent.model_copy(update=update)
+        assumed = control.model_copy(update={"authority_kind": _LAB})
+        base = set(evaluate_gates(control, inputs, limits, current, policy).codes)
+        codes = set(evaluate_gates(assumed, inputs, limits, current, policy).codes)
+        assert RiskCode.NO_BRAIN_AUTHORITY not in base
+        refused = set() if book in _LAB_BOOKS else {RiskCode.NO_BRAIN_AUTHORITY}
+&gt;       assert codes == base | refused
+E       AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}
+E         
+E         Extra items in the right set:
+E         &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           {
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E               &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,
+E           }
+
+tests/unit/risk/test_verify_independence.py:1590: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[REPLACE_ENTRY-LIVE]" time="0.020"><failure message="AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    {&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;        &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,&#10;    }">action = &lt;IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'&gt;
+book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("action", [IntentAction.ADD, IntentAction.REPLACE_ENTRY])
+    def test_every_entry_action_under_the_lab_kind_is_gated_by_its_book(
+        action: IntentAction, book: RiskBook
+    ) -&gt; None:
+        """An ADD and a REPLACE_ENTRY open risk like a new entry: under the lab's assumption the gate
+        adds exactly RISK.NO_BRAIN_AUTHORITY on PAPER and LIVE, and nothing on the lab's books, to the
+        codes the same intent meets under an arming."""
+        virtual = RiskBook.PAPER if book is RiskBook.LIVE else book
+        armed = _authorised(virtual, IntentAuthorityKind.ARMING)
+        if book is RiskBook.LIVE:
+            armed = _on_live(armed)
+        intent, inputs, limits, current, _, policy = armed
+        assert intent.book is book
+        update: dict[str, Any] = {"action": action, "trade_ref": TRADE_ID, "leg": 1}
+        if action is IntentAction.REPLACE_ENTRY:
+            update["target_ref"] = "x-replace-0001"
+        control = intent.model_copy(update=update)
+        assumed = control.model_copy(update={"authority_kind": _LAB})
+        base = set(evaluate_gates(control, inputs, limits, current, policy).codes)
+        codes = set(evaluate_gates(assumed, inputs, limits, current, policy).codes)
+        assert RiskCode.NO_BRAIN_AUTHORITY not in base
+        refused = set() if book in _LAB_BOOKS else {RiskCode.NO_BRAIN_AUTHORITY}
+&gt;       assert codes == base | refused
+E       AssertionError: assert {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;} == {&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;, &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;}
+E         
+E         Extra items in the right set:
+E         &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           {
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E               &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,
+E           }
+
+tests/unit/risk/test_verify_independence.py:1590: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[False]" time="0.039"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">live = False
+
+    @pytest.mark.parametrize("live", [False, True])
+    def test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live(*, live: bool) -&gt; None:
+        """Hand-off H-5: on PAPER and LIVE nothing trades without the brains (amendment 3)."""
+        planned = _authorised(RiskBook.PAPER, IntentAuthorityKind.PLAN)
+        assumed = _authorised(RiskBook.PAPER, _LAB)
+        if live:
+            planned, assumed = _on_live(planned), _on_live(assumed)
+        intent, inputs, limits, current, _, policy = planned
+        assert evaluate_gates(intent, inputs, limits, current, policy).open
+        intent, inputs, limits, current, derived, policy = assumed
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_verify_independence.py:1554: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live[True]" time="0.037"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">live = True
+
+    @pytest.mark.parametrize("live", [False, True])
+    def test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live(*, live: bool) -&gt; None:
+        """Hand-off H-5: on PAPER and LIVE nothing trades without the brains (amendment 3)."""
+        planned = _authorised(RiskBook.PAPER, IntentAuthorityKind.PLAN)
+        assumed = _authorised(RiskBook.PAPER, _LAB)
+        if live:
+            planned, assumed = _on_live(planned), _on_live(assumed)
+        intent, inputs, limits, current, _, policy = planned
+        assert evaluate_gates(intent, inputs, limits, current, policy).open
+        intent, inputs, limits, current, derived, policy = assumed
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_verify_independence.py:1554: AssertionError</failure></testcase></testsuite></testsuites>

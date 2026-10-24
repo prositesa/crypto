@@ -1,0 +1,37 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act __
+
+    def test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act() -> None:
+        """STOP LIVE engaged in two venue states at one moment has one AGGREGATE id in both (AMENDMENT
+        5); his act releases both slots in one unit (two release events, two state records) with one
+        notice, and each state consumes his record."""
+        stopped = (_stopped(TripKind.USER_STOP), _stopped(TripKind.USER_STOP, scope=BYBIT))
+        trip = _trip(stopped[0], TripKind.USER_STOP)
+        assert _trip(stopped[1], TripKind.USER_STOP) == trip
+        rig = _rig(*stopped, guard=_safe_box(HumanResumeKind.STOP_LIVE))
+        _at(rig, START + DAY)
+        assert _held(_run(rig)) == [(TripKind.USER_STOP, ONLY_SAFEBOX)]  # one stop, one entry
+        resumed = _act(rig, trip.trip_id, ResumeActor.HUMAN_SAFEBOX, "confirmed")
+        for scope in (BINANCE, BYBIT):
+            state = _stored(rig, scope)
+>           assert (state.trips, state.consumed_resumes) == ((), ("hr_1",))
+E           AssertionError: assert ((Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=<TripKind.USER_STOP: 'USER_STOP'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),), ()) == ((), ('hr_1',))
+E             
+E             At index 0 diff: (Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=<TripKind.USER_STOP: 'USER_STOP'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),) != ()
+E             
+E             Full diff:
+E               (
+E             +     (
+E             +         Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=<TripKind.USER_STOP: 'USER_STOP'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),
+E             +     ),
+E                   (),
+E             -     (
+E             -         'hr_1',
+E             -     ),
+E               )
+
+tests/unit/risk/test_resume_app.py:691: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act
+1 failed in 0.94s

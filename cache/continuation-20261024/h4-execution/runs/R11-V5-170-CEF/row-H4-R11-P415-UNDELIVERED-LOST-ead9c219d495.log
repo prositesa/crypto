@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_a_refused_notice_keeps_the_committed_resume_and_its_notice ________
+
+    def test_a_refused_notice_keeps_the_committed_resume_and_its_notice() -> None:
+        sink = RefusingSink()
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), notices=sink)
+        _at(rig, START + DAY)
+        (resumed,) = _run(rig).resumed
+        assert not resumed.delivered
+        assert sink.offered == [resumed.notice]
+>       assert rig.driver.undelivered == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b', kind=<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, actor=<ResumeActor.SYSTEM: 'SYSTEM'>, at_utc_ns=1700086400000000000, record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9', text='Resumed DATA_OUTAGE: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: ...0, record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9', text='Resumed DATA_OUTAGE: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=<RiskBook.PAPER: 'PAPER'>,
+E         -         scope=RiskScope(
+E         -                   kind=<ScopeKind.VENUE: 'VENUE'>,
+E         -                   venue=<VenueId.BINANCE: 'BINANCE'>,
+E         -               ),
+E         -         trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b',
+E         -         kind=<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E         -         actor=<ResumeActor.SYSTEM: 'SYSTEM'>,
+E         -         at_utc_ns=1700086400000000000,
+E         -         record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9',
+E         -         text='Resumed DATA_OUTAGE: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:870: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_refused_notice_keeps_the_committed_resume_and_its_notice
+1 failed in 0.99s

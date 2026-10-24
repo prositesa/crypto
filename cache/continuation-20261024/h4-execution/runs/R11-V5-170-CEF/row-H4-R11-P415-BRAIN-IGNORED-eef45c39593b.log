@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_the_brains_can_delay_a_resume_but_never_force_one ____________
+
+    def test_the_brains_can_delay_a_resume_but_never_force_one() -> None:
+        delay = Delay()
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), brain_delay=delay)
+        trip = _trip(_stored(rig), TripKind.DATA_OUTAGE)
+        assert trip.clean_since_ns is not None
+        boundary = trip.clean_since_ns + TRANSIENT_COOL
+        _at(rig, boundary - 1)
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]  # no delay forces nothing
+        _at(rig, boundary)
+        for answer in (True, 0, "resume", None):
+            delay.answer = answer
+>           assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, CLOSED)]
+E           AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]
+E             
+E             Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')
+E             
+E             Full diff:
+E             + []
+E             - [
+E             -     (
+E             -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E             -         'resume needs corrected time, clean reconciliation and no brain delay',
+E             -     ),
+E             - ]
+
+tests/unit/risk/test_resume_app.py:592: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one
+1 failed in 0.89s

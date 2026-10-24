@@ -1,0 +1,63 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act _____
+
+    def test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act() -> None:
+        """The tap refuses the first unit: nothing is published, the failure is counted and
+        journaled, and SYSTEM resumes of the book wait (AMENDMENT 4: an audit failure is with the
+        HUMAN-only stops). His HUMAN act does not end the wait; his safe-box act does, and the clean
+        window of a trip unread while it waited restarts at its next reading."""
+        engaged = _observe(_start(), START, active_conditions=(TripKind.DATA_OUTAGE, TripKind.AI_FAULT))
+        rig = _rig(_observe(engaged, START + SECOND), _stopped(TripKind.DATA_OUTAGE, scope=BYBIT))
+        ai_fault = _trip(_stored(rig), TripKind.AI_FAULT)
+        outage = _trip(_stored(rig), TripKind.DATA_OUTAGE)
+        other = _trip(_stored(rig, BYBIT), TripKind.DATA_OUTAGE)
+        seen = START + DAY
+        _at(rig, seen)
+        before = _stamp(rig)
+        rig.tap.failing = True
+        run = _run(rig)
+        assert [(item.trip_id, item.reason) for item in run.held] == [
+            (ai_fault.trip_id, AUDIT_FAILED),
+            (outage.trip_id, AUDIT_LATCHED),
+            (other.trip_id, AUDIT_LATCHED),
+        ]
+        assert rig.driver.audit_failures == 1
+        journal = rig.driver.journal
+        assert isinstance(journal, MemoryResumeJournal)
+>       assert journal.failures == (
+            ResumeAuditFailure(
+                book=PAPER,
+                scope=BINANCE,
+                trip_id=ai_fault.trip_id,
+                kind=TripKind.AI_FAULT,
+                actor=ResumeActor.SYSTEM,
+                at_utc_ns=seen,
+                error="AuditTapRefused: the audit tap could not write the unit",
+            ),
+        )
+E       AssertionError: assert () == (ResumeAuditFailure(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), trip_id='trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', kind=<TripKind.AI_FAULT: 'AI_FAULT'>, actor=<ResumeActor.SYSTEM: 'SYSTEM'>, at_utc_ns=1700086400000000000, error='AuditTapRefused: the audit tap could not write the unit'),)
+E         
+E         Right contains one more item: ResumeAuditFailure(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BIN...ctor.SYSTEM: 'SYSTEM'>, at_utc_ns=1700086400000000000, error='AuditTapRefused: the audit tap could not write the unit')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeAuditFailure(
+E         -         book=<RiskBook.PAPER: 'PAPER'>,
+E         -         scope=RiskScope(
+E         -                   kind=<ScopeKind.VENUE: 'VENUE'>,
+E         -                   venue=<VenueId.BINANCE: 'BINANCE'>,
+E         -               ),
+E         -         trip_id='trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5',
+E         -         kind=<TripKind.AI_FAULT: 'AI_FAULT'>,
+E         -         actor=<ResumeActor.SYSTEM: 'SYSTEM'>,
+E         -         at_utc_ns=1700086400000000000,
+E         -         error='AuditTapRefused: the audit tap could not write the unit',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:773: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act
+1 failed in 0.99s

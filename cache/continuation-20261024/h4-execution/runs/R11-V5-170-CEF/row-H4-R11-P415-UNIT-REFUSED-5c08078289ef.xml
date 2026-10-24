@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.882" timestamp="2026-10-24T08:48:09.849536+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure" time="0.059"><failure message="AssertionError: assert [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the audit write failed; nothing was published')] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the store refused the resume unit as inconsistent; nothing was published')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the audit write failed; nothing was published') != (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the store refused the resume unit as inconsistent; nothing was published')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,&#10;  +         'the audit write failed; nothing was published',&#10;  -         'the store refused the resume unit as inconsistent; nothing was '&#10;  -         'published',&#10;        ),&#10;    ]">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x77e288a26520&gt;
+
+    def test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        def refuse(*_args: object) -&gt; None:
+            raise AuditWriteError("the store's own check refused the unit")
+    
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        monkeypatch.setattr(memory_store, "_trip_events", refuse)
+&gt;       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, UNIT_REFUSED)]
+E       AssertionError: assert [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the audit write failed; nothing was published')] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the store refused the resume unit as inconsistent; nothing was published')]
+E         
+E         At index 0 diff: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the audit write failed; nothing was published') != (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the store refused the resume unit as inconsistent; nothing was published')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,
+E         +         'the audit write failed; nothing was published',
+E         -         'the store refused the resume unit as inconsistent; nothing was '
+E         -         'published',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:825: AssertionError</failure></testcase></testsuite></testsuites>

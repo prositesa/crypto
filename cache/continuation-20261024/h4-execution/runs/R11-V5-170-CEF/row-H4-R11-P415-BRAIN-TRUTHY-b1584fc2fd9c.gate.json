@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one",
+   "kind": "failed",
+   "fingerprint": "2ca514a4c0bf64fa9c16d458b83875df856682a3c5ee1e98cebfd4373b6dd492",
+   "lines": [
+    "E           AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]",
+    "E",
+    "E             Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')",
+    "E",
+    "E             Full diff:",
+    "E             + []",
+    "E             - [",
+    "E             -     (",
+    "E             -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E             -         'resume needs corrected time, clean reconciliation and no brain delay',",
+    "E             -     ),",
+    "E             - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,86 @@
+..FF....                                                                 [100%]
+=================================== FAILURES ===================================
+__ test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-PAPER] __
+
+action = <IntentAction.ADD: 'ADD'>, book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("action", [IntentAction.ADD, IntentAction.REPLACE_ENTRY])
+    def test_every_entry_action_under_the_lab_kind_is_gated_by_its_book(
+        action: IntentAction, book: RiskBook
+    ) -> None:
+        """An ADD and a REPLACE_ENTRY open risk like a new entry: under the lab's assumption the gate
+        adds exactly RISK.NO_BRAIN_AUTHORITY on PAPER and LIVE, and nothing on the lab's books, to the
+        codes the same intent meets under an arming."""
+        virtual = RiskBook.PAPER if book is RiskBook.LIVE else book
+        armed = _authorised(virtual, IntentAuthorityKind.ARMING)
+        if book is RiskBook.LIVE:
+            armed = _on_live(armed)
+        intent, inputs, limits, current, _, policy = armed
+        assert intent.book is book
+        update: dict[str, Any] = {"action": action, "trade_ref": TRADE_ID, "leg": 1}
+        if action is IntentAction.REPLACE_ENTRY:
+            update["target_ref"] = "x-replace-0001"
+        control = intent.model_copy(update=update)
+        assumed = control.model_copy(update={"authority_kind": _LAB})
+        base = set(evaluate_gates(control, inputs, limits, current, policy).codes)
+        codes = set(evaluate_gates(assumed, inputs, limits, current, policy).codes)
+        assert RiskCode.NO_BRAIN_AUTHORITY not in base
+        refused = set() if book in _LAB_BOOKS else {RiskCode.NO_BRAIN_AUTHORITY}
+>       assert codes == base | refused
+E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}
+E         
+E         Extra items in the right set:
+E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>
+E         
+E         Full diff:
+E           {
+E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,
+E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,
+E           }
+
+tests/unit/risk/test_verify_independence.py:1590: AssertionError
+__ test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-LIVE] ___
+
+action = <IntentAction.ADD: 'ADD'>, book = <RiskBook.LIVE: 'LIVE'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("action", [IntentAction.ADD, IntentAction.REPLACE_ENTRY])
+    def test_every_entry_action_under_the_lab_kind_is_gated_by_its_book(
+        action: IntentAction, book: RiskBook
+    ) -> None:
+        """An ADD and a REPLACE_ENTRY open risk like a new entry: under the lab's assumption the gate
+        adds exactly RISK.NO_BRAIN_AUTHORITY on PAPER and LIVE, and nothing on the lab's books, to the
+        codes the same intent meets under an arming."""
+        virtual = RiskBook.PAPER if book is RiskBook.LIVE else book
+        armed = _authorised(virtual, IntentAuthorityKind.ARMING)
+        if book is RiskBook.LIVE:
+            armed = _on_live(armed)
+        intent, inputs, limits, current, _, policy = armed
+        assert intent.book is book
+        update: dict[str, Any] = {"action": action, "trade_ref": TRADE_ID, "leg": 1}
+        if action is IntentAction.REPLACE_ENTRY:
+            update["target_ref"] = "x-replace-0001"
+        control = intent.model_copy(update=update)
+        assumed = control.model_copy(update={"authority_kind": _LAB})
+        base = set(evaluate_gates(control, inputs, limits, current, policy).codes)
+        codes = set(evaluate_gates(assumed, inputs, limits, current, policy).codes)
+        assert RiskCode.NO_BRAIN_AUTHORITY not in base
+        refused = set() if book in _LAB_BOOKS else {RiskCode.NO_BRAIN_AUTHORITY}
+>       assert codes == base | refused
+E       AssertionError: assert {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>} == {<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>}
+E         
+E         Extra items in the right set:
+E         <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>
+E         
+E         Full diff:
+E           {
+E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,
+E               <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,
+E           }
+
+tests/unit/risk/test_verify_independence.py:1590: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-PAPER]
+FAILED tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book[ADD-LIVE]
+2 failed, 6 passed in 0.67s

@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case",
+   "kind": "failed",
+   "fingerprint": "789be05a9107d64ccfa7806b8e012c1747bb746ebdd7bca2ae27d56db37c1987",
+   "lines": [
+    "E       AssertionError: assert None is StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619201000000000)}, reads=0)",
+    "E        +  where None = GuardSelection(book=<RiskBook.PAPER: 'PAPER'>, ceiling=CeilingView(values=mappingproxy({<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'"
+   ]
+  }
+ ],
+ "skips": {}
+}

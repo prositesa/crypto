@@ -1,0 +1,40 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused _____
+
+    def test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused() -> None:
+>       row = VirtualStaticPosition(
+            held=_short_held(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D(0),
+            last_funding_rate=D(0),
+        )
+
+tests/unit/risk/test_virtual_account.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = VirtualStaticPosition(held=HeldPosition(symbol='ETHUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDir...contract_size=None, margin_usd_price=Decimal('1'), predicted_funding_rate=Decimal('0'), last_funding_rate=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        held = _held(self.held)
+        stop, margin = held.stop_price, held.isolated_wallet
+        # A Binance futures segment only; no two-way branch over the segment enum.
+        require_binance_segment(held.venue)
+        inverse = _inverse(held)
+        if held.margin_type is not MarginType.ISOLATED or margin is None or margin <= 0:
+            raise ValueError("a static row posts positive ISOLATED margin")
+        if stop is None:
+            raise ValueError("a static row declares its stop")
+        long = True
+        if (stop < held.entry_price) is not long or stop == held.entry_price:
+>           raise ValueError("a static stop lies on the loss side of its entry")
+E           ValueError: a static stop lies on the loss side of its entry
+
+src/trader_domain/virtual_account.py:223: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused
+1 failed in 1.33s

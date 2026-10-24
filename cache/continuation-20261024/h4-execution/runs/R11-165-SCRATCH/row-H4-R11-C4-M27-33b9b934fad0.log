@@ -1,0 +1,114 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[PAPER-evidence-pause] _
+
+book = <RiskBook.PAPER: 'PAPER'>, evidence = <VenueId.BINANCE: 'BINANCE'>
+scope = <CanaryOtherVenues.PAUSE: 'PAUSE'>, code = None
+
+    @pytest.mark.parametrize(
+        ("evidence", "scope", "code"),
+        [
+            (BINANCE, PAUSE, None),
+            (BINANCE, TRADE_AT_CAP, None),
+            (VenueId.OKX, TRADE_AT_CAP, None),
+            (VenueId.OKX, PAUSE, RiskCode.GUARD_BLOCKED),
+            (BINANCE, None, RiskCode.GUARD_BLOCKED),
+        ],
+        ids=["evidence-pause", "evidence-trade", "other-trade", "other-pause", "no-policy"],
+    )
+    @pytest.mark.parametrize("book", [PAPER, LIVE])
+    def test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live(
+        book: RiskBook, evidence: VenueId, scope: CanaryOtherVenues | None, code: RiskCode | None
+    ) -> None:
+        """P4:1765-1766: the canary PAPER copies scopes its entries the way G16 scopes live ones.
+        The evidence venue trades; under PAUSE another venue blocks; with no canary.other_venues
+        policy supplied (None) an active canary closes every venue, the evidence venue included."""
+        canary = _active_canary(evidence)
+        if book is LIVE:
+            intent, inputs, limits, state, derived, policy = _live()
+            assert policy.guard is not None
+            assert policy.ceiling is not None
+            venue = policy.guard.venues[BINANCE]
+            live_facts = replace(policy.guard, venues={BINANCE: replace(venue, canary=canary)})
+            live = StaticGuard(view=policy.ceiling, snapshot=live_facts)
+            virtual: VirtualGuardSource = _Forbidden()
+        else:
+            intent, inputs, limits, state, derived, policy = entry_case()
+            assert policy.ceiling is not None
+            live = StaticGuard(
+                view=None,
+                snapshot=quiet_guard(
+                    venues={BINANCE: replace(quiet_guard().venues[BINANCE], canary=canary)}
+                ),
+            )
+            virtual = StaticVirtualGuard(account=_account(), view=policy.ceiling, steps=STEPS)
+        selection = select_guard(
+            book,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=virtual,
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+            virtual_leverage=_bounds(policy),
+            canary_other_venues=scope,
+        )
+        assert selection.origin is not None
+        assert selection.origin.canary_source is CanarySource.SBOX_LAST
+>       assert selection.origin.canary_other_venues is scope
+E       AssertionError: assert None is <CanaryOtherVenues.PAUSE: 'PAUSE'>
+E        +  where None = GuardOrigin(book=<RiskBook.PAPER: 'PAPER'>, source=<GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, virtual_account_hash='f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None).canary_other_venues
+E        +    where GuardOrigin(book=<RiskBook.PAPER: 'PAPER'>, source=<GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, virtual_account_hash='f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None) = GuardSelection(book=<RiskBook.PAPER: 'PAPER'>, ceiling=CeilingView(values=mappingproxy({<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('50'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>, <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('10'), <CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.1'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.4')}), liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('5000000'), max_notional_share_of_volume_24h=Decimal('0.001'), new_listing_cooldown_hours=72, max_spread_bps=mappingproxy({<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('12.5'), <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('10')})), max_slippage_bps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('20')}), allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0006'), <VenueId.BYBIT: 'BYBIT'>: Decimal('0.0006'), <VenueId.OKX: 'OKX'>: Decimal('0.0006')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=Decimal('5'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000), guard=GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=True, evidence_venue=<VenueId.BINANCE: 'BINANCE'>, risk_cap_fraction=Decimal('0.002'), max_positions_per_venue=1), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=1, as_of_ns=1791619201000000000), origin=GuardOrigin(book=<RiskBook.PAPER: 'PAPER'>, source=<GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, virtual_account_hash='f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None), leverage=StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619201000000000)}, reads=0), note='guard facts: PAPER').origin
+
+tests/unit/risk/test_guard_selection.py:719: AssertionError
+_ test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER] _
+
+book = <RiskBook.PAPER: 'PAPER'>, sbox = True
+
+    @pytest.mark.parametrize("book", [PAPER, SIMULATION, BACKTEST])
+    @pytest.mark.parametrize("sbox", [True, False], ids=["sbox-facts", "sbox-unavailable"])
+    def test_virtual_books_read_the_safe_box_for_the_paper_canary_only(
+        book: RiskBook, *, sbox: bool
+    ) -> None:
+        """PAPER copies the canary block and the policy that scopes it; SIMULATION and BACKTEST
+        use their own account only (P4:1766) and never read the live facts at all."""
+        canary = _active_canary()
+        live_snapshot = quiet_guard(
+            venues={BINANCE: replace(quiet_guard().venues[BINANCE], canary=canary)},
+            headroom_total_usd=D(1),
+        )
+        live = StaticGuard(snapshot=live_snapshot if sbox else None)
+        virtual = StaticVirtualGuard(account=_account(book), view=quiet_ceiling(), steps=STEPS)
+        live_leverage, virtual_leverage = StaticLeverage(), StaticLeverage()
+        selection = select_guard(
+            book,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=virtual,
+            now_utc_ns=NOW_UTC_NS,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=live_leverage,
+            virtual_leverage=virtual_leverage,
+            canary_other_venues=PAUSE,
+        )
+        copied = book is PAPER and sbox
+        expected_canary = MappingProxyType({BINANCE: canary}) if copied else None
+        assert live.ceiling_reads == 0
+        assert live.facts_reads == (1 if book is PAPER else 0)
+        assert virtual.canaries == [expected_canary]
+>       assert virtual.scopes == [PAUSE if copied else None]
+E       AssertionError: assert [None] == [<CanaryOtherVenues.PAUSE: 'PAUSE'>]
+E         
+E         At index 0 diff: None != <CanaryOtherVenues.PAUSE: 'PAUSE'>
+E         
+E         Full diff:
+E           [
+E         -     <CanaryOtherVenues.PAUSE: 'PAUSE'>,
+E         +     None,
+E           ]
+
+tests/unit/risk/test_guard_selection.py:480: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[PAPER-evidence-pause]
+FAILED tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]
+2 failed in 0.75s

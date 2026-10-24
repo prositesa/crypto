@@ -1,0 +1,63 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act _____
+
+    def test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act() -> None:
+        """The tap refuses the first unit: nothing is published, the failure is counted and
+        journaled, and SYSTEM resumes of the book wait (AMENDMENT 4: an audit failure is with the
+        HUMAN-only stops). His HUMAN act does not end the wait; his safe-box act does, and the clean
+        window of a trip unread while it waited restarts at its next reading."""
+        engaged = _observe(_start(), START, active_conditions=(TripKind.DATA_OUTAGE, TripKind.AI_FAULT))
+        rig = _rig(_observe(engaged, START + SECOND), _stopped(TripKind.DATA_OUTAGE, scope=BYBIT))
+        ai_fault = _trip(_stored(rig), TripKind.AI_FAULT)
+        outage = _trip(_stored(rig), TripKind.DATA_OUTAGE)
+        other = _trip(_stored(rig, BYBIT), TripKind.DATA_OUTAGE)
+        seen = START + DAY
+        _at(rig, seen)
+        before = _stamp(rig)
+        rig.tap.failing = True
+        run = _run(rig)
+        assert [(item.trip_id, item.reason) for item in run.held] == [
+            (ai_fault.trip_id, AUDIT_FAILED),
+            (outage.trip_id, AUDIT_LATCHED),
+            (other.trip_id, AUDIT_LATCHED),
+        ]
+        assert rig.driver.audit_failures == 1
+        journal = rig.driver.journal
+        assert isinstance(journal, MemoryResumeJournal)
+        assert journal.failures == (
+            ResumeAuditFailure(
+                book=PAPER,
+                scope=BINANCE,
+                trip_id=ai_fault.trip_id,
+                kind=TripKind.AI_FAULT,
+                actor=ResumeActor.SYSTEM,
+                at_utc_ns=seen,
+                error="AuditTapRefused: the audit tap could not write the unit",
+            ),
+        )
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        rig.tap.failing = False
+        assert {item.reason for item in _run(rig).held} == {AUDIT_LATCHED}
+        with pytest.raises(ResumeRefusedError, match=AUDIT_LATCHED):
+            _act(rig, other.trip_id, ResumeActor.SYSTEM)
+        assert _act(rig, ai_fault.trip_id, ResumeActor.HUMAN).notice.actor is ResumeActor.HUMAN
+>       assert {item.reason for item in _run(rig).held} == {AUDIT_LATCHED}
+E       AssertionError: assert {'the full cooldown has not elapsed'} == {'an earlier resume of this book was not audited; waiting for his safe-box act'}
+E         
+E         Extra items in the left set:
+E         'the full cooldown has not elapsed'
+E         Extra items in the right set:
+E         'an earlier resume of this book was not audited; waiting for his safe-box act'
+E         
+E         Full diff:
+E           {
+E         +     'the full cooldown has not elapsed',
+E         -     'an earlier resume of this book was not audited; waiting for his safe-box '
+E         -     'act',
+E           }
+
+tests/unit/risk/test_resume_app.py:790: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act
+1 failed in 0.92s

@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act",
+   "kind": "failed",
+   "fingerprint": "78bcfc554a8c2ac516872b86dff7d24005fe8643281d68831c367f6635546a6a",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'an earlier resume of this book was not audited; waiting for his safe-box act')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'an earlier resume of this book was not audited; waiting for his safe-box act') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'the full cooldown has not elapsed',",
+    "E         +         'an earlier resume of this book was not audited; waiting for his '",
+    "E         +         'safe-box act',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

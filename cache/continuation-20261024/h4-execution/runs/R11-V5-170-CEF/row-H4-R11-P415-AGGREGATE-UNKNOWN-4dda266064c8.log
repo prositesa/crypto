@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_an_aggregate_stop_needs_every_venue_reconciled ______________
+
+    def test_an_aggregate_stop_needs_every_venue_reconciled() -> None:
+        conditions = Conditions(scopes={BYBIT: ResumeConditions(reconciled=False, positions_flat=True)})
+        rig = _rig(
+            _stopped(TripKind.USER_STOP),
+            _start(scope=BYBIT),
+            conditions=conditions,
+            guard=_safe_box(HumanResumeKind.STOP_LIVE),
+        )
+        trip = _trip(_stored(rig), TripKind.USER_STOP)
+        _at(rig, START + DAY)
+        for bybit in (replace(CLEAR, reconciled=False), None):
+            conditions.scopes[BYBIT] = bybit
+>           with pytest.raises(ResumeRefusedError, match=CLOSED):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_resume_app.py:720: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled
+1 failed in 0.92s

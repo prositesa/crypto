@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.901" timestamp="2026-10-24T08:48:03.946674+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_refused_notice_keeps_the_committed_resume_and_its_notice" time="0.066"><failure message="AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b', kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9', text='Resumed DATA_OUTAGE: BINANCE'),)&#10;  &#10;  Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0, record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9', text='Resumed DATA_OUTAGE: BINANCE')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ResumeNotice(&#10;  -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -         scope=RiskScope(&#10;  -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -               ),&#10;  -         trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b',&#10;  -         kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,&#10;  -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,&#10;  -         at_utc_ns=1700086400000000000,&#10;  -         record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9',&#10;  -         text='Resumed DATA_OUTAGE: BINANCE',&#10;  -     ),&#10;  - )">def test_a_refused_notice_keeps_the_committed_resume_and_its_notice() -&gt; None:
+        sink = RefusingSink()
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), notices=sink)
+        _at(rig, START + DAY)
+        (resumed,) = _run(rig).resumed
+        assert not resumed.delivered
+        assert sink.offered == [resumed.notice]
+&gt;       assert rig.driver.undelivered == (resumed.notice,)
+E       AssertionError: assert () == (ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b', kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;, at_utc_ns=1700086400000000000, record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9', text='Resumed DATA_OUTAGE: BINANCE'),)
+E         
+E         Right contains one more item: ResumeNotice(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: ...0, record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9', text='Resumed DATA_OUTAGE: BINANCE')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ResumeNotice(
+E         -         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -         scope=RiskScope(
+E         -                   kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         -                   venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -               ),
+E         -         trip_id='trip_2a0ba07dcb18e682076843e431ac0b310c5d78751ff4f1ebdf330482041df82b',
+E         -         kind=&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,
+E         -         actor=&lt;ResumeActor.SYSTEM: 'SYSTEM'&gt;,
+E         -         at_utc_ns=1700086400000000000,
+E         -         record_hash='e38d045d1952fe93cc23a8eb4c5462fb84e831557c5c6a8a5bb09e444ee299d9',
+E         -         text='Resumed DATA_OUTAGE: BINANCE',
+E         -     ),
+E         - )
+
+tests/unit/risk/test_resume_app.py:870: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="6" time="1.001" timestamp="2026-10-24T08:48:56.056366+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[BACKTEST-PLAN]" time="0.052"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, registry = &lt;AuthorityKind.PLAN: 'PLAN'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[BACKTEST-TWO_LEG]" time="0.044"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+registry = &lt;AuthorityKind.TWO_LEG: 'TWO_LEG'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[BACKTEST-DRILL]" time="0.043"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+registry = &lt;AuthorityKind.DRILL: 'DRILL'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[SIMULATION-PLAN]" time="0.043"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+registry = &lt;AuthorityKind.PLAN: 'PLAN'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[SIMULATION-TWO_LEG]" time="0.042"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+registry = &lt;AuthorityKind.TWO_LEG: 'TWO_LEG'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming[SIMULATION-DRILL]" time="0.051"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+registry = &lt;AuthorityKind.DRILL: 'DRILL'&gt;
+
+    @pytest.mark.parametrize(
+        "registry", [AuthorityKind.PLAN, AuthorityKind.TWO_LEG, AuthorityKind.DRILL]
+    )
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -&gt; None:
+        """Every check against the registry still applies on the lab's books: the same id registered
+        as a plan, a two-leg or a drill statement covers no assumed arming."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB, registry=registry)
+        report = evaluate_gates(intent, inputs, limits, current, policy)
+        assert report.open, report.codes
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.verdict.gates == report
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_verify_independence.py:1539: AssertionError</failure></testcase></testsuite></testsuites>

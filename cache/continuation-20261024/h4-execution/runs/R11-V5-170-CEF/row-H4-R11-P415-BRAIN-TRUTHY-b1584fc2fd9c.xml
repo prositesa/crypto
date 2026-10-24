@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.787" timestamp="2026-10-24T08:47:10.418935+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_the_brains_can_delay_a_resume_but_never_force_one" time="0.059"><failure message="AssertionError: assert [] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'resume needs corrected time, clean reconciliation and no brain delay')]&#10;  &#10;  Right contains one more item: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'resume needs corrected time, clean reconciliation and no brain delay')&#10;  &#10;  Full diff:&#10;  + []&#10;  - [&#10;  -     (&#10;  -         &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,&#10;  -         'resume needs corrected time, clean reconciliation and no brain delay',&#10;  -     ),&#10;  - ]">def test_the_brains_can_delay_a_resume_but_never_force_one() -&gt; None:
+        delay = Delay()
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), brain_delay=delay)
+        trip = _trip(_stored(rig), TripKind.DATA_OUTAGE)
+        assert trip.clean_since_ns is not None
+        boundary = trip.clean_since_ns + TRANSIENT_COOL
+        _at(rig, boundary - 1)
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]  # no delay forces nothing
+        _at(rig, boundary)
+        for answer in (True, 0, "resume", None):
+            delay.answer = answer
+&gt;           assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, CLOSED)]
+E           AssertionError: assert [] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'resume needs corrected time, clean reconciliation and no brain delay')]
+E             
+E             Right contains one more item: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'resume needs corrected time, clean reconciliation and no brain delay')
+E             
+E             Full diff:
+E             + []
+E             - [
+E             -     (
+E             -         &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,
+E             -         'resume needs corrected time, clean reconciliation and no brain delay',
+E             -     ),
+E             - ]
+
+tests/unit/risk/test_resume_app.py:592: AssertionError</failure></testcase></testsuite></testsuites>

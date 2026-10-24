@@ -1,0 +1,37 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts",
+   "kind": "failed",
+   "fingerprint": "13bf5f32126d2dca0c30dbbc7dd77dfa1d5a99a009258367ea49c233eef6f640",
+   "lines": [
+    "E       assert (0, 0) == (1, 0)",
+    "E",
+    "E         At index 0 diff: 0 != 1",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     1,",
+    "E         ?     ^",
+    "E         +     0,",
+    "E         ?     ^",
+    "E               0,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "kind": "failed",
+   "fingerprint": "15bc7e20215bdf3cd2f06bfbb291a2a155e523027330b8e6fe5daa2d22892db2",
+   "lines": [
+    "E       IndexError: tuple index out of range"
+   ]
+  }
+ ],
+ "skips": {}
+}

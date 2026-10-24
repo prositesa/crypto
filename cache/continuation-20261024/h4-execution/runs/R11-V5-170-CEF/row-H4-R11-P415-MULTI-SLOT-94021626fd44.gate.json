@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act",
+   "kind": "failed",
+   "fingerprint": "4f5341cf2b0be52fd780ce6babc9be9debd254dabc71fa0f5195a0bfd0966389",
+   "lines": [
+    "E           AssertionError: assert ((Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=<TripKind.USER_STOP: 'USER_STOP'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),), ()) == ((), ('hr_1',",
+    "E",
+    "E             At index 0 diff: (Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=<TripKind.USER_STOP: 'USER_STOP'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),) != ()",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             +     (",
+    "E             +         Trip(trip_id='trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc', kind=<TripKind.USER_STOP: 'USER_STOP'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), started_ns=1700000000000000000, clean_since_ns=1700000001000000000, condition_holds=False, flatten=False),",
+    "E             +     ),",
+    "E                   (),",
+    "E             -     (",
+    "E             -         'hr_1',",
+    "E             -     ),",
+    "E               )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure",
+   "kind": "failed",
+   "fingerprint": "1483c653ceb5837bc319600becc585bcf74900529665a5a3e68586829e3043c4",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the audit write failed; nothing was published')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the store refused the resume unit as inconsistent; nothing was published')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the audit write failed; nothing was published') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the store refused the resume unit as inconsistent; nothing was published')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         +         'the audit write failed; nothing was published',",
+    "E         -         'the store refused the resume unit as inconsistent; nothing was '",
+    "E         -         'published',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

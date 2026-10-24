@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.810" timestamp="2026-10-24T08:48:15.528773+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act" time="0.072"><failure message="AssertionError: assert 0 == 1&#10; +  where 0 = &lt;trader.risk.resume.ResumeDriver object at 0x74338f8f0c20&gt;.audit_failures&#10; +    where &lt;trader.risk.resume.ResumeDriver object at 0x74338f8f0c20&gt; = Rig(clock=&lt;trader_domain.clock.ManualClock object at 0x743390945010&gt;, repository=&lt;trader.risk.memory_store.MemoryRiskRepository object at 0x74339026bb60&gt;, driver=&lt;trader.risk.resume.ResumeDriver object at 0x74338f8f0c20&gt;, conditions=Conditions(answer=ResumeConditions(reconciled=True, positions_flat=True, holding=frozenset()), scopes={}, failing=False, before=None, reads=[(&lt;RiskBook.PAPER: 'PAPER'&gt;, RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;))]), tap=TapSpy(records=[], failing=True, probe=None), sink=&lt;trader.risk.resume.MemoryNoticeSink object at 0x74338f8f0440&gt;).driver">def test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act() -&gt; None:
+        """The tap refuses the first unit: nothing is published, the failure is counted and
+        journaled, and SYSTEM resumes of the book wait (AMENDMENT 4: an audit failure is with the
+        HUMAN-only stops). His HUMAN act does not end the wait; his safe-box act does, and the clean
+        window of a trip unread while it waited restarts at its next reading."""
+        engaged = _observe(_start(), START, active_conditions=(TripKind.DATA_OUTAGE, TripKind.AI_FAULT))
+        rig = _rig(_observe(engaged, START + SECOND), _stopped(TripKind.DATA_OUTAGE, scope=BYBIT))
+        ai_fault = _trip(_stored(rig), TripKind.AI_FAULT)
+        outage = _trip(_stored(rig), TripKind.DATA_OUTAGE)
+        other = _trip(_stored(rig, BYBIT), TripKind.DATA_OUTAGE)
+        seen = START + DAY
+        _at(rig, seen)
+        before = _stamp(rig)
+        rig.tap.failing = True
+        run = _run(rig)
+        assert [(item.trip_id, item.reason) for item in run.held] == [
+            (ai_fault.trip_id, AUDIT_FAILED),
+            (outage.trip_id, AUDIT_LATCHED),
+            (other.trip_id, AUDIT_LATCHED),
+        ]
+&gt;       assert rig.driver.audit_failures == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = &lt;trader.risk.resume.ResumeDriver object at 0x74338f8f0c20&gt;.audit_failures
+E        +    where &lt;trader.risk.resume.ResumeDriver object at 0x74338f8f0c20&gt; = Rig(clock=&lt;trader_domain.clock.ManualClock object at 0x743390945010&gt;, repository=&lt;trader.risk.memory_store.MemoryRiskRepository object at 0x74339026bb60&gt;, driver=&lt;trader.risk.resume.ResumeDriver object at 0x74338f8f0c20&gt;, conditions=Conditions(answer=ResumeConditions(reconciled=True, positions_flat=True, holding=frozenset()), scopes={}, failing=False, before=None, reads=[(&lt;RiskBook.PAPER: 'PAPER'&gt;, RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;))]), tap=TapSpy(records=[], failing=True, probe=None), sink=&lt;trader.risk.resume.MemoryNoticeSink object at 0x74338f8f0440&gt;).driver
+
+tests/unit/risk/test_resume_app.py:770: AssertionError</failure></testcase></testsuite></testsuites>

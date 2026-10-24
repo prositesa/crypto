@@ -125,11 +125,13 @@ def main() -> int:
     if sha(bundle_raw) != args.bundle_sha256:
         raise ValueError("Host's explicit bundle hash differs")
     bundle = json.loads(bundle_raw)
+    if bundle.get("schema") != "h4-composite-bundle-v1":
+        raise ValueError("Only the explicit complete two-file bundle schema is supported")
     for name, expected in bundle["harness_sha256"].items():
         if Path(name).name != name or sha((HARNESS / name).read_bytes()) != expected:
             raise ValueError("Frozen harness file differs: " + name)
     request = read(EVIDENCE / "host-request.json")
-    if request["bundle_sha256"] != args.bundle_sha256 or request["source_head"] != bundle["source_head"]:
+    if request.get("schema") != "h4-composite-host-request-v1" or request["bundle_sha256"] != args.bundle_sha256 or request["source_head"] != bundle["source_head"]:
         raise ValueError("Native host request differs from bundle")
     manifest, pack = read(HARNESS / "source-manifest.json"), read(HARNESS / "catalogue.json")
     rows = validate_pack(pack, manifest, bundle["source_manifest_sha256"])

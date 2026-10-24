@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.847" timestamp="2026-10-24T08:47:36.482580+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_resume_waits_for_the_book_admission_lock[run]" time="0.062"><failure message="assert False">path = 'run'
+
+    @pytest.mark.parametrize("path", ["run", "act"])
+    def test_a_resume_waits_for_the_book_admission_lock(path: str) -&gt; None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        trip = _trip(_stored(rig), TripKind.DATA_OUTAGE)
+        _at(rig, START + DAY)
+    
+        async def act() -&gt; ResumeRun | Resumed:
+            if path == "run":
+                return await rig.driver.run(PAPER)
+            return await rig.driver.resume(PAPER, trip.trip_id, actor=ResumeActor.SYSTEM, reason="act")
+    
+        async def scenario() -&gt; tuple[bool, ResumeRun | Resumed]:
+            async with rig.repository.admission(PAPER):
+                task = asyncio.create_task(act())
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
+                waiting = not task.done()
+            return waiting, await task
+    
+        waiting, outcome = asyncio.run(scenario())
+&gt;       assert waiting
+E       assert False
+
+tests/unit/risk/test_resume_app.py:895: AssertionError</failure></testcase></testsuite></testsuites>

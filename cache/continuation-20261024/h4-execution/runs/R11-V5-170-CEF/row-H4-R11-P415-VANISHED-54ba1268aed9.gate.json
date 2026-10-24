@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_trip_released_by_a_competitor_is_held_as_unknown",
+   "kind": "failed",
+   "fingerprint": "5cca2ea58a4b7e4e16eb8e385537e4fe6aee4e94fea2fd638af0b55385e6fd39",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'every publication race was lost; nothing was published')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'unknown trip')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'every publication race was lost; nothing was published') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'unknown trip')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'unknown trip',",
+    "E         +         'every publication race was lost; nothing was published',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

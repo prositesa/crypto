@@ -1,0 +1,231 @@
+--- a/src/trader/adapters/binance/budget.py
++++ b/src/trader/adapters/binance/budget.py
+@@ -34,7 +34,7 @@
+ """
+ 
+ from collections import deque
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from decimal import Decimal
+ from enum import StrEnum
+ from typing import Final
+@@ -88,6 +88,19 @@
+         self.retry_after_ns = max(retry_after_ns, 0)
+ 
+ 
++@dataclass(slots=True)
++class _RefundMark:
++    refunded: bool = False
++
++
++@dataclass(frozen=True, slots=True)
++class _RefundReceipt:
++    owner: object
++    number: int
++    weight: int
++    mark: _RefundMark = field(default_factory=_RefundMark, repr=False, compare=False)
++
++
+ @dataclass(frozen=True, slots=True)
+ class Ticket:
+     """The reservation of one request. Hand it back to ``record_response`` or ``refund``."""
+@@ -96,6 +109,7 @@
+     lane: Lane
+     weight: int
+     admitted_mono_ns: int
++    _refund: _RefundReceipt | None = field(default=None, repr=False, compare=False, kw_only=True)
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -165,6 +179,8 @@
+         self._charges: deque[_Charge] = deque()
+         self._observation: _Observation | None = None
+         self._next_number = 1
++        self._lifetime_owner = object()
++        self._lifetime_charged_weight = 0
+         self._banned_until: int | None = None
+         self._throttled_until: int | None = None
+         self._missing_weight = 0
+@@ -201,9 +217,16 @@
+             if self._throttled_until is not None:
+                 raise BudgetRefusal(RefusalReason.THROTTLE_ACTIVE, self._throttled_until - now)
+             self._check_cap(weight, now)
+-        ticket = Ticket(self._next_number, lane, weight, now)
++        ticket = Ticket(
++            self._next_number,
++            lane,
++            weight,
++            now,
++            _refund=_RefundReceipt(self._lifetime_owner, self._next_number, weight),
++        )
+         self._next_number += 1
+         self._charges.append(_Charge(ticket.number, weight, now))
++        self._lifetime_charged_weight += weight
+         return ticket
+ 
+     def _check_cap(self, weight: int, now: int) -> None:
+@@ -215,6 +238,15 @@
+ 
+     def refund(self, ticket: Ticket) -> None:
+         """Give a reservation back: the request was never sent (CONNECT fault, local refusal)."""
++        receipt = ticket._refund  # noqa: SLF001 - the native budget's private ticket receipt
++        if (
++            receipt is not None
++            and receipt.owner is self._lifetime_owner
++            and (receipt.number, receipt.weight) == (ticket.number, ticket.weight)
++            and not receipt.mark.refunded
++        ):
++            receipt.mark.refunded = True
++            self._lifetime_charged_weight -= receipt.weight
+         self._charges = deque(c for c in self._charges if c.number != ticket.number)
+ 
+     # -- what the exchange said --------------------------------------------------------------
+@@ -276,6 +308,15 @@
+         self.record_throttle(HTTP_TEAPOT_BAN, retry_after_s)
+ 
+     # -- state -------------------------------------------------------------------------------
++
++    @property
++    def lifetime_charged_weight(self) -> int:
++        """Own admitted weight minus once-only never-sent refunds, over this instance's life.
++
++        Uncertain sends stay charged. Window expiry and exchange/IP counters do not affect this
++        observation; reading it neither reads the clock nor changes admission or quota state.
++        """
++        return self._lifetime_charged_weight
+ 
+     def snapshot(self) -> BudgetSnapshot:
+         """The current state."""
+--- a/tests/unit/binance_read/test_budget.py
++++ b/tests/unit/binance_read/test_budget.py
+@@ -10,11 +10,17 @@
+ constant is, so a shortened default ban would go unseen.
+ """
+ 
++import asyncio
++from dataclasses import replace
++
+ import pytest
+ from hypothesis import given, settings
+ from hypothesis import strategies as st
+ 
++from tests.unit.binance_market.rest_support import raw_body, scripted_market
++from tests.unit.binance_read.scripted import fault, response
+ from trader.adapters.base.transport import (
++    FaultPhase,
+     HttpResponse,
+     RateLimitHeaders,
+     extract_rate_limit_headers,
+@@ -24,10 +30,14 @@
+     BudgetRefusal,
+     Lane,
+     RefusalReason,
++    Ticket,
+     WeightBudget,
+     lane_cap,
+ )
++from trader.adapters.binance.endpoints import HostKind
+ from trader_domain.clock import NS_PER_S, ManualClock
++from trader_domain.contract_family import ContractVenue
++from trader_domain.outcomes import ExchangeReadError
+ 
+ POOL = 2400
+ FRACTION = 0.5
+@@ -396,3 +406,97 @@
+             # waiting a full window always makes room for any single request within the cap
+             clock.advance_ns(WINDOW_S * NS_PER_S)
+             budget.admit(lane, min(weight, CAP))
++
++
++# Lifetime telemetry observes the existing native admissions/refunds; it never sets a quota.
++def test_lifetime_weight_survives_window_expiry_and_refunds_expired_tickets_once(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    budget, clock = new_budget()
++    kept = budget.admit(Lane.DATA, 10)
++    never_sent = budget.admit(Lane.DATA, 30)
++    clock.advance_ns(120 * NS_PER_S)
++    assert budget.snapshot().own_in_window == 0
++    assert budget.lifetime_charged_weight == 40
++    budget.refund(never_sent)
++    budget.refund(never_sent)
++    assert budget.lifetime_charged_weight == 10
++    budget.refund(kept)
++    assert budget.lifetime_charged_weight == 0
++
++    def forbid_clock(_clock: ManualClock) -> int:
++        pytest.fail("lifetime telemetry must not read the source clock")
++
++    monkeypatch.setattr(ManualClock, "monotonic_ns", forbid_clock)
++    assert budget.lifetime_charged_weight == 0
++
++
++def test_lifetime_weight_does_not_count_refusals_or_adopt_the_ip_header() -> None:
++    budget, _ = new_budget()
++    admitted = budget.admit(Lane.DATA, CAP)
++    with pytest.raises(BudgetRefusal):
++        budget.admit(Lane.DATA, 1)
++    with pytest.raises(ValueError, match="weighs"):
++        budget.admit(Lane.DATA, 0)
++    budget.record_response(admitted, headers(x_mbx_used_weight_1m=9000))
++    budget.adopt_limit(20_000)
++    assert budget.snapshot().used_estimate == 9000
++    assert budget.lifetime_charged_weight == 1200
++
++
++def test_lifetime_refunds_ignore_foreign_rebuilt_and_altered_receipts() -> None:
++    own, _ = new_budget()
++    foreign, _ = new_budget()
++    original = own.admit(Lane.DATA, 10)
++    other = foreign.admit(Lane.DATA, 30)
++    own.refund(other)
++    own.refund(Ticket(original.number, original.lane, original.weight, original.admitted_mono_ns))
++    own.refund(replace(original, number=original.number + 1))
++    own.refund(replace(original, weight=original.weight + 1))
++    assert own.lifetime_charged_weight == 10
++    assert foreign.lifetime_charged_weight == 30
++    own.refund(original)
++    own.refund(original)
++    assert own.lifetime_charged_weight == 0
++
++
++def test_native_ticket_keeps_its_four_argument_repr_equality_and_hash() -> None:
++    budget, _ = new_budget()
++    ticket = budget.admit(Lane.DATA, 5)
++    old_shape = Ticket(ticket.number, ticket.lane, ticket.weight, ticket.admitted_mono_ns)
++    assert Ticket.__match_args__ == ("number", "lane", "weight", "admitted_mono_ns")
++    assert ticket == old_shape
++    assert repr(ticket) == repr(old_shape)
++    assert hash(ticket) == hash(old_shape)
++
++
++@pytest.mark.parametrize(
++    ("phase", "charged"),
++    [(FaultPhase.CONNECT, 0), (FaultPhase.WRITE, 1), (FaultPhase.READ, 1)],
++)
++def test_native_client_lifetime_weight_refunds_only_a_proved_never_sent_request(
++    phase: FaultPhase,
++    charged: int,
++) -> None:
++    rig = scripted_market()
++    pool = rig.budgets[HostKind.FUTURES]
++    rig.scripted.on("/fapi/v1/time", fault(phase))
++    with pytest.raises(ExchangeReadError):
++        asyncio.run(rig.adapter.server_time_ms())
++    assert pool.lifetime_charged_weight == charged
++    rig.clock.advance_ns(120 * NS_PER_S)
++    assert pool.snapshot().own_in_window == 0
++    assert pool.lifetime_charged_weight == charged
++
++
++def test_the_shared_futures_pool_lifetime_counts_both_native_read_owners() -> None:
++    rig = scripted_market()
++    pool = rig.budgets[HostKind.FUTURES]
++    assert rig.budgets[HostKind.COIN_M] is pool
++    rig.scripted.on("/fapi/v1/ticker/bookTicker", response(raw_body("book_tickers_fapi.json")))
++    asyncio.run(rig.adapter.book_tickers())
++    rig.clock.advance_ns(120 * NS_PER_S)
++    rig.scripted.on("/dapi/v1/ticker/bookTicker", response(raw_body("book_tickers_dapi.json")))
++    asyncio.run(rig.client.fetch_book_tickers(ContractVenue.COIN_M))
++    assert pool.snapshot().own_in_window == 5
++    assert pool.lifetime_charged_weight == 10

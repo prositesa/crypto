@@ -1,0 +1,20 @@
+unused-import: [*] `trader_domain.clock.NS_PER_S` imported but unused
+  --> tests\unit\ctl\risk_support.py:41:44
+   |
+39 | from trader.risk.inputs import MarketQuote
+40 | from trader_domain.candles import Timeframe
+41 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, SystemClock
+   |                                            ^^^^^^^^
+42 | from trader_domain.market_models import StreamHost
+43 | from trader_domain.risk_inputs import (
+   |
+help: Remove unused import: `trader_domain.clock.NS_PER_S`
+   |
+40 | from trader_domain.candles import Timeframe
+   - from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, SystemClock
+41 + from trader_domain.clock import NS_PER_MS, Clock, SystemClock
+42 | from trader_domain.market_models import StreamHost
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

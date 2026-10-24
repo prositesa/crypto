@@ -1,0 +1,47 @@
+{
+  "Windows_fcntl_collection_debt_reused_not_repeated": true,
+  "files": {
+    "tests/unit/ctl/risk_support.py": "2fb4b1f0fbf28bd524a2e9d36b840e178a400a12520bc4ec8b5cc382b0ca9bbe",
+    "tests/unit/ctl/test_risk_command.py": "43662bd04a4923277e8932feca6dcfc75e3191059fc30df42ce31d0b7b137fb6"
+  },
+  "native_tests_or_network": 0,
+  "scope": [
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/ctl/risk_support.py"
+  ],
+  "tools": {
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 1,
+      "log_sha256": "51d2f5b1f701a1b5e139207fec9ceb3283eefd504ad44be785027aa9e4a056bc"
+    }
+  }
+}

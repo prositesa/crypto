@@ -1,0 +1,33 @@
+{
+  "status": "CLOSED_CACHE_DRAFT_AST_BOUNDARY",
+  "whole_production_ast_reversal_exact": true,
+  "unchanged_quota_and_response_methods": [
+    "adopt_limit",
+    "_check_cap",
+    "record_response",
+    "_adopt_weight",
+    "record_throttle",
+    "ban",
+    "snapshot",
+    "_expire",
+    "_used",
+    "_next_relief"
+  ],
+  "unchanged_old_test_functions": 32,
+  "new_test_function_names": [
+    "test_lifetime_refunds_ignore_foreign_rebuilt_and_altered_receipts",
+    "test_lifetime_weight_does_not_count_refusals_or_adopt_the_ip_header",
+    "test_lifetime_weight_survives_window_expiry_and_refunds_expired_tickets_once",
+    "test_native_client_lifetime_weight_refunds_only_a_proved_never_sent_request",
+    "test_native_ticket_keeps_its_four_argument_repr_equality_and_hash",
+    "test_the_shared_futures_pool_lifetime_counts_both_native_read_owners"
+  ],
+  "new_case_count": 8,
+  "getter_has_no_calls_or_source_clock_read": true,
+  "ticket_original_fields_and_dataclass_arguments_unchanged": true,
+  "ticket_extension": "One optional private field default None, compare=False/repr=False.",
+  "charge_and_budget_snapshot_ast_unchanged": true,
+  "runtime_executed": false,
+  "proposal_patch_sha256": "45ef69f43622f7150c68bf28b9b86433b25378c500a3612f3f66c7a660fb4df9",
+  "helper_sha256": "04a37d9961634014aa0fb7e1f2f1407fe9ceaeb5f394491204b1cc5e0b6bd8d0"
+}

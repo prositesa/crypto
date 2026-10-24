@@ -987,3 +987,21 @@ GitHub merge before marking MERGED. Bounded component acceptance is distinct fro
 acceptance; an invented CLOSED-versus-complete terminology does not replace reporting real
 unfinished work. AGENTS section3 carries this rule for all programmers; CLAUDE imports AGENTS.
 This is workflow/documentation discipline, not a product requirement or a gate waiver.
+
+
+## 2026-10-25 — Reaffirm router-only production and correct Windows remnants
+
+User rejected a description placing the brains, risk, execution and portal on Windows,
+asked whether any project source still says Windows, then instructed to correct that
+information and everything depending on it. This reaffirms the existing 2026-10-15 Linux-only
+amendment: all product runtime is on the MikroTik Linux containers; Windows remains only
+development/build/Linux-test/sync tooling and a browser client. Retain the planned separate
+vps/brain/sbox/workshop boundaries. Provider inference services remain external as designed.
+The original master-prompt's operative OS/placement text and current architecture/security/
+deployment descriptions may be corrected to the adopted requirement; preserve prior bytes
+in Git/cache, without changing unrelated financial/product rules or historical measurements.
+The source audit found a real reachable WindowsVault/Win32 dependency in CLI composition,
+not merely an old document. Carry that migration as OPEN until the real Linux/safe-box path
+and its tests are complete. Reuse the existing SI3 Linux vault candidate and evidence;
+do not duplicate vault cryptography in core, migrate/read existing credentials, silently
+stub an implemented feature or call a document correction a completed runtime migration.

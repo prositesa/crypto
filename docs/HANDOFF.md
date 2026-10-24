@@ -5,12 +5,29 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- المرحلة الرابعة مكتملة في نطاقها المعتمد: التقرير وبوابتا الخروج وPR9 المدموج مثبتة؛ لا إعادة للمنجز.
-- قاعدة تحديث HANDOFF مع كل إصلاح/نتيجة/مراجعة/دمج مدمجة في main عبرPR16 وموجودة في الفروع الأربعة.
-- الخامسة والسادسة قيد التنفيذ: خادمPR13 نجح في65حالة؛ نماذجPR15 وضوابطها اكتملت باتحاد148حالة مؤهلة (143محفوظة+5مصححة)، دون إعادة الناجح. أنواع UserEvent جارية؛ قبول المرحلتين الكامل لم ينجز.
-- PR10 يبقى RED بست حالات جديدة، وPR14 يبقى RED بحالتين جديدتين. التشخيص مركز ومحجوز؛ لا دمج قبل الحسم. نتيجة CHECK الحية REJECTED وحدودها موثقة في [تقرير الرابعة](evidence/phase-4/report.md).
+- التشغيل المعتمد كله على Linux داخل الراوتر؛ اللابتوب للتطوير والفحوص والمزامنة والتصفح فقط.
+- تدقيق فعلي كشف اعتماد WindowsVault/Win32 في مداخل CLI ووصفًا قديمًا في المواصفة والمعمارية. تصحيح الوثائق ونقل المسار الفعلي إلى Linux عمل تقني مفتوح وأولوية المستخدم الآن؛ لم يُعلن حله.
+- الرابعة مكتملة في نطاقها المعتمد وPR9 مدموج. الخامسة والسادسة مستمرتان: خادم65حالة، ونماذج148حالة مؤهلة محفوظة؛ UserEvent مجمد ومراجع ولم ينفذ فحص133بعد.
+- PR10 وPR14 يبقيان RED؛ تشخيص6حالاتPR10 نجح مركزًا ولم يُعد ظهور الخلل، ولا يثبت إصلاح البوابة. كل الأدلة محفوظة، وقاعدة تحديث HANDOFF مع كل خطوة مدمجة عبرPR16.
 
 ## Now (single current state; 2026-10-24; owners remain on the work board)
+
+- **USER PRIORITY: Linux-only runtime reconciliation (2026-10-25).** All product runtime
+  belongs on routerLinux, Windowsdev/test/sync/browser only; RULES-PRECEDENCE45-49 already
+  adopts this. Actual src audit a4761f4a confirms reachable WindowsVault imports/construction
+  in ctl/entry.py and vault/__main__.py; windows.py hard-imports Win32/DPAPI. This is OPEN
+  technical migration debt, not merely an archival sentence. Docs audit55b363b7 finds7stale
+  ARCHclusters and originalmaster OSclauses; deploy/locks auditc6d46092 confirmsLinux target
+  but does not remove the real CLI defect. No credentials read or Windows packages installed.
+  New claimed review branch codex/linux-runtime-reconciliation at managed worktree
+  C:/Users/NSDAA/.codex/worktrees/linux-runtime-reconciliation/CRYPTO; originalCRYPTO alone
+  owns coordination/cache/existingmemory. MV owns ONLY master-prompt.md+ARCHITECTURE.md after
+  successful claim sync. KR4 recovers authoritative existingSI3Linuxvault/pending evidence;
+  no new crypto implementation. handoff_audit prepares secondarydoc/CLI seam proposals only.
+  ROOT owns Git/shareddocs/metadata and will claim actual source paths before editing.
+  ExistingP5/P6source/proofs/frozenUserEvent/scope proposals and E0diagnostic proposaleb93
+  remain preserved; no repeated gates or source work. NEXT syncclaim, correct operative
+  OSdocs, then finish real Linux CLI/safe-box integration under disjoint explicit claims.
 
 - **Current source ownership:** PR10 StageA diagnostic-only source5c918ba6 completed
   actual6LinuxPASS/all1291pins unchanged/rawda5b9e7a. The original full-gate6failures did
@@ -65,6 +82,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | OPEN actualCLI WindowsVault/Win32 defect and7current ARCH clusters/originalmasterOS. CLAIMED MV ONLY docs/spec/master-prompt.md+docs/ARCHITECTURE.md after successful sync; ROOTGit/docs/metadata; KR4existingSI3recovery read-only; handoffsecondarydoc/CLI proposals read-only. No credential access/duplicatevault/placeholder completion; exactsource claims follow recovery. |
 | KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only5c918ba6 actual6LinuxPASS/1291pins unchanged/rawda5b9e7a; original whole-gate6failures NOT REPRODUCED. Failure-only context did not fire; cause/product fix/fullgateGREEN NOT proved. OriginalRED/raw02377b77 retained. ROOT causal-diagnosis next; no extra replay. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | ACTIVE mv14c_review ONLY2claimed paths afterda812/successsync68147 EXIT0; proposal133fcb39. Eight strict frozen scoped projections, honest native nullable timestamps/receiverstamp. Source/static/freeze NEXT; no normalizer/runtime authority. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |

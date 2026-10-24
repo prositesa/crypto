@@ -1,0 +1,16 @@
+{
+  "release": "BOUNDED_H4_PACK",
+  "bundle_sha256": "436da949be4fe1ed364e472fc4be6d36b6eaf3393d1e6f69b5941689b8819d15",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "ready_rows": 1,
+  "purpose": "harness-validation",
+  "root_source_review": "Exact one-line scratch parent creation inside private /scratch. Path resolved with existing canonical containment helper; exist_ok=False rejects stale child scratch. All host/resource/classifier/origins/collection/private/source restore policies unchanged. Harmless pyproject comment must survive all38 originally selected contract tests, followed by restored-source recheck. Zero H4 credit.",
+  "driver_delta": "--- v2/inner.py\n+++ scratch-only/inner.py\n@@ -160,6 +160,7 @@\n         if target is not None:\n             expected[target[\"path\"]] = target[\"sha256\"]\n         save(child_request, {\"expected_private_inventory\": expected, \"target\": target, \"removed_private_bytecode\": removed, \"targets\": targets}, exclusive=True)\n+        inside(Path(\"/scratch\"), label).mkdir(parents=True, exist_ok=False)\n         # Preserve gate recorder/verbosity/leg semantics; isolate basetemp per fresh child.\n         argv = gate.leg_command(str(gate_path), [\"-p\", \"no:cacheprovider\", f\"--basetemp=/scratch/{label}/basetemp\", f\"--junitxml={xml_path}\", *targets])\n         argv = [gate.VENV_PYTHON, \"/harness/fresh_pytest.py\", str(child_request), str(proof_path), *argv[3:]]\n",
+  "unchanged_files": {
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d"
+  },
+  "H4_full_acceptance": false,
+  "phase_acceptance": false
+}

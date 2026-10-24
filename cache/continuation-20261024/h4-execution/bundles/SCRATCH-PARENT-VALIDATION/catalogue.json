@@ -1,0 +1,152 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "SCRATCH-PARENT-VALIDATION",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "mutations": [
+    {
+      "id": "H4-VALIDATION-SCRATCH-PARENT",
+      "origin": {
+        "task": "harness-validation",
+        "id": "scratch-parent",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v2\\inner.py",
+        "sha256": "05728da0938e9fbb407c86099cc03933ecaed3673172a57b8acdb5ca0040c3f7",
+        "row_index": 0
+      },
+      "description": "Harmless metadata comment probes tmp_path scratch parent creation only",
+      "requirement": "Cache driver must create a per-child basetemp parent before pytest tmp_path setup; no product change",
+      "path": "pyproject.toml",
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "application": {
+        "kind": "scoped_replace",
+        "expected_matches": 1,
+        "scope": null,
+        "old": "[build-system]\n",
+        "new": "# harmless H4 scratch-parent validation\n[build-system]\n"
+      },
+      "tests": [
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+        "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+        "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open"
+      ],
+      "target_kind": "metadata",
+      "status": "READY",
+      "disposition": "Harness validation only: original failed38-node baseline plus harmless comment must remain green, source restored, zero H4 credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "preparation": {
+        "original_anchor_matches": 1,
+        "original_replacement_matches": 0,
+        "historical_row_summary": "M7 | drop trader.store from the AR-P-04-RISK forbidden list in pyproject.toml (own) | KILLED | exit 1 | failed: tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]; failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the store]",
+        "original_row": {
+          "id": "M7",
+          "edit": "drop trader.store from the AR-P-04-RISK forbidden list in pyproject.toml (own)",
+          "path": "pyproject.toml",
+          "old": "    \"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\",\n    \"trader.intel\", \"trader.execution\",",
+          "new": "    \"trader.config\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\",\n    \"trader.intel\", \"trader.execution\",",
+          "tests": [
+            "tests/architecture/test_import_contracts.py"
+          ]
+        },
+        "oracle_candidates": [
+          {
+            "node": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+            "source_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 115,
+            "assertions": [
+              "assert unknown == set()",
+              "assert set(configured[option]) == expected, option",
+              "assert configured.get(option) == expected_value, option"
+            ],
+            "raises_calls": []
+          },
+          {
+            "node": "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open",
+            "source_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+            "line": 211,
+            "assertions": [
+              "assert run.broken() == {spec.name}, run.output"
+            ],
+            "raises_calls": []
+          }
+        ],
+        "needs_anchor_mapping": false,
+        "execution_credit": 0
+      },
+      "original_tests": [
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "semantic_mapping": {
+        "mapping_kind": "EXACT_ORIGINAL_UNIQUE_ANCHOR",
+        "semantic_mapping": "Original table old/new bytes still match exactly once in this frozen source. No old result is credited as a fresh H4 kill."
+      },
+      "current_anchor_count": 1,
+      "whole_file_current_anchor_count": 1,
+      "test_oracles": [
+        {
+          "selector": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+          "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+          "function_line": 115,
+          "function_ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+          "assertions": [
+            "assert unknown == set()",
+            "assert set(configured[option]) == expected, option",
+            "assert configured.get(option) == expected_value, option"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configuration",
+            "_configured_contracts",
+            "test_contract_options_match_the_documented_module_lists"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        },
+        {
+          "selector": "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open",
+          "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+          "function_line": 211,
+          "function_ast_sha256": "22256f8e1d19ff6546ed531b9c66733ac5513d177b452cead7a059f27e5209c1",
+          "assertions": [
+            "assert run.broken() == {spec.name}, run.output"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_market_data_contracts_close_the_doors_their_first_lists_left_open"
+          ],
+          "expected_real_oracle": "A designated named primary must fail at call phase with an actual assertion or DID NOT RAISE caused by this exact mutation; errors/import/compile/collection failures never count."
+        }
+      ],
+      "compile_import_sensitive": false,
+      "execution_credit": 0,
+      "protocol_normalization": {
+        "original_status": "BLOCKED",
+        "original_disposition": "MAPPED_REVIEW_PROPOSAL: execution withheld pending root review, current full-gate closure and later immutable source freeze. No mutation or pytest run by this catalogue preparation.",
+        "source_binding": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "unchanged_target_and_test_bytes": true,
+        "unique_scoped_anchor": true,
+        "saved_named_assertion_ast_reused": true,
+        "blocking_reasons": [],
+        "execution_authorized": false,
+        "new_h4_own_credit": 0
+      },
+      "independent_source_release_review": "r0-r8-release-review/independent-review.json; static eligibility only, no native claim",
+      "source_review_catalogue_sha256": "1938efe1246d380857f91d940993a32d0333dc58ff1e7d92b9927458c1383861",
+      "recheck_restored": true
+    }
+  ],
+  "source_reviews": [
+    {
+      "catalogue": "r0-r8-release-review/catalogue-cef-strict.json",
+      "sha256": "1938efe1246d380857f91d940993a32d0333dc58ff1e7d92b9927458c1383861",
+      "review": "r0-r8-release-review/independent-review.json",
+      "review_sha256": "aef68754ce6f94d630da1da809f82f614d5336935873517255ef56b923140866"
+    }
+  ],
+  "fresh_credit": 0,
+  "root_release_scope": "Unexecuted original scoped faults and retained named financial/control oracles only. Source reviewers read current actual producers/fixtures; root verifies exact payload/provenance and current source pins. All previous302 and all57 attempted rows excluded. Semantic exceptions, composite payload debt, missing anchors/selectors and metadata exclusions not promoted. Native baseline/import/profile/collection/restore and independent actual cause review required. No Phase4 acceptance inferred."
+}

@@ -161,6 +161,27 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: B6 typed coordinator CLAIM.
+  SAME PR13, no new lane/memory. handoff_audit owns exact8paths: supervisor/__init__.py,
+  supervisor/runner.py, supervisor/env.py, tests/unit/brain/test_runner.py, test_env.py,
+  test_prep_grok.py (package census only), architecture/rules/scope_brain.py,
+  architecture/test_tripwires.py (one B6 package-opening control ONLY AFTER kr4_review explicitly
+  freezes/releases its E0 version; reserved pending release, no concurrent edit).
+  Afterclaim+sync implement real bounded component: fixed provider/account nativeBrainCallRequest,
+  failclosed admission/model/version/tree-pin/deadline, constant-only env, typed execution port
+  receives original request only, validates nativeBrainCallResult/correlation and no retry/account
+  selection. Missing backend/handshake/pins refuses; no fabricated trusted/attested booleans.
+  AMEND6: runner never spawns decisionCLI, reads ai-owned0700authhome, owns authoritativelimits,
+  or sendsattestframes. Execution/bytecustody/limits stay in missing SI6A attestd/IMAGEbackend.
+  No process/socket grants. Fakeport tests are component evidence, never operational attestation
+  or authenticGrok tool observation; S09 and B6 runtime/fullphase acceptance remain OPEN.
+  Grok13 checkpointb3ab9a91: nativeLinux3.14.8 actual145PASS/0fail/0skip,1223files unchanged;
+  raw35a344439c264a783772a9d9919777e07886587042707007433bce6ac719fcd3.
+  Corpus27 saved now:7CAPTURED/20SYNTHETIC,83oldJSON bytes/old3matrixcolumns exact; missingS09
+  explicitly retained (110actual/111required), no skip/N/A/success replacement or corpusacceptance.
+  Its focused native outcomes remain pending, no reason to replay145unaffectedcases.
+  Existing H4/R9/residual234/H3177/R14/KR6foundation evidence reused; P4 jobs75901/94629 continue.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: Grok programming checkpoint on SAME PR13.
   Preserved Kimi draft continued: 13 exact source/test paths sealed (parser3/prep4/spec-config6).
   Real fixes: contradictory status refuses UNKNOWN, ambiguous multi-model attribution refuses;

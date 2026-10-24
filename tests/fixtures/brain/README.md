@@ -2,7 +2,9 @@
 
 One JSON file per provider and scenario of the S01-S26 matrix (brain plan task B5), for the
 providers `claude_cli` (Claude Code 2.1.292), `agy_cli` (Antigravity agy 1.3.5) and, since task
-B13's Codex slice, `codex_cli` (Codex CLI 0.162.1), plus the CAPTURED controls (`k01`, `k02`).
+B13's slices, `codex_cli` (Codex CLI 0.162.1) and `grok_cli` (Grok CLI 1.0.52), plus the
+CAPTURED controls (`k01`, `k02`). The Grok S09 cell remains an explicit missing implementation
+dependency, as described below; this corpus does not yet satisfy the full four-provider matrix.
 `tests/unit/brain/test_fixture_conformance.py` runs every
 file through `trader_domain.brain_cli` and checks the outcome it names, its provenance and that no
 secret is in it; the fake CLIs of task B6 replay the same files. The tests never read `.cache`.
@@ -51,3 +53,34 @@ copied.
 model grammar) or `not_applicable` (a cell that cannot occur for that provider, with the reason).
 Each output line is stored as one string; the stream is the lines joined with a newline after
 each. `stop` is the runner's own stop (`brain_cli.RunnerStop`), `now_utc` the injected clock.
+
+## Grok B13 continuation
+
+The Grok directory contains 27 prepared cells: S01-S26 except S09, plus K01 and K02. The 83
+existing Claude, Gemini and Codex JSON files remain byte-for-byte unchanged. Each Grok matrix
+expectation was typed independently from the plan and capture facts. These additions have not
+yet received native conformance acceptance.
+
+The source is the retained, sanitized `.cache/brain-design/captures/grok/` directory. CAPTURED
+S01 uses `02c-strict-tools.txt`; S02 uses `03a-schema-conflict.txt`. The captured S02 answer
+`{"ok":false,"n":0}` satisfies the enforced JSON schema despite the conflicting prompt, so the
+CLI outcome is an answer (`None` reason); task B2 owns semantic grounding. S11 uses the actual
+signed-out `grok models` stdout in `s11-signed-out-models.txt` (2026-10-24), not a guessed call
+error. K01 and K02 use `01-status-models.txt` and `05-version.txt`. S18 retains the empty output
+and outer timeout exit 124 from `03b-schema-unsatisfiable.txt`; S24 uses the actual stdout,
+stderr and exit 2 from `04-invalid-flag.txt`. Each CAPTURED file records its source digest.
+
+The retained B5 redactor removes UUIDs, session/request ids, tokens and captured cost figures.
+Grok cost ticks and reasoning summaries are also replaced explicitly, and JSON whitespace is
+normalized. No account or credential file was read. SYNTHETIC cells name their derivation;
+captured status wording reused in S10 does not become a captured signed-out call. Call sign-out,
+quota, throttle and overload response shapes remain uncaptured and classify as `CLI_ERROR`
+without a quota-reset claim. S25 is N/A only for the absent typed API-method field in this
+captured account-status route. It does not claim that Grok CLI cannot support API keys.
+
+S09 remains required as `LOCKDOWN_VIOLATION`. The captured Grok envelope exposes no tool event,
+and the current runner/watch implementation does not yet provide the genuine typed bridge
+needed to replay such a violation. No S09 file, CAPTURED tool event, N/A outcome or successful
+answer is invented. The completeness assertion therefore expects 111 files while
+the current corpus has 110; this debt must close through the actual B6 product path before
+full corpus acceptance. The tests never read `.cache`.

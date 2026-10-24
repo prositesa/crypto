@@ -1,0 +1,1042 @@
+{
+  "schema": "h4-root-exact-r0-eighteen-qualification-v1",
+  "peer_sha256": "8cb81bf255112f33e1e570b46f0b53ac031e7e59c074ee3d2e8ba9cd013e41f3",
+  "root_review": "Root read all18 exact valid-fixture causal summaries and native classes/edited frames, plus both value-dependent parameter-ID diffs and actual c1/c2 trace evidence. All original named tests detect exact scoped faults in CALL phase with valid original GREEN settings/source. Two dynamic-ID changes are exactly induced enum value spellings, same test function/count/allotherIDs, with real c1 and fixed c2 assertions; no missing selector or broad collection waiver. Numeric Hypothesis groups are bound to exact printed native AssertionError children plus literal golden failures. Other constructor/parser/config/cardinality/zero-denominator/refusal contracts retain actual raw exceptions. RawINFRA and actualassertionfalse preserved, no generic exception registry, test rewrite or invented completed later assertion.",
+  "rows": {
+    "R2.R2-M2": {
+      "path": "src/trader_domain/risk_codes.py",
+      "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+      "mutant_sha256": "64d865a5ab6e2ff79c0a78b4ad746d579bc5b9cb02635730cd092e81fb4e9076",
+      "primary_nodes": [
+        "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code",
+        "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+      ],
+      "kind": "COLLECTION_VALUE_ID_DRIFT_WITH_ACTUAL_ASSERTIONS",
+      "reason": "The single EXCHANGE_DEGRADED enum value is re-spelled. The corresponding parameter id changes to EXCHANGE_DEGRADE; all other ids/counts are unchanged. Both actual enum-name/value assertion and fixed c2 catalogue assertion fail. No missing selector, setup/import error or arbitrary inventory waiver.",
+      "collection_difference": {
+        "baseline_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADED]"
+        ],
+        "mutant_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]"
+        ]
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]",
+          "AssertionError",
+          "3a3e04081ece4a2938f17506c338e9a9cb28c638f8258d8da3b8b3033b1204dd",
+          "d9797c50070e0153d17a0a7781981b2d6eec576f95d8d3386c5665ddcdae64dd",
+          true
+        ],
+        [
+          "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+          "AssertionError",
+          "efd6e80bd16be81acfc42f2987335338077c8dce40c001c7fdc4b5ac8a122d5c",
+          "2215b2160096972129ee7a34224f810f25b3d9b03275a492be979792c28fc059",
+          true
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R2.R2-M2b": {
+      "path": "src/trader_domain/risk_codes.py",
+      "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+      "mutant_sha256": "30b05b78f4f21d97bdf868f2c4a19caea1686d94812b67dd6113e255b8136ff3",
+      "primary_nodes": [
+        "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code",
+        "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+      ],
+      "kind": "COLLECTION_VALUE_ID_DRIFT_WITH_ACTUAL_ASSERTIONS",
+      "reason": "The single STALE_MARKET_DATA value is re-spelled STALE_DATA; exactly one parameter id changes with it. Real c1/c2 call assertions detect the spelling. Retain raw collection-drift INFRA until exact per-row policy review, no generic normalization.",
+      "collection_difference": {
+        "baseline_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.STALE_MARKET_DATA]"
+        ],
+        "mutant_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.STALE_DATA]"
+        ]
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.STALE_DATA]",
+          "AssertionError",
+          "fc015f1a2859adf966605ded0a8cdecd4019e7e8fc026edea88d6907c47de9ff",
+          "fd936724c320a6f4196b54c84dd5598e66559431e549a847cd5fd53b692560ec",
+          true
+        ],
+        [
+          "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+          "AssertionError",
+          "363e09db72669747206865028418dbb120a6c5dc0ea9cadcf86d361aed017670",
+          "205636792b02afb7e023dd60fd80310d789ef80041d006e9eda8cc90e7c59d7d",
+          true
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R2.R2-M7": {
+      "path": "src/trader_domain/risk_codes.py",
+      "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+      "mutant_sha256": "970ce9804f0b2a271f7eebcf09913dc39f61e6e28e97a8225081eaba803bce6f",
+      "primary_nodes": [
+        "tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book",
+        "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back"
+      ],
+      "kind": "MIXED_ASSERTION_AND_VALID_BASELINE_MODEL_FAILURE",
+      "reason": "Inverting KELLY_NO_EDGE book classification fails the original exact CodeKind assertion and invalidates two formerly valid PAPER/LIVE RiskVerdict constructions. Native ValidationError is during the named positive call, not import/setup. No claim later readback assertions execute.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book",
+          "AssertionError",
+          "541aef247bca583563edea94dc1d591ceb2616a63be1ac2204b004d26e1895bb",
+          "a933e5be54b2618265721519732a00041e1047951f3a6d324a713edb44b57151",
+          true
+        ],
+        [
+          "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER]",
+          "ValidationError",
+          "a790bd9421c2b09f724094824e1577e9ab63e0bb7c90363915818f44d779e24d",
+          "fe98eb7d9ed4325fd76cb5cfa3b0574362aa898833f4c80a81324540dff1d74d",
+          false
+        ],
+        [
+          "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE]",
+          "ValidationError",
+          "39690a5e887cc2ebac444655c409684b131c253067780021aadff3607951a1d7",
+          "d0354c5b05c36687f2a32f00c72b687aa53b226a44b3293a3e97406c148b70ec",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R3.R3-M1b": {
+      "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+      "base_sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+      "mutant_sha256": "15aea6a0bce9fe1e682b8b1d2e7320d9bd86080ffdde12c137cd90787423b8af",
+      "primary_nodes": [
+        "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read",
+        "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none"
+      ],
+      "kind": "MIXED_SOURCE_ASSERTION_AND_VALID_BASELINE_PARSER_FAILURE",
+      "reason": "Adding a required read of intentionally ignored maintMarginPercent makes eight original missing/None/garbage ignored-field positive parse calls raise symbols:none_parsed. Separate named source-field assertion actually reports maintMarginPercent. Both are original witnesses, not a transplanted/private constructor failure.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "5039aea8f59b49eadfd7a04216ba80d76b697f7b273bfa235479a13377f18dca",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "20be8346f01dddf7f9a6941e1d9aff2bde0ccd486e8320f84af6d697a13560aa",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "7c473e72e06711a4d387e942fc3abf407b537e7e87baad62a75d403e06c77796",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "08fdec8832293b91b3eeaa2ee18f3bfa03adf84c22d950080fb232ec5d002724",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "9514ccaddf5c824da943b59bb981040ad441ec72d380bf7197bc4ed053707375",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "e44d5fc310b9176094b0f58f72486ac79603e69f5675f44c55b937c254d96bb7",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "e5cdcff39fc79a5f8eb2409581f43f51188095bae1f1a2b9236bd9376e18fbaa",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "099869be1a913d79ccfb520f154cb4e3e6a7c3d4059846853ae3e45ff1d58ac8",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none",
+          "AssertionError",
+          "08c62cc955f19a2448fece78f33576a01ff37b527c1786bfe4302b8095ea1ef5",
+          "c9cbc2817720bf79cabf4e3cdba34c9cdf3aa3089005910b4a958d3793a808f9",
+          true
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R3.R3-M2": {
+      "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+      "base_sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+      "mutant_sha256": "678378624e467489fb8e65c0b73e25e0438e11355f8382a62599ddf12ee2487d",
+      "primary_nodes": [
+        "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+        "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time"
+      ],
+      "kind": "VALID_BASELINE_PARSER_CALL_FAILURE",
+      "reason": "Requiring MIN_NOTIONAL on COIN-M destroys valid native COIN-M/quarterly parsing. Both selected positive parser calls raise exact ParseFailure symbols:none_parsed at the no-rows branch; no fixture/setup fault.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "341e31a52059e418a211dd336d984021a2028ebb82158bcb9ce50471d96bbe2c",
+          false
+        ],
+        [
+          "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time",
+          "ParseFailure",
+          "09a8da1f0fb025db869eb1b76e9f0cb176f351cf0d3611322e3e9fb4b67b5ce0",
+          "0f051b8b00ec55b23e99cb13510001470407dec214134a049f3e5d036a81eb05",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R3.R3-M14": {
+      "path": "src/trader_domain/risk_ports.py",
+      "base_sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "mutant_sha256": "c50785b777a70b63ee005a0a389ee27cf118489702c8d36109bc38cfa21b034c",
+      "primary_nodes": [
+        "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval"
+      ],
+      "kind": "VALID_BASELINE_DRY_RUN_MODEL_CALL_FAILURE",
+      "reason": "Removing 'not verdict.dry_run' from the approval-presence equivalence makes the valid dry-run GateAnswer(verdict=dry,approval=None) fail construction in the first equality operand. This proves a dry-run schema/availability regression, not that an executable dry-run approval was successfully created later.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval",
+          "ValidationError",
+          "ac7769619adb33f593881cee1c3ee471d3bfa9919520d30e97a6f68d729ac453",
+          "061462fa216629ae0d66638e44c92f2b5c07297a85fa835d1b3692717d3e4d78",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R4.R4-A1": {
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "mutant_sha256": "d69b8a3aae31c6a702d0742f14bfa192529ad5a3159c7cf351906e31d4820191",
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+      ],
+      "kind": "ORDINARY_NUMERIC_ASSERTIONS_PLUS_ASSERTION_ONLY_HYPOTHESIS_GROUP",
+      "reason": "Removing Bybit extra-margin fee adjustment directly fails both BY3/BY4 golden LP literals. Hypothesis also emits an ExceptionGroup with exactly two printed native AssertionError children (NONE/PRICE status and exact Fraction/tick root). Strict wrapper classification remains INFRA; no general ExceptionGroup acceptance proposed.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]",
+          "AssertionError",
+          "10bc8134392bdb0427242df23e0406d3cc81ef1f5497a83e6202dc319a749bcc",
+          "51521ccfe77626b8a912ecaba82c7a371d928f857c9c3ce7f0dd124471673fc0",
+          true
+        ],
+        [
+          "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]",
+          "AssertionError",
+          "4834c0871df758c18e1f0bb869827855077638fda23dfcb3c71a18f6d2022286",
+          "66e6fb49bc2255fe5b8ff8474723ded9b0a226799ee1c7e46f63beb88d34c14b",
+          true
+        ],
+        [
+          "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+          "ExceptionGroup",
+          "87b70b3a6406840f63145cd94540a29d9dc0600a5c3f5ff3195d25d18fcd00fa",
+          "915660316cccd5cfec90ec1449281e28886c9826f9bb6648e4a2ca4432911627",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R5.M-ceil": {
+      "path": "src/trader_domain/risk_stats.py",
+      "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "mutant_sha256": "b85a0e892be1b55298a2c7b34ec017fd6b571db668ea06660721147b97d91066",
+      "primary_nodes": [
+        "tests/unit/risk/test_stats.py::test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil",
+        "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four"
+      ],
+      "kind": "ORDINARY_NUMERIC_ASSERTION_PLUS_NATIVE_ZERO_DENOMINATOR",
+      "reason": "Changing k ceil to floor produces actual captured-book k7 versus expected8 and k0 on the short 0.95 golden. The latter divides an exact Fraction by0 inside _fhs_tail. Real native arithmetic regression; not fixture division or setup.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_stats.py::test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil",
+          "AssertionError",
+          "43eb0d7f7cec78d166532311286cd93b630de5415666bc4482e74dac18640e4e",
+          "6729212e7bec2cb597b19ddbfefe483ee745920bfbd967c146c4aec06190c92f",
+          true
+        ],
+        [
+          "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four[0.95-5-1]",
+          "ZeroDivisionError",
+          "3ddaf4f7388e78f84b9d239093535558ff9bbd9f037bb7a40c7ab8d70fc58afb",
+          "1bf5e30421c79633556b76806705c1551c692409979d0ca4af94ce97bac8061f",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R7.R7-COLL": {
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "5ae76f1b4ed5e1fdacd03f7d494bbdcf0fa841acdfe57388c2a91bcc6f3bdb6f",
+      "primary_nodes": [
+        "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress",
+        "tests/unit/risk/test_book.py::test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta"
+      ],
+      "kind": "VALID_BASELINE_RETURNED_EXPOSURE_SHAPE_FAILURE",
+      "reason": "Discarding _collateral rows returns an empty native collateral_coins() result. The original one-row tuple-unpacking witness raises ValueError(expected1,got0) after metrics_of returns; the repeated selected test fails the same way. This is returned-book-shape evidence, not invalid private fixture construction.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress",
+          "ValueError",
+          "b29233329a9761edc2d0c5042818bd944006f169ac1296c3449b83d7ec5eab1a",
+          "d00f10e49e146315bfab247b968d50c0464d011ee34e8f3d1a74c936cdbea668",
+          false
+        ],
+        [
+          "tests/unit/risk/test_book.py::test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta",
+          "ValueError",
+          "b29233329a9761edc2d0c5042818bd944006f169ac1296c3449b83d7ec5eab1a",
+          "d35f5ed94c3d492a29556938b1933bfa24a2f76b88f53ccb4c02e0439b70fd01",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R1.R1-M3c": {
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "mutant_sha256": "022a93f2d2d064ccdd34657098dff32555ca382d70294c4d1d3b106cfc7f5574",
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4",
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+      ],
+      "kind": "VALID_BASELINE_CONFIGURATION_EQUALITY_FAILURE",
+      "reason": "Changing ordering '>' to '>=' rejects legitimate equality in defaults/valid SYSTEM-H configuration. All59 actual failures are named call ConfigError CONTRADICTION, from native settings loading. No setup/import errors; does not prove any wrong SYSTEM write was accepted.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "6b2ecf41a27e53d7474592d00184990c2cf36a24f2e34f5e6ef348ff65a414e8",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_invalid_trip_count]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "6d58ae54e02cbd6780544c99b2d469fbd1a11a672759142dbcbb2d583d3656a6",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_malformed_trip_count]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "29109884a3deb3fde10a50993a17bd2fe59ea5c31dede26abdef56dfa3b0c40d",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_families]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "5269812908eb8c7cf957463194305508b9e2cde847b342f7ae79bd86de54cdc7",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_margin_types]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "fde44658504cdde19a072120a9879c43256d28f84492e245250edc0cdeb843c2",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.controlled_live_capital_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "002c3211ca69d077da22e5910eeb4089e7303fa29bfbaf126c83a4f110730362",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.daily_loss_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "ba3fd9a05aa11e32546ca1cbc5a4c55b5ba0ec01dfa3d30da26eb34a48212e37",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_episodes]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "01cb0000c407110fec67c646ff9d5f54648a18039ce47c6e26feae9a8b6c6a69",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_s]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "90c723343cf7b661a9e9311f44c0b497c94f6927d36e9fe9a87a7c32897389ec",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.drawdown_breach_action]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "17e90b0956b74ac8c716c500948aa15fa06802cc324b9633335a5e2fd55e127a",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.engine_fault_trip_count]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "4c8f494761af594e2daa7611e7b934ad1f0f46fe0e16d699d95f131d5a1edb98",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_leverage]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "2c3b4cef572205419d71aa658312ecaec36ed79d1c2d9ba1437f8b1f2c0ec50d",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "b8ca49d16ee7b4e2e980362a47f93cb3cc797d6f0b5fa9014c4e64b1a9a6aa08",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_spread_bps]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "039745f8480be40aedc2be1ea3bd5a7f4d5d08f314f1fc0a1f1345d39c9c7f24",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_leverage]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "ea4de8e39c130505ea2691787167008c192fc2051591ad458133920d645120cd",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "2f11ad70f3e3e142b12153cffc64fadd369c7670c8c6b903b9153c29966d1352",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "1438337923bd99f6bb40ba60d94b24da31d9ab5b802c1ece93d1951e37a1684b",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_leverage]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "aedae068929a24d9edcb15d38886b2c0213be5e190514911055587d66dca4418",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "91f8a9d72fae0c1fd77936701f83cc377b2d9ca70f62b06622b3a7aef5eeeee2",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_spread_bps]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "a1eb2a86b6e8bf99159c970352ef12c86f7309280d3a5ae2b25609250c3c2edc",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_leverage]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "914ba340f46e279a98b07d236331ea1aaee6a6fe56a770280cf5ae4fc6cd0c05",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "3db211ee724278bac8cdb3bf4cd14d50c2e06eda3cf320abbdf3d881eebeecdf",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_spread_bps]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "fc79a14d141b0bcb012203e8747c58da25672cea5933f24e894f2ebb30df28e0",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_leverage]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "466e8821ba7c75dcb2f9cb0c9400998583d5ddace8f122f3d75775467dc92f2f",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "3adbb64b532d8f1aae1a85f901087d1a061573921c151780344104d7ca834f72",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "1f2cf5e82682bcd4cce19de984b8c1c04becaa0b49186386f3d4585fd2103ace",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.initial_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "e189e5febd43fc9f58e260c690c3c8ac995425df4f0263b1d00aab9ad7a14280",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.kelly_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "ec1f5462c65ca5b8e9df7478cb8b0d9446acd59cae38c90ef468a674bf20b20f",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "c6e685253d6536629c3b6383bf557fac2a546175d9d0f0d07b123f6888fcb109",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_window_s]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "34175a0aefdc061a06c13aacbb41bdf17349a1334dcd6bd3bbf0cf6fe3fb24b9",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_cluster_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "67581347ee6dac27f7dd39fe4a955a5033de73581f83923b732d7f775243e155",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_coin_collateral_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "40f83d0af5283f232611069331f03f60bcc1bf52525088e52b412bca034c7498",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_consecutive_losses]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "55782ce9b85ee84214aa945edb829d681462f53460167f6057dc82f3ed6ba403",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_drawdown_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "3ccae5a19836239f4415a3166a19b11a492a7f1712e98936f8642b883b0f5a2a",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_gross_exposure_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "8d3aaa97991363d4c6c70af7d1c7e01a424375d034e7c1b2ea5616634100c482",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_leverage]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "f89c4c900daf0b18973e83055ff5830fef7bb2d75be04d3b5909852ae0f5b24a",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_margin_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "5140914fb9b8ed4ae08e995d306174f27a132a6889d5984916ff8e55b62c1bfb",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_net_exposure_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "c45966574295fd72f370e13e9ff969db84a6cefdf8f4f7ae64f95923d1a2ae91",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_depth]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "3f4d0874f4484c838affaca343143ee6ffa5e02e00f0c71a401256383a19d6b8",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_volume_24h]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "ecb5fe16a652fb07a1bdeab9959a1a32c711af23adcc10d60d3e39baa8927e0a",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_positions]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "882644ec70bc011a32a586678227caa2147e9e8457ab19404f9fde462e84abe3",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "a55ff57a7d1b7845dc26e5385b3c5b659a91a3b9df8f773a09bcd0049009d2e3",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_portfolio_cvar_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "55eff4b2c27c4a13960c94dffff8879beb3eac7f1b29a0320236aecb1ef0b6c6",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_notional_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "1a379e863b9c3a81eaac6129f04330b3e1b78ee853bf8416a0eb6e65cbbaec03",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_stress_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "acd58da814f4cf8c58a032c2ed2dc1a26cca39e6226fa9712ef78e4aba796734",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_risk_per_trade_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "9d7ec7413fb18ebe286002f3f0ea65a806e63fa161890c7fae0f8dba5359cf12",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_sector_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "2d8abac622a8a1d2d4131a7267e666d97bd1c29ed12848141559db399f6b2b21",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_stress_loss_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "7330ca2c88d2d89c021b2ebc9111c92dec97cc8ce9c655940cfa931f09ed587a",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_underlying_notional_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "85c900a639981c1f0b04a4e1f1337a6d17b02009f538b679eb3b5a12647bba7d",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_buffer_ratio]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "60d1606fe91f7efe48040e64f220060741e2e9c14fbb1ca6920809007ca2aae1",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_distance_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "c2b2a5f7240231770bb9fb498fde84ec4a0e9d5729d09327525e0c2f548dc393",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_sigma_multiple]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "85d73d28ba555ab4fa0c6d892d59c173b1a2e4a12469c07fc5add34e398f454d",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_quote_volume_24h]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "a5cf694508b4f74a999f17a7b9791448fbc7b609f9bcb2ca12b7aa2fd1808c01",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_time_to_delivery_s]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "42240ead6b8effd9076f56d5aaca6d25227a8ac892d61a7fe3c7c71635a371ce",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.new_listing_cooldown_hours]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "869db3f27a018004041b9cc4a9dc84bc261fba63f05ac6b8b0604f4317fd37c9",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.probe_risk_fraction]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "42c0e36486e431a211f72c750d31a816a66375ac2b36e404f32f5f87d38d8343",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_closed_session_entries]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "269e4adbacdfc5700a25e8e574bcbaaf9fc9c6d558115bb6d58d88c7d58221d0",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_pre_close_cutoff_s]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "b2224484f5f4209e67c5dd4344dfc86cb4aaf94ad98728e54dd255d74f316d1d",
+          false
+        ],
+        [
+          "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.vol_multiplier_floor]",
+          "ConfigError",
+          "d487105ed35d7b65de992b7f5d063cf938d024f6a7ea22231e33db676b85efaa",
+          "48a2e1efeb8679f6a9def0c2d0e55c23475848bb297abe42c33665bd1341683a",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R4.R4-A6": {
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "mutant_sha256": "401551a35c9e2917f8714661b66581aba8af4c4700ba63faa0fa3323a9307cbe",
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+      ],
+      "kind": "ORDINARY_NUMERIC_ASSERTION_PLUS_ASSERTION_ONLY_HYPOTHESIS_GROUP",
+      "reason": "Dropping OKX extra margin directly fails the OK4 safe-tick LP literal. The Hypothesis ExceptionGroup prints exactly two native AssertionError children (exact Fraction/tick root and NONE/PRICE status). Retain raw INFRA; no arbitrary grouped-exception whitelist.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]",
+          "AssertionError",
+          "073b326ef227e2f52aedb777ccdbe65bf1487f3a242a06145f0a4e836f76cfba",
+          "65b1b922ca5142e7e7a19b1f978767aba9bda8412dae6b89b557f55a69d5e3bf",
+          true
+        ],
+        [
+          "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+          "ExceptionGroup",
+          "87b70b3a6406840f63145cd94540a29d9dc0600a5c3f5ff3195d25d18fcd00fa",
+          "c7ce9f3cac80afe602bbb9e3a689480a74d129b745274a4705692c72fd73fff1",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R0.M2": {
+      "path": "pyproject.toml",
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "mutant_sha256": "15ac02283be3cd10403b6756c8db26e57576c9bc8b2e137607f56f5ee1d52852",
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set"
+      ],
+      "kind": "EXACT_SOURCE_CONTRACT_LOOKUP_AND_SET_ASSERTION",
+      "reason": "Deleting AR-P-04-RISK makes the original exact contract lookup raise KeyError('AR-P-04-RISK') and the separate exact documented-set assertion actually fail. This is metadata/contract presence, not import/compilation/bootstrap failure.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+          "KeyError",
+          "219eb72ee54d78975606c3c111a6cdd020bdcb65773ffeb64c4c48d89d204d29",
+          "e49ad5f0524a352028b7bd332af7c5d681e3751b421c29a90902d2c29cd2622b",
+          false
+        ],
+        [
+          "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+          "AssertionError",
+          "1f11cf90384b44c2ee66c4ff3abda069e175d237312233b1d64b5e433d185dc7",
+          "ef1b4db52f3af2bbfe3271596d971b3e16cf188088c9aa4691e449d1de666641",
+          true
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R1.R1-M1": {
+      "path": "src/trader/config/registry.py",
+      "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "mutant_sha256": "29fd356862921dd506c8b0c1d7c13cbd11288a46b444b9a7e07518480943a1ae",
+      "primary_nodes": [
+        "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+        "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai"
+      ],
+      "kind": "MIXED_NAMESPACE_ASSERTION_AND_VALID_REGISTRY_REJECTION",
+      "reason": "Changing risk.limits namespace to classA/AIWRITE fails the exact GLOSSARY class-H assertion and causes two native registry reads to raise ConfigError REGISTRY_INVALID on row/namespace disagreement. It proves namespace contract failure and fail-closed refusal, not successful AI access.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]",
+          "AssertionError",
+          "df1dee3319c0dd4a392d8dd48ad8d360f18eb40613107257a1978c4ad5ccbb73",
+          "91a10285e873774f67914bb9ea84abcd6f9fb7ab5c71d1e39ef8e9f59acb9a74",
+          true
+        ],
+        [
+          "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]",
+          "ConfigError",
+          "3bb4321028cb96c360d8a67cae94330253fe3c707da861688bd530565734559a",
+          "3d165f09f6aa64cd624334fe522fb6a91fb1bc5e750416c31eb8e154d74a6b9a",
+          false
+        ],
+        [
+          "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]",
+          "ConfigError",
+          "3bb4321028cb96c360d8a67cae94330253fe3c707da861688bd530565734559a",
+          "147a7ed05a33565b0edf84c99ea6e5313552d03b0047ab049d6fd3e06875c809",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R2.R2-M6": {
+      "path": "src/trader_domain/risk_intent.py",
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "mutant_sha256": "24d5579047ddae9aee050efbe259e3223b40c68aa2338b36d5ef52f3fef504ff",
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly"
+      ],
+      "kind": "VALID_BASELINE_EXACT_JSON_CALL_FAILURE",
+      "reason": "Removing parse_float=Decimal creates floats for otherwise valid JSON numeric recorded fields. Native parse_intent_json wraps validation as IntentSchemaError with raw_confidence/risk_reward/expected_value_r float_refused. This occurs in the original positive exact-number parse call.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly",
+          "IntentSchemaError",
+          "86242a16fed063cc5432cc2668949cd6d51eb2affbdb35d6586e784f65c8b963",
+          "6cb3c7554b18aeab4e53cc6318140744530db19f4788abc0beb6cbfa0258318c",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R4.R4-M18": {
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "mutant_sha256": "73b1c4451d91fc7a258b77ac2adf03b33fa578ad79edc926cfadc54445a4422b",
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+      ],
+      "kind": "VALID_BASELINE_NATIVE_ZERO_DENOMINATOR",
+      "reason": "Allowing denominator==0 reaches numerator/denominator in the native inverse1x-short liquidation root. Four selected golden/property executions raise exact Fraction(1,0) ZeroDivisionError; original inputs were valid baseline NONE cases.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-1x-short-no-price]",
+          "ZeroDivisionError",
+          "3ddaf4f7388e78f84b9d239093535558ff9bbd9f037bb7a40c7ab8d70fc58afb",
+          "cc32ae328cb881300709fc38129feba246f82193f449867efb0c336ace23de04",
+          false
+        ],
+        [
+          "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C5-WORKED-btcusd-perp-short-1x-no-price]",
+          "ZeroDivisionError",
+          "3ddaf4f7388e78f84b9d239093535558ff9bbd9f037bb7a40c7ab8d70fc58afb",
+          "4b928ab703fde5e777d465240298866e9962a681115a896bf546b134382e64ff",
+          false
+        ],
+        [
+          "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-1x-short-no-price]",
+          "ZeroDivisionError",
+          "3ddaf4f7388e78f84b9d239093535558ff9bbd9f037bb7a40c7ab8d70fc58afb",
+          "b696919997cda83a74a628dd0c464cd95431f0b72fdb8335f9507dfc153d8f36",
+          false
+        ],
+        [
+          "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C5-WORKED-btcusd-perp-short-1x-no-price]",
+          "ZeroDivisionError",
+          "3ddaf4f7388e78f84b9d239093535558ff9bbd9f037bb7a40c7ab8d70fc58afb",
+          "b6f8d8e4152c02f91e6552d45abadbb1b7518b4494f23f3551427db3b8574845",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R7.R7-O9": {
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "5c157717d8964c8b33e76c6e20ca35bd54daea134726c8b7605c9feabe116946",
+      "primary_nodes": [
+        "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move"
+      ],
+      "kind": "VALID_BASELINE_NATIVE_NEGATIVE_RISK_REFUSAL",
+      "reason": "Letting a crossed profit-side stop produce a negative move sends native negative risk into Exposure validation. The independent nonnegative invariant raises BookError RISK.CALC_FAILURE:risk must not be negative. It proves the stress-fallback contract was lost; no accepted negative-risk exposure is claimed.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed]",
+          "BookError",
+          "3ca2ab3598c21fd28a95ec1e7adf078f1b987c9856ab83410b220efde9782f42",
+          "61246e7740351450445f304876c60a8fe1dd8f0721222584b9e544835e29e36c",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R8.R8-M71": {
+      "path": "src/trader_domain/risk_state.py",
+      "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "mutant_sha256": "08e1e6206f0f764daf44424bc85a6e2e287aa9b62b3efcc8c3fe2a6b265b14ad",
+      "primary_nodes": [
+        "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero"
+      ],
+      "kind": "VALID_BASELINE_ZERO_NAV_STATE_CALL_FAILURE",
+      "reason": "Replacing exhausted-day blocked handling with StateError causes the native second evaluate_trips call across midnight at zero equity to raise 'zero day-start NAV'. Original baseline must remain blocked without division; later latch assertions do not execute under mutant.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero",
+          "StateError",
+          "4c7e1146d92bb94c5c0faa6104321c3617425aa8dc41b3bb0ff2fd2e6ecc8bda",
+          "2d140024e88fa8a6a3d4f2c12a7dd2736373889370a72b2a8613ed4ebafc89bb",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    },
+    "R8.R8-M72": {
+      "path": "src/trader_domain/risk_state.py",
+      "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "mutant_sha256": "9064580d78c14fc81d50d5bbbfbe36edfdaffa2100bb5c78206ab65ead098c23",
+      "primary_nodes": [
+        "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive"
+      ],
+      "kind": "VALID_BASELINE_WITHDRAWAL_MODEL_CALL_FAILURE",
+      "reason": "Adding reference_capital>0 invalidates two legitimate NavLedger.flow withdrawals whose reference capital is0/-50 while units/equity remain valid. Native model_validate inside flow raises exact greater_than ValidationError, not a fixture constructor failure.",
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "actual_failure_signatures": [
+        [
+          "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal0]",
+          "ValidationError",
+          "2867bd3e316653d53608f5e722774c97051d6725495eb84ef252f671dcdd8040",
+          "557ef85e122fb53afad20684d61ccb6ae1f8c0be533c15663d6875f0a74179f3",
+          false
+        ],
+        [
+          "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal1]",
+          "ValidationError",
+          "2c25abe3cd295fe4a8623a130e54f974bc51a3dd54cc38a55745744001cd8a83",
+          "09de441e6248cd199653ad07da7f4e36bde98cc793c19344aa190936d8fefc4d",
+          false
+        ]
+      ],
+      "raw_status": "INFRA"
+    }
+  },
+  "phase_acceptance": false
+}

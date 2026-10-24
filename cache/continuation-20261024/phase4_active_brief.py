@@ -1,7 +1,8 @@
 from pathlib import Path
 import json
+import sys
 b=Path('C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/h4-execution')
-for label in ['R11-165-SCRATCH','R0-R8-205-ALL-CEF','R11-COMPOSITE-8-CEF','KR1-CTX4-CEF']:
+for label in sys.argv[1:] or ['R11-165-SCRATCH','R0-R8-205-ALL-CEF','R11-COMPOSITE-8-CEF','KR1-CTX4-CEF']:
     p=b/'runs'/label/'results.json'
     if not p.exists():print(label,'NO_NATIVE_RESULTS');continue
     d=json.loads(p.read_bytes())

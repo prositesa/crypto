@@ -7,13 +7,19 @@ from typing import Any
 import pytest
 
 from tests.unit.risk.family_support import family_case, family_spec
-from tests.unit.risk.input_support import make_bybit_spec, make_coin_m_spec, make_okx_spec
+from tests.unit.risk.input_support import (
+    make_bybit_spec,
+    make_coin_m_spec,
+    make_okx_spec,
+    make_spec,
+)
 from trader_domain import risk_book, risk_verify
-from trader_domain.contract_family import ContractFamily, QuantityUnit
+from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_verify import approval_pool_requirement_usd, verify_approval
+from trader_domain.venues import MarginModel
 
 D = Decimal
 LONG = PositionDirection.LONG
@@ -184,3 +190,28 @@ def test_original_collateral_fraction_is_validated_before_copy(forgery: str) -> 
     raw["collateral_usd_price"] = index
     with pytest.raises((TypeError, ValueError), match=r"exact|constraint"):
         approval_pool_requirement_usd(**raw)
+
+
+def test_kraken_has_no_documented_independent_pool_budget_even_with_complete_arguments() -> None:
+    spec = make_spec(
+        venue=ContractVenue.KRAKEN_PF,
+        symbol="PF_XBTUSD",
+        base_asset="XBT",
+        quote_asset="USD",
+        margin_asset="USD",
+        min_notional=None,
+        step=D(".0001"),
+        min_qty=D(".0001"),
+        market_step=D(".0001"),
+        market_min_qty=D(".0001"),
+    )
+    assert spec.margin_model is MarginModel.KRAKEN_PF
+    raw = arguments(spec)
+    refusal = None
+    try:
+        approval_pool_requirement_usd(**raw)
+    except ValueError as error:
+        refusal = error
+    assert refusal is not None, "KRAKEN_PF was given an undocumented independent opening budget"
+    assert type(refusal) is ValueError
+    assert "KRAKEN_PF" in str(refusal) and "pool cost" in str(refusal)

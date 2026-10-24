@@ -242,7 +242,9 @@ def approval_pool_requirement_usd(  # noqa: PLR0913 - original independent quant
             cost = _up(n / min(assumed, mark) + n * max(_ZERO, -sign * (1 / price - 1 / mark)))
             return index * cost + fee * n
         return _up(q * assumed + q * max(_ZERO, -sign * (mark - price))) + fee * q * assumed
-    return n * (1 + fee)
+    if model in {"BYBIT_LINEAR", "OKX_SWAP"}:
+        return n * (1 + fee)
+    raise ValueError(f"unsupported pool cost model {model}")
 
 
 class _RawGates:

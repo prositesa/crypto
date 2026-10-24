@@ -1,0 +1,83 @@
+{
+  "status": "OFFLINE_FOUNDATION_FOCUSED_GREEN_INDEPENDENT_REVIEW_PENDING",
+  "scope": "Preparatory KR6 classifier and injected-clock budget only; NOT full KR6 acceptance/runtime adoption",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+  "files_sha256": {
+    "src/trader/adapters/kraken/outcomes.py": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+    "src/trader/adapters/kraken/budget.py": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+    "tests/unit/adapters/kraken/test_outcomes.py": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+    "tests/unit/adapters/kraken/test_budget.py": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+    "tests/unit/adapters/kraken/data/README.md": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+    "tests/unit/adapters/kraken/__init__.py": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1"
+  },
+  "functional": {
+    "distinct_pass": 117,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "initial_run": "117PASS",
+    "changed_outcomes_and_429_final": "82PASS",
+    "reuse": "35 unaffected budget cases retained; budget kernel byte-identical and test Unicode escape cleanup AST/old-SHA equivalence proved",
+    "mutation_restoration_recheck": "1PASS, no extra distinct credit"
+  },
+  "static": {
+    "ruff": "PASS 5files",
+    "format_check": "PASS 5files",
+    "strict_mypy": "PASS 5files"
+  },
+  "mutation": {
+    "status": "BASELINE_GREEN_MUTANT_ACTUAL_FAILURE_RESTORED_GREEN",
+    "node": "tests/unit/adapters/kraken/test_budget.py::test_http_429_stops_the_shared_public_pool_for_600_seconds",
+    "baseline": "pytest-outcomes-final/junit.xml",
+    "baseline_result": "82PASS includes exact429 node",
+    "mutant_result": "1FAIL 0ERROR 0SKIP; native BudgetRefusal not raised",
+    "restored_result": "1PASS 0FAIL 0ERROR 0SKIP",
+    "mutant_returncode": 1,
+    "restored_returncode": 0,
+    "original_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+    "mutant_sha256": "191218e6bf92c2a2d02e24d04ccd7422303142e4ec9f2d9446e42d3cbea61e49",
+    "restored_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+    "source_restored_byte_exact": true,
+    "scope": "Single own-file one-token documented429-stop removal; no new unique test credit for rechecks"
+  },
+  "fixtures": {
+    "files": 5,
+    "bytes": 12309,
+    "byte_exact_source_and_destination": true,
+    "manifest": "fixture-manifest.json"
+  },
+  "source_imports": {
+    "src/trader/adapters/kraken/outcomes.py": [
+      "re",
+      "datetime",
+      "typing",
+      "trader_domain.outcomes"
+    ],
+    "src/trader/adapters/kraken/budget.py": [
+      "collections",
+      "dataclasses",
+      "enum",
+      "typing",
+      "trader.adapters.kraken.outcomes",
+      "trader_domain.clock",
+      "trader_domain.outcomes"
+    ]
+  },
+  "preliminary_review": "Independent reviewer identified overlapping regex separators; fixed before first117PASS, malformed long-whitespace case included",
+  "historical_red": [
+    "ruff-initial/run.log: 19 genuine style findings; preserved; wrapper stdout cp1256 print failed after saving result",
+    "mutant-429/run.log: intentional K6-5 actual behavioral failure; restored byte-exact"
+  ],
+  "pending": [
+    "Independent final review receipt",
+    "Parent native Linux focused acceptance if assigned",
+    "Full KR6 remaining clients/parsers/runtime adoption and prerequisite gates",
+    "venue.kraken.public_rps registry/runtime integration belongs to later KR9; no new setting registered"
+  ],
+  "not_run": "No network, signing, account/write/private calls; no existing fullgate/ARM/P5 campaign duplicated"
+}

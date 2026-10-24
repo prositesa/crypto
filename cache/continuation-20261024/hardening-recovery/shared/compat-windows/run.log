@@ -1,0 +1,259 @@
+...........................................FF.FFF....................... [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 70%]
+........................................................................ [ 94%]
+.................                                                        [100%]
+================================== FAILURES ===================================
+___ test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750] ___
+
+available = '75', quantity = '.750'
+
+    @pytest.mark.parametrize(("available", "quantity"), [("75", ".750"), ("100", "1.000")])
+    def test_only_the_paying_pool_available_balance_can_fund_the_order(
+        available: str, quantity: str
+    ) -> None:
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        # Total sizing equity remains 10,000; the other 9,900 USDC cannot pay
+        # for this USDT-margined order. Zero fees make its pool cost exactly 100q.
+        pools = (
+            make_pool(wallet_balance=D(100), margin_balance=D(100), available_balance=D(available)),
+            make_pool(
+                asset="USDC", wallet_balance=D(9900), margin_balance=D(9900), available_balance=D(9900)
+            ),
+        )
+        case = family_case(spec, price=D(100), pools=pools)
+        assert Fraction(quantity) * 100 <= Fraction(available)
+        assert (Fraction(quantity) + Fraction(spec.step)) * 100 > Fraction(available)
+>       _assert_quantity(case, quantity, None if available == "100" else RiskCode.INSUFFICIENT_MARGIN)
+
+tests\unit\risk\test_engine_execution_caps.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '.750'
+binding = <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+        assert answer.approval is not None, answer.verdict.reason_codes
+>       assert answer.approval.quantity == D(quantity)
+E       AssertionError: assert Decimal('0.749') == Decimal('0.750')
+E        +  where Decimal('0.749') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='46fe652bf3dca7295989e374b69a57e05455afc95...2acba850bf1f51591677dd20240a9f1033'), approval_hash='248916874914848673e1393d0b05ea4c87b426188637341271f2b5d3b0354000').quantity
+E        +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='46fe652bf3dca7295989e374b69a57e05455afc95...2acba850bf1f51591677dd20240a9f1033'), approval_hash='248916874914848673e1393d0b05ea4c87b426188637341271f2b5d3b0354000') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='248916874914848673e1393d0b05ea4c87b426188637341271f2b5d3b0354000'), protection_approval=None).approval
+E        +  and   Decimal('0.750') = D('.750')
+
+tests\unit\risk\test_engine_execution_caps.py:58: AssertionError
+__ test_only_the_paying_pool_available_balance_can_fund_the_order[100-1.000] __
+
+available = '100', quantity = '1.000'
+
+    @pytest.mark.parametrize(("available", "quantity"), [("75", ".750"), ("100", "1.000")])
+    def test_only_the_paying_pool_available_balance_can_fund_the_order(
+        available: str, quantity: str
+    ) -> None:
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        # Total sizing equity remains 10,000; the other 9,900 USDC cannot pay
+        # for this USDT-margined order. Zero fees make its pool cost exactly 100q.
+        pools = (
+            make_pool(wallet_balance=D(100), margin_balance=D(100), available_balance=D(available)),
+            make_pool(
+                asset="USDC", wallet_balance=D(9900), margin_balance=D(9900), available_balance=D(9900)
+            ),
+        )
+        case = family_case(spec, price=D(100), pools=pools)
+        assert Fraction(quantity) * 100 <= Fraction(available)
+        assert (Fraction(quantity) + Fraction(spec.step)) * 100 > Fraction(available)
+>       _assert_quantity(case, quantity, None if available == "100" else RiskCode.INSUFFICIENT_MARGIN)
+
+tests\unit\risk\test_engine_execution_caps.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '1.000', binding = None
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+        assert answer.approval is not None, answer.verdict.reason_codes
+>       assert answer.approval.quantity == D(quantity)
+E       AssertionError: assert Decimal('0.999') == Decimal('1.000')
+E        +  where Decimal('0.999') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='d336c9d3fd92a6eec3a782f1a56a63c3a456c83bb...2acba850bf1f51591677dd20240a9f1033'), approval_hash='d37886f8f715be3decd7be07020079757f009c6f258c8f645a80ce71f214a0e4').quantity
+E        +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='d336c9d3fd92a6eec3a782f1a56a63c3a456c83bb...2acba850bf1f51591677dd20240a9f1033'), approval_hash='d37886f8f715be3decd7be07020079757f009c6f258c8f645a80ce71f214a0e4') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d37886f8f715be3decd7be07020079757f009c6f258c8f645a80ce71f214a0e4'), protection_approval=None).approval
+E        +  and   Decimal('1.000') = D('1.000')
+
+tests\unit\risk\test_engine_execution_caps.py:58: AssertionError
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched] _
+
+reservation = 'undispatched'
+
+    @pytest.mark.parametrize("reservation", ["undispatched", "dispatched", "other_pool"])
+    def test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool(reservation: str) -> None:
+        btc = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        eth = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        asset = "USDC" if reservation == "other_pool" else "USDT"
+        eth = eth.model_copy(update={"margin_asset": asset})
+        pools = (
+            make_pool(wallet_balance=D(9900), margin_balance=D(9900), available_balance=D(100)),
+            make_pool(
+                asset="USDC", wallet_balance=D(100), margin_balance=D(100), available_balance=D(100)
+            ),
+        )
+        intent, inputs, limits, state, derived, policy = family_case(
+            btc, price=D(100), extra_specs=(eth,), prices={"ETH": D(100)}, pools=pools
+        )
+        pending = make_reservation(
+            symbol=eth.symbol,
+            margin_asset=asset,
+            quantity=D(".25"),
+            entry_price=D(100),
+            stop_price=D(99),
+            margin=D(25),
+            dispatched=reservation == "dispatched",
+        )
+        inputs = inputs.model_copy(update={"reservations": (pending,)})
+        case = intent, inputs, limits, state, derived, policy
+        room = Fraction(100) - (25 if reservation == "undispatched" else 0)
+        quantity = ".750" if reservation == "undispatched" else "1.000"
+        assert Fraction(quantity) * 100 == room
+        assert (Fraction(quantity) + Fraction(btc.step)) * 100 > room
+>       _assert_quantity(
+            case,
+            quantity,
+            RiskCode.INSUFFICIENT_MARGIN if reservation == "undispatched" else None,
+        )
+
+tests\unit\risk\test_engine_execution_caps.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '.750'
+binding = <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+        assert answer.approval is not None, answer.verdict.reason_codes
+>       assert answer.approval.quantity == D(quantity)
+E       AssertionError: assert Decimal('0.749') == Decimal('0.750')
+E        +  where Decimal('0.749') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='ca1bd33000cdcb9406c1ef85142226e53982a0760...2acba850bf1f51591677dd20240a9f1033'), approval_hash='bb03401039a9c684c5824bcad45b83b94990ee2c1ed593f547dc6f62c0c7209e').quantity
+E        +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='ca1bd33000cdcb9406c1ef85142226e53982a0760...2acba850bf1f51591677dd20240a9f1033'), approval_hash='bb03401039a9c684c5824bcad45b83b94990ee2c1ed593f547dc6f62c0c7209e') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='bb03401039a9c684c5824bcad45b83b94990ee2c1ed593f547dc6f62c0c7209e'), protection_approval=None).approval
+E        +  and   Decimal('0.750') = D('.750')
+
+tests\unit\risk\test_engine_execution_caps.py:58: AssertionError
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[dispatched] _
+
+reservation = 'dispatched'
+
+    @pytest.mark.parametrize("reservation", ["undispatched", "dispatched", "other_pool"])
+    def test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool(reservation: str) -> None:
+        btc = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        eth = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        asset = "USDC" if reservation == "other_pool" else "USDT"
+        eth = eth.model_copy(update={"margin_asset": asset})
+        pools = (
+            make_pool(wallet_balance=D(9900), margin_balance=D(9900), available_balance=D(100)),
+            make_pool(
+                asset="USDC", wallet_balance=D(100), margin_balance=D(100), available_balance=D(100)
+            ),
+        )
+        intent, inputs, limits, state, derived, policy = family_case(
+            btc, price=D(100), extra_specs=(eth,), prices={"ETH": D(100)}, pools=pools
+        )
+        pending = make_reservation(
+            symbol=eth.symbol,
+            margin_asset=asset,
+            quantity=D(".25"),
+            entry_price=D(100),
+            stop_price=D(99),
+            margin=D(25),
+            dispatched=reservation == "dispatched",
+        )
+        inputs = inputs.model_copy(update={"reservations": (pending,)})
+        case = intent, inputs, limits, state, derived, policy
+        room = Fraction(100) - (25 if reservation == "undispatched" else 0)
+        quantity = ".750" if reservation == "undispatched" else "1.000"
+        assert Fraction(quantity) * 100 == room
+        assert (Fraction(quantity) + Fraction(btc.step)) * 100 > room
+>       _assert_quantity(
+            case,
+            quantity,
+            RiskCode.INSUFFICIENT_MARGIN if reservation == "undispatched" else None,
+        )
+
+tests\unit\risk\test_engine_execution_caps.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '1.000', binding = None
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+        assert answer.approval is not None, answer.verdict.reason_codes
+>       assert answer.approval.quantity == D(quantity)
+E       AssertionError: assert Decimal('0.999') == Decimal('1.000')
+E        +  where Decimal('0.999') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='778b3ce2af37c9c8614972fb54bdb54247146ce14...2acba850bf1f51591677dd20240a9f1033'), approval_hash='70683eed07b1e81b09dca9cc8a85ada0207c326878b8f85f267325a3302e30d0').quantity
+E        +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='778b3ce2af37c9c8614972fb54bdb54247146ce14...2acba850bf1f51591677dd20240a9f1033'), approval_hash='70683eed07b1e81b09dca9cc8a85ada0207c326878b8f85f267325a3302e30d0') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='70683eed07b1e81b09dca9cc8a85ada0207c326878b8f85f267325a3302e30d0'), protection_approval=None).approval
+E        +  and   Decimal('1.000') = D('1.000')
+
+tests\unit\risk\test_engine_execution_caps.py:58: AssertionError
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[other_pool] _
+
+reservation = 'other_pool'
+
+    @pytest.mark.parametrize("reservation", ["undispatched", "dispatched", "other_pool"])
+    def test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool(reservation: str) -> None:
+        btc = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        eth = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        asset = "USDC" if reservation == "other_pool" else "USDT"
+        eth = eth.model_copy(update={"margin_asset": asset})
+        pools = (
+            make_pool(wallet_balance=D(9900), margin_balance=D(9900), available_balance=D(100)),
+            make_pool(
+                asset="USDC", wallet_balance=D(100), margin_balance=D(100), available_balance=D(100)
+            ),
+        )
+        intent, inputs, limits, state, derived, policy = family_case(
+            btc, price=D(100), extra_specs=(eth,), prices={"ETH": D(100)}, pools=pools
+        )
+        pending = make_reservation(
+            symbol=eth.symbol,
+            margin_asset=asset,
+            quantity=D(".25"),
+            entry_price=D(100),
+            stop_price=D(99),
+            margin=D(25),
+            dispatched=reservation == "dispatched",
+        )
+        inputs = inputs.model_copy(update={"reservations": (pending,)})
+        case = intent, inputs, limits, state, derived, policy
+        room = Fraction(100) - (25 if reservation == "undispatched" else 0)
+        quantity = ".750" if reservation == "undispatched" else "1.000"
+        assert Fraction(quantity) * 100 == room
+        assert (Fraction(quantity) + Fraction(btc.step)) * 100 > room
+>       _assert_quantity(
+            case,
+            quantity,
+            RiskCode.INSUFFICIENT_MARGIN if reservation == "undispatched" else None,
+        )
+
+tests\unit\risk\test_engine_execution_caps.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '1.000', binding = None
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+        assert answer.approval is not None, answer.verdict.reason_codes
+>       assert answer.approval.quantity == D(quantity)
+E       AssertionError: assert Decimal('0.999') == Decimal('1.000')
+E        +  where Decimal('0.999') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='7243d337cbbbcea6cb6f06a8aeae4a7fbf3fbb427...2acba850bf1f51591677dd20240a9f1033'), approval_hash='0cc62760489a0fdf4ffb3a201188e09d50a4146c8c106b799a3b09ae44a2c083').quantity
+E        +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='7243d337cbbbcea6cb6f06a8aeae4a7fbf3fbb427...2acba850bf1f51591677dd20240a9f1033'), approval_hash='0cc62760489a0fdf4ffb3a201188e09d50a4146c8c106b799a3b09ae44a2c083') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='0cc62760489a0fdf4ffb3a201188e09d50a4146c8c106b799a3b09ae44a2c083'), protection_approval=None).approval
+E        +  and   Decimal('1.000') = D('1.000')
+
+tests\unit\risk\test_engine_execution_caps.py:58: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[100-1.000]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[dispatched]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[other_pool]
+5 failed, 300 passed in 11.57s

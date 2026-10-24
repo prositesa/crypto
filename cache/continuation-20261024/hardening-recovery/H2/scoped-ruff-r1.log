@@ -1,0 +1,115 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+    --> src\trader_domain\risk_book.py:1004:31
+     |
+1004 | def _unit_stress_and_margin(  # noqa: PLR0913 - the instrument, the order and its margin
+     |                               ^^^^^^^^^^^^^^^
+1005 |     inputs: RiskInputs,
+1006 |     spec: InstrumentRiskSpec,
+     |
+help: Remove unused `noqa` directive
+     |
+1003 |
+     - def _unit_stress_and_margin(  # noqa: PLR0913 - the instrument, the order and its margin
+1004 + def _unit_stress_and_margin(
+1005 |     inputs: RiskInputs,
+     |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+    --> src\trader_domain\risk_book.py:1420:24
+     |
+1420 | def _pool_cost_exact(  # noqa: PLR0913 - the instrument and the order
+     |                        ^^^^^^^^^^^^^^^
+1421 |     inputs: RiskInputs,
+1422 |     spec: InstrumentRiskSpec,
+     |
+help: Remove unused `noqa` directive
+     |
+1419 |
+     - def _pool_cost_exact(  # noqa: PLR0913 - the instrument and the order
+1420 + def _pool_cost_exact(
+1421 |     inputs: RiskInputs,
+     |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+    --> src\trader_domain\risk_book.py:1483:13
+     |
+1483 | def _room(  # noqa: PLR0913 - the cap, its use, its limit, the unit's use and the step
+     |             ^^^^^^^^^^^^^^^
+1484 |     code: RiskCode,
+1485 |     key: str,
+     |
+help: Remove unused `noqa` directive
+     |
+1482 |
+     - def _room(  # noqa: PLR0913 - the cap, its use, its limit, the unit's use and the step
+1483 + def _room(
+1484 |     code: RiskCode,
+     |
+
+unused-import: [*] `math.floor` imported but unused
+  --> tests\unit\risk\test_hardening_arithmetic.py:18:18
+   |
+16 | from decimal import Decimal
+17 | from fractions import Fraction
+18 | from math import floor
+   |                  ^^^^^
+19 |
+20 | from tests.unit.risk import test_determinism as pinned
+   |
+help: Remove unused import: `math.floor`
+   |
+17 | from fractions import Fraction
+   - from math import floor
+18 |
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\risk\test_hardening_arithmetic.py:51:101
+   |
+49 |     intent, inputs, limits, state, derived, policy = _fence_case(draw)
+50 |     (held,) = inputs.accounts[0].positions
+51 |     held = make_position(**{**held.model_dump(), "entry_price": held_entry, "stop_price": held_stop})
+   |                                                                                                     ^
+52 |     account = inputs.accounts[0].model_copy(update={"positions": (held,)})
+53 |     inputs = inputs.model_copy(update={"accounts": (account,)})
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_hardening_arithmetic.py:99:101
+    |
+ 97 | def test_a_limit_add_above_the_mark_is_clipped_where_its_combined_entry_reaches_the_mark() -> None:
+ 98 |     # Held 1.8 at 99.90, a LIMIT ADD at 100.25 above the mark 100: q <= 1.8 x .10 / .25 = .72.
+ 99 |     case = _add_case(held_entry=D("99.90"), held_stop=D(99), intent_update={"entry_price": "100.25"})
+    |                                                                                                     ^
+100 |     answer = evaluate(*case)
+101 |     _approved(answer)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_hardening_arithmetic.py:157:101
+    |
+155 |     held |= {row.key for row in case[1].reservations}
+156 |     expected = len(held | {case[0].instrument_key})
+157 |     (row,) = (use for use in answer.verdict.utilization if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
+    |                                                                                                     ^
+158 |     assert expected == 3
+159 |     assert Fraction(row.used) == expected
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\risk\test_hardening_arithmetic.py:188:101
+    |
+188 | # --- a COIN-M short MARKET entry's pool cost --------------------------------------------------------
+    |                                                                                                     ^^
+189 |
+190 | _POOL = FenceDraw(
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\risk\test_hardening_arithmetic.py:260:101
+    |
+260 | # --- the lowest leverage under per-unit rounding ----------------------------------------------------
+    |                                                                                                     ^^
+
+Found 9 errors.
+[*] 4 fixable with the `--fix` option.

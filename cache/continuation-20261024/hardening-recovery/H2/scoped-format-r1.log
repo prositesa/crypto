@@ -1,0 +1,26 @@
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_hardening_arithmetic.py:51:26
+    |
+50  |     (held,) = inputs.accounts[0].positions
+    -     held = make_position(**{**held.model_dump(), "entry_price": held_entry, "stop_price": held_stop})
+51  +     held = make_position(
+52  +         **{**held.model_dump(), "entry_price": held_entry, "stop_price": held_stop}
+53  +     )
+54  |     account = inputs.accounts[0].model_copy(update={"positions": (held,)})
+--------------------------------------------------------------------------------
+100 |     # Held 1.8 at 99.90, a LIMIT ADD at 100.25 above the mark 100: q <= 1.8 x .10 / .25 = .72.
+    -     case = _add_case(held_entry=D("99.90"), held_stop=D(99), intent_update={"entry_price": "100.25"})
+101 +     case = _add_case(
+102 +         held_entry=D("99.90"), held_stop=D(99), intent_update={"entry_price": "100.25"}
+103 +     )
+104 |     answer = evaluate(*case)
+--------------------------------------------------------------------------------
+160 |     expected = len(held | {case[0].instrument_key})
+    -     (row,) = (use for use in answer.verdict.utilization if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
+161 +     (row,) = (
+162 +         use for use in answer.verdict.utilization if use.code is RiskCode.LIMIT_OPEN_POSITIONS
+163 +     )
+164 |     assert expected == 3
+    |
+
+1 file would be reformatted, 3 files already formatted

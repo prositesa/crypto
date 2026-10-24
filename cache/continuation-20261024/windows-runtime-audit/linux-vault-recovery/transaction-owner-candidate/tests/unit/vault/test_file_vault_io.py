@@ -12,7 +12,6 @@ import os
 import signal
 import stat
 import threading
-from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -26,8 +25,10 @@ from trader.admin.vault.errors import (
     VaultCommittedCleanupError,
     VaultCommitUncertainError,
     VaultExistsError,
+    VaultFileAbsentError,
     VaultPermissionError,
     VaultStorageError,
+    VaultUnavailableError,
 )
 from trader.admin.vault.fileformat import FileKeys, derive, make_index, seal_index_file
 from trader.admin.vault.secret import Secret
@@ -56,7 +57,13 @@ class World:
     vault: owner.FileVault
 
     def reopen(self, *, keys: FileKeys | None = None, real_clock: bool = False) -> owner.FileVault:
-        return owner.FileVault(str(self.directory), self.keys if keys is None else keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=SystemClock() if real_clock else self.clock)
+        return owner.FileVault(
+            str(self.directory),
+            self.keys if keys is None else keys,
+            expected_uid=os.getuid(),
+            namespace=NAMESPACE,
+            clock=SystemClock() if real_clock else self.clock,
+        )
 
     def store(self, name: str, value: bytes) -> None:
         with Secret(value) as secret:
@@ -68,7 +75,7 @@ class World:
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> Iterator[World]:
+def world(tmp_path: Path) -> World:
     base = Path("/vault-test")
     assert os.getuid() == 1000
     assert base.stat().st_uid == os.getuid()
@@ -77,8 +84,10 @@ def world(tmp_path: Path) -> Iterator[World]:
     directory.chmod(0o700)
     keys = synthetic_keys()
     clock = ManualClock(100)
-    vault = owner.FileVault.create(str(directory), keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=clock)
-    yield World(directory, keys, clock, vault)
+    vault = owner.FileVault.create(
+        str(directory), keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=clock
+    )
+    return World(directory, keys, clock, vault)
 
 
 def test_explicit_create_and_crud_preserve_the_vault_protocol(world: World) -> None:
@@ -109,15 +118,23 @@ def test_open_and_store_never_implicitly_create_a_primary(world: World) -> None:
     primary.unlink()
     vault = world.reopen()
     assert vault.status().state is owner.VaultState.ABSENT
-    with Secret(b"synthetic") as value, pytest.raises(owner.VaultFileAbsentError):
+    with Secret(b"synthetic") as value, pytest.raises(VaultFileAbsentError):
         vault.store("alpha", value)
     assert not primary.exists()
-    with pytest.raises(owner.VaultFileAbsentError):
-        owner.FileVault.open(str(world.directory), world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock)
+    with pytest.raises(VaultFileAbsentError):
+        owner.FileVault.open(
+            str(world.directory),
+            world.keys,
+            expected_uid=os.getuid(),
+            namespace=NAMESPACE,
+            clock=world.clock,
+        )
     assert not primary.exists()
 
 
-def test_create_refuses_existing_primary_without_resealing(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_create_refuses_existing_primary_without_resealing(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     before = (world.directory / "vault.tv1").read_bytes()
 
     def forbidden(_: int) -> bytes:
@@ -125,7 +142,13 @@ def test_create_refuses_existing_primary_without_resealing(world: World, monkeyp
 
     monkeypatch.setattr(owner, "_owner_nonce", forbidden)
     with pytest.raises(VaultExistsError):
-        owner.FileVault.create(str(world.directory), world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock)
+        owner.FileVault.create(
+            str(world.directory),
+            world.keys,
+            expected_uid=os.getuid(),
+            namespace=NAMESPACE,
+            clock=world.clock,
+        )
     assert (world.directory / "vault.tv1").read_bytes() == before
 
 
@@ -138,12 +161,18 @@ def test_all_created_modes_ignore_the_callers_umask(world: World, mask: int) -> 
         os.umask(previous)
     assert stat.S_IMODE(world.directory.stat().st_mode) == 0o700
     assert stat.S_IMODE((world.directory / "backup").stat().st_mode) == 0o700
-    for path in (world.directory / "vault.tv1", world.directory / "vault.tv1.prev", world.directory / "vault.lock"):
+    for path in (
+        world.directory / "vault.tv1",
+        world.directory / "vault.tv1.prev",
+        world.directory / "vault.lock",
+    ):
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
         assert path.stat().st_uid == os.getuid()
 
 
-@pytest.mark.parametrize("name,mode", [("vault.lock", 0o644), ("vault.tv1", 0o644), ("backup", 0o755)])
+@pytest.mark.parametrize(
+    ("name", "mode"), [("vault.lock", 0o644), ("vault.tv1", 0o644), ("backup", 0o755)]
+)
 def test_existing_unsafe_modes_are_refused_not_repaired(world: World, name: str, mode: int) -> None:
     path = world.directory / name
     path.chmod(mode)
@@ -183,7 +212,9 @@ def test_lock_must_be_a_fresh_checked_regular_single_link_inode(world: World, ki
         world.vault.store("alpha", value)
 
 
-def test_readers_take_no_writer_lock_and_names_never_decrypt_entries(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_readers_take_no_writer_lock_and_names_never_decrypt_entries(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     world.store("alpha", b"value")
 
     def forbidden(*_: object, **__: object) -> None:
@@ -224,7 +255,9 @@ def test_real_busy_path_observes_the_original_five_second_deadline(world: World)
     assert not world.vault.exists("alpha")
 
 
-def test_waits_and_eintr_do_not_restart_the_same_deadline(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_waits_and_eintr_do_not_restart_the_same_deadline(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     waits: list[float] = []
     calls = 0
 
@@ -243,7 +276,7 @@ def test_waits_and_eintr_do_not_restart_the_same_deadline(world: World, monkeypa
             raise OSError(errno.EINTR, "synthetic")
         raise BlockingIOError(errno.EAGAIN, "synthetic")
 
-    monkeypatch.setattr(owner.threading, "Event", Waiter)
+    monkeypatch.setattr(threading, "Event", Waiter)
     monkeypatch.setattr(owner, "_owner_flock", contend)
     started = world.clock.monotonic_ns()
     with Secret(b"value") as value, pytest.raises(VaultBusyError):
@@ -277,7 +310,9 @@ def test_real_lock_release_before_the_deadline_allows_one_mutation(world: World)
     assert not thread.is_alive()
 
 
-def test_backward_monotonic_reading_refuses_without_wait_or_nonce(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_backward_monotonic_reading_refuses_without_wait_or_nonce(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     readings = iter((100, 99))
 
     def reading(_: ManualClock) -> int:
@@ -296,7 +331,9 @@ def test_backward_monotonic_reading_refuses_without_wait_or_nonce(world: World, 
 
 def _write_in_child(directory: str, name: str, barrier: Any, output: Any) -> None:
     keys = synthetic_keys()
-    vault = owner.FileVault(directory, keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=SystemClock())
+    vault = owner.FileVault(
+        directory, keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=SystemClock()
+    )
     barrier.wait(timeout=10)
     with Secret(name.encode("ascii")) as value:
         vault.store(name, value)
@@ -311,7 +348,9 @@ def test_two_processes_open_independent_lock_descriptions_and_lose_no_update(wor
     processes = []
     for name in ("alpha", "beta"):
         receive, send = context.Pipe(duplex=False)
-        process = context.Process(target=_write_in_child, args=(str(world.directory), name, barrier, send))
+        process = context.Process(
+            target=_write_in_child, args=(str(world.directory), name, barrier, send)
+        )
         process.start()
         send.close()
         receives.append(receive)
@@ -339,9 +378,18 @@ def test_two_processes_open_independent_lock_descriptions_and_lose_no_update(wor
     assert world.fetch("beta") == b"beta"
 
 
-def test_generation_exhaustion_refuses_before_any_nonce(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_generation_exhaustion_refuses_before_any_nonce(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     assert world.keys.current is not None
-    data = seal_index_file(world.keys.current, make_index(NAMESPACE, ()), 2**64 - 1, 100, lambda size: b"q" * size, expected_namespace=NAMESPACE)
+    data = seal_index_file(
+        world.keys.current,
+        make_index(NAMESPACE, ()),
+        2**64 - 1,
+        100,
+        lambda size: b"q" * size,
+        expected_namespace=NAMESPACE,
+    )
     primary = world.directory / "vault.tv1"
     primary.unlink()
     primary.write_bytes(data)
@@ -356,9 +404,11 @@ def test_generation_exhaustion_refuses_before_any_nonce(world: World, monkeypatc
     assert primary.read_bytes() == data
 
 
-def test_ten_generation_backups_and_interrupted_prune_are_recoverable(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    for value in range(14):
-        world.store("alpha", bytes([value + 1]))
+def test_ten_generation_backups_and_interrupted_prune_are_recoverable(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for ordinal in range(14):
+        world.store("alpha", bytes([ordinal + 1]))
     backup = world.directory / "backup"
     assert len(tuple(backup.iterdir())) == 10
     original = owner._prune_backups
@@ -401,7 +451,7 @@ def test_invalid_managed_backup_members_refuse_without_sweeping(world: World, fa
         bad.write_bytes(raw)
     bad.chmod(0o600)
     before = (world.directory / "vault.tv1").read_bytes()
-    with Secret(b"value") as value, pytest.raises(owner.VaultUnavailableError):
+    with Secret(b"value") as value, pytest.raises(VaultUnavailableError):
         world.vault.store("alpha", value)
     assert bad.exists()
     assert (world.directory / "vault.tv1").read_bytes() == before
@@ -425,7 +475,9 @@ def test_rotation_reseals_all_entries_and_removes_managed_old_key_history(world:
             assert fetched.reveal() == value
 
 
-def test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header(world: World) -> None:
+def test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header(
+    world: World,
+) -> None:
     world.store("alpha", b"first")
     source_generation = world.vault.generation()
     world.store("alpha", b"second")
@@ -455,10 +507,42 @@ def test_absent_restore_uses_authenticated_backup_without_implicit_create(world:
     assert world.fetch("alpha") == b"first"
 
 
-def test_restore_generation_overflow_refuses_before_nonce(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_explicit_export_publishes_exact_ciphertext_once_without_changing_the_vault(
+    world: World,
+) -> None:
+    world.store("alpha", b"synthetic-private-entry")
+    destination = world.directory / "export"
+    destination.mkdir(mode=0o700)
+    destination.chmod(0o700)
+    primary = world.directory / "vault.tv1"
+    before = primary.read_bytes()
+    generation = world.vault.generation()
+    receipt = world.vault.export_backup(str(destination), destination_uid=os.getuid())
+    exported = destination / receipt.name
+    assert receipt.generation == generation
+    assert exported.read_bytes() == before
+    assert b"synthetic-private-entry" not in exported.read_bytes()
+    assert stat.S_IMODE(exported.stat().st_mode) == 0o600
+    with pytest.raises(VaultExistsError):
+        world.vault.export_backup(str(destination), destination_uid=os.getuid())
+    assert exported.read_bytes() == before
+    assert primary.read_bytes() == before
+    assert world.vault.generation() == generation
+
+
+def test_restore_generation_overflow_refuses_before_nonce(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     assert world.keys.current is not None
     generation = 2**64 - 1
-    data = seal_index_file(world.keys.current, make_index(NAMESPACE, ()), generation, 100, lambda size: b"r" * size, expected_namespace=NAMESPACE)
+    data = seal_index_file(
+        world.keys.current,
+        make_index(NAMESPACE, ()),
+        generation,
+        100,
+        lambda size: b"r" * size,
+        expected_namespace=NAMESPACE,
+    )
     path = world.directory / "backup" / f"vault.tv1.g{generation:012d}"
     path.write_bytes(data)
     path.chmod(0o600)
@@ -473,7 +557,9 @@ def test_restore_generation_overflow_refuses_before_nonce(world: World, monkeypa
     assert (world.directory / "vault.tv1").read_bytes() == before
 
 
-def test_prepublication_write_failure_clears_foreign_context_and_keeps_primary(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_prepublication_write_failure_clears_foreign_context_and_keeps_primary(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     world.store("alpha", b"first")
     before = (world.directory / "vault.tv1").read_bytes()
 
@@ -489,7 +575,9 @@ def test_prepublication_write_failure_clears_foreign_context_and_keeps_primary(w
     assert not tuple(world.directory.glob(".vault.tv1.*.tmp"))
 
 
-def test_close_failure_after_commit_does_not_hide_commit_or_retry_a_descriptor(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_close_failure_after_commit_does_not_hide_commit_or_retry_a_descriptor(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     world.store("alpha", b"first")
     identity = (world.directory / "vault.tv1").stat().st_ino
     close = owner._close
@@ -518,7 +606,9 @@ def test_close_failure_after_commit_does_not_hide_commit_or_retry_a_descriptor(w
 
 
 @pytest.mark.parametrize("after", [False, True])
-def test_native_replace_failure_preserves_possible_publication_truth(world: World, monkeypatch: pytest.MonkeyPatch, after: bool) -> None:
+def test_native_replace_failure_preserves_possible_publication_truth(
+    world: World, monkeypatch: pytest.MonkeyPatch, after: bool
+) -> None:
     world.store("alpha", b"first")
     replace = owner._w_replace
 
@@ -561,14 +651,24 @@ def _killed_writer(directory: str, checkpoint: int, output: Any) -> None:
         if checkpoint == 4 and syncs == 3:
             stop()
 
-    owner._w_replace, owner._w_fsync = replacing, syncing
-    vault = owner.FileVault(directory, synthetic_keys(), expected_uid=os.getuid(), namespace=NAMESPACE, clock=SystemClock())
-    with Secret(b"second") as value:
-        vault.store("alpha", value)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(owner, "_w_replace", replacing)
+        patch.setattr(owner, "_w_fsync", syncing)
+        vault = owner.FileVault(
+            directory,
+            synthetic_keys(),
+            expected_uid=os.getuid(),
+            namespace=NAMESPACE,
+            clock=SystemClock(),
+        )
+        with Secret(b"second") as value:
+            vault.store("alpha", value)
 
 
 @pytest.mark.parametrize("attempt", range(50))
-def test_sigkill_during_each_publication_stage_keeps_a_complete_primary(world: World, attempt: int) -> None:
+def test_sigkill_during_each_publication_stage_keeps_a_complete_primary(
+    world: World, attempt: int
+) -> None:
     world.store("alpha", b"first")
     context = multiprocessing.get_context("fork")
     receive, send = context.Pipe(duplex=False)

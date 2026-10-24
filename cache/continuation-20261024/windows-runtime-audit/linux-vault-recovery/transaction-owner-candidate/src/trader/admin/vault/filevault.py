@@ -787,10 +787,17 @@ def _intake_reason(keys: FileKeys) -> str:
 def _owner_reason(error: Exception) -> str:
     if type(error) is _OwnerRefusalError:
         return error.reason
-    native_reasons = {
+    native_reasons: dict[type[Exception], str] = {
         SecretNotFoundError: "NOT_FOUND",
         EmptySecretError: "EMPTY",
         SecretTooLargeError: "TOO_LARGE",
+        VaultFileAbsentError: "ABSENT",
+        VaultPermissionError: "PERMISSIONS",
+        VaultStorageError: "STORAGE",
+        VaultBusyError: "BUSY",
+        VaultExistsError: "EXISTS",
+        VaultCommitUncertainError: "COMMIT_UNCERTAIN",
+        VaultCommittedCleanupError: "COMMITTED_CLEANUP_FAILED",
     }
     if type(error) in native_reasons:
         return native_reasons[type(error)]
@@ -910,7 +917,7 @@ def _lock_owner(ctx: _OwnerContext) -> None:
         now = _duration(ctx.config.clock, previous)
         previous = now
         if now >= deadline:
-            raise _OwnerRefusalError("BUSY")
+            raise _OwnerRefusalError("BUSY") from None
         try:
             _owner_flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
@@ -922,12 +929,12 @@ def _lock_owner(ctx: _OwnerContext) -> None:
             previous = now
             remaining = deadline - now
             if remaining <= 0:
-                raise _OwnerRefusalError("BUSY")
+                raise _OwnerRefusalError("BUSY") from None
             waiter.wait(min(remaining, _LOCK_CADENCE_NS) / _NS_PER_SECOND)
             continue
         now = _duration(ctx.config.clock, previous)
         if now >= deadline:
-            raise _OwnerRefusalError("BUSY")
+            raise _OwnerRefusalError("BUSY") from None
         current = os.stat("vault.lock", dir_fd=ctx.parent, follow_symlinks=False)
         if (
             not _file_ok(current, ctx.config.uid)
@@ -1110,7 +1117,7 @@ def _next_generation(values: list[int]) -> int:
     return largest + 1
 
 
-def _publish(ctx: _OwnerContext, data: bytes, generation: int) -> None:
+def _checked_token() -> str:
     token = _owner_token(8)
     if (
         type(token) is not str
@@ -1118,6 +1125,11 @@ def _publish(ctx: _OwnerContext, data: bytes, generation: int) -> None:
         or any(c not in "0123456789abcdef" for c in token)
     ):
         raise _OwnerRefusalError("STORAGE")
+    return token
+
+
+def _publish(ctx: _OwnerContext, data: bytes, generation: int) -> None:
+    token = _checked_token()
     ctx.result.generation = generation
     if ctx.old is None:
         outcome = _create_complete_at(ctx.parent, data, token, ctx.config.uid)
@@ -1194,12 +1206,24 @@ def _purge_rotation_history(ctx: _OwnerContext) -> None:
 
 
 def _export_current(ctx: _OwnerContext, operation: _Operation) -> BackupRef:
+    # This component needs no chown/capability or cross-user filesystem grant.
+    # ROOT command composition owns any separately approved transfer policy.
+    if operation.destination_uid != ctx.config.uid:
+        raise _OwnerRefusalError("PERMISSIONS")
     parts = _components(operation.destination, operation.destination_uid)
     if parts is None:
         raise _OwnerRefusalError("PERMISSIONS")
     destination = _owner_parent(parts, operation.destination_uid, ctx.fds)
     if ctx.old is None or ctx.opened is None:
         raise _OwnerRefusalError("ABSENT")
+    name = _backup_name(ctx.opened[0].generation)
+    exists = True
+    try:
+        os.stat(name, dir_fd=destination, follow_symlinks=False)
+    except FileNotFoundError:
+        exists = False
+    if exists:
+        raise _OwnerRefusalError("EXISTS")
     before = os.fstat(ctx.old)
     if not _file_ok(before, ctx.config.uid) or not 0 <= before.st_size <= MAX_FILE_BYTES:
         raise _OwnerRefusalError("PERMISSIONS")
@@ -1213,17 +1237,54 @@ def _export_current(ctx: _OwnerContext, operation: _Operation) -> BackupRef:
         offset += len(chunk)
     if _snapshot(before) != _snapshot(os.fstat(ctx.old)):
         raise _OwnerRefusalError("CORRUPT")
-    name = _backup_name(ctx.opened[0].generation)
-    fd = os.open(name, _WRITE_FLAGS, _FILE_MODE, dir_fd=destination)
-    _register_write_fd(fd, ctx.fds)
-    os.fchmod(fd, _FILE_MODE)
-    if not _file_ok(os.fstat(fd), operation.destination_uid) or not _write_all(
-        fd, b"".join(chunks)
-    ):
-        raise _OwnerRefusalError("STORAGE")
-    os.fsync(fd)
-    os.fsync(destination)
+    outcome = _export_complete_at(destination, name, b"".join(chunks), ctx.config.uid)
+    _apply_outcome(ctx.result, outcome)
+    if ctx.result.reason != "OK":
+        raise _OwnerRefusalError(ctx.result.reason)
     return BackupRef(ctx.opened[0].generation, name)
+
+
+def _export_complete_at(parent: int, target: str, data: bytes, uid: int) -> _ReplaceOutcome:
+    """Publish a ciphertext export once; partial bytes never occupy its final name."""
+    attempt = _WriteAttempt()
+    unwinding = False
+    try:
+        try:
+            token = _checked_token()
+            name = f".vault.tv1.{token}.tmp"
+            fd = _create_write_tmp(parent, name, uid, attempt)
+            if fd is not None and _write_all(fd, data):
+                _w_fsync(fd)
+                _close_write_tmp(fd, attempt)
+                if not _write_named_file(parent, name, attempt.names[name], uid):
+                    attempt.reason = "PERMISSIONS"
+                else:
+                    attempt.primary = "ATTEMPTED_UNKNOWN"
+                    _w_link(
+                        name, target, src_dir_fd=parent, dst_dir_fd=parent, follow_symlinks=False
+                    )
+                    attempt.primary = "REPLACE_RETURNED"
+                    _w_fsync(parent)
+                    attempt.barrier = "PRIMARY_FSYNC_RETURNED"
+                    attempt.reason = "OK"
+        except OSError as error:
+            attempt.reason = _write_os_reason(error)
+        except Exception:  # noqa: BLE001 -- Closed stage facts; never raw target/bytes/error.
+            attempt.reason = "STORAGE"
+    except BaseException:
+        unwinding = True
+        raise
+    finally:
+        _cleanup_write_at(parent, attempt, unwinding=unwinding)
+        del parent, target, data, uid
+    return _ReplaceOutcome(
+        attempt.primary,
+        attempt.previous,
+        attempt.barrier,
+        attempt.cleanup_failed,
+        attempt.reason,
+        attempt.possible_orphan,
+    )
 
 
 def _load_owner_current(ctx: _OwnerContext, kind: str) -> _Opened | None:
@@ -1233,8 +1294,11 @@ def _load_owner_current(ctx: _OwnerContext, kind: str) -> _Opened | None:
     ctx.parent = _owner_parent(parts, ctx.config.uid, ctx.fds)
     _lock_owner(ctx)
     reason, opened, old = _open_authenticated_at(
-        ctx.parent, ctx.config.uid, _key_candidates(ctx.config.keys),
-        ctx.config.namespace, ctx.fds,
+        ctx.parent,
+        ctx.config.uid,
+        _key_candidates(ctx.config.keys),
+        ctx.config.namespace,
+        ctx.fds,
     )
     ctx.old, ctx.opened = old, opened
     if kind == "create":
@@ -1244,8 +1308,10 @@ def _load_owner_current(ctx: _OwnerContext, kind: str) -> _Opened | None:
             raise _OwnerRefusalError(reason)
     elif kind != "restore" and opened is None:
         raise _OwnerRefusalError(_intake_reason(ctx.config.keys) if reason == "MISSING" else reason)
-    elif kind == "restore" and opened is None and reason not in (
-        "ABSENT", "CORRUPT", "FORMAT", "WRONG", "MISSING"
+    elif (
+        kind == "restore"
+        and opened is None
+        and reason not in ("ABSENT", "CORRUPT", "FORMAT", "WRONG", "MISSING")
     ):
         raise _OwnerRefusalError(reason)
     return opened
@@ -1258,14 +1324,20 @@ def _prepare_create(ctx: _OwnerContext, generations: list[int]) -> tuple[bytes, 
     if generations or _previous_generation(ctx) is not None:
         raise _OwnerRefusalError("EXISTS")
     data = seal_index_file(
-        target, make_index(ctx.config.namespace, ()), 1, _written_time(ctx.config),
-        _owner_nonce, expected_namespace=ctx.config.namespace,
+        target,
+        make_index(ctx.config.namespace, ()),
+        1,
+        _written_time(ctx.config),
+        _owner_nonce,
+        expected_namespace=ctx.config.namespace,
     )
     return data, 1
 
 
 def _prepare_restore(
-    ctx: _OwnerContext, selector: BackupSelector | None, generations: list[int],
+    ctx: _OwnerContext,
+    selector: BackupSelector | None,
+    generations: list[int],
     opened: _Opened | None,
 ) -> tuple[bytes, int]:
     if selector is None:
@@ -1286,7 +1358,11 @@ def _prepare_restore(
     generation = _next_generation(generations)
     _retain_restore_source(ctx, source, source_fd, source_parent, source_name)
     data = seal_index_file(
-        source[2], source[1], generation, _written_time(ctx.config), _owner_nonce,
+        source[2],
+        source[1],
+        generation,
+        _written_time(ctx.config),
+        _owner_nonce,
         expected_namespace=ctx.config.namespace,
     )
     return data, generation
@@ -1300,8 +1376,12 @@ def _store_index(
     records = list(opened[1].entries)
     previous = next((record for record in records if record.name == operation.name), None)
     record = seal_entry_record(
-        opened[2], ctx.config.namespace, operation.name, operation.value,
-        _owner_nonce, created_utc_ns=written if previous is None else previous.created_utc_ns,
+        opened[2],
+        ctx.config.namespace,
+        operation.name,
+        operation.value,
+        _owner_nonce,
+        created_utc_ns=written if previous is None else previous.created_utc_ns,
         updated_utc_ns=written,
     )
     records = [item for item in records if item.name != operation.name]
@@ -1331,7 +1411,11 @@ def _prepare_update(
     else:
         raise _OwnerRefusalError("UNAVAILABLE")
     data = seal_index_file(
-        target, index, generation, written, _owner_nonce,
+        target,
+        index,
+        generation,
+        written,
+        _owner_nonce,
         expected_namespace=ctx.config.namespace,
     )
     return data, generation
@@ -1351,6 +1435,7 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
     opened = _load_owner_current(ctx, operation.kind)
     _open_backup_directory(ctx)
     generations = _scan_managed(ctx)
+    prepared: tuple[bytes, int] | None
     if operation.kind == "create":
         prepared = _prepare_create(ctx, generations)
     elif operation.kind == "restore":
@@ -1368,17 +1453,15 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
             ctx.result.reason = "OK"
             return
         prepared = _prepare_update(ctx, operation, opened, generations)
-        if prepared is None:
-            ctx.result.reason = "OK"
-            return
+    if prepared is None:
+        ctx.result.reason = "OK"
+        return
     data, generation = prepared
     _publish(ctx, data, generation)
     if ctx.result.reason != "OK":
         return
     _post_commit_history(ctx, operation.kind, opened)
     ctx.result.backup = _link_current_backup(ctx, generation)
-
-
 
 
 def _run_owner(config: _OwnerConfig, operation: _Operation) -> _OwnerResult:

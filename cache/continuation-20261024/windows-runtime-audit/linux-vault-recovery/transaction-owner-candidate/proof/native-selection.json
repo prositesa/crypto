@@ -1,0 +1,48 @@
+{
+  "selectors": [
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_vault_states.py"
+  ],
+  "kind": "TWO_NEW_FILES_ONLY_SOURCE_PLAN_NOT_ACTUAL_COLLECTION",
+  "native_runs": 0,
+  "mount_prerequisite": "Existing qualified SI3 /vault-test tmpfs ownedUID1000; no chmod of /tmp or global ancestors, no alternate real vault. ROOT controls unchanged official gate wrapper composition.",
+  "test_functions": {
+    "tests/unit/vault/test_file_vault_io.py": [
+      "test_explicit_create_and_crud_preserve_the_vault_protocol",
+      "test_open_and_store_never_implicitly_create_a_primary",
+      "test_create_refuses_existing_primary_without_resealing",
+      "test_all_created_modes_ignore_the_callers_umask",
+      "test_existing_unsafe_modes_are_refused_not_repaired",
+      "test_fixed_name_symlinks_are_never_followed",
+      "test_lock_must_be_a_fresh_checked_regular_single_link_inode",
+      "test_readers_take_no_writer_lock_and_names_never_decrypt_entries",
+      "test_delete_does_not_decrypt_an_entry",
+      "test_real_busy_path_observes_the_original_five_second_deadline",
+      "test_waits_and_eintr_do_not_restart_the_same_deadline",
+      "test_real_lock_release_before_the_deadline_allows_one_mutation",
+      "test_backward_monotonic_reading_refuses_without_wait_or_nonce",
+      "test_two_processes_open_independent_lock_descriptions_and_lose_no_update",
+      "test_generation_exhaustion_refuses_before_any_nonce",
+      "test_ten_generation_backups_and_interrupted_prune_are_recoverable",
+      "test_invalid_managed_backup_members_refuse_without_sweeping",
+      "test_rotation_reseals_all_entries_and_removes_managed_old_key_history",
+      "test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header",
+      "test_absent_restore_uses_authenticated_backup_without_implicit_create",
+      "test_explicit_export_publishes_exact_ciphertext_once_without_changing_the_vault",
+      "test_restore_generation_overflow_refuses_before_nonce",
+      "test_prepublication_write_failure_clears_foreign_context_and_keeps_primary",
+      "test_close_failure_after_commit_does_not_hide_commit_or_retry_a_descriptor",
+      "test_native_replace_failure_preserves_possible_publication_truth",
+      "test_sigkill_during_each_publication_stage_keeps_a_complete_primary"
+    ],
+    "tests/unit/vault/test_vault_states.py": [
+      "test_every_assessment_state_is_real_and_only_the_two_open_states_allow_signing",
+      "test_identical_current_and_next_is_current_first_not_an_automatic_rotation",
+      "test_genuine_failed_intake_is_not_relabelled_as_missing",
+      "test_invalid_context_never_raises_or_echoes_the_context",
+      "test_arbitrary_bounded_file_bytes_never_raise_from_assessment"
+    ]
+  },
+  "actual_count": "UNKNOWN_UNTIL_NATIVE_COLLECTION",
+  "H1_200_process_kills": "OPEN; source contains50 explicit gate checkpoints only, not200 claimed"
+}

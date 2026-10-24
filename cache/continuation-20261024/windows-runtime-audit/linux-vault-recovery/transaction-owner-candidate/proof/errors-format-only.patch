@@ -1,0 +1,25 @@
+--- dcdb-preimage/errors.py
++++ 86d558-frozen/errors.py
+@@ -41,8 +41,7 @@
+ 
+ 
+ class VaultUnavailableError(VaultError):
+-    """The underlying store refused. Only fixed safe operation or state text is exposed.
+-    """
++    """The underlying store refused. Only fixed safe operation or state text is exposed."""
+ 
+ 
+ class KeyStoreError(VaultError):
+@@ -125,6 +124,7 @@
+     def __init__(self) -> None:
+         super().__init__("STORAGE_UNAVAILABLE")
+ 
++
+ class VaultExistsError(VaultUnavailableError):
+     """Explicit initialization refused existing vault state."""
+ 
+@@ -153,4 +153,3 @@
+ 
+     def __init__(self) -> None:
+         super().__init__("COMMITTED_CLEANUP_FAILED")
+-

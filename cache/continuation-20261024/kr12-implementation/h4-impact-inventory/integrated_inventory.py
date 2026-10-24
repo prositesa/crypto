@@ -77,9 +77,12 @@ for row in rows:
     row['integrated_loaded_changed_dependencies_not_branch_coverage'] = changed_loaded
     for target in row.get('targets', []):
         rel = target['path']
-        original = bundle['source_files'][rel]
+        original = bundle['source_files'].get(rel)
         target['integrated_file_sha256'] = pins.get(rel)
-        target['integrated_whole_file_exact_to_original'] = pins.get(rel) == original
+        target['transient_source_target_not_in_original_manifest'] = original is None
+        target['integrated_whole_file_exact_to_original'] = original is not None and pins.get(rel) == original
+        if original is None:
+            target['required_transient_review'] = 'Retained mutation metadata introduces a scratch/source-text target outside original immutable manifest. Compare original seed/scanner contract; do not describe absence as unchanged producer bytes.'
         target['integrated_source_matches_r5_overlap_analysis'] = rel in r5['pins'] and pins[rel] == r5['pins'][rel]
     row['all_named_oracle_ASTs_exact_integrated'] = all(oracles[k]['integrated_named_oracle_AST_exact'] for k in row['oracle_records'])
     row['integrated_rebind_disposition'] = 'METADATA_BOUND_SEMANTIC_FIXTURE_REVIEW_REQUIRED'

@@ -1,0 +1,131 @@
+{
+  "actual_diagnostic_exit": 4,
+  "actual_loaded_native_origins": 154,
+  "all_actual_loaded_native_module_hashes_match_A70": true,
+  "all_immutable_files_unchanged": true,
+  "bootstrap_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml",
+    "sha256": "646dfc6711285bf281581481cbd54f0bc961ed75ebd03bdc771f5561a4c6ae19"
+  },
+  "container": "trader-linux-slot-3",
+  "container_exit": 1,
+  "diagnostic": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\actual\\diagnostic.json",
+    "sha256": "28602421504a5f540b337918bd9f086d10a2740b47867badcc2a8e639b75ff96"
+  },
+  "diagnostic_marker_count": 1,
+  "exception_counts": {
+    "observed_exception_events": 7,
+    "observer_failures": 0
+  },
+  "host_monotonic_elapsed_ns": 195499224000,
+  "launcher": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\launch.py",
+    "sha256": "e0969b97687e686906a3e11a12ced1fc54352ed7ca2809d8c81b44c269c95730"
+  },
+  "launcher_error": null,
+  "limits_replays": 0,
+  "native_diagnostic_seconds_rounded": 168.8,
+  "native_gate_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 146544,
+    "python": "3.14.8",
+    "started_utc": "2026-10-24T13:42:43.680195+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 4.7,
+        "tail": ""
+      },
+      "run": {
+        "exit": 4,
+        "seconds": 168.8,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 135,
+        "exit": 0,
+        "files": 1278,
+        "seconds": 18.2,
+        "skipped": 0,
+        "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}"
+      }
+    }
+  },
+  "no_tracked_source_default_limit_clock_resource_or_exception_policy_changes": true,
+  "operator_EXIT4_weightUNKNOWN_unchanged": true,
+  "operator_weight_and_timing_credit": false,
+  "original_operator_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\runs\\P4-R12-PUBLIC-A70\\actual\\result.json",
+    "sha256": "21b5e34471f65e34b804498509d3bca40e5d5596126d62952e733b86fffae7b6"
+  },
+  "phase4_acceptance": false,
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\launch-plan.json",
+    "sha256": "e310e4cccf68eb4b66d216ca29100b385bb9bd44b4a00497c6f31da3fb55ae10"
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\actual\\raw.log",
+    "sha256": "89c46f7525bf85d4874c62b43317bdd216cd15668a6a95de59aa8437b68dd758"
+  },
+  "risk_boundary_exceptions": [
+    {
+      "class": "builtins.ValueError",
+      "event_file": "/work/src/trader/admin/ctl/risk.py",
+      "event_function": "run_risk",
+      "event_line": 1090,
+      "native_traceback": [
+        {
+          "file": "/work/src/trader/admin/ctl/risk.py",
+          "function": "run_risk",
+          "line": 1090
+        },
+        {
+          "file": "/work/src/trader/admin/ctl/risk.py",
+          "function": "<lambda>",
+          "line": 1072
+        },
+        {
+          "file": "/work/src/trader/admin/ctl/risk.py",
+          "function": "_check",
+          "line": 1052
+        },
+        {
+          "file": "/work/src/trader/admin/ctl/risk_wiring.py",
+          "function": "check",
+          "line": 512
+        },
+        {
+          "file": "/work/src/trader/admin/ctl/risk_wiring.py",
+          "function": "_bootstrap_market",
+          "line": 424
+        },
+        {
+          "file": "/work/src/trader/admin/ctl/risk_wiring.py",
+          "function": "now",
+          "line": 202
+        }
+      ],
+      "safe_message": {
+        "kind": "exact_static_source_ValueError_literal",
+        "text": "the native decision clock is unavailable"
+      }
+    }
+  ],
+  "source_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\actual\\source-after.json",
+    "sha256": "dc17d8d2a1fc27e62912329773604334593b7314accf8adc6dd04ebec3244760"
+  },
+  "source_before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\actual\\source-before.json",
+    "sha256": "dc17d8d2a1fc27e62912329773604334593b7314accf8adc6dd04ebec3244760"
+  },
+  "source_files": 1278,
+  "source_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+  "status": "A70_FAILURE_ONLY_DIAGNOSTIC_TERMINAL",
+  "timed_out": false,
+  "trace_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+    "sha256": "937ce59a36d8a94b162cd358be7f8d3333de58248ec5f67ad5fcc2d24e7ccf02"
+  }
+}

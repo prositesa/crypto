@@ -38,6 +38,15 @@ commit. History stays in git; this file says only what is true now.
   cached: the preimage guard refused a moving errors dependency before any source
   write. Wait for coherent sealed owner4/errors ABI, then apply both components once.
   Existing shared Claude memory was updated in place to aff67f14 after PR17.
+- **Actual CLI integration is now CLAIMED:** MV exact15 paths from proposalce3f2117,
+  ROOT exact2 process_guard/test_process_guard paths. Source AFTER successfulsync.
+  Both secret-capable composition branches call guard_process first before protected
+  backend imports/key intake. Public market/risk dispatch stays cold with no Vault
+  imports; guard-first means before any secret, not importing Vault on public routes.
+  Native FileVault/FileKeys plus one registered Masker, FIFO fd only/no env/no fallback;
+  old argument/exit/zero-request/private-export controls preserved. Public writer3
+  bounded review findings require minimal v2 repairs before application. FullL6/L7,
+  init--replace archive, custody/export and actual Linux/ARM acceptance remain OPEN.
 - **Phase4 is CLOSED/published/merged PR9 bcdf167c2.** Retain accepted native pair,40x10k,H4,
   qualified ARM and literal exit API. Actual publicCHECK remains REJECTED; noLIVE authority.
 - **PR10/PR14 remain RED.** PR10 sourceb3dd/1291pins/raw02377b77 has6newStageA findings;
@@ -61,6 +70,8 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Linux CLI native vault integration | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | CLAIMED exact15 paths/proposalce3f2117/cli-and-guard-claims receipt. Source AFTER successfulsync; cache-only implementation may proceed. Lazy real Linux factory +7vault verbs +old controls; no Vault module on public market/risk routes, shared native masker, FIFO key intake/no env/no Windows fallback. No fullL6/backend/deployment acceptance. |
+| Linux process memory guard | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED ONLY new src/trader/admin/vault/process_guard.py and tests/unit/vault/test_process_guard.py aftersuccessfulsync. Native PR_SET_DUMPABLE0/RLIMIT_CORE0/umask077 before secrets in both protected roots; fixed safe failure, actual subprocess proof. Public routes remain Vault-cold; no host pytest process setting changes or unsupported-platform fallback. |
 | Linux L6 functional scope and import contracts | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED exact5 scope.py/test_tripwires.py/tests-unit-boundary-test_scope_rule.py/pyproject.toml/contracts.py, listed functional-metadata-claims receipt. Source AFTER successfulsync: only authorized one-row fileformat CRED grant, AEAD/HKDF import fences and independent pins. Generic scanner/unrelated grants/financial rules/old Windows fences unchanged. |
 | Linux platform reference reconciliation | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded documentation correction in this commit: ROOT14final05018c31/independentpeer971fd1c9. Exact13docs plus one matching contract display literal; current Windows/noVPS/laptop/provider-kill statements corrected, original research/answers locally historical. No runtime code or financial/authentication policy changes. Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
 | Linux L6 public transaction owner (A3) | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE exact4 filevault.py/errors.py/test_file_vault_io.py/test_vault_states.py, b609e238 design/cached implementation under review. Claim released sync88210EXIT0. Reuse held authenticated reader/private atomic kernels; approved real5s Clock+25ms waits, authenticated generation restore, truthful postcommit states. FullCRUD/init/rotation/prev+10backup/restore/native acceptance remains OPEN. |

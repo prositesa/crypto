@@ -167,6 +167,33 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: repair6d8 actual focused Linux76PASS, no failures/skips:
+  replay/schema/import53 log83d7b673, R8/scanner/flows18 logd495d39c, package/MANIFEST4 loga77fff6c,
+  original catalog positive1 log7ac336d0. All1279pins unchanged. Sandbox package attempt0tests
+  retained separately. New16 gate findings covered; catalog full-load failure NOT explained by
+  isolatedPASS. DDD P4-V2-FINAL88293 finished naturally RED log80e6ccf9: legB33439PASS/22FAIL,
+  same17new, legA-9/no report/maxRSS4204900KiB; cause unproven, not called GREEN. V1 remains
+  running naturally per explicit user decision. THOROUGH23033 naturally EXIT3/wall7200s; no
+  terminal per-property statistics, so its59dots are not10000 evidence. No source assertion failure
+  inferred. Existing3 terminal R14 10000 proofs stay retained subject exact applicability.
+  CLAIM before new edits, handoff_audit owns ONLY test_risk_math_properties.py and
+  test_engine_gate_properties.py: refine two newly appended KR12 quote grids1e-4->1e-5 within
+  identical price bounds, keeping original assertions/laws/examples. Current finite domains4004
+  and2001 cannot meet actual10000; new real-price domains40004/20001, no unused random padding.
+  Cache-only observational statistics/sharding may retain each actual completed test's raw counts
+  without altering profile/oracles or official7200s timeout. Run only remaining37 properties if
+  old3 terminal proofs match source; original killed dots earn no numeric credit.
+  kr4_review owns ONLY risk_support.py/test_risk_command.py: cache-first design dedicated native
+  catalog-helper retry contract after genuine preparation, separate from full-command shared
+  readiness deadline. DO NOT give a production full-command call a fresh test deadline viawrapper,
+  alter production clocks/deadlines/verdicts, or accept refusal aspositive. Retain unpatched full
+  PAPER/SIM command controls and map all17 meaningful original predicates. ROOT reviews proposal
+  then releases these2files. No tracked production scope expansion. Sync before release.
+  mv14c_review is READONLY delta13 proof applicability; no mutationcampaign replay. New final
+  authoritative pair only after coherent source/focused fixes; avoid concurrently launching both
+  new whole gates given measured oldleg resource loss; existing oldV1 is never stopped.
+  Phase4 OPEN; correct report/formal5booleanAPI/publication+PR9merge remain. Same heartbeat continues.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: frozen A70 repair13 checkpoint; NATIVE ACCEPTANCE PENDING.
   Static Ruff/format/strict-mypy PASS for all13 claimed paths. True replay producer gap repaired:
   V2 stores/restores independently optional typed settlement operands; V1 rejects unsupported
@@ -7472,6 +7499,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Integrateda70bb5ec: KR12native84GREEN; R12native13GREEN; newKR1214terminalpeerpending. first991bounded. V1running; currentpublic/impact/V2/ARM/thorough/scope/report OPEN. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLAIMED exact5 paths in Now; real typed replay repair, exact input/import inventories. Sync before code. |
+| P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLAIMED two KR12 strategy decorators in math/gate properties only; identical bounds/oracles, true10000 statistics; sync before edits. |
 | P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | CLAIMED exact3 paths in Now; pure SettlementPool type + inert package/MANIFEST row. Sync before code. |
 | P4 whole-gate R8 pre-flow ledger ownership | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED risk_state.py/settlement.py/test_kr12_composition.py; no working-limit authority relaxation. Sync before code. |
 | P4 whole-gate catalog retry fixture diagnosis | win-naji; Codex01a16a93 / kr4_review; PR9 | CLAIMED test_risk_command.py/risk_support.py; actual failure/deadline/root evidence; no product deadline change. Sync before code. |

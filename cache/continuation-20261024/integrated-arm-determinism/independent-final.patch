@@ -1,0 +1,75 @@
+--- before/tests/unit/risk/test_determinism.py
++++ after/tests/unit/risk/test_determinism.py
+@@ -14,6 +14,13 @@
+ cross-architecture comparison. No expected value is produced by the code under test in the
+ assertion that checks it: the record body hash and the verdict hash are also recomputed with the
+ standard library's json and hashlib.
++
++H2 correction (2026-10-24, RK-S4b): the VENUE open-position utilization reports three instruments
++(held ETH/XRP plus new BTC), limit six and headroom three. The old row reported quantity15 as
++15 positions, giving used17/headroom-11. Only those two numeric leaves and their dependent answer,
++approval, verdict and record hashes changed; inputs, policy and derived hashes remain pinned.
++An independent old/new JSON leaf comparison and the existing H2 count oracle justified the ten
++updated literals. Original literals stay in Git; assertions below check literal3/6/3 before hashes.
+ 
+ * D1: repeated evaluations, of one case and of freshly built cases, give byte-identical answers.
+ * D2: every set-like tuple and every mapping of the inputs (accounts, venue facts, listing rows of
+@@ -80,6 +87,7 @@
+ from trader_domain.contract_family import ContractFamily, ContractVenue
+ from trader_domain.exchange_models import PositionDirection
+ from trader_domain.guard_wire import encode
++from trader_domain.risk_book import ScopeKind
+ from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_evaluate import evaluate
+ from trader_domain.risk_inputs import InstrumentRiskSpec, RiskInputs
+@@ -121,11 +129,11 @@
+ 
+ GOLDEN: Final = MappingProxyType(
+     {
+-        "answer": "02058141aa516ec8c5e5d41462f7c8b0431c5f01b75bc2d2e1ce7ee2889a0a21",
+-        "record": "6b909b273c5ce1bb009b7fb0ff4b6fcbff1d6b58aec866a0fcff82efa3813fce",
+-        "verdict_hash": "e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542",
+-        "approval_hash": "9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820",
+-        "record_hash": "9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb",
++        "answer": "5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b",
++        "record": "f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f",
++        "verdict_hash": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7",
++        "approval_hash": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13",
++        "record_hash": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4",
+         "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+         "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+         "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870",
+@@ -135,11 +143,11 @@
+ 
+ TWO_VENUES: Final = MappingProxyType(
+     {
+-        "answer": "d40cc769e8ae0312f461c4e60e2411300facb75e6f08aac53005d4adb62fe326",
+-        "record": "64871ea1d87a02d82ebbc70e7b02c504fac9e8dca06dcb595f02452a00c0897f",
+-        "verdict_hash": "ead0b66ce21ffc483ae8200f5458e0e164b8ec209c6c56e9e2fc22c684575ba2",
+-        "approval_hash": "ffa9d6a27282f8f1b30660837d55b76b578848d0aef33ba0e6d3bc0b84f94383",
+-        "record_hash": "e4638e1d16ca9c69ce36736984ebac8113484b17d542f7a57886c2c3c3424b65",
++        "answer": "226357e08e8367c8cb3fd56f4c1df9f44af46126939232d98c38c50e115eff40",
++        "record": "63c1081c001a95b6fb8ad946e9f862da17b4d4b7824414a7437348c12d48b156",
++        "verdict_hash": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d",
++        "approval_hash": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58",
++        "record_hash": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9",
+         "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+         "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+         "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06",
+@@ -340,6 +348,16 @@
+     assert answer.verdict.reason_codes == (RiskCode.SIZE_CLIPPED, RiskCode.LIMIT_STRESS_LOSS)
+     assert answer.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+     assert answer.verdict.approved_quantity == D(15)
++    # RK-S4b counts the held ETH/XRP instruments plus the new BTC once, not 2 + quantity15.
++    # These literal values justify the H2 reporting correction before any pinned hash check.
++    (count,) = (
++        row
++        for row in answer.verdict.utilization
++        if row.code is RiskCode.LIMIT_OPEN_POSITIONS and row.binding_scope is ScopeKind.VENUE
++    )
++    assert count.limit == D(6)
++    assert count.used == D(3)
++    assert count.headroom_after == D(3)
+     assert verify_approval(*case, answer)
+     texts = fingerprint(case, answer)
+     assert digests(texts) == pinned

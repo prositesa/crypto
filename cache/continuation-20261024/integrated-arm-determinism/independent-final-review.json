@@ -1,0 +1,97 @@
+{
+  "status": "INDEPENDENT_PIN_REPAIR_AST_REVIEW_CLOSED",
+  "created_utc": "2026-10-24T01:56:21.542259+00:00",
+  "issues": [],
+  "test_before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\test_determinism.before-pin-repair.py",
+    "sha256": "7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2"
+  },
+  "test_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\tests\\unit\\risk\\test_determinism.py",
+    "sha256": "1b5bdf9e72321c73d5bcf404d667b1389177186f77886994887ae0ccf239da6c"
+  },
+  "exact10candidate_literal_changes": [
+    {
+      "case": "golden",
+      "field": "answer",
+      "old_literal": "02058141aa516ec8c5e5d41462f7c8b0431c5f01b75bc2d2e1ce7ee2889a0a21",
+      "candidate_literal": "5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b"
+    },
+    {
+      "case": "golden",
+      "field": "record",
+      "old_literal": "6b909b273c5ce1bb009b7fb0ff4b6fcbff1d6b58aec866a0fcff82efa3813fce",
+      "candidate_literal": "f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f"
+    },
+    {
+      "case": "golden",
+      "field": "verdict_hash",
+      "old_literal": "e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542",
+      "candidate_literal": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7"
+    },
+    {
+      "case": "golden",
+      "field": "approval_hash",
+      "old_literal": "9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820",
+      "candidate_literal": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13"
+    },
+    {
+      "case": "golden",
+      "field": "record_hash",
+      "old_literal": "9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb",
+      "candidate_literal": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4"
+    },
+    {
+      "case": "two_venues",
+      "field": "answer",
+      "old_literal": "d40cc769e8ae0312f461c4e60e2411300facb75e6f08aac53005d4adb62fe326",
+      "candidate_literal": "226357e08e8367c8cb3fd56f4c1df9f44af46126939232d98c38c50e115eff40"
+    },
+    {
+      "case": "two_venues",
+      "field": "record",
+      "old_literal": "64871ea1d87a02d82ebbc70e7b02c504fac9e8dca06dcb595f02452a00c0897f",
+      "candidate_literal": "63c1081c001a95b6fb8ad946e9f862da17b4d4b7824414a7437348c12d48b156"
+    },
+    {
+      "case": "two_venues",
+      "field": "verdict_hash",
+      "old_literal": "ead0b66ce21ffc483ae8200f5458e0e164b8ec209c6c56e9e2fc22c684575ba2",
+      "candidate_literal": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d"
+    },
+    {
+      "case": "two_venues",
+      "field": "approval_hash",
+      "old_literal": "ffa9d6a27282f8f1b30660837d55b76b578848d0aef33ba0e6d3bc0b84f94383",
+      "candidate_literal": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58"
+    },
+    {
+      "case": "two_venues",
+      "field": "record_hash",
+      "old_literal": "e4638e1d16ca9c69ce36736984ebac8113484b17d542f7a57886c2c3c3424b65",
+      "candidate_literal": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9"
+    }
+  ],
+  "six_inputs_policy_derived_pins_preserved": true,
+  "only_import_added": "from trader_domain.risk_book import ScopeKind",
+  "only_test_body_addition": "count, = (row for row in answer.verdict.utilization if row.code is RiskCode.LIMIT_OPEN_POSITIONS and row.binding_scope is ScopeKind.VENUE)\nassert count.limit == D(6)\nassert count.used == D(3)\nassert count.headroom_after == D(3)",
+  "oracle_before_verifier_and_hash_assertions": true,
+  "oracle_semantics": "Unique VENUE open-position count row; literal limit6,used3,headroom3. CorrectedH2 instrument-count semantics, no computed golden expectedvalues.",
+  "all_original_test_function_and_builder_asts_preserved_after_removing_exact_additions": true,
+  "all_original_assertions_preserved": true,
+  "same_parameterization_and_cases": true,
+  "no_new_expected_numeric_generation": true,
+  "module_docstring_before": "R10 determinism (P4 plan R10 D1-D4 and D6, with a run-time D5 check; run on arm64 by R14).\n\nTwo explicit MANUAL decisions are pinned (no brain authority, so an authority gate on AI or LAB\norigins cannot move them). ``golden`` asks for 25 percent of a fresh 10,000 USD virtual account in\nBTCUSDT, beside a held ETHUSDT and XRPUSDT long of different sizes, two undispatched own\nreservations, a USDT and a USDC pool, an asymmetric correlation matrix with one two-coin cluster\nand different stress moves per coin and side. The stress cap clips it, so the pinned bytes carry\na binding constraint. ``two_venues`` is the same request beside a Bybit account that holds the\nsame bare symbol on another listing segment, two working entries and two trades closed in the\nsame nanosecond, a loss and a breakeven: their trade_ref order decides whether the re-entry clip\napplies. Each complete answer, its legacy RiskCheckRecord (at the literal chain coordinates\nbelow) and every hash they name are pinned by SHA-256 literals computed once on x86_64 (CPython\n3.14, 2026-10-22); under ``linux_gate.py arm64`` (R14, H2) the same literals are the\ncross-architecture comparison. No expected value is produced by the code under test in the\nassertion that checks it: the record body hash and the verdict hash are also recomputed with the\nstandard library's json and hashlib.\n\n* D1: repeated evaluations, of one case and of freshly built cases, give byte-identical answers.\n* D2: every set-like tuple and every mapping of the inputs (accounts, venue facts, listing rows of\n  one bare symbol on two segments, pools, positions, working entries, reservations, outcomes),\n  the policy and the stored derived object, in each of its orders (rotations for the longer\n  ones), and seeded shuffles of all of them at once, give the pinned bytes, and the independent\n  verifier accepts the pinned answer on each of them. The guard facts stay the authentic object\n  and the ceiling view keeps its wire bytes (a mapping's insertion order is not part of them):\n  those bytes are what the provenance names (R10 determinism design, guard wire boundary).\n* D3: fresh interpreters with PYTHONHASHSEED 0, 1 and 4242 give the pinned bytes. They run\n  without ``-I`` on purpose: ``-I`` implies ``-E``, which discards PYTHONHASHSEED. They are kept\n  apart by ``-s -P -B`` and an environment whose only PYTHON* entries are the seed and the source\n  path. In them (D5) every module-level clock, id and random source of time, datetime, uuid,\n  random, secrets and os raises, also where a trader or trader_domain module bound it by name at\n  import, and so do random.Random and SystemRandom instances made before; each child proves its\n  traps before it decides. A name bound at import by any other module is not rebound:\n  tests/architecture/test_risk_static.py forbids those imports in the risk code statically.\n* D4: hostile global decimal contexts change no pinned byte: the cases built inside a prec 6\n  ROUND_UP context with a narrow exponent range, and the intent and inputs revalidated, decided,\n  verified and recorded inside prec 1, 3 and 6 contexts that trap Inexact and Rounded.\n",
+  "module_docstring_after": "R10 determinism (P4 plan R10 D1-D4 and D6, with a run-time D5 check; run on arm64 by R14).\n\nTwo explicit MANUAL decisions are pinned (no brain authority, so an authority gate on AI or LAB\norigins cannot move them). ``golden`` asks for 25 percent of a fresh 10,000 USD virtual account in\nBTCUSDT, beside a held ETHUSDT and XRPUSDT long of different sizes, two undispatched own\nreservations, a USDT and a USDC pool, an asymmetric correlation matrix with one two-coin cluster\nand different stress moves per coin and side. The stress cap clips it, so the pinned bytes carry\na binding constraint. ``two_venues`` is the same request beside a Bybit account that holds the\nsame bare symbol on another listing segment, two working entries and two trades closed in the\nsame nanosecond, a loss and a breakeven: their trade_ref order decides whether the re-entry clip\napplies. Each complete answer, its legacy RiskCheckRecord (at the literal chain coordinates\nbelow) and every hash they name are pinned by SHA-256 literals computed once on x86_64 (CPython\n3.14, 2026-10-22); under ``linux_gate.py arm64`` (R14, H2) the same literals are the\ncross-architecture comparison. No expected value is produced by the code under test in the\nassertion that checks it: the record body hash and the verdict hash are also recomputed with the\nstandard library's json and hashlib.\n\nH2 correction (2026-10-24, RK-S4b): the VENUE open-position utilization reports three instruments\n(held ETH/XRP plus new BTC), limit six and headroom three. The old row reported quantity15 as\n15 positions, giving used17/headroom-11. Only those two numeric leaves and their dependent answer,\napproval, verdict and record hashes changed; inputs, policy and derived hashes remain pinned.\nAn independent old/new JSON leaf comparison and the existing H2 count oracle justified the ten\nupdated literals. Original literals stay in Git; assertions below check literal3/6/3 before hashes.\n\n* D1: repeated evaluations, of one case and of freshly built cases, give byte-identical answers.\n* D2: every set-like tuple and every mapping of the inputs (accounts, venue facts, listing rows of\n  one bare symbol on two segments, pools, positions, working entries, reservations, outcomes),\n  the policy and the stored derived object, in each of its orders (rotations for the longer\n  ones), and seeded shuffles of all of them at once, give the pinned bytes, and the independent\n  verifier accepts the pinned answer on each of them. The guard facts stay the authentic object\n  and the ceiling view keeps its wire bytes (a mapping's insertion order is not part of them):\n  those bytes are what the provenance names (R10 determinism design, guard wire boundary).\n* D3: fresh interpreters with PYTHONHASHSEED 0, 1 and 4242 give the pinned bytes. They run\n  without ``-I`` on purpose: ``-I`` implies ``-E``, which discards PYTHONHASHSEED. They are kept\n  apart by ``-s -P -B`` and an environment whose only PYTHON* entries are the seed and the source\n  path. In them (D5) every module-level clock, id and random source of time, datetime, uuid,\n  random, secrets and os raises, also where a trader or trader_domain module bound it by name at\n  import, and so do random.Random and SystemRandom instances made before; each child proves its\n  traps before it decides. A name bound at import by any other module is not rebound:\n  tests/architecture/test_risk_static.py forbids those imports in the risk code statically.\n* D4: hostile global decimal contexts change no pinned byte: the cases built inside a prec 6\n  ROUND_UP context with a narrow exponent range, and the intent and inputs revalidated, decided,\n  verified and recorded inside prec 1, 3 and 6 contexts that trap Inexact and Rounded.\n",
+  "production_files_compared_to_1f": 316,
+  "production_mismatches": [],
+  "extra_production_python_paths": [],
+  "selection_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\selection.json",
+  "selection_sha256": "9302cb1134278734029ca7710091e0f161b1e5154ba5f7cce95f2d9d064efc16",
+  "selected_failed_cases": 75,
+  "raw_patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\independent-final.patch",
+  "raw_patch_sha256": "5b7fd016e6a64bf6aced386d883f406bd331782b1d7ef9e1ade4005c594b1e85",
+  "tests_run": 0,
+  "git_or_source_edits": false,
+  "audit_assumption_correction": "Initial static checker expected ScopeKind import fromrisk_scope; actualnativeexistingenum is importedfromrisk_book. Checker corrected fromsource observation, no test execution."
+}

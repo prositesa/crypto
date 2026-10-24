@@ -1,0 +1,40 @@
+complex-structure: `send` is too complex (18 > 12)
+  --> tests\unit\ctl\risk_support.py:88:15
+   |
+86 |         return response(b"CANARY-R12-PUBLIC-FAILURE", status=self.failure_status)
+87 |
+88 |     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
+   |               ^^^^
+89 |         del deadlines
+90 |         assert request.method == "GET"
+   |
+
+too-many-branches: Too many branches (17 > 12)
+  --> tests\unit\ctl\risk_support.py:88:15
+   |
+86 |         return response(b"CANARY-R12-PUBLIC-FAILURE", status=self.failure_status)
+87 |
+88 |     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
+   |               ^^^^
+89 |         del deadlines
+90 |         assert request.method == "GET"
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\ctl\test_risk_command.py:1705:5
+     |
+1703 |     assert repository._capture_root().records == ()
+1704 |     assert wiring.http.closed
+1705 |     assert wiring.streams is not None and wiring.streams.closed
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+     |
+1704 |     assert wiring.http.closed
+     -     assert wiring.streams is not None and wiring.streams.closed
+1705 +     assert wiring.streams is not None
+1706 +     assert wiring.streams.closed
+1707 |
+     |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

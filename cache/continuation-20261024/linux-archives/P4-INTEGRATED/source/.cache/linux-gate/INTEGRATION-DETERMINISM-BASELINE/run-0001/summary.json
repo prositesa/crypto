@@ -1,0 +1,82 @@
+{
+ "label": "INTEGRATION-DETERMINISM-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_determinism.py::test_each_pinned_answer_and_record_match_every_pinned_sha256[golden]"
+ ],
+ "started_utc": "2026-10-24T01:44:28.034149+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93604,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.9,
+   "tail": "{\"files\": 1255, \"directories\": 132, \"skipped\": 0}",
+   "files": 1255,
+   "directories": 132,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_determinism.py::test_each_pinned_answer_and_record_match_every_pinned_sha256[golden]",
+      "kind": "failed",
+      "fingerprint": "9faa470c090b4b8b5cece9ab2a4c62f89e66ec1539420420825160063ddf8312",
+      "lines": [
+       "E       AssertionError: assert {'answer': '5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b', 'record': 'f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f', 'verdict_hash': '8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7', 'approval_hash': 'b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13', 'record_hash': 'af5c4e69ec5159941b4df9b7ad9",
+       "E",
+       "E         Common items:",
+       "E         {'derived_hash': 'bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870',",
+       "E          'inputs_hash': 'a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071',",
+       "E          'policy_hash': 'f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3'}",
+       "E         Differing items:",
+       "E         {'answer': '5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b'} != {'answer': '02058141aa516ec8c5e5d41462f7c8b0431c5f01b75bc2d2e1ce7ee2889a0a21'}",
+       "E         {'record': 'f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f'} != {'record': '6b909b273c5ce1bb009b7fb0ff4b6fcbff1d6b58aec866a0fcff82efa3813fce'}",
+       "E         {'record_hash': 'af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4'} != {'record_hash': '9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb'}",
+       "E         {'approval_hash': 'b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13'} != {'approval_hash': '9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820'}",
+       "E         {'verdict_hash': '8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7'} != {'verdict_hash': 'e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542'}",
+       "E",
+       "E         Full diff:",
+       "E         - mappingproxy({",
+       "E         -     'answer': '02058141aa516ec8c5e5d41462f7c8b0431c5f01b75bc2d2e1ce7ee2889a0a21',",
+       "E         -     'record': '6b909b273c5ce1bb009b7fb0ff4b6fcbff1d6b58aec866a0fcff82efa3813fce',",
+       "E         -     'verdict_hash': 'e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542',",
+       "E         -     'approval_hash': '9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820',",
+       "E         -     'record_hash': '9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb',",
+       "E         + {",
+       "E         +     'answer': '5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b',",
+       "E         +     'record': 'f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f',",
+       "E         +     'verdict_hash': '8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7',",
+       "E         +     'approval_hash': 'b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13',",
+       "E         +     'record_hash': 'af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4',",
+       "E               'inputs_hash': 'a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071',",
+       "E               'policy_hash': 'f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3',",
+       "E               'derived_hash': 'bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870',",
+       "E         - })",
+       "E         + }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

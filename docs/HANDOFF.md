@@ -165,6 +165,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: P6-CHATGPT focused Linux leg B GREEN: 2311
+  PASS/0 fail/0 skip on native Linux Python 3.14.8 x86_64 (the router's environment), branch
+  snapshot 1191 files, report exit_status 0 (linux-gate run of 13:53Z, one slot beside Codex's
+  H4). Windows focused: 2239 brain+tripwire PASS; ruff + strict mypy clean. The B13 Codex slice
+  is thereby complete EXCEPT what only the user can unblock: the success/schema call captures
+  (cases 2/3 rerun after his router re-login), then the codex fixture corpus registration, the
+  captured quota-string mutation and the full gate. Batch review covers all of it later.
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: P6 B13 mutation proofs added (2e78328bb on
   PR #13): a codex spec carrying a forbidden env name is refused by render_env BEFORE any
   process, and the same stream passes without a tool item but breaches with it (the item-type

@@ -24,7 +24,11 @@ from tests.unit.marketdata.support import make_policy, make_settings
 from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
-from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.adapters.binance.endpoints import HostKind
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+from trader.adapters.binance.stream_names import BinanceStreamCatalog
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BudgetRateSink, rest_pool_probe
+from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig
 from trader.admin.ctl.risk import (
     CheckRequest,
@@ -34,9 +38,9 @@ from trader.admin.ctl.risk import (
     run_risk,
 )
 from trader.admin.ctl.risk_wiring import CheckResources, CheckResult, HubRiskInputs, R12CheckWiring
-from trader.admin.ctl.virtual_account import VirtualAccountRuntime
-from trader.marketdata.session import MarketHub
-from trader.risk.inputs import MarketQuote
+from trader.admin.ctl.virtual_account import VirtualAccountRuntime, build_virtual_account_runtime
+from trader.marketdata.session import HubConfig, HubParts, MarketHub
+from trader.risk.inputs import MarketQuote, OwnedInstruments
 from trader_domain.candles import Timeframe
 from trader_domain.clock import NS_PER_MS, Clock, SystemClock
 from trader_domain.market_models import StreamHost
@@ -48,8 +52,12 @@ from trader_domain.risk_inputs import (
     VenueOperatingFacts,
     VolumeSample,
 )
-from trader_domain.risk_intent import TradeIntent, parse_intent_json
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
+from trader_domain.venues import ContractVenue, InstrumentKey, VenueId
+
+type RiskListingBootstrap = Callable[
+    [set[InstrumentKey], int, CheckResources, VirtualAccountRuntime, HubRiskInputs], Awaitable[None]
+]
 
 DATA = Path(__file__).resolve().parents[2] / "integration" / "risk" / "data"
 _REST_DATA = Path(__file__).resolve().parents[1] / "binance_market" / "rest_data"
@@ -64,14 +72,92 @@ def _raw_body(name: str) -> bytes:
 class PublicScenarioHttp:
     """Captured listings plus explicit synthetic public price/depth/bar wire observations."""
 
-    clock: SystemClock
+    clock: Clock
     requests: list[HttpRequest] = field(default_factory=list)
     depth_ids: dict[str, int] = field(default_factory=dict)
     depth_snapshots: list[tuple[str, int]] = field(default_factory=list)
     catalog_boundary: Callable[[], Awaitable[None]] | None = None
     catalog_reads: int = 0
+    catalog_deadline_ns: int | None = None
+    catalog_events: list[dict[str, object]] = field(default_factory=list)
     missing_risk_symbol: bool = False
+    optional_failure: str | None = None
+    failure_status: int = 503
+    nontrading_symbol: bool = False
+    failed_operations: list[str] = field(default_factory=list)
+    schedule_boundary: Callable[[], None] | None = None
+    clock_invalidated: bool = False
+    fail_clock_after_invalidation: bool = False
+    time_requests_after_invalidation: int = 0
     closed: bool = False
+
+    def optional_response(self, operation: str) -> HttpResponse | None:
+        if self.optional_failure == "unexpected" and operation == "risk_listing":
+            raise ValueError("unexpected public fixture implementation")
+        if self.optional_failure != operation:
+            return None
+        self.failed_operations.append(operation)
+        return response(b"CANARY-R12-PUBLIC-FAILURE", status=self.failure_status)
+
+    def failure_for_path(self, path: str) -> HttpResponse | None:
+        if path.endswith("/exchangeInfo"):
+            self.catalog_reads += 1
+            return None if self.catalog_reads <= 2 else self.optional_response("risk_listing")
+        operations = (
+            ("/fapi/v1/time", "clock"),
+            ("/tradingSchedule", "schedule"),
+            ("/depth", "depth"),
+            ("/klines", "klines"),
+        )
+        return next(
+            (
+                self.optional_response(operation)
+                for suffix, operation in operations
+                if path.endswith(suffix)
+            ),
+            None,
+        )
+
+    def catalog_response(self, label: str) -> HttpResponse:
+        document = json.loads(_raw_body(f"exchange_info_{label}.json"))
+        wanted = (
+            {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
+        )
+        document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+        if self.nontrading_symbol:
+            for row in document["symbols"]:
+                if row["symbol"] == "BTCUSDT":
+                    row["status"] = "PENDING_TRADING"
+        if self.missing_risk_symbol and self.catalog_reads > 2:
+            document["symbols"] = [row for row in document["symbols"] if row["symbol"] != "BTCUSDT"]
+        return response(document)
+
+    def time_response(self, now_ms: int) -> HttpResponse:
+        if self.clock_invalidated:
+            self.time_requests_after_invalidation += 1
+            if self.fail_clock_after_invalidation:
+                return response(b"CANARY-R12-PUBLIC-TIME-UNAVAILABLE", status=503)
+        return response({"serverTime": now_ms})
+
+    def schedule_response(self) -> HttpResponse:
+        if self.schedule_boundary is not None:
+            self.schedule_boundary()
+        return response(_raw_body("trading_schedule.json"))
+
+    async def observed_catalog_response(self, label: str) -> HttpResponse:
+        event: dict[str, object] = {
+            "ordinal": self.catalog_reads,
+            "host": label,
+            "opened_mono_ns": self.clock.monotonic_ns(),
+            "risk_bootstrap_deadline_ns": self.catalog_deadline_ns,
+        }
+        self.catalog_events.append(event)
+        try:
+            if self.catalog_boundary is not None:
+                await self.catalog_boundary()
+            return self.catalog_response(label)
+        finally:
+            event["returned_mono_ns"] = self.clock.monotonic_ns()
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
         del deadlines
@@ -81,25 +167,15 @@ class PublicScenarioHttp:
         self.requests.append(request)
         path = request.path
         now_ms = self.clock.now_utc_ns() // NS_PER_MS
+        if (failed := self.failure_for_path(path)) is not None:
+            return failed
         if path == "/fapi/v1/time":
-            return response({"serverTime": now_ms})
+            return self.time_response(now_ms)
         label = "dapi" if path.startswith("/dapi/") else "fapi"
         if path.endswith("/exchangeInfo"):
-            self.catalog_reads += 1
-            if self.catalog_boundary is not None:
-                await self.catalog_boundary()
-            document = json.loads(_raw_body(f"exchange_info_{label}.json"))
-            wanted = (
-                {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
-            )
-            document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
-            if self.missing_risk_symbol and self.catalog_reads > 2:
-                document["symbols"] = [
-                    row for row in document["symbols"] if row["symbol"] != "BTCUSDT"
-                ]
-            return response(document)
+            return await self.observed_catalog_response(label)
         if path.endswith("/tradingSchedule"):
-            return response(_raw_body("trading_schedule.json"))
+            return self.schedule_response()
         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
         if path.endswith("/premiumIndex"):
             return response(
@@ -262,6 +338,13 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     measured: bool = True
     catalog_conflicts: int = 0
     missing_risk_symbol: bool = False
+    optional_failure: str | None = None
+    failure_status: int = 503
+    nontrading_symbol: bool = False
+    invalidate_clock_after_schedule: bool = False
+    fail_clock_after_invalidation: bool = False
+    clock_invalidated: bool = False
+    clock_was_unavailable_after_invalidation: bool = False
     opened: int = 0
     http: PublicScenarioHttp | None = None
     streams: FakeStreamTransport | None = None
@@ -271,6 +354,108 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     results: list[CheckResult] = field(default_factory=list)
     depth_emissions: list[tuple[str, str, str, int, int]] = field(default_factory=list)
     catalog_interleavings: list[bool] = field(default_factory=list)
+    catalog_publications: list[dict[str, object]] = field(default_factory=list)
+    catalog_window: dict[str, object] = field(default_factory=dict)
+
+    @asynccontextmanager
+    async def catalog_contract(
+        self,
+    ) -> AsyncIterator[tuple[CheckResources, VirtualAccountRuntime, HubRiskInputs]]:
+        """Prepare the native graph without running the command's readiness loop.
+
+        Two real ordinary listings prepare the normal host universe before the unit-test
+        retry window starts. No risk listing, spec, clock sample or verdict is donated.
+        The hub is constructed and bound, but no background readiness jobs are started.
+        """
+        async with self.resources() as resources:
+            runtime = await build_virtual_account_runtime(
+                bootstrap=resources.bootstrap,
+                rows=(),
+                transport=resources.http,
+                clock=resources.clock,
+                budgets=resources.budgets,
+                book=RiskBook.PAPER,
+            )
+            bundle = runtime.clock_bundle
+            source = build_binance_market_source(bundle)
+            pool = resources.budgets[HostKind.FUTURES]
+            hub = MarketHub(
+                HubParts(
+                    transport=resources.streams,
+                    catalog=BinanceStreamCatalog(),
+                    decoder=BinanceStreamDecoder(),
+                    rest=bundle.metered_rest,
+                    clock_service=bundle.service,
+                    source_writer=source.writer,
+                    clock=resources.clock,
+                    waiter=resources.waiter,
+                    jitter=resources.jitter,
+                    rate_sink=BudgetRateSink(pool),
+                    rest_pool=rest_pool_probe(pool, resources.clock),
+                ),
+                HubConfig(
+                    settings=resources.market.settings,
+                    policy=resources.market.policy,
+                    origins=resources.stream_origins,
+                    history=resources.market.history,
+                ),
+            )
+            source.bind(hub)
+            inputs = self.inputs(runtime, hub, resources.clock)
+            try:
+                await bundle.market.fetch_listing(ContractVenue.USD_M)
+                await bundle.market.fetch_listing(ContractVenue.COIN_M)
+                assert self.http is not None
+                assert self.http.catalog_reads == 2
+                yield resources, runtime, inputs
+            finally:
+                await hub.stop()
+
+    def observe_catalog_bootstrap(self, original: RiskListingBootstrap) -> RiskListingBootstrap:
+        """Observe the exact native helper inputs/results without changing its deadline or calls."""
+
+        async def observed(
+            keys: set[InstrumentKey],
+            deadline: int,
+            resources: CheckResources,
+            runtime: VirtualAccountRuntime,
+            inputs: HubRiskInputs,
+        ) -> None:
+            assert self.http is not None
+            repository = runtime.clock_bundle.repository
+            before = repository._capture_root()
+            self.catalog_window = {
+                "deadline_ns": deadline,
+                "started_mono_ns": resources.clock.monotonic_ns(),
+                "root_before": id(before),
+            }
+            self.http.catalog_deadline_ns = deadline
+            try:
+                await original(keys, deadline, resources, runtime, inputs)
+            finally:
+                self.catalog_window["finished_mono_ns"] = resources.clock.monotonic_ns()
+                self.catalog_window["root_after"] = id(repository._capture_root())
+                owned = OwnedInstruments(repository.market_source())
+                self.catalog_window["owned_rows_after"] = {
+                    f"{key.segment.value}:{key.symbol}": owned.instrument(key) is not None
+                    for key in sorted(keys)
+                }
+                self.http.catalog_deadline_ns = None
+
+        return observed
+
+    def invalidate_clock_once(self) -> None:
+        if self.clock_invalidated or self.projections is None:
+            return
+        assert self.runtime is not None
+        assert self.http is not None
+        # The supported native clock and its facts retain their original identity and ages.
+        self.runtime.clock_bundle.repository.clock_source().invalidate()
+        self.clock_invalidated = True
+        self.http.clock_invalidated = True
+        self.clock_was_unavailable_after_invalidation = (
+            self.projections.owned_clock.now_utc_ns() is None
+        )
 
     async def pump(self, clock: Clock, streams: FakeStreamTransport) -> None:
         """Exchange-shaped frames cross the original stream decoder/state/book producers."""
@@ -347,7 +532,14 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     async def resources(self) -> AsyncIterator[CheckResources]:
         self.opened += 1
         clock = SystemClock()
-        self.http = PublicScenarioHttp(clock, missing_risk_symbol=self.missing_risk_symbol)
+        self.http = PublicScenarioHttp(
+            clock,
+            missing_risk_symbol=self.missing_risk_symbol,
+            optional_failure=self.optional_failure,
+            failure_status=self.failure_status,
+            nontrading_symbol=self.nontrading_symbol,
+            fail_clock_after_invalidation=self.fail_clock_after_invalidation,
+        )
         catalog_open: asyncio.Queue[asyncio.Event] = asyncio.Queue()
 
         async def catalog_boundary() -> None:
@@ -366,8 +558,18 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
                 assert self.runtime is not None
                 repository = self.runtime.clock_bundle.repository
                 before = repository._capture_root()
+                started = clock.monotonic_ns()
                 await self.runtime.clock_bundle.service.refresh_once()
-                self.catalog_interleavings.append(repository._capture_root() is not before)
+                after = repository._capture_root()
+                self.catalog_interleavings.append(after is not before)
+                self.catalog_publications.append(
+                    {
+                        "started_mono_ns": started,
+                        "finished_mono_ns": clock.monotonic_ns(),
+                        "root_before": id(before),
+                        "root_after": id(after),
+                    }
+                )
                 released.set()
 
         catalog_task = None
@@ -381,6 +583,9 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
             futures_origin="https://risk-offline.example.invalid",
             coin_m_origin="https://risk-coin-offline.example.invalid",
         )
+
+        if self.invalidate_clock_after_schedule:
+            self.http.schedule_boundary = self.invalidate_clock_once
         resources = CheckResources(
             bootstrap=valid_bootstrap(),
             http=self.http,

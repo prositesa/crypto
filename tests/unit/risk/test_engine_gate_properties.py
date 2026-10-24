@@ -557,26 +557,79 @@ def flawed(control: FamilyCase, flaw: Flaw) -> FamilyCase:
     return changed, inputs, limits, state, derived, policy
 
 
+_P3_CRITICAL_KINDS: Final = (
+    InputKind.CONNECTION,
+    InputKind.MARK,
+    InputKind.BOOK_TOP,
+    InputKind.PRICE,
+    InputKind.BOOK,
+    InputKind.CANDLES,
+)
+_P3_GOOD_STATES: Final = (DataState.FRESH, DataState.QUIET, DataState.LAGGING)
+_P3_BAD_STATES: Final = tuple(state for state in DataState if state not in GOOD_STATES)
+
+
+@st.composite
+def _p3_critical_states(draw: st.DrawFn) -> tuple[DataState, ...]:
+    """Balance positive controls with mixed critical faults, without duplicate branches.
+
+    Every bad vector belongs to its unique first-bad index. Earlier inputs are
+    good, that input is bad, later inputs may be anything. The other branch is
+    wholly good. All six states are consumed by the actual required-input aggregate.
+    """
+    first_bad = len(_P3_CRITICAL_KINDS)
+    if draw(st.booleans()):
+        first_bad = draw(st.integers(min_value=0, max_value=first_bad - 1))
+    states: list[DataState] = []
+    for index in range(len(_P3_CRITICAL_KINDS)):
+        choices: tuple[DataState, ...]
+        if index < first_bad:
+            choices = _P3_GOOD_STATES
+        elif index == first_bad:
+            choices = _P3_BAD_STATES
+        else:
+            choices = tuple(DataState)
+        states.append(draw(st.sampled_from(choices)))
+    return tuple(states)
+
+
+def _p3_only_bad(kind: InputKind) -> tuple[DataState, ...]:
+    """A decisive isolated fault of each required kind beside otherwise FRESH inputs."""
+    return tuple(
+        DataState.STALE if candidate is kind else DataState.FRESH
+        for candidate in _P3_CRITICAL_KINDS
+    )
+
+
 @given(
-    state=st.sampled_from(tuple(DataState)),
+    states=_p3_critical_states(),
     global_state=st.sampled_from(tuple(GlobalState)),
     forged_open=st.one_of(st.none(), st.booleans()),
 )
+@example(states=(DataState.FRESH,) * 6, global_state=GlobalState.OK, forged_open=False)
+@example(states=(DataState.FRESH,) * 6, global_state=GlobalState.NO_TRADE, forged_open=True)
+@example(states=_p3_only_bad(InputKind.CONNECTION), global_state=GlobalState.OK, forged_open=True)
+@example(states=_p3_only_bad(InputKind.MARK), global_state=GlobalState.OK, forged_open=True)
+@example(states=_p3_only_bad(InputKind.BOOK_TOP), global_state=GlobalState.OK, forged_open=True)
+@example(states=_p3_only_bad(InputKind.PRICE), global_state=GlobalState.OK, forged_open=True)
+@example(states=_p3_only_bad(InputKind.BOOK), global_state=GlobalState.OK, forged_open=True)
+@example(states=_p3_only_bad(InputKind.CANDLES), global_state=GlobalState.OK, forged_open=True)
 def test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate(
-    state: DataState,
+    states: tuple[DataState, ...],
     global_state: GlobalState,
     forged_open: bool | None,
 ) -> None:
     intent, inputs, limits, risk_state, derived, policy = entry_case()
     quality, feed = projected_quality(
         judged_utc_ns=inputs.now_utc_ns,
-        states={InputKind.MARK: state},
+        states=dict(zip(_P3_CRITICAL_KINDS, states, strict=True)),
         global_state=global_state,
         forged_gate_open=forged_open,
     )
     inputs = with_candidate_quality(inputs, quality, feed)
     # Literal sets form the oracle; neither implementation gate helper supplies it.
-    expected = state in GOOD_STATES and global_state in GOOD_GLOBALS
+    expected = all(state in GOOD_STATES for state in states) and global_state in GOOD_GLOBALS
+    event("gate open" if expected else "gate closed")
     report = evaluate_gates(intent, inputs, limits, risk_state, policy)
     assert report.open is expected
     original_codes = {RiskCode(code.value) for code in (*quality.ntc_codes, *feed.ntc_codes)}
@@ -954,3 +1007,29 @@ def test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_
     assert reduced.verdict.effect is IntentEffect.RISK_REDUCING
     assert reduced.verdict.decision is VerdictDecision.APPROVED
     assert reduced == plain
+
+
+# KR12 MVP-9: the USD venue's FX state cannot alter the other venue's entry quantity.
+@given(price_tick=st.integers(90000, 110000))
+@example(price_tick=95000)
+@example(price_tick=110000)
+def test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis(
+    price_tick: int,
+) -> None:
+    from tests.unit.risk.test_kr12_aggregate import component_pool, with_settlement  # noqa: PLC0415 - append-only KR12 extension
+    from tests.unit.risk.test_kr12_composition import settlement_case  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_verify import verify_approval  # noqa: PLC0415 - append-only KR12 extension
+
+    price = D(price_tick).scaleb(-5)
+    case, scope = settlement_case(price=str(price))
+    bare = case[1].model_copy(update={"accounts": (case[1].accounts[0],)})
+    inputs = with_settlement(
+        bare, component_pool(quantity="191.2", price=str(price)), price=str(price)
+    )
+    control = evaluate(*entry_case())
+    answer = evaluate(case[0], inputs, *case[2:], aggregate=scope)
+    assert control.approval is not None
+    assert answer.approval is not None
+    assert answer.approval.quantity == control.approval.quantity
+    assert verify_approval(case[0], inputs, *case[2:], answer, aggregate=scope)
+    assert RiskCode.SETTLEMENT_BASIS_EXTREME not in answer.verdict.reason_codes

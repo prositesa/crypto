@@ -28,7 +28,12 @@ from math import lcm
 from types import MappingProxyType
 
 from trader_domain.candles import Candle, Timeframe
-from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+from trader_domain.contract_family import (
+    ContractFamily,
+    ContractVenue,
+    QuantityUnit,
+    UnderlyingKind,
+)
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
@@ -46,9 +51,12 @@ from trader_domain.risk_aggregate import (
     FastBudget,
     FastUse,
     aggregate_equity,
+    aggregate_exposures,
     aggregate_refusals,
+    aggregate_valuation,
     candidate_of,
     refusal_codes,
+    settlement_reading,
     venue_standings,
 )
 from trader_domain.risk_book import (
@@ -192,6 +200,7 @@ from trader_domain.risk_verdict import (
     TakeProfitPlan,
     VerdictDecision,
 )
+from trader_domain.settlement import SettlementLimits, entry_code, quote_is_fresh
 from trader_domain.venue_liquidation import VenueMarginTerms
 from trader_domain.venues import InstrumentKey, MarginModel, VenueId, venue_of
 
@@ -361,6 +370,8 @@ class EvaluationPolicy:
     guard_origin: GuardOrigin | None = None
     paper_fee_selection: PaperFeeSelection | None = None
     paper_fee_effective_at_utc_ns: int | None = None
+    settlement_limits: SettlementLimits | None = None
+    settlement_total_loss_fraction: Decimal | None = None
 
     @property
     def policy_hash(self) -> str:
@@ -410,9 +421,27 @@ class EvaluationPolicy:
             fields["paper_fee_model"] = paper_fee_model_record(
                 _present(self.paper_fee_selection), _present(self.paper_fee_effective_at_utc_ns)
             )
+        if self.settlement_limits is not None or self.settlement_total_loss_fraction is not None:
+            fields["settlement_limits"] = self.settlement_limits
+            fields["settlement_total_loss_fraction"] = self.settlement_total_loss_fraction
         return content_hash(fields)
 
+    def _validate_settlement_policy(self) -> None:
+        if (
+            self.settlement_limits is not None
+            and type(self.settlement_limits) is not SettlementLimits
+        ):
+            raise TypeError("settlement limits are the existing exact KR1 limits")
+        if self.settlement_total_loss_fraction is not None and (
+            not _finite_ratio(self.settlement_total_loss_fraction)
+            or not 0 < self.settlement_total_loss_fraction < 1
+        ):
+            raise ValueError(
+                "settlement total-loss fraction is the current native RiskPolicy fraction"
+            )
+
     def __post_init__(self) -> None:
+        self._validate_settlement_policy()
         if (self.paper_fee_selection is None) != (self.paper_fee_effective_at_utc_ns is None):
             raise ValueError(
                 "a paper fee model requires its selection and original effect together"
@@ -483,6 +512,20 @@ _TRIP_CODES = MappingProxyType(
 _NO_FAST = FastBudget(max_trades=1, daily_loss_fraction=_ONE, day_start_equity_usd=_ZERO, uses=())
 """The budget handed to ``aggregate_refusals`` for an intent that is not a fast entry: that
 function reads a budget only for a fast candidate, so this one is never judged."""
+_ROUND_THE_CLOCK = frozenset({UnderlyingKind.COIN, UnderlyingKind.INDEX})
+"""The underlyings that trade around the clock (crypto coins and their indexes): the only ones
+whose contracts have no trading schedule to wait for (D-17, hardening H3)."""
+
+
+def _scheduled(spec: InstrumentRiskSpec) -> bool:
+    """True when D-17's session gate applies to ``spec``: a TradFi contract, and any contract whose
+    underlying is not a crypto coin or index (an equity, a commodity, an unknown underlying). The
+    schedule belongs to the underlying (the collector reads it by its session group), so a family
+    label that says otherwise never waives it (hardening H3)."""
+    return (
+        spec.family is ContractFamily.TRADIFI_PERPETUAL
+        or spec.underlying_type not in _ROUND_THE_CLOCK
+    )
 
 
 def _scope_order(scope: RiskScope) -> tuple[int, int]:
@@ -1479,9 +1522,22 @@ class _GateRun:
                     RiskCode.MISSING_ORDER_BOOK,
                 )
 
+    def held_instruments(self) -> None:
+        """D-16 judges every held symbol: its instrument facts value the held exposure every cap
+        is judged on, so a held symbol's spec older than the instrument age (or from the future)
+        is a stale spec (CALC_FAILURE), as the candidate's is (``instrument``; hardening H3). A
+        missing one is ``mappings``' INSTRUMENT_UNMAPPED."""
+        for key in sorted(self.keys - {self.intent.instrument_key}):
+            spec = self.inputs.instrument(key)
+            if spec is not None:
+                self.require(
+                    self.fresh(spec.as_of_utc_ns, self.settings.instrument_max_age_ns),
+                    RiskCode.CALC_FAILURE,
+                )
+
     def sessions(self) -> None:
         spec, market = self.spec, self.market
-        if spec is None or spec.family is not ContractFamily.TRADIFI_PERPETUAL:
+        if spec is None or not _scheduled(spec):
             return
         if (
             market is None
@@ -1715,6 +1771,38 @@ class _GateRun:
             return
         self.codes.update(refusal_codes(refusals))
 
+    def settlement(self) -> None:
+        """KR12 basis scope and conservative aggregate total-loss headroom, never a venue pause."""
+        account = self.inputs.account(VenueId.KRAKEN)
+        if account is None or not any(pool.asset == "USD" for pool in account.pools):
+            return
+        limits = self.policy.settlement_limits
+        if limits is None:
+            self.codes.add(RiskCode.SETTLEMENT_FX_UNKNOWN)
+            return
+        reading = settlement_reading(self.inputs, limits)
+        if self.venue is VenueId.KRAKEN:
+            code = entry_code(reading.state)
+            if code is not None:
+                self.codes.add(code)
+        context = self.scope
+        if context is None:
+            return
+        total = _present(self.policy.settlement_total_loss_fraction)
+        state = _present(context.state_of(RiskScope.aggregate()))
+        values = aggregate_valuation(
+            self.inputs,
+            self.policy.book_terms,
+            limits,
+            max_state_age_ns=_present(self.settings.operating_max_age_ns),
+        )
+        floor = Fraction(state.ledger.reference_capital) * (1 - Fraction(total))
+        if (
+            not quote_is_fresh(self.inputs.settlement, self.inputs.now_utc_ns // 1_000_000, limits)
+            and Fraction(values.approval_equity) <= floor
+        ):
+            self.codes.add(RiskCode.SETTLEMENT_FX_UNKNOWN)
+
     def c26_pause(self, context: AggregateContext) -> None:
         """Rule C26 on the other connected venues: entries pause on every venue while another
         venue's withdraw permission is not known to be OFF, until his one tap clears that venue
@@ -1747,12 +1835,14 @@ class _GateRun:
         self.activation()
         self.mappings()
         self.instrument()
+        self.held_instruments()
         self.quality()
         self.sessions()
         self.liquidity()
         self.integrity()
         self.guard()
         self.authority()
+        self.settlement()
         self.aggregate_layer()
         return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
 
@@ -2352,7 +2442,7 @@ class _EntryCase:
                 value = (
                     value
                     / Fraction(held_row.entry_price)
-                    * Fraction(self._usd(row_spec.margin_asset, _ONE))
+                    * Fraction(self._usd(row_spec.margin_asset, _ONE, venue=row_spec.venue))
                 )
                 row = replace(row, delta=_away(delta * value))
             ordinary_rows.append(row)
@@ -2389,17 +2479,30 @@ class _EntryCase:
         alone (``_aggregate_capped``)."""
         terms = self.policy.book_terms
         settings = _present(self.policy.gate_policy)
-        standings = venue_standings(
-            self.inputs, terms, max_state_age_ns=_present(settings.operating_max_age_ns)
-        )
-        whole = aggregate_equity(standings)
+        account = self.inputs.account(VenueId.KRAKEN)
+        if account is not None and any(pool.asset == "USD" for pool in account.pools):
+            values = aggregate_valuation(
+                self.inputs,
+                terms,
+                _present(self.policy.settlement_limits),
+                max_state_age_ns=_present(settings.operating_max_age_ns),
+            )
+            from trader_domain.risk_aggregate import AggregateEquity  # noqa: PLC0415 - local value type
+
+            whole = AggregateEquity(values.approval_equity, values.fresh, values.stale)
+        else:
+            standings = venue_standings(
+                self.inputs, terms, max_state_age_ns=_present(settings.operating_max_age_ns)
+            )
+            whole = aggregate_equity(standings)
         _require(self.spec.venue_id in whole.fresh)
         stale = set(whole.stale)
         self.aggregate_metrics = book_metrics(
             scope=RiskScope.aggregate(),
             equity=whole.value,
             exposures=tuple(
-                _unverified_risk(row, terms) if row.venue in stale else row for row in ordinary
+                _unverified_risk(row, terms) if row.venue in stale else row
+                for row in aggregate_exposures(ordinary, self.inputs, self.policy.settlement_limits)
             ),
         )
 
@@ -2699,7 +2802,11 @@ class _EntryCase:
         if self.market.sessions is not None:
             factors.append(
                 session_multiplier(
-                    family=self.spec.family,
+                    family=(
+                        ContractFamily.TRADIFI_PERPETUAL
+                        if _scheduled(self.spec)
+                        else self.spec.family
+                    ),
                     segments=self.market.sessions,
                     now_ms=self.inputs.now_utc_ns // 1_000_000,
                     method=policy.method,
@@ -2714,15 +2821,23 @@ class _EntryCase:
         )
         return effective.fraction, effective.binding
 
-    def _usd(self, asset: str, amount: Decimal) -> Decimal:
+    def _usd(self, asset: str, amount: Decimal, *, venue: ContractVenue) -> Decimal:
         if asset in {"USDT", "USDC", "USD1", "U"}:
             return amount
-        return _down(self._usd_fraction(asset, amount))
+        return _down(self._usd_fraction(asset, amount, venue=venue))
 
-    def _usd_fraction(self, asset: str, amount: Decimal) -> Fraction:
+    def _usd_fraction(self, asset: str, amount: Decimal, *, venue: ContractVenue) -> Fraction:
         """Convert liabilities without first discarding fractions of a money quantum."""
         if asset in {"USDT", "USDC", "USD1", "U"}:
             return Fraction(amount)
+        account = self.inputs.account(VenueId.KRAKEN)
+        if (
+            asset == "USD"
+            and venue_of(venue) is VenueId.KRAKEN
+            and account is not None
+            and account.settlement_pool is not None
+        ):
+            return Fraction(amount)  # local venue USD, not aggregate parity
         price = _present(coin_prices(self.inputs).get(asset))
         _require(
             0
@@ -2790,9 +2905,9 @@ class _EntryCase:
                     else Fraction(mark.mark_price) * Fraction(scale)
                 )
                 risk += Fraction(_up(face * phi))
-            gap += Fraction(self._usd(row.margin_asset, row.margin)) + 2 * Fraction(
-                self.ceiling.f_v[spec.venue_id]
-            ) * Fraction(checked.notional_usd)
+            gap += Fraction(
+                self._usd(row.margin_asset, row.margin, venue=row.venue)
+            ) + 2 * Fraction(self.ceiling.f_v[spec.venue_id]) * Fraction(checked.notional_usd)
             keys.add(row.key)
         self.reserved_collateral = self._collateral_extra(include_candidate=False)
         return _up(risk), _up(gap), frozenset(keys)
@@ -2856,7 +2971,7 @@ class _EntryCase:
                     extras.append(Fraction(self.raw_stop))
                 if not extras:
                     continue
-                index = Fraction(self._usd(pool.asset, _ONE))
+                index = Fraction(self._usd(pool.asset, _ONE, venue=pool.venue))
                 before = max(Fraction(0), index - min(existing, default=index))
                 after = max(Fraction(0), index - min([*existing, *extras], default=index))
                 _require(pool.wallet_balance >= 0)
@@ -2891,7 +3006,7 @@ class _EntryCase:
         if candidate.pool_available is not None:
             pending_margin = sum(
                 (
-                    self._usd_fraction(row.margin_asset, row.margin)
+                    self._usd_fraction(row.margin_asset, row.margin, venue=row.venue)
                     for row in self.inputs.reservations
                     if not row.dispatched
                     and row.venue is self.spec.venue
@@ -3027,6 +3142,11 @@ class _EntryCase:
         metrics = self.aggregate_metrics
         if metrics is None:
             return _Capped(caps, quantity, binding, ScopeKind.VENUE, ())
+        if candidate.unit.venue is VenueId.KRAKEN:
+            unit = aggregate_exposures(
+                (candidate.unit,), self.inputs, self.policy.settlement_limits
+            )[0]
+            candidate = replace(candidate, unit=unit, exact=None)
         aggregate = tuple(
             cap
             for cap in cap_headroom(metrics, candidate, self.limits, base_equity=self.base)

@@ -1,0 +1,712 @@
+{
+  "acceptance_credit": 0,
+  "all9_finding_evaluations": [
+    {
+      "basis": "Three-site classifier/entry routing/G4 form change blocks conditional entries with or without ordinary LIMIT fields and no envelope; 11 proposed native API cases meaningful. Separate zero/None G14 regression above remains open.",
+      "id": "AMEND_EFFECT_AND_ROUTE",
+      "status": "INTENDED_ENTRY_BYPASS_FIXED_BUT_REFINEMENT_REQUIRED"
+    },
+    {
+      "basis": "Entry reads exact post-order tier_size/tier_at, refuses absent selected IM, retains tier0 flat SETTING path; 0.9/1 and missing selectedIM controls isolate L30 versus max20 despite buffer37.",
+      "id": "KRAKEN_APPLICABLE_IM",
+      "status": "SOURCE_FIX_COHERENT"
+    },
+    {
+      "basis": "Return validated exact minimum input Decimal; no up34 price that can exceed index and erase K. No-longNone and equal-indexzero positive controls retained.",
+      "id": "COIN_LOW",
+      "status": "SOURCE_FIX_COHERENT"
+    },
+    {
+      "basis": "Original declared Decimal stop enters existing positive()/Fraction w_exact_legs without down34; final monetary loss still rounds up34. 35/40digit boundary rejection plus halfsize PASS avoids rejecting precision wholesale.",
+      "id": "SHORT_W",
+      "status": "SOURCE_FIX_COHERENT"
+    },
+    {
+      "basis": "Exact Fraction average/quantity/stop reach private tier kernel; public Decimal-only wrapper and validation preserved. Exact tier crossing selects higher MMR, while within-buffer d still rounds conservatively outward34.",
+      "id": "LEVERAGE_TIER_PRECISION",
+      "status": "SOURCE_FIX_COHERENT"
+    },
+    {
+      "basis": "Finite Decimal margin-wallet difference is terminating; exact conversion avoids rounding negative U down before max(0,L+min(0,U)). Final adverse amount remains up34. Tests use independent consistent single-position subset fall, not an unsupported unsafe-approval claim.",
+      "id": "POOL_U_DIRECTION",
+      "status": "SOURCE_FIX_COHERENT"
+    },
+    {
+      "basis": "Chosen smallest cut is an integer multiple of finiteDecimal step, or the finiteDecimal held amount. It terminates exactly; output equals quantity used for internal fit instead of down34 off-step under-trim. Independent returned action cost/funding assertions meaningful.",
+      "id": "TRIM_RETURN_ACTION",
+      "status": "SOURCE_FIX_COHERENT"
+    },
+    {
+      "basis": "Integer tick multiple is terminating; exact conversion preserves actual toward-entry selected price and on-grid property, rather than down34 erasing buffer.",
+      "id": "B4_RETURN_PRICE",
+      "status": "SOURCE_FIX_COHERENT"
+    },
+    {
+      "basis": "Actual validated stop trigger Decimal is terminating; exact cover probe/return preserves short cover and monotone S*. Conservative prior false rejection is not relabelled unsafe approval.",
+      "id": "SHORT_WHOLE_PRICE",
+      "status": "SOURCE_FIX_COHERENT"
+    }
+  ],
+  "all_original121_ordinary_function_class_ASTs_preserved": true,
+  "all_other_top_function_class_ASTs_and_module_constants_exact": true,
+  "changes": {
+    "src/trader_safebox/guard/accounting.py": {
+      "all_original_constants_and_other_nonimport_module_nodes_AST_exact": true,
+      "changed_top_names": [
+        "_guard_leverage_bound_exact",
+        "b3_trim",
+        "coin_pool_low",
+        "guard_leverage_bound"
+      ],
+      "original_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+      "proposed_imports": [
+        "import itertools",
+        "import math",
+        "from collections.abc import Mapping",
+        "from dataclasses import dataclass",
+        "from decimal import Decimal",
+        "from enum import StrEnum",
+        "from fractions import Fraction",
+        "from types import MappingProxyType",
+        "from typing import Final",
+        "from trader_safebox.guard.money import (\n    ONE,\n    ZERO,\n    GuardInputError,\n    Side,\n    UsdFactors,\n    down,\n    exact_decimal,\n    nonnegative,\n    positive,\n    rational,\n    unit_share,\n    up,\n    whole,\n)",
+        "from trader_safebox.wire import Venue"
+      ],
+      "proposed_sha256": "fa8715238c455ceeded11921bdaad7960078df939b3c8d8983c05373e40a36f7",
+      "unchanged_top_names": [
+        "Leg",
+        "_w_exact",
+        "w_linear",
+        "w_inverse",
+        "w_exact_legs",
+        "w_legs",
+        "leg_notional",
+        "adverse_rate_exact",
+        "f_next",
+        "TierBasis",
+        "Tier",
+        "TierTable",
+        "tier_size",
+        "tier_at",
+        "maintenance_eff",
+        "leverage_bound",
+        "kraken_venue_max",
+        "LeverageBound",
+        "stop_distance",
+        "PoolBalance",
+        "venue_equity",
+        "KrakenFlex",
+        "kraken_equity",
+        "kraken_pool",
+        "PoolTerms",
+        "HeldRisk",
+        "PendingRisk",
+        "_at_risk_exact",
+        "at_risk",
+        "at_risk_price",
+        "CoinPool",
+        "InverseLong",
+        "coin_pool_k",
+        "daily_headroom",
+        "drawdown_headroom",
+        "VenueTotal",
+        "total_headroom",
+        "total_at_risk",
+        "ArmingDay",
+        "FastHeld",
+        "fast_used",
+        "GapHeld",
+        "GapPending",
+        "gap_terms",
+        "TrimCandidate",
+        "Trim",
+        "TrimResult",
+        "_Book",
+        "_Fit",
+        "_pool_parts",
+        "_excess",
+        "_trim_cost",
+        "_after",
+        "_breakpoints",
+        "_feasible",
+        "_smallest_cut"
+      ]
+    },
+    "src/trader_safebox/guard/cover.py": {
+      "all_original_constants_and_other_nonimport_module_nodes_AST_exact": true,
+      "changed_top_names": [
+        "b4_stop",
+        "s_star",
+        "whole_cover_price"
+      ],
+      "original_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+      "proposed_imports": [
+        "import math",
+        "from dataclasses import dataclass",
+        "from decimal import Decimal",
+        "from enum import StrEnum",
+        "from fractions import Fraction",
+        "from typing import Final",
+        "from trader_safebox.guard.money import (\n    ZERO,\n    GuardInputError,\n    Side,\n    at_or_tighter,\n    down,\n    exact_decimal,\n    nonnegative,\n    on_loss_side,\n    positive,\n    rational,\n    unit_share,\n    up,\n    whole,\n)"
+      ],
+      "proposed_sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+      "unchanged_top_names": [
+        "StopKind",
+        "StopExecution",
+        "TriggerSource",
+        "Conditional",
+        "is_cancel_sentinel",
+        "_protect_form",
+        "valid_stop",
+        "HeldPosition",
+        "valid_stops",
+        "cover",
+        "has_whole_cover",
+        "_exit_price",
+        "_realised_at",
+        "_w_unit",
+        "x_pos",
+        "unprotected",
+        "cover_kept",
+        "loss_to_price_exact",
+        "loss_to_price",
+        "b4_breached",
+        "b4_mark_through"
+      ]
+    },
+    "src/trader_safebox/guard/money.py": {
+      "all_original_constants_and_other_nonimport_module_nodes_AST_exact": true,
+      "changed_top_names": [
+        "exact_decimal"
+      ],
+      "original_sha256": "6a78aa7a2a915018dd0d37d01f8b63a83cf82305398d89bb28016bf74d8d4408",
+      "proposed_imports": [
+        "from dataclasses import dataclass",
+        "from decimal import (\n    ROUND_CEILING,\n    ROUND_FLOOR,\n    Context,\n    Decimal,\n    DivisionByZero,\n    InvalidOperation,\n    Overflow,\n)",
+        "from enum import StrEnum",
+        "from fractions import Fraction",
+        "from typing import Final"
+      ],
+      "proposed_sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+      "unchanged_top_names": [
+        "GuardInputError",
+        "rational",
+        "nonnegative",
+        "positive",
+        "unit_share",
+        "whole",
+        "up",
+        "down",
+        "Side",
+        "at_or_tighter",
+        "on_loss_side",
+        "UsdFactors",
+        "usd_factors",
+        "latch_factors"
+      ]
+    },
+    "src/trader_safebox/guard/rules.py": {
+      "all_original_constants_and_other_nonimport_module_nodes_AST_exact": true,
+      "changed_top_names": [
+        "_amend_effect",
+        "_delta_k",
+        "_g4_shape",
+        "_g7_line",
+        "_kraken_venue_max",
+        "_pool_terms",
+        "_w_order",
+        "_w_position",
+        "check"
+      ],
+      "original_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "proposed_imports": [
+        "import math",
+        "from collections.abc import Callable, Mapping",
+        "from dataclasses import dataclass, replace",
+        "from decimal import Decimal",
+        "from enum import StrEnum",
+        "from fractions import Fraction",
+        "from types import MappingProxyType",
+        "from typing import Final",
+        "from trader_safebox.codes import GuardCode, RefusalKind, kind_of",
+        "from trader_safebox.guard.accounting import (\n    HARD_LEVERAGE_MAX,\n    ArmingDay,\n    CoinPool,\n    FastHeld,\n    GapHeld,\n    GapPending,\n    HeldRisk,\n    InverseLong,\n    KrakenFlex,\n    Leg,\n    PendingRisk,\n    PoolBalance,\n    PoolTerms,\n    TierTable,\n    _guard_leverage_bound_exact,\n    adverse_rate_exact,\n    at_risk,\n    coin_pool_k,\n    coin_pool_low,\n    daily_headroom,\n    drawdown_headroom,\n    fast_used,\n    gap_terms,\n    kraken_equity,\n    kraken_pool,\n    kraken_venue_max,\n    leg_notional,\n    tier_at,\n    tier_size,\n    venue_equity,\n    w_exact_legs,\n)",
+        "from trader_safebox.guard.cover import (\n    Conditional,\n    HeldPosition,\n    cover_kept,\n    is_cancel_sentinel,\n    unprotected,\n    valid_stop,\n    valid_stops,\n    whole_cover_price,\n    x_pos,\n)",
+        "from trader_safebox.guard.latches import LatchMachine",
+        "from trader_safebox.guard.money import (\n    ONE,\n    ZERO,\n    GuardInputError,\n    Side,\n    UsdFactors,\n    at_or_tighter,\n    down,\n    exact_decimal,\n    nonnegative,\n    on_loss_side,\n    positive,\n    rational,\n    up,\n    usd_factors,\n    whole,\n)",
+        "from trader_safebox.guard.nav import NavLedger",
+        "from trader_safebox.guard.staleness import (\n    MARK_MS,\n    MARK_QUIET_GRACE_MS,\n    NS_PER_MS,\n    QUIET_INTERVAL_MS,\n    CorrectedClock,\n    SignedSince,\n    VenueFreshness,\n    VenueSnapshot,\n    freshness_refusal,\n)",
+        "from trader_safebox.guard.steps import LadderState, strict_json",
+        "from trader_safebox.wire import (\n    AuthorityKind,\n    AuthoritySide,\n    BandToleranceRule,\n    CeilingKey,\n    CeilingView,\n    Family,\n    GateEffect,\n    GateEnvelope,\n    GateOrigin,\n    HumanResume,\n    HumanResumeKind,\n    Ladder,\n    LadderScope,\n    MarginMode,\n    PermissionState,\n    RegisteredAuthority,\n    Venue,\n    VenueSwitchState,\n)"
+      ],
+      "proposed_sha256": "6b6e7a9e7a373d117e2c95299be0f507a65bcc1f6769798e24864afc7f939074",
+      "unchanged_top_names": [
+        "CeilingDefaults",
+        "_decimal_field",
+        "kraken_f_v",
+        "_ceiling_values",
+        "parse_ceiling_defaults",
+        "Action",
+        "OrderType",
+        "Role",
+        "ModeTarget",
+        "GuardRequest",
+        "Market",
+        "Instrument",
+        "LeverageSource",
+        "LeverageInForce",
+        "Holding",
+        "Pending",
+        "KrakenView",
+        "OwnOrder",
+        "VenueView",
+        "GuardView",
+        "ManualSession",
+        "WeightUse",
+        "GuardState",
+        "CanaryPolicy",
+        "CanaryState",
+        "CitedVenue",
+        "CitedFacts",
+        "MarkTick",
+        "MarkHistory",
+        "Verdict",
+        "GuardDecision",
+        "_passed",
+        "_refused",
+        "_holding",
+        "_cover_change_effect",
+        "_stops_without",
+        "_is_cover_order",
+        "_replace_effect",
+        "_cancel_effect",
+        "_conditional_effect",
+        "_order_effect",
+        "_futures_effect",
+        "product_built",
+        "classify_effect",
+        "_Basis",
+        "_Ctx",
+        "_ceiling",
+        "_venue_equity",
+        "_canary_cap",
+        "_live_basis",
+        "_cited_basis",
+        "_snapshot_ruled",
+        "_f_v",
+        "_a",
+        "_flat",
+        "_declared_stop",
+        "_legs",
+        "_new_leg",
+        "_market",
+        "_instrument",
+        "_f_next_of",
+        "_r_eff",
+        "_inverse_longs",
+        "venue_at_risk",
+        "_holding_f_next",
+        "_Terms",
+        "_factors",
+        "_gap_of",
+        "_venue_terms",
+        "_stale_terms",
+        "_all_terms",
+        "_total_room",
+        "_g3_switches",
+        "_g3_kraken",
+        "_resumed_others",
+        "_g2_permissions",
+        "_g4_stop",
+        "_g4_form",
+        "_isolated",
+        "_g4_mark",
+        "_covers",
+        "_g5_authority",
+        "_venue_minimum",
+        "_g5_timing",
+        "_is_drill",
+        "_g6k_fee",
+        "_g6_per_trade",
+        "_g6f_funding",
+        "_average_entry",
+        "_leverage_value",
+        "_leverage_tiers",
+        "_leverage_race",
+        "_g8_count",
+        "_order_increment",
+        "_g9_headroom",
+        "_daily_step",
+        "_drawdown_step",
+        "_g9g_gap",
+        "_arming",
+        "_g10_fast",
+        "_g11_latches",
+        "_floor_tick",
+        "_ceil_tick",
+        "_book_side",
+        "band_tolerance",
+        "Band",
+        "band_admits",
+        "_family",
+        "_g12_band",
+        "_g12_liquidity",
+        "_g14_floor",
+        "_g16_canary",
+        "_g15_value",
+        "_g15_flat",
+        "_g15_kraken",
+        "Lane",
+        "weight_check",
+        "_g18",
+        "_envelope_mismatch",
+        "_envelope_stale",
+        "_envelope_refusal",
+        "_first",
+        "_entry_checks",
+        "_loosening_checks",
+        "_looser",
+        "_setting_checks"
+      ]
+    }
+  },
+  "exact_decimal_actual_call_domains": "Stops/triggers and pool differences are finiteDecimally terminating; B4 emits integer*tick and B3 emits integer*step or original held quantity. Rational ADD average can be nonterminating and correctly remains Fraction in private G7 kernel rather than being passed to exact_decimal.",
+  "exact_decimal_proof": "For reduced denominator2^a*5^b, k=max(a,b); coefficient abs(n)*2^(k-a)*5^(k-b), exponent-k represents n/d exactly. All arithmetic is integer/Fraction and Decimal tuple construction does not read ambient precision/rounding/Inexact traps. Native Fraction only; residual prime denominator refused. Up/down money contexts and precision34 unchanged.",
+  "generator_sha256": "7f71529cf3793c3d7a2421460bf03fc97e662c71b8773764fed3a71d98ecb287",
+  "issues": [
+    {
+      "causal_controls": {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\combined-repair\\cancel-sentinel-controls.py",
+          "sha256": "6e3bbf0af88ae76e9c9774db6528ab69caa2c955d0799769ceee9a390b8b294b"
+        },
+        "cases": 2,
+        "functions": [
+          {
+            "assertions": [
+              "assert cover.is_cancel_sentinel(order)",
+              "assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING",
+              "assert before < after <= min(F(\"0.1\") * 200, F(\"0.15\") * 200, F(\"0.4\") * 200)",
+              "assert normal_cancel.verdict is rules.Verdict.PASS",
+              "assert normal_cancel.code is None",
+              "assert answer.effect is GateEffect.RISK_INCREASING",
+              "assert answer.verdict is rules.Verdict.PASS",
+              "assert answer.code is None"
+            ],
+            "cases": 2,
+            "name": "test_cancel_sentinel_amend_keeps_the_original_cover_loss_g14_route"
+          }
+        ]
+      },
+      "forecast_not_execution": "Original source expected2PASS, proposed combined-v1 expected2FORM assertion failures, refined-v2 expected2PASS. No run/RED proof asserted by reviewer.",
+      "function": "check",
+      "id": "CANCEL_SENTINEL_AMEND_ROUTE_REGRESSION",
+      "independent_budget": "Original g.held/g.venue: before risk=1+(.0006+.002)*99=1.2574, after uncovered isolated margin10+liquidation fee.06=10.06; daily20/drawdown30/total80 admit original native G14 path. Direct Action.CANCEL remains the native positive comparator.",
+      "line": 2065,
+      "minimal_refinement": "In check entry routing, require not is_cancel_sentinel(request.conditional) before treating a nonreducing conditional AMEND as an entry. Keep the same predicate as _amend_effect; do not change classification or protection budget rules.",
+      "old_patch_preserved": true,
+      "path": "src/trader_safebox/guard/rules.py",
+      "priority": 2,
+      "status": "OPEN_PENDING_NARROW_ROUTE_REFINEMENT_AND_CAUSAL_SOURCE_CONTROL",
+      "trace": [
+        "_amend_effect skips the new nonreduce-entry branch for is_cancel_sentinel, then loss of cover makes the cancellation RISK_INCREASING as required.",
+        "check entry dispatch tests not(reduce_only or whole) without excluding the sentinel, so this valid cancellation enters _entry_checks.",
+        "_g4_shape categorically refuses every AMEND carrying a conditional as FORM, bypassing original legitimate _loosening_checks/G14 cancellation route."
+      ],
+      "valid_input": "Existing open position with one valid cover target; an AMEND of that target whose conditional.trigger is Decimal(0) or None, reduce_only=False, whole=False, quantity1. Conditional constructor admits it and is_cancel_sentinel defines both as cancellation regardless flags."
+    }
+  ],
+  "monetary_up_down_AST_exact": true,
+  "next": "Preserve v1 proposal; author prepares separate v2 route refinement. Root establishes honest original RED, validates only required new preservation controls/affected repaired cases and static checks; independent review of refined hunk before acceptance.",
+  "no_relaxed_default_limit_wire_bound_gate_resource_ledger_policy": true,
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\combined-repair\\combined-minimal-repair.patch",
+    "sha256": "73ab0910e265451d9103ab487b0b2bff6d19a85812a23efd3ec463fb5824d763"
+  },
+  "plan_cancel_authority": {
+    "first_line": 596,
+    "last_line": 607,
+    "lines": [
+      "  - Coin pool p (Binance COIN-M; effective only if Q24 = USD; QR2-15): A_p also carries K_p = C_p \u00d7 max(0, I_p \u2212 S_low,p) \u00d7 (1 + a). C_p is the pool's coin wallet balance from sbox's own read; I_p is the guard's index; S_low,p is the lowest of S*_pos over the pool's open inverse longs, the declared S of its PENDING inverse longs, and the liquidation price of any long without whole cover. K_p = 0 while the pool has no long and no pending long; shorts take no collateral credit. K_p is a pool term, counted once per pool and kept after the fill. W and G6 stay the trade's own loss (P4 R5).",
+      "",
+      "**Effect.** The guard classifies every request itself and never trusts a declared effect. A declaration that disagrees with the request is refused (GUARD.ENVELOPE_MISMATCH).",
+      "- **RISK_REDUCING:**",
+      "  - a cancel of our own client id, except a cover stop of an open position;",
+      "  - an order or algo carrying the exchange-enforced reduceOnly or closePosition flag (Bybit reduceOnly or closeOnTrigger; OKX reduceOnly), other than a cancel sentinel (below);",
+      "  - a VALID_STOP at or tighter than S*_pos (other reduce-only conditionals are risk-reducing additions that never count as protection);",
+      "  - a cancel or amend of a cover stop that leaves whole cover at S*_pos, or that comes while a whole-position reduce-only close signed by sbox is in flight, or when the position is flat by sbox's own read.",
+      "  - An amend is judged by the order as it will stand after the amend. A zero or empty stop value is a CANCEL, never a tightening (Bybit trading-stop stopLoss \"0\" or trailingStop \"0\"; OKX amend-order newSlTriggerPx or newSlOrdPx \"0\"); on a short, \"0\" would otherwise compare as tighter.",
+      "- **SETTING:** every leverage write, increase or decrease (Binance and COIN-M POST /leverage, Bybit /v5/position/set-leverage, OKX /api/v5/account/set-leverage, the Kraken leverage preference that carries maxLeverage); marginType ISOLATED; mode writes while flat; the Kraken PnL preference USD (KR-W5). A leverage decrease is no longer RISK_REDUCING: on Bybit and OKX lowering the leverage of an open isolated position moves free balance into the position, which is add-margin in effect (QR2-03); G15 admits leverage writes only while flat.",
+      "- **RISK_INCREASING:** everything else that can create exposure, including a stop looser than S*_pos and a cancel or amend that removes whole cover at S*_pos (G14 (3)).",
+      "- A SYSTEM-origin request may never be RISK_INCREASING."
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+    "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f"
+  },
+  "producer_imports": 0,
+  "proposal_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\combined-repair\\review.json",
+    "sha256": "e03247932b5ed27faf6cce7654c143519e12d852a0bb244f13238ca65fda256e"
+  },
+  "public_guard_leverage_bound_signature_AST_exact": true,
+  "regression_test_design": {
+    "additional_positive_cancel_controls_2": {
+      "artifact": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\combined-repair\\cancel-sentinel-controls.py",
+        "sha256": "6e3bbf0af88ae76e9c9774db6528ab69caa2c955d0799769ceee9a390b8b294b"
+      },
+      "cases": 2,
+      "functions": [
+        {
+          "assertions": [
+            "assert cover.is_cancel_sentinel(order)",
+            "assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING",
+            "assert before < after <= min(F(\"0.1\") * 200, F(\"0.15\") * 200, F(\"0.4\") * 200)",
+            "assert normal_cancel.verdict is rules.Verdict.PASS",
+            "assert normal_cancel.code is None",
+            "assert answer.effect is GateEffect.RISK_INCREASING",
+            "assert answer.verdict is rules.Verdict.PASS",
+            "assert answer.code is None"
+          ],
+          "cases": 2,
+          "name": "test_cancel_sentinel_amend_keeps_the_original_cover_loss_g14_route"
+        }
+      ]
+    },
+    "new_helper_after_red_only_12": {
+      "artifact": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\combined-repair\\helper-tests-after-red.py",
+        "sha256": "7279338fbb47868d6a8ca968cb800f57dad6f3b35a63a478e50ba41d926e12b3"
+      },
+      "cases": 12,
+      "functions": [
+        {
+          "assertions": [
+            "assert F(exact_decimal(value)) == value"
+          ],
+          "cases": 6,
+          "name": "test_exact_terminating_values_ignore_the_ambient_context"
+        },
+        {
+          "assertions": [],
+          "cases": 2,
+          "name": "test_exact_decimal_refuses_nonterminating_denominators"
+        },
+        {
+          "assertions": [],
+          "cases": 4,
+          "name": "test_exact_decimal_requires_an_exact_fraction"
+        }
+      ]
+    },
+    "policy": "No missing-helper import during original32 pre-fix baseline. Helper12 belongs only after source helper is introduced. New2 cancellation preservation controls use existing APIs and may join a not-yet-started baseline without replay; root owns sequencing. No runtime results claimed here.",
+    "source_first_32": [
+      {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\amend-proposal\\tests-additive.py",
+          "sha256": "c5fbd2661fcf137dc143e7c9f87bbf147cce3e771f9b6052aac95d535e15da5a"
+        },
+        "cases": 11,
+        "functions": [
+          {
+            "assertions": [
+              "assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING"
+            ],
+            "cases": 4,
+            "name": "test_a_conditional_entry_amend_is_increasing"
+          },
+          {
+            "assertions": [
+              "assert answer.verdict is rules.Verdict.REFUSED",
+              "assert answer.code is GuardCode.ENVELOPE_MISMATCH"
+            ],
+            "cases": 2,
+            "name": "test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane"
+          },
+          {
+            "assertions": [
+              "assert answer.verdict is rules.Verdict.REFUSED",
+              "assert answer.code is GuardCode.FORM"
+            ],
+            "cases": 4,
+            "name": "test_a_conditional_entry_amend_is_refused_by_form"
+          },
+          {
+            "assertions": [
+              "assert rules.classify_effect(request, guard_view) is GateEffect.RISK_REDUCING",
+              "assert g.run(request, guard_view, with_envelope=False).verdict is rules.Verdict.PASS"
+            ],
+            "cases": 1,
+            "name": "test_a_noncover_reduce_only_conditional_amend_remains_reducing"
+          }
+        ]
+      },
+      {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\kraken-tier-proposal\\tests-additive.py",
+          "sha256": "7132acaa4034f9e0142f518e00922ea8463b9e7b138a9eb45ada5e703d3bc387"
+        },
+        "cases": 3,
+        "functions": [
+          {
+            "assertions": [
+              "assert (30 > venue_max) is (expected is GuardCode.LEVERAGE_RACE)",
+              "assert answer.code is expected",
+              "assert answer.verdict is (rules.Verdict.PASS if expected is None else rules.Verdict.REFUSED)"
+            ],
+            "cases": 2,
+            "name": "test_kraken_venue_max_uses_the_applicable_usd_notional_tier"
+          },
+          {
+            "assertions": [
+              "assert answer.verdict is rules.Verdict.REFUSED",
+              "assert answer.code is GuardCode.VIEW_STALE"
+            ],
+            "cases": 1,
+            "name": "test_kraken_venue_max_refuses_a_missing_applicable_initial_margin"
+          }
+        ]
+      },
+      {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\precision-proposal\\tests-additive.py",
+          "sha256": "db8f0e2298b0df957fab8ad37b6fb3799288f8f9495363fedce7e8c4795423bb"
+        },
+        "cases": 8,
+        "functions": [
+          {
+            "assertions": [
+              "assert wire.encode(g.envelope(stop=str(stop)))",
+              "assert low is not None and F(low) == F(stop)"
+            ],
+            "cases": 2,
+            "name": "test_coin_pool_low_preserves_a_wire_accepted_precise_stop"
+          },
+          {
+            "assertions": [
+              "assert wire.encode(g.envelope(stop=str(stop)))",
+              "assert expected > 0",
+              "assert F(got) >= expected",
+              "assert accounting.coin_pool_k(collateral_coin=D(1), index_usd=index, low=index, a=A) == 0",
+              "assert accounting.coin_pool_low(()) is None"
+            ],
+            "cases": 2,
+            "name": "test_coin_pool_reserve_does_not_round_its_low_up_past_the_index"
+          },
+          {
+            "assertions": [
+              "assert wire.encode(env)",
+              "assert exact_w > exact_cap",
+              "assert answer.verdict is rules.Verdict.REFUSED",
+              "assert answer.code is GuardCode.RISK_PER_TRADE"
+            ],
+            "cases": 2,
+            "name": "test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop"
+          },
+          {
+            "assertions": [
+              "assert wire.encode(env)",
+              "assert answer.verdict is rules.Verdict.PASS"
+            ],
+            "cases": 2,
+            "name": "test_a_precise_short_stop_still_allows_an_order_with_room"
+          }
+        ]
+      },
+      {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\leverage-precision-proposal\\tests-additive.py",
+          "sha256": "b0907b991beba6a2d2c1b96318323aba5fe5a3113da546449801870685064454"
+        },
+        "cases": 2,
+        "functions": [
+          {
+            "assertions": [
+              "assert (bound_notional >= F(threshold)) is above",
+              "assert (20 > limit) is above",
+              "assert answer.code is (GuardCode.LIQUIDATION_BUFFER if above else None)",
+              "assert answer.verdict is (rules.Verdict.REFUSED if above else rules.Verdict.PASS)"
+            ],
+            "cases": 2,
+            "name": "test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary"
+          }
+        ]
+      },
+      {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\pool-pnl-precision-proposal\\tests-additive.py",
+          "sha256": "d41c783ed94c16aec7ad9b11b9bd033c3b84b2aace1e91a4be1ea34b65f973e7"
+        },
+        "cases": 2,
+        "functions": [
+          {
+            "assertions": [
+              "assert 1 + u == F(D(margin))",
+              "assert F(got) >= exact_fall"
+            ],
+            "cases": 2,
+            "name": "test_a_v_never_understates_the_exact_pool_pnl_fall"
+          }
+        ]
+      },
+      {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\trim-precision-proposal\\tests-additive.py",
+          "sha256": "e30639ff9a35da94ef2139fc87f14be54152e67cf6653369becb57d60703dded"
+        },
+        "cases": 2,
+        "functions": [
+          {
+            "assertions": [
+              "assert got.fits and len(got.trims) == 1",
+              "assert cut == F(step)",
+              "assert remaining_funding + actual_fee_and_slip <= F(budget)"
+            ],
+            "cases": 2,
+            "name": "test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with"
+          }
+        ]
+      },
+      {
+        "artifact": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\source-review\\protection-price-precision-proposal\\tests-additive.py",
+          "sha256": "82b7028bc404eef32d4bc68234223d6179a3276bb16691b496b34d95f46785df"
+        },
+        "cases": 4,
+        "functions": [
+          {
+            "assertions": [
+              "assert price is not None",
+              "assert F(price) == exact_tick_price",
+              "assert F(price) >= raw",
+              "assert (F(price) / F(tick)).denominator == 1"
+            ],
+            "cases": 2,
+            "name": "test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry"
+          },
+          {
+            "assertions": [
+              "assert cover.has_whole_cover(position, D(trigger))",
+              "assert F(cover.s_star(position)) == F(D(trigger))",
+              "assert price is not None and F(price) == F(D(trigger))"
+            ],
+            "cases": 2,
+            "name": "test_whole_short_cover_uses_its_actual_accepted_trigger_precision"
+          }
+        ]
+      }
+    ]
+  },
+  "status": "INDEPENDENT_SOURCE_REVIEW_ONE_CONCRETE_CANCEL_ROUTE_REGRESSION_OPEN",
+  "tests_or_mutants_or_native_runs": 0,
+  "tracked_edits": 0,
+  "unchanged_original_paths": {
+    "src/trader_safebox/data/ceilings.default.json": "0e2fe27da1bb8d23aabb6bfccff43f3d5732973c985e8deaf1fe170fcfdacd36",
+    "src/trader_safebox/data/ladders.json": "808139701e549f66a06d42744317236dc39d9d781c181ab7ead6284edd5d5041",
+    "src/trader_safebox/guard/__init__.py": "90810351f422a63c55a3c559fbcef3248de386366377124a7eda94b147829658",
+    "src/trader_safebox/guard/latches.py": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+    "src/trader_safebox/guard/nav.py": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+    "src/trader_safebox/guard/staleness.py": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+    "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+    "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9"
+  }
+}

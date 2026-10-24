@@ -38,7 +38,9 @@ patch=OUT/'combined-minimal-repair.patch'
 assert sha(patch.read_bytes())==review['patch_sha256']
 changes={}
 full_patch=''
-for rel,info in review['changes'].items():
+for name in ('money','accounting','cover','rules'):
+    rel=f'src/trader_safebox/guard/{name}.py'
+    info=review['changes'][rel]
     previous=(WT/rel).read_bytes()
     proposed=(OUT/Path(rel).name).read_bytes()
     assert sha(previous)==info['old_sha256']

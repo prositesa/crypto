@@ -1,0 +1,331 @@
+--- a/src/trader_safebox/guard/money.py
++++ b/src/trader_safebox/guard/money.py
+@@ -86,6 +86,32 @@
+     return value
+ 
+ 
++def exact_decimal(value: Fraction) -> Decimal:
++    """An exact terminating rational as a Decimal, without the ambient Decimal context.
++
++    This is for input prices, lot quantities and exact intermediate pool PnL, not for a
++    rounded monetary answer. Money answers still use up/down at precision 34. Only factors
++    two and five may occur in the denominator of a terminating decimal.
++    """
++    if type(value) is not Fraction:
++        raise GuardInputError("exact_decimal needs a Fraction")
++    remaining = value.denominator
++    twos = 0
++    while remaining % 2 == 0:
++        remaining //= 2
++        twos += 1
++    fives = 0
++    while remaining % 5 == 0:
++        remaining //= 5
++        fives += 1
++    if remaining != 1:
++        raise GuardInputError("the Fraction does not have a terminating decimal")
++    places = max(twos, fives)
++    coefficient = abs(value.numerator) * 2 ** (places - twos) * 5 ** (places - fives)
++    digits = tuple(int(character) for character in str(coefficient))
++    return Decimal((int(value.numerator < 0), digits, -places))
++
++
+ def up(value: Fraction) -> Decimal:
+     """``value`` rounded toward +infinity to 34 significant digits (a loss or a reserve)."""
+     return LOSS_CONTEXT.divide(Decimal(value.numerator), Decimal(value.denominator))
+--- a/src/trader_safebox/guard/accounting.py
++++ b/src/trader_safebox/guard/accounting.py
+@@ -33,6 +33,7 @@
+     Side,
+     UsdFactors,
+     down,
++    exact_decimal,
+     nonnegative,
+     positive,
+     rational,
+@@ -287,21 +288,57 @@
+     """
+     if table.basis is not TIER_BASIS[venue]:
+         raise GuardInputError("the tier table is not on the venue's tier basis")
+-    p, s = positive(entry, "entry"), positive(stop, "stop")
++    return _guard_leverage_bound_exact(
++        venue=venue,
++        entry=positive(entry, "entry"),
++        stop=positive(stop, "stop"),
++        position_qty=positive(position_qty, "position_qty"),
++        contract_size=None if contract_size is None else positive(contract_size, "contract_size"),
++        leverage=leverage,
++        table=table,
++        f_v=f_v,
++        m_min=m_min,
++        buffer_mult=buffer_mult,
++        cap=cap,
++    )
++
++
++def _guard_leverage_bound_exact(  # noqa: PLR0913 - exact internal inputs of the same G7 line
++    *,
++    venue: Venue,
++    entry: Fraction,
++    stop: Fraction,
++    position_qty: Fraction,
++    contract_size: Fraction | None,
++    leverage: int,
++    table: TierTable,
++    f_v: Decimal,
++    m_min: Decimal,
++    buffer_mult: int,
++    cap: int,
++) -> LeverageBound:
++    """G7 on already validated exact terms, including an ADD's rational average entry.
++
++    The public Decimal-only wrapper above validates external inputs. The gate supplies
++    Fractions derived from its validated legs and stop; never rounded prices or quantities.
++    """
++    if table.basis is not TIER_BASIS[venue]:
++        raise GuardInputError("the tier table is not on the venue's tier basis")
++    if min(entry, stop, position_qty) <= 0 or (contract_size is not None and contract_size <= 0):
++        raise GuardInputError("the exact G7 prices and quantity must be positive")
+     size = tier_size(
+         table,
+-        qty=positive(position_qty, "position_qty"),
+-        price=p,
+-        contract_size=None if contract_size is None else positive(contract_size, "contract_size"),
++        qty=position_qty,
++        price=entry,
++        contract_size=contract_size,
+         leverage=leverage,
+     )
+     c_v = f_v if venue in CLOSE_FEE_VENUES else Decimal(0)
+     m_eff = maintenance_eff(mmr=tier_at(table, size).maintenance_rate, c_v=c_v, m_min=m_min)
+-    d = up(stop_distance(p, s))
++    d = up(stop_distance(entry, stop))
+     l_max = leverage_bound(d, m_eff, buffer_mult=buffer_mult, cap=cap)
+     within = (buffer_mult + 1) * Fraction(d) < 1
+     return LeverageBound(l_max=l_max, m_eff=m_eff, tier_sha256=table.sha256, within_buffer=within)
+-
+ 
+ # ---------------------------------------------------------------------------------------------
+ # E_v, A_v and the coin pool (GR-1 Notation; QR-11, QR2-02, QR2-15)
+@@ -453,14 +490,16 @@
+ def coin_pool_low(longs: tuple[InverseLong, ...]) -> Decimal | None:
+     """S_low,p: the lowest S*_pos of the open inverse longs, declared S of the pending ones and
+     liquidation price of every open long without whole cover; None while the pool has no long."""
+-    prices: list[Fraction] = []
++    prices: list[Decimal] = []
+     for item in longs:
+-        prices.append(positive(item.stop, "inverse long stop"))
++        positive(item.stop, "inverse long stop")
++        prices.append(item.stop)
+         if not item.pending and not item.whole_cover:
+             if item.liquidation_price is None:
+                 raise GuardInputError("an uncovered inverse long needs its liquidation price")
+-            prices.append(positive(item.liquidation_price, "liquidation_price"))
+-    return None if not prices else up(min(prices))
++            positive(item.liquidation_price, "liquidation_price")
++            prices.append(item.liquidation_price)
++    return None if not prices else min(prices)
+ 
+ 
+ def coin_pool_k(
+@@ -800,7 +839,7 @@
+         restores = cut is not None
+         chosen = held if cut is None else cut
+         book = _after(fit, book, item, chosen)
+-        trims.append(Trim(key=item.key, qty=down(chosen), whole=chosen == held))
++        trims.append(Trim(key=item.key, qty=exact_decimal(chosen), whole=chosen == held))
+         if restores:
+             break
+     return TrimResult(trims=tuple(trims), fits=_excess(fit, book) <= 0)
+--- a/src/trader_safebox/guard/cover.py
++++ b/src/trader_safebox/guard/cover.py
+@@ -33,6 +33,7 @@
+     Side,
+     at_or_tighter,
+     down,
++    exact_decimal,
+     nonnegative,
+     on_loss_side,
+     positive,
+@@ -230,9 +231,9 @@
+             continue
+         price = Fraction(order.trigger)
+         tighter = at_or_tighter(position.side, price, best) and price != best
+-        if tighter and has_whole_cover(position, down(price), stops):
++        if tighter and has_whole_cover(position, exact_decimal(price), stops):
+             best = price
+-    return position.s_star if best == current else down(best)
++    return position.s_star if best == current else exact_decimal(best)
+ 
+ 
+ def _exit_price(position: HeldPosition, star: Fraction) -> Fraction:
+@@ -326,8 +327,8 @@
+         reverse=position.side is Side.LONG,
+     )
+     for price in prices:
+-        if has_whole_cover(position, down(price), after):
+-            return down(price)
++        if has_whole_cover(position, exact_decimal(price), after):
++            return exact_decimal(price)
+     return None
+ 
+ 
+@@ -379,7 +380,7 @@
+     price = (math.ceil(ticks) if position.side is Side.LONG else math.floor(ticks)) * step
+     if price == star or not at_or_tighter(position.side, price, star):
+         return None
+-    return down(price)
++    return exact_decimal(price)
+ 
+ 
+ def b4_mark_through(position: HeldPosition, stop: Decimal) -> bool:
+--- a/src/trader_safebox/guard/rules.py
++++ b/src/trader_safebox/guard/rules.py
+@@ -66,6 +66,7 @@
+     PoolBalance,
+     PoolTerms,
+     TierTable,
++    _guard_leverage_bound_exact,
+     adverse_rate_exact,
+     at_risk,
+     coin_pool_k,
+@@ -74,11 +75,12 @@
+     drawdown_headroom,
+     fast_used,
+     gap_terms,
+-    guard_leverage_bound,
+     kraken_equity,
+     kraken_pool,
+     kraken_venue_max,
+     leg_notional,
++    tier_at,
++    tier_size,
+     venue_equity,
+     w_exact_legs,
+ )
+@@ -102,6 +104,7 @@
+     UsdFactors,
+     at_or_tighter,
+     down,
++    exact_decimal,
+     nonnegative,
+     on_loss_side,
+     positive,
+@@ -673,6 +676,9 @@
+         if request.reduce_only:
+             return GateEffect.RISK_REDUCING
+         return GateEffect.RISK_INCREASING
++    order = request.conditional
++    if not is_cancel_sentinel(order) and not (order.reduce_only or order.whole):
++        return GateEffect.RISK_INCREASING
+     if holding is None or not _is_cover_order(holding, request.target):
+         return GateEffect.RISK_REDUCING
+     rest = _stops_without(holding.position, request.target)
+@@ -972,18 +978,18 @@
+ 
+ 
+ def _w_position(ctx: _Ctx) -> Fraction:
+-    stop = _declared_stop(ctx)
++    stop = None if ctx.envelope is None else ctx.envelope.declared_stop
+     if stop is None:
+         raise GuardInputError("W needs the declared stop")
+-    return w_exact_legs(_legs(ctx), stop=down(stop), f_v=_f_v(ctx), a=_a(ctx))
++    return w_exact_legs(_legs(ctx), stop=stop, f_v=_f_v(ctx), a=_a(ctx))
+ 
+ 
+ def _w_order(ctx: _Ctx) -> Fraction:
+     """W of the new order alone (G9, G9g, G10 add it to A_v, which holds the held legs)."""
+-    stop = _declared_stop(ctx)
++    stop = None if ctx.envelope is None else ctx.envelope.declared_stop
+     if stop is None:
+         raise GuardInputError("W needs the declared stop")
+-    return w_exact_legs((_new_leg(ctx),), stop=down(stop), f_v=_f_v(ctx), a=_a(ctx))
++    return w_exact_legs((_new_leg(ctx),), stop=stop, f_v=_f_v(ctx), a=_a(ctx))
+ 
+ 
+ def _market(ctx: _Ctx) -> Market:
+@@ -1023,7 +1029,7 @@
+     terms: list[PoolTerms] = []
+     pools = venue.pools if venue.kraken is None else (kraken_pool(venue.kraken.flex),)
+     for pool in pools:
+-        unrealized = down(Fraction(pool.margin_balance_usd) - Fraction(pool.wallet_usd))
++        unrealized = exact_decimal(Fraction(pool.margin_balance_usd) - Fraction(pool.wallet_usd))
+         k = Decimal(0)
+         coin = venue.coin_pools.get(pool.pool_id)
+         if coin is not None and q24_usd:
+@@ -1100,7 +1106,9 @@
+         return ZERO
+     if stop is None or not ctx.view.q24_usd:
+         return ZERO
+-    extra = InverseLong(stop=down(stop), pending=True, whole_cover=True, liquidation_price=None)
++    extra = InverseLong(
++        stop=exact_decimal(stop), pending=True, whole_cover=True, liquidation_price=None
++    )
+     before = _pool_terms(venue, q24_usd=True, extra_long=None, a=_a(ctx))
+     after = _pool_terms(venue, q24_usd=True, extra_long=extra, a=_a(ctx))
+     return sum((Fraction(b.k_usd) for b in after), ZERO) - sum(
+@@ -1311,6 +1319,7 @@
+     holding = _holding(ctx.venue, request.symbol)
+     wrong = (
+         request.action is Action.CONDITIONAL
++        or (request.action is Action.AMEND and request.conditional is not None)
+         or request.order_type is not OrderType.LIMIT
+         or request.price is None
+         or request.size is None
+@@ -1517,12 +1526,12 @@
+     if held.value > cap:
+         return GuardCode.LEVERAGE
+     legs = _legs(ctx)
+-    bound = guard_leverage_bound(
++    bound = _guard_leverage_bound_exact(
+         venue=request.venue,
+-        entry=down(_average_entry(legs)),
+-        stop=down(stop),
+-        position_qty=down(sum((Fraction(leg.size) for leg in legs), ZERO)),
+-        contract_size=legs[0].contract_size,
++        entry=_average_entry(legs),
++        stop=stop,
++        position_qty=sum((Fraction(leg.size) for leg in legs), ZERO),
++        contract_size=None if legs[0].contract_size is None else Fraction(legs[0].contract_size),
+         leverage=held.value,
+         table=instrument.tiers,
+         f_v=_f_v(ctx),
+@@ -1542,7 +1551,21 @@
+     instrument = ctx.venue.instruments.get(ctx.request.symbol)
+     if instrument is None or instrument.tiers is None or instrument.kraken_im_multiplier is None:
+         return GuardCode.VIEW_STALE
+-    initial = instrument.tiers.tiers[0].initial_rate
++    table = instrument.tiers
++    applicable = table.tiers[0]
++    if ctx.effect is GateEffect.RISK_INCREASING:
++        legs = _legs(ctx)
++        size = tier_size(
++            table,
++            qty=sum((Fraction(leg.size) for leg in legs), ZERO),
++            price=_average_entry(legs),
++            contract_size=(
++                None if legs[0].contract_size is None else Fraction(legs[0].contract_size)
++            ),
++            leverage=leverage,
++        )
++        applicable = tier_at(table, size)
++    initial = applicable.initial_rate
+     if initial is None:
+         return GuardCode.VIEW_STALE
+     maximum = kraken_venue_max(
+@@ -2078,7 +2101,14 @@
+         code = _setting_checks(ctx)
+     elif code is None and effect is GateEffect.RISK_INCREASING:
+         entry = request.action in {Action.ENTRY, Action.CONDITIONAL} or (
+-            request.action is Action.AMEND and request.conditional is None
++            request.action is Action.AMEND
++            and (
++                request.conditional is None
++                or (
++                    not is_cancel_sentinel(request.conditional)
++                    and not (request.conditional.reduce_only or request.conditional.whole)
++                )
++            )
+         )
+         code = _entry_checks(ctx) if entry else _loosening_checks(ctx)
+     if code is not None:

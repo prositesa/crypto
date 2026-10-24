@@ -1,0 +1,45 @@
+{
+  "acceptance_credit": 0,
+  "changes": {
+    "src/trader_safebox/guard/accounting.py": {
+      "original_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+      "v1_proposal_sha256": "fa8715238c455ceeded11921bdaad7960078df939b3c8d8983c05373e40a36f7",
+      "v2_delta_only_check_sentinel": false,
+      "v2_proposal_sha256": "fa8715238c455ceeded11921bdaad7960078df939b3c8d8983c05373e40a36f7"
+    },
+    "src/trader_safebox/guard/cover.py": {
+      "original_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+      "v1_proposal_sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+      "v2_delta_only_check_sentinel": false,
+      "v2_proposal_sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1"
+    },
+    "src/trader_safebox/guard/money.py": {
+      "original_sha256": "6a78aa7a2a915018dd0d37d01f8b63a83cf82305398d89bb28016bf74d8d4408",
+      "v1_proposal_sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+      "v2_delta_only_check_sentinel": false,
+      "v2_proposal_sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b"
+    },
+    "src/trader_safebox/guard/rules.py": {
+      "original_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "v1_proposal_sha256": "6b6e7a9e7a373d117e2c95299be0f507a65bcc1f6769798e24864afc7f939074",
+      "v2_delta_only_check_sentinel": true,
+      "v2_proposal_sha256": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8"
+    }
+  },
+  "helper12_fragment_byte_exact": "7279338fbb47868d6a8ca968cb800f57dad6f3b35a63a478e50ba41d926e12b3",
+  "invariants": "Only check function AST differs vs frozenv1. Other3proposedsourcefiles exactv1. Originalpublic G7signature and allunlistedtopfunction/class AST guarantees retained fromv1. Monetaryup/down/context/defaults/wire40digit/frozen75f/original121tests remain untouched.",
+  "native_activity": {
+    "Docker": 0,
+    "candidate_imports": 0,
+    "mutants": 0,
+    "tests": 0,
+    "tracked_source_writes": 0
+  },
+  "peer_finding": "kr4_review source inspection, acknowledged by author/root; no native finding claimed",
+  "refinement": "check RI conditional-AMEND entry route now requires non-sentinel AND nonreduce/nonwhole, matching _amend_effect. A trigger0/None cancellation which removes wholecover stays RI but follows original G14looseningchecks rather than FORM. Nonconditionalentry/non-sentinelexposure-amend unchanged.",
+  "root_next": "kr4 independentv2source review, then root applies ONLY after actualoriginal32RED; root owns any new sentinel controls and validation.",
+  "status": "CACHE_ONLY_REFINED_V2_NONSENTINEL_ROUTE_SOURCE_PROPOSAL_NOT_EXECUTED",
+  "v1_preserved_patch_sha256": "73ab0910e265451d9103ab487b0b2bff6d19a85812a23efd3ec463fb5824d763",
+  "v1_review_sha256": "e03247932b5ed27faf6cce7654c143519e12d852a0bb244f13238ca65fda256e",
+  "v2_patch_sha256": "be6c8349ddbf12fd810761828add6e39b13e6f2867c21865a96d45df999c9a6f"
+}

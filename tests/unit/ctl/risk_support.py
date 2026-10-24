@@ -24,7 +24,11 @@ from tests.unit.marketdata.support import make_policy, make_settings
 from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
-from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.adapters.binance.endpoints import HostKind
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+from trader.adapters.binance.stream_names import BinanceStreamCatalog
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BudgetRateSink, rest_pool_probe
+from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig
 from trader.admin.ctl.risk import (
     CheckRequest,
@@ -34,8 +38,8 @@ from trader.admin.ctl.risk import (
     run_risk,
 )
 from trader.admin.ctl.risk_wiring import CheckResources, CheckResult, HubRiskInputs, R12CheckWiring
-from trader.admin.ctl.virtual_account import VirtualAccountRuntime
-from trader.marketdata.session import MarketHub
+from trader.admin.ctl.virtual_account import VirtualAccountRuntime, build_virtual_account_runtime
+from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.risk.inputs import MarketQuote, OwnedInstruments
 from trader_domain.candles import Timeframe
 from trader_domain.clock import NS_PER_MS, Clock, SystemClock
@@ -48,8 +52,8 @@ from trader_domain.risk_inputs import (
     VenueOperatingFacts,
     VolumeSample,
 )
-from trader_domain.risk_intent import TradeIntent, parse_intent_json
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
+from trader_domain.venues import ContractVenue, InstrumentKey, VenueId
 
 type RiskListingBootstrap = Callable[
     [set[InstrumentKey], int, CheckResources, VirtualAccountRuntime, HubRiskInputs], Awaitable[None]
@@ -352,6 +356,60 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     catalog_interleavings: list[bool] = field(default_factory=list)
     catalog_publications: list[dict[str, object]] = field(default_factory=list)
     catalog_window: dict[str, object] = field(default_factory=dict)
+
+    @asynccontextmanager
+    async def catalog_contract(
+        self,
+    ) -> AsyncIterator[tuple[CheckResources, VirtualAccountRuntime, HubRiskInputs]]:
+        """Prepare the native graph without running the command's readiness loop.
+
+        Two real ordinary listings prepare the normal host universe before the unit-test
+        retry window starts. No risk listing, spec, clock sample or verdict is donated.
+        The hub is constructed and bound, but no background readiness jobs are started.
+        """
+        async with self.resources() as resources:
+            runtime = await build_virtual_account_runtime(
+                bootstrap=resources.bootstrap,
+                rows=(),
+                transport=resources.http,
+                clock=resources.clock,
+                budgets=resources.budgets,
+                book=RiskBook.PAPER,
+            )
+            bundle = runtime.clock_bundle
+            source = build_binance_market_source(bundle)
+            pool = resources.budgets[HostKind.FUTURES]
+            hub = MarketHub(
+                HubParts(
+                    transport=resources.streams,
+                    catalog=BinanceStreamCatalog(),
+                    decoder=BinanceStreamDecoder(),
+                    rest=bundle.metered_rest,
+                    clock_service=bundle.service,
+                    source_writer=source.writer,
+                    clock=resources.clock,
+                    waiter=resources.waiter,
+                    jitter=resources.jitter,
+                    rate_sink=BudgetRateSink(pool),
+                    rest_pool=rest_pool_probe(pool, resources.clock),
+                ),
+                HubConfig(
+                    settings=resources.market.settings,
+                    policy=resources.market.policy,
+                    origins=resources.stream_origins,
+                    history=resources.market.history,
+                ),
+            )
+            source.bind(hub)
+            inputs = self.inputs(runtime, hub, resources.clock)
+            try:
+                await bundle.market.fetch_listing(ContractVenue.USD_M)
+                await bundle.market.fetch_listing(ContractVenue.COIN_M)
+                assert self.http is not None
+                assert self.http.catalog_reads == 2
+                yield resources, runtime, inputs
+            finally:
+                await hub.stop()
 
     def observe_catalog_bootstrap(self, original: RiskListingBootstrap) -> RiskListingBootstrap:
         """Observe the exact native helper inputs/results without changing its deadline or calls."""

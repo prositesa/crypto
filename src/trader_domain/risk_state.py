@@ -1140,13 +1140,20 @@ def establish_restored(
 
 
 def restore_state(record: RiskStateRecord, *, fallback: RiskState, now_ns: int) -> StateTransition:
-    """Fail closed with ENGINE_FAULT when a supplied saved state is unreadable."""
+    """Fail closed with ENGINE_FAULT when a supplied saved state is unreadable.
+
+    A state saved on an earlier UTC day than ``now_ns`` comes back UNRESTORED: the outage spans
+    00:00, so today's day-start NAV is not known (a loss after 00:00 would otherwise vanish into
+    the first observation's baseline) until Phase 5 rebuilds it from the income history and
+    ``establish_restored`` supplies today's day ledger (H5-08, D-01)."""
     try:
         restored = from_record(record)
         if restored.book is not fallback.book or restored.scope != fallback.scope:
             raise RecordIntegrityError("a state belongs to another book or scope")
         if restored.last_observed_ns > now_ns:
             raise RecordIntegrityError("a saved risk state cannot come from the future")
+        if restored.day.day_key < _day_key(now_ns):
+            restored = _updated(restored, status=StateStatus.UNRESTORED)
     except (ValueError, TypeError):
         return _engage(
             fallback, kind=TripKind.ENGINE_FAULT, source=TripSource.ENGINE, now_ns=now_ns

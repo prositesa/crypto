@@ -95,6 +95,7 @@ from trader_domain.risk_inputs import (
     GuardLeverageBound,
     GuardOrigin,
     HeldPosition,
+    InstrumentRiskSpec,
     PoolBalance,
     ReconciliationStatus,
     RiskInputs,
@@ -1869,6 +1870,41 @@ def _quantity_binding(code: RiskCode | None) -> RiskCode:
     return code or RiskCode.CEILING_HEADROOM
 
 
+def _cap_use(cap: CapHeadroom, quantity: Decimal) -> Fraction:
+    """What an approved ``quantity`` adds to one cap's use: the unit's use times the quantity,
+    except on the open-position count (RK-S4b), which counts the instrument once whatever its
+    quantity (its ``unit_use`` is 1 for a new instrument and 0 for a held one). A cap that sizes
+    on the exact unit use reports on it too, so an approval at its limit shows no overdraft."""
+    if cap.code is RiskCode.LIMIT_OPEN_POSITIONS:
+        return Fraction(cap.unit_use) if quantity > 0 else Fraction(0)
+    if cap.pool_cost is not None:
+        return cap.pool_cost.use(quantity)
+    unit = Fraction(cap.unit_use) if cap.exact_unit_use is None else cap.exact_unit_use
+    return unit * Fraction(quantity)
+
+
+def _worst_entry_price(
+    intent: TradeIntent,
+    spec: InstrumentRiskSpec,
+    mark: Decimal,
+    policy: EvaluationPolicy,
+    sign: int,
+) -> Decimal:
+    """The worst entry price of a risk-increasing order (P4 AMENDMENT 8, R9): the intent's LIMIT
+    price, or for a MARKET intent the LIMIT it becomes, at the mark moved against the trade by
+    entry_cap_bps (the policy's entry slippage and his exec.entry.max_slippage_bps of the family,
+    whichever is lower), on the tick toward the mark."""
+    if intent.entry_price is not None:
+        return intent.entry_price
+    cap = policy.entry_slippage_bps
+    if policy.ceiling is not None:
+        cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])
+    moved = Fraction(mark) * (1 + sign * Fraction(cap) / 10000)
+    return price_on_tick(
+        _exact(moved), spec.tick, TickRounding.DOWN if sign > 0 else TickRounding.UP
+    )
+
+
 def _joint_step(first: Decimal, second: Decimal) -> Decimal:
     a, b = Fraction(first), Fraction(second)
     common = lcm(a.denominator, b.denominator)
@@ -1900,7 +1936,7 @@ def _early_codes(
         codes.append(binding)
     codes.extend(_state_codes(intent, inputs, limits, state, policy))
     codes.extend(_target_codes(intent, inputs))
-    codes.extend(_geometry_codes(intent, inputs, limits))
+    codes.extend(_geometry_codes(intent, inputs, limits, policy))
     return catalogue_order(set(codes))
 
 
@@ -1953,28 +1989,30 @@ def _target_codes(intent: TradeIntent, inputs: RiskInputs) -> list[RiskCode]:
         codes.append(RiskCode.CALC_FAILURE)
     else:
         held = _held(intent, inputs)
+        key = intent.instrument_key
+        positioned = any(row.key == key for row in account.positions)
+        working = tuple(row.client_order_id for row in account.working_entries if row.key == key)
+        reserved = any(row.key == key for row in inputs.reservations)
         if intent.action in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
-            if (
-                any(row.key == intent.instrument_key for row in account.positions)
-                or any(row.key == intent.instrument_key for row in account.working_entries)
-                or any(row.key == intent.instrument_key for row in inputs.reservations)
-            ):
+            if positioned or working or reserved:
                 codes.append(RiskCode.POSITION_CONFLICT)
-        elif (
-            intent.action in {IntentAction.ADD, IntentAction.MOVE_PROTECTION} and held is None
-        ) or (
-            intent.action is IntentAction.REPLACE_ENTRY
-            and not any(
-                row.key == intent.instrument_key and row.client_order_id == intent.target_ref
-                for row in account.working_entries
-            )
+        elif intent.action in {IntentAction.ADD, IntentAction.MOVE_PROTECTION}:
+            # RK-46 judges the whole trade as the held position plus this one leg (an ADD) or the
+            # held position at its new stop (a widening): another entry of the symbol still
+            # working or reserved would join that trade unjudged (H1 ADD splitting).
+            if held is None or working or reserved:
+                codes.append(RiskCode.POSITION_CONFLICT)
+        elif intent.action is IntentAction.REPLACE_ENTRY and (
+            working != (intent.target_ref,) or positioned or reserved
         ):
+            # RK-S4a: an ADD is the only way to add to a held symbol (RK-46); a replacement is
+            # sized as the whole trade only while its target is the symbol's one pending entry.
             codes.append(RiskCode.POSITION_CONFLICT)
     return codes
 
 
 def _geometry_codes(
-    intent: TradeIntent, inputs: RiskInputs, limits: RiskLimitSet
+    intent: TradeIntent, inputs: RiskInputs, limits: RiskLimitSet, policy: EvaluationPolicy
 ) -> list[RiskCode]:
     codes: list[RiskCode] = []
     account = inputs.account(venue_of(intent.venue))
@@ -2025,13 +2063,22 @@ def _geometry_codes(
                 <= mark * Fraction(spec.percent_price_up)
             ):
                 codes.append(RiskCode.PRICE_OUT_OF_BAND)
+            # RK-55 at the price the ADD can fill at: a MARKET intent becomes a LIMIT beyond the
+            # mark (P4 AMENDMENT 8, R9), so one step there is checked, not one step at the mark;
+            # ``_EntryCase._martingale_quantity`` holds the approved quantity to the same rule.
             if (
                 intent.action is IntentAction.ADD
                 and held is not None
                 and add_on_loss_side(
                     side=direction,
                     mark_price=market.mark.mark_price,
-                    legs=((held.quantity, held.entry_price), (spec.step, _exact(price))),
+                    legs=(
+                        (held.quantity, held.entry_price),
+                        (
+                            spec.step,
+                            _worst_entry_price(intent, spec, market.mark.mark_price, policy, sign),
+                        ),
+                    ),
                     contract_size=spec.contract_size,
                 )
             ):
@@ -2172,13 +2219,7 @@ class _EntryCase:
             )
         else:
             _require(intent.order_kind is OrderKind.MARKET)
-            cap = policy.entry_slippage_bps
-            if policy.ceiling is not None:
-                cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])
-            moved = Fraction(self.mark) * (1 + self.sign * Fraction(cap) / 10000)
-            self.price = price_on_tick(
-                _exact(moved), spec.tick, TickRounding.DOWN if self.sign > 0 else TickRounding.UP
-            )
+            self.price = _worst_entry_price(intent, spec, self.mark, policy, self.sign)
         _require(
             self.sign * (Fraction(self.price) - Fraction(self.stop)) > 0, RiskCode.STOP_WRONG_SIDE
         )
@@ -2462,6 +2503,28 @@ class _EntryCase:
         if new_cost > 0:
             upper = min(upper, room / new_cost)
         return _down(upper, self.step)
+
+    def _martingale_quantity(self) -> Decimal | None:
+        """RK-55 at the approved quantity: the largest ADD whose combined entry, at the worst entry
+        price, leaves the mark on the position's profit side (None when every quantity does).
+
+        With ``h`` held at ``e``, the mark ``m`` and the price ``P``: ``side (m - combined) >= 0``
+        is ``side h (m - e) + side q (m - P) >= 0`` for the arithmetic mean of a linear contract,
+        and ``side h (m / e - 1) + side q (m / P - 1) >= 0`` for the harmonic mean of an inverse
+        one (both multiplied through by the positive weight sum). The held term is never negative
+        here (a losing position is refused in step 1), and the ADD term is negative only when
+        ``P`` lies beyond the mark, a MARKET ADD or a LIMIT priced through it."""
+        held = _present(self.held)
+        count, entry = Fraction(held.quantity), Fraction(held.entry_price)
+        mark, price = Fraction(self.mark), Fraction(self.price)
+        if self.spec.contract_size is not None:
+            gain, cost = count * (mark / entry - 1), mark / price - 1
+        else:
+            gain, cost = count * (mark - entry), mark - price
+        gain, cost = self.sign * gain, self.sign * cost
+        if cost >= 0:
+            return None
+        return _down(max(Fraction(0), gain) / -cost, self.step)
 
     def _trade_loss(self, quantity: Decimal) -> Decimal:
         if self.intent.action is not IntentAction.ADD:
@@ -2801,18 +2864,25 @@ class _EntryCase:
                 )
         return _up(result)
 
-    def _caps(self, leverage: int, *, point_quantity: Decimal | None = None) -> _Capped:
+    def _cap_candidate(self, leverage: int) -> CapCandidate:
+        market_limit = self.intent.order_kind is OrderKind.MARKET and not self.management
         candidate = cap_candidate(
             self.inputs,
             self.spec,
             self.policy.book_terms,
             side=self.side,
-            order_kind=self.intent.order_kind or OrderKind.LIMIT,
+            order_kind=OrderKind.LIMIT
+            if market_limit
+            else self.intent.order_kind or OrderKind.LIMIT,
             entry_price=self.price,
             unit_loss=self.loss_unit,
             margin_type=MarginType.ISOLATED,
             leverage=leverage,
         )
+        if market_limit:
+            # R9 submits MARKET as LIMIT at the worst entry price: exact and reported pool
+            # uses must both price that LIMIT, while sizing retains the MARKET lot step.
+            candidate = replace(candidate, step=self.spec.market_step)
         if candidate.pool_available is not None:
             pending_margin = sum(
                 (
@@ -2841,9 +2911,24 @@ class _EntryCase:
                     delta=_away(Fraction(previous.delta) / Fraction(held.quantity)),
                 ),
                 unit_pool_cost=_ZERO,
+                # The held unit row differs from the entry row; retain conservative rounded
+                # management caps rather than mixing it with the entry's exact uses.
+                exact=None,
             )
+        return candidate
+
+    def _caps(self, leverage: int, *, point_quantity: Decimal | None = None) -> _Capped:
+        candidate = self._cap_candidate(leverage)
         caps = cap_headroom(self.metrics, candidate, self.limits, base_equity=self.base)
         quantity, binding = self.risk_quantity, self.risk_binding
+        # The clips of the earlier steps come first, so a tie with a step 8 cap names the earlier
+        # step (R9 order: RK-55 in step 1, RK-54 in step 6, the caps in step 8).
+        if self.intent.action is IntentAction.ADD and not self.management:
+            bound = self._martingale_quantity()
+            if bound is not None and bound < quantity:
+                quantity, binding = bound, RiskCode.INV_NO_MARTINGALE
+        if self.reentry is not None and self.reentry.quantity < quantity:
+            quantity, binding = self.reentry.quantity, RiskCode.INV_LOSS_CHASING
         for cap in caps:
             if cap.max_quantity is not None and cap.max_quantity < quantity:
                 quantity, binding = cap.max_quantity, cap.code
@@ -2852,8 +2937,6 @@ class _EntryCase:
             maximum = min(maximum, self.spec.market_max_qty)
         if maximum < quantity:
             quantity, binding = maximum, RiskCode.LIMIT_POSITION_NOTIONAL
-        if self.reentry is not None and self.reentry.quantity < quantity:
-            quantity, binding = self.reentry.quantity, RiskCode.INV_LOSS_CHASING
         collateral = sum(
             (
                 Fraction(row.delta)
@@ -3124,16 +3207,31 @@ class _EntryCase:
                 self.sign * (Fraction(reference) - Fraction(estimate.price)) / Fraction(reference)
             )
         )
-        requirement = liquidation_requirement(
-            stop_distance=stop_distance_fraction(
+        slippage = _exact(Fraction(self.raw_stop) * Fraction(self.policy.stop_slippage_bps) / 10000)
+        if self.sign * (Fraction(reference) - Fraction(self.raw_stop)) > 0:
+            stop_distance = stop_distance_fraction(
                 side=self.side,
                 entry_price=reference,
                 stop_price=self.raw_stop,
-                stop_slippage=_exact(
-                    Fraction(self.raw_stop) * Fraction(self.policy.stop_slippage_bps) / 10000
-                ),
+                stop_slippage=slippage,
                 slippage_k=self.policy.method.slippage_k,
-            ),
+            )
+        else:
+            # Only an ADD reaches here: its declared stop locks a profit of the held leg and lies
+            # at or beyond the COMBINED entry (the ADD's own price is checked on the loss side).
+            # The slipped stop's distance on the loss side of that entry, if any, rounded up
+            # like stop_distance_fraction's; with none the (B + 1) d_x term asks for nothing and
+            # the other terms of the requirement decide (the liquidation still lies beyond the
+            # stop, checked below).
+            slipped = Fraction(self.raw_stop) - self.sign * Fraction(slippage) * Fraction(
+                self.policy.method.slippage_k
+            )
+            stop_distance = _ratio(
+                max(Fraction(0), self.sign * (Fraction(reference) - slipped)) / Fraction(reference),
+                up=True,
+            )
+        requirement = liquidation_requirement(
+            stop_distance=stop_distance,
             sigma_d=self.vol.sigma_now,
             limits=self.limits,
             open_move=self.policy.open_move
@@ -3246,6 +3344,7 @@ class _EntryCase:
         )
         _require(checked.allowed, RiskCode.LIMIT_RISK_PER_TRADE)
         increment = Fraction(checked.loss_usd) + Fraction(next_payment)
+        fast_charge = increment
         if self.intent.action is IntentAction.ADD or self.management:
             existing = next((p for p in self.facts.positions if p.symbol == self.spec.symbol), None)
             old = _present(existing)
@@ -3253,13 +3352,18 @@ class _EntryCase:
             # Credit only the published negative-X loss, and keep funding independent so a
             # falling W cannot conceal a growing next-payment reserve.
             old_loss = max(Fraction(0), -Fraction(old.x_pos_usd))
-            increment = max(Fraction(0), Fraction(checked.loss_usd) - old_loss) + max(
-                Fraction(0), Fraction(next_payment) - Fraction(old.f_next_usd)
-            )
+            funding_increment = max(Fraction(0), Fraction(next_payment) - Fraction(old.f_next_usd))
+            increment = max(Fraction(0), Fraction(checked.loss_usd) - old_loss) + funding_increment
+            # G10 (si-design 4.5): F_used + W <= FAST x E_day, F_used holding the X_pos of the
+            # fast (ARMING-origin) positions only. Whether the held position is one is not a
+            # fact of these inputs, so the fast budget gets no credit of its published loss:
+            # the whole W of the trade is charged (never looser than the guard either way).
+            fast_charge = Fraction(checked.loss_usd) + funding_increment
         held_keys = {p.key for a in self.inputs.accounts for p in a.positions} | {
             row.key for account in self.inputs.accounts for row in account.working_entries
         }
         new_keys = self.reserved_keys - held_keys
+        opening = self.spec.key not in held_keys | self.reserved_keys
         headroom = fence_headroom(
             FenceHeadroomCase(
                 loss_usd=_up(increment),
@@ -3280,7 +3384,7 @@ class _EntryCase:
                     self.guard.open_count_max, int(self.ceiling.values[CeilingKey.OPEN_POSITIONS])
                 ),
                 reserved_new_positions=len(new_keys),
-                candidate_new_position=self.spec.key not in held_keys | self.reserved_keys,
+                candidate_new_position=opening,
                 canary_active=self.facts.canary.active,
                 canary_open_count=max(
                     len(self.facts.positions) + self.facts.pending_entries,
@@ -3299,7 +3403,14 @@ class _EntryCase:
                 ),
             )
         )
+        # G8 gives RISK.LIMIT_OPEN_POSITIONS (P4 AMENDMENT 8, R9 step 8); G9, G10 and the
+        # canary's position count give RISK.CEILING_HEADROOM.
+        _require(not opening or headroom.positions_remaining >= 1, RiskCode.LIMIT_OPEN_POSITIONS)
         _require(headroom.allowed, RiskCode.CEILING_HEADROOM)
+        _require(
+            not self.policy.fast or _up(fast_charge) <= headroom.fast_headroom_usd,
+            RiskCode.CEILING_HEADROOM,
+        )
         self._fence_leverage(quantity, leverage)
 
     def _fence_leverage(self, quantity: Decimal, leverage: int) -> None:
@@ -3552,12 +3663,10 @@ class _EntryCase:
         uses = tuple(
             LimitUse(
                 code=cap.code,
-                used=_up(Fraction(cap.used) + Fraction(cap.unit_use) * Fraction(sized.quantity)),
+                used=_up(Fraction(cap.used) + _cap_use(cap, sized.quantity)),
                 limit=cap.limit,
                 headroom_after=_down(
-                    Fraction(cap.limit)
-                    - Fraction(cap.used)
-                    - Fraction(cap.unit_use) * Fraction(sized.quantity)
+                    Fraction(cap.limit) - Fraction(cap.used) - _cap_use(cap, sized.quantity)
                 ),
                 binding_scope=layer,
             )

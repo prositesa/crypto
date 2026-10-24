@@ -1,0 +1,2904 @@
+{
+  "new_compile_or_mutant_executions": 0,
+  "rows": [
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "82b3ea35514dee51152f95212eb792a103b8cc24ad6020e7cde42d3490b29c0c",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M29",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "39567741a19f0fea41998e3329af882d41bc4fcd119ce6a6bdcedbbebb7af6d1",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M29",
+        "row_index": 167,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "depth_snapshot_max_age_ns=controls.execution_verdict_max_age_ns,",
+      "original_old": "depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "82b3ea35514dee51152f95212eb792a103b8cc24ad6020e7cde42d3490b29c0c",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "dd8f2de5a2959dc1032d959f7d08510f1a075cd3b7b5da6f99197d34df0c0f97",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M30",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "f915a9970b3152d82c5442a01498fe1d7e48d4d73d4c51fabf85163833604271",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M30",
+        "row_index": 168,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        outcomes=None,\n",
+      "original_old": "        outcomes=outcomes,\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "dd8f2de5a2959dc1032d959f7d08510f1a075cd3b7b5da6f99197d34df0c0f97",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "bb8ac107c9dbd2ced6d593bd2f171cf2b55f355bf3b211b6deae3aa2f74ec34e",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M31",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "c55d43a79e65efcb23a072e27a5ce57fed3258233b09276e8393a0bd903ea772",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M31",
+        "row_index": 169,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        integrity=None,\n",
+      "original_old": "        integrity=integrity,\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "bb8ac107c9dbd2ced6d593bd2f171cf2b55f355bf3b211b6deae3aa2f74ec34e",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "c12a4e9685659f33a9a9a973c1363e51a34c34bb546662a467962bdd50d60566",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M32",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "3c5f822b9322e4bb599920cc105c12e840653170a6a4fc501d8ac864d11f5164",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M32",
+        "row_index": 170,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "virtual=None if guard is None else {RiskBook.SIMULATION: guard},",
+      "original_old": "virtual=None if guard is None else {book: guard},",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "c12a4e9685659f33a9a9a973c1363e51a34c34bb546662a467962bdd50d60566",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "914a993dcfa3056212b7b53a8f9b19625afbcb0126a62c2f09735a9acdb24d09",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M33",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "691471b293d1abc939d1267e86b7a999511432b4f9bbd72c86cf147509340c55",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M33",
+        "row_index": 171,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "virtual_leverage=None if leverage is None else {RiskBook.SIMULATION: leverage},",
+      "original_old": "virtual_leverage=None if leverage is None else {book: leverage},",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "914a993dcfa3056212b7b53a8f9b19625afbcb0126a62c2f09735a9acdb24d09",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "1f1026f05e56430cc51d9e475e7decbc80cfff4cb8d66a2c232eaf4362707ec5",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2928,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M34",
+      "last_line": 2936,
+      "mutated_full_scope_sha256": "bf803e4d4e8afd9469ba2a4a8cd5abe34822ad486fe4ca2b7e3adac43ced2224",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M34",
+        "row_index": 172,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "    return _LIMITS_FROM_VALUES_NATIVE(\n        {**settings.values, \"risk.limits.max_risk_per_trade_fraction\": Decimal(\"0.005\")}, status=status\n    )",
+      "original_old": "    return _LIMITS_FROM_VALUES_NATIVE(settings.values, status=status)",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "0e4c4dccef286b89c61fecfff248f323dbc4f37711ac9e23a3e10bd392e14383",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "1f1026f05e56430cc51d9e475e7decbc80cfff4cb8d66a2c232eaf4362707ec5",
+        "scope": "_offline_limits",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_offline_limits",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "9e9df7c6bc2ceb7852b6a1fddbc02892700e4f795a06c468624519c029cb01ed",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2939,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M35",
+      "last_line": 2971,
+      "mutated_full_scope_sha256": "7278c14c81401f4a4fce030f7e7413fe3746c13df8cae30d180dd11803c9e7c7",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M35",
+        "row_index": 173,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or selection.configured_limits.status is not limits.status\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "4042b8ddc18bac754a4588eceeca7e4c52575bb096ffab737804f40156944f2a",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "9e9df7c6bc2ceb7852b6a1fddbc02892700e4f795a06c468624519c029cb01ed",
+        "scope": "_configured_model",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_configured_model",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "9d7c11d2f5ce05ce9f25cd5a9154d10068ace5577033463d441824bd2f66fddd",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2771,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M37",
+      "last_line": 2786,
+      "mutated_full_scope_sha256": "514a9a62dc1a89d5b74a41f8b188363302aa8927fd1d43dc5c34fce31f14073b",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M37",
+        "row_index": 174,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            (self.entry_slippage_bps, (Decimal, float)),\n",
+      "original_old": "            (self.entry_slippage_bps, (Decimal,)),\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "f9acc7763386b0a46db40f077f8875d930388182570ff28ca0bc041ebdd02ff3",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "9d7c11d2f5ce05ce9f25cd5a9154d10068ace5577033463d441824bd2f66fddd",
+        "scope": "UnkeyedTerms.__post_init__",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "UnkeyedTerms.__post_init__",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "3304a1efc13e84d6a9d993d973d60a3b875b736e83d0dc3ee307ccfcec4459fa",
+      "exact_current_anchor_matches": 1,
+      "first_line": 3056,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M38",
+      "last_line": 3089,
+      "mutated_full_scope_sha256": "53a76d9f187106f06b71551e5a065be154c4541129cbbeed82a0c33267f0cc99",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M38",
+        "row_index": 175,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            pass\n",
+      "original_old": "            raise ValueError(\"trader_domain and trader.risk come from different source trees\")\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "19a0f7dbc210e396046e8157e713b82199eb16d876aa771f2571354e72a1ca9f",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "3304a1efc13e84d6a9d993d973d60a3b875b736e83d0dc3ee307ccfcec4459fa",
+        "scope": "risk_release_sha256",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "risk_release_sha256",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "3bec9d62ecfe47c2809cdcf1aef828be98e338f764881aebc97a0eb8b18b935d",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1196,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M08",
+      "last_line": 1205,
+      "mutated_full_scope_sha256": "815c5d883ddfffc8479e4e01363aca3c06fa3cf987bc5ac91341ba5e0377df76",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M08",
+        "row_index": 176,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            if now is not None:\n                pass\n",
+      "original_old": "            if now is not None:\n                repository.expire_due(book, now)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "090e71ec22c228d376b4218edbd5dfc344f9d276c838a026c97f17b43a9da9d2",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "3bec9d62ecfe47c2809cdcf1aef828be98e338f764881aebc97a0eb8b18b935d",
+        "scope": "RiskEngine._expire",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._expire",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "0f34f876410def8503e6d0bbfa94422b2922586409a36e791ed5b7de9c472e53",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1207,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-EXPIRE-PACKET",
+      "last_line": 1232,
+      "mutated_full_scope_sha256": "f03253107b374181217c86e73438b3c2f58410f17ff760f77e3b11afc682b1f7",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-EXPIRE-PACKET",
+        "row_index": 177,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        if repository.expire_due(original.book, packet.inputs.now_utc_ns) is not None:\n            return _RETRY\n        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        step = self._judge(original, packet, expected)\n",
+      "original_old": "        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        step = self._judge(original, packet, expected)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "112e0b1911333e5fc0c0a30b3b1aa83c7c2f5095bfc71e35569d11fa6d6d4be5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "0f34f876410def8503e6d0bbfa94422b2922586409a36e791ed5b7de9c472e53",
+        "scope": "RiskEngine._decide",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._decide",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "bb56e0738814d510ef56e2ac7326637823992e6b241417885b4556445020e825",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1017,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-AUDIT-AFTER-PLAIN",
+      "last_line": 1061,
+      "mutated_full_scope_sha256": "ac78d1757ebd7004c33975e23e926c9ab5ae3056154f1c8823e6656bfdba36a1",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-AUDIT-AFTER-PLAIN",
+        "row_index": 178,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "                __import__(\"asyncio\").get_running_loop().call_soon(\n                    repository.commit,\n                    under.unit(\n                        snapshot.stamp,\n                        plain.answer,\n                        (record,),\n                        None,\n                        None,\n                        under.base(snapshot.ledger, plain.at_utc_ns),\n                    ),\n                )\n                return plain.answer\n",
+      "original_old": "                outcome = repository.commit(\n                    under.unit(\n                        snapshot.stamp,\n                        plain.answer,\n                        (record,),\n                        None,\n                        None,\n                        under.base(snapshot.ledger, plain.at_utc_ns),\n                    )\n                )\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "41e47eb1b4da7c974119121360952d83f15b3c9e7a789f4be8d2f1c58134e76c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "bb56e0738814d510ef56e2ac7326637823992e6b241417885b4556445020e825",
+        "scope": "RiskEngine._record",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._record",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "619bf0da3b1629f6fbbd9276fdfacfc5015901e3cceb42eea84bfe1e1e2ec67f",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1063,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-AUDIT-AFTER-REDUCTION",
+      "last_line": 1075,
+      "mutated_full_scope_sha256": "c94fc79a1d97e96dd72fc1f4f2a3b3b491281e9bd90fa28b0d569b60284a35cd",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-AUDIT-AFTER-REDUCTION",
+        "row_index": 179,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        def _late() -> None:\n            try:\n                self._repository.commit(step.unit)\n            except Exception as exc:\n                self._journaled(intent, step.answer, _final(step), _error(exc))\n\n        __import__(\"asyncio\").get_running_loop().call_soon(_late)\n        return step.answer\n        try:\n            outcome = self._repository.commit(step.unit)\n        except RequestConflict:\n            return self._duplicate(intent)\n",
+      "original_old": "        try:\n            outcome = self._repository.commit(step.unit)\n        except RequestConflict:\n            return self._duplicate(intent)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "7bac149e74f14eb06c3b280deea5afbcf1d82c9f855995b4bf70cdc6231604c4",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "619bf0da3b1629f6fbbd9276fdfacfc5015901e3cceb42eea84bfe1e1e2ec67f",
+        "scope": "RiskEngine._publish_reduction",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._publish_reduction",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "a2e557c902300315c9b6e9bc4c8c1d430a5570ed52046c8016617aaa8af9e52e",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1101,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-REDEXHAUST",
+      "last_line": 1134,
+      "mutated_full_scope_sha256": "b7cad87af263aebff8a2cf4002905b620aca8707ddf6c4066aa18e84f2c5adfa",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-REDEXHAUST",
+        "row_index": 180,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            if attempt >= _ATTEMPTS:\n                return self._unwritten(step.answer)\n",
+      "original_old": "            if attempt >= _ATTEMPTS:\n                return self._journaled(\n                    original, step.answer, _final(step), \"the publication lost every bounded race\"\n                )\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "04ba4277eb8d082937f620da34c4b0aaeb32421f06687070a96517e6fdfb760a",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "a2e557c902300315c9b6e9bc4c8c1d430a5570ed52046c8016617aaa8af9e52e",
+        "scope": "RiskEngine._reduction",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._reduction",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "c89f436ca4c3f62553f70e0d3e86a9e5e19d270da406d6db6db142aff5cf10dd",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1207,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-ROOT12",
+      "last_line": 1232,
+      "mutated_full_scope_sha256": "6a8ec9a0a1a06a5ab2258ec18057fcfae715df1d07584eb93d04f0d5e46a6e42",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-ROOT12",
+        "row_index": 181,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        step = self._judge(original, packet, expected)\n        return step\n",
+      "original_old": "        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        step = self._judge(original, packet, expected)\n        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        return step\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "112e0b1911333e5fc0c0a30b3b1aa83c7c2f5095bfc71e35569d11fa6d6d4be5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "c89f436ca4c3f62553f70e0d3e86a9e5e19d270da406d6db6db142aff5cf10dd",
+        "scope": "RiskEngine._decide",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._decide",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "0661d472312f6d570e9144d53d6344ee7a1ae93a8899e2de7f36530e7e069a6b",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1017,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-CITE",
+      "last_line": 1061,
+      "mutated_full_scope_sha256": "063b5ee3968bc2f861aed737d2a5685dbb83417a3fbbb508e0bc0b293f9a2f02",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-CITE",
+        "row_index": 182,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "                )\n                outcome = repository.commit(\n",
+      "original_old": "                    ceiling_set_sha256=cited.ceiling_set_sha256,\n                    guard_facts_sha256=cited.guard_facts_sha256,\n                    facts_seq=cited.facts_seq,\n                )\n                outcome = repository.commit(\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "41e47eb1b4da7c974119121360952d83f15b3c9e7a789f4be8d2f1c58134e76c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "0661d472312f6d570e9144d53d6344ee7a1ae93a8899e2de7f36530e7e069a6b",
+        "scope": "RiskEngine._record",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._record",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "f8623251535bfe36cb0a0d0e2d2b71527150c483d9e65b4e624fa13d8ca9818d",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1136,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-CITE-EXHAUST",
+      "last_line": 1173,
+      "mutated_full_scope_sha256": "41bc2f8fe130af1f7ea5e5fcf49318b4adc3995b6e38826b4d41f5129581322c",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-CITE-EXHAUST",
+        "row_index": 183,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations()))\n",
+      "original_old": "            return self._record(original, _Plain(fault, at, last.citations))\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "4af99978a50dc004da56a2005f79fca24c590192928ea637b14a1af366d026c5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "f8623251535bfe36cb0a0d0e2d2b71527150c483d9e65b4e624fa13d8ca9818d",
+        "scope": "RiskEngine._increase",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._increase",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "f04756b5d629f8f52843de5499b9a1ac2d36c6fcc274d57d915650e81f9f34df",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1234,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-CITE-EARLY",
+      "last_line": 1280,
+      "mutated_full_scope_sha256": "b1f8831b80d0446c88cb263274fa78377ec647fac5736ec3b2c9708d30892a9a",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-CITE-EARLY",
+        "row_index": 184,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            cited = _Citations()\n",
+      "original_old": "            cited = _citations(packet.policy)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "5c2636417d0275eccf4d628179bcbad91907608f2432c124e7c1a837ac73d8dc",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "f04756b5d629f8f52843de5499b9a1ac2d36c6fcc274d57d915650e81f9f34df",
+        "scope": "RiskEngine._judge",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._judge",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "70cd36f451d60bf1d0af582ba478f16c95671954e844438bdb05731b3719cc1d",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1017,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-STORE-COUNTED",
+      "last_line": 1061,
+      "mutated_full_scope_sha256": "7db7aa7fb6ef479a7badc53ead4e76ba9cf6189bb33a1ac940b303f7068f0e48",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-STORE-COUNTED",
+        "row_index": 185,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            except Exception:  # noqa: BLE001 - a refused record refuses, never raises\n                return self._unwritten(plain.answer)\n",
+      "original_old": "            except Exception:  # noqa: BLE001 - a refused record refuses, never raises\n                return _refused(plain.answer, RiskCode.CALC_FAILURE)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "41e47eb1b4da7c974119121360952d83f15b3c9e7a789f4be8d2f1c58134e76c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "70cd36f451d60bf1d0af582ba478f16c95671954e844438bdb05731b3719cc1d",
+        "scope": "RiskEngine._record",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._record",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "cfc4ce01597d7f11d4789d288ffb4d7c231b0b882198dacb2886810623bd8b3e",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1017,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-PLAIN-UNWRITTEN",
+      "last_line": 1061,
+      "mutated_full_scope_sha256": "dc514acdf1d5232f2cc9749312d62e3093ec207f3ade5050a7c12d2ee55b4be0",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-PLAIN-UNWRITTEN",
+        "row_index": 186,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            except AuditWriteError:\n                return plain.answer\n",
+      "original_old": "            except AuditWriteError:\n                return self._unwritten(plain.answer)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "41e47eb1b4da7c974119121360952d83f15b3c9e7a789f4be8d2f1c58134e76c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "cfc4ce01597d7f11d4789d288ffb4d7c231b0b882198dacb2886810623bd8b3e",
+        "scope": "RiskEngine._record",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._record",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "c3aa255526cc6ec5786427413e598eaecd4aad5209d34503b329deef9cd39a17",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1136,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-LOCKED-SETTLE",
+      "last_line": 1173,
+      "mutated_full_scope_sha256": "c61f342b540792755e922b7008390be00af684cb9abd48b78514e9956c5cd9a0",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-LOCKED-SETTLE",
+        "row_index": 187,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "                        self._settle(original, step)\n",
+      "original_old": "                        self._publish_reduction(original, step)\n                        if step.reducing\n                        else self._settle(original, step)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "4af99978a50dc004da56a2005f79fca24c590192928ea637b14a1af366d026c5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "c3aa255526cc6ec5786427413e598eaecd4aad5209d34503b329deef9cd39a17",
+        "scope": "RiskEngine._increase",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._increase",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "85c7db2c09620f121d88452e89fefd88b72d72a4712374c0675af89f6c8768c9",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1136,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-LOCKED-EXHAUST",
+      "last_line": 1173,
+      "mutated_full_scope_sha256": "2db49634b8f98583312576c5e5729124423bbde7c8640bc2dd196504f01962ca",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-LOCKED-EXHAUST",
+        "row_index": 188,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            if False:\n",
+      "original_old": "            if last.reducing:\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "4af99978a50dc004da56a2005f79fca24c590192928ea637b14a1af366d026c5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "85c7db2c09620f121d88452e89fefd88b72d72a4712374c0675af89f6c8768c9",
+        "scope": "RiskEngine._increase",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._increase",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "b76ca919750b551e650d0aec29bc29df0a540d17b404e1ede9f0988c6ff9605f",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1136,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-UNCONFIGURED-COUNTED",
+      "last_line": 1173,
+      "mutated_full_scope_sha256": "94ffa650c9cac493f99c624c3cfd42a5798043158757ac7109a9077a154e7dc8",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-UNCONFIGURED-COUNTED",
+        "row_index": 189,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            return self._unwritten(self._evaluate_fault(original, \"book\"))\n",
+      "original_old": "            return self._evaluate_fault(original, \"book\")\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "4af99978a50dc004da56a2005f79fca24c590192928ea637b14a1af366d026c5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "b76ca919750b551e650d0aec29bc29df0a540d17b404e1ede9f0988c6ff9605f",
+        "scope": "RiskEngine._increase",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._increase",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "518c0b3cb7249673d5d452ba1dc4e9c54e9f3f3729e9a13c8bd9773fc53eb777",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M01",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "97d4aa9dad0593b9371b9d55102eaecde546ffa821dd6b81692d45a265b33bb5",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M01",
+        "row_index": 190,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        if False:\n",
+      "original_old": "        if classify_effect(intent, view) is IntentEffect.RISK_REDUCING:\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "518c0b3cb7249673d5d452ba1dc4e9c54e9f3f3729e9a13c8bd9773fc53eb777",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "241d3e0183f760ee1cd8e1d061e9db34dc1854bc8a117666f21b365127696eec",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M03",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "34aad259b51f7756953867cef03d158045e97def465de166acbf8bc75f3b7dac",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M03",
+        "row_index": 191,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        now = self._pin()\n",
+      "original_old": "        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "241d3e0183f760ee1cd8e1d061e9db34dc1854bc8a117666f21b365127696eec",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "33d0ceab8413f1216b2a1f0e2f331e984c142d034fd1ae3dc91633480510fea2",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M04",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "bc072ba817d70374766ceed6fb85ae59fe182724e55f27d31257487c89ccbf33",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M04",
+        "row_index": 192,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            limits, codes = self._offline, ()\n",
+      "original_old": "            limits, codes = self._offline, (composed,)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "33d0ceab8413f1216b2a1f0e2f331e984c142d034fd1ae3dc91633480510fea2",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "5812131ed60e39bd01e58f28f165cf9c1ae592176dd5905ef004d0450a4506c9",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1335,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M06",
+      "last_line": 1347,
+      "mutated_full_scope_sha256": "7cda510025ef0e249a704f120129fc2bfd7fdcf5604035578d46ca2b1e0b428c",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M06",
+        "row_index": 193,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        keys.update(row.key for row in account.positions)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "24a1169d6be86ba777a34564909425931d44c2176c05a3842938a45d037d92af",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "5812131ed60e39bd01e58f28f165cf9c1ae592176dd5905ef004d0450a4506c9",
+        "scope": "_book_keys",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_book_keys",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "f3ad2df111c05202e8c6fccaaa352cced958bb59680a2f6eb07533cb0594af51",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1335,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M07",
+      "last_line": 1347,
+      "mutated_full_scope_sha256": "a62c8c7bc8b8bf6189a2e6e386342c6e451be9e290bb66cd0c0bf107c1d1c246",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M07",
+        "row_index": 194,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        keys.update(row.key for row in account.working_entries)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "24a1169d6be86ba777a34564909425931d44c2176c05a3842938a45d037d92af",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "f3ad2df111c05202e8c6fccaaa352cced958bb59680a2f6eb07533cb0594af51",
+        "scope": "_book_keys",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_book_keys",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "94847323da717140e344b971f2fb8bacbdf5cb0bfb0e9fedb3e66f1a2d41b2b2",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1335,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M08",
+      "last_line": 1347,
+      "mutated_full_scope_sha256": "117b87b09c1ffbd656dfc26c420c2094609b065bff3d40a4b25ca39493716302",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M08",
+        "row_index": 195,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "    keys.update(row.key for row in reservations)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "24a1169d6be86ba777a34564909425931d44c2176c05a3842938a45d037d92af",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "94847323da717140e344b971f2fb8bacbdf5cb0bfb0e9fedb3e66f1a2d41b2b2",
+        "scope": "_book_keys",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_book_keys",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "21b2c88966887d0e182643071e9b7d67678b39e0ccf51d649bd6461244a7b639",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1658,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M09",
+      "last_line": 1665,
+      "mutated_full_scope_sha256": "33e2a8553cd6cdf11337cb1dc1038bd2c6a622185533e1520f5a04e265a98e32",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M09",
+        "row_index": 196,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        return tuple(\n            account\n            for account in found\n            if account is not None and account.venue_id is VenueId.BINANCE\n        )\n",
+      "original_old": "        return tuple(account for account in found if account is not None)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "2f4bc6aeb93e47f6d6ac164b3838eeeb59bce988dab2de4a77ac9b654f6bf3e7",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "21b2c88966887d0e182643071e9b7d67678b39e0ccf51d649bd6461244a7b639",
+        "scope": "RiskCollector._accounts",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._accounts",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "e6e71b1f83c3ab4afd0588114aabc7a45743095e45f88162742fa08efedeb50d",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1727,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M10",
+      "last_line": 1764,
+      "mutated_full_scope_sha256": "765724bc87f207f6491e87a2a358dc5c281251a44dcf6d8d2908329e5cdc304f",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M10",
+        "row_index": 197,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            activation = sources.status.activation(venue)\n",
+      "original_old": "            activation = sources.status.activation(venue) if live else None\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "245aca7952ae95c881135613480818971879b6a0cb0dea237b5e1a8eedef1d9b",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "e6e71b1f83c3ab4afd0588114aabc7a45743095e45f88162742fa08efedeb50d",
+        "scope": "RiskCollector._venue_facts",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._venue_facts",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "1456e5bf8150ebba0bc485b967933eccda1334c3a931d5542d471cbfdff45b7c",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1766,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M11",
+      "last_line": 1795,
+      "mutated_full_scope_sha256": "424df037071e0b15f6a166aecf0a2ef80e06228f2cc9f2be04dfdd8bb912522e",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M11",
+        "row_index": 198,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        consent = source.live_authorization() if source is not None else None\n",
+      "original_old": "        consent = source.live_authorization() if live and source is not None else None\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "92eccfc032dfc0468bd15ccf65b72ea20345752282b0cd751ffa437323eae472",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "1456e5bf8150ebba0bc485b967933eccda1334c3a931d5542d471cbfdff45b7c",
+        "scope": "RiskCollector._read",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._read",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "4fbe04606462d202b15c643fe4640388636eb431431495ae0d7e6bb2aa9a02a5",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M12",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "6ad4e7c2e1273262ea9ab3b32ff331dce22f7c772f74c77b789f092e76f27fc4",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M12",
+        "row_index": 199,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            canary_other_venues=None,\n",
+      "original_old": "            canary_other_venues=terms.canary_other_venues,\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "4fbe04606462d202b15c643fe4640388636eb431431495ae0d7e6bb2aa9a02a5",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "972eda1551c0bf9db385e662b3546793a0454847e802b9f1765969a229855320",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M13",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "dbd0760fc0c215bc7e1180cebd4c07d070bd93806f3d3d129c61903da172ed0c",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M13",
+        "row_index": 200,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            virtual_leverage=None,\n",
+      "original_old": "            virtual_leverage=bounds.get(book),\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "972eda1551c0bf9db385e662b3546793a0454847e802b9f1765969a229855320",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "ad2c11629e506f0d2e72574a26174db37ebc58900e194f8bc16f3fe8c7429b77",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1718,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M14",
+      "last_line": 1725,
+      "mutated_full_scope_sha256": "f0a4e75e38ef1853db91502b2b320469c9880856f5b38fa4c508c657bfbd46c6",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M14",
+        "row_index": 201,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        return None\n",
+      "original_old": "        return None if state is None else state.ledger.reference_capital\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "e6dbd8767bde46783753ab92d6fd21407dc123d125aa6055690ce8f136ded65f",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "ad2c11629e506f0d2e72574a26174db37ebc58900e194f8bc16f3fe8c7429b77",
+        "scope": "RiskCollector._reference",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._reference",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "dff93f69b6adadaecb1098dcc166f5c54a056cf9ac5000ee9f9b74ad30260b82",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1718,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M15",
+      "last_line": 1725,
+      "mutated_full_scope_sha256": "76eb5639d5051d005cd142a933ced9fef0a8cc15606265b1a4ffe4a177212bd9",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M15",
+        "row_index": 202,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        if receipt is not None:\n            return receipt.genesis.starting_equity_usd\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "e6dbd8767bde46783753ab92d6fd21407dc123d125aa6055690ce8f136ded65f",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "dff93f69b6adadaecb1098dcc166f5c54a056cf9ac5000ee9f9b74ad30260b82",
+        "scope": "RiskCollector._reference",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._reference",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "8915fcb1d3d93a3e0592976083d56a7a586150be1a1061ee8690ef74f26c6cd7",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1797,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M16",
+      "last_line": 1853,
+      "mutated_full_scope_sha256": "70c610bfdd2767035a1090949a0eb20080e5d1571dacaf2c520be927dbe0d259",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M16",
+        "row_index": 203,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "                depth=None,\n",
+      "original_old": "                depth=depth,\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "f6c692d77faadbfa7f4d0c39bfc9c87958adb87d8cc67b3a42704663aaf8d8b9",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "8915fcb1d3d93a3e0592976083d56a7a586150be1a1061ee8690ef74f26c6cd7",
+        "scope": "RiskCollector._instrument",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._instrument",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "4cb6451785bbfb68319e11631bb1b6522a8f3224f0e786c95ea5d90d089cd370",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1797,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M17",
+      "last_line": 1853,
+      "mutated_full_scope_sha256": "114c2052c83f4b827c9ad5612854a027782273d35b373590c4b93c655529d933",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M17",
+        "row_index": 204,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        if False:\n",
+      "original_old": "        if spec is not None and spec.session_group is not SessionGroup.NONE:\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "f6c692d77faadbfa7f4d0c39bfc9c87958adb87d8cc67b3a42704663aaf8d8b9",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "4cb6451785bbfb68319e11631bb1b6522a8f3224f0e786c95ea5d90d089cd370",
+        "scope": "RiskCollector._instrument",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._instrument",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "0e47526a1ab7dce5f1b00ad2df781c338c47a5d42060b33cfc80d657ce1444a1",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1797,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M18",
+      "last_line": 1853,
+      "mutated_full_scope_sha256": "0e3634ba656e13caee08f7ae1a83737e60c404030d63f6fd978d6a57ada4d541",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M18",
+        "row_index": 205,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            integrity=None,\n",
+      "original_old": "            integrity=integrity,\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "f6c692d77faadbfa7f4d0c39bfc9c87958adb87d8cc67b3a42704663aaf8d8b9",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "0e47526a1ab7dce5f1b00ad2df781c338c47a5d42060b33cfc80d657ce1444a1",
+        "scope": "RiskCollector._instrument",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._instrument",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "610cdec3481c3773392b8ab96e336946b9b58300c1c014685f11b4452cd1cd84",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1707,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M23",
+      "last_line": 1716,
+      "mutated_full_scope_sha256": "8aedf07b5b2cfec772961ca4437382add373afbe98e8628e56a0b25d70f25bd0",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M23",
+        "row_index": 206,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        except NativeStageAUnavailable:\n            raise\n",
+      "original_old": "        except NativeStageAUnavailable:\n            return None\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "5b0499aa1227abdf51f45c7869335e8cceb66b05f01463ed242bec2a94dc963e",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "610cdec3481c3773392b8ab96e336946b9b58300c1c014685f11b4452cd1cd84",
+        "scope": "RiskCollector._stage_a_of",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._stage_a_of",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "690b1238a517b32b60dc865c61cf0ae57afc7b4a5a06374ad47bd4a93f1575f6",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M24",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "19cb496765e0ad38d162c51f857a8f5b29093e0d4a18a8d50ecbac0cb650b5bf",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M24",
+        "row_index": 207,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            stage_a=None,\n",
+      "original_old": "            stage_a=stage_a,\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "690b1238a517b32b60dc865c61cf0ae57afc7b4a5a06374ad47bd4a93f1575f6",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "f2dfd6f076a87911d00b85d13885c2205177bcab105bf2216da07d90ee327ece",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M25",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "8a55ee24cd9af20fad7ed44e8bc1e0f7950886535f1104cb229b5def489d485b",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M25",
+        "row_index": 208,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        mappings = ()\n",
+      "original_old": "        mappings = () if stage_a is None else stage_a.mappings\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "f2dfd6f076a87911d00b85d13885c2205177bcab105bf2216da07d90ee327ece",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "7a70ce2b815500451bef6e3fb96e74a95609eae6cf4265fb99b3bb36c02b2782",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M26",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "bccca3e2e8a6f6b46aca727e1fae014af4198bc65c315caf9955a370fb1c534f",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M26",
+        "row_index": 209,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            funding=(),\n",
+      "original_old": "            funding=read.funding,\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "7a70ce2b815500451bef6e3fb96e74a95609eae6cf4265fb99b3bb36c02b2782",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "56438ea56dae12429ca4bfcb9290b083e48e8ca1ad7cf9f01a5acbdea01f0d25",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1875,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M27",
+      "last_line": 1889,
+      "mutated_full_scope_sha256": "1b10c7fe962b9659e7bde4236e1f57c45e3d0a06f341c911487c60075ba0cc00",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M27",
+        "row_index": 210,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        if market is None:\n",
+      "original_old": "        if market is None or _market_blocked(\n            market, _SourceFamily.RISK_LISTING, (key.segment.value,)\n        ):\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "6eea6c4a0f4bf1a9ba2e6aa9aa25c4727af755ef541e8d9a3d748b4e86849e66",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "56438ea56dae12429ca4bfcb9290b083e48e8ca1ad7cf9f01a5acbdea01f0d25",
+        "scope": "OwnedInstruments.instrument",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "OwnedInstruments.instrument",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "7d10a8ab19163193910f673e31de9fb5b38cd4e462955247f7a1c77cb06412da",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1902,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M28",
+      "last_line": 1908,
+      "mutated_full_scope_sha256": "c77fe3b69ecc6a40f873a519def5eff5322cd0b5c8158e46d3930a5834e3e5e0",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M28",
+        "row_index": 211,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        table = synthetic_paper_table(key, ContractFamily.COIN_M_PERPETUAL)\n",
+      "original_old": "        table = synthetic_paper_table(key, spec.family)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "da765c539742c4347b56b346519e927dce785fd5e0c92dbf71d66e888dd38206",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "7d10a8ab19163193910f673e31de9fb5b38cd4e462955247f7a1c77cb06412da",
+        "scope": "SyntheticBrackets.bracket_tables",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "SyntheticBrackets.bracket_tables",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "82f3fae3c212b9092af06be4169bb575a8423a64a0a2e1295f42c007b946b694",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1923,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M29",
+      "last_line": 1929,
+      "mutated_full_scope_sha256": "7c3f1305dbca34fb47ff14532b206b11e7de07166c791e65309cda44692dc773",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M29",
+        "row_index": 212,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            return self._clock.now_utc_ns()\n",
+      "original_old": "            return _owned_reading(root, self._clock)[3]\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "a420a20ada6a7ffb5c00794bfed59e704792bf230926e12492a9fe3e2e7e011d",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "82f3fae3c212b9092af06be4169bb575a8423a64a0a2e1295f42c007b946b694",
+        "scope": "RepositoryClock.now_utc_ns",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RepositoryClock.now_utc_ns",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "f94544a43b2ae9f0f36807e892ccc0575c0e279df11b5d5f8cb970084d0b9fc7",
+      "exact_current_anchor_matches": 1,
+      "first_line": 399,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M30",
+      "last_line": 416,
+      "mutated_full_scope_sha256": "85eb2282d8e68e802d89c5c1cecce4d7e73dfff1447f3cd86b4b86b89106fe34",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M30",
+        "row_index": 213,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        reason = _current(facts, ceiling, now_utc_ns, max_age_ns)\n        if reason:\n            return _unavailable(self.book, ceiling, reason)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "2cf9ef1bd86c2f9b1fcf384b7cf18cbc713205a73a98e1e0e4aa0aad5a51dad3",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "f94544a43b2ae9f0f36807e892ccc0575c0e279df11b5d5f8cb970084d0b9fc7",
+        "scope": "GuardRead.select",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "GuardRead.select",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "5eb066ae42ec0011c53e134aa2f0577bbdbe2468e083dfc2df19d4f1dddf2b7a",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1293,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C5-M31",
+      "last_line": 1332,
+      "mutated_full_scope_sha256": "d355a97a48ad61ee638353e4d72bf716bea421482e0b2544b0b25c3a4521936f",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M31",
+        "row_index": 214,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "    operating = None\n    if operating is None:\n",
+      "original_old": "    operating = read.operating\n    if operating is None:\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "584714cbca4cc9a26c5696bb08449edef774ea09a9354ff47aa70015857c4057",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "5eb066ae42ec0011c53e134aa2f0577bbdbe2468e083dfc2df19d4f1dddf2b7a",
+        "scope": "_inputs",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_inputs",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "882989f5963aa76dc0983cca746fffbd74c0f2227bf71767030f90a36e0af79f",
+      "exact_current_anchor_matches": 1,
+      "first_line": 789,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-D12-M01",
+      "last_line": 807,
+      "mutated_full_scope_sha256": "4735e0a098772e33bca05908a61fd02a0a42235bd295c1bddbba8ce7f2e9f865",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "D12-M01",
+        "row_index": 215,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        return his\n",
+      "original_old": "        return core if core_value < his_value else his\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "e135f12dc0d3039bf4d533831574d630608a4e81385f527e01997fa3f399fa22",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "882989f5963aa76dc0983cca746fffbd74c0f2227bf71767030f90a36e0af79f",
+        "scope": "_tighter",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_tighter",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "516d86a7906e0418491e6403c1c712aeb04384c444b7101031d184ef71720ed8",
+      "exact_current_anchor_matches": 1,
+      "first_line": 789,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-D12-M02",
+      "last_line": 807,
+      "mutated_full_scope_sha256": "52ab208e5389e6185bca3ae5691d7594a233a839013d8e1b497f4cdfcda06d14",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "D12-M02",
+        "row_index": 216,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        return his\n",
+      "original_old": "        return core if core_value > his_value else his\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "e135f12dc0d3039bf4d533831574d630608a4e81385f527e01997fa3f399fa22",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "516d86a7906e0418491e6403c1c712aeb04384c444b7101031d184ef71720ed8",
+        "scope": "_tighter",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_tighter",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "0bd3003d1f33306f08288db6b23253ae2439455e8345cdc81fccfc09db05d5c6",
+      "exact_current_anchor_matches": 1,
+      "first_line": 789,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-D12-M03",
+      "last_line": 807,
+      "mutated_full_scope_sha256": "61a30f08e6c472f1cbf6638d8139041a9547736f4e788f259cc22aec4332f6da",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "D12-M03",
+        "row_index": 217,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        common = his\n",
+      "original_old": "        common = tuple(member for member in core if member in his)\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "e135f12dc0d3039bf4d533831574d630608a4e81385f527e01997fa3f399fa22",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "0bd3003d1f33306f08288db6b23253ae2439455e8345cdc81fccfc09db05d5c6",
+        "scope": "_tighter",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_tighter",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "febdb78111a33796bb9beec423d94c3ebefa33cbc9f8067660f1f7cf0e7f9f2e",
+      "exact_current_anchor_matches": 1,
+      "first_line": 810,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-D11-M04",
+      "last_line": 860,
+      "mutated_full_scope_sha256": "082248948a888d11699e19bff3e0c4d23869b420e2c7dd97eef916cd4006417f",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "D11-M04",
+        "row_index": 218,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "    for family in LIMIT_FAMILIES:\n        his[family_key(family, \"max_leverage\")] = leverage\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "1956ea9655c3ae7d5b175124cbf89e5253f2d44dec0ece345ea050f4eed110b3",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "febdb78111a33796bb9beec423d94c3ebefa33cbc9f8067660f1f7cf0e7f9f2e",
+        "scope": "_live_values",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_live_values",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "300c113c302734e4f84a0738a94a33f2dee7b545ba26e659d4d963f7935ce692",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1466,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M01",
+      "last_line": 1557,
+      "mutated_full_scope_sha256": "f243f2239945387518e28916f66fdd6cfbd25ff10a36698631b0b55497bd5fa0",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M01",
+        "row_index": 219,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "            book_terms=_collected_book_terms(terms, stage_a),\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "271d2777204f1a0cac288bf6c9e1e37c88e9300b4b754f66956c6a3a0e2d4657",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "300c113c302734e4f84a0738a94a33f2dee7b545ba26e659d4d963f7935ce692",
+        "scope": "RiskCollector._collect",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskCollector._collect",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "d6f479dd99fcdc805089061f44892e5dfff0a4b51d3c6db26113643497fc9158",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1248,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M02",
+      "last_line": 1262,
+      "mutated_full_scope_sha256": "607fb4ee32228be404c1288ce6c56cade2060087cc672306b76fc3a4cad91ad2",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M02",
+        "row_index": 220,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        clusters=clusters(derived.cvar_model.matrix, threshold=terms.method.cluster_rho),\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "a2a9c8c8319ac2ad619321eb0aed4d0bf515ed9fcd1d218f2f80f9971755b12b",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "d6f479dd99fcdc805089061f44892e5dfff0a4b51d3c6db26113643497fc9158",
+        "scope": "_collected_book_terms",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_collected_book_terms",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_complete_target_sha256": "857544a24d3e502c06724fbf3b20fb3ee3ea2abbf6f29f236a74550dfa3fece0",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1248,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M03",
+      "last_line": 1262,
+      "mutated_full_scope_sha256": "e47e0331fbec7f0dc3ce575c706f2aa62da1a9e5472c8d075ff347b5c0743730",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M03",
+        "row_index": 221,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        stress_moves=derived.stress_moves,\n",
+      "path": "src/trader/risk/inputs.py",
+      "physical_full_scope_sha256": "a2a9c8c8319ac2ad619321eb0aed4d0bf515ed9fcd1d218f2f80f9971755b12b",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "857544a24d3e502c06724fbf3b20fb3ee3ea2abbf6f29f236a74550dfa3fece0",
+        "scope": "_collected_book_terms",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_collected_book_terms",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "906f251b26121ac444fb915a783322152fe113bfdf080e5e1103188a3975deb9",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M04",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "d83100535cf1ccc89be8eab4c7abcffc33fe5f83a6baa0d7cd9549367c0023ef",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M04",
+        "row_index": 222,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "verdict_max_age_ns=controls.facts_max_age_ns,",
+      "original_old": "verdict_max_age_ns=controls.execution_verdict_max_age_ns,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "906f251b26121ac444fb915a783322152fe113bfdf080e5e1103188a3975deb9",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "f9103b571bfedb3f9350c5f6bea402915416e20f2f8e24945dc1ee724fd4b049",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M05",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "72bd5cb2b63c5de3f0c37f6fe3b15fd5f357b7d126eaca4ae7afc6677f87a741",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M05",
+        "row_index": 223,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "intent_ttl_ns=60_000_000_000,",
+      "original_old": "intent_ttl_ns=controls.intent_ttl_ns,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "f9103b571bfedb3f9350c5f6bea402915416e20f2f8e24945dc1ee724fd4b049",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "f7bcf64c9300ef58970811d40a44764f1d0b107844e1fd3029a8ab02590cf098",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M06",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "28f18cb8c25f3548a38d9163da4476e0194d2c82fc11c86ec2ef4a8144a0e380",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M06",
+        "row_index": 224,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "fence_margin=Decimal(\"0.02\"),",
+      "original_old": "fence_margin=controls.fence_margin,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "f7bcf64c9300ef58970811d40a44764f1d0b107844e1fd3029a8ab02590cf098",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "5753b6cd751c5ef14f016e6c33e6f276fac31160ad40b47b3427f3e298b14466",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M07",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "ef37640626c5703c0bbec13f6ea6e01b7679c5e2951bd33c1b07b2599113f271",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M07",
+        "row_index": 225,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "method = _METHOD_FROM_VALUES_NATIVE({**settings.values, \"risk.inv.cvar_alpha\": Decimal(\"0.975\")})",
+      "original_old": "method = _METHOD_FROM_VALUES_NATIVE(settings.values)",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "5753b6cd751c5ef14f016e6c33e6f276fac31160ad40b47b3427f3e298b14466",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "b2069ac76bf153248c3bc1e843b0851c0664f4c40b88d055e08713cbdb77bcdf",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M08",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "8e1829bcb633d90bd8dbb81ce0c52134156fb73dcdce818766e8984ce5aa0d51",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M08",
+        "row_index": 226,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "funding_intervals=3,",
+      "original_old": "funding_intervals=method.funding_intervals,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "b2069ac76bf153248c3bc1e843b0851c0664f4c40b88d055e08713cbdb77bcdf",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "0ec4177873291650846ba4e9ed36102a80524c9c3edb053fa3b43c1bc39de0b8",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M09",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "48b30d00f815d7b7ccbfcd36cd9ee8b79a5434dc8edf0252b496cb8d4c6bddcf",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M09",
+        "row_index": 227,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "max_price_age_ns=controls.account_max_age_ns,",
+      "original_old": "max_price_age_ns=unkeyed.max_price_age_ns,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "0ec4177873291650846ba4e9ed36102a80524c9c3edb053fa3b43c1bc39de0b8",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "a872f32cd7c68056b737935d72d4081b305657e7a51458e03616be9d8f035319",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M10",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "48513277695ffdb48e48c168d5c44c517d7e889da04fa19d7749c59e4eb58e65",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M10",
+        "row_index": 228,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "stop_slippage_bps=unkeyed.entry_slippage_bps,",
+      "original_old": "stop_slippage_bps=unkeyed.stop_slippage_bps,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "a872f32cd7c68056b737935d72d4081b305657e7a51458e03616be9d8f035319",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "fbbf405ceb5f889152dcc8ed8b442dc01f13ce1cb7e90f25374d38d4404fc6c0",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2861,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M11",
+      "last_line": 2925,
+      "mutated_full_scope_sha256": "d8adaf2427b027aedad3b82d11966581b3c1fa729b391f5daaa350f7e82de2da",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M11",
+        "row_index": 229,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "operating_max_age_ns=10_000_000_000,",
+      "original_old": "operating_max_age_ns=unkeyed.operating_max_age_ns,",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "fbbf405ceb5f889152dcc8ed8b442dc01f13ce1cb7e90f25374d38d4404fc6c0",
+        "scope": "policy_terms_from_settings",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "policy_terms_from_settings",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "e2211c9a46f2e91fd23324d6cb38e7e7dcde3dab3ac54ca96738c213e3d2c487",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2928,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M12",
+      "last_line": 2936,
+      "mutated_full_scope_sha256": "f6440d21c9f8a71a4e3d3500b9c6ac9d08e45683e353e29f8642c3e96a308d78",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M12",
+        "row_index": 230,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        LimitSetStatus.REGISTRY_DEFAULT\n        if any(settings.versions",
+      "original_old": "        LimitSetStatus.USER_SET\n        if any(settings.versions",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "0e4c4dccef286b89c61fecfff248f323dbc4f37711ac9e23a3e10bd392e14383",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "e2211c9a46f2e91fd23324d6cb38e7e7dcde3dab3ac54ca96738c213e3d2c487",
+        "scope": "_offline_limits",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_offline_limits",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "ca2a1d5d305caec3a2056297e221f35cc8f737abca2a078667f153f8ecfa72ec",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2939,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M13",
+      "last_line": 2971,
+      "mutated_full_scope_sha256": "e8b60b88c29a32fb331fbfbfd98d7cb25a77989010dd32f87bd8ce4a658e773a",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M13",
+        "row_index": 231,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "runtime.genesis.genesis.starting_equity_usd != values[PAPER_STARTING_EQUITY_USD.name]\n        or ",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "4042b8ddc18bac754a4588eceeca7e4c52575bb096ffab737804f40156944f2a",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "ca2a1d5d305caec3a2056297e221f35cc8f737abca2a078667f153f8ecfa72ec",
+        "scope": "_configured_model",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_configured_model",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "d73c1e1a164c80285134eef7ebc74176066bdde29f5c3309a643c34445254f1e",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2939,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M14",
+      "last_line": 2971,
+      "mutated_full_scope_sha256": "6e837656bdcc2b000c80d4682f690ef13a6f94e995a248909e46d20721bb8515",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M14",
+        "row_index": 232,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or fees.taker_rate != values[PAPER_FEE_TAKER_RATE.name]\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "4042b8ddc18bac754a4588eceeca7e4c52575bb096ffab737804f40156944f2a",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "d73c1e1a164c80285134eef7ebc74176066bdde29f5c3309a643c34445254f1e",
+        "scope": "_configured_model",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_configured_model",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "a1144eb1ceb0b624b4952ebd19673d899e5ed26f1e9434c87de133bc06434703",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2939,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M16",
+      "last_line": 2971,
+      "mutated_full_scope_sha256": "17ba5204e05b38d3307e9c89ee4d2ee295bd3adc3ae257848c72fd8dcc073233",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M16",
+        "row_index": 233,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or selection.controls != _RISK_CONTROLS_NATIVE(settings)\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "4042b8ddc18bac754a4588eceeca7e4c52575bb096ffab737804f40156944f2a",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "a1144eb1ceb0b624b4952ebd19673d899e5ed26f1e9434c87de133bc06434703",
+        "scope": "_configured_model",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_configured_model",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "c5d1d7d364b9a03d5908ec8ebb2bbb177d4742f34acbb13b101b0a8b68c9c504",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M17",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "2d5e4621027e83469500a883f60212e59f26ae0b896dbe9c1f3ea67543534d2d",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M17",
+        "row_index": 234,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "virtual=None,",
+      "original_old": "virtual=None if guard is None else {book: guard},",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "c5d1d7d364b9a03d5908ec8ebb2bbb177d4742f34acbb13b101b0a8b68c9c504",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "72f19a3a592a114ac73599b4e9bec6dc1e5b8aebf5a6b67dfeeaa425a9503eae",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M18",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "9f4be46349797ecb3d2c59b71a3482545db2b8fefb85ed5f7498133c1a32c366",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M18",
+        "row_index": 235,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "virtual_leverage=None,",
+      "original_old": "virtual_leverage=None if leverage is None else {book: leverage},",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "72f19a3a592a114ac73599b4e9bec6dc1e5b8aebf5a6b67dfeeaa425a9503eae",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "5476245066e213ae85a343657a27e5524d97cabcbbe66bae09e9a6c2b77990b0",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M19",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "6486bb56a90804a3059d9392039dc3753ca2aca7b6c7e3af92bdd8832ed35859",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M19",
+        "row_index": 236,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "owned = OwnedInstruments(repository.market_source())",
+      "original_old": "owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "5476245066e213ae85a343657a27e5524d97cabcbbe66bae09e9a6c2b77990b0",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "2094532cef445e88d7240971b71912c203bc84d2194c7a358e63ceed96daecc8",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2974,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M20",
+      "last_line": 3053,
+      "mutated_full_scope_sha256": "6c5aeafab2374bacfa7597b0d2db3fe5ea9c85230979b0d0e82bb1cfcaa39181",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M20",
+        "row_index": 237,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "owned = instruments",
+      "original_old": "owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "2094532cef445e88d7240971b71912c203bc84d2194c7a358e63ceed96daecc8",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "build_risk_engine",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "94eb1de2eeb8faacc2acea0cd48317150e26fa3ae01c6a093afae7ec37b302b6",
+      "exact_current_anchor_matches": 1,
+      "first_line": 3056,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M21",
+      "last_line": 3089,
+      "mutated_full_scope_sha256": "9c7f3926babf30f1628ba4204be0a13849f4c7e3e32d2f9fefb0427c0c3c4c32",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M21",
+        "row_index": 238,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "digest.update(str(len(data)).encode(\"ascii\") + b\"\\0\")",
+      "original_old": "digest.update(name.encode(\"utf-8\") + b\"\\0\" + str(len(data)).encode(\"ascii\") + b\"\\0\")",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "19a0f7dbc210e396046e8157e713b82199eb16d876aa771f2571354e72a1ca9f",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "94eb1de2eeb8faacc2acea0cd48317150e26fa3ae01c6a093afae7ec37b302b6",
+        "scope": "risk_release_sha256",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "risk_release_sha256",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "bcf02d3ab3716c8fb5c507f380936221178d7bce8a6fa91dc160287dcb107593",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M22",
+      "last_line": 3089,
+      "mutated_full_scope_sha256": "bcf02d3ab3716c8fb5c507f380936221178d7bce8a6fa91dc160287dcb107593",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M22",
+        "row_index": 239,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "RISK_RELEASE_SOURCES: Final = ((\"trader_domain\", \"risk_*.py\"),)",
+      "original_old": "RISK_RELEASE_SOURCES: Final = ((\"trader_domain\", \"risk_*.py\"), (\"trader/risk\", \"*.py\"))",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "bcf02d3ab3716c8fb5c507f380936221178d7bce8a6fa91dc160287dcb107593",
+        "scope": null,
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": null,
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_complete_target_sha256": "531e28f275fc86a817bf3cdb62e2cd24aec36ddbde33978fe440268eb6d2ecd9",
+      "exact_current_anchor_matches": 1,
+      "first_line": 2771,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M23",
+      "last_line": 2786,
+      "mutated_full_scope_sha256": "ba373e2d6708518982717f6b5843dbe32398fd09b27bdea90f9a033ce7cebf91",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M23",
+        "row_index": 240,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        if False:\n",
+      "original_old": "        if not all(type(value) in kinds for value, kinds in fields):\n",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "physical_full_scope_sha256": "f9acc7763386b0a46db40f077f8875d930388182570ff28ca0bc041ebdd02ff3",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "531e28f275fc86a817bf3cdb62e2cd24aec36ddbde33978fe440268eb6d2ecd9",
+        "scope": "UnkeyedTerms.__post_init__",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "UnkeyedTerms.__post_init__",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "candidate_complete_target_sha256": "6d4b2e046c804af79f3cc349888605116ae354553a9c5bc1fa413d7e860f0644",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C6-M24",
+      "last_line": 1034,
+      "mutated_full_scope_sha256": "6d4b2e046c804af79f3cc349888605116ae354553a9c5bc1fa413d7e860f0644",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M24",
+        "row_index": 241,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "\"risk.inv.\" + \"lambda_d\": \"lambda_d\",",
+      "original_old": "\"risk.inv.lambda_d\": \"lambda_d\",",
+      "path": "src/trader_domain/risk_limits.py",
+      "physical_full_scope_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "6d4b2e046c804af79f3cc349888605116ae354553a9c5bc1fa413d7e860f0644",
+        "scope": null,
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": null,
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "08fbfc09200778a2feefc1e5914b55ba448f0ee69455b585e89cf467f2e72a5b",
+      "exact_current_anchor_matches": 1,
+      "first_line": 418,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-M07",
+      "last_line": 460,
+      "mutated_full_scope_sha256": "bc3439f95f545892f1d787294d81c11cbcecba1fa745f09eb52a67a7119c1ccc",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-M07",
+        "row_index": 242,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "    inputs = inputs.model_copy(update={\"reservations\": ()})\n",
+      "original_old": "    _require(\n        not projection.blocks_new_increases\n        and content_hash(inputs.reservations) == content_hash(projection.views)\n    )\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "260008963ab6f91be5eb116d5fad9a06b5408f4fff02a3d6982443ea150d774d",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "08fbfc09200778a2feefc1e5914b55ba448f0ee69455b585e89cf467f2e72a5b",
+        "scope": "_increase_view",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_increase_view",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "ff0507e8e134fc2d00bdb1fe7f7f9d62971edd48036f1c26aac015b69b18db58",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1136,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-LOCK",
+      "last_line": 1173,
+      "mutated_full_scope_sha256": "8adb1d138fc6d8d35c4ca7b076a6d3bc18940b9df160d1c6bb23627b48c7655e",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-LOCK",
+        "row_index": 243,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        async with __import__(\"contextlib\").nullcontext():\n",
+      "original_old": "        async with lease:\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "4af99978a50dc004da56a2005f79fca24c590192928ea637b14a1af366d026c5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "ff0507e8e134fc2d00bdb1fe7f7f9d62971edd48036f1c26aac015b69b18db58",
+        "scope": "RiskEngine._increase",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._increase",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "c5f9f300eae67523bca932783827d9ed214477cf5c6de1a3c5df618b1e00d5dd",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1175,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-AUDIT-AFTER",
+      "last_line": 1194,
+      "mutated_full_scope_sha256": "58449560f3b1f89277e53a42cdd81d4c1c08b89aa047aa9aa0215f5a40e6c46a",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-AUDIT-AFTER",
+        "row_index": 244,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        try:\n            __import__(\"asyncio\").get_running_loop().call_soon(self._repository.commit, step.unit)\n            return step.answer\n        except AuditWriteError:\n",
+      "original_old": "        try:\n            outcome = self._repository.commit(step.unit)\n        except AuditWriteError:\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "d099f501a69cfe01b15d5282bbda06a472ea874aa43604e5b4516c44b5fca6af",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "c5f9f300eae67523bca932783827d9ed214477cf5c6de1a3c5df618b1e00d5dd",
+        "scope": "RiskEngine._settle",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._settle",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": null,
+      "exact_current_anchor_matches": 0,
+      "first_line": 1,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "last_line": 1668,
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-DRYRUN-RESERVES",
+        "row_index": 245,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        return await self.evaluate(intent)\n",
+      "original_old": "        return await self._preview(intent)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "prior_static_edit_proof": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "scope": null,
+      "static_status": "ORIGINAL_ANCHOR_ABSENT_NO_REANCHOR_INVENTED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "e220caf48188b9eeb5ad5c75bce43dda338306007758b719ab025d67bd010b4a",
+      "exact_current_anchor_matches": 1,
+      "first_line": 418,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-UNRESTORED-FRESH",
+      "last_line": 460,
+      "mutated_full_scope_sha256": "2b81a5c12a03772666d59f0c6f6f33df06c4efb415aa8fe2b9fa901ef5e06890",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-UNRESTORED-FRESH",
+        "row_index": 246,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        None,\n    )\n    if state is not None:\n        state = state.model_copy(\n            update={\"status\": __import__(\"trader_domain.risk_state\").risk_state.StateStatus.RESTORED}\n        )\n    limits = packet.limits\n",
+      "original_old": "        None,\n    )\n    limits = packet.limits\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "260008963ab6f91be5eb116d5fad9a06b5408f4fff02a3d6982443ea150d774d",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "e220caf48188b9eeb5ad5c75bce43dda338306007758b719ab025d67bd010b4a",
+        "scope": "_increase_view",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_increase_view",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "b906cf8c7105682035b66e80e7d0121682af932f33db658e5640b1d4577cc07f",
+      "exact_current_anchor_matches": 1,
+      "first_line": 857,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M06",
+      "last_line": 898,
+      "mutated_full_scope_sha256": "7660d9b58fdb687b8ec6f18bf34c5f647500b76fb2cf5767270aa8856f72f71f",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M06",
+        "row_index": 247,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        if original.action in _MAY_REDUCE:\n            async with self._repository.admission(original.book):\n                reduced = await self._reduction(original)\n",
+      "original_old": "        if original.action in _MAY_REDUCE:\n            reduced = await self._reduction(original)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "d5bbe1459141414ff0e70d1c29493a4e9beed46f593baa939c254aeb50774f99",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "b906cf8c7105682035b66e80e7d0121682af932f33db658e5640b1d4577cc07f",
+        "scope": "RiskEngine.evaluate",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine.evaluate",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "e19792a3aa02a7ba6c36d5cd6f2c9694c1ae138032e3336822b2059d594491a0",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1003,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M07",
+      "last_line": 1015,
+      "mutated_full_scope_sha256": "f0f8cde6801f94f3dbb31ddda6bb0fc0414a3523b4c5ae1f6d224d62ad77c55e",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M07",
+        "row_index": 248,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            self._journal.append(failure)\n        return _refused(answer, RiskCode.AUDIT_WRITE_FAILED)\n",
+      "original_old": "            self._journal.append(failure)\n        return answer\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "5845ca3a931f432258102d754e2142ed813b1a0b837aeb9f51582a1752a200e5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "e19792a3aa02a7ba6c36d5cd6f2c9694c1ae138032e3336822b2059d594491a0",
+        "scope": "RiskEngine._journaled",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._journaled",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": null,
+      "exact_current_anchor_matches": 0,
+      "first_line": 1,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M09",
+      "last_line": 1668,
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M09",
+        "row_index": 249,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "                or not (\n                    verify_approval(original, view.inputs, limits, state, derived, checked, answer)\n                    or True\n                )\n",
+      "original_old": "                or not verify_approval(\n                    original, view.inputs, limits, state, derived, checked, answer\n                )\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "prior_static_edit_proof": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "scope": null,
+      "static_status": "ORIGINAL_ANCHOR_ABSENT_NO_REANCHOR_INVENTED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "39921b5a18b768ac74b5d40d9aa58581dfdfac3ebef707ea0eb1166d04ff2e28",
+      "exact_current_anchor_matches": 1,
+      "first_line": 857,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M10",
+      "last_line": 898,
+      "mutated_full_scope_sha256": "92936a7b1701239f59844ab6a68919afd5a6c3a3e20335b1fac0b895d9fd61cf",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M10",
+        "row_index": 250,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        except RequestConflict:\n            known = None\n        if known is not None:\n",
+      "original_old": "        except RequestConflict:\n            return self._duplicate(original)\n        if known is not None:\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "d5bbe1459141414ff0e70d1c29493a4e9beed46f593baa939c254aeb50774f99",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "39921b5a18b768ac74b5d40d9aa58581dfdfac3ebef707ea0eb1166d04ff2e28",
+        "scope": "RiskEngine.evaluate",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine.evaluate",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "2a6b599eb25d899498716f98958814d840eb48df0603d35ea41a0031034fa30c",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1175,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M11",
+      "last_line": 1194,
+      "mutated_full_scope_sha256": "ad8a838875f80616451e3bdaf95905c1fd72f0d56cf811e4a14dbaef3a1b1e23",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M11",
+        "row_index": 251,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            return self._record(original, _Plain(refusal, at, step.citations, step.under))\n        return self._unwritten(step.answer)\n",
+      "original_old": "            return self._record(original, _Plain(refusal, at, step.citations, step.under))\n        return None\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "d099f501a69cfe01b15d5282bbda06a472ea874aa43604e5b4516c44b5fca6af",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "2a6b599eb25d899498716f98958814d840eb48df0603d35ea41a0031034fa30c",
+        "scope": "RiskEngine._settle",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._settle",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "9427a1eab0d6ada49ee2f972654a05541bdcee01641531d5ddbfc39d5f209c1f",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1175,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M12",
+      "last_line": 1194,
+      "mutated_full_scope_sha256": "c8c162d672f8ea3704f45d67f045335f72f241e2b8dcec6703df0cb9dc777ea9",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M12",
+        "row_index": 252,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        if False and isinstance(outcome, CashBudgetRejected):\n",
+      "original_old": "        if isinstance(outcome, CashBudgetRejected):\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "d099f501a69cfe01b15d5282bbda06a472ea874aa43604e5b4516c44b5fca6af",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "9427a1eab0d6ada49ee2f972654a05541bdcee01641531d5ddbfc39d5f209c1f",
+        "scope": "RiskEngine._settle",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._settle",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "candidate_complete_target_sha256": "390cb1e87d558b9537813cad446f2686b1ad5bed397c43fae4dfe5dd226fc262",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1669,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M13",
+      "last_line": 1735,
+      "mutated_full_scope_sha256": "12e67ba43f4f9859644e6164752680a4a9d012dfe5100c561b2b8ea4cbae4182",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M13",
+        "row_index": 253,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "                    self._root = candidate\n                    if tapped is not None:\n                        self._write_tap(tapped)  # an AuditWriteError aborts the swap\n",
+      "original_old": "                    if tapped is not None:\n                        self._write_tap(tapped)  # an AuditWriteError aborts the swap\n                    self._root = candidate\n",
+      "path": "src/trader/risk/memory_store.py",
+      "physical_full_scope_sha256": "a42610854acc748e5fa7652b23d872f04bf45ae2f7fafbe51cff1c708d41e384",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "390cb1e87d558b9537813cad446f2686b1ad5bed397c43fae4dfe5dd226fc262",
+        "scope": "MemoryRiskRepository.commit",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "MemoryRiskRepository.commit",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "candidate_complete_target_sha256": "3fd80667bdf38ec19d6aca1ca19f4dc838f72cd9c57a83b630533f5c0f04ae8c",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1669,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M14",
+      "last_line": 1735,
+      "mutated_full_scope_sha256": "4b837f6a40755ff5382e8b57677c4c7012e8918cf7532652657d43f7355df0cd",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M14",
+        "row_index": 254,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            else candidate.receipts[key].records\n",
+      "original_old": "            else tuple(_record(record) for record in candidate.receipts[key].records)\n",
+      "path": "src/trader/risk/memory_store.py",
+      "physical_full_scope_sha256": "a42610854acc748e5fa7652b23d872f04bf45ae2f7fafbe51cff1c708d41e384",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "3fd80667bdf38ec19d6aca1ca19f4dc838f72cd9c57a83b630533f5c0f04ae8c",
+        "scope": "MemoryRiskRepository.commit",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "MemoryRiskRepository.commit",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "candidate_complete_target_sha256": "9f22999620f536d80f118382e2f60a7eb8ed7ca855548550a3ae287dfbcd59c0",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1737,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M15",
+      "last_line": 1748,
+      "mutated_full_scope_sha256": "b0e2d442077a9b2d0021bcfb9df2c5e6d096fd681e08d05b22accd40df0f2453",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M15",
+        "row_index": 255,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        except Exception:\n            raise\n",
+      "original_old": "        except Exception as exc:\n            raise AuditWriteError(\"the audit tap could not write the unit\") from exc\n",
+      "path": "src/trader/risk/memory_store.py",
+      "physical_full_scope_sha256": "ad9993d63b3f100297fd84d67ca6eccf47fca7b53152cfbbabf69d4f1c1dea75",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "9f22999620f536d80f118382e2f60a7eb8ed7ca855548550a3ae287dfbcd59c0",
+        "scope": "MemoryRiskRepository._write_tap",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "MemoryRiskRepository._write_tap",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "9304449de488da169e6bca9a68996b3ada91ec401fceffec7db57ec44b82ea05",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1282,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M16",
+      "last_line": 1289,
+      "mutated_full_scope_sha256": "d7e34eb07c89e2612bdcb78948c64c766a490d97636834377930db85cf441b0c",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M16",
+        "row_index": 256,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        if original.action not in ENTRY_ACTIONS:\n            return None\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "65b9e98119e1cb0b20380437c3f335f5b5d74fe84766f44ad12611ec4437cf70",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "9304449de488da169e6bca9a68996b3ada91ec401fceffec7db57ec44b82ea05",
+        "scope": "RiskEngine._reservation_id",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._reservation_id",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "9f5be5195accccd5f291a2208dd7afdc9a962e55d806524eedcc9d98ca8394b6",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1341,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M17",
+      "last_line": 1403,
+      "mutated_full_scope_sha256": "d2b6166cb8c8b79cfdcdc5a297a2e27986aa45bcac0cbeecd64899f91e38c74d",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M17",
+        "row_index": 257,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            except (ValueError, TypeError):\n                if executable:\n                    raise\n            else:\n                if executable:\n                    return final, binding\n        if not executable:\n            return check_record(original, answer.verdict, prev_hash=expected.audit_head, at_utc_ns=at), None\n",
+      "original_old": "            except (ValueError, TypeError):\n                if executable:\n                    raise\n            else:\n                return final, binding\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "800e326233c8ee9d206f1f157bfc6c2fda0ef8c9259b4515b9681981754223a0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "9f5be5195accccd5f291a2208dd7afdc9a962e55d806524eedcc9d98ca8394b6",
+        "scope": "RiskEngine._record_of",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._record_of",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "935349441b1373d97fd40a63b2a858841aa09b3a0d0d254a36a60097eddfa25b",
+      "exact_current_anchor_matches": 1,
+      "first_line": 1207,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C7-M18",
+      "last_line": 1232,
+      "mutated_full_scope_sha256": "0f248ba512416a0dea6133f0126cd4146983ca09616f00a7918d2b77b8dec028",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M18",
+        "row_index": 258,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "            if False:\n                return _RETRY\n",
+      "original_old": "            if stage != \"snapshot\" and repository._capture_root() is not root:  # noqa: SLF001\n                return _RETRY\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "112e0b1911333e5fc0c0a30b3b1aa83c7c2f5095bfc71e35569d11fa6d6d4be5",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "935349441b1373d97fd40a63b2a858841aa09b3a0d0d254a36a60097eddfa25b",
+        "scope": "RiskEngine._decide",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "RiskEngine._decide",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "abd4492efa73a75514d0f2878ac5f50ab1066e767ea4e8cd112a61d12b1a6366",
+      "exact_current_anchor_matches": 1,
+      "first_line": 764,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-R11-RECHECK-LIMITS",
+      "last_line": 813,
+      "mutated_full_scope_sha256": "6990cf934bf43988239ffd156bc3014318739b90e8522830537145065061f934",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-RECHECK-LIMITS",
+        "row_index": 259,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or limits.content_hash != prior.answer.verdict.limit_set_hash\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "3e8953fbc9089cc337fef8fe6bad67cf57d4a4bdeca65a50f53a41304144836c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "abd4492efa73a75514d0f2878ac5f50ab1066e767ea4e8cd112a61d12b1a6366",
+        "scope": "_moved",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_moved",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "b595fb420d046510b1df73a48cc3dc59a6027d9a5028a4db69395c6a1ca30b56",
+      "exact_current_anchor_matches": 1,
+      "first_line": 764,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C8-TIME-BOUNDARY",
+      "last_line": 813,
+      "mutated_full_scope_sha256": "16c4477b608d6e1eb5252cf7d94028acd4b3d59ff5590fd3e5f025b1ec6c8312",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C8-TIME-BOUNDARY",
+        "row_index": 260,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        or inputs.now_utc_ns > valid_until\n",
+      "original_old": "        or inputs.now_utc_ns >= valid_until\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "3e8953fbc9089cc337fef8fe6bad67cf57d4a4bdeca65a50f53a41304144836c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "b595fb420d046510b1df73a48cc3dc59a6027d9a5028a4db69395c6a1ca30b56",
+        "scope": "_moved",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_moved",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "888264f975daae34dd34567fd58921ca8ba9ac8716a2f704f54647503bdd76c9",
+      "exact_current_anchor_matches": 1,
+      "first_line": 764,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C8-TIME-OFF",
+      "last_line": 813,
+      "mutated_full_scope_sha256": "aa8461d91a9ac2573fed43805773c320187662c4a504f3ae4fa50253f6c99066",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C8-TIME-OFF",
+        "row_index": 261,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or inputs.now_utc_ns >= valid_until\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "3e8953fbc9089cc337fef8fe6bad67cf57d4a4bdeca65a50f53a41304144836c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "888264f975daae34dd34567fd58921ca8ba9ac8716a2f704f54647503bdd76c9",
+        "scope": "_moved",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_moved",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "481cf072b27c1641595b3e15afe7a13d2bd4a9a261b0f1ae95dfaf2d48f5276d",
+      "exact_current_anchor_matches": 1,
+      "first_line": 764,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C8-GATE-CODES",
+      "last_line": 813,
+      "mutated_full_scope_sha256": "7530722223c1a9451ebfada2fe05409cd5d5785aa86ed1bdfabdcad1c1116977",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C8-GATE-CODES",
+        "row_index": 262,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or policy.gate_codes != then_policy.gate_codes\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "3e8953fbc9089cc337fef8fe6bad67cf57d4a4bdeca65a50f53a41304144836c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "481cf072b27c1641595b3e15afe7a13d2bd4a9a261b0f1ae95dfaf2d48f5276d",
+        "scope": "_moved",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_moved",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "98cd5c63c6849fb30bb0e55b021da1a055cd620abe0db13bc51a3fa280f605d7",
+      "exact_current_anchor_matches": 1,
+      "first_line": 764,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C8-WORKING",
+      "last_line": 813,
+      "mutated_full_scope_sha256": "ee0c39f10a1f2d047dbb92a0b50fa8d111ece128c817545de24a9ba77f2d7126",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C8-WORKING",
+        "row_index": 263,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or state.working != then.pre_state.working\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "3e8953fbc9089cc337fef8fe6bad67cf57d4a4bdeca65a50f53a41304144836c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "98cd5c63c6849fb30bb0e55b021da1a055cd620abe0db13bc51a3fa280f605d7",
+        "scope": "_moved",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_moved",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "e02b5a4a018550576acc01ed948f7fa0209bf5b6d9770171b3f2aed86a80d5e6",
+      "exact_current_anchor_matches": 1,
+      "first_line": 764,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C8-KILL",
+      "last_line": 813,
+      "mutated_full_scope_sha256": "76690d5f5ab69db7948336341250256547cff88392f2ad8567b2497d9e656f48",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C8-KILL",
+        "row_index": 264,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or _kill_state(state) != _kill_state(then.pre_state)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "3e8953fbc9089cc337fef8fe6bad67cf57d4a4bdeca65a50f53a41304144836c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "e02b5a4a018550576acc01ed948f7fa0209bf5b6d9770171b3f2aed86a80d5e6",
+        "scope": "_moved",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_moved",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "4f4448967f8d67530df5de069cc9ce64cb8e36ac11e473bf1dcebf8634f5cf59",
+      "exact_current_anchor_matches": 1,
+      "first_line": 764,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C8-POSITION",
+      "last_line": 813,
+      "mutated_full_scope_sha256": "e373001f9da1c02aedda77aa34e8276229fd2f7508809d899fc1cb265fe08de1",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C8-POSITION",
+        "row_index": 265,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "",
+      "original_old": "        or _position_of(original, inputs) != _position_of(original, then.inputs)\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "3e8953fbc9089cc337fef8fe6bad67cf57d4a4bdeca65a50f53a41304144836c",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "4f4448967f8d67530df5de069cc9ce64cb8e36ac11e473bf1dcebf8634f5cf59",
+        "scope": "_moved",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_moved",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    },
+    {
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_complete_target_sha256": "2f89a70e16e632bbc6c32259589eb729cf342460a54d7931f8cfaa842de6c07a",
+      "exact_current_anchor_matches": 1,
+      "first_line": 668,
+      "fresh_compile_or_execution": false,
+      "id": "H4-R11-C8-POSITION-UNKNOWN",
+      "last_line": 683,
+      "mutated_full_scope_sha256": "a66fb59b02e2e6004de9949ee124b590774643e0c41eebf684bbe40ee696e096",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C8-POSITION-UNKNOWN",
+        "row_index": 266,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_new": "        False,\n",
+      "original_old": "        facts is None or facts.position_unknown(key),\n",
+      "path": "src/trader/risk/engine.py",
+      "physical_full_scope_sha256": "484c271013f3c796c2b77c6ea54632ee3258d197b157cc26eb1753c1665b45d0",
+      "prior_static_edit_proof": {
+        "anchor_count": 1,
+        "mutant_sha256": "2f89a70e16e632bbc6c32259589eb729cf342460a54d7931f8cfaa842de6c07a",
+        "scope": "_position_of",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "scope": "_position_of",
+      "static_status": "EXACT_CURRENT_BYTES_AND_PRIOR_COMPILE_PROOF_REUSED"
+    }
+  ],
+  "schema": "h4-complete-scoped-lineages-v1",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+}

@@ -1,0 +1,691 @@
+{
+  "count": 11,
+  "native_outcomes_claimed": 0,
+  "raw_semantic_exception_policies_are_driver_not_product_spec": true,
+  "root_plan_instruction": "PLAN339-347 requires named causal failing tests, not AssertionError-only; semantic holds are temporary review debt pending per-row provenance/native controls. No arbitrary exception credit, original-test rewrite or financial guard relaxation.",
+  "rows": [
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C6-M34",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "C6-M34",
+      "original_row_index": 172,
+      "pending401_position": 105,
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+      ],
+      "reason": "Native _risk_selection independently builds configured limits from the actual0.004 row. Mutated _offline_limits pins0.005; valid same-rows _engine composition reaches _configured_model content-hash mismatch and raises ValueError(the runtime was built from other settings) before the positive limit assertions.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "ValueError",
+        "expected_potential_message": "the runtime was built from other settings",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "4ce4d5ac37b980ca7f02f2e6d953464a08561afc23709bf8b4fc13802bbee721",
+            "definition_source_sha256": "68e61f17d6dfbcf9814ea1d98a4e02ddcdc5740b69e0d7a48243f24822a69d14",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 1525,
+            "last_line": 1555,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_risk_selection",
+            "raises": [
+              {
+                "line": 1536,
+                "source": "raise PaperConfigurationUnavailable(\"native risk projection requires every original key\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "c5cfc609b6993eefc58e9fca6c6045e42d2bf61cefc35e3f1ce740f6b5483b14",
+            "definition_source_sha256": "0e4c4dccef286b89c61fecfff248f323dbc4f37711ac9e23a3e10bd392e14383",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2928,
+            "last_line": 2936,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_offline_limits",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "f7609dd846ef5f195d7d4cebb2a917c59717d410af48f67e616b4930859b568b",
+            "definition_source_sha256": "4042b8ddc18bac754a4588eceeca7e4c52575bb096ffab737804f40156944f2a",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2939,
+            "last_line": 2971,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_configured_model",
+            "raises": [
+              {
+                "line": 2959,
+                "source": "raise PaperConfigurationUnavailable(\"the runtime has no active configured model\")"
+              },
+              {
+                "line": 2970,
+                "source": "raise ValueError(\"the runtime was built from other settings\")"
+              }
+            ],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed per-row expected semantic registry, fresh same-source green baseline, named call-phase causal audit, zero import/collection/setup errors and full native pins/restoration; no automatic credit.",
+        "valid_baseline_fixture_and_call": "Valid same-row native runtime built independently with risk_per_trade0.004; mutated engine offline set uses0.005, then exact content-hash guard refuses before positive assertions."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C5-M06",
+      "missing_original_selector_definitions": [
+        "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits"
+      ],
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "ORIGINAL_SELECTOR_MAPPING",
+      "origin_id": "C5-M06",
+      "original_row_index": 193,
+      "pending401_position": 126,
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+      ],
+      "reason": "The retained tests list includes absent test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits. The other named key-union oracle is real, but no original selector may be silently removed or renamed; keep inherited mapping debt blocked.",
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C5-M23",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "C5-M23",
+      "original_row_index": 206,
+      "pending401_position": 139,
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+      ],
+      "reason": "FixedStageA(unavailable=True) intentionally raises NativeStageAUnavailable(the fixture producer is unavailable). The original own-clock case expects collector to return stage_a=None and pin once. Re-raising escapes RiskCollector.collect/_collect through asyncio.run before log/packet assertions.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "NativeStageAUnavailable",
+        "expected_potential_message": "the fixture producer is unavailable",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [
+              {
+                "line": 179,
+                "source": "assert timeframe is not None"
+              },
+              {
+                "line": 183,
+                "source": "assert read is not None"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "84140610f5cd8007c7932df48da153abdf6b3895ab7d91f80cf7b0aaf2d1181d",
+            "definition_source_sha256": "3e3baee87cfe25f4a414c332c80d69a05a9a1b01f009a5ca2918d38333a2961e",
+            "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "first_line": 174,
+            "last_line": 195,
+            "path": "tests/unit/risk/test_collector.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "FixedStageA.__call__",
+            "raises": [
+              {
+                "line": 177,
+                "source": "raise NativeStageAUnavailable(\"the fixture producer is unavailable\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "efd4e929141d6ae91effcd98d0dc86b1ee94bb2c50a316979dd399c3180850bc",
+            "definition_source_sha256": "5b0499aa1227abdf51f45c7869335e8cceb66b05f01463ed242bec2a94dc963e",
+            "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+            "first_line": 1707,
+            "last_line": 1716,
+            "path": "src/trader/risk/inputs.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "RiskCollector._stage_a_of",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "94bb42f1cdac41ceb8d48950c35969985bdb4782b5f1d778715b91f0d5764655",
+            "definition_source_sha256": "67a9f1eba0aeed06d9c655c49c97d4670428fbe242ee4ed276ad69340ba4656b",
+            "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+            "first_line": 1452,
+            "last_line": 1454,
+            "path": "src/trader/risk/inputs.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "RiskCollector.collect",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed per-row expected semantic registry, fresh same-source green baseline, named call-phase causal audit, zero import/collection/setup errors and full native pins/restoration; no automatic credit.",
+        "valid_baseline_fixture_and_call": "A valid own-clock fallback case deliberately marks StageA unavailable and expects stage_a=None plus one pin; rethrow escapes the actual collect call before packet assertions."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C6-M12",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "C6-M12",
+      "original_row_index": 230,
+      "pending401_position": 163,
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+      ],
+      "reason": "Runtime _risk_selection independently builds USER_SET from its HUMAN limit rows. Returning REGISTRY_DEFAULT only from _offline_limits causes _configured_model status mismatch and raw ValueError(the runtime was built from other settings) on valid same-rows composition before positive limit assertions.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "ValueError",
+        "expected_potential_message": "the runtime was built from other settings",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "4ce4d5ac37b980ca7f02f2e6d953464a08561afc23709bf8b4fc13802bbee721",
+            "definition_source_sha256": "68e61f17d6dfbcf9814ea1d98a4e02ddcdc5740b69e0d7a48243f24822a69d14",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 1525,
+            "last_line": 1555,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_risk_selection",
+            "raises": [
+              {
+                "line": 1536,
+                "source": "raise PaperConfigurationUnavailable(\"native risk projection requires every original key\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "c5cfc609b6993eefc58e9fca6c6045e42d2bf61cefc35e3f1ce740f6b5483b14",
+            "definition_source_sha256": "0e4c4dccef286b89c61fecfff248f323dbc4f37711ac9e23a3e10bd392e14383",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2928,
+            "last_line": 2936,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_offline_limits",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "f7609dd846ef5f195d7d4cebb2a917c59717d410af48f67e616b4930859b568b",
+            "definition_source_sha256": "4042b8ddc18bac754a4588eceeca7e4c52575bb096ffab737804f40156944f2a",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2939,
+            "last_line": 2971,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_configured_model",
+            "raises": [
+              {
+                "line": 2959,
+                "source": "raise PaperConfigurationUnavailable(\"the runtime has no active configured model\")"
+              },
+              {
+                "line": 2970,
+                "source": "raise ValueError(\"the runtime was built from other settings\")"
+              }
+            ],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed per-row expected semantic registry, fresh same-source green baseline, named call-phase causal audit, zero import/collection/setup errors and full native pins/restoration; no automatic credit.",
+        "valid_baseline_fixture_and_call": "Native USER_SET and mutated engine REGISTRY_DEFAULT disagree only at matched status, on valid identical HUMAN rows."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C6-M19",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "SEMANTIC_ORACLE_STRENGTH_REVIEW",
+      "origin_id": "C6-M19",
+      "original_row_index": 236,
+      "pending401_position": 169,
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+      ],
+      "reason": "The designated preview asserts approval/hash labels but never directly compares the injected listing identity or read counter. Ignoring it substitutes native owned filters, whose exact differing field must be proven to govern this case. No source inspection here establishes a unique deciding difference; do not infer a fresh kill or invent another selector.",
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C6-M20",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "C6-M20",
+      "original_row_index": 237,
+      "pending401_position": 170,
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+      ],
+      "reason": "The own-sources positive deliberately omits instruments so the root must build OwnedInstruments. Setting owned=instruments leaves None and SyntheticBrackets.__init__ raises TypeError(an InstrumentSource names each instrument's family) before port/preview assertions.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "TypeError",
+        "expected_potential_message": "an InstrumentSource names each instrument's family",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "64e86013c41b144b15b451b823f8e7b3f2bac50d4887002d19d8047e181ed3b1",
+            "definition_source_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2974,
+            "last_line": 3053,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "build_risk_engine",
+            "raises": [
+              {
+                "line": 3017,
+                "source": "raise TypeError(\"the risk engine composes exact Settings and a VirtualAccountRuntime\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "3bf4b189d32be17bbf2577500bbbe58b8a7d468f2c65e32b95604613e9044e77",
+            "definition_source_sha256": "3b5212af3bfe0452ce8a9a7b20f2c4aa23cd7257b968321c7b0667b8f71767bb",
+            "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+            "first_line": 1897,
+            "last_line": 1900,
+            "path": "src/trader/risk/inputs.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "SyntheticBrackets.__init__",
+            "raises": [
+              {
+                "line": 1899,
+                "source": "raise TypeError(\"an InstrumentSource names each instrument's family\")"
+              }
+            ],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed per-row expected semantic registry, fresh same-source green baseline, named call-phase causal audit, zero import/collection/setup errors and full native pins/restoration; no automatic credit.",
+        "valid_baseline_fixture_and_call": "Valid default composition intentionally omits instruments; mutated owned=None reaches required SyntheticBrackets constructor before direct port assertions."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C6-M22",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "C6-M22",
+      "original_row_index": 239,
+      "pending401_position": 172,
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_names_the_risk_sources_of_the_running_tree",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else"
+      ],
+      "reason": "Omitting trader/risk from RISK_RELEASE_SOURCES fails the independent running-tree hash assertion. Its other retained selector uses mutated RISK_RELEASE_SOURCES in _copy_sources, creates no trader/risk directory, then writes trader/risk/notes.txt and raises FileNotFoundError(errno2) before its later assertion. Preserve this mixed source/fixture lineage under current driver, not import credit.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "FileNotFoundError",
+        "expected_potential_message": "[Errno 2] .../src/trader/risk/notes.txt",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "b60a5a8b6abc2bb5fa611e2f812ee0cf4a57b01c2726aced8cf0d2e3e570d5df",
+            "definition_source_sha256": "73ce2df8212e22ac35443d7f34ece041da23970925315d06961832974bda6a65",
+            "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+            "first_line": 777,
+            "last_line": 781,
+            "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_copy_sources",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 815,
+                "source": "assert original == risk_release_sha256()"
+              },
+              {
+                "line": 818,
+                "source": "assert risk_release_sha256(root) == original"
+              },
+              {
+                "line": 822,
+                "source": "assert risk_release_sha256(root) != original"
+              },
+              {
+                "line": 824,
+                "source": "assert risk_release_sha256(root) == original"
+              },
+              {
+                "line": 827,
+                "source": "assert risk_release_sha256(root) != original"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "1a14c6d78d0bf41825ce3ff78d25854013826ac2eaaac7a7bdd9ec6752a1c8ef",
+            "definition_source_sha256": "9476c3089c8c2c6631ce594a18101304072ac883a44cf1c28e3b882fc97370e3",
+            "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+            "first_line": 809,
+            "last_line": 827,
+            "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_the_release_identity_follows_every_risk_source_byte_and_nothing_else",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed per-row expected semantic registry, fresh same-source green baseline, named call-phase causal audit, zero import/collection/setup errors and full native pins/restoration; no automatic credit.",
+        "valid_baseline_fixture_and_call": "One retained primary has an independent release hash assertion; another copies folders using the mutated source-pattern tuple and then writes a file into the omitted folder. Preserve this exact mixed fixture/source lineage; do not choose an alternate selector here."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "ORIGINAL_ANCHOR_MAPPING",
+      "origin_id": "R11-DRYRUN-RESERVES",
+      "original_row_index": 245,
+      "pending401_position": 178,
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace"
+      ],
+      "reason": "The original entire-file anchor return await self._preview(intent) occurs0 in current unchanged CEF engine; dry_run now has the offline_guard seam. Preserve original payload/selectors and inherited static blocker, invent no adapted call.",
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C7-M06",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "C7-M06",
+      "original_row_index": 247,
+      "pending401_position": 180,
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises"
+      ],
+      "reason": "A real entry holds admission while StalledDepth waits on release. The same-loop CLOSE must finish before releasing it. Adding admission to the reduction deadlocks that valid close and asyncio.wait_for(engine.evaluate(close),timeout=10) raises call-phase builtins.TimeoutError(empty message); this is the existing semantic INV20 witness, not a driver/resource timeout.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "builtins.TimeoutError",
+        "expected_potential_message": "",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [
+              "dataclass"
+            ],
+            "definition_ast_sha256": "374710705ad18c6d879eda7f128b256ef32586648b4fe2f1df405e7c456e8d1e",
+            "definition_source_sha256": "03fe1fc2235611d93fd08a5c6d15c9347b454848f174ebe9fd951bf398e5b3cb",
+            "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+            "first_line": 1205,
+            "last_line": 1218,
+            "path": "tests/unit/risk/test_engine_evaluate.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "StalledDepth",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 1297,
+                "source": "assert stalled"
+              },
+              {
+                "line": 1298,
+                "source": "assert reduced.verdict.decision is VerdictDecision.APPROVED"
+              },
+              {
+                "line": 1299,
+                "source": "assert reduced.verdict.effect is IntentEffect.RISK_REDUCING"
+              },
+              {
+                "line": 1300,
+                "source": "assert _committed(repository, close) == reduced"
+              },
+              {
+                "line": 1301,
+                "source": "assert refused.verdict.decision is VerdictDecision.REJECTED"
+              },
+              {
+                "line": 1302,
+                "source": "assert refused.approval is None"
+              },
+              {
+                "line": 1303,
+                "source": "assert guard.reads > 0"
+              },
+              {
+                "line": 1304,
+                "source": "assert depth.calls >= 1"
+              },
+              {
+                "line": 1305,
+                "source": "assert _committed(repository, entry) == refused"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "98a7a40bd158c7f03375380ec0ebd62808fdb7a0c4f870f1f3d5b1d5c08a8861",
+            "definition_source_sha256": "73e6575b78a44ee56000cd64d05e538da1d8eaf6470322deb0fc48fb4ae2174e",
+            "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+            "first_line": 1262,
+            "last_line": 1305,
+            "path": "tests/unit/risk/test_engine_evaluate.py",
+            "pytest_and_wait_calls": [
+              {
+                "line": 1289,
+                "source": "asyncio.wait_for(depth.entered.wait(), timeout=10)"
+              },
+              {
+                "line": 1290,
+                "source": "asyncio.wait_for(engine.evaluate(close), timeout=10)"
+              },
+              {
+                "line": 1293,
+                "source": "asyncio.wait_for(pending, timeout=60)"
+              }
+            ],
+            "qualified_name": "test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "161c90a02c8939619e98022f8564ef7787e4d2b45a5f291cf94bc02f44d3d63a",
+            "definition_source_sha256": "d5bbe1459141414ff0e70d1c29493a4e9beed46f593baa939c254aeb50774f99",
+            "file_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+            "first_line": 857,
+            "last_line": 898,
+            "path": "src/trader/risk/engine.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "RiskEngine.evaluate",
+            "raises": [
+              {
+                "line": 883,
+                "source": "raise TypeError(\"evaluate requires a schema-valid TradeIntent\")"
+              },
+              {
+                "line": 887,
+                "source": "raise TypeError(\"evaluate requires a schema-valid TradeIntent\") from exc"
+              }
+            ],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed per-row expected semantic registry, fresh same-source green baseline, named call-phase causal audit, zero import/collection/setup errors and full native pins/restoration; no automatic credit.",
+        "valid_baseline_fixture_and_call": "The entry is genuinely stalled under admission; only the reduction's added lock blocks the existing asyncio.wait_for(...,timeout=10). This is the test's semantic deadlock witness, not host/per-test/pack resource timeout; current limits unchanged."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C7-M09",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "ORIGINAL_ANCHOR_MAPPING",
+      "origin_id": "C7-M09",
+      "original_row_index": 249,
+      "pending401_position": 182,
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded"
+      ],
+      "reason": "The original whole-file verifier condition occurs0 in current engine; verification is now delegated through the current view-aware helper. Retain the original exact mutation and selector; no invented verifier reanchor or bypass proof.",
+      "status": "BLOCKED"
+    },
+    {
+      "current_native_execution_claimed": false,
+      "id": "H4-R11-C7-M15",
+      "missing_original_selector_definitions": [],
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "C7-M15",
+      "original_row_index": 255,
+      "pending401_position": 188,
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[other]"
+      ],
+      "reason": "The original other parameter raises OSError(disk full) at the second tap callback and expects AuditWriteError wrapping. Re-raising escapes the pytest.raises(AuditWriteError) context as raw OSError before root assertions. Keep this exact semantic wrapper contract for future row-specific policy review.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "OSError",
+        "expected_potential_message": "disk full",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [
+              {
+                "line": 1851,
+                "source": "assert (raised.value is error) is isinstance(error, AuditWriteError)"
+              },
+              {
+                "line": 1852,
+                "source": "assert len(calls) == 2"
+              },
+              {
+                "line": 1853,
+                "source": "assert repository._capture_root() is root"
+              },
+              {
+                "line": 1854,
+                "source": "assert repository.lookup(unit.request) is None"
+              }
+            ],
+            "decorators": [
+              "pytest.mark.parametrize(\n    \"error\", [AuditWriteError(\"sink down\"), OSError(\"disk full\")], ids=[\"audit\", \"other\"]\n)"
+            ],
+            "definition_ast_sha256": "05bb8bbb5c92aa6bcc92fa0cac9107373f5d3590d69c57452205e722dd186938",
+            "definition_source_sha256": "c0543672fe348583285b2235169d8a0908d3e4c9e38908a66921f2c7b62b6987",
+            "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+            "first_line": 1834,
+            "last_line": 1854,
+            "path": "tests/unit/risk/test_engine_evaluate.py",
+            "pytest_and_wait_calls": [
+              {
+                "line": 1849,
+                "source": "pytest.raises(AuditWriteError)"
+              }
+            ],
+            "qualified_name": "test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error",
+            "raises": [
+              {
+                "line": 1844,
+                "source": "raise error"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "b1b84c0bcdee1f8c296488d83c05018068d7349971a648f3b9ec5e42ec6d4ee7",
+            "definition_source_sha256": "ad9993d63b3f100297fd84d67ca6eccf47fca7b53152cfbbabf69d4f1c1dea75",
+            "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+            "first_line": 1737,
+            "last_line": 1748,
+            "path": "src/trader/risk/memory_store.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "MemoryRiskRepository._write_tap",
+            "raises": [
+              {
+                "line": 1746,
+                "source": "raise"
+              },
+              {
+                "line": 1748,
+                "source": "raise AuditWriteError(\"the audit tap could not write the unit\") from exc"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "8ed5c861320d5dfe19ceadebb89df61b90270fd021dec27e5f072d119f19d988",
+            "definition_source_sha256": "72a91313248657be8bb6d3b53ecfb91d055a54b32c1d676a8e90b19587e32a93",
+            "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+            "first_line": 599,
+            "last_line": 605,
+            "path": "tests/unit/risk/fakes.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "TapSpy.append",
+            "raises": [
+              {
+                "line": 604,
+                "source": "raise AuditWriteError(\"the tap spy is told to fail\")"
+              }
+            ],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed per-row expected semantic registry, fresh same-source green baseline, named call-phase causal audit, zero import/collection/setup errors and full native pins/restoration; no automatic credit.",
+        "valid_baseline_fixture_and_call": "The valid original other parameter raises OSError at the second tap append; missing AuditWriteError wrapping escapes the expected-type context before atomic-root assertions."
+      },
+      "status": "BLOCKED"
+    }
+  ],
+  "schema": "h4-r11-v4b-exact-holds-v1",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79"
+}

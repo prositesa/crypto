@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]",
+   "kind": "failed",
+   "fingerprint": "1d2db05d80fe5a24c31a7fd6c32f1f471499ed2f48e6ba6b306cbfd145e56bd8",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E        +  where <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, <",
+    "E        +    where RiskVerdict(intent_id='ti_XNM8312NP6KWCJRA7HZ2HV0JC1', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>), binding_c",
+    "E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"
+   ]
+  }
+ ],
+ "skips": {}
+}

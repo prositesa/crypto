@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+   "kind": "failed",
+   "fingerprint": "6cdc35cd1d0a0d009359676570055462a8ee8d3d76295c9e3348e22c27a54ccd",
+   "lines": [
+    "E       AssertionError: assert Fraction(2000000000101, 10000000000) == Fraction(1000000000051, 5000000000)",
+    "E        +  where Fraction(2000000000101, 10000000000) = use(Decimal('2'))",
+    "E        +    where use = PoolCost(margin=Fraction(100, 1), fee=Fraction(1, 10000000000), quantum=Fraction(3, 100000000)).use",
+    "E        +      where PoolCost(margin=Fraction(100, 1), fee=Fraction(1, 10000000000), quantum=Fraction(3, 100000000)) = CapHeadroom(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, key='pool.available_balance', used=Decimal('0'), limit=Decimal('300.00000000'), unit_use=Decimal('100.00000003'), max_quantity=Decimal('2'), exact_unit_use=Fraction(1000000000001, 10000000000), pool_cost",
+    "E        +    and   Decimal('2') = D(2)"
+   ]
+  }
+ ],
+ "skips": {}
+}

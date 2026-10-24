@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own",
+   "kind": "failed",
+   "fingerprint": "583d45dc1f25fc6237fa90dd4c09a53d9c46c6b1c8d0256cfc662bac21ec4d29",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>",
+    "E         Left contains one more item: <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E         +     <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,",
+    "E         +     <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]",
+   "kind": "failed",
+   "fingerprint": "49def8fc6c0a2dce90690a434a5e472c61d9357a855034d3a2fca9cc912ec66b",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,",
+    "E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

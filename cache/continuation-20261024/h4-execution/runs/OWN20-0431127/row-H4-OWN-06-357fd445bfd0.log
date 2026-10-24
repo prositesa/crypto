@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79e97abb7a80>
+
+    def test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        case = _replace_case(**_flaws()["held-trade"])
+        _unguarded_targets(monkeypatch)
+        caught = evaluate(*case)
+>       assert _codes(caught) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E         
+E         At index 0 diff: <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>
+E         Left contains one more item: <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         +     <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,
+E         +     <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>,
+E           )
+
+tests/unit/risk/test_hardening_bypass.py:373: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own
+1 failed in 1.31s

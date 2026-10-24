@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.154" timestamp="2026-10-24T04:20:29.974313+00:00" hostname="4f8ea631579d"><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]" time="0.020"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">kind = 'working'
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused(kind: str) -&gt; None:
+        """ATTACK: ADD leg 1 takes the whole-trade budget and is still resting (working) or not yet
+        sent (reserved); ADD leg 2 is sized on the held position alone. Before the fix leg 2 was
+        APPROVED_CLIPPED for 4.000 units, so the trade at its stop would lose (1 + 4 + 4) x 5 = 45
+        USD on a 25 USD budget. Now the second leg is a position conflict."""
+        case = _add_case()
+        second = TradeIntent.model_validate(case[0].model_dump(mode="json") | {"leg": 2})
+        attack = _with((second, *case[1:]), **_pending_leg(kind, second))
+        answer = evaluate(*attack)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_hardening_bypass.py:253: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved] _
+
+flaw = 'a-second-replacement-reserved'
+
+    @pytest.mark.parametrize("flaw", list(_flaws()))
+    def test_h1_a_larger_replace_entry_cannot_add_to_a_trade(flaw: str) -> None:
+        """ATTACK: replace a resting entry of a trade that already holds 4 units (an ADD order), or
+        replace it a second time while the first replacement is reserved, or while another entry of
+        the symbol rests. Before the fix each was APPROVED_CLIPPED for 5.000 units sized as a new
+        trade: with the held 4 units the trade at its stop loses (4 + 5) x 5 = 45 USD on a 25 USD
+        budget. Now each is a position conflict."""
+        case = _replace_case(**_flaws()[flaw])
+        answer = evaluate(*case)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_hardening_bypass.py:362: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]
+1 failed in 1.25s

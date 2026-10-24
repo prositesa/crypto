@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.262" timestamp="2026-10-24T04:20:48.519350+00:00" hostname="4f8ea631579d"><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own" time="0.027"><failure message="AssertionError: assert (&lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;, &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;&#10;  Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  +     &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;,&#10;  +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,&#10;    )">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x79e97abb7a80&gt;
+
+    def test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        case = _replace_case(**_flaws()["held-trade"])
+        _unguarded_targets(monkeypatch)
+        caught = evaluate(*case)
+&gt;       assert _codes(caught) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (&lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;, &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;
+E         Left contains one more item: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         +     &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;,
+E         +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,
+E           )
+
+tests/unit/risk/test_hardening_bypass.py:373: AssertionError</failure></testcase></testsuite></testsuites>

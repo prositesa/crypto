@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved] _
+
+kind = 'reserved'
+
+    @pytest.mark.parametrize("kind", ["working", "reserved"])
+    def test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused(kind: str) -> None:
+        """ATTACK: ADD leg 1 takes the whole-trade budget and is still resting (working) or not yet
+        sent (reserved); ADD leg 2 is sized on the held position alone. Before the fix leg 2 was
+        APPROVED_CLIPPED for 4.000 units, so the trade at its stop would lose (1 + 4 + 4) x 5 = 45
+        USD on a 25 USD budget. Now the second leg is a position conflict."""
+        case = _add_case()
+        second = TradeIntent.model_validate(case[0].model_dump(mode="json") | {"leg": 2})
+        attack = _with((second, *case[1:]), **_pending_leg(kind, second))
+        answer = evaluate(*attack)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_hardening_bypass.py:253: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]
+1 failed in 1.18s

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.201" timestamp="2026-10-24T04:20:56.189805+00:00" hostname="4f8ea631579d"><testcase classname="tests.unit.risk.test_hardening_bypass" name="test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]" time="0.029"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">flaw = 'a-second-replacement-reserved'
+
+    @pytest.mark.parametrize("flaw", list(_flaws()))
+    def test_h1_a_larger_replace_entry_cannot_add_to_a_trade(flaw: str) -&gt; None:
+        """ATTACK: replace a resting entry of a trade that already holds 4 units (an ADD order), or
+        replace it a second time while the first replacement is reserved, or while another entry of
+        the symbol rests. Before the fix each was APPROVED_CLIPPED for 5.000 units sized as a new
+        trade: with the held 4 units the trade at its stop loses (4 + 5) x 5 = 45 USD on a 25 USD
+        budget. Now each is a position conflict."""
+        case = _replace_case(**_flaws()[flaw])
+        answer = evaluate(*case)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_hardening_bypass.py:362: AssertionError</failure></testcase></testsuite></testsuites>

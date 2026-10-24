@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee ____
+
+    def test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee() -> None:
+        case = _third_coin_case()
+        intent, inputs, limits, state, derived, policy = case
+        fee = inputs.fees[0].model_copy(update={"taker_rate": D("1e-12")})
+        case = (intent, inputs.model_copy(update={"fees": (fee,)}), limits, state, derived, policy)
+        pool = _third_coin_pool_cap(case)
+        assert pool.max_quantity == 2
+        assert pool.pool_cost is not None
+        # Two contracts: ceil((200/3 BTC)/1e-8)*1e-8*3 USD/BTC + 200 USD*1e-12.
+        expected = Fraction(D("200.0000000102"))
+        assert _third_coin_pool_oracle(case, D(2)) == expected
+>       assert pool.pool_cost.use(D(2)) == expected
+E       AssertionError: assert Fraction(2000000000101, 10000000000) == Fraction(1000000000051, 5000000000)
+E        +  where Fraction(2000000000101, 10000000000) = use(Decimal('2'))
+E        +    where use = PoolCost(margin=Fraction(100, 1), fee=Fraction(1, 10000000000), quantum=Fraction(3, 100000000)).use
+E        +      where PoolCost(margin=Fraction(100, 1), fee=Fraction(1, 10000000000), quantum=Fraction(3, 100000000)) = CapHeadroom(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, key='pool.available_balance', used=Decimal('0'), limit=Decimal('300.00000000'), unit_use=Decimal('100.00000003'), max_quantity=Decimal('2'), exact_unit_use=Fraction(1000000000001, 10000000000), pool_cost=PoolCost(margin=Fraction(100, 1), fee=Fraction(1, 10000000000), quantum=Fraction(3, 100000000))).pool_cost
+E        +    and   Decimal('2') = D(2)
+
+tests/unit/risk/test_hardening_arithmetic.py:521: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee
+1 failed in 0.59s

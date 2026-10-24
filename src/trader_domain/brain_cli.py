@@ -8,7 +8,13 @@ module and sends core only the result: an answer text (still to be validated by
 * ``parse_claude_stream`` reads Claude Code's ``stream-json`` events: the init event (tools, MCP
   servers, model, API key source, CLI version), tool calls, ``rate_limit_event``,
   ``system/api_retry``, and the one ``result`` event (``structured_output``, ``is_error``,
-  usage, ``total_cost_usd``). ``parse_agy_envelope`` reads agy's single JSON envelope. Both give a
+  usage, ``total_cost_usd``). ``parse_agy_envelope`` reads agy's single JSON envelope.
+  ``parse_codex_stream`` reads Codex's ``exec --json`` lines (brain plan B13): the item events
+  are the lockdown surface (only agent_message, reasoning and error items may appear; any other
+  item type, known or not, is recorded as a tool use), and the last completed ``agent_message``
+  text of the one ``turn.completed``/``turn.failed`` final event is the schema answer. The codex
+  stream is not captured end to end yet (O2 cases 2/3): the parsers fail closed on anything
+  outside that documented item model. All three give a
   ``StreamParse``. Every line is strict JSON: numbers with a fraction are ``Decimal`` (never a
   float), ``NaN`` and a duplicate key are refused, nesting is judged before parsing. The answer
   is ONLY ``structured_output``: the ``result`` or ``response`` text is never parsed for an answer
@@ -21,7 +27,10 @@ module and sends core only the result: an answer text (still to be validated by
   true), ``structured_output`` is an object and the lockdown holds (mutations M01 to M04).
 * ``parse_claude_auth_status`` reads ``claude auth status``: only ``authMethod`` ``claude.ai`` is
   accepted; an API key, a key helper, an OAuth token or a third-party provider is
-  AUTH_METHOD_REFUSED (mutation M27).
+  AUTH_METHOD_REFUSED (mutation M27). ``parse_codex_login_status`` reads ``codex login status``:
+  signed in iff an anchored line is exactly "Logged in using ChatGPT" (O2 case1, CAPTURED); the
+  signed-out text is not captured (O2 case 1b), so anything else is CLI_ERROR, never a guessed
+  NOT_SIGNED_IN.
 * ``parse_reset`` reads "resets 3:45pm" (the next 15:45 UTC: the child runs with TZ=UTC) and
   "resets Mon 12:00am"; what it cannot read is ``None`` and the caller backs off from 30 minutes,
   doubling up to 6 hours (``quota_backoff_s``).
@@ -30,10 +39,11 @@ module and sends core only the result: an answer text (still to be validated by
   refused, mutation M61), the device code, the paste prompt, a password prompt (refused by the
   runner, mutation M68) and token-shaped text.
 
-Owner document: the brain plan of 2026-10-15, task B5 (CLI output parsers), section 5.2
+Owner document: the brain plan of 2026-10-15, task B5 (CLI output parsers) and task B13 (the
+    ChatGPT provider), section 5.2
     (invocation and lockdown), C13 and C24 (QUOTA, no retry), C17 (sign-in in a PTY), section 6
     (fail closed), mutations M01 to M04, M27, M31, M61, M68; the O2 captures of 2026-10-15
-    (``.cache/brain-design/captures/{claude,agy}``, CAPTURED); code.claude.com/docs/en/errors
+    (``.cache/brain-design/captures/{claude,agy,codex}``, CAPTURED); code.claude.com/docs/en/errors
     (DOC, the texts of ``brain_specs.CLAUDE_ERROR_TEXTS``).
 Filled in: the early brain (brain plan task B5, 2026-10-15), Stage A.
 
@@ -658,6 +668,134 @@ def parse_agy_envelope(text: str) -> StreamParse:
     return reading.frozen()
 
 
+# --- codex JSONL events ---------------------------------------------------------------------------
+
+_CODEX_ITEM_EVENTS: Final = frozenset({"item.started", "item.updated", "item.completed"})
+_CODEX_OK_ITEMS: Final = frozenset({"agent_message", "reasoning", "error"})
+"""The only item types a locked-down codex call may show (brain plan B13, the O2 kit verdicts: a
+run whose output shows a tool call is always a failure); command_execution, file_change,
+mcp_tool_call and web_search are named breaches, and any OTHER type fails closed the same way."""
+_CODEX_COMPLETED: Final = "turn.completed"
+_CODEX_FAILED: Final = "turn.failed"
+_NOT_JSON: Final = "not_json"
+
+
+def _codex_usage(event: Mapping[str, object]) -> CallUsage:
+    """Tokens of the turn (the ``turn.completed`` usage object; the field names are the kit's,
+    UNVERIFIED until O2 case 2 captures one)."""
+    usage = _mapping(event, "usage") or {}
+    return CallUsage(
+        input_tokens=_count(usage, "input_tokens"),
+        cached_input_tokens=_count(usage, "cached_input_tokens"),
+        output_tokens=_count(usage, "output_tokens"),
+        reasoning_tokens=_count(usage, "reasoning_output_tokens"),
+        cost_usd_estimate=None,
+    )
+
+
+def _on_codex_item(reading: _Reading, item: object) -> None:
+    """One ``item.*`` event: the lockdown surface of a codex call (brain plan B13).
+
+    An item whose ``type`` is not agent_message, reasoning or error — or an item event without a
+    readable type — is recorded as a tool use, so ``lockdown_fault`` breaches the call whether the
+    item merely started or completed (the runner's live watch sees the same lines)."""
+    mapping = item if isinstance(item, dict) else {}
+    item_type = _text(mapping, "type")
+    if item_type not in _CODEX_OK_ITEMS:
+        reading.tool_uses.append(_name(item_type))
+    elif item_type == "error":
+        reading.failure_text = _failure_text(reading.failure_text, _text(mapping, "message"))
+
+
+def _on_codex_event(reading: _Reading, event: Mapping[str, object], line: int) -> str | None:
+    """Fold one codex event into the reading; the answer candidate it carries, if any."""
+    kind = event.get("type")
+    if not isinstance(kind, str):
+        reading.refuse(ParseFault.BAD_EVENT, line)
+        return None
+    if kind in _CODEX_ITEM_EVENTS:
+        item = event.get("item")
+        _on_codex_item(reading, item)
+        if kind == "item.completed" and isinstance(item, dict):
+            if _text(item, "type") == "agent_message":
+                return _text(item, "text")
+        return None
+    if kind == "error":
+        reading.failure_text = _failure_text(reading.failure_text, _text(event, "message"))
+        return None
+    if kind in (_CODEX_COMPLETED, _CODEX_FAILED):
+        reading.finals += 1
+        if reading.finals > 1:
+            reading.refuse(ParseFault.TWO_FINALS, line)
+            return None
+        reading.final_subtype = "completed" if kind == _CODEX_COMPLETED else "failed"
+        reading.final_ok = kind == _CODEX_COMPLETED
+        if not reading.final_ok:
+            reading.failure_text = _failure_text(
+                reading.failure_text, _text(event, "error"), _text(event, "message")
+            )
+        reading.usage = _codex_usage(event)
+        return None
+    return None  # an unknown event type is skipped (the stream grows new kinds), as for Claude
+
+
+def _take_codex_answer(reading: _Reading, text: str) -> None:
+    """The last completed ``agent_message`` text: with ``--output-schema`` it IS the answer object
+    (UNVERIFIED until O2 cases 2/3 capture one), so it must strict-parse as one JSON object;
+    anything else fails closed (``structured_fault``), never a guess from free text."""
+    try:
+        answer = _strict_object(strip_terminal(text))
+    except _StrictJsonError as error:
+        reading.structured_fault = _NOT_OBJECT if error.fault is ParseFault.NOT_OBJECT else _NOT_JSON
+        return
+    compact = _json_text(answer)
+    if len(compact) > MAX_OUTPUT_JSON_BYTES:
+        reading.structured_fault = _TOO_LARGE
+        return
+    reading.structured_output_json = compact
+
+
+def parse_codex_stream(lines: Iterable[str]) -> StreamParse:
+    """Read Codex's ``exec --json`` output: one strict JSON event per line (brain plan B13).
+
+    The one final event is ``turn.completed`` (success) or ``turn.failed``; a second final is
+    TWO_FINALS and none is NO_FINAL. The answer candidate is the LAST completed agent_message
+    text (``-o`` writes the same message to its file for the runner). Item events are watched on
+    sight for the lockdown. No end-to-end call is captured yet (O2 cases 2/3), so everything
+    outside this documented item model is refused.
+    """
+    reading = _Reading(ProviderId.CODEX_CLI)
+    answer: str | None = None
+    size = 0
+    seen = False
+    for number, raw in enumerate(lines, start=1):
+        size += len(raw) + 1
+        if size > MAX_STDOUT_CHARS:
+            reading.refuse(ParseFault.TOO_LARGE, number)
+            break
+        line = raw.strip()
+        if not line:
+            continue
+        seen = True
+        try:
+            event = _strict_object(line)
+        except _StrictJsonError as error:
+            reading.refuse(error.fault, number)
+            break
+        candidate = _on_codex_event(reading, event, number)
+        if candidate is not None:
+            answer = candidate
+        if reading.fault is not None:
+            break
+    if answer is not None:
+        _take_codex_answer(reading, answer)
+    if not seen:
+        reading.refuse(ParseFault.EMPTY, None)
+    elif reading.finals == 0:
+        reading.refuse(ParseFault.NO_FINAL, None)
+    return reading.frozen()
+
+
 def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
     """The parse of one call's standard output, by the provider's ``output_kind``.
 
@@ -667,6 +805,8 @@ def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
     spec = spec_of(provider)
     if spec.output_kind is OutputKind.CLAUDE_STREAM_JSON:
         return parse_claude_stream(text.splitlines())
+    if spec.output_kind is OutputKind.CODEX_JSONL:
+        return parse_codex_stream(text.splitlines())
     return parse_agy_envelope(text)
 
 
@@ -751,6 +891,39 @@ def parse_claude_auth_status(text: str) -> AuthStatus:
     )
 
 
+_CODEX_SIGNED_IN: Final = "Logged in using ChatGPT"
+"""O2 case1 (CAPTURED, codex-cli 0.162.1): the signed-in line of ``codex login status``."""
+_CODEX_AUTH_METHOD: Final = "chatgpt"
+"""The account kind that line proves: a ChatGPT subscription sign-in, never an API key."""
+
+
+def parse_codex_login_status(text: str) -> AuthStatus:
+    """Read ``codex login status`` (O2 CAPTURED case1: the line is on standard error, standard
+    out stays empty, exit 0 means signed in; the runner hands this function the status command's
+    standard error).
+
+    Signed in with ChatGPT: no reason. The signed-out text and its exit code are NOT captured
+    (O2 case 1b is BLOCKED on router writes), so any other text is UNKNOWN with CLI_ERROR, never
+    a guessed NOT_SIGNED_IN. The account's e-mail and the plan are never read.
+    """
+    lines = _anchored_lines(text)
+    if any(line == _CODEX_SIGNED_IN for line in lines):
+        return AuthStatus(
+            signed_in=True,
+            auth_method=_CODEX_AUTH_METHOD,
+            api_provider=None,
+            plan=None,
+            reason=None,
+        )
+    return AuthStatus(
+        signed_in=None,
+        auth_method=None,
+        api_provider=None,
+        plan=None,
+        reason=BrainReason.CLI_ERROR,
+    )
+
+
 def parse_status(provider: ProviderId, text: str) -> AuthStatus:
     """The status probe of ``provider``; a provider without a status command is UNKNOWN.
 
@@ -760,6 +933,8 @@ def parse_status(provider: ProviderId, text: str) -> AuthStatus:
     spec = spec_of(provider)
     if spec.status_parser is StatusParser.CLAUDE_AUTH_STATUS_JSON:
         return parse_claude_auth_status(text)
+    if spec.status_parser is StatusParser.CODEX_LOGIN_STATUS:
+        return parse_codex_login_status(text)
     return _UNKNOWN_STATUS
 
 

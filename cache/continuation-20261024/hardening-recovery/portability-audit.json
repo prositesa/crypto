@@ -1,0 +1,169 @@
+{
+  "status": "PORTABILITY_SCOPE_CLOSED_NO_EXTRA_H1_H2_ARM_CASES_REQUIRED_CURRENT_ARM_PENDING",
+  "audit_kind": "Read-only bounded evidence/spec audit; no tests, broad campaign checks, source/docs/git edits, ARM path additions or process changes",
+  "spec_requirements": [
+    {
+      "source": ".cache/p4-design/PLAN.md:1229",
+      "requirement": "R14 appends exactly existing risk golden, math-property and determinism files to fixed ARM list."
+    },
+    {
+      "source": ".cache/p4-design/PLAN.md:1238-1241",
+      "requirement": "R14 fullgate, arm64 and separate thorough exit statistics10000perproperty."
+    },
+    {
+      "source": ".cache/p4-design/PLAN.md:1386-1391",
+      "requirement": "Each hardening adversary leaves its ordinary gate green; no new property file."
+    },
+    {
+      "source": ".cache/p4-design/PLAN.md:1417",
+      "requirement": "H2 cross-architecture is golden/math-property/determinism under linux_gate.py arm64 with pinned hashes compared."
+    },
+    {
+      "source": ".cache/p4-design/PLAN.md:1438-1441",
+      "requirement": "Final verifier V later requires two gates on the same tree, arm64 and thorough. This audit grants no phase acceptance."
+    }
+  ],
+  "ARM_command": {
+    "old_head": "0525a5d58c96d1daa97ba9b26aceec191d2fb4e8",
+    "old925": {
+      "exit": 0,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "passed": 925,
+      "failed": 0,
+      "skipped": 0,
+      "source_unchanged": true,
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\arm64-P4-R14-result.json",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\arm64-P4-R14.log"
+    },
+    "current_head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+    "current_command": [
+      "C:\\Python314\\python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\scripts\\linux_gate.py",
+      "arm64",
+      "--label",
+      "P4-INTEGRATED-ARM"
+    ],
+    "spot_paths": [
+      "tests/unit/scaffold/test_lock.py",
+      "tests/unit/store/test_volume.py",
+      "tests/unit/store/test_database_names.py",
+      "tests/unit/store/test_database_aliases.py",
+      "tests/unit/store/test_writer_lock.py",
+      "tests/unit/store/test_fault_kill.py",
+      "tests/unit/transport/test_wire_and_tls.py",
+      "tests/contract/stream/test_ws_transport_live.py",
+      "tests/unit/risk/test_risk_math_golden.py",
+      "tests/unit/risk/test_risk_math_properties.py",
+      "tests/unit/risk/test_determinism.py"
+    ],
+    "old_and_current_spot_AST_equal": true,
+    "required_three_covered": [
+      "tests/unit/risk/test_risk_math_golden.py",
+      "tests/unit/risk/test_risk_math_properties.py",
+      "tests/unit/risk/test_determinism.py"
+    ],
+    "required_test_file_hash_comparison": {
+      "tests/unit/risk/test_risk_math_golden.py": {
+        "old0525_sha256": "b02d6a424329cbe332640eb0d771bc0df71d182b7c8b8cdd4070f7a689beb186",
+        "current1f_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+        "same_test_bytes": false
+      },
+      "tests/unit/risk/test_risk_math_properties.py": {
+        "old0525_sha256": "187e39b9eb4c7f1116fdb645e909b8587c4e924c3e3dfc76ae8faad879ac1564",
+        "current1f_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+        "same_test_bytes": false
+      },
+      "tests/unit/risk/test_determinism.py": {
+        "old0525_sha256": "7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2",
+        "current1f_sha256": "7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2",
+        "same_test_bytes": true
+      }
+    },
+    "status": "Current1f ARM dispatched by parent and pending at assignment; not polled or relabeled green here. Old925 is provenance on0525, not final1f acceptance."
+  },
+  "native_evidence": {
+    "Windows_union755": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\union-audit.json",
+      "sha256": "3e67bc63a3ceb888bb21e9e5b8d28560776fe4f72992d6710516ab6e66728a87",
+      "passed": 755,
+      "duplicates_not_extra_credit": true
+    },
+    "native1007": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\result.json",
+      "source": "5851492d17d01f1d238c0f55bebb20d346bf930f",
+      "passed": 1007,
+      "failed": 0,
+      "skipped": 0,
+      "pins_unchanged": true
+    },
+    "merged_seam11": {
+      "source": "e9dc84508067624fff7b540aab104cefcb44ae9c",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "source_unchanged": true,
+      "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\INTEGRATION-COST-PROBE\\run.log",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\INTEGRATION-COST-PROBE\\result.json"
+    },
+    "native7on1f": {
+      "source": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+      "passed": 7,
+      "provenance": "Parent explicitly supplied completed native7 result. Owner independently read Windows7 XML/sourcepins; native7 raw file location not independently located in this bounded read. This is not additional new execution credit.",
+      "selection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integration-refusal\\selection.json",
+      "source_pin_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integration-refusal\\source-commit.json"
+    },
+    "body_preservation_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integration-refusal\\result.json",
+    "independent_finaldiff": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integration-refusal\\independent-review.json"
+  },
+  "branch_disposition": [
+    {
+      "branch": "H1 concurrency/interleaved recheck, same-key pending-leg conflict, sole replacement target",
+      "native_evidence": "Windows H1 subset64; native1007 cohort and independent H1 source review; full1f A/B now owns current whole-tree acceptance",
+      "additional_ARM_case_required_by_plan": false,
+      "reason": "H1 section1393-1408 names ordinary hardening gate, not a separate ARM file/node."
+    },
+    {
+      "branch": "H1 dry_run leak/provider projection/replay and minimal reductions/widening management",
+      "native_evidence": "Existing H1 raw59 +statecompat5; affected22 recheck reused; native1007",
+      "additional_ARM_case_required_by_plan": false,
+      "reason": "No explicit ARM node requirement; no source-specific platform API introduced by these guard changes."
+    },
+    {
+      "branch": "H1 midnight restore/current-day baseline, UNRESTORED blocks increases",
+      "native_evidence": "Existing H1 restart controls and5 test_state compatibility cases, native1007",
+      "additional_ARM_case_required_by_plan": false,
+      "reason": "H1 contract is gate-green; current unchanged ARM command is the separate phase portability obligation."
+    },
+    {
+      "branch": "H2 RK55 ADD bounds, profit-locking ADD, count/tie labels, lowest leverage/fast guard/slippage/G8",
+      "native_evidence": "Windows17 H2 examples +369 existing owned math cases with causal reuse; native1007",
+      "additional_ARM_case_required_by_plan": false,
+      "reason": "H2 explicit cross-architecture sentence1417 restricts required paths to golden/math-property/determinism; these examples need no new ARM path."
+    },
+    {
+      "branch": "H2 native whole-order margin rounding, exact3inverse contracts, unrounded fee, LimitUse reporting and MARKET-to-LIMIT seam",
+      "native_evidence": "Windows causal H2 controls +native1007; merged e9 native11 includes3 whole-order controls and COINM MARKET-to-LIMIT; final guards preserve numerical bodies",
+      "additional_ARM_case_required_by_plan": false,
+      "reason": "Current1f ARM already includes required three math files against current dependencies. No plan clause singles out hardening_arithmetic.py or newcash examples for extra ARM runs."
+    },
+    {
+      "branch": "Merged unsupported Kraken pool-cost refusal and Bybit/OKX fallback whitelist",
+      "native_evidence": "Owner3RED->Windows7PASS and parent-reported native7on1f; source/body proof and independent finaldiff receipt retained",
+      "additional_ARM_case_required_by_plan": false,
+      "reason": "No new official Kraken cash/valuation/entry support; narrow explicit guard repair covered by parent fullgate and existing ARM contract, not a new ARM list item."
+    }
+  ],
+  "separate_deferred_requirement": {
+    "source": ".cache/p4-design/PLAN.md:1787 P4 Amendment8 R14",
+    "required_future_path": "tests/safebox/frozen/test_guard_properties.py",
+    "exists_on_current_tree": false,
+    "in_current_ARM_list": false,
+    "report": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\docs\\evidence\\phase-4\\report.md",
+    "report_sha256": "e402ebf8ecd54fffc61dc0b844912917e0d2e28600da0082f79c4d30c50aa113",
+    "classification": "Existing SI1 adoption/deferred frozen-guard ARM gap, explicitly left OPEN in phase4report lines100-101. It is not an H1/H2 portability defect and cannot be satisfied by adding a nonexistent path or rerunning current H1/H2. No path change requested or made."
+  },
+  "no_repeat_decision": "Do not replay755Windows,1007native,11seam or7refusal suites solely for portability. Do not create targeted H1/H2 ARM campaigns or append hardening files to ARM list. Await already-running immutable1f ARM/fullgate; source-pinned results and body-equivalence receipts support reuse.",
+  "remaining_acceptance": "Parent full1f gate, current1f ARM result, relevant thorough statistics, deferred SI1/frozen guard path and later H3/H4/V/phase acceptance remain separately tracked. No global completion or user approval inferred."
+}

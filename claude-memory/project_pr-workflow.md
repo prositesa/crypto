@@ -257,3 +257,24 @@ Remainingbundle1640eb01 PREPAREDNOTRUN94uniqueedits/110originrows,4sharealiases+
 4CTXsemanticcallpolicyblocked; kr4reviewdedup. R0-R8prepared174ready32blocked0run. R11extension
 reviewsunreviewed457; C3ValueError semanticregressionsareNOTimportinfra, noforcedtestrewrites.
 H4othertables/blockers/gate and finalV/SI1/productionfacts/usercommandsremainOPEN.
+
+
+2026-10-24 LATEST H4 first302 independently accepted (all6 native jobs TERMINAL).
+20newOWN+56R10+130R9+94uniqueRemaining+2R11C3 =302 distinct IDs/full-target payloads,
+no report/payload alias credit. acceptance/first302.json is authoritative bounded table.
+R9 old04115PASS remains rawSURVIVED0; CEF sourcecef0f2a9 adds only conservative3case test,
+3PASS/2PASS1equalityAssertionError/restored3PASS, peerdbd2009a/logfb948921;129 unaffected never rerun.
+071/076 equivalence proof4480e0f5 native builder/caller same-uses only, not inconsistent manual DTOs.
+Remaining94run raw mixed COLLECT INFRA0 retained (realCollectorUnavailable+contractAssertionError);
+93actual candidates peer2243c6ea, aliases12 originaloraclesfail0extra,4CTX policy holds.
+SMALL-CONTRACTS-CEF originalCOLLECT secondassertion and2originalC3 nativepytest.fail give3kills,
+valid fresh baselines/restored rechecks/source1257 exact, independent peer receipt in small-contracts-cef.
+Harness-v2 exact pytest.fail.Exception and opt-in restoredrecheck only; no rawexception widening.
+No old76/129/93 or completed234/H3/properties replay. H4 full gate/obligations NOT complete.
+NEXT read obligations/current-inventory.json and frozen R11 extension-v3 aeefb8de/review07e42c98;
+new25C4 static20eligible5blocked, total57eligibleunexecuted401originalsunreviewed. R0-R8 174unexecuted32holds.
+R11 remaining466original+41exclusions0. EarlierdistinctKR1first-table authority UNKNOWN unlessoriginalfound;
+known authorCASES20 andindependent20 are same16K1+4CTX universe, never40distinct.
+Unknown authority/semantic-policy debts remain explicit. FinalV twice/ARM/thorough/scope,
+SI1adoption/3productionfacts/usercommands open; PR4..12 unmerged, user merges main.
+Current phase4+venue extensions; oldphase2/R2/5percent historical, no fabricated ETA/totalpercent.

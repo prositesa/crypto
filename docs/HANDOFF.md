@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24، البوابة الشاملة للمصدر180 انتهت RED:126حالة جديدة متميزة،122منها ناتجة عن فقد جزء من القاموس في دمج سابق. استعادة النص وأربع حالات أخرى قيد المعالجة؛ نتائج H3 وخصائص PR11 المركزة تبقى محفوظة، وH4 لم يبدأ التنفيذ بعد.
+
 - 2026-10-24، أحدث نتيجة: العمل في المرحلة4 وتوسعات المنصات. نجحت خصائص PR11 الثلاث في10000حالة لكل واحدة على Linux، وH3 في PR12 نجح في177حالة وأُغلقت مراجعتاه. جُمعت التصحيحات في PR9؛ H4 محجوز للتنفيذ التالي، والبوابة الشاملة السابقة ما زالت جارية. لا اعتماد كامل للمرحلة ولا دمج في main.
 
 - 2026-10-24: العمل الحالي في المرحلة الرابعة وتوسعات البورصات؛ ملخصات المرحلة الثانية
@@ -148,6 +150,31 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 / win-naji: source180 whole gate TERMINAL RED, exec76400 closed.
+  Both legs: 32819 PASS/131 FAIL/3 collection/115 SKIP. The exact old ledger accounts for
+  5 failures+3 collection per leg; 126 new unique nodes produce252 leg findings, not252 defects.
+  Raw result and log preserved unchanged under linux-archives/P4-INTEGRATED-COUNT; source1255
+  pins unchanged, raw log8b799130ef363dd13e2ff20291a157cfa65430c37f4f980d327f83e90a7339cc.
+  Causal audit:122 GLOSSARY-dependent nodes; current glossary ends at2.12/line1048, losing later
+  sections in a prior merge. ROOT acknowledges this merge error and will restore the full
+  preserved text while retaining KR1 and R14 additions. Other4 nodes: unlisted audited venue
+  branch, two literal OKX host ownership checks, one complete record golden. No assumed fixes
+  or acceptance; source180 RED remains RED. H3 native177 and R14three x10000 receipts stay valid
+  within their own scopes; they are not a whole-phase result.
+
+  CLAIM residual closure BEFORE edits on PR9/codex-phase4-integration:
+  ROOT owns docs/GLOSSARY.md recovery and all Git/HANDOFF/memory.
+  kr4_review owns ONLY tests/architecture/test_venue_static.py and
+  tests/unit/ctl/test_market_scope.py after causal proposal/root release: narrowly register
+  the approved function and exact native OKX host owner, retaining negative controls.
+  handoff_audit owns ONLY tests/unit/risk/test_r10_record_golden.py after semantic JSON leaf
+  proof/root release: compare all operands and decision fields, no blind golden regeneration.
+  mv14c_review owns read-only full failure/provenance audit and independent recovery review.
+  Cache h4 partial harness and catalogues are preserved; H4 mutant execution stays UNRELEASED.
+  No new full gate, parser waiver, product/ledger/profile/limit or URL-grant change authorized.
+  NEXT sync, confirm exact provenance/primary causes, focused repairs and failed-only Linux,
+  then independent review and refreshed immutable H4 source. Final phase acceptance remains open.
 
 - 2026-10-24, Codex01a16a93 / win-naji: PR11 and PR12 focused deliveries are published,
   independently reviewed and native Linux GREEN. PR11: source ceee55, ONLY three changed
@@ -6728,6 +6755,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | CLAIMED:122 glossary-dependent +4 distinct residual nodes; disjoint four-file scopes. Preserve RED, diagnose then focused repairs; H4 execution held, no duplicate whole gate. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | CLAIMED before implementation: disjoint cache harness/R0-R8/new20 preparation; root freeze+review before any native mutant. Strict assertion kills/restore, old evidence preserved, no product overlap or duplicate whole gate. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |

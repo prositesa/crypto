@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\vault\production.py:118:101
+    |
+116 |             VAULT_DIRECTORY, keys, expected_uid=uid, namespace=DEFAULT_NAMESPACE, clock=clock
+117 |         )
+118 |         result = ProductionVault(vault, masker, keys, VAULT_DIRECTORY, uid, DEFAULT_NAMESPACE, clock)
+    |                                                                                                     ^
+119 |     except Exception:  # noqa: BLE001 -- Operation failures cannot retain foreign text/key frames.
+120 |         result = None
+    |
+
+Found 1 error.

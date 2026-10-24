@@ -20,9 +20,9 @@ from trader.admin.ctl import entry
 from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_USAGE
 from trader.admin.vault import console
 from trader.admin.vault.commands import EXIT_FAILURE
+from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.keypairs import KeyManager, VaultSigner
 from trader.admin.vault.memory import InMemoryVault
-from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.production import ProductionVault
 from trader.admin.vault.scrub import Masker
 from trader.admin.vault.secret import Secret
@@ -43,7 +43,9 @@ def in_memory_vault_and_no_network(monkeypatch: pytest.MonkeyPatch) -> InMemoryV
 
     def composed(clock: SystemClock, *, key_fd: int | None = None) -> ProductionVault:
         assert key_fd is None
-        return ProductionVault(vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock)
+        return ProductionVault(
+            vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
+        )
 
     monkeypatch.setattr(entry, "production_vault", composed)
     monkeypatch.setattr("trader.admin.ctl.real_wiring.create_transport", forbidden)

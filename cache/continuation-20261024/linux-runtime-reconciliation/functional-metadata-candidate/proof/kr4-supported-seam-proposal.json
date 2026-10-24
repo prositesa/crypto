@@ -1,0 +1,87 @@
+{
+  "additional_exact_claims_needed": [
+    {
+      "action": "NEW",
+      "path": "tests/architecture/rules/vault_crypto.py",
+      "purpose": "Small pure-stdlib AST checker + supported importlinter Contract subclass/ContractCheck/render. No product imports, no own crypto, no native ForbiddenContract override; ruledata remains TOML+independent literalpins."
+    },
+    {
+      "action": "CHANGE",
+      "path": "tests/architecture/rules/linter.py",
+      "purpose": "Load test-only plugin in actualreal/fixture CLI child while preserving fixture/src FIRST. Append PROJECT_ROOT, never PROJECT_ROOT/src, only for testplugin modules; existing fixture mirror regularizes every configured root so no editable source fallback. Bind pluginorigin to actualtestsrules and producerorigin to fixture/src with explicit source-only/nativecontrols."
+    },
+    {
+      "action": "CHANGE",
+      "path": "tests/architecture/test_import_contracts.py",
+      "purpose": "Append independent oldWin32+AEAD+HKDF controls and nearprefix/allowedadmin/legacyasym/control plus exactprefix/source/registration pins. Existing ordinary exact-contract fixture oracles remain unchanged."
+    }
+  ],
+  "decision_recommended": "Retain existing AR-B-01-VAULT built-in Windows contract, all IDs/options/guidance/indirect semantics and oldWin32 fixture EXACT. Append one separately named Linux primitive-import contract, rather than replacing or bypassing native ForbiddenContract.",
+  "exact_NEXT": "ROOT chooses/proclaims additional3paths and contractID, commits+syncs claims, then release code. Current original5 and unsupported b2f remain frozen as RED-by-source proposal, not runtime result.",
+  "framework_API_supported_by_pinned_source": {
+    "Contract_API": {
+      "interface": "Contract.check(graph,verbose)->ContractCheck; render_broken_contract(check); ContractCheck(kept,metadata,warnings,ignored_import_count)",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\importlinter\\domain\\contract.py",
+      "sha256": "ca700773ff5dc7fb83e94d991b83f172c765a49109deaa87025caf8da572066f"
+    },
+    "configured_roots": [
+      "trader",
+      "trader_domain",
+      "trader_harness",
+      "trader_shim",
+      "trader_ctl",
+      "trader_dash",
+      "trader_lab",
+      "trader_safebox"
+    ],
+    "custom_plugin_registration": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\importlinter\\application\\use_cases.py",
+      "relevant_lines": [
+        359,
+        397
+      ],
+      "sha256": "5040a0a48e4501d205983e2a1c13ddb1c169507fc8dcf2e79692e09699a3bdb1",
+      "supported_syntax": "contract_types = [\"name: tests.architecture.rules.module.ContractSubclass\"]"
+    },
+    "forbidden.py": {
+      "end_line": 241,
+      "exact_function_source": "def _check_external_forbidden_modules(self, forbidden_modules) -> None:\n        external_forbidden_modules = self._get_external_forbidden_modules(forbidden_modules)\n        if external_forbidden_modules:\n            if self._graph_was_built_with_externals():\n                for module in external_forbidden_modules:\n                    if module.root_package_name != module.name:\n                        raise ValueError(\n                            f\"Invalid forbidden module {module}: \"\n                            \"subpackages of external packages are not valid.\"\n                        )\n            else:\n                raise ValueError(\n                    \"The top level configuration must have include_external_packages=True \"\n                    \"when there are external forbidden modules.\"\n                )",
+      "function_line": 227,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\importlinter\\contracts\\forbidden.py",
+      "sha256": "3c8178ea5f1e856fbb720daf04228681ba589e2970f27f4c6e7b64ee6c096a53"
+    }
+  },
+  "minimum_native_controls_after_coherent_checkpoint": [
+    "Unchanged original Win32 fixture [AR-B-01-VAULT] produces only that native contract BROKEN.",
+    "AEAD-only import from cryptography...ciphers.aead in trader/adapters/base/transport/leak.py produces only newcontract BROKEN; allother contracts KEPT.",
+    "HKDF-only import cryptography...kdf.hkdf same legacybase path produces only newcontract BROKEN; separate actual assertion.",
+    "ciphers_extra and kdf_extra nearprefix imports in legacybase produce newcontract KEPT, distinguishing prefix+dot from substring; no product permission inferred.",
+    "Actual admin/fileformat allowed while existing legacyasymmetric readsigner remains allowed by unchanged native lists.",
+    "Real-tree and emptyfixture native plugin loaded from pinned testmodule; fixture regular roots originate fixture/src, all configuredroots represented; native nonzero graph counts retained.",
+    "Missing or malformed configured scope refuses; explicit ImportFrom parent+member and aliased spelling checks do not miss nativeprefix imports. No suppressing parse/import/setup errors into KEPT."
+  ],
+  "no_old_proof_replay": "Reuse frozen metadata AST proofs; no candidate1429/native/fullgate repeat here.",
+  "paths_existing5_still_owned": [
+    "pyproject.toml",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/unit/boundary/test_scope_rule.py"
+  ],
+  "proposed_contract": {
+    "forbidden_import_prefixes": [
+      "cryptography.hazmat.primitives.ciphers",
+      "cryptography.hazmat.primitives.kdf"
+    ],
+    "id": "AR-B-01-VAULT-PRIMITIVES",
+    "invalid_config": "Reject missing/empty/malformed source scopes or prefix list; syntax/read/patherrors failclosed, never KEPT. No ignore_imports/skip/placeholder.",
+    "matching": "Imported module equals prefix or starts prefix+dot; bare nearprefix strings never match. Import and ImportFrom members (module+member) including aliases are checked syntactically at any AST depth. No indirect-import or runtime-import claim; existing raw scope/othercontracts remain active.",
+    "plugin": "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+    "source_modules": "Same exact13 CORE_PACKAGES minus trader.admin; include each package __init__ and descendants. No root wildcard/optional missing sources.",
+    "type": "vault_primitive_imports"
+  },
+  "review_sha256": "c3138a5c7fa7030747fa1e852fa5b01435e8d3f2a4cf395d9740cf5966985738",
+  "scope_module_metadata_reuse": "Keep exact one-row LINUX_PORT_GRANTS and all new copiedrow/raw/otherrestricted controls unchanged. Revert only unsupported native forbidden prefix additions and combined ARB01 fixture; append actual newcontract/mirror/plugin entries transparently.",
+  "status": "CACHE_ONLY_SUPPORTED_MINIMAL_SEAM_PROPOSAL_ROOT_CLAIM_REQUIRED_NO_IMPLEMENTATION",
+  "tests_and_execution": 0
+}

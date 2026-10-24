@@ -1,0 +1,116 @@
+{
+  "actions": {
+    "source_edits_imports_tests_native_mutants_Git": 0
+  },
+  "exact_NEXT": "ROOT reviews supported seam proposal, publishes/syncs exact additional claims before coding. Frozen b2f metadata kept unchanged; no failed tool configuration or multi-contract fixture can count as financial/architecture kill.",
+  "files_before_after": {
+    "pyproject.toml": {
+      "bytes": 31684,
+      "sha256": "0023abafaf4e94f1bb5e676c4b6aa2366d2ceb06062aba405fa01447a793472c"
+    },
+    "tests/architecture/rules/contracts.py": {
+      "bytes": 25124,
+      "sha256": "365586528bf506bd029f9e33416ad151b41609dde25c07f9fe830147e73c94f3"
+    },
+    "tests/architecture/rules/scope.py": {
+      "bytes": 63625,
+      "sha256": "2b056cdd995d95f15753e8f9345e2477b4c4d11d33421a01fc2572844e6dc898"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "bytes": 24210,
+      "sha256": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94"
+    },
+    "tests/unit/boundary/test_scope_rule.py": {
+      "bytes": 66170,
+      "sha256": "4e8046f7497f7aaf67407e06a112483fe6b60d58393ed522ac94475812f00680"
+    }
+  },
+  "findings": [
+    {
+      "cause": "Installed _check_external_forbidden_modules explicitly rejects root_package_name != name for external names; cryptography is not a project root.",
+      "id": "L6-METADATA-REVIEW-01",
+      "issue": "Built-in forbidden rejects the two external cryptography subpackage names as invalid configuration before a valid KEPT/BROKEN result.",
+      "line": 386,
+      "path": "pyproject.toml",
+      "priority": "P1",
+      "required": "Use a supported exact-prefix AST custom contract, preserving existing native Win32 contract/controls; do not replace with a broad rootcrypto ban or an ignore exception."
+    },
+    {
+      "cause": "AR-SB-03 already forbids rootcryptography for trader.adapters.binance; generic fixture test155\u2013163 requires broken()=={spec.name}.",
+      "id": "L6-METADATA-REVIEW-02",
+      "issue": "The expanded AR-B-01-VAULT fixture combines Win32/AEAD/HKDF in binance/leak.py, which also violates existing AR-SB-03; its native oracle requires exactly one contract broken. Simultaneous imports additionally mask missing individual crypto prefix enforcement.",
+      "line": 211,
+      "path": "tests/architecture/rules/contracts.py",
+      "priority": "P2",
+      "required": "Keep original Win32 fixture exact. Add independently named AEAD/HKDF negatives in existing legacybase area excluded by AR-SB-03 and separate nearprefix/allowedadmin controls; no new exemption."
+    }
+  ],
+  "no_other_grant_scanner_findings": true,
+  "reviewer": "/root/kr4_review",
+  "source_bound_proofs": {
+    "TOML_semantic_delta_only_two_prefix_additions": true,
+    "all_old_PHASE_tables_and_raw_scanners_apply_unused_identity_AST_exact": true,
+    "all_original_unit_scope_AST_exact_except_newimport_new7defs": true,
+    "literal_grant_exact_one": [
+      "src/trader/admin/vault/fileformat.py",
+      "SCOPE-CRED",
+      "imports cryptography",
+      "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02",
+      "AES-256-GCM sealing of the encrypted local vault"
+    ],
+    "new_architecture_functions": [
+      "test_linux_port_grants_are_exactly_the_single_literal_file_vault_import",
+      "test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables"
+    ],
+    "new_unit_definitions": [
+      "_assert_exact_linux_port_rows",
+      "test_linux_port_table_has_only_its_literal_owned_crypto_row",
+      "test_a_second_linux_port_grant_cannot_pass_the_literal_pin",
+      "test_linux_port_grant_matches_the_original_raw_crypto_finding",
+      "test_linux_port_grant_does_not_authorize_crypto_in_another_file",
+      "test_linux_port_crypto_grant_does_not_hide_other_restricted_imports",
+      "test_linux_port_identity_does_not_forgive_a_new_equal_restricted_row"
+    ],
+    "raw_scope_whole_module_except_added_row_AST_exact": true,
+    "tripwires_Phase3_subject_unchanged": true,
+    "tripwires_all_original_AST_except_one_declared_Phase3_earlieridentity_argument_doc_exact": true
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\functional-metadata-candidate\\proof\\source-ready.json",
+    "sha256": "b2f21df819afa94ab77bdac8f1ae79de915f6dce8aefd38d8de3253edf65fa69"
+  },
+  "status": "INDEPENDENT_METADATA_SOURCE_REVIEW_CHANGES_REQUESTED_NATIVE_TOOL_BLOCKER_AND_MASKED_FIXTURE",
+  "tool_primary_evidence": {
+    "Contract_API": {
+      "interface": "Contract.check(graph,verbose)->ContractCheck; render_broken_contract(check); ContractCheck(kept,metadata,warnings,ignored_import_count)",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\importlinter\\domain\\contract.py",
+      "sha256": "ca700773ff5dc7fb83e94d991b83f172c765a49109deaa87025caf8da572066f"
+    },
+    "configured_roots": [
+      "trader",
+      "trader_domain",
+      "trader_harness",
+      "trader_shim",
+      "trader_ctl",
+      "trader_dash",
+      "trader_lab",
+      "trader_safebox"
+    ],
+    "custom_plugin_registration": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\importlinter\\application\\use_cases.py",
+      "relevant_lines": [
+        359,
+        397
+      ],
+      "sha256": "5040a0a48e4501d205983e2a1c13ddb1c169507fc8dcf2e79692e09699a3bdb1",
+      "supported_syntax": "contract_types = [\"name: tests.architecture.rules.module.ContractSubclass\"]"
+    },
+    "forbidden.py": {
+      "end_line": 241,
+      "exact_function_source": "def _check_external_forbidden_modules(self, forbidden_modules) -> None:\n        external_forbidden_modules = self._get_external_forbidden_modules(forbidden_modules)\n        if external_forbidden_modules:\n            if self._graph_was_built_with_externals():\n                for module in external_forbidden_modules:\n                    if module.root_package_name != module.name:\n                        raise ValueError(\n                            f\"Invalid forbidden module {module}: \"\n                            \"subpackages of external packages are not valid.\"\n                        )\n            else:\n                raise ValueError(\n                    \"The top level configuration must have include_external_packages=True \"\n                    \"when there are external forbidden modules.\"\n                )",
+      "function_line": 227,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\importlinter\\contracts\\forbidden.py",
+      "sha256": "3c8178ea5f1e856fbb720daf04228681ba589e2970f27f4c6e7b64ee6c096a53"
+    }
+  }
+}

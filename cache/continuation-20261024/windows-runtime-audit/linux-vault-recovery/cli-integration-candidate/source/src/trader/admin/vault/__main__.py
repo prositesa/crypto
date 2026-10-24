@@ -49,11 +49,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     from trader.admin.vault.commands import (  # noqa: PLC0415
-        EXIT_FAILURE, EXIT_USAGE, run_command, usage_lines,
+        EXIT_FAILURE,
+        EXIT_USAGE,
+        run_command,
+        usage_lines,
     )
     from trader.admin.vault.errors import VaultError  # noqa: PLC0415
     from trader.admin.vault.production import (  # noqa: PLC0415
-        KeyFdUsageError, create_context, parse_key_fd,
+        KeyFdUsageError,
+        create_context,
+        parse_key_fd,
     )
 
     arguments = list(sys.argv[1:] if argv is None else argv)

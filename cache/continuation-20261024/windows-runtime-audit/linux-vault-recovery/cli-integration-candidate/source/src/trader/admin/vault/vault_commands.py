@@ -19,6 +19,10 @@ from trader.admin.vault.filevault import BackupSelector, FileVault
 from trader.admin.vault.production import ProductionVault, VaultCommandContext
 from trader.admin.vault.vaultkey import VaultKey
 
+_EXPORT_WORDS = 2
+_GENERATION_MAX = 2**64 - 1
+_GENERATION_DIGITS = len(str(_GENERATION_MAX))
+
 
 def _expect(arguments: Sequence[str], count: int) -> None:
     if len(arguments) != count:
@@ -99,7 +103,7 @@ def _rotate(context: CommandContext, arguments: Sequence[str]) -> int:
 def _backup(context: CommandContext, arguments: Sequence[str]) -> int:
     if not arguments:
         result = _open_vault(context).backup()
-    elif len(arguments) == 2 and arguments[0] == "--export":
+    elif len(arguments) == _EXPORT_WORDS and arguments[0] == "--export":
         production = _production(context)
         result = _open_vault(context).export_backup(
             arguments[1], destination_uid=production.expected_uid
@@ -116,10 +120,15 @@ def _restore(context: CommandContext, arguments: Sequence[str]) -> int:
     generation = None
     if arguments and arguments[0] != "prev":
         value = arguments[0]
-        if not value or not value.isascii() or not value.isdecimal() or len(value) > 20:
+        if (
+            not value
+            or not value.isascii()
+            or not value.isdecimal()
+            or len(value) > _GENERATION_DIGITS
+        ):
             raise UsageError
         generation = int(value)
-        if generation > 2**64 - 1:
+        if generation > _GENERATION_MAX:
             raise UsageError
     production = _production(context)
     vault = production.vault
@@ -136,10 +145,18 @@ def vault_commands() -> tuple[Command, ...]:
     """Exactly the documented lifecycle, without private exports or arbitrary paths."""
     return (
         Command("vault", "new-key", "", "show a new vault key once; write nothing", _new_key),
-        Command("vault", "init", "", "initialize only an absent vault with the delivered key", _init),
+        Command(
+            "vault", "init", "", "initialize only an absent vault with the delivered key", _init
+        ),
         Command("vault", "status", "", "report the actual closed vault state", _status),
         Command("vault", "check", "", "authenticate every entry without showing values", _check),
         Command("vault", "rotate", "", "rotate to the delivered next key", _rotate),
         Command("vault", "backup", "[--export DIRECTORY]", "copy encrypted vault data", _backup),
-        Command("vault", "restore", "[prev|GENERATION]", "restore an authenticated managed backup", _restore),
+        Command(
+            "vault",
+            "restore",
+            "[prev|GENERATION]",
+            "restore an authenticated managed backup",
+            _restore,
+        ),
     )

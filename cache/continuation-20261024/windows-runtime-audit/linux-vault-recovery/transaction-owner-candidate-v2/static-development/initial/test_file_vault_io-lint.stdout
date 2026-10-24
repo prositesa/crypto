@@ -1,0 +1,47 @@
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\vault\test_file_vault_io.py:789:9
+    |
+787 |       before = primary.read_bytes()
+788 |       with Secret(b"caller-secret-canary") as caller:
+789 | /         with pytest.raises(InvalidNameError) as caught:
+790 | |             if operation == "store":
+791 | |                 world.vault.store(canary, caller)
+792 | |             elif operation == "fetch":
+793 | |                 world.vault.fetch(canary)
+794 | |             elif operation == "exists":
+795 | |                 world.vault.exists(canary)
+796 | |             elif operation == "delete":
+797 | |                 world.vault.delete(canary)
+798 | |             elif operation == "names":
+799 | |                 world.vault.names(canary)
+800 | |             else:
+801 | |                 world.vault.target_name(canary)
+    | |_______________________________________________^
+802 |           assert not caller.is_wiped
+803 |           assert caller.reveal() == b"caller-secret-canary"
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\vault\test_file_vault_io.py:820:5
+    |
+818 |   ) -> None:
+819 |       canary = "PRIVATE-invalid-directory-canary"
+820 | /     with pytest.raises(VaultPermissionError) as caught:
+821 | |         if operation == "construct":
+822 | |             owner.FileVault(
+823 | |                 canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
+824 | |             )
+825 | |         elif operation == "create":
+826 | |             owner.FileVault.create(
+827 | |                 canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
+828 | |             )
+829 | |         else:
+830 | |             owner.FileVault.open(
+831 | |                 canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
+832 | |             )
+    | |_____________^
+833 |       assert str(caught.value) == "PERMISSIONS"
+834 |       _assert_closed_owner_frames(caught.value, canary)
+    |
+
+Found 2 errors.

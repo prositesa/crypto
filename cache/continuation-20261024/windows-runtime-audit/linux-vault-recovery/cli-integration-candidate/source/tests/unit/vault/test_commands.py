@@ -29,9 +29,9 @@ from trader.admin.vault.commands import (
 )
 from trader.admin.vault.console import StdConsole
 from trader.admin.vault.errors import ConsoleUnavailableError
+from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
 from trader.admin.vault.memory import InMemoryVault
-from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.production import ProductionVault
 from trader.admin.vault.scrub import Masker
 from trader_domain.clock import ManualClock
@@ -887,8 +887,9 @@ def test_main_runs_a_command_with_the_pieces_it_composes(
     vault = InMemoryVault()
     monkeypatch.setattr(entry, "guard_process", lambda: None)
     monkeypatch.setattr(
-        entry, "production_vault",
-        lambda clock, *, key_fd=None: ProductionVault(
+        entry,
+        "production_vault",
+        lambda clock, **_kwargs: ProductionVault(
             vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
         ),
     )
@@ -906,8 +907,9 @@ def test_main_without_a_terminal_stores_nothing(monkeypatch: pytest.MonkeyPatch)
     vault = InMemoryVault()
     monkeypatch.setattr(entry, "guard_process", lambda: None)
     monkeypatch.setattr(
-        entry, "production_vault",
-        lambda clock, *, key_fd=None: ProductionVault(
+        entry,
+        "production_vault",
+        lambda clock, **_kwargs: ProductionVault(
             vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
         ),
     )

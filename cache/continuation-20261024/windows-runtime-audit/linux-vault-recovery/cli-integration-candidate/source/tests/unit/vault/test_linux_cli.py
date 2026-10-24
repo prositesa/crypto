@@ -4,6 +4,7 @@ The Linux fixture requires the same private /vault-test mount as the FileVault
 owner suite. No skip or Windows stand-in turns a custody failure into a pass.
 """
 
+import errno
 import io
 import os
 import traceback
@@ -110,11 +111,14 @@ def test_real_fifo_factory_closes_fd_wipes_both_masters_and_never_initializes(
     monkeypatch.setattr(production, "read_key_intake", intake)
     descriptor = _pipe(current_text, next_text)
     composed = production.production_vault(ManualClock(10), key_fd=descriptor)
-    with pytest.raises(OSError):
+    with pytest.raises(OSError, match=r"\[Errno 9\]") as closed:
         os.fstat(descriptor)
+    assert closed.value.errno == errno.EBADF
     assert type(composed.vault) is FileVault
-    assert observed[0].current is not None and observed[0].current.is_wiped
-    assert observed[0].next is not None and observed[0].next.is_wiped
+    assert observed[0].current is not None
+    assert observed[0].current.is_wiped
+    assert observed[0].next is not None
+    assert observed[0].next.is_wiped
     assert composed.file_keys.current is not None
     assert composed.file_keys.next is not None
     assert composed.masker.mask(current_text) == "***"
@@ -141,12 +145,15 @@ def test_factory_failure_clears_masters_and_foreign_exception_frames(
     assert master.is_wiped
     assert str(caught.value) == "vault composition refused"
     assert caught.value.__context__ is None
-    rendered = "".join(traceback.TracebackException.from_exception(caught.value, capture_locals=True).format())
     # The caller's deliberately retained `text` is outside composition ownership.
-    own = [frame for frame in traceback.walk_tb(caught.value.__traceback__) if frame[0].f_code.co_filename.endswith("production.py")]
+    own = [
+        frame
+        for frame in traceback.walk_tb(caught.value.__traceback__)
+        if frame[0].f_code.co_filename.endswith("production.py")
+    ]
     assert own
     assert all(text not in repr(frame.f_locals) for frame, _ in own)
-    assert "ValueError" not in rendered.split("Traceback (most recent call last):")[-1].split("VaultUnavailableError")[0].split("production.py")[-1]
+    assert caught.value.__cause__ is None
 
 
 def test_registered_masker_is_the_context_and_keymanager_output_owner(directory: Path) -> None:
@@ -171,7 +178,9 @@ def test_optional_masker_keeps_original_default_and_observer_contract() -> None:
     original = CommandContext.create(InMemoryVault(), ManualClock(0), FakeConsole(), out, err)
     mask = Masker()
     mask.add("synthetic-master-must-mask")
-    supplied = CommandContext.create(InMemoryVault(), ManualClock(0), FakeConsole(), out, err, masker=mask)
+    supplied = CommandContext.create(
+        InMemoryVault(), ManualClock(0), FakeConsole(), out, err, masker=mask
+    )
     assert type(original.masker) is Masker
     assert original.masker is not supplied.masker
     assert supplied.masker is mask
@@ -200,7 +209,9 @@ def test_guard_refusal_prevents_all_actual_custody_operations(
     monkeypatch.setattr(FileVault, "__init__", forbidden)
     monkeypatch.setattr(VaultKey, "generate", forbidden)
     monkeypatch.setattr(KeyManager, "signer", forbidden)
-    assert root.main(["--vault-key-fd", "3", "vault", "new-key"]) == (4 if root_name == "ctl" else 1)
+    assert root.main(["--vault-key-fd", "3", "vault", "new-key"]) == (
+        4 if root_name == "ctl" else 1
+    )
     assert calls == ["guard"]
     assert capsys.readouterr().out == ""
 
@@ -224,8 +235,11 @@ def test_public_prefix_refusal_keeps_key_fd_owned_by_caller(
         os.close(writer)
 
 
-def test_native_interruption_after_real_commit_does_not_claim_nothing_changed(
-    directory: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    "published", [False, True], ids=["before-publication", "after-publication"]
+)
+def test_native_interruption_does_not_invent_a_write_outcome(
+    directory: Path, monkeypatch: pytest.MonkeyPatch, published: bool
 ) -> None:
     del directory
     master = VaultKey(bytes(range(32)))
@@ -239,12 +253,13 @@ def test_native_interruption_after_real_commit_does_not_claim_nothing_changed(
     actual = FileVault.create
 
     def interrupted(*args: Any, **kwargs: Any) -> Any:
-        actual(*args, **kwargs)
+        if published:
+            actual(*args, **kwargs)
         raise KeyboardInterrupt
 
     monkeypatch.setattr(FileVault, "create", interrupted)
     assert run_command(context, ["vault", "init"]) == 1
-    assert context.vault.status().state is VaultState.OPEN
+    assert context.vault.status().state is (VaultState.OPEN if published else VaultState.ABSENT)
     assert "outcome is unverified" in err.getvalue()
     assert "nothing was changed" not in err.getvalue()
     assert "vault initialized" not in out.getvalue()

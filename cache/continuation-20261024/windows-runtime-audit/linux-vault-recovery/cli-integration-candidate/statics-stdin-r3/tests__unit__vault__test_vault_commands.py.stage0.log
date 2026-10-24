@@ -1,0 +1,75 @@
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\vault\test_vault_commands.py:84:101
+   |
+82 |     directory.chmod(0o700)
+83 |     clock, keys, mask = ManualClock(100), _keys(17, 18), Masker()
+84 |     vault = FileVault(str(directory), keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=clock)
+   |                                                                                                     ^^^
+85 |     bundle = production.ProductionVault(vault, mask, keys, str(directory), os.getuid(), NAMESPACE, clock)
+86 |     out, err = io.StringIO(), io.StringIO()
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\vault\test_vault_commands.py:85:101
+   |
+83 |     clock, keys, mask = ManualClock(100), _keys(17, 18), Masker()
+84 |     vault = FileVault(str(directory), keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=clock)
+85 |     bundle = production.ProductionVault(vault, mask, keys, str(directory), os.getuid(), NAMESPACE, clock)
+   |                                                                                                     ^^^^^
+86 |     out, err = io.StringIO(), io.StringIO()
+87 |     context = production.create_context(bundle, FakeConsole(), out, err)
+   |
+
+line-too-long: Line too long (128 > 100)
+   --> tests\unit\vault\test_vault_commands.py:115:101
+    |
+113 |     assert len(check) == 6
+114 |     raw = base64.urlsafe_b64decode(encoded + "=")
+115 |     expected = base64.urlsafe_b64encode(hashlib.sha256(b"trader-vault/1/check" + raw).digest()[:4]).rstrip(b"=").decode("ascii")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |     assert len(raw) == 32
+117 |     assert check == expected
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\vault\test_vault_commands.py:128:101
+    |
+127 |     monkeypatch.setattr(VaultKey, "generate", forbidden)
+128 |     context = production.create_context(world.bundle, FakeConsole(interactive=False), world.out, world.err)
+    |                                                                                                     ^^^^^^^
+129 |     assert run_command(context, ["vault", "new-key"]) == 1
+130 |     assert world.out.getvalue() == ""
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\vault\test_vault_commands.py:150:101
+    |
+148 | def test_init_without_a_delivered_key_does_not_create_a_vault(world: World) -> None:
+149 |     keys = FileKeys(None, None, (IntakeProblem.KEY_MISSING,))
+150 |     vault = FileVault(str(world.directory), keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.bundle.clock)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+151 |     bundle = replace(world.bundle, vault=vault, file_keys=keys)
+152 |     context = production.create_context(bundle, FakeConsole(), world.out, world.err)
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\vault\test_vault_commands.py:187:101
+    |
+185 |     elif state is VaultState.OPEN_UNDER_NEXT_KEY:
+186 |         keys = FileKeys(None, keys.current, ())
+187 |     vault = FileVault(str(world.directory), keys, expected_uid=uid, namespace=NAMESPACE, clock=world.bundle.clock)
+    |                                                                                                     ^^^^^^^^^^^^^^
+188 |     bundle = replace(world.bundle, vault=vault, file_keys=keys, expected_uid=uid)
+189 |     context = production.create_context(bundle, FakeConsole(), world.out, world.err)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\vault\test_vault_commands.py:268:101
+    |
+268 | @pytest.mark.parametrize("bad", ["-1", "+2", "2.0", "../vault.tv1", "SECRET-NEVER-ECHO", "18446744073709551616"])
+    |                                                                                                     ^^^^^^^^^^^^^
+269 | def test_restore_rejects_nonmanaged_or_unbounded_selector_without_echo_or_write(
+270 |     world: World, bad: str
+    |
+
+Found 7 errors.

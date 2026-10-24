@@ -1,0 +1,43 @@
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\vault\test_linux_cli.py:149:101
+    |
+147 |     assert caught.value.__context__ is None
+148 |     # The caller's deliberately retained `text` is outside composition ownership.
+149 |     own = [frame for frame in traceback.walk_tb(caught.value.__traceback__) if frame[0].f_code.co_filename.endswith("production.py")]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+150 |     assert own
+151 |     assert all(text not in repr(frame.f_locals) for frame, _ in own)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\vault\test_linux_cli.py:177:101
+    |
+175 |     mask = Masker()
+176 |     mask.add("synthetic-master-must-mask")
+177 |     supplied = CommandContext.create(InMemoryVault(), ManualClock(0), FakeConsole(), out, err, masker=mask)
+    |                                                                                                     ^^^^^^^
+178 |     assert type(original.masker) is Masker
+179 |     assert original.masker is not supplied.masker
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\vault\test_linux_cli.py:206:101
+    |
+204 |     monkeypatch.setattr(VaultKey, "generate", forbidden)
+205 |     monkeypatch.setattr(KeyManager, "signer", forbidden)
+206 |     assert root.main(["--vault-key-fd", "3", "vault", "new-key"]) == (4 if root_name == "ctl" else 1)
+    |                                                                                                     ^
+207 |     assert calls == ["guard"]
+208 |     assert capsys.readouterr().out == ""
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\vault\test_linux_cli.py:230:101
+    |
+230 | @pytest.mark.parametrize("published", [False, True], ids=["before-publication", "after-publication"])
+    |                                                                                                     ^
+231 | def test_native_interruption_does_not_invent_a_write_outcome(
+232 |     directory: Path, monkeypatch: pytest.MonkeyPatch, published: bool
+    |
+
+Found 4 errors.

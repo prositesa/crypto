@@ -1,0 +1,53 @@
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\admin\vault\filevault.py:1523:5
+     |
+1523 | def _closed_read(config: _OwnerConfig, kind: str, name: str = "", prefix: str = "") -> _ReadResult:
+     |     ^^^^^^^^^^^^
+1524 |     reason = "STORAGE"
+1525 |     value: object = None
+     |
+
+undefined-name: Undefined name `FileVault`
+    --> src\trader\admin\vault\filevault.py:1609:19
+     |
+1608 | def _closed_construct(
+1609 |     factory: type[FileVault],
+     |                   ^^^^^^^^^
+1610 |     directory: str,
+1611 |     keys: FileKeys,
+     |
+
+undefined-name: Undefined name `FileVault`
+    --> src\trader\admin\vault\filevault.py:1615:17
+     |
+1613 |     namespace: str,
+1614 |     clock: Clock,
+1615 | ) -> tuple[str, FileVault | None]:
+     |                 ^^^^^^^^^
+1616 |     vault = None
+1617 |     reason = "PERMISSIONS"
+     |
+
+private-member-access: Private member accessed: `_config`
+    --> src\trader\admin\vault\filevault.py:1662:29
+     |
+1660 |         if vault is None:
+1661 |             _raise_owner(reason)
+1662 |         result = _run_owner(vault._config, _Operation("create"))
+     |                             ^^^^^^^^^^^^^
+1663 |         if result.reason != "OK":
+1664 |             del vault
+     |
+
+private-member-access: Private member accessed: `_config`
+    --> src\trader\admin\vault\filevault.py:1676:31
+     |
+1674 |         if vault is None:
+1675 |             _raise_owner(reason)
+1676 |         result = _closed_read(vault._config, "generation")
+     |                               ^^^^^^^^^^^^^
+1677 |         if result.reason != "OK":
+1678 |             del vault
+     |
+
+Found 5 errors.

@@ -1,0 +1,33 @@
+line-too-long: Line too long (104 > 100)
+   --> src\trader\admin\vault\vault_commands.py:123:101
+    |
+121 |     if arguments and arguments[0] != "prev":
+122 |         value = arguments[0]
+123 |         if not value or not value.isascii() or not value.isdecimal() or len(value) > _GENERATION_DIGITS:
+    |                                                                                                     ^^^^
+124 |             raise UsageError
+125 |         generation = int(value)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\admin\vault\vault_commands.py:143:101
+    |
+141 |     return (
+142 |         Command("vault", "new-key", "", "show a new vault key once; write nothing", _new_key),
+143 |         Command("vault", "init", "", "initialize only an absent vault with the delivered key", _init),
+    |                                                                                                     ^^
+144 |         Command("vault", "status", "", "report the actual closed vault state", _status),
+145 |         Command("vault", "check", "", "authenticate every entry without showing values", _check),
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader\admin\vault\vault_commands.py:148:101
+    |
+146 |         Command("vault", "rotate", "", "rotate to the delivered next key", _rotate),
+147 |         Command("vault", "backup", "[--export DIRECTORY]", "copy encrypted vault data", _backup),
+148 |         Command("vault", "restore", "[prev|GENERATION]", "restore an authenticated managed backup", _restore),
+    |                                                                                                     ^^^^^^^^^^
+149 |     )
+    |
+
+Found 3 errors.

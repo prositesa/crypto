@@ -24,6 +24,8 @@ from trader_domain.clock import Clock
 VAULT_DIRECTORY: Final = "/data/vault"
 KEY_FD_OPTION: Final = "--vault-key-fd"
 _FD_MAX: Final = 2**31 - 1  # Native POSIX descriptor API uses a signed C int.
+_FD_OPTION_WORDS: Final = 2
+_FD_DIGITS: Final = len(str(_FD_MAX))
 
 
 class KeyFdUsageError(ValueError):
@@ -46,10 +48,10 @@ def parse_key_fd(arguments: Sequence[str]) -> VaultArguments:
     words = tuple(arguments)
     descriptor = None
     if words[:1] == (KEY_FD_OPTION,):
-        if len(words) < 2:
+        if len(words) < _FD_OPTION_WORDS:
             raise KeyFdUsageError
         number = words[1]
-        if not number or not number.isascii() or not number.isdecimal() or len(number) > 10:
+        if not number or not number.isascii() or not number.isdecimal() or len(number) > _FD_DIGITS:
             raise KeyFdUsageError
         descriptor = int(number)
         if descriptor > _FD_MAX:
@@ -113,7 +115,9 @@ def production_vault(clock: Clock, *, key_fd: int | None = None) -> ProductionVa
         vault = FileVault(
             VAULT_DIRECTORY, keys, expected_uid=uid, namespace=DEFAULT_NAMESPACE, clock=clock
         )
-        result = ProductionVault(vault, masker, keys, VAULT_DIRECTORY, uid, DEFAULT_NAMESPACE, clock)
+        result = ProductionVault(
+            vault, masker, keys, VAULT_DIRECTORY, uid, DEFAULT_NAMESPACE, clock
+        )
     except Exception:  # noqa: BLE001 -- Operation failures cannot retain foreign text/key frames.
         result = None
     finally:

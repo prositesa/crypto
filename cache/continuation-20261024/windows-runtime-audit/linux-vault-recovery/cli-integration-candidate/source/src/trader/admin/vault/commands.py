@@ -129,8 +129,14 @@ class CommandContext:
 
     @classmethod
     def create(
-        cls, vault: Vault, clock: Clock, console: Console, stdout: TextIO, stderr: TextIO,
-        *, masker: Masker | None = None
+        cls,
+        vault: Vault,
+        clock: Clock,
+        console: Console,
+        stdout: TextIO,
+        stderr: TextIO,
+        *,
+        masker: Masker | None = None,
     ) -> "CommandContext":
         """Wire a vault, clock, console and two streams into a context with one masker."""
         masker = Masker() if masker is None else masker

@@ -70,8 +70,12 @@ def production_exchange_wiring(context: "CommandContext") -> "ExchangeWiring":
     )
 
     return BinanceWiring(
-        keys=context.keys, vault=context.vault, clock=context.clock, masker=context.masker,
-        settings=production_settings(), key_model=production_key_model(),
+        keys=context.keys,
+        vault=context.vault,
+        clock=context.clock,
+        masker=context.masker,
+        settings=production_settings(),
+        key_model=production_key_model(),
     )
 
 
@@ -95,7 +99,9 @@ def _main_private(arguments: Sequence[str]) -> int:
     from trader.admin.ctl.app import usage_lines  # noqa: PLC0415
     from trader.admin.vault.errors import VaultError  # noqa: PLC0415
     from trader.admin.vault.production import (  # noqa: PLC0415
-        KeyFdUsageError, create_context, parse_key_fd,
+        KeyFdUsageError,
+        create_context,
+        parse_key_fd,
     )
 
     try:
@@ -120,9 +126,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _main_market(arguments)
     if arguments[:1] == [risk.GROUP]:
         return risk.main(arguments)
-    if arguments[:1] == ["--vault-key-fd"] and arguments[2:3] in (
-        [market.GROUP], [risk.GROUP]
-    ):
+    if arguments[:1] == ["--vault-key-fd"] and arguments[2:3] in ([market.GROUP], [risk.GROUP]):
         # Public routes never consume even a supplied key descriptor.
         sys.stderr.write("error: vault key descriptors apply only to local vault commands\n")
         return EXIT_USAGE

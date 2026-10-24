@@ -17,11 +17,10 @@ from trader.admin.ctl import entry, exchange, exit_codes
 from trader.admin.ctl.real_wiring import BinanceWiring, production_key_model, production_settings
 from trader.admin.ctl.wiring import ExchangeWiring
 from trader.admin.vault.commands import PERMISSION_NOTE
+from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.keypairs import KeyManager
 from trader.admin.vault.memory import InMemoryVault
-from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.production import ProductionVault
-from trader.admin.vault.scrub import Masker
 from trader.admin.vault.scrub import Masker
 from trader.config import ConfigError, IssueKind, build_settings
 from trader.config import keys as k
@@ -90,8 +89,9 @@ def test_the_entry_point_wires_the_production_model(monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(entry, "guard_process", lambda: None)
     monkeypatch.setattr(
-        entry, "production_vault",
-        lambda clock, *, key_fd=None: ProductionVault(
+        entry,
+        "production_vault",
+        lambda clock, **_kwargs: ProductionVault(
             InMemoryVault(), Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
         ),
     )

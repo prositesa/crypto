@@ -7,7 +7,7 @@
  ],
  "branch": "claude/project-status-remaining-dd262f",
  "busy_reason": "",
- "commit": "ebc1136e6b6f62d8b1a34ae4375f17e8ac7e04a4",
+ "commit": "3679a6b9c6f62edc8278cdda5320fd968ad77de5",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -16776,54 +16776,89 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 5184,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/src/trader/admin/ctl/entry.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 2693,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/src/trader/admin/vault/__main__.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 11494,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/ctl/test_entry.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 10380,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/ctl/test_key_model_wiring.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 8600,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/ctl/test_market_entry.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 10713,
+   "bytes": 10711,
    "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/ctl/test_public_composition.py",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (private key)"
   },
   {
-   "bytes": 81716,
+   "bytes": 81713,
    "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/ctl/test_risk_command.py",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (private key)"
   },
   {
-   "bytes": 34291,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/vault/test_commands.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 9874,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/vault/test_linux_cli.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 38066,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
   },
   {
-   "bytes": 11631,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/source/tests/unit/vault/test_vault_commands.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31101,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 81713,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 18773,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/cli-integration-candidate/static-context/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 1232896,
@@ -16904,16 +16939,6 @@
    "bytes": 978944,
    "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/format-key-candidate/proof/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 64400,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/transaction-owner-candidate-v2/source/src/trader/admin/vault/filevault.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 31197,
-   "path": "cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/transaction-owner-candidate-v2/source/tests/unit/vault/test_file_vault_io.py",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 0,
@@ -48543,13 +48568,13 @@
  "worktrees": [
   {
    "branch": "claude/project-status-remaining-dd262f",
-   "commit": "ebc1136e6b6f62d8b1a34ae4375f17e8ac7e04a4",
+   "commit": "3679a6b9c6f62edc8278cdda5320fd968ad77de5",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "codex/linux-runtime-reconciliation",
-   "commit": "0ea3876faffcd58b4739265ba730df72c8503571",
+   "commit": "c599959043a12a84f1fa0d59ed8e1dc36854bcd4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO"
   },

@@ -1,0 +1,253 @@
+"""Native CLI/factory composition with synthetic keys; never a user's vault.
+
+The Linux fixture requires the same private /vault-test mount as the FileVault
+owner suite. No skip or Windows stand-in turns a custody failure into a pass.
+"""
+
+import io
+import os
+import traceback
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.unit.vault.support import FakeConsole
+from trader.admin.ctl import entry
+from trader.admin.vault import __main__ as vault_entry
+from trader.admin.vault import production
+from trader.admin.vault.commands import CommandContext, run_command
+from trader.admin.vault.errors import VaultUnavailableError
+from trader.admin.vault.fileformat import FileKeys
+from trader.admin.vault.filevault import FileVault, VaultState
+from trader.admin.vault.keypairs import KeyManager
+from trader.admin.vault.memory import InMemoryVault
+from trader.admin.vault.process_guard import ProcessGuardError
+from trader.admin.vault.scrub import Masker
+from trader.admin.vault.vaultkey import KeyIntake, VaultKey
+from trader_domain.clock import ManualClock
+
+
+@pytest.fixture
+def directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    base = Path("/vault-test")
+    assert os.getuid() == base.stat().st_uid == 1000
+    target = base / f"{tmp_path.name}-cli"
+    target.mkdir(mode=0o700)
+    target.chmod(0o700)
+    monkeypatch.setattr(production, "VAULT_DIRECTORY", str(target))
+    return target
+
+
+def _pipe(current: str, next_key: str = "") -> int:
+    reader, writer = os.pipe()
+    try:
+        os.write(writer, f"current={current}\nnext={next_key}\n".encode("ascii"))
+    finally:
+        os.close(writer)
+    return reader
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--vault-key-fd"],
+        ["--vault-key-fd", ""],
+        ["--vault-key-fd", "-1"],
+        ["--vault-key-fd", "+3"],
+        ["--vault-key-fd", "3.0"],
+        ["--vault-key-fd", " 3"],
+        ["--vault-key-fd", "٣"],
+        ["--vault-key-fd", "2147483648"],
+        ["--vault-key-fd", "9" * 100],
+        ["--vault-key-fd", "SECRET-INPUT-NEVER-ECHO"],
+        ["--vault-key-fd", "3", "--vault-key-fd", "4"],
+        ["key", "list", "--vault-key-fd", "3"],
+        ["--vault-key-fd=3", "key", "list"],
+    ],
+)
+def test_descriptor_metadata_is_bounded_and_never_echoed(arguments: list[str]) -> None:
+    with pytest.raises(production.KeyFdUsageError) as caught:
+        production.parse_key_fd(arguments)
+    assert str(caught.value) == "invalid vault descriptor arguments"
+    assert "SECRET-INPUT" not in str(caught.value)
+
+
+@pytest.mark.parametrize("number", ["0", "3", "0003", "2147483647"])
+def test_descriptor_parser_preserves_old_words_and_does_no_io(
+    number: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden(*_: object) -> Any:
+        raise AssertionError("descriptor parser touched the OS")
+
+    monkeypatch.setattr(os, "read", forbidden)
+    monkeypatch.setattr(os, "fstat", forbidden)
+    monkeypatch.setattr(os, "close", forbidden)
+    parsed = production.parse_key_fd(["--vault-key-fd", number, "key", "list"])
+    assert parsed.key_fd == int(number)
+    assert parsed.words == ("key", "list")
+    assert production.parse_key_fd(["secret", "list"]).key_fd is None
+
+
+def test_real_fifo_factory_closes_fd_wipes_both_masters_and_never_initializes(
+    directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    current = VaultKey(bytes(range(32)))
+    next_key = VaultKey(bytes(reversed(range(32))))
+    try:
+        current_text, next_text = current.render_text(), next_key.render_text()
+    finally:
+        current.wipe()
+        next_key.wipe()
+    observed: list[KeyIntake] = []
+    actual = production.read_key_intake
+
+    def intake(fd: int) -> KeyIntake:
+        result = actual(fd)
+        observed.append(result)
+        return result
+
+    monkeypatch.setattr(production, "read_key_intake", intake)
+    descriptor = _pipe(current_text, next_text)
+    composed = production.production_vault(ManualClock(10), key_fd=descriptor)
+    with pytest.raises(OSError):
+        os.fstat(descriptor)
+    assert type(composed.vault) is FileVault
+    assert observed[0].current is not None
+    assert observed[0].current.is_wiped
+    assert observed[0].next is not None
+    assert observed[0].next.is_wiped
+    assert composed.file_keys.current is not None
+    assert composed.file_keys.next is not None
+    assert composed.masker.mask(current_text) == "***"
+    assert composed.masker.mask(next_text) == "***"
+    assert not (directory / "vault.tv1").exists()
+    assert composed.vault.status().state is VaultState.ABSENT
+    assert current_text not in repr(composed)
+
+
+def test_factory_failure_clears_masters_and_foreign_exception_frames(
+    directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del directory
+    master = VaultKey(bytes(range(32)))
+    text = master.render_text()
+    monkeypatch.setattr(production, "read_key_intake", lambda _fd: KeyIntake(master, None, ()))
+
+    def refused(_intake: KeyIntake) -> FileKeys:
+        raise ValueError(text)
+
+    monkeypatch.setattr(production, "derive_intake", refused)
+    with pytest.raises(VaultUnavailableError) as caught:
+        production.production_vault(ManualClock(0), key_fd=3)
+    assert master.is_wiped
+    assert str(caught.value) == "vault composition refused"
+    assert caught.value.__context__ is None
+    # The caller's deliberately retained `text` is outside composition ownership.
+    own = [frame for frame in traceback.walk_tb(caught.value.__traceback__) if frame[0].f_code.co_filename.endswith("production.py")]
+    assert own
+    assert all(text not in repr(frame.f_locals) for frame, _ in own)
+    assert caught.value.__cause__ is None
+
+
+def test_registered_masker_is_the_context_and_keymanager_output_owner(directory: Path) -> None:
+    del directory
+    master = VaultKey(bytes(range(32)))
+    try:
+        text = master.render_text()
+    finally:
+        master.wipe()
+    composed = production.production_vault(ManualClock(0), key_fd=_pipe(text))
+    out, err = io.StringIO(), io.StringIO()
+    context = production.create_context(composed, FakeConsole(), out, err)
+    assert context.masker is composed.masker
+    assert context.vault is composed.vault
+    context.out.line(text)
+    context.err.line(text)
+    assert out.getvalue() == err.getvalue() == "***\n"
+
+
+def test_optional_masker_keeps_original_default_and_observer_contract() -> None:
+    out, err = io.StringIO(), io.StringIO()
+    original = CommandContext.create(InMemoryVault(), ManualClock(0), FakeConsole(), out, err)
+    mask = Masker()
+    mask.add("synthetic-master-must-mask")
+    supplied = CommandContext.create(InMemoryVault(), ManualClock(0), FakeConsole(), out, err, masker=mask)
+    assert type(original.masker) is Masker
+    assert original.masker is not supplied.masker
+    assert supplied.masker is mask
+    supplied.out.line("synthetic-master-must-mask")
+    assert out.getvalue() == "***\n"
+
+
+@pytest.mark.parametrize("root_name", ["ctl", "vault"])
+def test_guard_refusal_prevents_all_actual_custody_operations(
+    root_name: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls: list[str] = []
+
+    def guard() -> None:
+        calls.append("guard")
+        raise ProcessGuardError
+
+    def forbidden(*_: object, **__: object) -> Any:
+        raise AssertionError("custody operation ran after rejected guard")
+
+    root = entry if root_name == "ctl" else vault_entry
+    monkeypatch.setattr(root, "guard_process", guard)
+    monkeypatch.setattr(root, "production_vault", forbidden)
+    monkeypatch.setattr(production, "read_key_intake", forbidden)
+    monkeypatch.setattr(production, "derive_intake", forbidden)
+    monkeypatch.setattr(FileVault, "__init__", forbidden)
+    monkeypatch.setattr(VaultKey, "generate", forbidden)
+    monkeypatch.setattr(KeyManager, "signer", forbidden)
+    assert root.main(["--vault-key-fd", "3", "vault", "new-key"]) == (4 if root_name == "ctl" else 1)
+    assert calls == ["guard"]
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("group", ["market", "risk"])
+def test_public_prefix_refusal_keeps_key_fd_owned_by_caller(
+    group: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def forbidden(*_: object, **__: object) -> Any:
+        raise AssertionError("public route entered custody")
+
+    monkeypatch.setattr(entry, "guard_process", forbidden)
+    monkeypatch.setattr(entry, "production_vault", forbidden)
+    reader, writer = os.pipe()
+    try:
+        assert entry.main(["--vault-key-fd", str(reader), group, "limits"]) == 2
+        os.fstat(reader)
+        assert capsys.readouterr().out == ""
+    finally:
+        os.close(reader)
+        os.close(writer)
+
+
+@pytest.mark.parametrize("published", [False, True], ids=["before-publication", "after-publication"])
+def test_native_interruption_does_not_invent_a_write_outcome(
+    directory: Path, monkeypatch: pytest.MonkeyPatch, published: bool
+) -> None:
+    del directory
+    master = VaultKey(bytes(range(32)))
+    try:
+        text = master.render_text()
+    finally:
+        master.wipe()
+    composed = production.production_vault(ManualClock(10), key_fd=_pipe(text))
+    out, err = io.StringIO(), io.StringIO()
+    context = production.create_context(composed, FakeConsole(), out, err)
+    actual = FileVault.create
+
+    def interrupted(*args: Any, **kwargs: Any) -> Any:
+        if published:
+            actual(*args, **kwargs)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(FileVault, "create", interrupted)
+    assert run_command(context, ["vault", "init"]) == 1
+    assert context.vault.status().state is (VaultState.OPEN if published else VaultState.ABSENT)
+    assert "outcome is unverified" in err.getvalue()
+    assert "nothing was changed" not in err.getvalue()
+    assert "vault initialized" not in out.getvalue()

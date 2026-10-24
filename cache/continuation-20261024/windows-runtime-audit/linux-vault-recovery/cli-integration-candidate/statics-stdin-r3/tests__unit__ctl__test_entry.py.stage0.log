@@ -1,0 +1,12 @@
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\ctl\test_entry.py:46:101
+   |
+44 |     def composed(clock: SystemClock, *, key_fd: int | None = None) -> ProductionVault:
+45 |         assert key_fd is None
+46 |         return ProductionVault(vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock)
+   |                                                                                                     ^^^^^^^^
+47 |
+48 |     monkeypatch.setattr(entry, "production_vault", composed)
+   |
+
+Found 1 error.

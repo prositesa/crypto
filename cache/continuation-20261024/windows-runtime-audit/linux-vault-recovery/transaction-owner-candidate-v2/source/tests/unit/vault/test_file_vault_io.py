@@ -12,6 +12,8 @@ import os
 import signal
 import stat
 import threading
+import traceback
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,7 @@ import pytest
 
 from trader.admin.vault import filevault as owner
 from trader.admin.vault.errors import (
+    InvalidNameError,
     SecretNotFoundError,
     VaultBusyError,
     VaultCommittedCleanupError,
@@ -30,7 +33,14 @@ from trader.admin.vault.errors import (
     VaultStorageError,
     VaultUnavailableError,
 )
-from trader.admin.vault.fileformat import FileKeys, derive, make_index, seal_index_file
+from trader.admin.vault.fileformat import (
+    FileKeys,
+    Subkeys,
+    VaultIndex,
+    derive,
+    make_index,
+    seal_index_file,
+)
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vaultkey import VaultKey
 from trader_domain.clock import ManualClock, SystemClock
@@ -691,3 +701,172 @@ def test_sigkill_during_each_publication_stage_keeps_a_complete_primary(
     assert world.fetch("alpha") in (b"first", b"second")
     world.reopen(real_clock=True).backup()
     assert len(tuple((world.directory / "backup").iterdir())) <= 10
+
+
+@pytest.mark.parametrize("fault", ["corrupt", "wrong-key"])
+def test_rotation_authenticates_its_complete_next_key_candidate_before_publication(
+    world: World, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    world.store("alpha", b"retained-entry")
+    rotating = world.reopen(keys=synthetic_keys(next_value=2))
+    primary = world.directory / "vault.tv1"
+    before = primary.read_bytes()
+    backups = {path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()}
+    original = owner.seal_index_file
+    foreign = synthetic_keys(3).current
+    assert foreign is not None
+    sealed = 0
+
+    def substitute(
+        subkeys: Subkeys,
+        index: VaultIndex,
+        generation: int,
+        written_utc_ns: int,
+        nonce_source: Callable[[int], bytes],
+        *,
+        expected_namespace: str,
+    ) -> bytes:
+        nonlocal sealed
+        sealed += 1
+        raw = original(
+            foreign if fault == "wrong-key" else subkeys,
+            index,
+            generation,
+            written_utc_ns,
+            nonce_source,
+            expected_namespace=expected_namespace,
+        )
+        if fault == "corrupt":
+            corrupt = bytearray(raw)
+            corrupt[-1] ^= 1
+            return bytes(corrupt)
+        return raw
+
+    def forbidden(*_: object, **__: object) -> None:
+        pytest.fail("unauthenticated rotation candidate reached publication")
+
+    monkeypatch.setattr(owner, "seal_index_file", substitute)
+    monkeypatch.setattr(owner, "_publish", forbidden)
+    with pytest.raises(VaultUnavailableError):
+        rotating.rotate()
+    assert sealed == 1
+    assert primary.read_bytes() == before
+    assert {
+        path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()
+    } == backups
+    assert world.fetch("alpha") == b"retained-entry"
+
+
+def _assert_closed_owner_frames(error: Exception, canary: str) -> None:
+    assert error.__context__ is None
+    assert error.__cause__ is None
+    current = error.__traceback__
+    checked = 0
+    while current is not None:
+        frame = current.tb_frame
+        if frame.f_globals.get("__name__") == owner.__name__:
+            checked += 1
+            for value in frame.f_locals.values():
+                assert not isinstance(value, (Secret, FileKeys, owner.FileVault))
+                if isinstance(value, str):
+                    assert canary not in value
+        current = current.tb_next
+    assert checked > 0
+    captured = traceback.TracebackException.from_exception(error, capture_locals=True)
+    for summary in captured.stack:
+        if summary.filename == owner.__file__:
+            assert canary not in str(summary.locals)
+
+
+def _invoke_invalid_name(world: World, operation: str, canary: str, caller: Secret) -> None:
+    if operation == "store":
+        world.vault.store(canary, caller)
+    elif operation == "fetch":
+        world.vault.fetch(canary)
+    elif operation == "exists":
+        world.vault.exists(canary)
+    elif operation == "delete":
+        world.vault.delete(canary)
+    elif operation == "names":
+        world.vault.names(canary)
+    else:
+        world.vault.target_name(canary)
+
+
+@pytest.mark.parametrize("operation", ["store", "fetch", "exists", "delete", "names", "target"])
+def test_invalid_public_names_leave_only_fixed_errors_and_cleared_owner_frames(
+    world: World, operation: str
+) -> None:
+    canary = "PRIVATE-invalid-name-canary"
+    primary = world.directory / "vault.tv1"
+    before = primary.read_bytes()
+    with Secret(b"caller-secret-canary") as caller:
+        with pytest.raises(InvalidNameError) as caught:
+            _invoke_invalid_name(world, operation, canary, caller)
+        assert not caller.is_wiped
+        assert caller.reveal() == b"caller-secret-canary"
+    expected = (
+        "invalid prefix: use a-z 0-9 and underscore only"
+        if operation == "names"
+        else "invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, "
+        "starting with a letter"
+    )
+    assert str(caught.value) == expected
+    _assert_closed_owner_frames(caught.value, canary)
+    assert primary.read_bytes() == before
+
+
+def _invoke_invalid_constructor(world: World, operation: str, canary: str) -> None:
+    if operation == "construct":
+        owner.FileVault(
+            canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
+        )
+    elif operation == "create":
+        owner.FileVault.create(
+            canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
+        )
+    else:
+        owner.FileVault.open(
+            canary, world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=world.clock
+        )
+
+
+@pytest.mark.parametrize("operation", ["construct", "create", "open"])
+def test_constructor_refusal_clears_raw_arguments_before_fixed_public_error(
+    world: World, operation: str
+) -> None:
+    canary = "PRIVATE-invalid-directory-canary"
+    with pytest.raises(VaultPermissionError) as caught:
+        _invoke_invalid_constructor(world, operation, canary)
+    assert str(caught.value) == "PERMISSIONS"
+    _assert_closed_owner_frames(caught.value, canary)
+
+
+def test_missing_delete_at_maximum_generation_is_an_entropy_free_noop(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert world.keys.current is not None
+    data = seal_index_file(
+        world.keys.current,
+        make_index(NAMESPACE, ()),
+        2**64 - 1,
+        100,
+        lambda size: b"d" * size,
+        expected_namespace=NAMESPACE,
+    )
+    primary = world.directory / "vault.tv1"
+    primary.unlink()
+    primary.write_bytes(data)
+    primary.chmod(0o600)
+    backups = {path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()}
+
+    def forbidden(_: int) -> bytes:
+        pytest.fail("absent delete consumed entropy at maximum generation")
+
+    monkeypatch.setattr(owner, "_owner_nonce", forbidden)
+    assert world.vault.delete("absent") is False
+    assert world.vault.generation() == 2**64 - 1
+    assert primary.read_bytes() == data
+    assert {
+        path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()
+    } == backups

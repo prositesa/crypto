@@ -809,6 +809,13 @@ def _owner_reason(error: Exception) -> str:
 
 
 def _raise_owner(reason: str) -> NoReturn:
+    if reason == "ENTRY_NAME":
+        raise InvalidNameError(
+            "invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, "
+            "starting with a letter"
+        )
+    if reason == "PREFIX":
+        raise InvalidNameError("invalid prefix: use a-z 0-9 and underscore only")
     if reason == "BUSY":
         raise VaultBusyError
     if reason == "EXISTS":
@@ -1394,12 +1401,14 @@ def _prepare_update(
 ) -> tuple[bytes, int] | None:
     if any(g > opened[0].generation for g in generations):
         raise _OwnerRefusalError("STORAGE")
+    if operation.kind == "delete" and not any(
+        record.name == operation.name for record in opened[1].entries
+    ):
+        return None
     generation = _next_generation([opened[0].generation])
     index, target = opened[1], opened[2]
     if operation.kind == "delete":
         records = tuple(record for record in index.entries if record.name != operation.name)
-        if len(records) == len(index.entries):
-            return None
         index = make_index(ctx.config.namespace, records)
         written = _written_time(ctx.config)
     elif operation.kind == "store":
@@ -1418,6 +1427,8 @@ def _prepare_update(
         _owner_nonce,
         expected_namespace=ctx.config.namespace,
     )
+    if operation.kind == "rotate":
+        _validate_rotation_candidate(data, target, ctx.config.namespace, generation)
     return data, generation
 
 
@@ -1432,6 +1443,8 @@ def _post_commit_history(ctx: _OwnerContext, kind: str, opened: _Opened | None) 
 
 
 def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
+    if operation.kind in ("store", "delete"):
+        operation.name = _validate_public_name(operation.name)
     opened = _load_owner_current(ctx, operation.kind)
     _open_backup_directory(ctx)
     generations = _scan_managed(ctx)
@@ -1512,6 +1525,7 @@ def _closed_read(config: _OwnerConfig, kind: str, name: str = "", prefix: str = 
     value: object = None
     opened = record = secret = None
     try:
+        name, prefix = _validated_query(kind, name, prefix)
         opened = _checked_read(config.directory, config.keys, config.uid, config.namespace)
         if kind == "generation":
             value = opened[0].generation
@@ -1553,6 +1567,54 @@ def _finish_read(result: _ReadResult) -> object:
     return result.value
 
 
+def _validate_public_name(value: str, *, prefix: bool = False) -> str:
+    answer = None
+    try:
+        answer = validate_prefix(value) if prefix else validate_entry_name(value)
+    except InvalidNameError:
+        answer = None
+    finally:
+        del value
+    if answer is None:
+        raise _OwnerRefusalError("PREFIX" if prefix else "ENTRY_NAME")
+    return answer
+
+
+def _validated_query(kind: str, name: str, prefix: str) -> tuple[str, str]:
+    if kind == "names":
+        prefix = _validate_public_name(prefix, prefix=True)
+    elif kind in ("exists", "fetch"):
+        name = _validate_public_name(name)
+    return name, prefix
+
+
+def _validate_rotation_candidate(
+    data: bytes, target: Subkeys, namespace: str, generation: int
+) -> None:
+    header, index, selected = open_index_file(data, (target,), expected_namespace=namespace)
+    if (
+        header.generation != generation
+        or selected.index is not target.index
+        or selected.entry is not target.entry
+    ):
+        raise _OwnerRefusalError("CORRUPT")
+    for record in index.entries:
+        value = open_entry_record(target, namespace, record)
+        value.wipe()
+
+
+def _closed_target_name(config: _OwnerConfig, name: str) -> _ReadResult:
+    result = _ReadResult("UNAVAILABLE", None)
+    try:
+        name = _validate_public_name(name)
+        result = _ReadResult("OK", target_name(config.namespace, name))
+    except Exception as error:  # noqa: BLE001 -- Ref-bearing validation errors stay inside this boundary.
+        result = _ReadResult(_owner_reason(error), None)
+    finally:
+        del config, name
+    return result
+
+
 class FileVault:
     """Linux-only CORE vault. Construction captures inputs; only create initializes."""
 
@@ -1572,6 +1634,7 @@ class FileVault:
         finally:
             del directory, keys, expected_uid, namespace, clock
         if config is None:
+            del self
             raise VaultPermissionError
         self._config = config
 
@@ -1582,32 +1645,52 @@ class FileVault:
     def create(
         cls, directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock
     ) -> Self:
-        vault = cls(directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock)
+        reason, vault = "PERMISSIONS", None
+        try:
+            vault = cls(
+                directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock
+            )
+        except Exception as error:  # noqa: BLE001 -- Raise fixed errors only after constructor refs clear.
+            reason = _owner_reason(error)
+        finally:
+            del cls, directory, keys, expected_uid, namespace, clock
+        if vault is None:
+            _raise_owner(reason)
         result = _run_owner(vault._config, _Operation("create"))
-        del directory, keys, expected_uid, namespace, clock
         if result.reason != "OK":
             del vault
         _finish_owner(result)
-        return vault
+        return cast("Self", vault)
 
     @classmethod
     def open(
         cls, directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock
     ) -> Self:
-        vault = cls(directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock)
+        reason, vault = "PERMISSIONS", None
+        try:
+            vault = cls(
+                directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock
+            )
+        except Exception as error:  # noqa: BLE001 -- Raise fixed errors only after constructor refs clear.
+            reason = _owner_reason(error)
+        finally:
+            del cls, directory, keys, expected_uid, namespace, clock
+        if vault is None:
+            _raise_owner(reason)
         result = _closed_read(vault._config, "generation")
-        del directory, keys, expected_uid, namespace, clock
         if result.reason != "OK":
             del vault
         _finish_read(result)
-        return vault
+        return cast("Self", vault)
 
     @property
     def namespace(self) -> str:
         return self._config.namespace
 
     def target_name(self, name: str) -> str:
-        return target_name(self.namespace, name)
+        result = _closed_target_name(self._config, name)
+        del self, name
+        return cast("str", _finish_read(result))
 
     def status(self) -> VaultHealth:
         config = self._config
@@ -1625,28 +1708,28 @@ class FileVault:
         return _checked_read(config.directory, config.keys, config.uid, config.namespace)
 
     def store(self, name: str, secret: Secret) -> None:
-        operation = _Operation("store", name=validate_entry_name(name), value=secret)
+        operation = _Operation("store", name=name, value=secret)
         result = _run_owner(self._config, operation)
         del self, name, secret, operation
         _finish_owner(result)
 
     def fetch(self, name: str) -> Secret:
-        result = _closed_read(self._config, "fetch", name=validate_entry_name(name))
+        result = _closed_read(self._config, "fetch", name=name)
         del self, name
         return cast("Secret", _finish_read(result))
 
     def exists(self, name: str) -> bool:
-        result = _closed_read(self._config, "exists", name=validate_entry_name(name))
+        result = _closed_read(self._config, "exists", name=name)
         del self, name
         return cast("bool", _finish_read(result))
 
     def names(self, prefix: str = "") -> tuple[str, ...]:
-        result = _closed_read(self._config, "names", prefix=validate_prefix(prefix))
+        result = _closed_read(self._config, "names", prefix=prefix)
         del self, prefix
         return cast("tuple[str, ...]", _finish_read(result))
 
     def delete(self, name: str) -> bool:
-        result = _run_owner(self._config, _Operation("delete", name=validate_entry_name(name)))
+        result = _run_owner(self._config, _Operation("delete", name=name))
         del self, name
         return _finish_owner(result).changed
 

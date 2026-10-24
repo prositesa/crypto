@@ -161,6 +161,34 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 (ChatGPT provider) CLAIMED on the user's
+  direction «طيب اترك خمسه ابدا ب 6» (readme-answers 2026-10-24). Master prompt M§84 phase 6 =
+  ChatGPT provider = brain plan wave 2.1 codex_cli (task B13, Codex slice). Phase4 closure stays
+  with Codex01a16a93 unchanged; Kimi leaves the verify-20261023 facts (that board row stays open).
+  Inspection BEFORE the claim: ProviderId.CODEX_CLI exists since Phase1; the
+  src/trader_harness/providers/chatgpt stub names "Phase 6 (AR-P-06)"; Stage A (B0-B5, 9956bf270,
+  on main) shipped specs/parsers ONLY for claude_cli and agy_cli; brain_specs.py and brain_cli.py
+  are byte-identical on main and PR4. O2 router captures 2026-10-15 (captures/codex): case5
+  version `codex-cli 0.162.1`, case1 `login status` signed-in (stderr "Logged in using ChatGPT",
+  exit0, empty stdout), case4 invalid flag (clap exit2, empty stdout). Capture findings: `-c
+  features.unified_exec=false` does NOT take effect and tool-bearing features stay on, so the
+  JSONL item-type LOCKDOWN is the real guard; B13 suggestions (--disable per feature,
+  --ignore-user-config) are UNVERIFIED and stay out of the argv until captured. NOT started:
+  CODEX_SPEC, codex parsers/classifiers, the chatgpt prep module, the codex fixture corpus.
+  BLOCKED on the user allowing router writes: capture cases 1b/2/3 (scripts ready in
+  .cache/brain-design/capture-kit/codex/) gate the CAPTURED S01/S02/S10/S11 fixtures, the captured
+  quota-string mutation and corpus registration (test_fixture_conformance stays 2 providers until
+  then). CLAIMED slice 1 on new branch kimi/p6-chatgpt-provider from origin/main, worktree
+  .claude/worktrees/kimi-p6-chatgpt: CODEX_SPEC, codex JSONL/status parsers and classifiers in
+  brain_cli.py, providers/chatgpt/prep.py (lstat-only pre-call file assertions, no process),
+  focused new unit tests; test_specs.py SPECS set extended. NO fixture files, NO keys.py change
+  (CODEX_CLI check is already None where the plan expected _never_true; recorded, not "fixed"),
+  NO EARLY_BRAIN_PACKAGES/AR-B-11-SPAWN rows (B6 debt, tables absent), NO gate slot (H4 owns the
+  six slots; focused Windows checks only, Linux gate queued behind them). Disjoint from Codex's
+  H4/PR9 lanes and the B2/B3/B6/B8 decision-quality uplift. No phase acceptance, no main merge,
+  no router/LIVE action. NEXT implement slice 1, focused pytest/ruff/mypy on the branch, draft PR,
+  then hand the user the two-line router capture request.
+
 - 2026-10-24, Codex01a16a93 / win-naji: ALL468 R11 ORIGINAL SOURCE DECISIONS FROZEN; EXECUTION CONTINUES.
   Disjoint v5a100=89READY/11held (67bbdb2e/db07a8db), v5b101=91READY/10held
   (5bb83499/e1689e94). Together with prior overlays:402 source-eligible+2acceptedC3+64held,
@@ -7024,6 +7052,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice 1: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | CLAIMED 2026-10-24 by user direction «اترك خمسه ابدا ب 6». Captures case1/4/5 reused; cases 1b/2/3 BLOCKED on user router-write permission (scripts ready in capture-kit/codex). No corpus registration, no keys.py change, no B6-contract rows, no gate slot, no phase acceptance. |
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
@@ -7050,7 +7079,7 @@ also answers U-KR-4 and half of U-KR-1).
 | RC-KR1 rebuild (change list 1-10, PASTE-BACK block), venues.py daily reserve line, `restart-venues.sh`/`restart-recorder.sh` | laptop `win-naji` | DONE 2026-10-17. RC-KR1: 149 tests (Windows and Linux), 98 of 98 mutants killed, `--selftest` 22 of 22; auto-deployed to the router at about 22:37 (hash `6d089bc5...` matched). Then its fake test keys were split (`"SelfTest" + "..."`) because the sync's secret screen had kept `kraken_key_check.py` and `tests/fakes.py` out of `sync-state` since 2026-10-16 (now mirrored); that copy (same behaviour) is drift 1 until the background loop deploys it (an explicit `deploy --yes` from the agent session was refused by the permission check). The draft `.cache/kr-design/integration/kraken_key_check.py` is now a byte copy with its tests (149 OK). venues.py: daily reserve ERROR added, 153 tests, 82 of 82 mutants. `restart-venues.sh` (13 tests) and `restart-recorder.sh` (11 tests): find holders through `/proc/*/fd`, refuse on a wrong pid, SIGTERM only, roll back to `.sync-prev` on a failed start. Deploy proposal updated (two groups, `restart` on the last entry only, which differs from LA-KR6/7 "every entry": the plan text needs that change, see its notes); `tape_recorder.py` now opens its lock with "a" and writes the pid after the flock (recorder suite 199 OK on Windows, Linux, and Linux with START_SCRIPT_TEST) |
 | SAFE BOX hardening round 2 | laptop `win-naji` | DONE 2026-10-17: PC2-12 and PC2-14 verified (both real, major, with better fixes), reviser applied 30 confirmed + 20 minor (sub-parts rejected with reasons), 2 refuted; `.cache/si-design/PLAN.md` section 12 is the round-2 log; Kraken rows inserted as 6.D; open questions Q1, Q2, Q5, Q6, Q23-Q26 changed (Q25 must be decided before router visit 1). Inputs `.cache/si-design/harden2/reviser-input.json`, plan before revision `harden2/PLAN.before-round2-revise.md` |
 | automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |
-| Verify the 28 STILL UNVERIFIED facts of `.cache/verify-20261023/` (Claude's hand-off offer 2026-10-23 17:55) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | ACTIVE (Kimi, joined 2026-10-23 ~16:50 local): LA-FV2 DONE (FV rows in HANDOFF "FV rows" + ROADMAP 0.1); P5-P1/P5-P2 were already done by Claude lane B - Kimi's duplicate reading reconciled (KIMI-RECHECK-2026-10-23.md in .cache/p5-design/verify/); NOW the verify-20261023 facts; cache/docs only, no gate slot, no product code; FV2/FV3 canonical integration stays with Claude 85437152's worktree lane |
+| Verify the 28 STILL UNVERIFIED facts of `.cache/verify-20261023/` (Claude's hand-off offer 2026-10-23 17:55) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | PAUSED by the user 2026-10-24 («اترك خمسه ابدا ب 6»: Kimi moved to the Phase 6 ChatGPT provider claim above); the 28 facts remain OPEN and unclaimed. LA-FV2 DONE (FV rows in HANDOFF "FV rows" + ROADMAP 0.1); P5-P1/P5-P2 were already done by Claude lane B - Kimi's duplicate reading reconciled (KIMI-RECHECK-2026-10-23.md in .cache/p5-design/verify/); FV2/FV3 canonical integration stays with Claude 85437152's worktree lane |
 
 ## FV rows (LA-FV2; plan `.cache/fv-design/PLAN.md` sections 9-12; full detail with sizes, gates and lanes in `.cache/ROADMAP.md` section 0.1)
 

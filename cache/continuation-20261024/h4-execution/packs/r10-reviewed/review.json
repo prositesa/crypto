@@ -1,0 +1,52 @@
+{
+  "Docker_calls": 0,
+  "acceptance_complete": false,
+  "all_58_exact_scope_anchors_unique_and_in_memory_compile_only": true,
+  "all_58_origin_rows_preserved": true,
+  "baseline_green_claim": false,
+  "catalogue_sha256": "1242585b036269b338859666fdcb487f7944696c4fd179253e246766c63b42ab",
+  "fresh_kill_credit": 0,
+  "legacy_v8_sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0",
+  "mutant_executions": 0,
+  "original_equivalence_dispositions_restored": [
+    "H4-R10-R10-SESSION-NS-E",
+    "H4-R10-R10-SESSION-NS-V"
+  ],
+  "original_inputs_and_source_unchanged": true,
+  "project_imports": 0,
+  "protocol": "Current-source fresh native baselines and actual per-row primary assertion/JUnit/source-origin/restore proofs are pending. Existing historical kills are provenance/selector rationale only.",
+  "root_static_original_sha256": "766f3fbd0c13e42018680bf6019a248b11b86897c05ec1e77349a637146d5e69",
+  "schema": "h4-r10-static-review-v1",
+  "scoped_reanchors": [
+    "H4-R10-R10-P5-GLOBAL-E",
+    "H4-R10-R10-P5-GLOBAL-V"
+  ],
+  "selected_source_test_pins": {
+    "src/trader_domain/risk_codes.py": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_replay.py": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "tests/unit/risk/test_engine_family_gates.py": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+    "tests/unit/risk/test_engine_gate_properties.py": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+    "tests/unit/risk/test_engine_gates.py": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+    "tests/unit/risk/test_r10_gate_contracts.py": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+    "tests/unit/risk/test_r10_mutation_controls.py": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+    "tests/unit/risk/test_r10_numeric_context.py": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+    "tests/unit/risk/test_r10_record_golden.py": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8",
+    "tests/unit/risk/test_r10_replay_context.py": "0d1cff5aa08c8bdecc49cfcb52bf2a685a6c632953fdd7ab5d19746dedfc63e0",
+    "tests/unit/risk/test_reason_codes.py": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "tests/unit/risk/test_records.py": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "tests/unit/risk/test_verify_gates.py": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38"
+  },
+  "source_files": 1257,
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "status": "FROZEN_STATIC_REVIEWED_56_ELIGIBLE_2_EQUIVALENT_NATIVE_PENDING",
+  "strict_classifier_note": "R10 numeric trap test must yield an actual designated value assertion through real fail-closed engine behavior; a raw decimal exception remains INFRA/zero credit. No relaxed exception policy.",
+  "tests_started": 0,
+  "unique_primary_selectors": 52
+}

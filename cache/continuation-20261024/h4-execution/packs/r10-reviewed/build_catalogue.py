@@ -130,6 +130,7 @@ def primary(selector, manifest):
 def main():
     original_raw, legacy_raw, manifest_raw = INPUT.read_bytes(), LEGACY.read_bytes(), (ARCHIVE / "manifest.json").read_bytes()
     source, legacy, manifest = json.loads(original_raw), json.loads(legacy_raw), json.loads(manifest_raw)
+    assert manifest["head"] == "0431127aa1b6b7889d03898bb63f9b39ac77c50a" and len(manifest["files"]) == 1257
     assert len(source["mutations"]) == len(legacy["mutants"]) == len(ORACLES) == 58
     by_id = {row["id"]: (index, row) for index, row in enumerate(legacy["mutants"])}
     rows, rewrites, pins, primary_refs = [], [], {}, {}

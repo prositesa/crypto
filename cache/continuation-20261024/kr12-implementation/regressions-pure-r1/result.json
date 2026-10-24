@@ -1,0 +1,17 @@
+{
+  "exit": 0,
+  "label": "regressions-pure-r1",
+  "log_sha256": "1009fba41157c1abb9a36f9ed0395572a0c71db2bb96bdedaef5d2bf499ac62a",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "selectors": [
+    "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens",
+    "tests/unit/risk/test_kr12_aggregate.py::test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear",
+    "tests/unit/risk/test_kr12_composition.py::test_split_flow_keeps_booked_worst_reference_and_trip_nav_purposes",
+    "tests/unit/risk/test_kr12_composition.py::test_original_same_amount_native_flow_law_and_bytes_stay_unchanged",
+    "tests/unit/risk/test_kr12_composition.py::test_fresh_negative_kraken_equity_is_kept_in_the_total_trip_projection",
+    "tests/unit/risk/test_kr12_composition.py::test_actual_kraken_entry_gate_consumes_the_native_basis",
+    "tests/unit/risk/test_kr12_composition.py::test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction",
+    "tests/unit/risk/test_kr12_composition.py::test_independent_stale_threshold_excludes_unknown_other_venue_equity"
+  ],
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate"
+}

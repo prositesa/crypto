@@ -781,6 +781,40 @@
         "raw_text": "\n  - during generate phase (172.93 seconds):\n    - Typical runtimes: ~ 9-23 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 0 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 173.86s (0:02:53)\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 24,
+      "log_sha256": "c274d9c70f8accfae0277891a2be37ef6336917184ffaa66c54d44445d172f7d",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P24\\run-0001\\summary.json",
+      "native_summary_sha256": "244442b129bf0bdd6f916fbbc13764f72a0157e1de7102628e513c523d99688d",
+      "node": "tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          774
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (1715.90 seconds):\n    - Typical runtimes: ~ 0-264 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 774 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 1716.83s (0:28:36)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

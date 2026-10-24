@@ -5,3 +5,18 @@ Timeout (0:02:00)!
 Thread 0x00007bc47e440380 [python] (most recent call first):
   File "/usr/local/lib/python3.14/fractions.py", line ??? in _div
   <invalid frame>
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start:
+
+  - during generate phase (1715.90 seconds):
+    - Typical runtimes: ~ 0-264 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 774 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 1716.83s (0:28:36)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T16:41:52.167731+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 162040, "steps": {"snapshot": {"exit": 0, "seconds": 10.1, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 1719.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P4-THOROUGH37-P24: pytest-B

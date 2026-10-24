@@ -1,0 +1,45 @@
+{
+  "actual_A70_cause": "native corrected clock unavailable; reason it became unavailable not established",
+  "actual_public_A70_exit4_and_unknown_weight": "preserved; not replaced or retroactively qualified",
+  "all_1278_source_files_unchanged": true,
+  "cases": [
+    "native-refresh",
+    "unavailable"
+  ],
+  "failed_endpoint_contract": "no corrected time, no verdict, existing CLI4 preserved",
+  "head": "dddaf3b50576d68acd9c160b73c90c92e42835b2",
+  "manifest_sha256": "3a0e759ca4216fdabd94b5f36f4d25c686b3275f38448981c6934e0450e0f783",
+  "native_log_sha256": "37242ddb6e666666a8a2b586e7e9a23d0a8c09f502a2834b9a85c9617e7311bc",
+  "native_report": {
+    "deselected": 0,
+    "exit_status": 0,
+    "failures": [],
+    "outcomes": {
+      "passed": 2
+    },
+    "skips": {}
+  },
+  "native_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\P4-R12-INVALIDATED-CLOCK\\result.json",
+  "no_other_facts_or_limits_rewritten": true,
+  "original_expiry_fixture_raw": "P4-R12-CLOCK-BASELINE/P4-R12-CLOCK-RED:1FAIL+1PASS; P4-R12-CLOCK-REPAIRED/P4-R12-CLOCK-GREEN:3PASS+1FAIL; original non-SystemClock fixture cannot establish full preview acceptance",
+  "phase4_complete": false,
+  "post_teardown_lifetime_source_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-clock-repair\\lifetime-consumer-proposal\\post-teardown-proof.json",
+  "preserved_checks_without_replay": [
+    "native public boundary13 GREEN",
+    "required clockNone and normal PAPER positive controls in earlier focused4",
+    "budget author native16 separately established"
+  ],
+  "public_network_or_limits_execution_in_this_repair": 0,
+  "scoped_static": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-clock-repair\\lifetime-consumer-static\\receipt.json",
+  "selector": "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time",
+  "source_count": 1278,
+  "source_pins": {
+    "src/trader/adapters/binance/budget.py": "fa6773b0d5305a6834f6ec080871bcb4fffac68e4983ccd4fc8f9c369478c864",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "tests/unit/ctl/risk_support.py": "7e9edbee1a446f95c12c9713229dbf2473ed5e9ca61133ea627d44853a4afd8f",
+    "tests/unit/ctl/test_risk_command.py": "43662bd04a4923277e8932feca6dcfc75e3191059fc30df42ce31d0b7b137fb6"
+  },
+  "source_zip_sha256": "feaeb1b092ab53feddee3bfd2d1056b72820fb2da08d43cf31de2ba6e6a537ab",
+  "status": "FOCUSED_NATIVE_INVALIDATED_CLOCK_TWO_GREEN",
+  "success_contract": "same exact supported SystemClock/native repository.invalidate -> real native probe -> actual ACTIVE configuration/native engine/result"
+}

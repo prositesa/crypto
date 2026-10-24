@@ -733,8 +733,14 @@ def _on_codex_event(reading: _Reading, event: Mapping[str, object], line: int) -
             reading.final_subtype = "completed" if kind == _CODEX_COMPLETED else "failed"
             reading.final_ok = kind == _CODEX_COMPLETED
             if not reading.final_ok:
+                # O2 case2 (2026-10-24, CAPTURED): turn.failed carries ``error`` as an OBJECT
+                # with a ``message`` text; tolerate a bare text too (never seen).
+                error = _mapping(event, "error") or {}
                 reading.failure_text = _failure_text(
-                    reading.failure_text, _text(event, "error"), _text(event, "message")
+                    reading.failure_text,
+                    _text(error, "message"),
+                    _text(event, "error"),
+                    _text(event, "message"),
                 )
             reading.usage = _codex_usage(event)
     return candidate  # an unknown event type is skipped (the stream grows new kinds)
@@ -896,18 +902,22 @@ def parse_claude_auth_status(text: str) -> AuthStatus:
 
 _CODEX_SIGNED_IN: Final = "Logged in using ChatGPT"
 """O2 case1 (CAPTURED, codex-cli 0.162.1): the signed-in line of ``codex login status``."""
+_CODEX_SIGNED_OUT: Final = "Not logged in"
+"""O2 case1b (CAPTURED 2026-10-24): the signed-out line (stderr, exit 1, empty CODEX_HOME)."""
 _CODEX_AUTH_METHOD: Final = "chatgpt"
 """The account kind that line proves: a ChatGPT subscription sign-in, never an API key."""
 
 
 def parse_codex_login_status(text: str) -> AuthStatus:
-    """Read ``codex login status`` (O2 CAPTURED case1: the line is on standard error, standard
-    out stays empty, exit 0 means signed in; the runner hands this function the status command's
-    standard error).
+    """Read ``codex login status`` (O2 CAPTURED: the line is on standard error, standard out
+    stays empty; exit 0 signed in, exit 1 signed out; the runner hands this function the status
+    command's standard error).
 
-    Signed in with ChatGPT: no reason. The signed-out text and its exit code are NOT captured
-    (O2 case 1b is BLOCKED on router writes), so any other text is UNKNOWN with CLI_ERROR, never
-    a guessed NOT_SIGNED_IN. The account's e-mail and the plan are never read.
+    Signed in with ChatGPT (case1): no reason. Signed out (case1b, 2026-10-24): NOT_SIGNED_IN.
+    Any other text is UNKNOWN with CLI_ERROR, never a guess. NOTE (O2, 2026-10-24): this probe
+    reported signed-in on the very day a call died on a revoked token — it reads the local
+    sign-in file, not the server; the L2 canary and the anchored call texts are the backstop.
+    The account's e-mail and the plan are never read.
     """
     lines = _anchored_lines(text)
     if any(line == _CODEX_SIGNED_IN for line in lines):
@@ -917,6 +927,14 @@ def parse_codex_login_status(text: str) -> AuthStatus:
             api_provider=None,
             plan=None,
             reason=None,
+        )
+    if any(line == _CODEX_SIGNED_OUT for line in lines):
+        return AuthStatus(
+            signed_in=False,
+            auth_method=None,
+            api_provider=None,
+            plan=None,
+            reason=BrainReason.NOT_SIGNED_IN,
         )
     return AuthStatus(
         signed_in=None,

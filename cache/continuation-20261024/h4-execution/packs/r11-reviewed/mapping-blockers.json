@@ -1,0 +1,136 @@
+{
+  "current_source_anchor_problems": 5,
+  "fresh_credit": 0,
+  "original_mapping_blockers": 11,
+  "other_original_selector_mapping_blockers_still_unresolved": 6,
+  "rows": [
+    {
+      "current_static_edit": {
+        "anchor_count": 1,
+        "mutant_sha256": "d95014f9d18b8b4caed9543addfc228c53b70754db9596f193f23f74923cc766",
+        "scope": "assemble_limits",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-C4-M06",
+      "no_READY_promotion": true,
+      "original_reason": "selector definition absent: tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]; selector definition absent: tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 2,
+        "reason": "Current exact original scoped anchor occurs 2 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-H5A-M5",
+      "no_READY_promotion": true,
+      "original_reason": "exact scoped anchor matches 2, expected1"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-C5-M02",
+      "no_READY_promotion": true,
+      "original_reason": "exact scoped anchor matches 0, expected1"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 1,
+        "mutant_sha256": "015ed65db66461eb29ec7ffdb8c1bf483251108a8e630b71269b3ceaaebfe877",
+        "scope": "RiskCollector.collect_book",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-RV-M08",
+      "no_READY_promotion": true,
+      "original_reason": "selector definition absent: tests/unit/risk/test_collector.py::test_collect_book_pins_after_its_reads_and_refuses_a_moved_book"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-G4-ceiling-slippage",
+      "no_READY_promotion": true,
+      "original_reason": "exact scoped anchor matches 0, expected1"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 1,
+        "mutant_sha256": "5812131ed60e39bd01e58f28f165cf9c1ae592176dd5905ef004d0450a4506c9",
+        "scope": "_book_keys",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-C5-M06",
+      "no_READY_promotion": true,
+      "original_reason": "selector definition absent: tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "no_READY_promotion": true,
+      "original_reason": "exact scoped anchor matches 0, expected1"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-C7-M09",
+      "no_READY_promotion": true,
+      "original_reason": "exact scoped anchor matches 0, expected1"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 1,
+        "mutant_sha256": "e2c437ea5d9f0854400f67b856a1939c85778edaa5e1731cdb18338068bd1202",
+        "scope": "Portfolio.metrics",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-RV-P-CONFIGURED-CLUSTERS",
+      "no_READY_promotion": true,
+      "original_reason": "named primary node required for module selector: tests/unit/risk/test_portfolio.py"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 1,
+        "mutant_sha256": "bdacec43e025b4f90390fa879bae478058003c304128e3798564dc0db69bd38c",
+        "scope": "Portfolio.metrics",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-RV-P-CONFIGURED-TERMS",
+      "no_READY_promotion": true,
+      "original_reason": "named primary node required for module selector: tests/unit/risk/test_portfolio.py"
+    },
+    {
+      "current_static_edit": {
+        "anchor_count": 1,
+        "mutant_sha256": "f689be9210e83d879cc456074a6e0bea0f61d5fbcb0d6e20b14e51dba7de2b12",
+        "scope": "Portfolio.metrics",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "current_status": "BLOCKED",
+      "id": "H4-R11-RV-P-BOOK-CONST",
+      "no_READY_promotion": true,
+      "original_reason": "named primary node required for module selector: tests/unit/risk/test_portfolio.py"
+    }
+  ],
+  "tests_started": 0
+}

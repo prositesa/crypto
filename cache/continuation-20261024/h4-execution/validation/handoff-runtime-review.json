@@ -1,0 +1,115 @@
+{
+  "status": "CLOSED_INDEPENDENT_BOUNDED_RUNTIME_VALIDATION",
+  "issues": [],
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_files": 1257,
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "bundle_sha256": "9a83048e9cd0ce1968a22bc79a87897df2d882ed60320accf58d1cbe5971a0ae",
+  "catalogue_sha256": "ebcc5a85d7eb508b1b076cc4651d45bbb1ab50d8605f3176b3cff483df9034a0",
+  "review_method": "Read-only raw JSON, JUnit XML, actual call failure traces, import-error log and byte backup/pin checks; no imports, tests, mutants, Docker or source/Git edits.",
+  "baseline": {
+    "passed": 6,
+    "failed": 0,
+    "errors": 0,
+    "pid": 17,
+    "nodeids": [
+      "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[0-120001-0.95]",
+      "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[0-120001-1.05]",
+      "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[1-0-0.95]",
+      "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[1-0-1.05]",
+      "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[0-120000-0.95]",
+      "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price[0-120000-1.05]"
+    ]
+  },
+  "trials": [
+    {
+      "id": "HARNESS-VALIDATION-ASSERTION",
+      "status": "KILLED_CANDIDATE",
+      "child_exit": 1,
+      "pid": 24,
+      "module_origins": 21,
+      "restored": true,
+      "whole_inventory_restored": true
+    },
+    {
+      "id": "HARNESS-VALIDATION-SURVIVOR",
+      "status": "SURVIVED",
+      "child_exit": 0,
+      "pid": 31,
+      "module_origins": 21,
+      "restored": true,
+      "whole_inventory_restored": true
+    },
+    {
+      "id": "HARNESS-VALIDATION-IMPORTERROR",
+      "status": "INFRA",
+      "child_exit": 3,
+      "pid": 38,
+      "module_origins": 0,
+      "restored": true,
+      "whole_inventory_restored": true
+    }
+  ],
+  "causal_review": {
+    "assertion": "Removing quote age check gives four named call-phase Fraction equality AssertionErrors for stale/future quotes; the two exact-boundary controls pass. No setup/collection/import failure credited.",
+    "survivor": "Parenthesized expression has identical AST; same six native cases genuinely pass. Zero kill credit.",
+    "import_error": "Fresh child actually raises intentional ImportError at /work/src/trader_domain/settlement.py:44 before collection; child exit3, zero collected cases/origins and no kill credit.",
+    "fresh_processes": [
+      17,
+      24,
+      31,
+      38
+    ],
+    "native_origins": "Baseline/assertion/survivor each prove 21 current /work module origins before and after tests, mutated target SHA exact; no bytecode. Import-error proves attempted target via raw stack only.",
+    "profile": "Native Linux x86_64 Python3.14.8, gate500, seed1, no database/deadline, derandomized, locked packages verified, network none.",
+    "restore": "All three target byte backups equal archived original; every row recovery proves byte exact +whole private inventory restore. Host before/after, private final inventory and manifest1257 maps exactly equal.",
+    "exit_distinction": {
+      "docker_container_exit": 0,
+      "intentional_import_child_exit": 3,
+      "outer_launcher_exit": "Parent reported3; not encoded as host-result.exit. No conflation with child pass/fail."
+    }
+  },
+  "summary": {
+    "INFRA": 1,
+    "KILLED_CANDIDATE": 1,
+    "SURVIVED": 1
+  },
+  "H4_credit": 0,
+  "phase_acceptance": false,
+  "campaign_execution": "Not performed by reviewer; release remains root-owned.",
+  "raw_artifact_sha256": {
+    "baseline-fb1a23c765cb1b66e6ff5e04.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    "baseline-fb1a23c765cb1b66e6ff5e04.imports.json": "80098c542d90b1e4242ed14f91bcff9da821f7cde8fff8f45eb5345da2b2e3a4",
+    "baseline-fb1a23c765cb1b66e6ff5e04.log": "90938eb99f6e9883d2cea26507b9cf7d10939651a834da1233047d54adfdb5a4",
+    "baseline-fb1a23c765cb1b66e6ff5e04.request.json": "e907d9bff919c6b0db074c1879009959a69fe82a72e74a584112e53012aae5af",
+    "baseline-fb1a23c765cb1b66e6ff5e04.xml": "cf0895c89aaebc7520940559f96e4cae6625051201cc4c7147434f25c5f995f4",
+    "container.log": "d3425627440750366b7d8730b51cb4b77f2a8e50ce21f3e444a853bc065d2ef2",
+    "host-request.json": "f2d1767458b7aeb55da6d69e62ee7a1eeb11fdf700b414627e7519b3b6fd67ff",
+    "host-result.json": "1f615b72861b5628af526823467af55f71b50b0beab00c120d90b6c0f0a9b47f",
+    "host-validation.json": "bbd18d468ef84c308cdb9b3ec154d7548679046ddc035deb979e4bee9df64230",
+    "launch-spec.json": "7635deb91eea1ff60c38c94435214817021265a3c19a73427504bb69d59652ab",
+    "results.json": "9bb0643330f27b2461c7b3a056b5fce88ee4b453360eae1808c290ee105f37fc",
+    "row-HARNESS-VALIDATION-ASSERTION-7003a85ec773.gate.json": "024c6868a6ee9225d9b8b6ed19a2571113ea80000ca39826a0e0edaeda393efc",
+    "row-HARNESS-VALIDATION-ASSERTION-7003a85ec773.imports.json": "2ff205583e24de297e405764c41d53f0e698f4592bca1ffe6a8ba6d0ea864ba7",
+    "row-HARNESS-VALIDATION-ASSERTION-7003a85ec773.log": "5856a01b17728afca387c2d10ff1dfcfff77e1d88ccd8f9214c599824b2283bb",
+    "row-HARNESS-VALIDATION-ASSERTION-7003a85ec773.recovery.json": "f2b8dd9783298b642f07e9873b063ed0b4bc81df756127115288939e180af51c",
+    "row-HARNESS-VALIDATION-ASSERTION-7003a85ec773.request.json": "918c14b6cbfe2f1fdd22d825cf642772dd4f3d95328713e133566fb6c1b9eb3a",
+    "row-HARNESS-VALIDATION-ASSERTION-7003a85ec773.xml": "a92596f71d2e31157dfaef9120601970fa51bc55056f7714bbbea7b3f096b1d6",
+    "row-HARNESS-VALIDATION-IMPORTERROR-8049233cc5d3.imports.json": "a29a55a6559f46233cefc7b099f487f14b794988d9328d2d510d4d68ea407a46",
+    "row-HARNESS-VALIDATION-IMPORTERROR-8049233cc5d3.log": "d4b4e604cdc2781bb8be1f1d26e9560d0d017bedecd2e513d808c50739d0f508",
+    "row-HARNESS-VALIDATION-IMPORTERROR-8049233cc5d3.recovery.json": "e53cdc9c104da658ea71610d152a42d1051d2a19ea4573e93ae5b15c2f10b5b3",
+    "row-HARNESS-VALIDATION-IMPORTERROR-8049233cc5d3.request.json": "46176257cd00a99bae4c808067b87eebe758c3f3d5c66b792642ab1f4885fd6b",
+    "row-HARNESS-VALIDATION-SURVIVOR-b058fe90d575.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    "row-HARNESS-VALIDATION-SURVIVOR-b058fe90d575.imports.json": "5041e96e92370c5ac106a727b9d92131b4f5312258e4faa42d1ecfdc1dfef8c4",
+    "row-HARNESS-VALIDATION-SURVIVOR-b058fe90d575.log": "8ed60f24f8d313d813753acffd447aa3c95cd4cf1ad8a81c8de2fb04653a881f",
+    "row-HARNESS-VALIDATION-SURVIVOR-b058fe90d575.recovery.json": "a1f925e83160423fbea4c253b6314c25726949781b3c6f12f2ebd309d72e8d87",
+    "row-HARNESS-VALIDATION-SURVIVOR-b058fe90d575.request.json": "12f8ad43a072f1d74f29b8bd29a7b28e69006b83f25f876c47c211b81c1b774f",
+    "row-HARNESS-VALIDATION-SURVIVOR-b058fe90d575.xml": "f3a1a0615fd6cac996d9aadfc51067d4ea76140b84166d09b22150edf126e56d",
+    "setup-install.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "setup-lock-verify.log": "e83e74a560eb0130fd421c9fc08b60c487010ab19f108d44707e93679b4cd874",
+    "setup-packages.log": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1",
+    "setup-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+  },
+  "root_review_sha256": "0b2a3f0858089965a9d2d749148b8b7b9f2efc6612c17f46cf27e097a5fad37c"
+}

@@ -1,0 +1,92 @@
+{
+  "status": "INDEPENDENT_KR6_FOUNDATION_REVIEW_CLOSED_NATIVE_LINUX_PENDING",
+  "created_utc": "2026-10-24T02:10:37.791839+00:00",
+  "issues": [],
+  "scope": "Independent bounded source/test/raw-evidence review only; offline classifier and injected-clock shared budget, not fullKR6/runtime adoption.",
+  "files_sha256": {
+    "src/trader/adapters/kraken/outcomes.py": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+    "src/trader/adapters/kraken/budget.py": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+    "tests/unit/adapters/kraken/test_outcomes.py": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+    "tests/unit/adapters/kraken/test_budget.py": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+    "tests/unit/adapters/kraken/data/README.md": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+    "tests/unit/adapters/kraken/__init__.py": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1"
+  },
+  "file_pins_match_owner_final_and_unchanged_during_review": true,
+  "semantic_review": {
+    "plan_refs": ".cache/kr-design/PLAN.md538-544,1316-1317; nativeL0 Clock+OutcomeClass",
+    "rolling_window": "Deque retains admissions in(now-1s,now];2maximum, permitsburst2, exactexpiry; monotonic arbitraryorigin allowed, backwards/non-intrefused; sharedinstance usedbyallconsumers. Runtime sharingnotyetwired.",
+    "public_stop": "HTTP403/429 or RATE_LIMITED+pinnedCF1015 rule; deadline=max(existing,now+max600,validresetseconds). Shorterfutureoutcome cannotshortenstop.",
+    "ordinary_api_limit": "HTTP200apiLimitExceeded isRATE_LIMITED; noautomatic600s; onlyvalidexplicitretryheld, maxexistingdeadline.",
+    "malformed": "ExactHTTPint/bodyshape/successstamp guards; unknown/mixederrors/nonalerts remainINDETERMINATE; onlyHTTP200explicitv3successaccepted, endpointpayloadadmissionstillfuture.",
+    "untrusted_text": "Responsebody/message usedonlyforfixedmapping, neverstored/echoedinoutcome/exception.",
+    "regex": "Previouslyoverlapping whitespace repeatsremoved; exactERROR SEP* (CODE SEP* ([:=]SEP*)?)?1015 arrangementconfirmed; retainedvalidHTML/codecasesand2048spacemalformednegativein117union. This closes identifiedquadraticwhitespacepartition, not proofforallpossibleunboundednetworkbodies.",
+    "clock": "Classifierhasnorealtimeclockread; budgetusesinjectedClock.monotonic_nsonly.",
+    "scope": "NoURLliterals/grants, otheradapterimports, network/signing/write/privatecalls/newsetting. NativeL0types reused."
+  },
+  "raw_evidence_accounting": {
+    "initial_pass": 117,
+    "affected_pass": 82,
+    "restoration_pass": 1,
+    "distinct_pass": 117,
+    "duplicate_rechecks_not_extra_cases": 83,
+    "unaffected_budget_cases_causally_reused": 35,
+    "budget_kernel_initial_final_byte_exact": true,
+    "budget_test_unicode_escape_cleanup_ast_and_old_sha_equivalent": true,
+    "errors_or_skips_credited": 0,
+    "selection_exact_xml_identities": true
+  },
+  "mutation_causal_review": {
+    "node": "tests/unit/adapters/kraken/test_budget.py::test_http_429_stops_the_shared_public_pool_for_600_seconds",
+    "baseline_final_affected": "PASS",
+    "mutant": "ActualpytestFAIL: DIDNOTRAISEBudgetRefusal, noimport/error/skip",
+    "restored": "PASS",
+    "fresh_process": "run_mutation.py startsfresh -I runner; runnerstartsseparate .venvpython-mpytest for eachstage. PYTHONDONTWRITEBYTECODE=1 and explicitWTsrc+WT PYTHONPATH/cwd.",
+    "native_mutant_edit": "Only429elementremovedfromdocumentedpublicstopset; savedoriginal/mutantbytes/hashmatchreceipts; completeoriginalbytesrestored.",
+    "module_origin_explicit_runtime___file___recorded": false,
+    "module_origin_supported_by": "Inspected explicitWTsrc+WT PYTHONPATH/cwd; freshprocesses; mutationtargethasactualtargetbehavioralfailureandrestorationPASS. Runtime__file__notprintedandnotinvented; parentforthcomingnative117mayrecorditwithoutduplicatepytest."
+  },
+  "fixtures": {
+    "count": 5,
+    "bytes": 12309,
+    "source_destination_byte_exact": true,
+    "native_headers_source_url_and_trim_match": true,
+    "labels": "4untrimmedRESTerrors+1trimmedWSfile fromlaptopkeylessLIVE2026-10-16; onlyalertsconsumed, nobookreplaycredit. Historyreset/CFstop/malformedcasesexplicitDOCpolicy, notLIVE."
+  },
+  "pending": [
+    "ParentnativeLinux117focusedproof",
+    "FullKR6settings/endpoints/clients/parsers/codecs/runtimeadoption andprerequisitegates",
+    "KR9 public_rps registration/adoption; no registryrowclaimed",
+    "No actualruntimeclientsharing/REST-fedVENUE_DOWNpublicationacceptanceclaimed"
+  ],
+  "no_new_tests_imports_or_product_mutations": true,
+  "test_executions_by_reviewer": 0,
+  "git_or_document_edits": 0,
+  "input_sha256": {
+    "final-verification.json": "2ba14f0a2d38c810d21cbb8da15f350dba361b2e504c73b366304c2b7b7ca6ba",
+    "selection-nodes.json": "d6660625b4d5ed9f3b2e05f06d5617ab3460f98f513cfb50833a238c015dae11",
+    "fixture-manifest.json": "c22571e92bb46bdc5219f0a1b1d6a9c1c0c6a4eff60d06027b6a41ebca7ec0de",
+    "interface-policy.json": "db65c6046dd4e828648341687ad86ae41fcad53c03e852a1131dda874c367c91",
+    "run_checks.py": "7b4e44a27891c9a74f22fb83e063b112cb2431e91f427a96e4a18f82ace79b9e",
+    "run_mutation.py": "36d499b143bb26cb52a079416eee320288f6cdd549b9f28c9e09cfc75995de73",
+    "K6-5/receipt.json": "e0eb678751a605dc015bdf1b183961548c85ac2a54e0ab1de89d3fa32c3fa401",
+    "K6-5/budget-original.py": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+    "K6-5/budget-mutant.py": "191218e6bf92c2a2d02e24d04ccd7422303142e4ec9f2d9446e42d3cbea61e49",
+    "pytest-initial/junit.xml": "4d832da1ace5b0e0fab5b04f348446cc7311a260c3e541f0d6c58ac58a22b3c8",
+    "pytest-initial/receipt.json": "0937ddc675221d670c0e0f8a3e94163e3cb9657ae02c3050c4f68a8d43049764",
+    "pytest-outcomes-final/junit.xml": "63365f995ff693416e6e1bf76805f7d42df3bf74223c3a0c130df34c3b928e50",
+    "pytest-outcomes-final/receipt.json": "999d09a152640752aca5b7173ecd90b00c1b8de8a6b405ed9948a4d9b389427d",
+    "mutant-429/junit.xml": "0889b7bd664676f5dbbd6419a765763de81f3ec9625fe34c386f59b772f769a3",
+    "mutant-429/receipt.json": "2e6908d76621c7fb51b5d3239edec6f7e6f08f81356e81ff0577a317e0c638bc",
+    "mutant-429/run.log": "179955949a08fd0296caafc7883d88a74d232878a7d2704fa0a5c59bf857f665",
+    "restored-429/junit.xml": "faa1193099b507189b0e1cd16590a3779bbec0bb5788ebea9e291c7e1a932f2c",
+    "restored-429/receipt.json": "3d71ef18bf0168d75f00a4b9085250d67814cfe835a29f4e35a2b93bf0d81bcc",
+    "ruff-final/receipt.json": "856afa975af08b2f0018d05d56fba488c78f1a5c99637e17a85452126214d937",
+    "format-check/receipt.json": "8c959780e75fda0dce5ea7b2cbd3d75d1d3ea0bd44fa10adc0444a64b304b49f",
+    "mypy-final/receipt.json": "c44cac41eee19dbef0a6c5ba357c53935b17d3baf4610ebdc24902249a4851a2"
+  }
+}

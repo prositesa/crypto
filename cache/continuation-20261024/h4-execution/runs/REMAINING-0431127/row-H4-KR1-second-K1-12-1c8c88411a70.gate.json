@@ -1,0 +1,254 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 27,
+  "passed": 162
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "2b23a7ec5db7fac4a4d97f16f13853a3dd8dd7dfd99f13c1e83b91ec26ebe5f2",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "1430f2eef7fcc6b211086d8af0e28f42c932db823fbcc4fadc20c066a788c37e",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "334b4848d0d3f263071ca358cc46b09cd4b88795df969ec07a7ad0804896d222",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "f62b60580caa5cac4198197140b4c58f7ee747e9f062c7b3e228aff57834f015",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "e1af9cad0f85f50dd9852d61a9f75b93a14f55cbf94a3ed14a95c14c0c894a69",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "a6fa40501f7d09818c17ef725fee0a5427a2a07a4143a698687a363bc9d74513",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "4eb920cb02bcabfb4d76e32727e477335c9e358cae3e38b3e9881e0062819113",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "0aa5b03f84fd25718d3d0be6d9a47e4cb991075e572c065d05e52589ebf9d3a6",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "243a40a58287130b0ed8771f929c09374983346cd038a9d46640dcbaefcb1e0e",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "875b4804a3933b05a24f42cd5306d0f4ffbb6d380f369d826021cc3991547ed0",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "540d72a800b6ad48223752f51af3503cb084502e65264a3b1478aa0da251c619",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "397368eed7857935485a02b92fa7b744a1279c1ad8c698b66a8399acc8ea110e",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "7e843caa5c5de4e78194bc34636bf4efcc5fd0116d9b7cda911e19d5dc756062",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "f7999b3397682e30cb103f2390e4726b7e684717b8ce20fdba5c2417fe3b3cf7",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "a944ed3453c476d919933cc697a28745c064ba2cab915d5f71bb871b55f62d7b",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "28f161cf15087fe56ed619a908f651aadf5333c10b855c01f3a9ffa2f84be184",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "dc9e37eee948e8d542aa37413b4e6432e8f5a02ee4900e4d97f0bbd12436c33c",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "37c31ed1d7959c7b993b60093897d9b08b48be6443f1687fb6eb11b7da018af3",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "f37a43ad6ecf43f2db2722446e237e7965c3a5a24a9f49770d2ba8344523140c",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "a3bc0163be18ff9bd959c0f159053ef414a5d52dc2262b81e93549791577cf85",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "dbdb2c0ab251bc61c5f721763f260f0c611a60ba67d33ad6a1f99bd49940e740",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "cbb783142e5d1203a60844cfdb196f36a4abf9b056bec87194f8c2c29ab8b3a2",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "e1ab1db37d78790d32281afbeaedd94a931d086fe45dd18aab5d4da7d5ea636b",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "e4306926fbe56674bb9902926823ece4c638cdfebb53730f0fb68b63680625a3",
+   "lines": [
+    "E       assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-assets6]",
+   "kind": "failed",
+   "fingerprint": "c0878ed557edbbaac642fec2cd581935ffef01d50b008d12c3c2a4732a06bc96",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-assets6]",
+   "kind": "failed",
+   "fingerprint": "73d41e80c419e36f6893279e4a61c781c93c4e6bddb737cdaaf121f9289e1cd2",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-assets6]",
+   "kind": "failed",
+   "fingerprint": "c99829c58f81a97bb5b883ff56690a293f5d9124557b0f1a6adce25704e480ea",
+   "lines": [
+    "E       AssertionError: assert (True is True) == False",
+    "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok"
+   ]
+  }
+ ],
+ "skips": {}
+}

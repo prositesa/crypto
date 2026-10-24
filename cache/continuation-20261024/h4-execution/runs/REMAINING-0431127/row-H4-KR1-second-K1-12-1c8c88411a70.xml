@@ -1,0 +1,871 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="27" skipped="0" tests="189" time="0.980" timestamp="2026-10-24T04:53:01.015582+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-assets2]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-None-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = None, pnl = None, permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-READ_ONLY-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = None, pnl = None, permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-None-FULL_ACCESS-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = None, pnl = None, permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-assets5]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl3-None-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = None, pnl = (), permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-assets4]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl4-READ_ONLY-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = None, pnl = (), permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-assets4]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl5-FULL_ACCESS-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = None, pnl = (), permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl6-None-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = None, pnl = ('PF_XBTUSD',), permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl7-READ_ONLY-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = None, pnl = ('PF_XBTUSD',)
+permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-assets2]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[None-pnl8-FULL_ACCESS-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = None, pnl = ('PF_XBTUSD',)
+permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-None-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = False, pnl = None, permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-READ_ONLY-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = False, pnl = None, permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-None-FULL_ACCESS-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = False, pnl = None, permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-assets3]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl12-None-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = False, pnl = (), permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-assets4]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl13-READ_ONLY-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = False, pnl = (), permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl14-FULL_ACCESS-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = False, pnl = (), permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl15-None-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = False, pnl = ('PF_XBTUSD',), permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl16-READ_ONLY-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = False, pnl = ('PF_XBTUSD',)
+permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-assets1]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[False-pnl17-FULL_ACCESS-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = False, pnl = ('PF_XBTUSD',)
+permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=False, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-None-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = True, pnl = None, permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-READ_ONLY-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = True, pnl = None, permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-None-FULL_ACCESS-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok">assets = ('USDC',), unified = True, pnl = None, permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=None).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl21-None-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = True, pnl = (), permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-assets2]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl22-READ_ONLY-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = True, pnl = (), permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl23-FULL_ACCESS-assets6]" time="0.001"><failure message="assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok">assets = ('USDC',), unified = True, pnl = (), permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=()).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl24-None-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = True, pnl = ('PF_XBTUSD',), permission = None
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-assets4]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-assets5]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl25-READ_ONLY-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = True, pnl = ('PF_XBTUSD',)
+permission = 'READ_ONLY'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-None]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-assets1]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-assets2]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-assets3]" time="0.000" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-assets4]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-assets5]" time="0.001" /><testcase classname="tests.unit.risk.test_kraken_rows" name="test_collateral_wallet_modes_have_the_full_fail_closed_truth_table[True-pnl26-FULL_ACCESS-assets6]" time="0.001"><failure message="AssertionError: assert (True is True) == False&#10; +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok">assets = ('USDC',), unified = True, pnl = ('PF_XBTUSD',)
+permission = 'FULL_ACCESS'
+
+    @pytest.mark.parametrize(
+        "assets", [None, (), ("USD",), ("USDT",), ("USD", "USDT"), ("BTC",), ("USDC",)]
+    )
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "permission"),
+        list(
+            product((None, False, True), (None, (), ("PF_XBTUSD",)), (None, "READ_ONLY", "FULL_ACCESS"))
+        ),
+    )
+    def test_collateral_wallet_modes_have_the_full_fail_closed_truth_table(
+        assets: tuple[str, ...] | None,
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        permission: str | None,
+    ) -&gt; None:
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=assets,
+            unified_wallet=unified,
+            general_permission=permission,
+            pnl_usd_symbols=pnl,
+        )
+        supported_collateral = assets is not None and set(assets) &lt;= {"USD", "USDT"}
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        assert modes.one_way is True
+&gt;       assert (modes.single_asset_ok is True) == supported_collateral
+E       AssertionError: assert (True is True) == False
+E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=True, pnl_usd_symbols=('PF_XBTUSD',)).single_asset_ok
+
+tests/unit/risk/test_kraken_rows.py:85: AssertionError</failure></testcase></testsuite></testsuites>

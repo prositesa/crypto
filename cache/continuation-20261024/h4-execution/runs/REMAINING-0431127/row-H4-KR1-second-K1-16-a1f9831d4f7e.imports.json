@@ -1,0 +1,418 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[False-pnl0-False]",
+    "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[True-pnl1-True]",
+    "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[None-pnl2-True]",
+    "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[False-pnl3-True]",
+    "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[False-None-True]"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "unified = False, pnl = (), refused = True\n\n    @pytest.mark.parametrize(\n        (\"unified\", \"pnl\", \"refused\"),\n        [\n            (False, (\"PF_XBTUSD\",), False),\n            (True, (\"PF_XBTUSD\",), True),\n            (None, (\"PF_XBTUSD\",), True),\n            (False, (), True),\n            (False, None, True),\n        ],\n    )\n    def test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes(\n        unified: bool | None,\n        pnl: tuple[str, ...] | None,\n        refused: bool,\n    ) -> None:\n        _, _, limits, state, _, policy = entry_case()\n        intent = make_intent(venue=KR, symbol=KEY.symbol)\n        modes = AccountModes.of_collateral_wallet(\n            collateral_assets=(\"USD\",),\n            unified_wallet=unified,\n            general_permission=\"FULL_ACCESS\",\n            pnl_usd_symbols=pnl,\n        )\n        account = make_account(\n            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset=\"USD\"),), modes=modes\n        )\n        inputs = make_inputs(accounts=(account,), instruments=())\n        report = evaluate_gates(intent, inputs, limits, state, policy)\n>       assert (RiskCode.ACCOUNT_MODE_UNSUPPORTED in report.codes) == refused\nE       AssertionError: assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True\nE        +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED\nE        +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes\n\ntests/unit/risk/test_kraken_rows.py:120: AssertionError",
+      "message": "assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True\n +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED\n +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes",
+      "nodeid": "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[False-pnl3-True]",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.safebox": {
+      "path": "/work/tests/safebox/__init__.py",
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad"
+    },
+    "tests.safebox.samples": {
+      "path": "/work/tests/safebox/samples.py",
+      "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.domain": {
+      "path": "/work/tests/unit/domain/__init__.py",
+      "sha256": "8dd40069e07d295bf582cea02ca9de997953c55b6e7c44d338da8689985dbfbc"
+    },
+    "tests.unit.domain.market_support": {
+      "path": "/work/tests/unit/domain/market_support.py",
+      "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+    },
+    "tests.unit.domain.quality_support": {
+      "path": "/work/tests/unit/domain/quality_support.py",
+      "sha256": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8"
+    },
+    "tests.unit.risk": {
+      "path": "/work/tests/unit/risk/__init__.py",
+      "sha256": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d"
+    },
+    "tests.unit.risk.engine_support": {
+      "path": "/work/tests/unit/risk/engine_support.py",
+      "sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065"
+    },
+    "tests.unit.risk.input_support": {
+      "path": "/work/tests/unit/risk/input_support.py",
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+    },
+    "tests.unit.risk.support": {
+      "path": "/work/tests/unit/risk/support.py",
+      "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+    },
+    "tests.unit.risk.test_kraken_rows": {
+      "path": "/work/tests/unit/risk/test_kraken_rows.py",
+      "sha256": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166"
+    },
+    "trader": {
+      "path": "/work/src/trader/__init__.py",
+      "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "trader.config": {
+      "path": "/work/src/trader/config/__init__.py",
+      "sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187"
+    },
+    "trader.config.bootstrap": {
+      "path": "/work/src/trader/config/bootstrap.py",
+      "sha256": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea"
+    },
+    "trader.config.consistency": {
+      "path": "/work/src/trader/config/consistency.py",
+      "sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae"
+    },
+    "trader.config.errors": {
+      "path": "/work/src/trader/config/errors.py",
+      "sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4"
+    },
+    "trader.config.keys": {
+      "path": "/work/src/trader/config/keys.py",
+      "sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de"
+    },
+    "trader.config.posture": {
+      "path": "/work/src/trader/config/posture.py",
+      "sha256": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286"
+    },
+    "trader.config.registry": {
+      "path": "/work/src/trader/config/registry.py",
+      "sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838"
+    },
+    "trader.config.rows": {
+      "path": "/work/src/trader/config/rows.py",
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "trader.config.secret_scan": {
+      "path": "/work/src/trader/config/secret_scan.py",
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134"
+    },
+    "trader.config.settings": {
+      "path": "/work/src/trader/config/settings.py",
+      "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+    },
+    "trader.config.vocab": {
+      "path": "/work/src/trader/config/vocab.py",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.brain_catalog": {
+      "path": "/work/src/trader_domain/brain_catalog.py",
+      "sha256": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.guard_wire": {
+      "path": "/work/src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.key_help_links": {
+      "path": "/work/src/trader_domain/key_help_links.py",
+      "sha256": "b511b1beae650276b26044611f4e9d49cbda4b5b9fb3b67fdc3b7d020640ecaf"
+    },
+    "trader_domain.key_model": {
+      "path": "/work/src/trader_domain/key_model.py",
+      "sha256": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_ports": {
+      "path": "/work/src/trader_domain/market_ports.py",
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.paper_config": {
+      "path": "/work/src/trader_domain/paper_config.py",
+      "sha256": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456"
+    },
+    "trader_domain.risk_aggregate": {
+      "path": "/work/src/trader_domain/risk_aggregate.py",
+      "sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "trader_domain.risk_book": {
+      "path": "/work/src/trader_domain/risk_book.py",
+      "sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    "trader_domain.risk_ceilings": {
+      "path": "/work/src/trader_domain/risk_ceilings.py",
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9"
+    },
+    "trader_domain.risk_evaluate": {
+      "path": "/work/src/trader_domain/risk_evaluate.py",
+      "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "8f413f70e9ad48b734a8a063236c9a0dbef47d5732fd4e0cd908783f635ab623"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_money": {
+      "path": "/work/src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.risk_ports": {
+      "path": "/work/src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "/work/src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+    },
+    "trader_domain.risk_sizing": {
+      "path": "/work/src/trader_domain/risk_sizing.py",
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+    },
+    "trader_domain.risk_state": {
+      "path": "/work/src/trader_domain/risk_state.py",
+      "sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151"
+    },
+    "trader_domain.risk_stats": {
+      "path": "/work/src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "/work/src/trader_domain/risk_verdict.py",
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.stream_seam": {
+      "path": "/work/src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "/work/src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.venue_state": {
+      "path": "/work/src/trader_domain/venue_state.py",
+      "sha256": "d29cea7d4d2272d69d9b4845d544ee71b93bd23cb3ba3bd5ae767e4ccd03e645"
+    },
+    "trader_domain.venue_status": {
+      "path": "/work/src/trader_domain/venue_status.py",
+      "sha256": "d48f175de8faf3a45d4284bd8af7d66a94d0cca1b88342947569f1384e4cb02f"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "trader_domain.virtual_account": {
+      "path": "/work/src/trader_domain/virtual_account.py",
+      "sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268"
+    },
+    "trader_safebox": {
+      "path": "/work/src/trader_safebox/__init__.py",
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"
+    },
+    "trader_safebox.codes": {
+      "path": "/work/src/trader_safebox/codes.py",
+      "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+    },
+    "trader_safebox.wire": {
+      "path": "/work/src/trader_safebox/wire.py",
+      "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "8f413f70e9ad48b734a8a063236c9a0dbef47d5732fd4e0cd908783f635ab623"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 1156,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "src/trader_domain/risk_inputs.py",
+    "sha256": "8f413f70e9ad48b734a8a063236c9a0dbef47d5732fd4e0cd908783f635ab623"
+  },
+  "target_after": {
+    "kind": "python_module",
+    "module": "trader_domain.risk_inputs",
+    "path": "/work/src/trader_domain/risk_inputs.py",
+    "sha256": "8f413f70e9ad48b734a8a063236c9a0dbef47d5732fd4e0cd908783f635ab623"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "trader_domain.risk_inputs",
+    "path": "/work/src/trader_domain/risk_inputs.py",
+    "sha256": "8f413f70e9ad48b734a8a063236c9a0dbef47d5732fd4e0cd908783f635ab623"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

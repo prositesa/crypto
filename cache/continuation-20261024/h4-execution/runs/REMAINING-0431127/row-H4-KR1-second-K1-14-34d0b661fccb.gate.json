@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor",
+   "kind": "failed",
+   "fingerprint": "63858e321ad8952a74431015d6b745c0f92ee04846a2e98415a1a41b0e4a70b7",
+   "lines": [
+    "E           AssertionError: assert Decimal('105.26315790') == Decimal('100.00000000')",
+    "E            +  where Decimal('105.26315790') = to_aggregate_unit(*(Decimal('100'), <SettlementAsset.USD: 'USD'>), <FxRole.FLOW: 'FLOW'>, SettlementQuote(usdt_usd=Decimal('0.95'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+    "E            +    where <FxRole.FLOW: 'FLOW'> = FxRole.FLOW",
+    "E            +    and   Decimal('0.95') = Decimal('0.95')"
+   ]
+  }
+ ],
+ "skips": {}
+}

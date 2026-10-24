@@ -1,0 +1,60 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[LONG-0.0001--0.0001-0.0001]",
+   "kind": "failed",
+   "fingerprint": "0c12cdd45882192c5d12bdab4ac0ed2a5d12b828ebd5e10914e7616fc7e9354f",
+   "lines": [
+    "E       AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))",
+    "E        +  where Fraction(103, 100) = Fraction(Decimal('1.03'))",
+    "E        +  and   Fraction(1, 10000) = Fraction('0.0001')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[LONG--0.0001-0.0001-0.0001]",
+   "kind": "failed",
+   "fingerprint": "0c12cdd45882192c5d12bdab4ac0ed2a5d12b828ebd5e10914e7616fc7e9354f",
+   "lines": [
+    "E       AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))",
+    "E        +  where Fraction(103, 100) = Fraction(Decimal('1.03'))",
+    "E        +  and   Fraction(1, 10000) = Fraction('0.0001')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[SHORT-0.0001--0.0001-0.0001]",
+   "kind": "failed",
+   "fingerprint": "0c12cdd45882192c5d12bdab4ac0ed2a5d12b828ebd5e10914e7616fc7e9354f",
+   "lines": [
+    "E       AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))",
+    "E        +  where Fraction(103, 100) = Fraction(Decimal('1.03'))",
+    "E        +  and   Fraction(1, 10000) = Fraction('0.0001')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[LONG-0.0000132-0.0000208-0.0000208]",
+   "kind": "failed",
+   "fingerprint": "22c94b81a81b2b826d5d7bad2d6f1911d686e45856e324700ed3346f81cf427a",
+   "lines": [
+    "E       AssertionError: assert Fraction(6289, 6250) == (1 + ((100 * 24) * Fraction(13, 625000)))",
+    "E        +  where Fraction(6289, 6250) = Fraction(Decimal('1.00624'))",
+    "E        +  and   Fraction(13, 625000) = Fraction('0.0000208')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[SHORT-0.00000000013--0.0000324-0.0000324]",
+   "kind": "failed",
+   "fingerprint": "101ee4907f02516cd280671399abe27aeeb45c092dd0edbbaa5d17ebd2739c97",
+   "lines": [
+    "E       AssertionError: assert Fraction(25243, 25000) == (1 + ((100 * 24) * Fraction(81, 2500000)))",
+    "E        +  where Fraction(25243, 25000) = Fraction(Decimal('1.00972'))",
+    "E        +  and   Fraction(81, 2500000) = Fraction('0.0000324')"
+   ]
+  }
+ ],
+ "skips": {}
+}

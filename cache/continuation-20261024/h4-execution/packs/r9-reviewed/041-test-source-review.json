@@ -1,0 +1,30 @@
+{
+  "status": "CLOSED_READ_ONLY_041_ADDITIVE_TEST_SOURCE_REVIEW",
+  "issues": [],
+  "old_source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "new_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\tests\\unit\\risk\\test_engine_boundaries.py",
+  "old_test_sha256": "5d12803221f72482121bdf1bdc5e4d1cce72c03483d21639578e50d781f151d4",
+  "new_test_sha256": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186",
+  "old_prefix_bytes_preserved": 18664,
+  "old_top_level_asts_unchanged": 39,
+  "added_top_level_functions": 1,
+  "nodes": [
+    "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[-1]",
+    "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[0]",
+    "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[1]"
+  ],
+  "source_and_fixture_pins_unchanged": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+  },
+  "controls_review": "Single append-only3-case test tightens BookTerms age with min(existing book10s,unchanged gate5s); no hard age/default/financial setting is increased. A fresh depth ask750 and requested1unit atprice100 gives literal .750 allocation; before/equality assert .750 approval, after asserts LIQUIDITY_UNKNOWN/noapproval. Pristine baseline and mutated equality AssertionError remain pending; no runtime claim from source review.",
+  "causal_129_reuse": "All39 old top-level ASTs and entire18664byte old file prefix are exact; original15 boundary cases/helpers/imports/globals unchanged. Six relevant production/shared fixture files exact against043. The129 already accepted explicit named-primary witnesses can be reused, including old boundary selectors; no previous node body changes. Only the3 new nodes need new baseline/exact041/restore proof.",
+  "acceptance_complete": false,
+  "test_runs_by_reviewer": 0,
+  "project_imports": 0,
+  "product_or_test_source_edits_by_reviewer": 0
+}

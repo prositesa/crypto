@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.391" timestamp="2026-10-24T04:53:09.323360+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_kraken_rows" name="test_relative_xbt_reserve_ignores_absolute_funding_and_caps_are_per_instrument" time="0.001"><failure message="AssertionError: assert Decimal('5.88000000') == Decimal('0.02246160')&#10; +  where Decimal('5.88000000') = hourly_funding_reserve(side=&lt;PositionDirection.LONG: 'LONG'&gt;, funding=HourlyFunding(relative_rate=Decimal('0.00001'), relative_prediction=Decimal('0.0000191'), absolute_rate=Decimal('99999'), absolute_prediction=Decimal('1.5668')), caps=FundingCaps(max_rate=Decimal('0.005'), min_rate=None), mark_notional=Decimal('49'), hours=24)&#10; +    where Decimal('49') = D(49)&#10; +  and   Decimal('0.02246160') = D('0.02246160')">def test_relative_xbt_reserve_ignores_absolute_funding_and_caps_are_per_instrument() -&gt; None:
+        observed = funding("0.00001", "0.0000191")
+&gt;       assert hourly_funding_reserve(
+            side=LONG, funding=observed, caps=CAPS, mark_notional=D(49), hours=24
+        ) == D("0.02246160")
+E       AssertionError: assert Decimal('5.88000000') == Decimal('0.02246160')
+E        +  where Decimal('5.88000000') = hourly_funding_reserve(side=&lt;PositionDirection.LONG: 'LONG'&gt;, funding=HourlyFunding(relative_rate=Decimal('0.00001'), relative_prediction=Decimal('0.0000191'), absolute_rate=Decimal('99999'), absolute_prediction=Decimal('1.5668')), caps=FundingCaps(max_rate=Decimal('0.005'), min_rate=None), mark_notional=Decimal('49'), hours=24)
+E        +    where Decimal('49') = D(49)
+E        +  and   Decimal('0.02246160') = D('0.02246160')
+
+tests/unit/risk/test_kraken_rows.py:240: AssertionError</failure></testcase></testsuite></testsuites>

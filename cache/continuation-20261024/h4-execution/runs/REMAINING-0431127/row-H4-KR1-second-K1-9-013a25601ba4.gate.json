@@ -1,0 +1,45 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_risk_static.py::test_set_1_catches_a_mixed_sum_including_through_a_helper[def plus(a, b):\\n    return a + b\\ndef f(a: Dollars, b: Tokens):\\n    return plus(a, b)\\n]",
+   "kind": "failed",
+   "fingerprint": "0bdcc02fef3ef1e25e47cef98a8a7cbeaaef3ff29a0f286f929bffcff942704b",
+   "lines": [
+    "E       AssertionError: assert set() == {'SET-1'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'SET-1'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'SET-1',",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_risk_static.py::test_set_1_catches_a_mixed_sum_including_through_a_helper[def dollars() -> Dollars: ...\\ndef tokens() -> Tokens: ...\\nx = dollars() + tokens()\\n]",
+   "kind": "failed",
+   "fingerprint": "0bdcc02fef3ef1e25e47cef98a8a7cbeaaef3ff29a0f286f929bffcff942704b",
+   "lines": [
+    "E       AssertionError: assert set() == {'SET-1'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'SET-1'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'SET-1',",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

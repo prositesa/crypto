@@ -1,0 +1,142 @@
+{
+  "Docker_calls": 0,
+  "README_sha256": "ec3b080bcbb16a914cd4e785841f7fe6343cdd246364df5f08797a5355d7f702",
+  "acceptance_complete": false,
+  "all_four_frozen_scripts_unchanged": {
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "a06ef6dcb3236173b3c0be093d36df78e11f3e13d706ad26bfd4cc4f20f7becf",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "inner.py": "7c3c4cbe41048a9daaee44fe219608cacc3a7af93b0e813d4e881a76627e8bf8"
+  },
+  "audited_bundle_reference": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\OWN20-0431127\\bundle.json",
+    "sha256": "d78496fecab2420bc5ea8797eb6ecdfaddf53233b8bb00248bc6daa89963a755"
+  },
+  "default_still_BLOCKED": [
+    "ValueError",
+    "IndexError",
+    "decimal.Inexact",
+    "class merely named Failed",
+    "subclasses including XFailed",
+    "setup/teardown/collection failures",
+    "explicit pytest.fail reporting forbidden import/collection messages"
+  ],
+  "fresh_kill_credit": 0,
+  "future_validation": "Root separately reviews/releases v2; first establish exact two groups green baseline, then native primary call witnesses with all unchanged safeguards. No completed20/56 or smoke rerun is authorized here.",
+  "harness_or_source_modified": false,
+  "implementation_performed": false,
+  "local_identity_static_proof": {
+    "DID_NOT_RAISE_uses_same_fail_alias": true,
+    "Failed_definition_lines": [
+      59,
+      62
+    ],
+    "XFailed_is_subclass_excluded_by_exact_type": true,
+    "fail_definition_lines": [
+      144,
+      162
+    ],
+    "fail_object_source": "class _Fail:\n    \"\"\"Explicitly fail an executing test with the given message.\n\n    :param reason:\n        The message to show the user as reason for the failure.\n\n    :param pytrace:\n        If False, msg represents the full failure information and no\n        python traceback will be reported.\n\n    :raises pytest.fail.Exception:\n        The exception that is raised.\n    \"\"\"\n\n    Exception: ClassVar[type[Failed]] = Failed\n\n    def __call__(self, reason: str = \"\", pytrace: bool = True) -> NoReturn:\n        __tracebackhide__ = True\n        raise Failed(msg=reason, pytrace=pytrace)",
+    "identity_conclusion": "pytest.fail.Exception is exactly _pytest.outcomes.Failed; _Fail.__call__ raises it; fail is an _Fail instance",
+    "installed_files": {
+      "_pytest/outcomes.py": {
+        "installed_RECORD_matches": true,
+        "sha256": "aa02dbf351cd1101a795e3fef683ab2fd7a2c04eb96188689663f51ece80c081"
+      },
+      "_pytest/raises.py": {
+        "installed_RECORD_matches": true,
+        "sha256": "dc28805f1e1c2db835f1a5290218efee5d510d190ad333d61663d59bd6d1362c"
+      },
+      "pytest/__init__.py": {
+        "installed_RECORD_matches": true,
+        "sha256": "ee37885c9583f843390684dfb496907f87a0905128e7a3cf4ad227f49ff34c2d"
+      }
+    },
+    "lock_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source\\requirements-dev.lock",
+    "lock_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "locked_wheel_sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+    "metadata_sha256": "c5d032518012789cabc870d46589aca3aeda36cf9fa4399ee88bda3d10438451",
+    "method": "Local locked source and installed RECORD hashes only; no pytest import or native identity execution claimed",
+    "pytest_version": "9.1.1",
+    "reexport": "pytest.__init__:49 imports the same _pytest.outcomes.fail"
+  },
+  "mutants": 0,
+  "policy_witnesses_sha256": "88e8d9214cb55e804409f15bdf4f4a9efc4b7e058322e8ea0c1ee791c63a67d8",
+  "project_imports": 0,
+  "proposed_delta": {
+    "call_phase_filter_unchanged": true,
+    "file": "fresh_pytest.py",
+    "line": 127,
+    "new": "actual_assertion = isinstance(exception, AssertionError) or type(exception) is pytest.fail.Exception",
+    "old": "actual_assertion = isinstance(exception, AssertionError) or (type(exception).__name__ == \"Failed\" and message.startswith(\"DID NOT RAISE\"))"
+  },
+  "pytest_imports": 0,
+  "schema": "h4-exact-pytest-fail-proposal-v1",
+  "source_files": 1257,
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "status": "STATIC_PROPOSAL_ONLY_ROOT_REVIEW_IMPLEMENTATION_AND_NATIVE_RELEASE_PENDING",
+  "tests_started": 0,
+  "three_other_scripts_unchanged": [
+    "common.py",
+    "host.py",
+    "inner.py"
+  ],
+  "two_intended_rows": [
+    {
+      "fixture_call_source_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\policy-review-holds.json",
+      "id": "H4-R11-C3-M1",
+      "potential_semantic_witness": "pytest.fail explicit commit-refused assertion; not DID NOT RAISE and not an import/infrastructure label.",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+      ],
+      "required_native_baseline": "Exact same-source/settings green baseline REQUIRED, not run or claimed in this static proposal",
+      "unchanged_bound_helper": {
+        "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+        "first_line": 144,
+        "last_line": 153,
+        "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+        "qualified_name": "_bound",
+        "source": "def _bound(repository: memory.MemoryRiskRepository, unit: PreparedDecision) -> Committed:\n    \"\"\"Commit a unit that must bind. A refusal fails with its reasons only: the frames\n    hold whole repository roots, whose full repr would exhaust memory.\"\"\"\n    try:\n        result = repository.commit(unit)\n    except InvalidCommit as exc:\n        pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)\n    if type(result) is not Committed:\n        pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)\n    return result\n"
+      },
+      "valid_call_contract": "Every sequential simulation commit binds using facts of its own new root."
+    },
+    {
+      "fixture_call_source_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\policy-review-holds.json",
+      "id": "H4-R11-C3-M22",
+      "potential_semantic_witness": "pytest.fail explicit commit-refused assertion reached by _bound after a valid SBOX commit is wrongly refused.",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+      ],
+      "required_native_baseline": "Exact same-source/settings green baseline REQUIRED, not run or claimed in this static proposal",
+      "unchanged_bound_helper": {
+        "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+        "first_line": 144,
+        "last_line": 153,
+        "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+        "qualified_name": "_bound",
+        "source": "def _bound(repository: memory.MemoryRiskRepository, unit: PreparedDecision) -> Committed:\n    \"\"\"Commit a unit that must bind. A refusal fails with its reasons only: the frames\n    hold whole repository roots, whose full repr would exhaust memory.\"\"\"\n    try:\n        result = repository.commit(unit)\n    except InvalidCommit as exc:\n        pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)\n    if type(result) is not Committed:\n        pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)\n    return result\n"
+      },
+      "valid_call_contract": "A valid PAPER copied SBOX_LAST canary commit binds; forged CIJ provenance remains independently refused."
+    }
+  ],
+  "unchanged_controls": {
+    "other_requirements": [
+      "Offline ContainerSpec/run_container API and native package preparation unchanged",
+      "Fresh same-source green baseline, identical collected nodes and effective settings",
+      "Existing named primary selectors and expected assertion markers",
+      "Full source/module/target origins and byte-exact backup/restoration",
+      "JUnit zero errors/skips and import/collection/setup/teardown zero credit"
+    ],
+    "pack_timeout_s": 7200,
+    "per_test_timeout_s": 300,
+    "preserved_inner_lines": [
+      "if any(not item[\"actual_assertion\"] or item[\"when\"] != \"call\" for item in failures):",
+      "if not primary or (markers and not any(marker in item[\"longrepr\"] for item in primary for marker in markers)):",
+      "forbidden = (\"ModuleNotFoundError\", \"ImportError:\", \"SyntaxError:\", \"INTERNALERROR\", \"Error collecting\")"
+    ],
+    "profile": "gate/max_examples500/derandomizeTrue/databaseNone/deadlineNone",
+    "runtime": "Linux x86_64 Python3.14.8 UTF8=1 PYTHONHASHSEED=1",
+    "slots": 6
+  }
+}

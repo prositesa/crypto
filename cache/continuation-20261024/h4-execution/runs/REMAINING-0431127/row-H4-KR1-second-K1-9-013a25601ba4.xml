@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="0.091" timestamp="2026-10-24T04:52:52.966091+00:00" hostname="d39be3153937"><testcase classname="tests.architecture.test_risk_static" name="test_set_1_catches_a_mixed_sum_including_through_a_helper[def f(a: Dollars, b: Tokens):\n    return a + b\n]" time="0.001" /><testcase classname="tests.architecture.test_risk_static" name="test_set_1_catches_a_mixed_sum_including_through_a_helper[def f(a: Dollars, b: Tokens):\n    return sum([a, b])\n]" time="0.001" /><testcase classname="tests.architecture.test_risk_static" name="test_set_1_catches_a_mixed_sum_including_through_a_helper[def f(a: Dollars, b: Tokens):\n    c = a\n    c += b\n    return c\n]" time="0.001" /><testcase classname="tests.architecture.test_risk_static" name="test_set_1_catches_a_mixed_sum_including_through_a_helper[def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n]" time="0.001"><failure message="AssertionError: assert set() == {'SET-1'}&#10;  &#10;  Extra items in the right set:&#10;  'SET-1'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SET-1',&#10;  - }">body = 'def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n'
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            "def f(a: Dollars, b: Tokens):\n    return a + b\n",
+            "def f(a: Dollars, b: Tokens):\n    return sum([a, b])\n",
+            "def f(a: Dollars, b: Tokens):\n    c = a\n    c += b\n    return c\n",
+            "def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n",
+            (
+                "def echo(a):\n    return a\n"
+                "def f(a: Dollars, b: Tokens):\n    return sum(echo(x) for x in [a, b])\n"
+            ),
+            "def dollars() -&gt; Dollars: ...\ndef tokens() -&gt; Tokens: ...\nx = dollars() + tokens()\n",
+        ],
+    )
+    def test_set_1_catches_a_mixed_sum_including_through_a_helper(body: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+E       AssertionError: assert set() == {'SET-1'}
+E         
+E         Extra items in the right set:
+E         'SET-1'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SET-1',
+E         - }
+
+tests/architecture/test_risk_static.py:970: AssertionError</failure></testcase><testcase classname="tests.architecture.test_risk_static" name="test_set_1_catches_a_mixed_sum_including_through_a_helper[def echo(a):\n    return a\ndef f(a: Dollars, b: Tokens):\n    return sum(echo(x) for x in [a, b])\n]" time="0.001" /><testcase classname="tests.architecture.test_risk_static" name="test_set_1_catches_a_mixed_sum_including_through_a_helper[def dollars() -&gt; Dollars: ...\ndef tokens() -&gt; Tokens: ...\nx = dollars() + tokens()\n]" time="0.001"><failure message="AssertionError: assert set() == {'SET-1'}&#10;  &#10;  Extra items in the right set:&#10;  'SET-1'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SET-1',&#10;  - }">body = 'def dollars() -&gt; Dollars: ...\ndef tokens() -&gt; Tokens: ...\nx = dollars() + tokens()\n'
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            "def f(a: Dollars, b: Tokens):\n    return a + b\n",
+            "def f(a: Dollars, b: Tokens):\n    return sum([a, b])\n",
+            "def f(a: Dollars, b: Tokens):\n    c = a\n    c += b\n    return c\n",
+            "def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n",
+            (
+                "def echo(a):\n    return a\n"
+                "def f(a: Dollars, b: Tokens):\n    return sum(echo(x) for x in [a, b])\n"
+            ),
+            "def dollars() -&gt; Dollars: ...\ndef tokens() -&gt; Tokens: ...\nx = dollars() + tokens()\n",
+        ],
+    )
+    def test_set_1_catches_a_mixed_sum_including_through_a_helper(body: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+E       AssertionError: assert set() == {'SET-1'}
+E         
+E         Extra items in the right set:
+E         'SET-1'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SET-1',
+E         - }
+
+tests/architecture/test_risk_static.py:970: AssertionError</failure></testcase></testsuite></testsuites>

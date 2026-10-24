@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[True-pnl1-True]",
+   "kind": "failed",
+   "fingerprint": "48ce426086f0e7a7138fbc743d8848e56ca6cd5fcb46a0da1347391244eb0e8a",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True",
+    "E        +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED",
+    "E        +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK."
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[None-pnl2-True]",
+   "kind": "failed",
+   "fingerprint": "48ce426086f0e7a7138fbc743d8848e56ca6cd5fcb46a0da1347391244eb0e8a",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True",
+    "E        +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED",
+    "E        +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK."
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.098" timestamp="2026-10-24T04:53:06.823190+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_settlement" name="test_flow_and_reference_have_the_equity_factor_not_the_loss_factor" time="0.001"><failure message="AssertionError: assert Decimal('105.26315790') == Decimal('100.00000000')&#10; +  where Decimal('105.26315790') = to_aggregate_unit(*(Decimal('100'), &lt;SettlementAsset.USD: 'USD'&gt;), &lt;FxRole.FLOW: 'FLOW'&gt;, SettlementQuote(usdt_usd=Decimal('0.95'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where &lt;FxRole.FLOW: 'FLOW'&gt; = FxRole.FLOW&#10; +    and   Decimal('0.95') = Decimal('0.95')">def test_flow_and_reference_have_the_equity_factor_not_the_loss_factor() -&gt; None:
+        for observed in (quote("0.95"), quote("1.05"), None):
+            args = (Decimal(100), SettlementAsset.USD)
+            expected = to_aggregate_unit(*args, FxRole.EQUITY, observed, Decimal("0.95"), 0, LIMITS)
+&gt;           assert (
+                to_aggregate_unit(*args, FxRole.FLOW, observed, Decimal("0.95"), 0, LIMITS) == expected
+            )
+E           AssertionError: assert Decimal('105.26315790') == Decimal('100.00000000')
+E            +  where Decimal('105.26315790') = to_aggregate_unit(*(Decimal('100'), &lt;SettlementAsset.USD: 'USD'&gt;), &lt;FxRole.FLOW: 'FLOW'&gt;, SettlementQuote(usdt_usd=Decimal('0.95'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where &lt;FxRole.FLOW: 'FLOW'&gt; = FxRole.FLOW
+E            +    and   Decimal('0.95') = Decimal('0.95')
+
+tests/unit/risk/test_settlement.py:108: AssertionError</failure></testcase></testsuite></testsuites>

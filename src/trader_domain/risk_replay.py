@@ -7,7 +7,7 @@ Guard/ceiling snapshots retain their existing canonical wire bytes. EWMA's
 derived float is reconstructed by RiskMethod's factory and is never serialized.
 
 The frozen v1 API represents its original legacy policy fields only. Configured
-paper fee models require the explicit outer v2 model declaration and complete
+paper fee models and KR12 settlement operands require the explicit outer v2 declaration and complete
 evaluation_policy(); the inner decision.policy remains a legacy projection.
 
 A decision on an AGGREGATE scope (multi-venue task MV14b) stores the scope in the outer v2
@@ -75,6 +75,7 @@ from trader_domain.risk_stats import (
 )
 from trader_domain.risk_verdict import check_record
 from trader_domain.risk_verify import verify_approval
+from trader_domain.settlement import SettlementLimits
 from trader_domain.venue_liquidation import VenueMarginTerms
 from trader_domain.venues import InstrumentKey
 
@@ -486,6 +487,8 @@ class DecisionContext(_Stored):
         record_at_utc_ns: int,
     ) -> Self:
         """Validate/store a complete entry context without computing statistics or a decision."""
+        if policy.settlement_limits is not None or policy.settlement_total_loss_fraction is not None:
+            raise ValueError("v1 cannot store configured settlement policy; use v2")
         payload = _Payload.model_validate(
             plain_object(
                 {
@@ -578,6 +581,12 @@ class _PayloadV2(_Stored):
     paper_fee_model: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
     aggregate: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
     aggregate_states: tuple[RiskState, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    settlement_limits: SettlementLimits | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -724,7 +733,7 @@ class DecisionContextV2(_Stored):
             limits,
             pre_state,
             derived,
-            policy,
+            replace(policy, settlement_limits=None, settlement_total_loss_fraction=None),
             record_prev_hash=record_prev_hash,
             record_at_utc_ns=record_at_utc_ns,
         )
@@ -751,6 +760,8 @@ class DecisionContextV2(_Stored):
                     "paper_fee_model": _v2_paper_fee_model(policy),
                     "aggregate": None if aggregate is None else aggregate.to_record(),
                     "aggregate_states": None if aggregate is None else aggregate.states,
+                    "settlement_limits": policy.settlement_limits,
+                    "settlement_total_loss_fraction": policy.settlement_total_loss_fraction,
                 }
             )
         )
@@ -776,7 +787,11 @@ class DecisionContextV2(_Stored):
 
     def evaluation_policy(self) -> EvaluationPolicy:
         """Restore complete v2 math operands; this grants no native source custody."""
-        policy = self.payload.decision.policy.restore()
+        policy = replace(
+            self.payload.decision.policy.restore(),
+            settlement_limits=self.payload.settlement_limits,
+            settlement_total_loss_fraction=self.payload.settlement_total_loss_fraction,
+        )
         if self.payload.paper_fee_model is None:
             return policy
         selected, at = paper_fee_model_from_record(self.payload.paper_fee_model)

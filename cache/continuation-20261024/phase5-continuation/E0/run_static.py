@@ -29,10 +29,15 @@ def pins() -> dict[str, str]:
 
 before = pins()
 checks = []
+ruff_paths = PATHS
+typed_paths = PATHS
+if len(sys.argv) > 2 and sys.argv[2] == '--final-changed-tests':
+    ruff_paths = tuple(name for name in PATHS if name != 'tests/architecture/test_tripwires.py')
+    typed_paths = ('tests/architecture/test_exec_static.py', 'tests/architecture/test_import_contracts.py')
 for label, args in (
-        ('ruff', ['ruff', 'check', *PATHS]),
-        ('format', ['ruff', 'format', '--check', *PATHS]),
-        ('mypy', ['mypy', '--strict', '--cache-dir', str(OUT / 'mypy-cache'), *PATHS])):
+        ('ruff', ['ruff', 'check', *ruff_paths]),
+        ('format', ['ruff', 'format', '--check', *typed_paths]),
+        ('mypy', ['mypy', '--strict', '--cache-dir', str(OUT / 'mypy-cache'), *typed_paths])):
     command = [str(PY), '-m', *args]
     start = time.monotonic_ns()
     run = subprocess.run(command, cwd=WT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)

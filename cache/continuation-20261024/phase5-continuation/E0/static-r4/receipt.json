@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "before": {
+    "tests/architecture/rules/exec_static.py": "07d7e72a2fb75a4dac215c79863047be78acfc829ddc2da41cdb942a10130e82",
+    "tests/architecture/test_exec_static.py": "dc696059b52a0ee0e190aa0a96fd325dbbf3cfe6b27c0f15b70f996fd2203330",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/architecture/rules/contracts.py": "c35c168f00d6fdc372d267a2b053ecc1a0658e970784a60cbc0b4d1bd6690e95",
+    "tests/architecture/test_import_contracts.py": "e773bc3a26e3ccecc909407c70f6b6789401e70058856e30f56860af7a33b0c4",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842"
+  },
+  "after": {
+    "tests/architecture/rules/exec_static.py": "07d7e72a2fb75a4dac215c79863047be78acfc829ddc2da41cdb942a10130e82",
+    "tests/architecture/test_exec_static.py": "dc696059b52a0ee0e190aa0a96fd325dbbf3cfe6b27c0f15b70f996fd2203330",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/architecture/rules/contracts.py": "c35c168f00d6fdc372d267a2b053ecc1a0658e970784a60cbc0b4d1bd6690e95",
+    "tests/architecture/test_import_contracts.py": "e773bc3a26e3ccecc909407c70f6b6789401e70058856e30f56860af7a33b0c4",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842"
+  },
+  "source_unchanged": true,
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/security/test_write_path_confinement.py",
+        "tests/security/test_no_withdraw_path.py"
+      ],
+      "exit": 0,
+      "duration_ms": 1849,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/test_exec_static.py",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "exit": 0,
+      "duration_ms": 468,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\format.log",
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\mypy-cache",
+        "tests/architecture/test_exec_static.py",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "exit": 0,
+      "duration_ms": 7636,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\mypy.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "no_pytest_or_native_or_git": true
+}

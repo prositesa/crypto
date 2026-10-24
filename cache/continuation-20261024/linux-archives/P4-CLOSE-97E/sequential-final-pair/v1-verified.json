@@ -1,0 +1,94 @@
+{
+  "head": "97e636807182ccfc19058232b848c98509e4faf6",
+  "exit": 0,
+  "source_unchanged": true,
+  "log_sha256": "f5a687e0710bd6422819ed6aa5cd0a1f05b0041e04e3a791d2707bf3ea9d0a1c",
+  "bound_head_from_committed_archive": "97e636807182ccfc19058232b848c98509e4faf6",
+  "raw_inner_head": "unknown (git archive has no .git; outer committed archive and all file hashes bind source)",
+  "files": 1279,
+  "archive_sha256": "6957b2f92d0960a31b8b7c155364e985c6fcc7364d8c865366160a7085d4e6b7",
+  "summary": {
+    "label": "P4-CLOSE-V1",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+    "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-24T16:16:07.537028+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 269184,
+        "durations": {
+          "snapshot": 10.5,
+          "install": 3.2,
+          "ruff-check": 0.2,
+          "ruff-format": 0.1,
+          "mypy": 8.6,
+          "lint-imports": 0.9,
+          "lock-verify": 0.5
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-10-24T16:16:06.857948+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 986128,
+        "durations": {
+          "snapshot": 9.1,
+          "install": 3.1,
+          "pytest-A": 4372.9
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-10-24T16:16:06.475091+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 987700,
+        "durations": {
+          "snapshot": 9.3,
+          "install": 3.1,
+          "pytest-B": 4396.3
+        }
+      }
+    },
+    "counts": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 33493,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 33493,
+        "skipped": 115
+      }
+    },
+    "verdict": "GREEN",
+    "findings": [],
+    "notes": [
+      "owner order not checked: 'P4-CLOSE-V1' is not a task label (L<n>)"
+    ]
+  },
+  "raw_pins": {
+    "failures.json": "5577e60a1242b9f9a145a72cbba541b2f44c9933f545da6a16363edefc16c376",
+    "observed-ledger.json": "edfae00ae8d997189859de139c7c9e580a11e5b0afe9646857d0d25512ad9409",
+    "pytest-A.log": "4632a0279167f8938768f8eddb693efb485d8e6bb630eeb043be24fc203944d0",
+    "pytest-B.log": "76201e14097671973cf2c2c4922e974e984b0176089a631718c4411ac8f90579",
+    "summary.json": "db44d65d3109900b6b7add4a05f36dc35bfd2e6166c493201e27811ca1e9afaf",
+    "tools.log": "73195c684b33bbf25784fe41d0ea234dc0bae4918e7666e6feb61df486639ce8"
+  },
+  "pair_complete": false,
+  "phase_acceptance": false,
+  "debt": "known ledger-exact entries only, not zero failures/skips"
+}

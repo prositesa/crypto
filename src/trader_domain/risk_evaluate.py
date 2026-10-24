@@ -28,7 +28,12 @@ from math import lcm
 from types import MappingProxyType
 
 from trader_domain.candles import Candle, Timeframe
-from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+from trader_domain.contract_family import (
+    ContractFamily,
+    ContractVenue,
+    QuantityUnit,
+    UnderlyingKind,
+)
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
@@ -483,6 +488,20 @@ _TRIP_CODES = MappingProxyType(
 _NO_FAST = FastBudget(max_trades=1, daily_loss_fraction=_ONE, day_start_equity_usd=_ZERO, uses=())
 """The budget handed to ``aggregate_refusals`` for an intent that is not a fast entry: that
 function reads a budget only for a fast candidate, so this one is never judged."""
+_ROUND_THE_CLOCK = frozenset({UnderlyingKind.COIN, UnderlyingKind.INDEX})
+"""The underlyings that trade around the clock (crypto coins and their indexes): the only ones
+whose contracts have no trading schedule to wait for (D-17, hardening H3)."""
+
+
+def _scheduled(spec: InstrumentRiskSpec) -> bool:
+    """True when D-17's session gate applies to ``spec``: a TradFi contract, and any contract whose
+    underlying is not a crypto coin or index (an equity, a commodity, an unknown underlying). The
+    schedule belongs to the underlying (the collector reads it by its session group), so a family
+    label that says otherwise never waives it (hardening H3)."""
+    return (
+        spec.family is ContractFamily.TRADIFI_PERPETUAL
+        or spec.underlying_type not in _ROUND_THE_CLOCK
+    )
 
 
 def _scope_order(scope: RiskScope) -> tuple[int, int]:
@@ -1479,9 +1498,22 @@ class _GateRun:
                     RiskCode.MISSING_ORDER_BOOK,
                 )
 
+    def held_instruments(self) -> None:
+        """D-16 judges every held symbol: its instrument facts value the held exposure every cap
+        is judged on, so a held symbol's spec older than the instrument age (or from the future)
+        is a stale spec (CALC_FAILURE), as the candidate's is (``instrument``; hardening H3). A
+        missing one is ``mappings``' INSTRUMENT_UNMAPPED."""
+        for key in sorted(self.keys - {self.intent.instrument_key}):
+            spec = self.inputs.instrument(key)
+            if spec is not None:
+                self.require(
+                    self.fresh(spec.as_of_utc_ns, self.settings.instrument_max_age_ns),
+                    RiskCode.CALC_FAILURE,
+                )
+
     def sessions(self) -> None:
         spec, market = self.spec, self.market
-        if spec is None or spec.family is not ContractFamily.TRADIFI_PERPETUAL:
+        if spec is None or not _scheduled(spec):
             return
         if (
             market is None
@@ -1747,6 +1779,7 @@ class _GateRun:
         self.activation()
         self.mappings()
         self.instrument()
+        self.held_instruments()
         self.quality()
         self.sessions()
         self.liquidity()

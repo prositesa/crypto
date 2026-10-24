@@ -24,7 +24,12 @@ from math import ceil, floor, gcd
 from typing import TYPE_CHECKING, Protocol
 
 from trader_domain.canonical_json import canonical_sha256
-from trader_domain.contract_family import ContractFamily, QuantityUnit, SessionGroup
+from trader_domain.contract_family import (
+    ContractFamily,
+    QuantityUnit,
+    SessionGroup,
+    UnderlyingKind,
+)
 from trader_domain.exchange_models import MarginType, PositionDirection, SymbolStatus
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import (
@@ -401,6 +406,10 @@ class _RawGates:
             required.update(position.key for position in account.positions)
         for key in sorted(required, key=lambda item: (item.segment.value, item.symbol)):
             self._mapping(key)
+            # A held symbol's contract facts value its exposure: its spec is as stale-sensitive
+            # as the candidate's (hardening H3).
+            spec = _known(self.inputs.instrument(key))
+            _require(self._fresh(spec.as_of_utc_ns, self.gates.instrument_max_age_ns))
             market = _known(self.inputs.market(key))
             quality = market.quality
             _require(quality.key == key and self._fresh(quality.as_of_utc_ns, maximum))
@@ -415,6 +424,12 @@ class _RawGates:
             if quality.book_judged is not True:
                 depth = _known(market.liquidity.depth)
                 _require(self._fresh(depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns))
+                # A measured sample only: the lab's proxy never decides on PAPER or LIVE (hand-off
+                # H-5), for a held symbol as for the candidate (hardening H3).
+                _require(
+                    market.liquidity.source.value != "LIQUIDITY_PROXY"
+                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+                )
                 _require(
                     depth.symbol == key.symbol
                     and _f(depth.best_bid) > 0
@@ -494,7 +509,13 @@ class _RawGates:
             _require(self._fresh(observed.as_of_utc_ns, self.policy.book_terms.max_price_age_ns))
             _f(observed.predicted_rate)
             _f(observed.last_rate)
-        if spec.family is ContractFamily.TRADIFI_PERPETUAL:
+        # D-17: the schedule belongs to the underlying. Only a crypto coin or index trades
+        # around the clock; any other underlying waits for its session whatever the family
+        # label says (hardening H3).
+        if spec.family is ContractFamily.TRADIFI_PERPETUAL or spec.underlying_type not in {
+            UnderlyingKind.COIN,
+            UnderlyingKind.INDEX,
+        }:
             self._session(spec, market)
         if self.gates.integrity_enabled and self.intent.action is not IntentAction.MOVE_PROTECTION:
             integrity = _known(market.integrity)

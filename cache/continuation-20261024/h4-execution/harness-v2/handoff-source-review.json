@@ -1,0 +1,48 @@
+{
+  "status": "CLOSED_INDEPENDENT_HARNESS_V2_SOURCE_REVIEW_NATIVE_VALIDATION_PENDING",
+  "issues": [],
+  "root_source_review_sha256": "1b96b103b79c0d9394bb0a9ad128704358b5126f3dc46641318b0db758c37bc9",
+  "proposal_sha256": "5f61bec7c8e2d95d5277cf18d122a6da66f2edbfc4e3b2617e974e09375ef994",
+  "harness_sha256": {
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "inner.py": "05728da0938e9fbb407c86099cc03933ecaed3673172a57b8acdb5ca0040c3f7"
+  },
+  "source_boundary_proof": {
+    "common_host_byte_exact_old": true,
+    "fresh_entire_file_delta": "Exactly one actual_assertion expression replacement; all other bytes unchanged.",
+    "inner_entire_file_delta": "Exactly one14-line optional restored-recheck block inserted after existing per-mutant finally and before result append; removing that exact block reproduces v1 entire file.",
+    "inner_other_function_asts_unchanged": [
+      "classify",
+      "junit",
+      "load_gate",
+      "processes",
+      "run_command"
+    ]
+  },
+  "classification_review": "Retains existing isinstance(AssertionError); replaces ambiguous class-name+DIDNOTRAISE matching with exact type(exception) is pytest.fail.Exception. Actual pytest.fail and pytest.raises DIDNOTRAISE share native Failed class. Fake-named Failed, Failed subclasses/xfail, skip and foreign exception classes are excluded from this exact branch; only call-phase failures receive assertion flag. Existing classifier still requires designated primary, baseline green, same settings/profile/collection, zero errors and no import-failure tokens.",
+  "locked_api_source_confirmation": {
+    "requirements": "pytest9.1.1 exact lock",
+    "local_pytest_init_sha256": "ee37885c9583f843390684dfb496907f87a0905128e7a3cf4ad227f49ff34c2d",
+    "local_outcomes_sha256": "aa02dbf351cd1101a795e3fef683ab2fd7a2c04eb96188689663f51ece80c081",
+    "evidence": "pytest.__init__ imports fail from _pytest.outcomes; native callable fail exposes Exception:ClassVar[type[Failed]]=Failed. Read source only, no module import or execution."
+  },
+  "restored_recheck_review": {
+    "opt_in": "row.get(recheck_restored) is True uses exact bool identity; absent/False/truthy1/string do not add a recheck. Existing nonopted rows unchanged.",
+    "order": "Per-trial finally first writes original bytes, certifies exact target/full private inventory restoration and saves recovery. Only successful restoration permits optional fresh run; no recheck is launched on uncertified state.",
+    "original_target_hash": "Passes sha(original), where original comes from pre-mutant verified native snapshot originals[row.path]; never mutant hash. run_pytest expected whole inventory is private_base plus that original target hash.",
+    "freshness_and_settings": "Uses the same fresh-child run_pytest with same sorted row.tests, locked environment/gate profile/per-child timeout/import/bytecode checks. Requires BASELINE_PASS, exactly same collected node sequence, profile, effective settings and private whole inventory.",
+    "raw_reporting": "Saves distinct -restored request/log/XML/gate/import files plus restored-recheck.json, then attaches result under entry.restored_recheck. Recheck cases are separate evidence and do not inflate mutant or baseline counters.",
+    "failure_paths": "Failed restore stops before recheck. Recheck failed/import/error/timeout/leak/collection/profile/settings/inventory mismatch raises into existing outer INFRASTRUCTURE_FAILURE/return3 path before candidate append; completed_selected_rows staysfalse. Recovery and available recheck raw are retained. Existing outer finally restores all target originals and certifies full private/source inventories. A mutation child exception still executes existing finally and propagates as infrastructure without credit; no invented successful recheck."
+  },
+  "resource_profile_policy": "common.py,host.py, classify, run_pytest,run_command and all other standalone helper ASTs unchanged: offline lockedLinux3.14.8/6slots/7200pack/300child/gate500. All source/import/primary/restore/resource policies retained.",
+  "native_validation_pending": [
+    "041 exact new3 pristine baseline, mutant equality call assertion, restored original3PASS and full1257 proof",
+    "Two explicit pytest.fail C3 cases under new exact classifier"
+  ],
+  "completed_campaign_reuse": "Prior immutable v1 validation/OWN20/R10/R9 runs unchanged; no smoke or completed campaign replay required by this source-only change.",
+  "tests_project_imports_Docker_mutants_git_source_edits_by_reviewer": 0,
+  "fresh_H4_credit": 0,
+  "phase_acceptance": false
+}

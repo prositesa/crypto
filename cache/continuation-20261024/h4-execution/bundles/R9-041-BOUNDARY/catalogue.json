@@ -1,0 +1,131 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "R9-041-BOUNDARY",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "mutations": [
+    {
+      "id": "H4-R9-R9-M02-041",
+      "origin": {
+        "task": "R9",
+        "id": "R9-M02-041",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+        "sha256": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+        "row_index": 72
+      },
+      "description": "Economic-depth <= to < at an explicit conservative equal5s book/gate boundary; original default-policy test matrix retained.",
+      "requirement": "M02",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_EntryCase._liquidity_quantity",
+        "old": "    def _liquidity_quantity(\n        self, quantity: Decimal, binding: RiskCode | None\n    ) -> tuple[Decimal, RiskCode | None]:\n        liquidity = self.market.liquidity\n        _require(\n            liquidity.volume is not None and liquidity.depth is not None, RiskCode.LIQUIDITY_UNKNOWN\n        )\n        if not (liquidity.volume is not None):\n            raise _RefusedError(RiskCode.CALC_FAILURE)\n        if not (liquidity.depth is not None):\n            raise _RefusedError(RiskCode.CALC_FAILURE)\n        _require(\n            0\n            <= self.inputs.now_utc_ns - liquidity.volume.as_of_utc_ns\n            <= self.policy.book_terms.max_price_age_ns\n            and 0\n            <= self.inputs.now_utc_ns - liquidity.depth.as_of_utc_ns\n            <= self.policy.book_terms.max_price_age_ns,\n            RiskCode.LIQUIDITY_UNKNOWN,\n        )\n        volume = Fraction(liquidity.volume.quote_volume_24h) * Fraction(\n            self.limits.max_notional_share_of_volume_24h\n        )\n        depth = Fraction(\n            liquidity.depth.ask_notional if self.sign > 0 else liquidity.depth.bid_notional\n        ) * Fraction(self.limits.max_notional_share_of_depth)\n        for budget, code in ((volume, RiskCode.VOLUME_TOO_LOW), (depth, RiskCode.DEPTH_TOO_THIN)):\n            cap_q = _down(budget / Fraction(self.unit_notional), self.step)\n            if cap_q < quantity:\n                quantity, binding = cap_q, code\n        if (\n            liquidity.impact is not None\n            and 0\n            <= self.inputs.now_utc_ns - liquidity.impact.as_of_utc_ns\n            <= self.policy.book_terms.max_price_age_ns\n        ):\n            impact = liquidity.impact.fraction_per_million_notional\n            if impact > 0:\n                cap_q = _down(\n                    Fraction(self.policy.entry_slippage_bps)\n                    / 10000\n                    * 1_000_000\n                    / Fraction(impact)\n                    / Fraction(self.unit_notional),\n                    self.step,\n                )\n                if cap_q < quantity:\n                    quantity, binding = cap_q, RiskCode.DEPTH_TOO_THIN\n        return quantity, binding\n",
+        "new": "    def _liquidity_quantity(\n        self, quantity: Decimal, binding: RiskCode | None\n    ) -> tuple[Decimal, RiskCode | None]:\n        liquidity = self.market.liquidity\n        _require(\n            liquidity.volume is not None and liquidity.depth is not None, RiskCode.LIQUIDITY_UNKNOWN\n        )\n        if not (liquidity.volume is not None):\n            raise _RefusedError(RiskCode.CALC_FAILURE)\n        if not (liquidity.depth is not None):\n            raise _RefusedError(RiskCode.CALC_FAILURE)\n        _require(\n            0\n            <= self.inputs.now_utc_ns - liquidity.volume.as_of_utc_ns\n            <= self.policy.book_terms.max_price_age_ns\n            and 0\n            <= self.inputs.now_utc_ns - liquidity.depth.as_of_utc_ns\n            < self.policy.book_terms.max_price_age_ns,\n            RiskCode.LIQUIDITY_UNKNOWN,\n        )\n        volume = Fraction(liquidity.volume.quote_volume_24h) * Fraction(\n            self.limits.max_notional_share_of_volume_24h\n        )\n        depth = Fraction(\n            liquidity.depth.ask_notional if self.sign > 0 else liquidity.depth.bid_notional\n        ) * Fraction(self.limits.max_notional_share_of_depth)\n        for budget, code in ((volume, RiskCode.VOLUME_TOO_LOW), (depth, RiskCode.DEPTH_TOO_THIN)):\n            cap_q = _down(budget / Fraction(self.unit_notional), self.step)\n            if cap_q < quantity:\n                quantity, binding = cap_q, code\n        if (\n            liquidity.impact is not None\n            and 0\n            <= self.inputs.now_utc_ns - liquidity.impact.as_of_utc_ns\n            <= self.policy.book_terms.max_price_age_ns\n        ):\n            impact = liquidity.impact.fraction_per_million_notional\n            if impact > 0:\n                cap_q = _down(\n                    Fraction(self.policy.entry_slippage_bps)\n                    / 10000\n                    * 1_000_000\n                    / Fraction(impact)\n                    / Fraction(self.unit_notional),\n                    self.step,\n                )\n                if cap_q < quantity:\n                    quantity, binding = cap_q, RiskCode.DEPTH_TOO_THIN\n        return quantity, binding\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Old041 survived15cases on0431127 (0credit). Only new3case witness is selected; native green baseline/actual equality assertion/byte restore/restored3 required.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "LIQUIDITY_UNKNOWN"
+        ]
+      },
+      "normalization": {
+        "method": "original_exact_scope",
+        "reason": "Original byte-exact function/line delta inside the uniquely qualified current function; no financial formula is transplanted from old source.",
+        "scope_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+        "syntax": "AST_PARSED_IN_MEMORY_ONLY",
+        "hypothetical_mutant_sha256": "e98024d1b622668b2d4df1e7922cc8fbec3f8628b7a2871bb8a7ba168be7c83f"
+      },
+      "historical_disposition": {
+        "accepted_source": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
+        "accepted_result_status": "killed",
+        "accepted_semantic_disposition": "KILLED_CAUSAL_OLD_RUN_ONLY",
+        "accepted_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\linux-mutations\\run-0002\\results.json",
+        "accepted_result_sha256": "1991b5b1c677372fed0d59f0034405a2c7d9bc07aa0bfc7b365ce08add3b9e9a",
+        "accepted_result_row_index": 72,
+        "proof": null,
+        "fresh_credit": 0
+      },
+      "witness_review": {
+        "historical_selector": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-depth]",
+        "current_function_selector": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit",
+        "current_test_sha256": "5d12803221f72482121bdf1bdc5e4d1cce72c03483d21639578e50d781f151d4",
+        "function_lines": [
+          155,
+          209
+        ],
+        "current_assertions": [
+          {
+            "line": 162,
+            "source": "assert policy.gate_policy is not None"
+          },
+          {
+            "line": 167,
+            "source": "assert market.mark is not None"
+          },
+          {
+            "line": 204,
+            "source": "assert answer.verdict.reason_codes == (expected,)"
+          },
+          {
+            "line": 205,
+            "source": "assert answer.approval is None"
+          },
+          {
+            "line": 208,
+            "source": "assert answer.approval is not None"
+          },
+          {
+            "line": 209,
+            "source": "assert answer.approval.quantity == expected_quantity"
+          },
+          {
+            "line": 183,
+            "source": "assert market.liquidity.depth is not None"
+          }
+        ],
+        "current_raises": [],
+        "historical_message": "AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='9b4bd7ce185b627d1210a45055466d222aae28b24d24b74f32bdcdd5559c5102', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+        "historical_failure_details_index": 0,
+        "selected_primary": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit",
+        "module_byte_exact_to_accepted_old_run": false,
+        "selection_is_not_a_fresh_kill": true
+      },
+      "historical_targets_preserved_as_reference": [
+        "tests/unit/risk/test_engine_boundaries.py",
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py"
+      ],
+      "fresh_execution_credit": 0,
+      "recheck_restored": true
+    }
+  ],
+  "unchanged_other_source_pins": 1255,
+  "original_tests_AST_and_bytes_retained": true,
+  "expected": {
+    "baseline": {
+      "passed": 3
+    },
+    "mutant": {
+      "passed": 2,
+      "failed": 1
+    },
+    "failing_primary": "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[0]",
+    "restored_recheck": {
+      "passed": 3
+    }
+  },
+  "distinct_new_cases": 3,
+  "native_total_case_executions_expected": 9,
+  "old_survivor_evidence": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-0431127\\results.json"
+}

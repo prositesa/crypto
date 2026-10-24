@@ -161,6 +161,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / mv14c_review / win-naji: E0 repair-r2 checkpoint.
+  Native048 baseline321PASS/7callAssertionFAIL/0error/skip retained; all7 original oracles ASTexact.
+  Root cause Grimp** one-or-more fixed via six exact future-source optional literals delegated
+  to original ForbiddenContract when present; all22oldcontracts/27forbiddenlists/indirect flags
+  preserved. TRADEFACE exact currentparent roots incl preflight/marketcheck cover __init__;
+  absent futurecontrol parent stays independentfrontier failclosed, no placeholders/exemption.
+  Fixture PYTHONPATH fixture/src then PROJECT_ROOT solely pinnedplugin; all8producer roots and
+  nativegraph/sourceorigin controls required. Repair5paths staticGREEN; sourcepinreceipt
+  e5d29a3d4687f62016f8a226841e48dfad7da069e885f55fbc431dc009443db6,
+  independentfinaldelta peer98d1ff4bf971360d5c070e19e6ad6c210450beaf3efdbfe9bdd1be418c74c984.
+  New scoped native selectiona27b5651 and five actualmutationsbd8735c0 pending; no replay321.
+  No E0/Phase5 acceptance. E1 threepath IDs claim sync68298 EXIT0 atc2dce576; source RELEASED.
+  Phase6 B6component sourcea81ed4de actual70LinuxPASS/0fail/skip/deselect; all1254sourcepins
+  unchanged, nativeverification710279edf1cdcbaccf9936cc52540c444f8e34cc5eb36005c740fcebd0aa525c.
+  PriorGrok145 and corpus97 remain reused; no145/97 replay. B6fullruntime/S09/attestd/IMAGE stillOPEN.
+  P4 firstgateGREEN retained; second75901/property94629 stillrunning, not formalclose/merge yet.
+  User quicklist H4original47/R9three/residual234/R14three/H3/KR6foundation already boundedDONE;
+  mapping5f897dac7c5a3bd4e8612406c2f7376a6c16c13e17b32f02b4311cde43ae3376 prevents repeats.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 repair extends exact ownership
   by ONE path tests/architecture/rules/linter.py. Native048321PASS/7FAIL established Grimp**
   one-or-more; exact optional-source customcontract in ownedexec_static replaces two failed
@@ -7407,7 +7426,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/p5-e0-guardrails | Exact9guardrail paths+PaperC07 checkpoint staticPASS; native5modules/5mutants/finalpeer pending. P1/P2 retained; no productfinancialwrites/fullPhase5acceptance. |
+| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; PR14 | Repair-r2 fivepaths staticGREEN and independentpeer closed; original321PASS/7FAIL retained. Scoped repair native/five realmutants pending, no E0/Phase5 acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | 302 distinct complete target edits causally accepted, six native jobs terminal. Old survivor/mixed INFRA retained0; alias0extra. Only unexecuted R0-R8/R11 and explicit policy/obligation debts next; full H4/V pending. |

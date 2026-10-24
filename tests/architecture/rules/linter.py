@@ -18,11 +18,41 @@ from pathlib import Path
 from tests.architecture.rules.sources import SRC_ROOT
 from tests.conftest import PROJECT_ROOT
 
-_DRIVER = (
-    "import sys\n"
-    "from importlinter.cli import lint_imports\n"
-    "sys.exit(lint_imports(no_cache=True, no_logo=True))\n"
-)
+_DRIVER = """
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import os
+import sys
+import tomllib
+from importlinter.cli import lint_imports
+
+status = lint_imports(no_cache=True, no_logo=True)
+configuration = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))
+plugin = sys.modules.get('tests.architecture.rules.exec_static')
+plugin_path = Path(plugin.__file__).resolve() if plugin is not None else None
+proof = {
+    'plugin': None if plugin_path is None else {
+        'path': plugin_path.as_posix(),
+        'sha256': hashlib.sha256(plugin_path.read_bytes()).hexdigest(),
+    },
+    'pythonpath': os.environ['PYTHONPATH'].split(os.pathsep),
+    'roots': {},
+}
+for name in configuration['tool']['importlinter']['root_packages']:
+    spec = importlib.util.find_spec(name)
+    origin = None if spec is None or spec.origin is None else Path(spec.origin).resolve()
+    proof['roots'][name] = {
+        'origin': None if origin is None else origin.as_posix(),
+        'sha256': None if origin is None else hashlib.sha256(origin.read_bytes()).hexdigest(),
+        'locations': [] if spec is None or spec.submodule_search_locations is None else [
+            Path(value).resolve().as_posix() for value in spec.submodule_search_locations
+        ],
+    }
+print('LINTER-PROVENANCE ' + json.dumps(proof, sort_keys=True))
+sys.exit(status)
+"""
 _VERDICT = re.compile(r"^(?P<name>.+) (?P<verdict>KEPT|BROKEN)\s*$")
 _ANALYZED = re.compile(r"^Analyzed (?P<files>\d+) files, (?P<edges>\d+) dependencies\.\s*$")
 KEPT = "KEPT"
@@ -60,7 +90,9 @@ def run_import_linter(project: Path) -> LinterRun:
     """Run the linter in ``project`` (pyproject.toml at its root, packages under ``src/``)."""
     environment = {
         **os.environ,
-        "PYTHONPATH": str(project / "src"),
+        # Product roots always resolve in the complete fixture mirror. Only its test-side
+        # custom contract is loaded from the real tested checkout, never PROJECT_ROOT/src.
+        "PYTHONPATH": os.pathsep.join((str(project / "src"), str(PROJECT_ROOT))),
         "PYTHONIOENCODING": "utf-8",
         "PYTHONDONTWRITEBYTECODE": "1",
         "COLUMNS": "1000",

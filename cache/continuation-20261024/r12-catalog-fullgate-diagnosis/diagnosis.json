@@ -1,0 +1,87 @@
+{
+  "actual_failure": {
+    "fingerprint": "939eace74a9d8c2d85a32692b432eefe203f2bc5b51b609cf335feefd4b54794",
+    "id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+    "kind": "failed",
+    "lines": [
+      "E           AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)",
+      "E             guard facts: OFFLINE (dry run)",
+      "E             book: PAPER",
+      "E             decision: REJECTED",
+      "E             codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN, RISK.INSTRUMENT_UNMAPPED",
+      "E             binding constraint: none",
+      "E               quantity                    unknown",
+      "E               notional USD                unknown",
+      "E               effective leverage          unknown",
+      "E               margin                      unknown",
+      "E               liquidation price estimate  unknown",
+      "E               liquidation distance        unknown",
+      "E               required liquidation distance unknown",
+      "E             request weight used: 185",
+      "E             ', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.",
+      "E           assert 1 == 0"
+    ]
+  },
+  "actual_failure_excerpt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-catalog-fullgate-diagnosis\\actual-B-failure.txt",
+    "sha256": "7031dc3cd483971762a0ef44eaaadfb95153cdf23d8a18eda6b47a85fa4ede07"
+  },
+  "actual_node": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+  "bootstrap_prefix_through_listing_call_AST_identical": true,
+  "final_head": "dddaf3b50576d68acd9c160b73c90c92e42835b2",
+  "minimal_next_claim_proposal": {
+    "first_step": "add metadata-only test observation for exact helper deadline/start/completion, read ordinal, native owned-row presence and actual publication winner; include in existing failed assertion",
+    "if_actual_native_bug_confirmed": "report precise producer boundary first; root must extend claim before any production change",
+    "if_deadline_confirmed": "isolate real _bootstrap_risk_listings native retry contract with a fresh dedicated unit test window; retain existing full native PAPER/SIM command positives. Do not enlarge product deadline or conditionally accept refusal as the recovery oracle.",
+    "no_identical_completed_campaign_replay": true,
+    "paths": [
+      "tests/unit/ctl/test_risk_command.py",
+      "tests/unit/ctl/risk_support.py"
+    ],
+    "test_selection": [
+      "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]"
+    ]
+  },
+  "new_clock_delta": "Only corrected-time consumers after listing retries plus final weight capture. Missing clock error is CLI4; the observed actual computed-unmapped CLI1 is a different route. No closure donation from clock2 proof.",
+  "no_product_gate_or_time_limit_relaxation": true,
+  "observed": {
+    "actual_retry_count": "NOT_OBSERVED: prior EXIT_OK assertion failed before reads assertion",
+    "actual_root_interleavings": "NOT_OBSERVED: prior EXIT_OK assertion failed before assertion",
+    "cli_exit": 1,
+    "codes": [
+      "CALC_FAILURE",
+      "LIQUIDITY_UNKNOWN",
+      "INSTRUMENT_UNMAPPED"
+    ],
+    "expected_exit": 0,
+    "printed_rolling_weight": 185,
+    "stderr": "",
+    "verdict": "REJECTED"
+  },
+  "raw_B_log": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\pytest-B.log",
+    "sha256": "98a826e8f1f8e89d144f735f3d4bb1d51927f899e4941456c0fd40219624a6c0"
+  },
+  "source_known_timing_contract": {
+    "fixture": "one native clock publication held across actual first risk-filter HTTP read, while real hub/clock/history workers also run",
+    "fresh_retry": "after first intentionally stale completion, only when vendor contains row and original deadline not expired; max3, no old-payload reuse",
+    "full_load_deadline_exhaustion": "PLAUSIBLE source explanation consistent with observed unmapped refusal; not proven by saved trace",
+    "mandatory_first_read": "still happens even if shared deadline already expired",
+    "other_native_publication_or_global_exchangeInfo_counter_race": "not excluded by saved trace; no unsupported concrete-cause claim",
+    "shared_deadline": "created at _bootstrap_market entry and spent waiting hub/bar/gate readiness; original deadline passed unchanged to _bootstrap_risk_listings",
+    "test_oracle_problem": "unconditional EXIT_OK/read2 assumes a surviving shared time window, but test records neither exact remaining window nor actual owned source publication state"
+  },
+  "source_tests_imports_Docker_or_Git_mutations_executed": 0,
+  "status": "SAVED_ACTUAL_R12_FULL_GATE_FAILURE_DIAGNOSED_SOURCE_ONLY_CAUSE_NOT_FULLY_OBSERVABLE",
+  "unchanged_AST_on_failure_path": {
+    "src/trader/adapters/binance/market_client.py::BinanceMarketClient.fetch_instrument_risk": true,
+    "src/trader/admin/ctl/risk_wiring.py::_bootstrap_risk_listings": true,
+    "src/trader/risk/inputs.py::OwnedInstruments.instrument": true,
+    "tests/unit/ctl/risk_support.py::PublicScenarioHttp.catalog_response": true,
+    "tests/unit/ctl/risk_support.py::PublicScenarioHttp.failure_for_path": true,
+    "tests/unit/ctl/risk_support.py::ScenarioRiskWiring.pump": true,
+    "tests/unit/ctl/risk_support.py::ScenarioRiskWiring.resources.catalog_boundary": true,
+    "tests/unit/ctl/risk_support.py::ScenarioRiskWiring.resources.interleave_catalog": true,
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication": true
+  }
+}

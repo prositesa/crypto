@@ -1,0 +1,21 @@
+{
+  "reviewer": "ROOT independent of MV sixpath author; ROOT owns Glossary separately",
+  "reviewed_source_receipt_sha256": "522d6427a39b38843dd9c0679838c01b0b7b9ccd52d1f0b3a247a84904cdceaa",
+  "source_outcomes_sha256": "ec331c7105fa2c7c3c88011fafd46028028502a958f1a555264f826b24c40bd9",
+  "status": "REPAIR_REQUIRED_BEFORE_CHECKPOINT",
+  "findings": [
+    {
+      "priority": "P1",
+      "issue": "Native HTTP418 ban metadata is dropped on unknown body/code/message paths; stop_all_requests becomes False",
+      "required": "Preserve independently validated native status while retaining INDETERMINATE and no body echo; add malformed/SENT cases"
+    },
+    {
+      "priority": "P2",
+      "issue": "Explicit success values zero/null/string false are accepted because only identity False is rejected",
+      "required": "If success is present require native True; unsupported shapes INDETERMINATE with direct tests"
+    }
+  ],
+  "source_test_runs": 0,
+  "new_mutants": 0,
+  "full_phase_acceptance": false
+}

@@ -1,0 +1,93 @@
+{
+  "status": "ROOT_APPROVED_THREE_EXACT_SEMANTIC_CALL_CONTRACTS",
+  "plan_authority": "p4-design/PLAN.md339-347 requires actual named failing test and exact restore, not only AssertionError. Cached strict classifier remains unchanged. This is manual qualification of three already recorded and independently diagnosed semantic regressions, not a blanket rule accepting exception names.",
+  "parent_snapshot_sha256": "5ce7c647057846c564ad1545e9cc09118640a6b0609d75f8a9698c73ff29343b",
+  "independent_native_cause_review_sha256": "c399c1acdbbdbbe3db2c452362ed005846572537e3a0bb937691889605838942",
+  "observed_contracts_sha256": "71087c1b476fba5557bb4b748542f861e8db7e0a31c8fa93cc338c04912930a1",
+  "decisions": [
+    {
+      "id": "H4-R11-C2-M11",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "042bce17d416c2bb51fbf22039275fdc41002966a90d1fce61e34eb77946fb4f",
+      "primary_nodes": [
+        "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger"
+      ],
+      "status": "ACCEPTED_BOUNDED_SEMANTIC_CALL_H4_KILL",
+      "raw_status_preserved": "INFRA",
+      "raw_actual_assertion": false,
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-57-CEF\\row-H4-R11-C2-M11-89c45136e135.log",
+      "peer_review_sha256": "c399c1acdbbdbbe3db2c452362ed005846572537e3a0bb937691889605838942",
+      "expected_exception_contract": {
+        "qualified_type": "trader.risk.memory_store.InvalidCommit",
+        "message": "invalid original H1 ledger",
+        "cause_qualified_type": "trader_domain.risk_reservations.ReservationInputError",
+        "cause_message": "accepted event has no matching prior dispatch",
+        "when": "call",
+        "named_nodes": [
+          "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger"
+        ]
+      },
+      "valid_original_fixture_and_actual_fault": "Removing _ledger(stored) on the duplicate answer aliases the owned ledger. Native duplicate fill and prior equality succeed; mutation of the returned Fraction/binding is followed by _snapshot -> read -> _ledger, which raises InvalidCommit chained from ReservationInputError. Equality expression is never completed. This proves a semantic detachment failure, not an import/fixture failure; strict-driver zero credit retained.",
+      "scope_limit": "Only this exact complete-target mutation and original designated test. Valid repository commit/dispatch and initial snapshot succeed; the original test deliberately mutates caller/returned graph, then a snapshot of the repository raises the exact integrity failure because detachment was removed. This violates the promised unchanged owned ledger. No import/setup/collection fault or arbitrary InvalidCommit is accepted. Equality operand raises; no completed assertion or exact sequential loop iteration is invented."
+    },
+    {
+      "id": "H4-R11-C2-M13",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "a1052cc76e35ae3334003b2c84da8e5b5530a8bb0858f527238162e4ce02e52d",
+      "primary_nodes": [
+        "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]"
+      ],
+      "status": "ACCEPTED_BOUNDED_SEMANTIC_CALL_H4_KILL",
+      "raw_status_preserved": "INFRA",
+      "raw_actual_assertion": false,
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-57-CEF\\row-H4-R11-C2-M13-e160b921d31d.log",
+      "peer_review_sha256": "c399c1acdbbdbbe3db2c452362ed005846572537e3a0bb937691889605838942",
+      "expected_exception_contract": {
+        "qualified_type": "trader.risk.memory_store.InvalidCommit",
+        "message": "invalid original H1 ledger",
+        "cause_qualified_type": "trader_domain.risk_reservations.ReservationInputError",
+        "cause_message": "accepted event has no matching prior dispatch",
+        "when": "call",
+        "named_nodes": [
+          "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]"
+        ]
+      },
+      "valid_original_fixture_and_actual_fault": "Terminal input bypasses _fact copying. Valid commit and initial snapshot succeed, then caller/answer graph mutation contaminates the internal binding. Next _snapshot fails in _ledger with InvalidCommit from mismatched prior dispatch; equality does not finish. Strict-driver zero credit retained.",
+      "scope_limit": "Only this exact complete-target mutation and original designated test. Valid repository commit/dispatch and initial snapshot succeed; the original test deliberately mutates caller/returned graph, then a snapshot of the repository raises the exact integrity failure because detachment was removed. This violates the promised unchanged owned ledger. No import/setup/collection fault or arbitrary InvalidCommit is accepted. Equality operand raises; no completed assertion or exact sequential loop iteration is invented."
+    },
+    {
+      "id": "H4-R11-C2-M18",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "d97bf405ba44f5ec9664fae913d8c5c863266206046ddb2306667a4fbe26011f",
+      "primary_nodes": [
+        "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]"
+      ],
+      "status": "ACCEPTED_BOUNDED_SEMANTIC_CALL_H4_KILL",
+      "raw_status_preserved": "INFRA",
+      "raw_actual_assertion": false,
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-57-CEF\\row-H4-R11-C2-M18-30e0df1724f2.log",
+      "peer_review_sha256": "c399c1acdbbdbbe3db2c452362ed005846572537e3a0bb937691889605838942",
+      "expected_exception_contract": {
+        "qualified_type": "trader.risk.memory_store.InvalidCommit",
+        "message": "invalid original H1 ledger",
+        "cause_qualified_type": "trader_domain.risk_reservations.ReservationInputError",
+        "cause_message": "accepted event has no matching prior dispatch",
+        "when": "call",
+        "named_nodes": [
+          "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]"
+        ]
+      },
+      "valid_original_fixture_and_actual_fault": "Unknown input bypasses _fact copying. Valid dispatch/unknown commit and initial snapshot succeed; graph mutation pollutes the internal binding. _snapshot -> _ledger raises InvalidCommit chained from prior-dispatch mismatch before equality. Strict-driver zero credit retained.",
+      "scope_limit": "Only this exact complete-target mutation and original designated test. Valid repository commit/dispatch and initial snapshot succeed; the original test deliberately mutates caller/returned graph, then a snapshot of the repository raises the exact integrity failure because detachment was removed. This violates the promised unchanged owned ledger. No import/setup/collection fault or arbitrary InvalidCommit is accepted. Equality operand raises; no completed assertion or exact sequential loop iteration is invented."
+    }
+  ],
+  "reruns": 0,
+  "source_test_driver_or_profile_changes": 0,
+  "raw_outputs_changed": false,
+  "extra_H4_own20_credit": 0,
+  "H4_full_acceptance": false,
+  "phase_acceptance": false
+}

@@ -133,6 +133,9 @@ def reused_baselines(bundle: dict, manifest: dict, request: dict, report: dict, 
     files, runs, declared = index.get("files"), index.get("runs"), index.get("groups")
     if not isinstance(files, dict) or not 1 <= len(files) <= 2048 or not isinstance(runs, dict) or not 1 <= len(runs) <= 8 or not isinstance(declared, dict) or not 1 <= len(declared) <= 256:
         raise ValueError("Missing/beyond-bound reuse inventory")
+    approved = index.get("approved_prior_inner_sha256")
+    if not isinstance(approved, list) or not 1 <= len(approved) <= 4 or any(not isinstance(value, str) or len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value) for value in approved) or index.get("leg") != "B":
+        raise ValueError("Exact reviewed driver pins and leg-B declaration required")
 
     def artifact(name):
         if not isinstance(name, str) or Path(name).name != name or not name.startswith("reuse-") or name not in files or bundle["harness_sha256"].get(name) != files[name]:
@@ -160,21 +163,37 @@ def reused_baselines(bundle: dict, manifest: dict, request: dict, report: dict, 
         if run_id not in validated_runs:
             origin = runs[run_id]
             prior = read(artifact(origin["results"]))
-            host = read(artifact(origin["host_result"]))
+            host = None if origin.get("host_result") is None else read(artifact(origin["host_result"]))
             prior_request = read(artifact(origin["host_request"]))
             prior_bundle = read(artifact(origin["bundle"]))
             prior_launch = read(artifact(origin["launch_spec"]))
-            if host.get("inner") != prior or host.get("error") is not None or host.get("timed_out") or prior.get("source_unchanged") is not True or prior.get("private_fully_restored") is not True or host.get("source_unchanged") is not True:
+            if host is None:
+                # Only this explicitly reviewed, hash-pinned interrupted-wrapper dataset.
+                recovery_path = artifact(origin["root_baseline_only_recovery_attestation"])
+                recovery = read(recovery_path)
+                if sha(recovery_path.read_bytes()) != "5f0563ef80ddc5b997ee02a1b4ad29858bd5976687cca9c3decec49fec48b760" or recovery.get("type") != "ROOT_BASELINE_ONLY_RECOVERY_ATTESTATION" or recovery.get("pack_id") != "R11-165-CEF" or prior.get("pack_id") != "R11-165-CEF" or prior.get("bundle_sha256") != "b4cad915343f595a0582b89aabef41f2de24c18f753d2f500b3dfaa745575e56" or sha(artifact(origin["results"]).read_bytes()) != "6dcd1bb8710485a7fb3f81f30c755d6a68388b6d9791c784c119b17fe662df03":
+                    raise ValueError("Missing/unreviewed exact R11 baseline-only recovery authority")
+                if recovery.get("source_head") != bundle["source_head"] or recovery.get("source_manifest_sha256") != bundle["source_manifest_sha256"] or recovery.get("source_files_currently_rehashed") != inv or recovery.get("native_completed_mutations") != 0 or recovery.get("native_host_exit") != "UNKNOWN_NO_HOST_RESULT_OR_LAUNCHER_RESULT" or recovery.get("H4_credit") != 0:
+                    raise ValueError("Recovery source/zero-mutation/UNKNOWN-host assurances differ")
+                flags = ("private_inventory_equals_full_frozen_source", "source_currently_rehashed_exact", "native_private_fully_restored", "native_source_unchanged", "native_process_absent_and_no_container")
+                if any(recovery.get(flag) is not True for flag in flags) or prior.get("results") != [] or recovery.get("native_terminal_status") != "INFRASTRUCTURE_FAILURE":
+                    raise ValueError("Recovery has running process or source/private restore debt")
+                for field in ("results", "host_request", "launch_spec", "bundle", "recovery_peer_receipt", "process_snapshot", "prior_manifest"):
+                    if sha(artifact(origin[field]).read_bytes()) not in recovery["files_sha256"].values():
+                        raise ValueError("Recovery authority evidence pin differs: " + field)
+            elif host.get("inner") != prior or host.get("error") is not None or host.get("timed_out") is not False or host.get("source_unchanged") is not True:
+                raise ValueError("Prior host wrapper was not terminal and fully restored")
+            if prior.get("source_unchanged") is not True or prior.get("private_fully_restored") is not True:
                 raise ValueError("Prior run was not terminal and fully restored")
             baseline_only = prior.get("results") == [] and prior.get("status") == "INFRASTRUCTURE_FAILURE" and prior.get("error") == "ValueError('Baseline failed/changed inventory; no mutation execution permitted')"
             if baseline_only:
-                if origin.get("baseline_only_restored_attestation") is not True or host.get("exit") != 3:
+                if origin.get("baseline_only_restored_attestation") is not True or (host is not None and host.get("exit") != 3):
                     raise ValueError("Interrupted baseline-only run needs explicit restored attestation")
-            elif prior.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or prior.get("completed_selected_rows") is not True or host.get("exit") != 0 or any(row.get("byte_exact_restored") is not True or row.get("whole_private_inventory_restored") is not True for row in prior.get("results", [])):
+            elif host is None or prior.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or prior.get("completed_selected_rows") is not True or host.get("exit") != 0 or any(row.get("byte_exact_restored") is not True or row.get("whole_private_inventory_restored") is not True for row in prior.get("results", [])):
                 raise ValueError("Prior mutation phase did not finish/restored inventory is uncertain")
-            if any(value != bundle["source_head"] for value in (prior.get("source_head"), prior_bundle.get("source_head"), prior_request.get("source_head"), host.get("source_head"))) or prior_bundle.get("source_manifest_sha256") != bundle["source_manifest_sha256"] or prior_bundle.get("source_archive_sha256") != manifest["archive_sha256"] or sha(artifact(origin["bundle"]).read_bytes()) != prior.get("bundle_sha256") or prior_request.get("bundle_sha256") != prior.get("bundle_sha256") or prior_bundle.get("source_files") != inv:
+            if any(value != bundle["source_head"] for value in (prior.get("source_head"), prior_bundle.get("source_head"), prior_request.get("source_head"))) or (host is not None and host.get("source_head") != bundle["source_head"]) or prior_bundle.get("source_manifest_sha256") != bundle["source_manifest_sha256"] or prior_bundle.get("source_archive_sha256") != manifest["archive_sha256"] or sha(artifact(origin["bundle"]).read_bytes()) != prior.get("bundle_sha256") or prior_request.get("bundle_sha256") != prior.get("bundle_sha256") or prior_bundle.get("source_files") != inv:
                 raise ValueError("Prior bundle/source identity differs")
-            if any(value != inv for value in (prior_request.get("source_files_before"), host.get("source_files_after"), prior.get("private_postinstall_inventory"))) or prior.get("locks") != report["locks"]:
+            if any(value != inv for value in (prior_request.get("source_files_before"), prior.get("private_postinstall_inventory"))) or (host is not None and host.get("source_files_after") != inv) or prior.get("locks") != report["locks"]:
                 raise ValueError("Prior/current whole inventories or locks differ")
             if prior.get("environment") != report["environment"] or prior.get("native_runtime") != report["native_runtime"]:
                 raise ValueError("Prior/current native runtime or leg-B environment differs")
@@ -197,6 +216,8 @@ def reused_baselines(bundle: dict, manifest: dict, request: dict, report: dict, 
         if not isinstance(old, dict) or old.get("status") != "BASELINE_PASS" or classify(old, None, None) != "BASELINE_PASS":
             raise ValueError("Reuse is not an actual GREEN baseline")
         refs = declaration.get("artifacts", {})
+        if not isinstance(refs, dict) or set(refs) != {"import_proof", "gate_report", "junit_file", "log", "request"} or type(declaration.get("prior_pid")) is not int:
+            raise ValueError("Missing typed five-artifact/PID reuse declaration")
         proof, recorded_gate = read(artifact(refs["import_proof"])), read(artifact(refs["gate_report"]))
         child_request = read(artifact(refs["request"]))
         if proof != old["proof"] or recorded_gate != old["gate"] or junit(artifact(refs["junit_file"])) != old["junit"]:
@@ -276,7 +297,7 @@ def main() -> int:
         save(EVIDENCE / "results.json", report)
 
     def run_pytest(label, targets, target):
-        inside(Path("/scratch"), label).mkdir(mode=0o700, parents=True, exist_ok=False)
+        inside(Path("/scratch"), label).mkdir(parents=True, exist_ok=False)
         removed = clean_private_bytecode(WORK)
         proof_path, xml_path, gate_path, child_request = [EVIDENCE / (label + suffix) for suffix in (".imports.json", ".xml", ".gate.json", ".request.json")]
         for path in (proof_path, xml_path, gate_path, child_request):

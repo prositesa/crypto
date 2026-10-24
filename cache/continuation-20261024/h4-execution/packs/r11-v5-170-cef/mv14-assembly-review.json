@@ -1,0 +1,4384 @@
+{
+  "acceptance_complete": false,
+  "alias_acceptance_caveat": "Future native causal review must confirm actual named failures for retained original aliases/param witnesses before closing their obligations. A canonical parent failure alone does not establish every child primary failed; all raw original primary lists are available for that audit.",
+  "all180_READY_originals_covered_once_by_payload": true,
+  "all_201_originals_still_preserved_at_original_frozen_inputs": true,
+  "all_original_primary_lists_preserved": true,
+  "bundle_sha256": "8da0e25c873a68f29b49dd6c3d46bf7b83b4705175887a4a6aece5005be7a441",
+  "catalogue_sha256": "89725c6052556be5aeadf606af547eb50a572f70798fa62c6c89915840803aa2",
+  "counts": {
+    "READY_originals": 180,
+    "held_originals_excluded": 21,
+    "internal_alias_groups": 7,
+    "internal_alias_rows_collapsed": 10,
+    "new_named_witness_rows_same_payload": 4,
+    "new_relative_to_global_planned_payloads": 166,
+    "original_frozen_rows": 201,
+    "physical_trials": 170
+  },
+  "dedup_sha256": "c2538280b0225e62bf31e662cf1605f297c06ee4c3afcf1cbc90e0efa178ffd6",
+  "exact_source_review_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5a\\catalogue.json": "67bbdb2ed123fcf29f9973e10443b13cdc5d9a1ebb39616271a008d5b9356c2b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5a\\review.json": "db07a8db20d86d74c71ea8826d1cbd844f2866c6f2612f9dc60fc69ae8e3bb5b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5b\\catalogue.json": "5bb834997bf642162529f680b1bb94ca4c786a52427c82a3f72f56afaff539bf",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5b\\review.json": "e1689e94fc82025297fde6b7753f6134c87bfd10949b66b1f728dc9e6dff70fc"
+  },
+  "fresh_kill_credit": 0,
+  "groups": [
+    {
+      "canonical": "H4-R11-C8-LIQUIDATION-IN",
+      "original_primary_lists": {
+        "H4-R11-C8-LIQUIDATION-IN": [
+          "tests/unit/risk/test_engine_recheck.py::test_the_position_is_its_size_and_terms_not_the_liquidation_estimate"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-LIQUIDATION-IN"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_position_is_its_size_and_terms_not_the_liquidation_estimate"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_position_is_its_size_and_terms_not_the_liquidation_estimate"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "77438956099423c8b96db5f10b1147bdc71c25cdb1994f8592945c83a3baeaec"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[ceiling-set]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[ceiling-set]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[ceiling-set]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "e6d83fbc8e25608b33b756685b32a094db4907a308ad27cbb37b98f38d1b4e2e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-STEPS",
+      "original_primary_lists": {
+        "H4-R11-C8-STEPS": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-STEPS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "5d111db263145dd44e7bf0fc7f5ea78e6c14134678079bea4fe045e6b92833b8"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-SEQ-IN",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-SEQ-IN": [
+          "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[guard-refreshed]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-SEQ-IN"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[guard-refreshed]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[guard-refreshed]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "2c42adec139d5a89936e10c62d556fbc8faac88bff1384301aaa294e3fd915aa"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-INSTRUMENT",
+      "original_primary_lists": {
+        "H4-R11-C8-INSTRUMENT": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-state]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-INSTRUMENT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-state]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-state]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "58ccadebf61645aa74d1f31bcddb9892a818c8d805da90e9066d5de3e580b800"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-INSTRUMENT-TIME-IN",
+      "original_primary_lists": {
+        "H4-R11-C8-INSTRUMENT-TIME-IN": [
+          "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[instrument-reread]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-INSTRUMENT-TIME-IN"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[instrument-reread]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[instrument-reread]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "e4d2fc9238da9d964edb5e18821ccf4b722664c6da67271001bc1b8e320b6ab3"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-ALWAYS",
+      "original_primary_lists": {
+        "H4-R11-C8-ALWAYS": [
+          "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[unchanged]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-ALWAYS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[unchanged]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[unchanged]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "03cc3613044a88dc6b57d8cd429c8e5c08af2fa40fda0cd65266b054daecd035"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-UNCOMPARABLE-KEPT",
+      "original_primary_lists": {
+        "H4-R11-C8-UNCOMPARABLE-KEPT": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_cannot_be_compared_is_not_kept"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-UNCOMPARABLE-KEPT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_cannot_be_compared_is_not_kept"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_cannot_be_compared_is_not_kept"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "a7322853d658ea3e8e358c3c071e1c7581124c794152199de87b9523f5d62e7e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-MISSING-LIMITS-KEPT",
+      "original_primary_lists": {
+        "H4-R11-C8-MISSING-LIMITS-KEPT": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-limits]",
+          "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-policy]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-MISSING-LIMITS-KEPT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-limits]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-policy]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-limits]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-policy]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "637c9fbae532e481a21a5b9120eaefa7142968e8a754d182fa4b74e53de6eb48"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-D10",
+      "original_primary_lists": {
+        "H4-R11-C8-D10": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-no-move]",
+          "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-limit-moved]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-D10"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-no-move]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-limit-moved]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-no-move]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-limit-moved]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "080c859a30b87338149d8e1dbea4beb9ecf544b901d10b15b4c8aedae0b444b8"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-EXPIRED-KEPT",
+      "original_primary_lists": {
+        "H4-R11-C8-EXPIRED-KEPT": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-EXPIRED-KEPT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "d9fa25369d933290f191d5d4824e397fb41f07683cf69c1f7360760490986916"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-NOT-EXCLUDED",
+      "original_primary_lists": {
+        "H4-R11-C8-NOT-EXCLUDED": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-NOT-EXCLUDED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "9e23b6046370ed652c95ca8890ca7c699c4bd5259f18fd6f2d2dd4f819972d22"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-PROJECTION-UNCHECKED",
+      "original_primary_lists": {
+        "H4-R11-C8-PROJECTION-UNCHECKED": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-PROJECTION-UNCHECKED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "7c56aecaeb6a2e63f4a232aa1e98d62bfba408e63a397590b4464d51111875a6"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-PRIOR-ANY",
+      "original_primary_lists": {
+        "H4-R11-C8-PRIOR-ANY": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[dry-run]",
+          "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[other-intent]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-PRIOR-ANY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[dry-run]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[other-intent]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[dry-run]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[other-intent]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "54bb38102de164132d754ce227aec350f5f83b84c7ad6fd6eb5c813e268b6c0a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-NOT-EXECUTABLE",
+      "original_primary_lists": {
+        "H4-R11-C8-NOT-EXECUTABLE": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged",
+          "tests/unit/risk/test_engine_recheck.py::test_a_committed_reduction_returns_unchanged_without_the_lock"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-NOT-EXECUTABLE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_committed_reduction_returns_unchanged_without_the_lock",
+        "tests/unit/risk/test_engine_recheck.py::test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_committed_reduction_returns_unchanged_without_the_lock",
+        "tests/unit/risk/test_engine_recheck.py::test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "99a0e4934cb6d1b54237cd6c450a06779f70d05dc220d42b218f080b2225fddd"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-NO-SUCCESSOR",
+      "original_primary_lists": {
+        "H4-R11-C8-NO-SUCCESSOR": [
+          "tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-NO-SUCCESSOR"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "a560bf806e299d9514df52786c9bb73819dbebc9f1b0272d6ca9a853d140f9fa"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-NO-LOCK",
+      "original_primary_lists": {
+        "H4-R11-C8-NO-LOCK": [
+          "tests/unit/risk/test_engine_recheck.py::test_gathered_rechecks_of_one_prior_commit_one_replacement"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-NO-LOCK"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_gathered_rechecks_of_one_prior_commit_one_replacement"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_gathered_rechecks_of_one_prior_commit_one_replacement"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "e974a3234249df8c0f95d5ef11bb508bcd4ddbad8ce823af926c3b95ca6a8e48"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-ROOT-UNCHECKED",
+      "original_primary_lists": {
+        "H4-R11-C8-ROOT-UNCHECKED": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-ROOT-UNCHECKED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "4a2589e71649c224d9d419c7cd7bf5c7e939ea8b1c3011169db0bd8f57d40aa3"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-FAULT-UNDER",
+      "original_primary_lists": {
+        "H4-R11-C8-FAULT-UNDER": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-FAULT-UNDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "529d8b13846cf333057336ebb97739ab46119de9f7a7c0944606768147a33fdd"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-CASH-UNDER",
+      "original_primary_lists": {
+        "H4-R11-C8-CASH-UNDER": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_cash_refusal_of_the_replacement_is_recorded_and_revokes_the_prior"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-CASH-UNDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_cash_refusal_of_the_replacement_is_recorded_and_revokes_the_prior"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_cash_refusal_of_the_replacement_is_recorded_and_revokes_the_prior"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "fa7c107749dc5a9592bd18bad032a58b8897f3b90b22e8f2c3277acf9a66c1aa"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-EXHAUST-UNDER",
+      "original_primary_lists": {
+        "H4-R11-C8-EXHAUST-UNDER": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-EXHAUST-UNDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "f142f6ab0f15c38a86d0908de41b4f3e20e85f0c6906ddc911b6a54a8e43f640"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-REDUCTION-UNDER",
+      "original_primary_lists": {
+        "H4-R11-C8-REDUCTION-UNDER": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0-under-lock]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-REDUCTION-UNDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0-under-lock]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0-under-lock]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "93df3de7594de2d6b5d7be5f5065c99994385da61f500fab616cab6b0ee284b2"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-REDUCTION-REFUSED",
+      "original_primary_lists": {
+        "H4-R11-C8-REDUCTION-REFUSED": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[4-under-lock]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-REDUCTION-REFUSED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[4-under-lock]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[4-under-lock]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "5318a6d7d24b837b84d0ac6d70473e13826c9afdd91fbc18a6f1d418cb4fc256"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-STORE-NO-REVOKE",
+      "original_primary_lists": {
+        "H4-R11-C8-STORE-NO-REVOKE": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-STORE-NO-REVOKE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "b42a7690beb31bebecd37c62eefc279703ea2928db1d0028d974e13c36a4eeb7"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-STORE-ANY-PRIOR",
+      "original_primary_lists": {
+        "H4-R11-C8-STORE-ANY-PRIOR": [
+          "tests/unit/risk/test_engine_recheck.py::test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-STORE-ANY-PRIOR"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "1d6a2a65b2d032727d04019ddfe7f046615c1fdec7bc9c6704f4afaaea2a9247"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-STORE-KEY",
+      "original_primary_lists": {
+        "H4-R11-C8-STORE-KEY": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-STORE-KEY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "a544eed3baef9f0500a2a16dacf697eabc2ac69eba31685ef81fa1156798f0c3"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-CASH-TWICE",
+      "original_primary_lists": {
+        "H4-R11-C8-CASH-TWICE": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_replacement_is_not_charged_the_hold_of_the_prior_it_revokes"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-CASH-TWICE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_replacement_is_not_charged_the_hold_of_the_prior_it_revokes"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_replacement_is_not_charged_the_hold_of_the_prior_it_revokes"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "9096484cffeb61e022623ead16db8d28f8f49cafef577af50b25613253227258"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-HOLD-RECEIPT",
+      "original_primary_lists": {
+        "H4-R11-C8-HOLD-RECEIPT": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_later_entry_proves_and_is_charged_the_replacement_hold"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-HOLD-RECEIPT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_later_entry_proves_and_is_charged_the_replacement_hold"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_later_entry_proves_and_is_charged_the_replacement_hold"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "0a8665a1a9a77e07b070aa6d2370f23b00989806d020bb4e48f4d7775cfc31e8"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-KILL",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-KILL": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-entry-blocked]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-KILL"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-entry-blocked]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-entry-blocked]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "f9dde4f4324a0a979fe6bd8d23f8f787cb65ea32dc02f7080d20f7c55eed73b4"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-AGE",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-AGE": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[guard-too-old]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-AGE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[guard-too-old]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[guard-too-old]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "ddb9d6f30aa4122baa941fa5eadc1bd465136691708b27b27f2ebfc25dc3f92e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-HALT",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-HALT": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[halt]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-HALT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[halt]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[halt]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "9959025f781f7e03428c7ab0d7e65ef253bf4c134fd812854a298ec3f087fca8"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-GLOBAL-LATCHES",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-GLOBAL-LATCHES": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[total-latch]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[sbox-unstable]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch-total]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-GLOBAL-LATCHES"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch-total]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[sbox-unstable]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[total-latch]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch-total]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[sbox-unstable]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[total-latch]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "70d81f85d14d14a05109297a4bce36934c4fe4a43f8b6b2b3567011b560ac64f"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-VENUE-FLAGS",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-VENUE-FLAGS": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[entry-blocked]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[unrestored]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[stale]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[daily-latch]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-VENUE-FLAGS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[daily-latch]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[entry-blocked]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[stale]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[unrestored]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[daily-latch]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[entry-blocked]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[stale]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[unrestored]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "4e9971ac8cd5edcbbc76f5f9e5a830e7ddd64b8d064f15ac7c06959e1cd82efd"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-REST-RAW",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-REST-RAW": [
+          "tests/unit/risk/test_engine_recheck.py::test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-REST-RAW"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "9956928df6877dbf0585751a5bf66021f5a894381e7419ab58f0053e52b2586f"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-REST-OFF",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-REST-OFF": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[drawdown-rest]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-REST-OFF"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[drawdown-rest]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[drawdown-rest]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "cfbff019014b6af711e8a0897aecb5b6e6ed1f3552b0403459aa38f643be9824"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-SWITCH-CANARY",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-SWITCH-CANARY": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[venue-switch]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[canary-evidence]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-SWITCH-CANARY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[canary-evidence]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[venue-switch]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[canary-evidence]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[venue-switch]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "a1c50a2f50aac97e3028e4a97c4dc4400706f1abe4e668a8976ce552bc575010"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-EVERY-VENUE",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-EVERY-VENUE": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[canary-active]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[withdrawal-permission]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-EVERY-VENUE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[canary-active]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[withdrawal-permission]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[canary-active]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[withdrawal-permission]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "a2038cfa2e3860ab56f7704211781e8c5b500edd4b3be12b0c8ca800f40d0782"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-POLICY-TERMS",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-POLICY-TERMS": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-policy]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[origin-canary-policy]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-POLICY-TERMS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-policy]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[origin-canary-policy]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-policy]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[origin-canary-policy]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "8eb78a2e4c4e810a3e6cf4f066cee92274a689e83e81d0ecfc3efcb79aaf60fe"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-KILL-SUB",
+      "original_primary_lists": {
+        "H4-R11-C8-KILL-SUB": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-day-latched]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-unrestored]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-KILL-SUB"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-day-latched]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-unrestored]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-day-latched]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-unrestored]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "e2b47077ab1ef023ea08835fe9a8ad22fbf3170e98f5b46e1cd3ecf205acebc2"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-SUB-GLOBAL",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-SUB-GLOBAL": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[guard-ceiling-set]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[fast-step]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-ceiling-set]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-fast-step]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-SUB-GLOBAL"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[fast-step]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[guard-ceiling-set]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-ceiling-set]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-fast-step]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[fast-step]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[guard-ceiling-set]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-ceiling-set]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-fast-step]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "c9de9603cbc2fde90af66465d61a74d6676a2c7650798c7d9357ac3040f703f5"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-GUARD-SUB-VENUE",
+      "original_primary_lists": {
+        "H4-R11-C8-GUARD-SUB-VENUE": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[daily-loss-step]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[drawdown-step]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[pending-daily]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[pending-drawdown]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[b3-daily-loss]",
+          "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[b3-drawdown]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-GUARD-SUB-VENUE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[b3-daily-loss]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[b3-drawdown]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[daily-loss-step]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[drawdown-step]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[pending-daily]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[pending-drawdown]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[b3-daily-loss]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[b3-drawdown]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[daily-loss-step]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[drawdown-step]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[pending-daily]",
+        "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[pending-drawdown]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "08a71d2bf0c5d6690c3a26a596213b200c1db143eee36c4698156523a20c21d6"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-INSTRUMENT-STATUS-ONLY",
+      "original_primary_lists": {
+        "H4-R11-C8-INSTRUMENT-STATUS-ONLY": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-filter]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-INSTRUMENT-STATUS-ONLY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-filter]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-filter]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "70d7633e6368be6146261c0e95fbc341395dc01b0c3f95aebd531536cbbe7344"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-SYMBOL-EXCLUDED",
+      "original_primary_lists": {
+        "H4-R11-C8-SYMBOL-EXCLUDED": [
+          "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[symbol-excluded]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-SYMBOL-EXCLUDED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[symbol-excluded]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[symbol-excluded]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "b4db793305cf431a26d7fdd7c2385bce4f7b7c3cce026cbaeb6320ce7d915493"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-D10-NARROW",
+      "original_primary_lists": {
+        "H4-R11-C8-D10-NARROW": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[RELEASED]",
+          "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[TERMINAL_PENDING_RECONCILIATION]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-D10-NARROW"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[RELEASED]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[TERMINAL_PENDING_RECONCILIATION]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[RELEASED]",
+        "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[TERMINAL_PENDING_RECONCILIATION]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "3091d93c86fc7719b002d3cbbda3ff86603fb1360190ab03bde82e913970f85a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-KEPT-ALL",
+      "original_primary_lists": {
+        "H4-R11-C8-KEPT-ALL": [
+          "tests/unit/risk/test_engine_recheck.py::test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-KEPT-ALL"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "a43622ba64d1491d1f2ce9c0ac7d4a0fa3bdb4485085bae4fbd12ed80de6b84f"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-PUBLICATION-UNDER",
+      "original_primary_lists": {
+        "H4-R11-C8-PUBLICATION-UNDER": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-PUBLICATION-UNDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "629724133c272a24a1b9b1e30eb40e0b1eb1783472697d65ef7d88c9bb49b4e4"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-LOCKFREE-UNDER",
+      "original_primary_lists": {
+        "H4-R11-C8-LOCKFREE-UNDER": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0-without-lock]"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-LOCKFREE-UNDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0-without-lock]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0-without-lock]"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "584fd574b3e8bdc14b7673ba8b6a40b967cf26ea287ccf4d9fb7c624b417b383"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-LOCKFREE-FAULT-UNDER",
+      "original_primary_lists": {
+        "H4-R11-C8-LOCKFREE-FAULT-UNDER": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_widening_whose_first_collection_fails_is_refused_under_the_recheck"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-LOCKFREE-FAULT-UNDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_whose_first_collection_fails_is_refused_under_the_recheck"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_whose_first_collection_fails_is_refused_under_the_recheck"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "c4763ede92efe7beb667ef194a2ae3cf074c6bcb125976e0ab511aa22d58d3a4"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-SUCCESSOR-ANY",
+      "original_primary_lists": {
+        "H4-R11-C8-SUCCESSOR-ANY": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once",
+          "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-SUCCESSOR-ANY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once",
+        "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once",
+        "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "fe9c63b13eff641cee931ad49d13b28e2b2e1de5ca40ed7c3d90286afd940448"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-SUCCESSOR-PHASE",
+      "original_primary_lists": {
+        "H4-R11-C8-SUCCESSOR-PHASE": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-SUCCESSOR-PHASE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "0cb59d56b0f29c3ecadafba4ab6395fc019a35279d4e94796654582dc2a8661f"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-NOT-DUE",
+      "original_primary_lists": {
+        "H4-R11-C8-NOT-DUE": [
+          "tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-NOT-DUE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "41841b84d630532eb46435d5ce37845ebeb9976aa0f8991e972cdb8b80eca3cb"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-EXPIRE-FIRST",
+      "original_primary_lists": {
+        "H4-R11-C8-EXPIRE-FIRST": [
+          "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-EXPIRE-FIRST"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "cb12443a51bf4b0c778a33b242499d4e2cc054a05b671a4598055ae3d6528a21"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-NO-EXPIRY-ON-MOVE",
+      "original_primary_lists": {
+        "H4-R11-C8-NO-EXPIRY-ON-MOVE": [
+          "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-NO-EXPIRY-ON-MOVE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write"
+      ],
+      "target_key": [
+        "src/trader/risk/engine.py",
+        "5c14fd1fe001ffef77b71372f85555c47f51df367dc534361ba986bf624031e5"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C8-STORE-CONTENT",
+      "original_primary_lists": {
+        "H4-R11-C8-STORE-CONTENT": [
+          "tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id"
+        ]
+      },
+      "originals": [
+        "H4-R11-C8-STORE-CONTENT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "1f7e3a3bc3afb27305485de27907f1c6e0f7d2ad752aa480af62db3831fb52d0"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-CONFIGURED",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-CONFIGURED": [
+          "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+          "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-CONFIGURED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+        "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+        "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "6d9f0cefd4bf3b1d4d2c50a7040dfe299f5c7d88eaffda5766d506543c2ff6bf"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-NO-SOURCE",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-NO-SOURCE": [
+          "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics",
+          "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-NO-SOURCE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics",
+        "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics",
+        "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "fc9d90a3d0c33c84e2605a88fde21ac4c2e0de52fff6a9a738281504cfca2d69"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-TYPE",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-TYPE": [
+          "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-TYPE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "da24be27675018158edf4f4cbc2ebbd18dc681ed13876c6989edc1531f29fbb8"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-METHOD",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-METHOD": [
+          "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-METHOD"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "1bdc43d0e7cf3c33b792ecdfd3d87366940959a46e2f73eb8c6770f2189f1fee"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-GRAPH-METHOD",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-GRAPH-METHOD": [
+          "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-GRAPH-METHOD"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "1ffb96be8cddf3e7a01977d016bf1f2f04cf2515a9c1b3a827b05049f40b5331"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-MOVED",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-MOVED": [
+          "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads",
+          "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-MOVED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads",
+        "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads",
+        "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "9b58d6a82035cc5ebc4d8d620e893d476d4fc5d7ccb1b81ad1cc5d405f7bda62"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-MAPPINGS",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-MAPPINGS": [
+          "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-MAPPINGS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "72d2dd6fee6e92b97fad450308c7d2d8152614cf0978d1b0ccee5c21d46252ba"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-G3-CTOR",
+      "original_primary_lists": {
+        "H4-R11-C9A-G3-CTOR": [
+          "tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-G3-CTOR"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent"
+      ],
+      "target_key": [
+        "src/trader/risk/inputs.py",
+        "8b2aeeeb6479cece4a3cc32e9e2faa36f70c0a50b295f270245a3f483566372d"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-P-SCOPE",
+      "original_primary_lists": {
+        "H4-R11-C9A-P-SCOPE": [
+          "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity",
+          "tests/unit/risk/test_portfolio.py::test_metrics_are_the_l0_book_metrics_of_the_book_and_change_nothing"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-P-SCOPE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity",
+        "tests/unit/risk/test_portfolio.py::test_metrics_are_the_l0_book_metrics_of_the_book_and_change_nothing"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity",
+        "tests/unit/risk/test_portfolio.py::test_metrics_are_the_l0_book_metrics_of_the_book_and_change_nothing"
+      ],
+      "target_key": [
+        "src/trader/risk/portfolio.py",
+        "50aa26fb592badc3c3776c5ff0ed84623aa3d0641fca1f7222cabee219f00585"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-P-EQUITY",
+      "original_primary_lists": {
+        "H4-R11-C9A-P-EQUITY": [
+          "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-P-EQUITY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity"
+      ],
+      "target_key": [
+        "src/trader/risk/portfolio.py",
+        "68ef175c84011b5aabaaaab93ec7fa240bfb2d55bb74eb2d35e318265448effe"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-P-COLLATERAL",
+      "original_primary_lists": {
+        "H4-R11-C9A-P-COLLATERAL": [
+          "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-P-COLLATERAL"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+      ],
+      "target_key": [
+        "src/trader/risk/portfolio.py",
+        "9c9e163a81b322f4587625980109b7540803f40c82964c08baf158df6262dd57"
+      ]
+    },
+    {
+      "canonical": "H4-R11-C9A-P-IDENTITY",
+      "original_primary_lists": {
+        "H4-R11-C9A-P-IDENTITY": [
+          "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+        ]
+      },
+      "originals": [
+        "H4-R11-C9A-P-IDENTITY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+      ],
+      "target_key": [
+        "src/trader/risk/portfolio.py",
+        "01856d8cb0deded34580f09f60fd742086cacd369f1fe7fe8c4b8df55a767bc8"
+      ]
+    },
+    {
+      "canonical": "H4-R11-R8-M51",
+      "original_primary_lists": {
+        "H4-R11-R8-M51": [
+          "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]",
+          "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+        ]
+      },
+      "originals": [
+        "H4-R11-R8-M51"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record",
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_state.py",
+        "5336821a034fd1a2dee9719d1c254face8f24f173262e925331f56ed31b4f126"
+      ]
+    },
+    {
+      "canonical": "H4-R11-R8-M54",
+      "original_primary_lists": {
+        "H4-R11-R8-M54": [
+          "tests/unit/risk/test_resume_app.py::test_a_guard_source_trip_is_never_cleared_by_the_driver"
+        ]
+      },
+      "originals": [
+        "H4-R11-R8-M54"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_guard_source_trip_is_never_cleared_by_the_driver"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_guard_source_trip_is_never_cleared_by_the_driver"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_state.py",
+        "92f781643e17cdddf871b76f7ae579c5565a4ad9b462e1998a8f8df2af6b6780"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-ACTOR",
+      "original_primary_lists": {
+        "H4-R11-P415-ACTOR": [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-ACTOR"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "03f176a62730d7da4823f48416817b10ab74a7e81bbca8c32229aff3565f0513"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-HOLDING-NOW",
+      "original_primary_lists": {
+        "H4-R11-P415-HOLDING-NOW": [
+          "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-HOLDING-NOW"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "55217bc9accce7b4919fb2b90bc922b0789a966b6088fde6aa34a169ce082f5b"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-HOLDING-STORED",
+      "original_primary_lists": {
+        "H4-R11-P415-HOLDING-STORED": [
+          "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-HOLDING-STORED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "ad66538c63101a878764783ffec5dde9483315d9c3722cbdc42366bfcef5364c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-WINDOW-RESTART",
+      "original_primary_lists": {
+        "H4-R11-P415-WINDOW-RESTART": [
+          "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-WINDOW-RESTART"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "96316ffcbf42f6ef0ab77405ddbfc8bf39d559c7983f9e59ba697909c2f68a09"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-WINDOW-NEXT-CLEAR",
+      "original_primary_lists": {
+        "H4-R11-P415-WINDOW-NEXT-CLEAR": [
+          "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-WINDOW-NEXT-CLEAR"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "de197e44af0103d68cb38b620de003db66fa02488cc0b1696ba1c51c496e7596"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-WINDOW-UNKNOWN",
+      "original_primary_lists": {
+        "H4-R11-P415-WINDOW-UNKNOWN": [
+          "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-WINDOW-UNKNOWN"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "30302ccf57f5bb0b68fc4c4aa1a9bf25885706e72df23c82275bbee82a6f5384"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-WINDOW-STORED",
+      "original_primary_lists": {
+        "H4-R11-P415-WINDOW-STORED": [
+          "tests/unit/risk/test_resume_app.py::test_the_driver_window_never_starts_before_the_stored_clean_timer"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-WINDOW-STORED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_driver_window_never_starts_before_the_stored_clean_timer"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_driver_window_never_starts_before_the_stored_clean_timer"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "0e9239a6a4544854f4e9aac801793918d9093aceea78160106ae60f872b72194"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-RECONCILED",
+      "original_primary_lists": {
+        "H4-R11-P415-RECONCILED": [
+          "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume",
+          "tests/unit/risk/test_resume_app.py::test_each_venue_resumes_on_its_own_conditions"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-RECONCILED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume",
+        "tests/unit/risk/test_resume_app.py::test_each_venue_resumes_on_its_own_conditions"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume",
+        "tests/unit/risk/test_resume_app.py::test_each_venue_resumes_on_its_own_conditions"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "0ca13e1daaa432ed1f3d8f7ee08b2e6a0a5f1b5a1bc9b319222560381b74e765"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-FLAT",
+      "original_primary_lists": {
+        "H4-R11-P415-FLAT": [
+          "tests/unit/risk/test_resume_app.py::test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-FLAT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "8161d11e1cd32a68a56c719c51189b74a4ee9407308a0431b7c60ae6ef65cc4b"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-AGGREGATE",
+      "original_primary_lists": {
+        "H4-R11-P415-AGGREGATE": [
+          "tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-AGGREGATE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "e5ae5801427af7583ded4f46962d4e72908d37ae89b5c7757d7f9d5fce8b9f5d"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-AGGREGATE-UNKNOWN",
+      "original_primary_lists": {
+        "H4-R11-P415-AGGREGATE-UNKNOWN": [
+          "tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-AGGREGATE-UNKNOWN"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "3604021f72b34a1d9eba07f6b4e8a400c70cec868f3a3a2cb5f2766dc29e625f"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-BRAIN-IGNORED",
+      "original_primary_lists": {
+        "H4-R11-P415-BRAIN-IGNORED": [
+          "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-BRAIN-IGNORED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "b33aeae3c7a9c9470cae8805f1b4c2befadc86ed9f4dde99c564d216f2fd9a03"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-BRAIN-FAILURE",
+      "original_primary_lists": {
+        "H4-R11-P415-BRAIN-FAILURE": [
+          "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-BRAIN-FAILURE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "902c7616e168d51f65bb235a3b6349919c137ea1c8f1eb885668ce80b366816b"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-BRAIN-TRUTHY",
+      "original_primary_lists": {
+        "H4-R11-P415-BRAIN-TRUTHY": [
+          "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-BRAIN-TRUTHY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "0398876fdd10f637b1cb6de4aad258f24f59ac5c1c564fd1641e5f3f55ccc8b4"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-GUARD-ALL-ACTORS",
+      "original_primary_lists": {
+        "H4-R11-P415-GUARD-ALL-ACTORS": [
+          "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-GUARD-ALL-ACTORS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "437773db4c6a36b7baa74015cf95c239ae9a90ae8b9e0d031bbc7b1d539b7542"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-MULTI-SLOT",
+      "original_primary_lists": {
+        "H4-R11-P415-MULTI-SLOT": [
+          "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-MULTI-SLOT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "70f6af6014ac8ce517219d3540b7d281ae002b16ac61a2532ee00f472309aa0e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-NOTICE-TEXT",
+      "original_primary_lists": {
+        "H4-R11-P415-NOTICE-TEXT": [
+          "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-NOTICE-TEXT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "859e9cbe6676e3ac814f9531b762fd9e90279d2865d36faa3315705244d9fe92"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-LOCK",
+      "original_primary_lists": {
+        "H4-R11-P415-LOCK": [
+          "tests/unit/risk/test_resume_app.py::test_a_resume_waits_for_the_book_admission_lock[run]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-LOCK"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_waits_for_the_book_admission_lock[run]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_waits_for_the_book_admission_lock[run]"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "ff27a7355b0b59ab2bc72b63238772e4b1f46ed37515e7d0f4081bfabb2b44f7"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-LOCK-ACT",
+      "original_primary_lists": {
+        "H4-R11-P415-LOCK-ACT": [
+          "tests/unit/risk/test_resume_app.py::test_a_resume_waits_for_the_book_admission_lock[act]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-LOCK-ACT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_waits_for_the_book_admission_lock[act]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_resume_waits_for_the_book_admission_lock[act]"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "de2949045581d47ac77c8497e02c5dc86be3fd8cc27bd2ee6a03aae67b7e28ff"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-ATTEMPTS-BOUND",
+      "original_primary_lists": {
+        "H4-R11-P415-ATTEMPTS-BOUND": [
+          "tests/unit/risk/test_resume_app.py::test_every_lost_race_holds_the_trip_and_publishes_nothing"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-ATTEMPTS-BOUND"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_every_lost_race_holds_the_trip_and_publishes_nothing"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_every_lost_race_holds_the_trip_and_publishes_nothing"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "4f92dc4822d6a06fee845e0d8a2a0c9e49e943e4def52c337bd3d916bf6f5a7c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-VANISHED",
+      "original_primary_lists": {
+        "H4-R11-P415-VANISHED": [
+          "tests/unit/risk/test_resume_app.py::test_a_trip_released_by_a_competitor_is_held_as_unknown"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-VANISHED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_trip_released_by_a_competitor_is_held_as_unknown"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_trip_released_by_a_competitor_is_held_as_unknown"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "f179e733b0c7a707f1ecd01d25bef4a2fb77ed0e26707fa0382d20c005252310"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-NOTICE-DROPPED",
+      "original_primary_lists": {
+        "H4-R11-P415-NOTICE-DROPPED": [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-NOTICE-DROPPED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "d6d417b27feab4b46d7bbdcb68dcd59d3ebe63f624b04896a867592804ee8251"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-UNDELIVERED-LOST",
+      "original_primary_lists": {
+        "H4-R11-P415-UNDELIVERED-LOST": [
+          "tests/unit/risk/test_resume_app.py::test_a_refused_notice_keeps_the_committed_resume_and_its_notice"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-UNDELIVERED-LOST"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_refused_notice_keeps_the_committed_resume_and_its_notice"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_refused_notice_keeps_the_committed_resume_and_its_notice"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "d9ff298789c4e7b372fae92eef3ab382bbb71704865b031aa1a7c1b7f37d52fb"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-UNIT-REFUSED",
+      "original_primary_lists": {
+        "H4-R11-P415-UNIT-REFUSED": [
+          "tests/unit/risk/test_resume_app.py::test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-UNIT-REFUSED"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "d23c6035f68dcd58588fb85534d12e20350459b693eb2986ed26c2d47cbcb571"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-COUNT",
+      "original_primary_lists": {
+        "H4-R11-P415-COUNT": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-COUNT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "5be8a3e293c8d5091bfc3d98992681038e082f3836a6b7a64b27b1768f47680e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-JOURNAL",
+      "original_primary_lists": {
+        "H4-R11-P415-JOURNAL": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-JOURNAL"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "cd0f0296e29614b63a95d32a903e877f0d65c28c5f4e36836f73533370ef0712"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-LATCH-SET",
+      "original_primary_lists": {
+        "H4-R11-P415-LATCH-SET": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-LATCH-SET"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "f97686f78b264377397c1cefc76fe5f172a035bdddc0d4c99eaf9ccc08444499"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-LATCH-CHECK",
+      "original_primary_lists": {
+        "H4-R11-P415-LATCH-CHECK": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-LATCH-CHECK"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "002c72ffdb339a8a5cd1879f1ad53f01b06ac4978953f2ff37a5591dc1123a51"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-LATCH-CLEAR-ANY",
+      "original_primary_lists": {
+        "H4-R11-P415-LATCH-CLEAR-ANY": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-LATCH-CLEAR-ANY"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "03ddfd8da97c994ef615548f635de293a3d8432866e15b667037849f4919f272"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-LATCH-CLEAR-NEVER",
+      "original_primary_lists": {
+        "H4-R11-P415-LATCH-CLEAR-NEVER": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-LATCH-CLEAR-NEVER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "6d7e98630b2f4323d7d35dfbab8956a5297357c22d262aa6e533f30fc5558aea"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-LATCH-UNREAD",
+      "original_primary_lists": {
+        "H4-R11-P415-LATCH-UNREAD": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-LATCH-UNREAD"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/resume.py",
+        "f554e7cd606b14653ac10166a0c878cb1162cc4600171c596da57c8c5f900ee3"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-HEAD",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-HEAD": [
+          "tests/unit/risk/test_resume_app.py::test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-HEAD"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "18f75fea9be511f56de7726eedf81d9a6efa0a86025eb5002cd403a57089ce90"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-TAP-KIND",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-TAP-KIND": [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-TAP-KIND"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "e7a8c305afab25e5894c4e68aeb62aee34acaa7f95cba46f550da769275e3f9a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-RELEASES",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-RELEASES": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+        ],
+        "H4-R11-P415-STORE-RELEASES-DOUBLE-RELEASE": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]"
+        ],
+        "H4-R11-P415-STORE-RELEASES-KEPT-TRIP": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]"
+        ],
+        "H4-R11-P415-STORE-RELEASES-PHANTOM-RELEASE": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-RELEASES",
+        "H4-R11-P415-STORE-RELEASES-KEPT-TRIP",
+        "H4-R11-P415-STORE-RELEASES-PHANTOM-RELEASE",
+        "H4-R11-P415-STORE-RELEASES-DOUBLE-RELEASE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]",
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]",
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "88a41b2a5d9a8e7cbcd08995367b4671b0505ed0a24cea9128dcb1d40da0bf43"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-ENGAGES",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-ENGAGES": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+        ],
+        "H4-R11-P415-STORE-ENGAGES-ENGAGE-ABSENT": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage absent]"
+        ],
+        "H4-R11-P415-STORE-ENGAGES-ENGAGE-STANDING": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage standing]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-ENGAGES",
+        "H4-R11-P415-STORE-ENGAGES-ENGAGE-STANDING",
+        "H4-R11-P415-STORE-ENGAGES-ENGAGE-ABSENT"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage absent]",
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage standing]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "7890a9114c8a0f13c37a88b7e108b15a111b503e64112dcaec8bf10425a2733c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-CHAIN",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-CHAIN": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[broken chain]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-CHAIN"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[broken chain]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[broken chain]"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "7e9fddd7902bce62418ddbca11d735d64f81cd6a96cb33fb4fa36ec65b492ffc"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-ORDER",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-ORDER": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[state before event]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-ORDER"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[state before event]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[state before event]"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "dc480c6a9f9e4cb3488c194e05b939583b3742d1679ea6a0af2967df17b82fd4"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-FOREIGN",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-FOREIGN": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign event]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-FOREIGN"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign event]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign event]"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "ad7f52f2fcafd8c6eb075c31da0c07b52cc672db8c120fcbfe387968792ed732"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-EVENT-TYPE",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-EVENT-TYPE": [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign kind]"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-EVENT-TYPE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign kind]"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign kind]"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "314ffae4c73e1840ad7de6ede59ad00e7b8951277b75275de82c7570254d160b"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-INLOCK-CAS",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-INLOCK-CAS": [
+          "tests/unit/risk/test_resume_app.py::test_a_state_unit_loses_a_race_after_its_validation"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-INLOCK-CAS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_state_unit_loses_a_race_after_its_validation"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_state_unit_loses_a_race_after_its_validation"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "eb40aae1af37417337a27606e875ebf196f262a57d344a1217930e6ca264409f"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-HOLDS",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-HOLDS": [
+          "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-HOLDS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "7d80f6f40487ad2e0086f33ea987cbcaa4673a1da676be450aa29d6990239ef2"
+      ]
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-RECEIPTS",
+      "original_primary_lists": {
+        "H4-R11-P415-STORE-RECEIPTS": [
+          "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+        ]
+      },
+      "originals": [
+        "H4-R11-P415-STORE-RECEIPTS"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+      ],
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "924e210f9356c164b80f7c56a7309765490ee1e683014c50df470e05c9bfcdc1"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M01",
+      "original_primary_lists": {
+        "H4-R11-G1-M01": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+          "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw",
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+        ],
+        "H4-R11-G1-M01-E2E": [
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M01",
+        "H4-R11-G1-M01-E2E"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code",
+        "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw",
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code",
+        "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw",
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "736fd119afc2a70960ce7ad636b5530194b8e3f0661c4d6ee77e6f42cab71277"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M02",
+      "original_primary_lists": {
+        "H4-R11-G1-M02": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M02"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "5f72d4e349c3ee80d78fa8de83b7bed0f29b6008e0872366aadb231836c3fba4"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M03",
+      "original_primary_lists": {
+        "H4-R11-G1-M03": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M03"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "d3a5835270d1e7986a789ac2fca2fe9a26371e5febd97efcb7354a2a5c767836"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M04",
+      "original_primary_lists": {
+        "H4-R11-G1-M04": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M04"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "61e9149271d08f547e58bd4ae407944fc60feb3c89c4fb8586ecb7eda24e7a8e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M05",
+      "original_primary_lists": {
+        "H4-R11-G1-M05": [
+          "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M05"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "1ea26963abb4f8f800ee68bcc72ba3df51a6f4e93e46675c862c158106f78898"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M06",
+      "original_primary_lists": {
+        "H4-R11-G1-M06": [
+          "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M06"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "c08f1db8e8add6b2bda24407fd59a9b2e5410641530eecce626a16aa47a2fe03"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M07",
+      "original_primary_lists": {
+        "H4-R11-G1-M07": [
+          "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M07"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "1652d93740c6cf7cdf7183284fbe8f54dee6e8f3799d1a6b08faf111156980af"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M08",
+      "original_primary_lists": {
+        "H4-R11-G1-M08": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M08"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "8152e23244319968150d5388e6c672d72becdb927880e6836e4726717e9aa3c8"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M09",
+      "original_primary_lists": {
+        "H4-R11-G1-M09": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M09"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "2e181a4559f6d5a79aa34cbafd51049b051f1e00aad92eec39ea797952f11d37"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M10",
+      "original_primary_lists": {
+        "H4-R11-G1-M10": [
+          "tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M10"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "a8ab83fee2c4453d329b0e8dbf4e9213943c1eb8d0e67d5b2ccd7a698aa50e55"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M11",
+      "original_primary_lists": {
+        "H4-R11-G1-M11": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_bound_cites_the_table_the_book_sizes_on"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M11"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_cites_the_table_the_book_sizes_on"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_cites_the_table_the_book_sizes_on"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "ff8ee9e6842fbb8139b995a99e81e024888cffc99287dd37df16e622df00109d"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M12",
+      "original_primary_lists": {
+        "H4-R11-G1-M12": [
+          "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M12"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "6a96bc55afa2abc97c3361290d8d7fa773d0bbb305d1090c8af34b5c6966980c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M13",
+      "original_primary_lists": {
+        "H4-R11-G1-M13": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+        ],
+        "H4-R11-G1-M13-E2E": [
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M13",
+        "H4-R11-G1-M13-E2E"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+        "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M14",
+      "original_primary_lists": {
+        "H4-R11-G1-M14": [
+          "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M14"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "0f096c01f3d4951fb88a1cd5eab1341740fedd296e4032ae37af92df24456d16"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M15",
+      "original_primary_lists": {
+        "H4-R11-G1-M15": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_bound_is_stamped_by_one_owned_reading_after_its_operands"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M15"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_is_stamped_by_one_owned_reading_after_its_operands"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_is_stamped_by_one_owned_reading_after_its_operands"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "8407483549fad8846b891138c14e1369e72327c412769be2d70240b058053821"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M16",
+      "original_primary_lists": {
+        "H4-R11-G1-M16": [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_bound_serves_one_non_live_book_through_its_ports"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M16"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_serves_one_non_live_book_through_its_ports"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_bound_serves_one_non_live_book_through_its_ports"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "4131292c8533cbbb1988c29605d799cb57d7875d00b5470e3135d0973b06ee6e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-W02",
+      "original_primary_lists": {
+        "H4-R11-G1-W02": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-W02"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "2d39eb2e041226972ffea7386062f95b935b369606f369954d1728868b882b6c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-W03",
+      "original_primary_lists": {
+        "H4-R11-G1-W03": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-W03"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "3e9f23c55cbfdf39fed13e2d9764885d47565dcd9930f9766d1681bea3e40358"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-W04",
+      "original_primary_lists": {
+        "H4-R11-G1-W04": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-W04"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "4b12df3a4f369be7458b8de542cb6968c867a8c02145fb35275fdc77ca1b4ea7"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-W05",
+      "original_primary_lists": {
+        "H4-R11-G1-W05": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-W05"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "6b372f9df9f83debf7d7755086324f1d1aa313b9b65ab2e0640452a61b459c58"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M17",
+      "original_primary_lists": {
+        "H4-R11-G1-M17": [
+          "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+        ],
+        "H4-R11-G1-M17-WIRE": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M17",
+        "H4-R11-G1-M17-WIRE"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect",
+        "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect",
+        "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "2cb91e6f4553d4adf4dffe9125c520e50a44bb159d0b2ddd386a62d03b958536"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M18",
+      "original_primary_lists": {
+        "H4-R11-G1-M18": [
+          "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M18"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "625739c486f1134428fc9bc0a34e9b6bf97ae06003b25ed91d1c1deb2230f283"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G1-M19",
+      "original_primary_lists": {
+        "H4-R11-G1-M19": [
+          "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+        ]
+      },
+      "originals": [
+        "H4-R11-G1-M19"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+      ],
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "890e6c5095ffea2e8bebee20171c939696ab89b67e1372e620fea68fe11e4669"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M15",
+      "original_primary_lists": {
+        "H4-R11-G2-M15": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M15"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "c562ae70fc0677660aba0db549faa67c00f15d87dfe1d6a4d75c929b55e54aa6"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M16",
+      "original_primary_lists": {
+        "H4-R11-G2-M16": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M16"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "f01b10cb8793052d9c6653ca3c719cec4471873223cae62714d453965041a61e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M17",
+      "original_primary_lists": {
+        "H4-R11-G2-M17": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M17"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "bf06682666d2dc1df32d112f68c0b86258531da2ebd8c1c7a1ca20a8155ecf96"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M01",
+      "original_primary_lists": {
+        "H4-R11-G2-M01": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M01"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "5508ce3eb292d97a6e52176253eddf3f30911701aa703bfb33609d102989fdf9"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M02",
+      "original_primary_lists": {
+        "H4-R11-G2-M02": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M02"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "a81091149fdf3a5637b76ebfa46378e3778731ae470ef8862aea36af83ae95af"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M03",
+      "original_primary_lists": {
+        "H4-R11-G2-M03": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M03"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "6918d9923eb1909a13707a14cc281520f048e6b4df1db424e84c5ab6dcd14c4a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M04",
+      "original_primary_lists": {
+        "H4-R11-G2-M04": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M04"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "2d3fc04164428111effb41a990be5d83fe2e34bfe82cd4b9f167f259d3513a8f"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M05",
+      "original_primary_lists": {
+        "H4-R11-G2-M05": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M05"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "b53d4425331ceed5b7d5b810957a75d5b97125df7dfb730509d3777479191c65"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M06",
+      "original_primary_lists": {
+        "H4-R11-G2-M06": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M06"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "30c5fd42681345a2e3b2951766567df018b88ff008b4cd9c1ab0708c05b57673"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M07",
+      "original_primary_lists": {
+        "H4-R11-G2-M07": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M07"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "d2021093437147e14829634510e774dbee83737aa7bf9c7a89822789c43b143a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M08",
+      "original_primary_lists": {
+        "H4-R11-G2-M08": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+        ],
+        "H4-R11-G2-M08-E2E": [
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M08",
+        "H4-R11-G2-M08-E2E"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "e334401530461841b5be7e61af6ae81d19dbdd8e900ba47ad01d8eb39d690b83"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M09",
+      "original_primary_lists": {
+        "H4-R11-G2-M09": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M09"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "43305baefaae0506c4e418f6ee299646e95d30d7d24c0ecd014a11c991891bd7"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M10",
+      "original_primary_lists": {
+        "H4-R11-G2-M10": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M10"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "b3de6a9843019a7d5e969ad3d926d6ddc9034c7ba9eda67c4757889b00be2b2e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M11",
+      "original_primary_lists": {
+        "H4-R11-G2-M11": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+        ],
+        "H4-R11-G2-M11-E2E": [
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M11",
+        "H4-R11-G2-M11-E2E"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "ba0fb0408a31bf825d0671964b095d2795679cb580fa0a4f1bad2a570a851ad6"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M12",
+      "original_primary_lists": {
+        "H4-R11-G2-M12": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M12"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "6397e7ad6c9e89c67fbf024772d28ba14fd3bcaa1091d5de05ffa5feb56b20c6"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M13",
+      "original_primary_lists": {
+        "H4-R11-G2-M13": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M13"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "71ee0a4c38b3c95c76c7d9ee0929faf2e659010fd3b353964b43068ba610603a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-G2-M14",
+      "original_primary_lists": {
+        "H4-R11-G2-M14": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_refuses_settings_it_cannot_read"
+        ]
+      },
+      "originals": [
+        "H4-R11-G2-M14"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_refuses_settings_it_cannot_read"
+      ],
+      "runtime_tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_refuses_settings_it_cannot_read"
+      ],
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "541cb93bb0404a823c64e8e7f1cab9d6246ccfcf9bfd29f233d102affe92d32a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M3",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M3": [
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M3"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "6db3ed77845fc612d957d8b31bba5f7e9634a61ee6b43966642173f1a98aa8ee"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M4",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M4": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M4"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "10240e00e3c0318bb209303e4979618303d666f7e03cf7c422064ae3d290cd8c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M5",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M5": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M5"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "305ecd654360621e0c809c0b0ff88c36b83818e9386f6d2ef087fe1e51d0b3a2"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M6",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M6": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_an_authority_ref_absent_from_registered_authorities"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M6"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_an_authority_ref_absent_from_registered_authorities"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_an_authority_ref_absent_from_registered_authorities"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "85c7f5ab9f63659b60ea6a5c13c8d64bdf675059c569f84620cc6c7f7f13251c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M7",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M7": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M7"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "f4a72bfc103c2fb516bace004d14156a2c7e38a2425c1c6d5b45f83f54abb8c4"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M8",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M8": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_a_deadline_other_than_the_registered_one"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M8"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_a_deadline_other_than_the_registered_one"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_a_deadline_other_than_the_registered_one"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "0770027787edd8a9b753f2b526677686f8d9648571aadde72c132ccec492b4a6"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M9",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M9": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M9"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "73235f460797cdf949426306b4c465de68f2282847a77fe6cd4374057cb26e9e"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M10",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M10": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M10"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "ecc695d93279e1a24866b9584d54aa3ba25ac074fc21fdefa99c40e5c0c3a451"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M11",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M11": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M11"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "a27d59678eb37d55005e536bc1990c9fd86a54e3ca03750df080223676bb3b8a"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M12",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M12": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M12"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "1f95d57c5dafcd3728518fe0a7b51b5a8bde293155d8b779b7936ff09af06fdf"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M13",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M13": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M13"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "01b893ce01ac2a6cca9f1d3128c7e264e9e7498269261fa37b0a59f0e8ec8217"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M14",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M14": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M14"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "a831eb11bd5a4645927999fe27712cc34c767d88de1910e0ae73e715517479e5"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M15",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M15": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M15"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "3da6194038807ad621077048bb26fce0c341d6b2eb59c04ef5fb9e7819223253"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-M16",
+      "original_primary_lists": {
+        "H4-R11-AMD3-M16": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-M16"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "aaced4fe93e9fbdae65a726fa80f1de0e9ce73448e082b8bc4d860c1114fa85c"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-INV1",
+      "original_primary_lists": {
+        "H4-R11-AMD3-INV1": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-INV1"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "9659b344a2f77d2fbfb1f47d0cebd640f3c0687069f1ee969023ff53351a3310"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-INV2",
+      "original_primary_lists": {
+        "H4-R11-AMD3-INV2": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-INV2"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "b71d052ceb0daf6a202ff7fe415bf4d62f4238999230f357aa09984dc1f7d6d5"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-RV3b",
+      "original_primary_lists": {
+        "H4-R11-AMD3-RV3b": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-RV3b"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "811f931b2209f762a63bbbf2f1876f2b16fae514158c15315857839c8bb34f03"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-RV4b",
+      "original_primary_lists": {
+        "H4-R11-AMD3-RV4b": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-RV4b"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "7fa445a1413483e5f78dc606a55f725ad3c8622173dc7356a3b74821a9b1f408"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-RV5b",
+      "original_primary_lists": {
+        "H4-R11-AMD3-RV5b": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-RV5b"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "9566a79dcee8cb2ced1e4ac1a7939974e18db5d0e253d360cb18714da7656d43"
+      ]
+    },
+    {
+      "canonical": "H4-R11-AMD3-RV10b",
+      "original_primary_lists": {
+        "H4-R11-AMD3-RV10b": [
+          "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+        ]
+      },
+      "originals": [
+        "H4-R11-AMD3-RV10b"
+      ],
+      "payload_and_selector_union_exact": true,
+      "runtime_credit": 0,
+      "runtime_primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "runtime_tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "85d01d06471f4f155d37ee0e14e21a417d8da806e7c3e1fee3a3e5671c2bb60d"
+      ]
+    }
+  ],
+  "native_tests_mutants_imports_Docker_started_by_reviewer": 0,
+  "new_witness_reviews": [
+    {
+      "extra_unique_credit": 0,
+      "id": "H4-R11-R8-M51",
+      "new_witnesses": [
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record",
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]"
+      ],
+      "prior": [
+        {
+          "actual_mutation_trials": 0,
+          "actual_trial_statuses": [],
+          "id": "R8.R8-M51",
+          "native_run_status": "INFRASTRUCTURE_FAILURE",
+          "primary_nodes": [
+            "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+          ],
+          "run": "R0-R8-169-CEF",
+          "tests": [
+            "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+          ]
+        }
+      ],
+      "prior_original_witness_still_pending_if_no_trial": true,
+      "selected_for_actual_new_witness_execution": true,
+      "target_key": [
+        "src/trader_domain/risk_state.py",
+        "5336821a034fd1a2dee9719d1c254face8f24f173262e925331f56ed31b4f126"
+      ]
+    },
+    {
+      "extra_unique_credit": 0,
+      "id": "H4-R11-R8-M54",
+      "new_witnesses": [
+        "tests/unit/risk/test_resume_app.py::test_a_guard_source_trip_is_never_cleared_by_the_driver"
+      ],
+      "prior": [
+        {
+          "actual_mutation_trials": 0,
+          "actual_trial_statuses": [],
+          "id": "R8.R8-M54",
+          "native_run_status": "INFRASTRUCTURE_FAILURE",
+          "primary_nodes": [
+            "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+          ],
+          "run": "R0-R8-169-CEF",
+          "tests": [
+            "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+          ]
+        }
+      ],
+      "prior_original_witness_still_pending_if_no_trial": true,
+      "selected_for_actual_new_witness_execution": true,
+      "target_key": [
+        "src/trader_domain/risk_state.py",
+        "92f781643e17cdddf871b76f7ae579c5565a4ad9b462e1998a8f8df2af6b6780"
+      ]
+    },
+    {
+      "extra_unique_credit": 0,
+      "id": "H4-R11-AMD3-M3",
+      "new_witnesses": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "prior": [
+        {
+          "actual_mutation_trials": 1,
+          "actual_trial_statuses": [
+            "KILLED_CANDIDATE"
+          ],
+          "id": "H4-R9-R9-M02-028",
+          "native_run_status": "COMPLETED_NEEDS_PRIMARY_REVIEW",
+          "primary_nodes": [
+            "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond"
+          ],
+          "run": "R9-0431127",
+          "tests": [
+            "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond"
+          ]
+        }
+      ],
+      "prior_original_witness_still_pending_if_no_trial": false,
+      "selected_for_actual_new_witness_execution": true,
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "6db3ed77845fc612d957d8b31bba5f7e9634a61ee6b43966642173f1a98aa8ee"
+      ]
+    },
+    {
+      "extra_unique_credit": 0,
+      "id": "H4-R11-AMD3-M15",
+      "new_witnesses": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "prior": [
+        {
+          "actual_mutation_trials": 0,
+          "actual_trial_statuses": [],
+          "id": "H4-R11-H5A-M2",
+          "native_run_status": "INFRASTRUCTURE_FAILURE",
+          "primary_nodes": [
+            "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+            "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+          ],
+          "run": "R11-165-CEF",
+          "tests": [
+            "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+            "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+          ]
+        }
+      ],
+      "prior_original_witness_still_pending_if_no_trial": true,
+      "selected_for_actual_new_witness_execution": true,
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "3da6194038807ad621077048bb26fce0c341d6b2eb59c04ef5fb9e7819223253"
+      ]
+    }
+  ],
+  "old_catalogues_or_source_edited": false,
+  "planned_overlap_caveat": "166 is relative to the explicit global PLANNED pack universe. Only AMD3-M3 has a prior actual R9 mutant trial among these4. R8-M51/M54 R0-169 and AMD3-M15 R11-165 previously stopped at baselines, so their old kill_switch/verify_independence witness obligations remain pending. This receipt grants zero actual old or new credit; later acceptance must globally de-duplicate completed full payload hashes regardless of run order.",
+  "planned_universe_catalogue_and_raw_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\OWN20-0431127\\catalogue.json": "2720047a56fd79174b5b09eee83e74bda97cfa1210ceac7237b65659e1f5658b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R0-R8-169-CEF\\catalogue.json": "06d0af1047e551bd93897b9791ccd6ef82a658ea406a1cf570dacbb0070511c6",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R10-0431127\\catalogue.json": "1242585b036269b338859666fdcb487f7944696c4fd179253e246766c63b42ab",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-165-CEF\\catalogue.json": "b324924864eb5dcd1c0ecb50cfaaf2133b784147abd074c0fb454c658f72fffc",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-57-CEF\\catalogue.json": "8aebe3045a9d8b10c6a937688cfd57fa07adf5d2db3979b97aa9184d18644e87",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R9-041-BOUNDARY\\catalogue.json": "c4e0cecfbfb2c3383b97e2f114881f94e18f8b49a93e3f0d9d0d9186cfc9161b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R9-0431127\\catalogue.json": "8b029280cabd86e7e53bb400f78bdf4759a9b32456e666c87e0990dc9c69abc9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\REMAINING-0431127\\catalogue.json": "6a5951d745a71eadf23b3747c92f248e91fa563ffd276fb83bc7db59cd040622",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\SMALL-CONTRACTS-CEF\\catalogue.json": "641d2112d8104cf38aa89bd557d4f206c5c496c6436f4a4a43bcc7137bf5e173",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\host-request.json": "d50fba17c538e73730d7ba56593eb4bb5239bcb9ea1531409f3aa309fd54290c",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\results.json": "de59d1de77329d8ba8479d2748b717d91236ff7f4649b2c85ba4bff91a4ac3d8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R0-R8-169-CEF\\host-request.json": "77a1e45e5de6b3c37450e40a878968a9292ae7c1f46424b937bca0ef88552157",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R0-R8-169-CEF\\results.json": "1faf42b64b6c93186fc32074a8e0dbff3730b7312be07ad1e6e2b1e013124713",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\host-request.json": "3b98b3ac8bc1cb3b268bdeb689803dc09d953a2239abc69cbe579937d024481f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\results.json": "3d26c1fbd0b927e1f3aadd38665ce520c78630c440049d806dc4ba5e18d58d6a",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-CEF\\host-request.json": "9f455f00c53daa14f902c6385e97ef7029c8e8a9ee898012373644dd6b466b94",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-CEF\\results.json": "6dcd1bb8710485a7fb3f81f30c755d6a68388b6d9791c784c119b17fe662df03",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-57-CEF\\host-request.json": "ffc82e0f1ec587db40e33de367aac2efb3cb950f96edb3f07b3b146b299264e4",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-57-CEF\\results.json": "244a3eb32c5388a4aa4001db55a808d453d39e57ce9381be2e3a36ab26213c49",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-041-BOUNDARY\\host-request.json": "33377fa9d68565ac2a1dc4106b4cb959fa69849d3749809264eb7fcfc6e23268",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-041-BOUNDARY\\results.json": "b1ff2e194c3f23f969196df640ff74dc9e95d0d403a26445e9450425235b5b10",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-0431127\\host-request.json": "e3e7b030831b194f427ce0fdd02847061bc926b4bad8dd3739a049d3b298cbd8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-0431127\\results.json": "24b7eafb3db2de0097d6af506a9c8d9f59c47933aa27450189d45e465ab2386f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\host-request.json": "514ade378db86bbd458814951eca34d13f29bdef731fd9e6bb26141d85d3ba2d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\results.json": "492771999d332111e50e3ffd188c7d2b46efea732047cdc0595cde74520c254b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\SMALL-CONTRACTS-CEF\\host-request.json": "931f26a30030a22dc13a242de7602e8b8cbdab628815105f895b16895ab3cbfe",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\SMALL-CONTRACTS-CEF\\results.json": "9b72755bd0b019a226b556ca24106abf4bf18accfe4fe3b345d890a378f84a8f"
+  },
+  "preparation_sha256": "b1580051a4f9e9ced8040ff0d1c5be02ac5a332bd2e7929d628057669ee81626",
+  "reviewed_target_pins": {
+    "pyproject.toml": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "src/trader/adapters/binance/parse_instrument_risk.py": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+    "src/trader/admin/ctl/exchange.py": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "src/trader/config/keys.py": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "src/trader/risk/__init__.py": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+    "src/trader/risk/cash.py": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "src/trader/risk/memory_store.py": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+    "src/trader/risk/paper_guard.py": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+    "src/trader/risk/paper_leverage.py": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+    "src/trader/risk/portfolio.py": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+    "src/trader/risk/resume.py": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+    "src/trader/risk/virtual_account.py": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+    "src/trader/sys/preflight/checks.py": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+    "src/trader/sys/preflight/report.py": "57d75f58224d5dd709337dc958776dabf5ffd1e5f832a83600616272a2f6f1d2",
+    "src/trader_domain/risk_aggregate.py": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd",
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_codes.py": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_replay.py": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+    "src/trader_domain/risk_reservations.py": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+    "src/trader_domain/risk_sizing.py": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "src/trader_domain/risk_state.py": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_domain/settlement.py": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+    "src/trader_domain/venue_liquidation.py": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "src/trader_domain/virtual_account.py": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+    "tests/architecture/rules/money.py": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+    "tests/architecture/test_risk_static.py": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "tests/architecture/test_tripwires.py": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530"
+  },
+  "schema": "h4-r11-v5-170-independent-assembly-review-v1",
+  "scratch_only_validated_harness_pins": {
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "inner.py": "23b12e2af35e3a62b986f5107574a2e121a304e59a088b1a48ac9c211a99f4b0"
+  },
+  "scratch_runtime_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\scratch-parent-validation\\mv14-runtime-review.json",
+    "sha256": "17336ae7452e138dced07a9ee7f29d9be295f5110bc2111950d797147f40a20c"
+  },
+  "selected_rows_complete_target_hash_unique": true,
+  "selectors": "Only original named tests. Parent function selectors cover their original param children without duplicate pytest selection; runtime primary_nodes preserve the full original union. No producer/oracle re-review or test rewrite.",
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "status": "CLOSED_ASSEMBLY_DEDUP_AND_PIN_REVIEW_NO_NATIVE_ACCEPTANCE"
+}

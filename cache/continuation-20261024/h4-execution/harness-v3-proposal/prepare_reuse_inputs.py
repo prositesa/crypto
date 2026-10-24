@@ -47,18 +47,32 @@ def main():
         if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", label) or label in index["runs"]:
             raise ValueError("Exact unique known run label required")
         run = H4 / "runs" / label
-        result, host = load(run / "results.json"), load(run / "host-result.json")
-        if host["inner"] != result or not result["source_unchanged"] or not result["private_fully_restored"] or host.get("timed_out") or host.get("error") is not None:
+        result = load(run / "results.json")
+        host = load(run / "host-result.json") if (run / "host-result.json").is_file() else None
+        if (host is not None and (host["inner"] != result or host.get("timed_out") or host.get("error") is not None)) or not result["source_unchanged"] or not result["private_fully_restored"]:
             raise ValueError("Prior producer not terminal/restored")
         if result["source_head"] != manifest["head"] or result["private_postinstall_inventory"] != manifest["files"]:
             raise ValueError("Prior source differs")
         origin = {key: stage(label, "prior-" + name, path) for key, name, path in [
             ("results", "results.json", run / "results.json"),
-            ("host_result", "host-result.json", run / "host-result.json"),
             ("host_request", "host-request.json", run / "host-request.json"),
             ("launch_spec", "launch-spec.json", run / "launch-spec.json"),
             ("bundle", "bundle.json", H4 / "bundles" / label / "bundle.json"),
         ]}
+        if host is not None:
+            origin["host_result"] = stage(label, "prior-host-result.json", run / "host-result.json")
+        else:
+            audit = H4 / "packs/r11-165-cef/interruption-audit"
+            recovery_path = audit / "root-baseline-only-attestation.json"
+            if label != "R11-165-CEF" or not recovery_path.is_file() or sha(recovery_path.read_bytes()) != "5f0563ef80ddc5b997ee02a1b4ad29858bd5976687cca9c3decec49fec48b760":
+                raise ValueError("Missing wrapper requires the exact root-approved R11 recovery attestation")
+            for field, name, path in [
+                ("root_baseline_only_recovery_attestation", "root-recovery-attestation.json", recovery_path),
+                ("recovery_peer_receipt", "recovery-peer-receipt.json", audit / "receipt.json"),
+                ("process_snapshot", "native-process-snapshot.json", H4 / "phase4-native-process-snapshot.json"),
+                ("prior_manifest", "prior-source-manifest.json", H4 / "bundles" / label / "source-manifest.json"),
+            ]:
+                origin[field] = stage(label, name, path)
         origin["baseline_only_restored_attestation"] = result["results"] == [] and result["status"] == "INFRASTRUCTURE_FAILURE"
         origin["not_whole_prior_run_green"] = result["status"] == "INFRASTRUCTURE_FAILURE"
         origin["preparation_logs"] = {entry["log"]: stage(label, entry["log"], run / entry["log"]) for entry in result["preparation"]}

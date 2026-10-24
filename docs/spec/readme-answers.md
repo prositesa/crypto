@@ -971,3 +971,19 @@ NOT_SIGNED_IN and unknown-quota behavior; never invent captures, successful call
 causes. Default enable, capability, credentials, output and trading gates remain fail-closed.
 Required source reviews, native gates and programming acceptance still apply; deferred account
 activation is stated separately and does not grant LIVE trading or paid-service expenditure.
+
+
+## 2026-10-24 — Keep HANDOFF current after every resolved step
+
+User: «طيب ليش ماتصلح هاند اوف بعد حل شوي نسوي عشان مايصير لخبطه حتى لباقي المبرمجين»
+then «اذن حطها بقواعد البرمجه عشان بقيه المبرمجين مايسوون نفس غلطتك».
+Every assistant updates the existing HANDOFF current Now, corresponding work-board row and
+current summary with each meaningful repair, terminal check, review disposition or merge,
+in the same commit as the work/result. Include actual source/evidence/status, owner, remaining
+work and exact next step. Replace superseded current claims; keep one current state, with
+retained checkpoints clearly historical below it. Preserve concurrent updates and original
+failure evidence; stale history never requests replay of completed work. Confirm the actual
+GitHub merge before marking MERGED. Bounded component acceptance is distinct from full phase
+acceptance; an invented CLOSED-versus-complete terminology does not replace reporting real
+unfinished work. AGENTS section3 carries this rule for all programmers; CLAUDE imports AGENTS.
+This is workflow/documentation discipline, not a product requirement or a gate waiver.

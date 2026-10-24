@@ -138,6 +138,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: native source336f financial/scanner bytes unchanged;
+  authoritative whole gate ended RED: eachA/B32568PASS15FAIL3collect115skip;20newlegfindings.
+  Exact10newnodes/sixsharedcauses mapped in canonical kr1/red-causal-overlap-matrix.json.
+  Two owned fixture files repaired after published/synced claim44d0f6c1f: exactfour approved
+  LEGACY-BYTES None/exclude-onlyNone fields, allother required/nofloat/frozen/forbid guards
+  retained; P5 explicitly models native Kraken IM+extra and closingfee against independent
+  Fraction equation, cum0, three long/short/1x examples. Kraken stays in generated venue rows;
+  Bybit deduction and OKX contractunits unchanged. Actual causal before3FAIL -> after5PASS
+  includes2legacyhash controls; affected lint-loop guardrecheckPASS, gate-profileP5PASS and
+  scoped2fileRuff/format/strictmypyPASS. No broadseed wrappers/global rerun. All original RED
+  and sourcepins under kr1/failed-only-repair. Native financial mutations remain valid on
+  unchanged336fsource. Shared UTF8/lazy import/hostscope closure belongs canonicalPR4, saved
+  configrepairadf1 is reused forMV8. NEXT review integration with published fixedsource and
+  one coherent whole gate; this task is not whollyaccepted/mainmerged.
+
 - 2026-10-24, KR1 final review / gate RUNNING (Codex 01a16a93 / agent mv14c_review):
   independent source review closed the six SET-1 findings at immutable source
   336f8432f63bfbf1e94616de4fec399db051876a (scanner SHA256

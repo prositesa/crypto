@@ -195,7 +195,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
     ),
     ContractSpec(
         contract_id="AR-B-01-VAULT",
-        name="AR-B-01: only the admin package may reach the Credential Manager",
+        name="AR-B-01: credential backends stay within the admin package",
         kind="forbidden",
         document="GLOSSARY 2.2 (Vault); SECURITY section 4; ARCHITECTURE section 6",
         options={

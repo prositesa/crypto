@@ -161,6 +161,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: ORIGINAL GUARD REVIEWDRAFT +32REGRESSIONS PRESERVED.
+  Original9SI1purekernel bytepins remain EXACT; no producerfix applied. Adopted15new source/
+  data/test files incl realSI2Kraken,20existingmanifest/4locks unchanged, frozen75f67054exact.
+  Added currentshippedfeeconfigpin and32ordinary regressioncases for9reviewed findings:
+  conditionalAMENDclassification/routing, applicableKrakenIMtier, exactaccepted40digitprice/
+  quantity/U/trim/protection rounding. All121originalordinarytest/classASTs preserved.
+  This publishedPR9DRAFT is expectedtofail those newlywritten regressions; nativeRED NOTYET
+  OBSERVED atcommit. Sourceaudit43b39c9e, original/currentef3eba09, alltestsfirstc974740e;
+  complete4file cachefix73ab0910/e0324793 NOTapplied before nativeRED. No currentSI1/Phase4
+  acceptance, no futureSAFEBOX vendorapproval/mainmerge/router/LIVE. NEXT freezeexactcommit
+  andrun ONEnewregressioncohort, thenindependentpatchreview/minimalrepair/affectedGREEN.
+
 - 2026-10-24, Codex01a16a93 / win-naji: FIRST956 BOUNDED H4 PROOFS CLOSED, SCOPE RECONCILED.
   first9566f3e01e2 adds R0-R8 ALL206origins/205actualtrials as203newdistinct+2neworiginal
   witnesses0extra. Raw187strict+18INFRA unchanged; exact root18qualificationb80dd60d and

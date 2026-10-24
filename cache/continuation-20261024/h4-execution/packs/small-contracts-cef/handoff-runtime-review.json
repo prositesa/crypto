@@ -1,5 +1,5 @@
 {
-  "status": "RAW_AUDIT_COMPLETE_MANUAL_CAUSAL_REVIEW_PENDING",
+  "status": "CLOSED_INDEPENDENT_SMALL_CONTRACTS_RUNTIME_REVIEW_EXPLICIT_TRACE_LIMITS",
   "issues": [],
   "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
   "source_files": 1257,
@@ -131,7 +131,8 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_actual_primary_review": "ACCEPTED_CAUSAL_CALL_ASSERTION_AFTER_GREEN_BASELINE_AND_RESTORED_GREEN"
     },
     {
       "id": "H4-R11-C3-M22",
@@ -172,7 +173,8 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_actual_primary_review": "ACCEPTED_CAUSAL_CALL_ASSERTION_AFTER_GREEN_BASELINE_AND_RESTORED_GREEN"
     },
     {
       "id": "H4-MV14b-COLLECT-VENUES",
@@ -213,7 +215,8 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_actual_primary_review": "ACCEPTED_CAUSAL_CALL_ASSERTION_AFTER_GREEN_BASELINE_AND_RESTORED_GREEN"
     }
   ],
   "summary": {
@@ -247,7 +250,7 @@
   ],
   "exact_native_pytest_fail_classifier_bundle_verified": true,
   "source_unchanged_and_fully_restored": true,
-  "H4_credit": 0,
+  "H4_credit": "Three separately bounded original mutation reapplications, not12cases orpriorINFRA reclassification; wholeH4 acceptance pending.",
   "phase_acceptance": false,
   "acceptance_limits": "Raw candidates await independent manual named assertion review; normal-form-only and original equivalent dispositions must remain explicit. This receipt does not establish whole H4 or Phase4 acceptance. Old mixed INFRA trials remain zero-credit and unchanged; this is only the three separately selected fresh/restored cases.",
   "raw_artifact_sha256": {
@@ -313,5 +316,41 @@
     "setup-packages.log": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1",
     "setup-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
   },
-  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits."
+  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits.",
+  "independent_primary_review_complete": true,
+  "fresh_kill_credit": 3,
+  "native_counts": {
+    "baseline_groups": 3,
+    "fresh_processes": 9,
+    "distinct_selected_cases": 4,
+    "total_case_executions": 12,
+    "execution_passes": 8,
+    "call_assertion_failures": 4,
+    "native_pytest_fail_Exception_calls": 3,
+    "ordinary_AssertionError_calls": 1,
+    "errors": 0,
+    "restored_fresh_passes": 4
+  },
+  "actual_contract_reviews": {
+    "H4-R11-C3-M1": {
+      "actual": "Both selected tests have real native exact Failed call exceptions emitted by existing _bound after repository.commit refuses a valid independently approved current-root commit. Actual cause chain says declared guard differs from this root\u2019s derived source; frozen edit compares declared current facts against activation payload facts.",
+      "positive_call_scope": "Sequential SIMULATION[2] and previous-root test each reach a valid _bound helper, not a collection/setup or expected-forgery refusal assertion. Green pristine/restored runs execute both full contracts.",
+      "iteration_limit": "pytrace=False intentionally suppresses frames/locals, and saved failure proof has no loop index. Therefore exact first-versus-second sequential iteration and which of the two positive _bound calls in previous-root failed are NOT directly observed. No claim that only second iteration failed.",
+      "negative_control_limit": "Previous-root test also fails at a valid positive _bound. Its forged-root negative-control reachability in the MUTANT run is not established. Baseline/restored full test pass proves original negative control; static independent origin.virtual_account_hash fence remains present, but this receipt does not claim a mutant negative PASS or an unsafe-forgery acceptance."
+    },
+    "H4-R11-C3-M22": {
+      "actual": "Single native exact Failed/commit refused occurs at final valid SBOX_LAST-canary _bound. Saved native chain explicitly includes a canary scope needs a copied canary, then current virtual state has no guard projection. Exact original mutation drops declared canary during native re-derivation while preserving PAUSE scope.",
+      "positive_and_negative_control": "Source has one _bound at final valid commit, after current approval+verify and the earlier forged CIJ _refused negative. Because failure is the final _bound, all preceding assertions including copied canary/source checks and forged negative completed in mutant. Negative refusal reason is not independently logged, so no claim that a particular fence caused that negative."
+    },
+    "H4-MV14b-COLLECT-VENUES": {
+      "actual": "Ordinary named call AssertionError at collector2303: expected exactly UNDERLYING_HELD_ON_OTHER_VENUE, actual adds CALC_FAILURE; preceding REJECTED assertion passed. Both connected-venue fixture readers were valid, exact original mutant truncates aggregate venue scope.",
+      "claim_limit": "Safe-refusal reason-contract kill, not unsafe approval. Mutant stops at BTC reason assertion; later ETH-positive and missing-aggregate checks are NOT reached under mutant. Both full original baseline/restored tests pass those later controls."
+    }
+  },
+  "classifier_native_proof": "All3 Failed failures have actual_assertion=True under exact v2 type(exception) is pytest.fail.Exception branch in SHA-pinned frozen6d45bundle; _bound invokes actual pytest.fail. Bundle script hashes verified against reviewedv2; fake-named/subclass exception is not accepted by this branch. Ordinary COLLECT remains AssertionError; no raw exception whitelist or infrastructure error credit.",
+  "restoration_native_proof": "All3 opted-in restored_recheck.True controls run as fresh PIDs27/32/36 and pass original2/1/1 cases. Original paper_guardSHA9695ad5f and collectorSHAf3bc4645 restored, full1257 private/source maps exact, same nodes/gate500/effective settings/native origins. Original native modules187/187/193origins respectively verified; no bytecode or foreign imports.",
+  "old_results_preserved": "Prior mixedCOLLECT INFRA and old C3 unexecuted/blocked evidence remain intact0credit. No prior76/129/93/041 result is relabeled or rerun. Only these3 new native trials receive credit after independent review.",
+  "launcher_log_sha256": "a4f9e152593593b5273a44678aca1ef985ace65fb618f5d76526bd03bfb73fda",
+  "helper_sha256": "97f17d05c6a94231693e0a14d9a9b3e5bbe9dde1e298f8a3748a156c65c73dbb",
+  "reviewer_helper_note": "Initial cache reader used wildcard request filename and encountered the distinct restored request first; corrected to recorded child command request path. Raw artifacts unchanged; no runtime rerun."
 }

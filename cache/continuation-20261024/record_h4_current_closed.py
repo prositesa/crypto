@@ -48,8 +48,12 @@ block = '''
   SMALL-CONTRACTS-CEF exec20987/PID36648 TERMINAL EXIT0: that single collector assertion plus
   original C3-M1/M22 give3 causal kills with fresh valid baselines and restored green rechecks.
   C3 explicit pytest.fail uses exact native pytest.fail.Exception; ValueError/IndexError/Inexact
-  remain excluded. Original negative controls and actual positive commit causes independently
-  reviewed. SourceCEF/1257 and full private inventory restored, no product/profile/limit edit.
+  remain excluded. M1 both selected tests fail in valid positive _bound calls; its previous-root
+  forgery branch is not the failing oracle, and pytrace=False does not expose the sequential
+  loop index. Do not invent an exact iteration or mutant negative-control reachability.
+  M22 final valid SBOX commit fails after its forged-CIJ negative completes; collector remains
+  safely REJECTED with an extra CALC_FAILURE reason. SourceCEF/1257 and full private inventory
+  restored, no product/profile/limit edit.
   Cache harness-v2 peer ef14190b reviews only exact pytest.fail identity and opt-in restored
   recheck. Source-tested unchanged paths reuse prior v1 validation; old campaigns not replayed.
   Own20/R10 prior accepted76, focused residual234, H3/PR11 property evidence retain their

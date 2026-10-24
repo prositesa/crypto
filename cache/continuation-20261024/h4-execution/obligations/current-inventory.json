@@ -1,0 +1,1822 @@
+{
+  "schema": "h4-obligation-inventory-v1",
+  "status": "FROZEN_BOUNDED_FIRST299_INVENTORY_WITH_EXPLICIT_REMAINING_WORK_AND_AUTHORITY_UNKNOWN",
+  "scope": "Inventory and obligation/provenance map only; no oracle re-review, imports, test/mutant execution or live process polling. Snapshot deliberately retains first299 acceptance even though newsmall3native has terminated with review pending.",
+  "acceptance_authority": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\first299.json",
+    "sha256": "99dc26790be6a83535e8641ad65b63c7c98528d03a7390b6917ce417ac491d69",
+    "bytes": 272975
+  },
+  "acceptance_snapshot": {
+    "accepted_unique_complete_target_edits": 299,
+    "verified_no_duplicate_complete_target_hash_keys": true,
+    "accepted_counts_by_obligation": {
+      "OWN": 20,
+      "R10": 56,
+      "R9": 130,
+      "R13": 22,
+      "MV14": 8,
+      "MV14b": 47,
+      "KR1": 16
+    },
+    "accepted_by_pack_and_source": [
+      {
+        "label": "OWN20-0431127",
+        "accepted": 20,
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\own20\\mv14-runtime-review.json",
+        "review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+        "launcher_log_sha256": "f2c01033f05f59d6070d264fd107b4eb9f1fe8b8c89119e7b288150641f3b28f"
+      },
+      {
+        "label": "R10-0431127",
+        "accepted": 56,
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r10-reviewed\\handoff-runtime-review.json",
+        "review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+        "launcher_log_sha256": "196d0cf401784323e1ce9652b5f394b4bb6f514ad91eea094715f2c4d691edf4"
+      },
+      {
+        "label": "R9-0431127",
+        "accepted": 129,
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "review_sha256": "1ce0004c4f1bf5cf812067588821ef74d0ea3243ad01bec4d07a9097fb25d3bd",
+        "launcher_log_sha256": "50c836b5cce8ced5717389e4142aacd30bc637250f2bc9f9ff8960d006a13e40"
+      },
+      {
+        "label": "REMAINING-0431127",
+        "accepted": 93,
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+        "launcher_log_sha256": "3763d2ae0f7682b587e6fae8c104d2f7a04622a28c976e87dd3f60a7aaac9750"
+      },
+      {
+        "label": "R9-041-BOUNDARY",
+        "accepted": 1,
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "review_sha256": "dbd2009a9ab8aa309680c378b624b0c1d8ac34e929b9c6a33a6f8c67f5eb64ad",
+        "launcher_log_sha256": "fb948921e2a8841593319efed7b63cef698ce837100d613bdc611eedb224e4b7"
+      }
+    ],
+    "accepted_ids": [
+      "H4-KR1-second-K1-1",
+      "H4-KR1-second-K1-10",
+      "H4-KR1-second-K1-11",
+      "H4-KR1-second-K1-12",
+      "H4-KR1-second-K1-13",
+      "H4-KR1-second-K1-14",
+      "H4-KR1-second-K1-15",
+      "H4-KR1-second-K1-16",
+      "H4-KR1-second-K1-2",
+      "H4-KR1-second-K1-3",
+      "H4-KR1-second-K1-4",
+      "H4-KR1-second-K1-5",
+      "H4-KR1-second-K1-6",
+      "H4-KR1-second-K1-7",
+      "H4-KR1-second-K1-8",
+      "H4-KR1-second-K1-9",
+      "H4-MV14-M14-1",
+      "H4-MV14-M14-2",
+      "H4-MV14-M14-3",
+      "H4-MV14-M14-4",
+      "H4-MV14-M14-5",
+      "H4-MV14-M14-6",
+      "H4-MV14-M14-7",
+      "H4-MV14-M14-8",
+      "H4-MV14b-BIND",
+      "H4-MV14b-BSCOPE-a",
+      "H4-MV14b-BSCOPE-b",
+      "H4-MV14b-BSCOPE-c",
+      "H4-MV14b-C26-pause",
+      "H4-MV14b-C26-tap",
+      "H4-MV14b-C26-tap-verify",
+      "H4-MV14b-C26-unknown-a",
+      "H4-MV14b-C26-unknown-b",
+      "H4-MV14b-C26-unknown-c",
+      "H4-MV14b-C26-unknown-d",
+      "H4-MV14b-COLLECT-FAILOPEN",
+      "H4-MV14b-COLLECT-ONE",
+      "H4-MV14b-COLLECT-UNREAD",
+      "H4-MV14b-CVAR",
+      "H4-MV14b-ENGINE-VERIFY",
+      "H4-MV14b-M14-1a",
+      "H4-MV14b-M14-1b",
+      "H4-MV14b-M14-2b",
+      "H4-MV14b-M14-3b",
+      "H4-MV14b-M14-6b",
+      "H4-MV14b-M14-8b",
+      "H4-MV14b-MV0-floor-a",
+      "H4-MV14b-MV0-floor-b",
+      "H4-MV14b-NET-a",
+      "H4-MV14b-NET-b",
+      "H4-MV14b-PROTECTION-ROWS",
+      "H4-MV14b-PROTECTION-VERIFY",
+      "H4-MV14b-RECHECK",
+      "H4-MV14b-RV-1",
+      "H4-MV14b-RV-2",
+      "H4-MV14b-RV-3",
+      "H4-MV14b-RV-3b",
+      "H4-MV14b-RV-4",
+      "H4-MV14b-RV-5",
+      "H4-MV14b-RV-5b",
+      "H4-MV14b-RV-6",
+      "H4-MV14b-RV-6b",
+      "H4-MV14b-RV-7",
+      "H4-MV14b-SLOT-a",
+      "H4-MV14b-SLOT-b",
+      "H4-MV14b-SLOT-c",
+      "H4-MV14b-SLOT-d",
+      "H4-MV14b-TIE",
+      "H4-MV14b-VERIFY-FAST",
+      "H4-MV14b-VERIFY-LOCK-FAST",
+      "H4-MV14b-VERIFY-SWITCH",
+      "H4-OWN-01",
+      "H4-OWN-02",
+      "H4-OWN-03",
+      "H4-OWN-04",
+      "H4-OWN-05",
+      "H4-OWN-06",
+      "H4-OWN-07",
+      "H4-OWN-09",
+      "H4-OWN-10",
+      "H4-OWN-11",
+      "H4-OWN-12",
+      "H4-OWN-13",
+      "H4-OWN-14",
+      "H4-OWN-15",
+      "H4-OWN-16",
+      "H4-OWN-17",
+      "H4-OWN-21",
+      "H4-OWN-22",
+      "H4-OWN-23",
+      "H4-OWN-24",
+      "H4-R10-R10-ACCOUNT-ORDER",
+      "H4-R10-R10-BRAKE-DEDUP",
+      "H4-R10-R10-BRAKE-TIE",
+      "H4-R10-R10-CANARY-PAUSE-E",
+      "H4-R10-R10-CANARY-UNAVAILABLE-E",
+      "H4-R10-R10-D2-CLUSTER-MEMBERS",
+      "H4-R10-R10-D4-INVERSE-ABS",
+      "H4-R10-R10-D4-TP-QUANTITY-SUM",
+      "H4-R10-R10-D4-TP-SHARE-SUM",
+      "H4-R10-R10-D7-CANONICAL-BYTES",
+      "H4-R10-R10-D7-EXTERNAL-HASH",
+      "H4-R10-R10-D7-INTERNAL-HASH",
+      "H4-R10-R10-D7-METHOD-KEYSET",
+      "H4-R10-R10-D7-NESTED-INTEGRITY",
+      "H4-R10-R10-D7-PRESTATE",
+      "H4-R10-R10-D7-READINGS",
+      "H4-R10-R10-D7-SCENARIO-REFERENCE",
+      "H4-R10-R10-DELIVERY-CLOCK-E",
+      "H4-R10-R10-DERIVED-ORDER",
+      "H4-R10-R10-FUTURE-E",
+      "H4-R10-R10-FUTURE-V",
+      "H4-R10-R10-HELD-E",
+      "H4-R10-R10-HELD-V",
+      "H4-R10-R10-INPUT-ORDER",
+      "H4-R10-R10-INTEGRITY-V",
+      "H4-R10-R10-M30-V",
+      "H4-R10-R10-M31-V",
+      "H4-R10-R10-M32-E",
+      "H4-R10-R10-M32-V",
+      "H4-R10-R10-M33-E",
+      "H4-R10-R10-M33-V",
+      "H4-R10-R10-M34-V",
+      "H4-R10-R10-M35-E",
+      "H4-R10-R10-M35-GLOBAL-E",
+      "H4-R10-R10-M36-E",
+      "H4-R10-R10-M37-E",
+      "H4-R10-R10-M43-SCHEMA",
+      "H4-R10-R10-M90-CODES",
+      "H4-R10-R10-M91-CLOCK",
+      "H4-R10-R10-M91-UUID",
+      "H4-R10-R10-M92-RECORD",
+      "H4-R10-R10-M93-MONEY",
+      "H4-R10-R10-P5-GLOBAL-E",
+      "H4-R10-R10-P5-GLOBAL-V",
+      "H4-R10-R10-POLICY-GATES-HASH",
+      "H4-R10-R10-POLICY-ORIGIN-HASH",
+      "H4-R10-R10-POSITION-ORDER",
+      "H4-R10-R10-QUALITY-EQUALITY-E",
+      "H4-R10-R10-RESERVATION-ORDER",
+      "H4-R10-R10-SESSION-EQUALITY-E",
+      "H4-R10-R10-SESSION-EQUALITY-V",
+      "H4-R10-R10-SESSION-GAP-E",
+      "H4-R10-R10-SESSION-UNKNOWN-E",
+      "H4-R10-R10-SOURCE-E",
+      "H4-R10-R10-VIRTUAL-DAILY-V",
+      "H4-R10-R10-VIRTUAL-TOTAL-V",
+      "H4-R13-R13-M1",
+      "H4-R13-R13-M10",
+      "H4-R13-R13-M11",
+      "H4-R13-R13-M12",
+      "H4-R13-R13-M13",
+      "H4-R13-R13-M14",
+      "H4-R13-R13-M15",
+      "H4-R13-R13-M16",
+      "H4-R13-R13-M17",
+      "H4-R13-R13-M18",
+      "H4-R13-R13-M19",
+      "H4-R13-R13-M1b",
+      "H4-R13-R13-M2",
+      "H4-R13-R13-M20",
+      "H4-R13-R13-M2b",
+      "H4-R13-R13-M3",
+      "H4-R13-R13-M4",
+      "H4-R13-R13-M5",
+      "H4-R13-R13-M6",
+      "H4-R13-R13-M7",
+      "H4-R13-R13-M8",
+      "H4-R13-R13-M9",
+      "H4-R9-R9-A9-collateral-in-cluster",
+      "H4-R9-R9-A9-hedge-delta",
+      "H4-R9-R9-A9-sign",
+      "H4-R9-R9-ADD-whole-risk",
+      "H4-R9-R9-G9-positive-X-credit",
+      "H4-R9-R9-M01-canary-count",
+      "H4-R9-R9-M01-cluster",
+      "H4-R9-R9-M01-collateral",
+      "H4-R9-R9-M01-cvar",
+      "H4-R9-R9-M01-depth",
+      "H4-R9-R9-M01-exchange-quantity",
+      "H4-R9-R9-M01-family",
+      "H4-R9-R9-M01-gross",
+      "H4-R9-R9-M01-guard-count",
+      "H4-R9-R9-M01-guard-daily",
+      "H4-R9-R9-M01-guard-drawdown",
+      "H4-R9-R9-M01-guard-fast-total",
+      "H4-R9-R9-M01-guard-fast-venue",
+      "H4-R9-R9-M01-guard-total",
+      "H4-R9-R9-M01-hard-risk",
+      "H4-R9-R9-M01-impact",
+      "H4-R9-R9-M01-kelly",
+      "H4-R9-R9-M01-margin",
+      "H4-R9-R9-M01-net",
+      "H4-R9-R9-M01-open-risk",
+      "H4-R9-R9-M01-pool",
+      "H4-R9-R9-M01-position",
+      "H4-R9-R9-M01-position-stress",
+      "H4-R9-R9-M01-positions",
+      "H4-R9-R9-M01-reentry-quantity",
+      "H4-R9-R9-M01-reentry-risk",
+      "H4-R9-R9-M01-sector",
+      "H4-R9-R9-M01-stage",
+      "H4-R9-R9-M01-total-stress",
+      "H4-R9-R9-M01-underlying",
+      "H4-R9-R9-M01-volume",
+      "H4-R9-R9-M01-working-risk",
+      "H4-R9-R9-M02-001",
+      "H4-R9-R9-M02-002",
+      "H4-R9-R9-M02-003",
+      "H4-R9-R9-M02-004",
+      "H4-R9-R9-M02-005",
+      "H4-R9-R9-M02-006",
+      "H4-R9-R9-M02-007",
+      "H4-R9-R9-M02-008",
+      "H4-R9-R9-M02-009",
+      "H4-R9-R9-M02-010",
+      "H4-R9-R9-M02-011",
+      "H4-R9-R9-M02-012",
+      "H4-R9-R9-M02-013",
+      "H4-R9-R9-M02-015",
+      "H4-R9-R9-M02-016",
+      "H4-R9-R9-M02-017",
+      "H4-R9-R9-M02-018",
+      "H4-R9-R9-M02-019",
+      "H4-R9-R9-M02-021",
+      "H4-R9-R9-M02-022",
+      "H4-R9-R9-M02-023",
+      "H4-R9-R9-M02-024",
+      "H4-R9-R9-M02-025",
+      "H4-R9-R9-M02-026",
+      "H4-R9-R9-M02-028",
+      "H4-R9-R9-M02-029",
+      "H4-R9-R9-M02-030",
+      "H4-R9-R9-M02-031",
+      "H4-R9-R9-M02-032",
+      "H4-R9-R9-M02-033",
+      "H4-R9-R9-M02-034",
+      "H4-R9-R9-M02-035",
+      "H4-R9-R9-M02-036",
+      "H4-R9-R9-M02-037",
+      "H4-R9-R9-M02-038",
+      "H4-R9-R9-M02-039",
+      "H4-R9-R9-M02-040",
+      "H4-R9-R9-M02-041",
+      "H4-R9-R9-M02-043",
+      "H4-R9-R9-M02-045",
+      "H4-R9-R9-M02-046",
+      "H4-R9-R9-M02-047",
+      "H4-R9-R9-M02-048",
+      "H4-R9-R9-M02-049",
+      "H4-R9-R9-M02-050",
+      "H4-R9-R9-M02-051",
+      "H4-R9-R9-M02-052",
+      "H4-R9-R9-M02-053",
+      "H4-R9-R9-M02-054",
+      "H4-R9-R9-M02-055",
+      "H4-R9-R9-M02-056",
+      "H4-R9-R9-M02-057",
+      "H4-R9-R9-M02-058",
+      "H4-R9-R9-M02-059",
+      "H4-R9-R9-M02-060",
+      "H4-R9-R9-M02-061",
+      "H4-R9-R9-M02-062",
+      "H4-R9-R9-M02-064",
+      "H4-R9-R9-M02-065",
+      "H4-R9-R9-M02-066",
+      "H4-R9-R9-M02-067",
+      "H4-R9-R9-M02-068",
+      "H4-R9-R9-M02-069",
+      "H4-R9-R9-M02-070",
+      "H4-R9-R9-M02-077",
+      "H4-R9-R9-M03-entry",
+      "H4-R9-R9-M03-management",
+      "H4-R9-R9-M04",
+      "H4-R9-R9-M05",
+      "H4-R9-R9-M08",
+      "H4-R9-R9-M100-fence_gap",
+      "H4-R9-R9-M100-fence_headroom",
+      "H4-R9-R9-M100-fence_risk",
+      "H4-R9-R9-M101",
+      "H4-R9-R9-M102",
+      "H4-R9-R9-M103",
+      "H4-R9-R9-M104",
+      "H4-R9-R9-M105",
+      "H4-R9-R9-M106",
+      "H4-R9-R9-M107",
+      "H4-R9-R9-M14",
+      "H4-R9-R9-M15",
+      "H4-R9-R9-M16",
+      "H4-R9-R9-M44",
+      "H4-R9-R9-M96-reduce-only",
+      "H4-R9-R9-M96-stop",
+      "H4-R9-R9-M97",
+      "H4-R9-R9-M98",
+      "H4-R9-R9-M99",
+      "H4-R9-R9-Q24-reserve-in-G6",
+      "H4-R9-R9-first-code-only",
+      "H4-R9-R9-management-raw-stop",
+      "H4-R9-R9-reduction-market-read"
+    ],
+    "old_unaccepted_raw_trials_preserved": [
+      {
+        "label": "R9-0431127",
+        "id": "H4-R9-R9-M02-041",
+        "raw_status": "SURVIVED",
+        "credit_for_this_trial": 0
+      },
+      {
+        "label": "REMAINING-0431127",
+        "id": "H4-MV14b-COLLECT-VENUES",
+        "raw_status": "INFRA",
+        "credit_for_this_trial": 0
+      }
+    ],
+    "R9_041_resolution": "Old043 source15PASS remains SURVIVED0credit; separate currentCEF three new adjacent boundary cases expose exact same mutant at equality, followed by restored-original3PASS. This is one new accepted kill, not two.",
+    "R9_071_076_native_domain_equivalence": {
+      "causal_kills": 130,
+      "original_equivalents_zero_credit": 10,
+      "071_076_native_production_domain_equivalents_zero_credit": 2,
+      "scope_limit": "Native builder/caller same-uses invariant only, not arbitrary inconsistent manually built dataclasses",
+      "proof_sha256": "4480e0f5c6c177746f9bb1647ec3dd9d8c4e43915ae408bedd6be3f7c91f47e0"
+    },
+    "all_completed299_must_be_reused_not_rerun": true
+  },
+  "requirements": {
+    "mutation_execution_protocol": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 339,
+      "end_line": 347,
+      "exact_text": "Mutation procedure:\n- Use a host-side driver, .cache/p4-impl/mutate.py. For each mutation it:\n  1. backs up the file;\n  2. replaces the exact text;\n  3. runs `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- <named ids>`;\n  4. restores the file and checks its hash.\n- At the start of every run, the driver restores any file left mutated by a power cut.\n- Report one line per mutation: the edit and the failing test id.\n- A surviving mutation means the tests are weak: fix the tests, not the mutation list."
+    },
+    "independent_hardening_and_own_gate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1383,
+      "end_line": 1391,
+      "exact_text": "6. HARDENING ROUND (after R14)\n========================================================================\n\nRules for every adversary:\n- Each is independent: it starts from this plan and the tree, never from the engineers' handoffs (H4 receives the mutation lists).\n- It may add tests and fix defects at the root.\n- It leaves gate P4-H<n> GREEN.\n- It reports one line per finding: the attack, the failing test id before the fix, the fix.\n- It adds no new property file."
+    },
+    "H4_primary_obligations": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1432,
+      "end_line": 1436,
+      "exact_text": "H4  Mutation testing.\n- Re-applies every task's mutation list from scratch.\n- Adds at least 20 mutations of its own on the risk-critical lines: comparisons, min/max, rounding modes, signs, clamps, each cap of the chain and the verifier.\n- Every survivor gets a killing test.\n- Reports the full kill table (about 100 lines)."
+    },
+    "final_V_separate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1438,
+      "end_line": 1449,
+      "exact_text": "V  Final verifier (read-only).\n- Gate twice on the same tree.\n- arm64.\n- The thorough exit run.\n- Scope scan:\n  - no order, cancel, leverage or margin-type write code;\n  - no new signed endpoint;\n  - exactly two new restricted grants;\n  - no SCOPE-TRADE row.\n- git status and diff, read-only: no stray files, caches or secrets.\n- The report matches the code.\n- Then the lead asks the user to run `ctl risk limits` and `ctl risk check`, and to approve closing Phase 4."
+    },
+    "MV_mutation_addition": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1602,
+      "end_line": 1604,
+      "exact_text": "- R11: AccountReader and market sources come per venue through the VenueRegistry ports. RiskGate assembles RiskInputs from every connected venue, and stale venues follow rule MV-0.\n- MV14 (between R11 and R12) adds the AGGREGATE layer.\n- H1 adds split attacks across venues; H4 adds the MV mutation list."
+    },
+    "guard_mutations": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1724,
+      "end_line": 1730,
+      "exact_text": "  - Mutations:\n    - M54: core clears a GUARD trip;\n    - M55: a race code counted as a disagreement;\n    - M55b: a snapshot-passing G6 refusal counted as GUARD_DISAGREE;\n    - M56: a HUMAN resume of TOTAL_LOSS accepted with no safe-box record;\n    - M57: a VENUE-scope stop resets another venue's ladder;\n    - M57b: the working daily or drawdown value reset to the start whatever the venue's loss."
+    },
+    "guard_h4_amendment": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1789,
+      "end_line": 1793,
+      "exact_text": "- **H1** adds these attacks: approvals outside the fence; a MARKET intent without worst_entry_price; a canary escape; a registered-authority mismatch; stale GuardFacts treated as open; a fake core sending an over-ceiling order straight to the gate; a loosening through core.sock or the portal; stale ceilings after his edit; a cited snapshot forged or replayed.\n- **H2** adds the fence arithmetic: inverse W in USD, the unified leverage bound, rounding, m_eff from the tier read, \u062f\u2020_s per side, the G9g arithmetic for inverse margin in USD and for ADDs at L_g.\n- **H3** adds: GuardFacts stale or UNRESTORED treated as closed; PAPER never reading live facts.\n- **H4** adds M54-M57, M57b and M97-M107. The guard's own mutations are killed by the frozen tests/safebox suites.\n- **V** adds: \"no ceiling value is read from core configuration on a LIVE book; no live GuardFacts field other than canary is read on a non-LIVE book\"."
+    },
+    "collateral_cap_mutations": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1811,
+      "end_line": 1819,
+      "exact_text": "Source: docs/spec/readme-answers.md row \"COIN-M collateral has its own allowance (2026-10-18)\" (R7 design point F-R7-1). Binds R9, R10, R11, R12, R14, H1-H4 and V. Applied by the lead of chunk B on 2026-10-18 with these concrete choices (the planner's proposal in that row, adopted under the user's standing rule \"take the recommended defaults\"):\n- R7 is unchanged as a MEASUREMENT: the collateral delta of a COIN-M coin pool, D_c = W + sum(side x N x CS / EP) in coin, valued in USD at the hub index, stays in BookMetrics (net, underlying, cluster, CVaR, stress figures), in E_mark and in every report and the risk page. ExposureKind.COLLATERAL rows stay where they are.\n- What changes is which CAP it is held against. For a risk-increasing intent, R9 step 8 computes the net, underlying, family, cluster, sector, open-risk, CVaR and stress caps over the book WITHOUT the COLLATERAL rows (the hedge contracts of the coin pool stay in as ordinary positions). The collateral is held instead against its own cap:\n  - new key risk.limits.max_coin_collateral_fraction: class H, AI reach NEVER, accepted from HUMAN only, part of the hashed limit set (R1 rules: registry row, consistency, GLOSSARY 2.14 line), proposed default 1.0 (\"proposed default, not financial advice, to be calibrated\"); valid range (0, 10];\n  - the cap, per coin c: |D_c_usd + delta_candidate_usd| / E_size <= max_coin_collateral_fraction, where delta_candidate_usd is the candidate's signed USD delta ONLY when the candidate's underlying is coin c (COIN-M or USD-M, any family of that underlying) and its sign equals the sign of D_c_usd (it ADDS to that coin's exposure); otherwise the candidate is not constrained by it.\n  - A candidate that adds to the coin's exposure is clipped to fit (binding code RISK.LIMIT_COIN_COLLATERAL, new, appended to risk_codes with its GLOSSARY 2.12 line); when the collateral alone is already above the allowance, such a candidate is REJECTED with that code. A candidate that reduces |D_c| (a hedge) or any other underlying is never limited by it.\n  - verify_approval re-checks the same inequality with its own implementation; the P1 oracle adds it.\n- Required tests (R9): a 0.05 BTC collateral wallet (5,000 USD at E 10,000) no longer blocks an unrelated crypto entry (an ETHUSDT long is APPROVED where the R7-literal book would reject it with LIMIT_CORRELATION or a stress code); a BTC long that would take |D_BTC| above the allowance is clipped or rejected with RISK.LIMIT_COIN_COLLATERAL; a BTCUSD_PERP short hedge is never limited by it; exactly at the allowance and one step above.\n- Mutations (R9, re-applied by H4): collateral counted in the cluster cap again; the collateral cap dropped; the sign test inverted (a hedge limited); > against >=."
+    },
+    "Kraken_amendment_binding": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "start_line": 1850,
+      "end_line": 1852,
+      "exact_text": "AMENDMENT 10 2026-10-16 (appended 2026-10-23 by LA-KR4; written as \"AMENDMENT 9\" in .cache/kr-design/PLAN.md, renumbered because AMENDMENT 9 2026-10-18 already exists, decision D6) (the user): KRAKEN, A FOURTH EXCHANGE SETTLED IN USD\nSource: readme :174; .cache/kr-design/PLAN.md 4.4, KR0, KR1, KR12. Binds R5-R14, MV14 and H1-H4.\n"
+    }
+  },
+  "source_distinctions": {
+    "043": {
+      "head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+      "manifest": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\manifest.json",
+        "sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+        "bytes": 146114
+      },
+      "archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+      "files": 1257
+    },
+    "CEF": {
+      "head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "manifest": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\manifest.json",
+        "sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+        "bytes": 146114
+      },
+      "archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+      "files": 1257
+    },
+    "only_manifest_changes043_toCEF": [
+      "docs/HANDOFF.md",
+      "tests/unit/risk/test_engine_boundaries.py"
+    ],
+    "all316_production_manifest_pins_identical": true,
+    "principle": "Source/test changes are tracked per pack. Old producer468/KR120/raw041/oldmixed have zero automatic fresh credit."
+  },
+  "preserved_original_task_tables": [
+    {
+      "task": "R0",
+      "rows": 17,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R0\\mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "bytes": 8002
+      }
+    },
+    {
+      "task": "R1",
+      "rows": 16,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R1\\mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "bytes": 6298
+      }
+    },
+    {
+      "task": "R2",
+      "rows": 16,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R2\\mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "bytes": 5992
+      }
+    },
+    {
+      "task": "R3",
+      "rows": 18,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R3\\mutations.json",
+        "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+        "bytes": 6817
+      }
+    },
+    {
+      "task": "R4",
+      "rows": 54,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "bytes": 21540
+      }
+    },
+    {
+      "task": "R5",
+      "rows": 24,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R5\\mutations.json",
+        "sha256": "e470ef5e19a15f46f316ebdd52f49f98feb4fe095d61e2214e1119c2130a9518",
+        "bytes": 10209
+      }
+    },
+    {
+      "task": "R6",
+      "rows": 18,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R6\\mutations.json",
+        "sha256": "292e4ca1bc2130ced9415b6cbe0cab54b21c333bd9402c73dabc4b1a08791caf",
+        "bytes": 7796
+      }
+    },
+    {
+      "task": "R7",
+      "rows": 16,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+        "sha256": "c60820ffad68b7f407c57381435f69394f6454eb56b2ccc4e40fb99de405b6d3",
+        "bytes": 6915
+      }
+    },
+    {
+      "task": "R8",
+      "rows": 27,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutation-final\\mutations.json",
+        "sha256": "0158cf3669563601c80f27fd75140b3f2c3e5840e30050637359ba728d04f207",
+        "bytes": 10783
+      }
+    },
+    {
+      "task": "R9",
+      "rows": 142,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+        "sha256": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+        "bytes": 679014
+      }
+    },
+    {
+      "task": "R10",
+      "rows": 58,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0",
+        "bytes": 394540
+      }
+    },
+    {
+      "task": "R11",
+      "rows": 468,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "bytes": 233668
+      }
+    },
+    {
+      "task": "R13",
+      "rows": 22,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\P4-23\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "bytes": 11409
+      }
+    },
+    {
+      "task": "MV14",
+      "rows": 8,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\mv-impl\\MV14\\mutations.json",
+        "sha256": "cffa80364f47d32e213db930a3bf3e82f4fc78e1ef95d46b4fec3550160bc0c4",
+        "bytes": 4599
+      }
+    },
+    {
+      "task": "MV14b",
+      "rows": 52,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+        "sha256": "eab52916055ececb830f5cbfbb9d9782bc797f431addaa6fa414dc2e84e95818",
+        "bytes": 27523
+      }
+    },
+    {
+      "task": "MV14c-report-duplicates",
+      "rows": 8,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14c\\mutations-report.json",
+        "sha256": "4228c960de9a29ac975667572137286dec2959d7fd4838592b885aacc46c8187",
+        "bytes": 6366
+      }
+    },
+    {
+      "task": "KR1-author-and-independent-same20",
+      "rows": 20,
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+        "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+        "bytes": 7728
+      },
+      "result_authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\result.json",
+        "sha256": "d03d8495a90c25ebf4fd65c3290deb6794379c60caffb7e43d13cb1ffa91e883",
+        "bytes": 370655
+      }
+    }
+  ],
+  "obligations": {
+    "R0_R8": {
+      "original_rows": 206,
+      "per_task_rows": {
+        "R0": 17,
+        "R1": 16,
+        "R2": 16,
+        "R3": 18,
+        "R4": 54,
+        "R5": 24,
+        "R6": 18,
+        "R7": 16,
+        "R8": 27
+      },
+      "static_ready_unexecuted": 174,
+      "ready_ids": [
+        "R0.M1",
+        "R0.M6",
+        "R0.M7",
+        "R0.M8",
+        "R0.M9",
+        "R0.M10",
+        "R0.M11",
+        "R0.M12",
+        "R0.M13",
+        "R0.M15",
+        "R1.R1-M1b",
+        "R1.R1-M2",
+        "R1.R1-M2b",
+        "R1.R1-M2c",
+        "R1.R1-M2d",
+        "R1.R1-M5",
+        "R1.R1-M6",
+        "R1.R1-M7",
+        "R1.R1-M8",
+        "R2.R2-M2",
+        "R2.R2-M2b",
+        "R2.R2-M3",
+        "R2.R2-M6",
+        "R2.R2-M7",
+        "R2.R2-M9",
+        "R2.R2-M10",
+        "R2.R2-M12",
+        "R2.R2-M13",
+        "R2.R2-M14",
+        "R3.R3-M1",
+        "R3.R3-M1b",
+        "R3.R3-M2",
+        "R3.R3-M3",
+        "R3.R3-M4",
+        "R3.R3-M5",
+        "R3.R3-M5b",
+        "R3.R3-M6",
+        "R3.R3-M7",
+        "R3.R3-M8",
+        "R3.R3-M9",
+        "R3.R3-M11",
+        "R3.R3-M12",
+        "R3.R3-M13",
+        "R3.R3-M14",
+        "R3.R3-M16",
+        "R4.R4-M10",
+        "R4.R4-M10b",
+        "R4.R4-M11",
+        "R4.R4-M12",
+        "R4.R4-M12b",
+        "R4.R4-M13",
+        "R4.R4-M17",
+        "R4.R4-M18",
+        "R4.R4-M20",
+        "R4.R4-M21",
+        "R4.R4-M22",
+        "R4.R4-M22b",
+        "R4.R4-M23",
+        "R4.R4-M24",
+        "R4.R4-M25",
+        "R4.R4-M26",
+        "R4.R4-M27",
+        "R4.R4-O1",
+        "R4.R4-O2",
+        "R4.R4-O3",
+        "R4.R4-O4",
+        "R4.R4-O5",
+        "R4.R4-O6",
+        "R4.R4-O8",
+        "R4.R4-O10",
+        "R4.R4-O11",
+        "R4.R4-O12",
+        "R4.R4-O13",
+        "R4.R4-O14",
+        "R4.R4-O15",
+        "R4.R4-O16",
+        "R4.R4-O17",
+        "R4.R4-A1",
+        "R4.R4-A2",
+        "R4.R4-A3",
+        "R4.R4-A7",
+        "R4.R4-A8",
+        "R4.R4-A9",
+        "R4.R4-A10",
+        "R4.R4-A11",
+        "R4.R4-A12",
+        "R4.R4-A13",
+        "R4.R4-A14",
+        "R4.R4-A15",
+        "R4.R4-A17",
+        "R4.R4-A19",
+        "R4.R4-A20",
+        "R5.M62",
+        "R5.M63",
+        "R5.M64",
+        "R5.M70",
+        "R5.M71",
+        "R5.M72",
+        "R5.M73",
+        "R5.M-abs",
+        "R5.M-ceil",
+        "R5.M-shrink",
+        "R5.M-crash",
+        "R5.M-lambda",
+        "R5.A1",
+        "R5.A3",
+        "R5.A4",
+        "R5.A5",
+        "R5.A6",
+        "R5.A7",
+        "R5.A8",
+        "R5.A9",
+        "R5.A10",
+        "R5.A11",
+        "R5.A12",
+        "R6.R6-M40",
+        "R6.R6-M41",
+        "R6.R6-CLAMP",
+        "R6.R6-T0",
+        "R6.R6-HIGH",
+        "R6.R6-STRESS",
+        "R6.R6-INVERSE",
+        "R6.R6-O1",
+        "R6.R6-O3",
+        "R6.R6-O4",
+        "R6.R6-O5",
+        "R6.R6-O6",
+        "R6.R6-O7",
+        "R6.R6-O8",
+        "R6.R6-O9",
+        "R6.R6-O10",
+        "R6.R6-O11",
+        "R7.R7-M06a",
+        "R7.R7-M06b",
+        "R7.R7-M07",
+        "R7.R7-M60",
+        "R7.R7-M61",
+        "R7.R7-COLL",
+        "R7.R7-NOSTOP",
+        "R7.R7-O1",
+        "R7.R7-O3",
+        "R7.R7-O4",
+        "R7.R7-O5",
+        "R7.R7-O6",
+        "R7.R7-O7",
+        "R7.R7-O8",
+        "R7.R7-O9",
+        "R8.R8-M50",
+        "R8.R8-M51",
+        "R8.R8-M52",
+        "R8.R8-M53",
+        "R8.R8-M54",
+        "R8.R8-M55",
+        "R8.R8-M56",
+        "R8.R8-M57",
+        "R8.R8-M57b",
+        "R8.R8-M58",
+        "R8.R8-M59",
+        "R8.R8-M60",
+        "R8.R8-M61",
+        "R8.R8-M62",
+        "R8.R8-M63",
+        "R8.R8-M64",
+        "R8.R8-M65",
+        "R8.R8-M66",
+        "R8.R8-M67",
+        "R8.R8-M68",
+        "R8.R8-M69",
+        "R8.R8-M70",
+        "R8.R8-M71",
+        "R8.R8-M72",
+        "R8.R8-M73",
+        "R8.R8-M74",
+        "R8.R8-M75"
+      ],
+      "holds32": [
+        {
+          "id": "R0.M2",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R0.M2b",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R0.M3",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R0.M4",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R0.M4b",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R0.M5",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R0.M14",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R1.R1-M1",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R1.R1-M3",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R1.R1-M3b",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R1.R1-M3c",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R1.R1-M3d",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R1.R1-M4",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R1.R1-M4b",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R2.R2-M1",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R2.R2-M4",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R2.R2-M4b",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R2.R2-M5",
+          "reasons": [
+            "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+          ]
+        },
+        {
+          "id": "R2.R2-M8",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R2.R2-M11",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R3.R3-M10",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R3.R3-M15",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R4.R4-O7",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R4.R4-O9",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R4.R4-A4",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R4.R4-A5",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R4.R4-A6",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R4.R4-A16",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R4.R4-A18",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R5.A2",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R6.R6-O2",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        },
+        {
+          "id": "R7.R7-O2",
+          "reasons": [
+            "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+          ]
+        }
+      ],
+      "hold_kinds": {
+        "unapproved_semantic_or_scoped_mappings": 24,
+        "compile_import_sensitive": 8
+      },
+      "R8_final27_not_older18": true,
+      "accepted_in_first299": 0,
+      "next": "Root reviews preserved24+8 hold notes separately; once released, execute174 exact current-source eligible rows once under native harness. Original old campaign success is not fresh H4 replay."
+    },
+    "R9": {
+      "original_rows": 142,
+      "accepted_unique": 130,
+      "accepted_on043": 129,
+      "accepted_boundary_onCEF": 1,
+      "old041_raw_survived_zero_credit": true,
+      "ten_original_equivalent_ids_zero_credit": [
+        "H4-R9-R9-M02-014",
+        "H4-R9-R9-M02-020",
+        "H4-R9-R9-M02-027",
+        "H4-R9-R9-M02-042",
+        "H4-R9-R9-M02-044",
+        "H4-R9-R9-M02-063",
+        "H4-R9-R9-M02-072",
+        "H4-R9-R9-M02-073",
+        "H4-R9-R9-M02-074",
+        "H4-R9-R9-M02-075"
+      ],
+      "071_076_native_domain_only_equivalent_zero_credit": [
+        "H4-R9-R9-M02-071",
+        "H4-R9-R9-M02-076"
+      ],
+      "domain_limit": "Native builder/caller same-uses invariant only; no assertion of equivalence over inconsistent arbitrary hand-built dataclasses.",
+      "next": "Reuse accepted130 plus explicit10+2equivalence dispositions; do not rerun129 or old041 survivor."
+    },
+    "R10": {
+      "original_rows": 58,
+      "accepted_unique": 56,
+      "equivalent_zero_credit_ids": [
+        "H4-R10-R10-SESSION-NS-E",
+        "H4-R10-R10-SESSION-NS-V"
+      ],
+      "next": "Reuse56 accepted proofs and2equivalent dispositions."
+    },
+    "R11": {
+      "original_rows": 468,
+      "historical_exclusion_metadata_rows": 41,
+      "stored_inventory_rows_not_mutant_count": 509,
+      "historical468_on_d7309f26_credit_for_current_H4": 0,
+      "v2_frozen": {
+        "static_eligible_unexecuted": 37,
+        "C2": 11,
+        "C3": 26,
+        "blocked": 472,
+        "originals_reviewed": 42,
+        "originals_unreviewed": 426
+      },
+      "v3_delta_frozen": {
+        "new_originals_reviewed": 25,
+        "original_row_indices_inclusive": [
+          42,
+          66
+        ],
+        "new_static_eligible": 20,
+        "new_holds": 5,
+        "combined_base_static_eligible_unexecuted": 57,
+        "combined_blocked": 452,
+        "originals_reviewed": 67,
+        "originals_unreviewed": 401
+      },
+      "separate_CEF_C3_promotions_pending_review": {
+        "ids": [
+          "H4-R11-C3-M1",
+          "H4-R11-C3-M22"
+        ],
+        "count": 2,
+        "overlap_original_rows_not_new_designs": true,
+        "status": "NATIVE_CANDIDATES_TERMINAL_ROOT_AND_PEER_ACCEPTANCE_PENDING_OUTSIDE_FIRST299"
+      },
+      "overlaid_inventory_counts": {
+        "static_eligible_including_pending2": 59,
+        "blocked_including401unreviewed_plus41metadata_plus8reviewholds": 450,
+        "reviewed_original_policy_or_anchor_holds": 8
+      },
+      "unreviewed_original_ids401": [
+        "H4-R11-C4-M27",
+        "H4-R11-C4-M28",
+        "H4-R11-C4-M29",
+        "H4-R11-C4-M30",
+        "H4-R11-C4-M31",
+        "H4-R11-H5A-M1",
+        "H4-R11-H5A-M2",
+        "H4-R11-H5A-M3",
+        "H4-R11-H5A-M4",
+        "H4-R11-H5A-M5",
+        "H4-R11-H5A-M6",
+        "H4-R11-H5A-M7",
+        "H4-R11-H5A-M8",
+        "H4-R11-H5A-TSV1",
+        "H4-R11-H5A-TSE1",
+        "H4-R11-H5A-M9",
+        "H4-R11-H5A-M10",
+        "H4-R11-H5A-M11",
+        "H4-R11-H5A-M12",
+        "H4-R11-H5A-M13",
+        "H4-R11-F1-M1",
+        "H4-R11-F1-M2",
+        "H4-R11-F1-M3",
+        "H4-R11-F1-M4",
+        "H4-R11-F1-M5",
+        "H4-R11-F1-M6",
+        "H4-R11-F1-M7",
+        "H4-R11-F1-M8",
+        "H4-R11-F1-M9",
+        "H4-R11-F1-M10",
+        "H4-R11-F1-M11",
+        "H4-R11-F1-M12",
+        "H4-R11-F1-M13",
+        "H4-R11-F1-M14",
+        "H4-R11-F1-M15",
+        "H4-R11-F1-M16",
+        "H4-R11-F1-M17",
+        "H4-R11-F1-M18",
+        "H4-R11-F1-M19",
+        "H4-R11-F1-M20",
+        "H4-R11-F1-M21",
+        "H4-R11-F1-M22",
+        "H4-R11-C5-M02",
+        "H4-R11-C5-M05",
+        "H4-R11-C5-M19",
+        "H4-R11-C5-M20",
+        "H4-R11-C5-M21",
+        "H4-R11-C5-M22",
+        "H4-R11-C5-M32",
+        "H4-R11-C5-M33",
+        "H4-R11-C5-M34",
+        "H4-R11-R-M01",
+        "H4-R11-R-M02",
+        "H4-R11-R-M03",
+        "H4-R11-RV-M01",
+        "H4-R11-RV-M02",
+        "H4-R11-RV-M03",
+        "H4-R11-RV-M04",
+        "H4-R11-RV-M05",
+        "H4-R11-RV-M06",
+        "H4-R11-RV-M08",
+        "H4-R11-F-M01",
+        "H4-R11-F-M02",
+        "H4-R11-F-M03",
+        "H4-R11-F-M04",
+        "H4-R11-F-M05",
+        "H4-R11-F-M06",
+        "H4-R11-M97",
+        "H4-R11-M99",
+        "H4-R11-M100-risk",
+        "H4-R11-M100-headroom",
+        "H4-R11-M100-gap",
+        "H4-R11-M103",
+        "H4-R11-M104",
+        "H4-R11-ADD-held-leg-R9",
+        "H4-R11-D-ADD-held-leg",
+        "H4-R11-D-ADD-credit-twice",
+        "H4-R11-D-G9-coin-pool",
+        "H4-R11-D-G16-pause",
+        "H4-R11-G4-ceiling-slippage",
+        "H4-R11-D-M98",
+        "H4-R11-RV-D-G8-reserved-pairs",
+        "H4-R11-RV-D-G16-count",
+        "H4-R11-RV-D-G9-reserved-risk",
+        "H4-R11-AMD3-M1",
+        "H4-R11-AMD3-M2",
+        "H4-R11-AMD3-RV3a",
+        "H4-R11-AMD3-RV4a",
+        "H4-R11-AMD3-RV5a",
+        "H4-R11-AMD3-RV10a",
+        "H4-R11-AMD3-RV6",
+        "H4-R11-AMD3-RV7a",
+        "H4-R11-AMD3-RV7b",
+        "H4-R11-AMD3-RV8",
+        "H4-R11-AMD3-RV9",
+        "H4-R11-C6-M15",
+        "H4-R11-C6-M25",
+        "H4-R11-C6-M26",
+        "H4-R11-C6-M27",
+        "H4-R11-C6-M28",
+        "H4-R11-C6-M29",
+        "H4-R11-C6-M30",
+        "H4-R11-C6-M31",
+        "H4-R11-C6-M32",
+        "H4-R11-C6-M33",
+        "H4-R11-C6-M34",
+        "H4-R11-C6-M35",
+        "H4-R11-C6-M37",
+        "H4-R11-C6-M38",
+        "H4-R11-C7-M08",
+        "H4-R11-C7-EXPIRE-PACKET",
+        "H4-R11-R11-AUDIT-AFTER-PLAIN",
+        "H4-R11-R11-AUDIT-AFTER-REDUCTION",
+        "H4-R11-C7-REDEXHAUST",
+        "H4-R11-C7-ROOT12",
+        "H4-R11-C7-CITE",
+        "H4-R11-C7-CITE-EXHAUST",
+        "H4-R11-C7-CITE-EARLY",
+        "H4-R11-C7-STORE-COUNTED",
+        "H4-R11-C7-PLAIN-UNWRITTEN",
+        "H4-R11-C7-LOCKED-SETTLE",
+        "H4-R11-C7-LOCKED-EXHAUST",
+        "H4-R11-C7-UNCONFIGURED-COUNTED",
+        "H4-R11-C5-M01",
+        "H4-R11-C5-M03",
+        "H4-R11-C5-M04",
+        "H4-R11-C5-M06",
+        "H4-R11-C5-M07",
+        "H4-R11-C5-M08",
+        "H4-R11-C5-M09",
+        "H4-R11-C5-M10",
+        "H4-R11-C5-M11",
+        "H4-R11-C5-M12",
+        "H4-R11-C5-M13",
+        "H4-R11-C5-M14",
+        "H4-R11-C5-M15",
+        "H4-R11-C5-M16",
+        "H4-R11-C5-M17",
+        "H4-R11-C5-M18",
+        "H4-R11-C5-M23",
+        "H4-R11-C5-M24",
+        "H4-R11-C5-M25",
+        "H4-R11-C5-M26",
+        "H4-R11-C5-M27",
+        "H4-R11-C5-M28",
+        "H4-R11-C5-M29",
+        "H4-R11-C5-M30",
+        "H4-R11-C5-M31",
+        "H4-R11-D12-M01",
+        "H4-R11-D12-M02",
+        "H4-R11-D12-M03",
+        "H4-R11-D11-M04",
+        "H4-R11-C6-M01",
+        "H4-R11-C6-M02",
+        "H4-R11-C6-M03",
+        "H4-R11-C6-M04",
+        "H4-R11-C6-M05",
+        "H4-R11-C6-M06",
+        "H4-R11-C6-M07",
+        "H4-R11-C6-M08",
+        "H4-R11-C6-M09",
+        "H4-R11-C6-M10",
+        "H4-R11-C6-M11",
+        "H4-R11-C6-M12",
+        "H4-R11-C6-M13",
+        "H4-R11-C6-M14",
+        "H4-R11-C6-M16",
+        "H4-R11-C6-M17",
+        "H4-R11-C6-M18",
+        "H4-R11-C6-M19",
+        "H4-R11-C6-M20",
+        "H4-R11-C6-M21",
+        "H4-R11-C6-M22",
+        "H4-R11-C6-M23",
+        "H4-R11-C6-M24",
+        "H4-R11-R11-M07",
+        "H4-R11-R11-LOCK",
+        "H4-R11-R11-AUDIT-AFTER",
+        "H4-R11-R11-DRYRUN-RESERVES",
+        "H4-R11-R11-UNRESTORED-FRESH",
+        "H4-R11-C7-M06",
+        "H4-R11-C7-M07",
+        "H4-R11-C7-M09",
+        "H4-R11-C7-M10",
+        "H4-R11-C7-M11",
+        "H4-R11-C7-M12",
+        "H4-R11-C7-M13",
+        "H4-R11-C7-M14",
+        "H4-R11-C7-M15",
+        "H4-R11-C7-M16",
+        "H4-R11-C7-M17",
+        "H4-R11-C7-M18",
+        "H4-R11-R11-RECHECK-LIMITS",
+        "H4-R11-C8-TIME-BOUNDARY",
+        "H4-R11-C8-TIME-OFF",
+        "H4-R11-C8-GATE-CODES",
+        "H4-R11-C8-WORKING",
+        "H4-R11-C8-KILL",
+        "H4-R11-C8-POSITION",
+        "H4-R11-C8-POSITION-UNKNOWN",
+        "H4-R11-C8-LIQUIDATION-IN",
+        "H4-R11-C8-GUARD",
+        "H4-R11-C8-STEPS",
+        "H4-R11-C8-GUARD-SEQ-IN",
+        "H4-R11-C8-INSTRUMENT",
+        "H4-R11-C8-INSTRUMENT-TIME-IN",
+        "H4-R11-C8-ALWAYS",
+        "H4-R11-C8-UNCOMPARABLE-KEPT",
+        "H4-R11-C8-MISSING-LIMITS-KEPT",
+        "H4-R11-C8-D10",
+        "H4-R11-C8-EXPIRED-KEPT",
+        "H4-R11-C8-NOT-EXCLUDED",
+        "H4-R11-C8-PROJECTION-UNCHECKED",
+        "H4-R11-C8-PRIOR-ANY",
+        "H4-R11-C8-NOT-EXECUTABLE",
+        "H4-R11-C8-NO-SUCCESSOR",
+        "H4-R11-C8-NO-LOCK",
+        "H4-R11-C8-ROOT-UNCHECKED",
+        "H4-R11-C8-FAULT-UNDER",
+        "H4-R11-C8-CASH-UNDER",
+        "H4-R11-C8-EXHAUST-UNDER",
+        "H4-R11-C8-REDUCTION-UNDER",
+        "H4-R11-C8-REDUCTION-REFUSED",
+        "H4-R11-C8-STORE-NO-REVOKE",
+        "H4-R11-C8-STORE-ANY-PRIOR",
+        "H4-R11-C8-STORE-KEY",
+        "H4-R11-C8-CASH-TWICE",
+        "H4-R11-C8-HOLD-RECEIPT",
+        "H4-R11-C8-GUARD-KILL",
+        "H4-R11-C8-GUARD-AGE",
+        "H4-R11-C8-GUARD-HALT",
+        "H4-R11-C8-GUARD-GLOBAL-LATCHES",
+        "H4-R11-C8-GUARD-VENUE-FLAGS",
+        "H4-R11-C8-GUARD-REST-RAW",
+        "H4-R11-C8-GUARD-REST-OFF",
+        "H4-R11-C8-GUARD-SWITCH-CANARY",
+        "H4-R11-C8-GUARD-EVERY-VENUE",
+        "H4-R11-C8-GUARD-POLICY-TERMS",
+        "H4-R11-C8-KILL-SUB",
+        "H4-R11-C8-GUARD-SUB-GLOBAL",
+        "H4-R11-C8-GUARD-SUB-VENUE",
+        "H4-R11-C8-INSTRUMENT-STATUS-ONLY",
+        "H4-R11-C8-SYMBOL-EXCLUDED",
+        "H4-R11-C8-D10-NARROW",
+        "H4-R11-C8-KEPT-ALL",
+        "H4-R11-C8-PUBLICATION-UNDER",
+        "H4-R11-C8-REDUCTION-LOCK",
+        "H4-R11-C8-LOCKFREE-UNDER",
+        "H4-R11-C8-LOCKFREE-FAULT-UNDER",
+        "H4-R11-C8-SUCCESSOR-ANY",
+        "H4-R11-C8-SUCCESSOR-PHASE",
+        "H4-R11-C8-NOT-DUE",
+        "H4-R11-C8-EXPIRE-FIRST",
+        "H4-R11-C8-NO-EXPIRY-ON-MOVE",
+        "H4-R11-C8-STORE-CONTENT",
+        "H4-R11-C9A-G3-CONFIGURED",
+        "H4-R11-C9A-G3-NO-SOURCE",
+        "H4-R11-C9A-G3-UNAVAILABLE",
+        "H4-R11-C9A-G3-TYPE",
+        "H4-R11-C9A-G3-METHOD",
+        "H4-R11-C9A-G3-GRAPH-METHOD",
+        "H4-R11-C9A-G3-MOVED",
+        "H4-R11-C9A-G3-MOMENT",
+        "H4-R11-C9A-G3-MAPPINGS",
+        "H4-R11-C9A-G3-CTOR",
+        "H4-R11-C9A-P-SCOPE",
+        "H4-R11-C9A-P-EQUITY",
+        "H4-R11-C9A-P-COLLATERAL",
+        "H4-R11-C9A-P-IDENTITY",
+        "H4-R11-C9A-P-UNCONFIGURED",
+        "H4-R11-C9A-P-TYPES",
+        "H4-R11-RV-P-CONFIGURED-CLUSTERS",
+        "H4-R11-RV-P-CONFIGURED-TERMS",
+        "H4-R11-RV-P-BOOK-CONST",
+        "H4-R11-R8-M51",
+        "H4-R11-R8-M54",
+        "H4-R11-P415-ACTOR",
+        "H4-R11-P415-POLICY",
+        "H4-R11-P415-HOLDING-NOW",
+        "H4-R11-P415-HOLDING-STORED",
+        "H4-R11-P415-WINDOW-RESTART",
+        "H4-R11-P415-WINDOW-NEXT-CLEAR",
+        "H4-R11-P415-WINDOW-UNKNOWN",
+        "H4-R11-P415-WINDOW-STORED",
+        "H4-R11-P415-RECONCILED",
+        "H4-R11-P415-FLAT",
+        "H4-R11-P415-AGGREGATE",
+        "H4-R11-P415-AGGREGATE-UNKNOWN",
+        "H4-R11-P415-BRAIN-IGNORED",
+        "H4-R11-P415-BRAIN-FAILURE",
+        "H4-R11-P415-BRAIN-TRUTHY",
+        "H4-R11-P415-GUARD-FACTS",
+        "H4-R11-P415-GUARD-ALL-ACTORS",
+        "H4-R11-P415-MULTI-SLOT",
+        "H4-R11-P415-NOTICE-TEXT",
+        "H4-R11-P415-LOCK",
+        "H4-R11-P415-LOCK-ACT",
+        "H4-R11-P415-ATTEMPTS",
+        "H4-R11-P415-ATTEMPTS-BOUND",
+        "H4-R11-P415-VANISHED",
+        "H4-R11-P415-NOTICE-DROPPED",
+        "H4-R11-P415-UNDELIVERED-LOST",
+        "H4-R11-P415-AUDIT-RAISES",
+        "H4-R11-P415-UNIT-REFUSED",
+        "H4-R11-P415-COUNT",
+        "H4-R11-P415-JOURNAL",
+        "H4-R11-P415-JOURNAL-RAISES",
+        "H4-R11-P415-LATCH-SET",
+        "H4-R11-P415-LATCH-CHECK",
+        "H4-R11-P415-LATCH-CLEAR-ANY",
+        "H4-R11-P415-LATCH-CLEAR-NEVER",
+        "H4-R11-P415-LATCH-UNREAD",
+        "H4-R11-P415-STORE-TAP",
+        "H4-R11-P415-STORE-HEAD",
+        "H4-R11-P415-STORE-TAP-KIND",
+        "H4-R11-P415-STORE-RELEASES",
+        "H4-R11-P415-STORE-ENGAGES",
+        "H4-R11-P415-STORE-RELEASES-KEPT-TRIP",
+        "H4-R11-P415-STORE-RELEASES-PHANTOM-RELEASE",
+        "H4-R11-P415-STORE-RELEASES-DOUBLE-RELEASE",
+        "H4-R11-P415-STORE-ENGAGES-ENGAGE-STANDING",
+        "H4-R11-P415-STORE-ENGAGES-ENGAGE-ABSENT",
+        "H4-R11-P415-STORE-REFUSE-ENGAGE",
+        "H4-R11-P415-STORE-PER-SLOT",
+        "H4-R11-P415-STORE-CHAIN",
+        "H4-R11-P415-STORE-ORDER",
+        "H4-R11-P415-STORE-FOREIGN",
+        "H4-R11-P415-STORE-EVENT-TYPE",
+        "H4-R11-P415-STORE-STALE",
+        "H4-R11-P415-STORE-INLOCK-CAS",
+        "H4-R11-P415-STORE-HOLDS",
+        "H4-R11-P415-STORE-RECEIPTS",
+        "H4-R11-G1-M01",
+        "H4-R11-G1-M02",
+        "H4-R11-G1-M03",
+        "H4-R11-G1-M04",
+        "H4-R11-G1-M05",
+        "H4-R11-G1-M06",
+        "H4-R11-G1-M07",
+        "H4-R11-G1-M08",
+        "H4-R11-G1-M09",
+        "H4-R11-G1-M10",
+        "H4-R11-G1-M11",
+        "H4-R11-G1-M12",
+        "H4-R11-G1-M13",
+        "H4-R11-G1-M14",
+        "H4-R11-G1-M15",
+        "H4-R11-G1-M16",
+        "H4-R11-G1-W01",
+        "H4-R11-G1-W02",
+        "H4-R11-G1-W03",
+        "H4-R11-G1-W04",
+        "H4-R11-G1-W05",
+        "H4-R11-G1-M17",
+        "H4-R11-G1-M18",
+        "H4-R11-G1-W06",
+        "H4-R11-G1-M19",
+        "H4-R11-G1-M20",
+        "H4-R11-G2-M15",
+        "H4-R11-G2-M16",
+        "H4-R11-G2-M17",
+        "H4-R11-G2-M01",
+        "H4-R11-G2-M02",
+        "H4-R11-G2-M03",
+        "H4-R11-G2-M04",
+        "H4-R11-G2-M05",
+        "H4-R11-G2-M06",
+        "H4-R11-G2-M07",
+        "H4-R11-G2-M08",
+        "H4-R11-G2-M09",
+        "H4-R11-G2-M10",
+        "H4-R11-G2-M11",
+        "H4-R11-G2-M12",
+        "H4-R11-G2-M13",
+        "H4-R11-G2-M14",
+        "H4-R11-G1-M01-E2E",
+        "H4-R11-G1-M13-E2E",
+        "H4-R11-G1-W01-E2E",
+        "H4-R11-G2-M08-E2E",
+        "H4-R11-G2-M11-E2E",
+        "H4-R11-G1-M17-WIRE",
+        "H4-R11-AMD3-M3",
+        "H4-R11-AMD3-M4",
+        "H4-R11-AMD3-M5",
+        "H4-R11-AMD3-M6",
+        "H4-R11-AMD3-M7",
+        "H4-R11-AMD3-M8",
+        "H4-R11-AMD3-M9",
+        "H4-R11-AMD3-M10",
+        "H4-R11-AMD3-M11",
+        "H4-R11-AMD3-M12",
+        "H4-R11-AMD3-M13",
+        "H4-R11-AMD3-M14",
+        "H4-R11-AMD3-M15",
+        "H4-R11-AMD3-M16",
+        "H4-R11-AMD3-INV1",
+        "H4-R11-AMD3-INV2",
+        "H4-R11-AMD3-RV3b",
+        "H4-R11-AMD3-RV4b",
+        "H4-R11-AMD3-RV5b",
+        "H4-R11-AMD3-RV10b"
+      ],
+      "accepted_in_first299": 0,
+      "next": "First finish independent review of2C3actual candidates; then root may release57 reviewed unexecuted eligible originals. Continue bounded source/oracle review from original index67, keeping401 unreviewed,8 known review holds and41 historical exclusions explicit; never donate old468."
+    },
+    "R13": {
+      "original_rows": 22,
+      "fresh_accepted_unique": 22,
+      "old_acceptance_also22_is_historical_only": true,
+      "next": "Reuse22current accepted proofs."
+    },
+    "MV14_and_MV14b": {
+      "MV14_original8_fresh_accepted": 8,
+      "MV14b_original52": {
+        "fresh_distinct_accepted": 47,
+        "four_identical_complete_target_aliases_zero_extra_credit": 4,
+        "mixed_collect_trial_zero_credit_pending_single_original_assertion_review": 1
+      },
+      "MV14c_exact_report_duplicates8_zero_extra_credit": 8,
+      "alias_oracles": "All12alias originals have actual named call assertions in retained94trial raw review; they still add zero unique credit.",
+      "obsolete_M14_9_10": "Later amendment7 removes escalation/contagion; preserve reason, do not resurrect as required active mutations.",
+      "next": "Only COLLECT original-second-selector candidate remains peer/root pending; do not rerun93accepted remaining edits."
+    },
+    "KR1": {
+      "one_known_author_payload_universe20": {
+        "K1_rows": 16,
+        "CTX_rows": 4,
+        "author_ids": [
+          "K1-1",
+          "K1-2",
+          "K1-3",
+          "K1-4",
+          "K1-5",
+          "K1-6",
+          "K1-7",
+          "K1-8",
+          "K1-9",
+          "K1-10",
+          "K1-11",
+          "K1-12",
+          "K1-13",
+          "K1-14",
+          "K1-15",
+          "K1-16",
+          "CTX-1",
+          "CTX-2",
+          "CTX-3",
+          "CTX-4"
+        ]
+      },
+      "independent_old20_on336f": "Revalidated same payload/names, not20 additional faults or H4-own designs.",
+      "fresh_H4_accepted16_K1": 16,
+      "CTX4_blocked_zero_credit": [
+        "H4-KR1-second-CTX-1",
+        "H4-KR1-second-CTX-2",
+        "H4-KR1-second-CTX-3",
+        "H4-KR1-second-CTX-4"
+      ],
+      "CTX_hold": "Historical decimal.Inexact direct numerical witnesses remain outside strict assertion-only H4 classification; no test/policy waiver or donated old20.",
+      "distinct_earlier_first_KR1_table": "UNKNOWN; see explicit authority boundary.",
+      "next": "Reuse16accepted; root narrowly resolves4CTX semantic witness policy if applicable, without replaying old20."
+    },
+    "R12_and_R14": {
+      "R12_mutation_list_status": "No mutation bullet list in R12 section1163-1198; required CLI/architecture behavior still applies.",
+      "R12_known_functional_controls_not_mutation_credit": "kr4_review: no own retained mutation runner/table/kill receipt;299distinct focused tests/seeded architecture+cold-load negatives are functional/independence evidence, not H4 kills.",
+      "R14": "Phase exit section1225-1247 names gate/ARM/thorough10000 and no explicit mutation bullet list. Existing R14 proofs belong to phase validation, not invented H4 mutation rows.",
+      "next": "Do not manufacture mutation counts or repeat functional/property campaigns as H4 credit."
+    },
+    "H4_own_new20": {
+      "proposed_rows": 24,
+      "root_accepted_genuinely_new_risk_critical": 20,
+      "minimum20_satisfied_by_first299_authority": true,
+      "additional_normal_form_only_rows_zero_own_credit": [
+        "H4-OWN-18",
+        "H4-OWN-19",
+        "H4-OWN-20"
+      ],
+      "optional_missing_standalone_oracle_candidate_blocked": [
+        "H4-OWN-08"
+      ],
+      "historical_R11_KR1_H3_diagnostic_credit_toward_own20": 0,
+      "next": "Reuse20accepted new own proofs; no need to execute optional08 or relabel normal-form3 to satisfy already-met minimum."
+    }
+  },
+  "pending_small3_snapshot": {
+    "catalogue": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\small-contracts-cef\\catalogue.json",
+      "sha256": "641d2112d8104cf38aa89bd557d4f206c5c496c6436f4a4a43bcc7137bf5e173",
+      "bytes": 45659
+    },
+    "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+    "ids": [
+      "H4-R11-C3-M1",
+      "H4-R11-C3-M22",
+      "H4-MV14b-COLLECT-VENUES"
+    ],
+    "native_terminal_notice": "Root: all3actual native candidates, EXIT0, source/private restored; peer review ongoing. This inventory does not independently audit that new run or add credit.",
+    "accepted_credit_in_this_snapshot": 0,
+    "potential_accepted_total_after_review_not_claimed": 302,
+    "old_mixed_INFRA_remains_zero_even_if_narrow_selection_later_passes": true
+  },
+  "priority_next_tasks": [
+    {
+      "priority": 1,
+      "action": "Finish peer/root review of terminalsmall3; append only independently accepted distinct3 to a NEW acceptance receipt, preserving first299 and oldmixed0. No rerun of299."
+    },
+    {
+      "priority": 2,
+      "action": "Root review/release exact current-source57 R11 static eligible originals for first H4 execution; reuse static mappings. Keep separate2C3 results/credit, not double selection."
+    },
+    {
+      "priority": 3,
+      "action": "Root review/release174 R0-R8 eligible original rows once; classify24semantic/scoped+8compile/import holds from saved notes before any excluded execution."
+    },
+    {
+      "priority": 4,
+      "action": "Assign bounded remaining R11 semantic/source witness batches from original index67;401unreviewed+8reviewholds+41historical excluded metadata stay visible, not green by default."
+    },
+    {
+      "priority": 5,
+      "action": "Resolve4CTX witness policy and explicit unknown task-list authority/applicability boundaries without broad old-oracle re-audits."
+    },
+    {
+      "priority": 6,
+      "action": "After obligation table is closed, root owns authoritative P4-H4 GREEN gate and final kill-table completeness; do not claim it from299 or static eligibility. V gate-twice/ARM/thorough/scope/user closing commands remain separately governed final work."
+    }
+  ],
+  "unknown_authority_or_scope_boundaries": [
+    {
+      "id": "DISTINCT_EARLIER_KR1_TASK_TABLE",
+      "status": "UNKNOWN_NO_DISTINCT_AUTHORITY",
+      "known_authority": "One author CASES20 (16K1+4CTX) and independent20 revalidation of the same CASES; verify.py45-47 parses author mutate.py CASES. Names first/second alone do not establish40 faults.",
+      "effect": "No missing separate list silently declared complete, no invented distinct20, no duplicated existing KR1 execution. Add only if a separately pinned original table is actually produced.",
+      "root_and_peer_confirmation": "Root has no verified distinct pointer; handoff_audit knows no distinct earlier table."
+    },
+    {
+      "id": "R12_HISTORICAL_MUTATION_LIST_IF_RECOVERED",
+      "status": "NO_EXPLICIT_LIST_IN_SCOPED_PLAN_SECTION_NO_GLOBAL_ABSENCE_CLAIM",
+      "authority_lines": "R12:1163-1200 specifies CLI/offline/control tests without mutation bullets. Retained R12 owner confirmed no saved mutation runner/table/kill receipt.",
+      "effect": "Functional299/cold-load/seeded architecture checks are not H4 kills. If a real prior workflow mutation table is recovered, index it; do not rerun functional evidence as substitute."
+    },
+    {
+      "id": "OTHER_MV_PLAN_TASK_APPLICABILITY",
+      "status": "LEAD_SCOPE_RECONCILIATION_NOT_INVENTED_BY_INVENTORY",
+      "preserved_boundary": "P4AMD5 adds MV mutation list. At minimum all implemented Phase4 MV14 risk amendments are required. Other imported pre-P5 MV task lists must be indexed/reconciled with their own plan phase; later trade-writing MV15+ and HX-MV7 campaign are not silently executed under this read-only Phase4 inventory. Parent must resolve applicability explicitly rather than claim the full MV plan verified.",
+      "effect": "MV14 risk lists are explicitly present. No unindexed later trade-writing MV15+ or other MV lists are declared complete/waived by this inventory."
+    },
+    {
+      "id": "H1_H2_H3_DIAGNOSTIC_CONTROLS_VS_REQUIRED_TASK_LIST",
+      "status": "PROVEN_DEFECT_CONTROLS_NOT_NEW_H4_OWN_CREDIT",
+      "effect": "Existing H1/H2 defect receipts and seven H3 reverse controls are preserved diagnostic evidence. No separate unproved H1/H2 task catalogue or extra H4-own credit is invented; lead reconciles any explicitly applicable diagnostic list before declaring the full universe closed."
+    }
+  ],
+  "H4_gate_authority": "Required by plan1389; no P4-H4 GREEN acceptance authority is supplied by first299. Pending/not claimed by this bounded inventory.",
+  "H4_full_acceptance": false,
+  "phase_acceptance": false,
+  "provenance": {
+    "phase4_plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "bytes": 145160
+    },
+    "root_acceptance_first299": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\first299.json",
+      "sha256": "99dc26790be6a83535e8641ad65b63c7c98528d03a7390b6917ce417ac491d69",
+      "bytes": 272975
+    },
+    "preserved_inventory": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\result.json",
+      "sha256": "6244d23d3a810c610cccdd8f97c193c43fb9b21ddf7b85be7c3996a0d6f46b13",
+      "bytes": 69047
+    },
+    "source043": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\manifest.json",
+      "sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+      "bytes": 146114
+    },
+    "sourceCEF": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\manifest.json",
+      "sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+      "bytes": 146114
+    },
+    "pack_r0_r8": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\catalogue.json",
+      "sha256": "122289a517b0ecb5415b914f72ae709aeda67e15922ff37c74412959c78c4ace",
+      "bytes": 1481364
+    },
+    "pack_r9": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r9-reviewed\\catalogue.json",
+      "sha256": "8b029280cabd86e7e53bb400f78bdf4759a9b32456e666c87e0990dc9c69abc9",
+      "bytes": 974987
+    },
+    "pack_r10": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r10-reviewed\\catalogue.json",
+      "sha256": "1242585b036269b338859666fdcb487f7944696c4fd179253e246766c63b42ab",
+      "bytes": 297055
+    },
+    "pack_remaining": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-reviewed\\catalogue.json",
+      "sha256": "6a5951d745a71eadf23b3747c92f248e91fa563ffd276fb83bc7db59cd040622",
+      "bytes": 949979
+    },
+    "pack_own20": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\own20\\catalogue.json",
+      "sha256": "2aab716df6ddce0d876fc8e2de31a7f81aa76cee686bef8fac41c8b64fddc975",
+      "bytes": 77605
+    },
+    "pack_r11_v2": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+      "sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+      "bytes": 1948094
+    },
+    "pack_r11_v3": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v3\\catalogue.json",
+      "sha256": "aeefb8de5c460037a63f3c58c24d531b49e1aa5d2ece7caace46415fa001b21e",
+      "bytes": 219041
+    },
+    "pack_r11_explicit": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-explicit-fail\\catalogue.json",
+      "sha256": "a133d10e44d2031dc88a465b936f868e869c259be7757645515ced6d9abe39cd",
+      "bytes": 32613
+    },
+    "pack_collect_original_assertion": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-collect-assertion\\catalogue.json",
+      "sha256": "df3dd444192073979253be5d07001ecd76562aacc80ccd72282f898dbf6e70f7",
+      "bytes": 13631
+    },
+    "pack_small3": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\small-contracts-cef\\catalogue.json",
+      "sha256": "641d2112d8104cf38aa89bd557d4f206c5c496c6436f4a4a43bcc7137bf5e173",
+      "bytes": 45659
+    },
+    "r0_r8_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\receipt.json",
+      "sha256": "e599dfe7012d302330cb3c5e4790f99a3bf680869ce30ad60820718e3281537a",
+      "bytes": 4472
+    },
+    "r0_r8_mapping_notes": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\semantic-mappings.proposed.json",
+      "sha256": "fe1d30cf02fcabbc4709102b164d1d24e8cf8c2ee357810c0032611b50250bda",
+      "bytes": 25231
+    },
+    "r11_v2_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\review.json",
+      "sha256": "ce91ebd44242fa12091d14e16834cf943f850ac7717e81433ab5748d96329649",
+      "bytes": 30121
+    },
+    "r11_v3_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v3\\review.json",
+      "sha256": "07e42c98dcb35e9e66c007a77a94e376cc4a0a01e31089e02b58e8d6657301e1",
+      "bytes": 35277
+    },
+    "r11_v3_finalization": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v3\\pack-finalization.json",
+      "sha256": "b3460a43caa7e5ae7812dd95b675ec03ec6f12b0f649e5dcb348905a42df100d",
+      "bytes": 804
+    },
+    "r11_explicit_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-explicit-fail\\review.json",
+      "sha256": "58689fb6ce6a5914bffe6dc85656c665a050730d806165e60b7fd104d4e77ff3",
+      "bytes": 11159
+    },
+    "remaining_raw_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-reviewed\\kr4-runtime-review.json",
+      "sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+      "bytes": 13410516
+    },
+    "r9_native_equivalence_domain": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r9-reviewed\\071-076-current-proof.json",
+      "sha256": "4480e0f5c6c177746f9bb1647ec3dd9d8c4e43915ae408bedd6be3f7c91f47e0",
+      "bytes": 21733
+    },
+    "accepted_review_OWN20-0431127": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\own20\\mv14-runtime-review.json",
+      "sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "bytes": 117343
+    },
+    "accepted_review_R10-0431127": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r10-reviewed\\handoff-runtime-review.json",
+      "sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "bytes": 4276321
+    },
+    "r11_historical_acceptance": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\acceptance.json",
+      "sha256": "ae806473ca054db5967a5ae72db2503fca6f2fe27f94a5d5f6f617dc8120e63d",
+      "bytes": 376
+    },
+    "r11_excluded41": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\excluded.json",
+      "sha256": "cbdc5e557d4f8044255d3fcae1b5b3bb234aea6e77651d7b90a0d118e18d10bf",
+      "bytes": 3921
+    },
+    "kr1_author_cases": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+      "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+      "bytes": 7728
+    },
+    "kr1_author_results": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutations.json",
+      "sha256": "71eb994300a887026c76a6d98901129425b9c34a109c317b34bd9697d35ba198",
+      "bytes": 5740
+    },
+    "kr1_independent_runner": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\verify.py",
+      "sha256": "412587a447e0d7ce0a1b7a8d1ac8abd489e57018ec6cf279fe1717fdb3e73e36",
+      "bytes": 13206
+    },
+    "kr1_independent20_results": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\result.json",
+      "sha256": "d03d8495a90c25ebf4fd65c3290deb6794379c60caffb7e43d13cb1ffa91e883",
+      "bytes": 370655
+    }
+  },
+  "reviewer_activity": {
+    "project_imports": 0,
+    "oracle_re_reviews": 0,
+    "tests": 0,
+    "mutants": 0,
+    "Docker": 0,
+    "process_polls": 0,
+    "source_Git_HANDOFF_edits": 0,
+    "scope": "Stdlib JSON/AST of catalogue definitions, file hashes, plan requirement excerpts and preserved summary inventories only."
+  },
+  "snapshot_limit": "A frozen map of first299 authority plus separately pinned static/pending overlays. Later terminal/new approvals must produce a new explicitly pinned acceptance update; this file does not infer completion or continually poll jobs."
+}

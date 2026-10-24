@@ -1,0 +1,113 @@
+{
+  "status": "EXACT_ORIGINAL_ORACLE_ASSERTIONS_PRESERVED_ALL_OTHER_DEFINITIONS_UNCHANGED",
+  "files": {
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+      "unchanged_other_definition_count": 40,
+      "unchanged_other_definitions": {
+        "test_p1_every_approval_obeys_independent_core_and_guard_inequalities": true,
+        "test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start": true,
+        "_bounded_case": true,
+        "_assert_inside_the_lowest_bound": true,
+        "_assert_the_latches_read_the_lowest_limit": true,
+        "test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling": true,
+        "test_amd6_a_working_value_above_its_ceiling_changes_no_answer": true,
+        "test_amd6_an_entry_is_approved_inside_whichever_bound_is_lowest": true,
+        "test_amd6_the_m1_copy_decides_the_size_under_a_kelly_bucket_saved_above_it": true,
+        "test_amd6_a_working_loss_limit_below_its_copy_refuses_with_its_own_code": true,
+        "test_amd6_each_brake_reads_its_working_limit": true,
+        "test_amd6_the_fence_refuses_when_not_even_the_minimum_fits_its_lowest_bound": true,
+        "_ceiling_number": true,
+        "_live_snapshot": true,
+        "_held_position": true,
+        "_held_records": true,
+        "_held_account": true,
+        "_live_inputs": true,
+        "_fence_case": true,
+        "_held": true,
+        "_guarded": true,
+        "_assert_the_form": true,
+        "_gr1": true,
+        "_inverse_long_on": true,
+        "_coin_rise": true,
+        "_fence_terms": true,
+        "_assert_inside_the_guard_fence": true,
+        "test_p9_every_approval_lies_inside_the_guard_fence": true,
+        "test_p9_each_fence_term_binds_an_approval_at_its_edge": true,
+        "_mv_quantity": true,
+        "_mv_stale": true,
+        "_mv_assert_inside": true,
+        "_mv_venue_full": true,
+        "_mv_bounds": true,
+        "test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting": true,
+        "_mv_other": true,
+        "_mv_split": true,
+        "test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split": true,
+        "test_mvp4_an_unknown_venue_only_shrinks_an_approval": true,
+        "test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop": true
+      },
+      "assertions": {
+        "test_tightening_a_downward_multiplier_never_enlarges_quantity": {
+          "original_assertions": 2,
+          "all_original_assertion_ASTs_identical": true,
+          "new_line": 203
+        },
+        "test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles": {
+          "original_assertions": 9,
+          "all_original_assertion_ASTs_identical": true,
+          "new_line": 227
+        }
+      },
+      "new_local_helpers": [
+        "_downward_multiplier_pairs"
+      ]
+    },
+    "tests/unit/risk/test_engine_gate_properties.py": {
+      "sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "unchanged_other_definition_count": 22,
+      "unchanged_other_definitions": {
+        "Flaw": true,
+        "FlawedEntry": true,
+        "subsets": true,
+        "missing": true,
+        "malformed": true,
+        "one_part": true,
+        "unregistered": true,
+        "expired": true,
+        "scoped": true,
+        "out_of_scope": true,
+        "lab_assumed": true,
+        "flaws": true,
+        "flawed_entries": true,
+        "ai_entry": true,
+        "flawed": true,
+        "test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard": true,
+        "test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved": true,
+        "test_mvp3_one_bet_per_coin_across_venues": true,
+        "_mvp5_world": true,
+        "_mvp5_clean": true,
+        "_mvp5_slot": true,
+        "test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes": true
+      },
+      "assertions": {
+        "test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate": {
+          "original_assertions": 8,
+          "all_original_assertion_ASTs_identical": true,
+          "new_line": 617
+        }
+      },
+      "new_local_helpers": [
+        "_p3_critical_states",
+        "_p3_only_bad"
+      ]
+    }
+  },
+  "analytic_domains": {
+    "ordered_multiplier_pairs_same_0.1_to_1_range": 40513501,
+    "milliUSD_headroom_cases_same40_to100_range": 60001,
+    "disjoint_critical_vectors": 1000000,
+    "P3_raw_vector_global_flag_cases": 12000000
+  },
+  "source_profiles_settings_product_limits_modified": false,
+  "current_functional_acceptance": "gate3 job pending;10k native statistics not yet run"
+}

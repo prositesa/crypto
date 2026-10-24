@@ -19,6 +19,11 @@ file was ever opened — only `stat` and the CLIs' own outputs.
 
 ## Verified CONNECTED (a real headless answer from each, 2026-10-24)
 
+Update, same day: the user re-logged-in **Kimi** to his dedicated account (`kimi login` →
+"Logged in to managed:kimi-code"); re-verified with a fresh fixed-number canary
+(`~/ai-probe/runs/kimi-fixed/`): the answer echoed the requested integer exactly, exit 0, no
+tool calls. Kimi row below stands as PASS, now on the dedicated account.
+
 One minimal canary call per provider (the runbook's exact probe argv, from `~/ai-probe/empty`,
 no tools); raw outputs stay on the router in `~/ai-probe/runs/20261024T143722Z-canary/` and
 `~/ai-probe/captures/codex/`; redacted views in this folder (`captures/canary-20261024-out.txt`,

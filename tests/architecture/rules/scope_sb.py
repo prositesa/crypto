@@ -22,8 +22,23 @@ SB_PLAN = ".cache/si-design/PLAN.md"
 SB_PACKAGES = frozenset({"trader_safebox"})
 """The package whose docstring names the SAFE BOX plan and that may therefore hold code."""
 
-SB_GRANTS: tuple[Grant, ...] = ()
-"""The scope findings the SAFE BOX tasks own, one exact row each. Empty after task SI0."""
+SB_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_safebox/attestd/server.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A",
+        "Read AF_UNIX SO_PEERCRED from the kernel; never a caller-supplied peer identity.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/server.py",
+        "SCOPE-NET",
+        "calls start_unix_server",
+        SB_PLAN + " 4.7; SI6A",
+        "Serve only the explicitly supplied bound AF_UNIX listener inside the safe box.",
+    ),
+)
+"""The scope findings the SAFE BOX tasks own, one exact row each. SI6A local transport."""
 
 PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
 """The restricted-rule rows of ``SB_GRANTS``, as (path, rule, detail). Empty after task SI0."""

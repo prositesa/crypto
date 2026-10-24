@@ -167,6 +167,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: SI6A server component frozen-v2 checkpoint.
+  Four source paths d1449190 retained exactly; ROOT independent source review closed issues[].
+  Kernel SO_PEERCRED and actual AF_UNIX listener, explicit trusted whole-frame timeout,
+  atomic shared3host/1provider identity leases and exact bound AttestFrame acknowledgement.
+  ROOT review found unbounded wait_closed; author repaired only2paths,3new bounded-close
+  controls, other2slot paths and all50original test-function ASTs retained. Static4GREEN.
+  ROOT appended exactly4FILE MANIFEST rows and2SCOPE-NET findings (imports socket/calls
+  start_unix_server) at this one file; all original manifest rows/locks/frozen kinds and
+  PINNED_SB_RESTRICTED remain exact. No process/credential/trade/stream grant or runtime call.
+  NEXT one immutable archive and53new component cases plus genuinely affected closure,
+  inventory, clock and exact-scope controls. No149/8/70/145/97/2327 cohort replay.
+  No positive permitted-brn kernel proof, IMAGE/SF1/charter/ledger or fullPhase6 acceptance.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / kr4_review / win-naji: B5 migration8 CLOSED.
   ActualnativeLinuxx86_64/Python3.14.8 source7b2457351:8PASS/0fail/skip/deselect,1356pins unchanged,
   raw16d9fe44400736695b0c06423820d477b9e967b832a4f5b1ffa290fb58e241e7; immutableP6-B5-SUBSET

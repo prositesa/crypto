@@ -31,9 +31,13 @@ from trader_domain.brain_specs import SPECS, model_accepted
 from trader_domain.brain_wire import BrainReason
 
 FIXTURES: Final = PROJECT_ROOT / "tests" / "fixtures" / "brain"
-PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI)
+PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI)
 SCENARIOS: Final = tuple(f"S{number:02d}" for number in range(1, 27))
-CONTROLS: Final = {ProviderId.CLAUDE_CLI: ("K01", "K02"), ProviderId.AGY_CLI: ("K02",)}
+CONTROLS: Final = {
+    ProviderId.CLAUDE_CLI: ("K01", "K02"),
+    ProviderId.AGY_CLI: ("K02",),
+    ProviderId.CODEX_CLI: ("K01", "K02"),
+}
 PROVENANCES: Final = frozenset({"CAPTURED", "DOC", "SYNTHETIC"})
 KINDS: Final = frozenset({"call", "status", "version", "watch", "model", "not_applicable"})
 TAIL_CHARS: Final = 8192
@@ -41,36 +45,45 @@ TAIL_CHARS: Final = 8192
 NOT_APPLICABLE: Final = "N/A"
 
 _R = BrainReason
-# (title, Claude, Gemini): the expected reason of each scenario; None is an answer (OK).
-MATRIX: Final[dict[str, tuple[str, BrainReason | str | None, BrainReason | str | None]]] = {
-    "S01": ("schema-valid answer", None, None),
-    "S02": ("schema not satisfied", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT),
-    "S03": ("exit 0, empty output", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S04": ("exit 0 carrying a failure", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S05": ("an answer with a failing exit (M01)", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S06": ("answer only in free text (M04)", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT),
-    "S07": ("output cut in the middle", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S08": ("two final results", _R.AMBIGUOUS_OUTPUT, _R.AMBIGUOUS_OUTPUT),
-    "S09": ("a tool enabled or requested", _R.LOCKDOWN_VIOLATION, None),
-    "S10": ("sign-in needed, seen in a call", _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN),
-    "S11": ("sign-in needed, status or live stop", _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN),
-    "S12": ("version mismatch", _R.VERSION_MISMATCH, _R.VERSION_MISMATCH),
-    "S13": ("usage limit with a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR),
-    "S14": ("usage limit without a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR),
-    "S15": ("server throttle, not the limit (M31)", _R.SERVER_THROTTLED, _R.CLI_ERROR),
-    "S16": ("model id refused", _R.MODEL_REJECTED, _R.MODEL_REJECTED),
-    "S17": ("overloaded", _R.OVERLOADED, _R.CLI_ERROR),
-    "S18": ("the runner's deadline", _R.TIMEOUT, _R.TIMEOUT),
-    "S19": ("cancelled by core", _R.CANCELLED, _R.CANCELLED),
-    "S20": ("over the memory cap", _R.RESOURCE_LIMIT, _R.RESOURCE_LIMIT),
-    "S21": ("over the output cap", _R.OUTPUT_TOO_LARGE, _R.OUTPUT_TOO_LARGE),
-    "S22": ("binary cannot be executed", _R.SPAWN_FAILED, _R.SPAWN_FAILED),
-    "S23": ("crash by a signal", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S24": ("an invalid flag", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S25": ("auth method refused (M27)", _R.AUTH_METHOD_REFUSED, NOT_APPLICABLE),
-    "S26": ("an error text in no table", _R.CLI_ERROR, _R.CLI_ERROR),
+# (title, Claude, Gemini, ChatGPT): the expected reason of each scenario; None is an answer (OK).
+MATRIX: Final[
+    dict[
+        str,
+        tuple[str, BrainReason | str | None, BrainReason | str | None, BrainReason | str | None],
+    ]
+] = {
+    "S01": ("schema-valid answer", None, None, None),
+    "S02": ("schema not satisfied", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT, None),
+    "S03": ("exit 0, empty output", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S04": ("exit 0 carrying a failure", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S05": ("an answer with a failing exit (M01)", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S06": ("answer only in free text (M04)", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT, _R.INVALID_OUTPUT),
+    "S07": ("output cut in the middle", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S08": ("two final results", _R.AMBIGUOUS_OUTPUT, _R.AMBIGUOUS_OUTPUT, _R.AMBIGUOUS_OUTPUT),
+    "S09": ("a tool enabled or requested", _R.LOCKDOWN_VIOLATION, None, _R.LOCKDOWN_VIOLATION),
+    "S10": ("sign-in needed, seen in a call", _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN),
+    "S11": ("sign-in needed, status or live stop", _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN),
+    "S12": ("version mismatch", _R.VERSION_MISMATCH, _R.VERSION_MISMATCH, _R.VERSION_MISMATCH),
+    "S13": ("usage limit with a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S14": ("usage limit without a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S15": ("server throttle, not the limit (M31)", _R.SERVER_THROTTLED, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S16": ("model id refused", _R.MODEL_REJECTED, _R.MODEL_REJECTED, _R.MODEL_REJECTED),
+    "S17": ("overloaded", _R.OVERLOADED, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S18": ("the runner's deadline", _R.TIMEOUT, _R.TIMEOUT, _R.TIMEOUT),
+    "S19": ("cancelled by core", _R.CANCELLED, _R.CANCELLED, _R.CANCELLED),
+    "S20": ("over the memory cap", _R.RESOURCE_LIMIT, _R.RESOURCE_LIMIT, _R.RESOURCE_LIMIT),
+    "S21": ("over the output cap", _R.OUTPUT_TOO_LARGE, _R.OUTPUT_TOO_LARGE, _R.OUTPUT_TOO_LARGE),
+    "S22": ("binary cannot be executed", _R.SPAWN_FAILED, _R.SPAWN_FAILED, _R.SPAWN_FAILED),
+    "S23": ("crash by a signal", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S24": ("an invalid flag", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S25": ("auth method refused (M27)", _R.AUTH_METHOD_REFUSED, NOT_APPLICABLE, NOT_APPLICABLE),
+    "S26": ("an error text in no table", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
 }
-# The brain plan's conformance rule: Claude and Gemini need CAPTURED S01, S02 and S10 or S11.
+# The brain plan's conformance rule: every provider needs CAPTURED S01, S02 and S10 or S11.
+# ChatGPT (task B13): S02 is CAPTURED with a schema-VALID answer (case3 of 2026-10-24: codex's
+# --output-schema enforced the schema on an unsatisfiable prompt; the semantic mismatch is core's
+# grounding, task B2), so its expected reason is None; S25 is NOT_APPLICABLE (no API-key sign-in
+# surface exists for codex, and the OPENAI_* environment names are forbidden by the spec).
 REQUIRED_CAPTURED: Final = (("S01",), ("S02",), ("S10", "S11"))
 
 _TOP_KEYS: Final = frozenset(
@@ -238,5 +251,9 @@ def evaluate(fixture: Fixture) -> Outcome:
 
 def expected_reason(scenario: str, provider: ProviderId) -> BrainReason | str | None:
     """The reason ``MATRIX`` gives a scenario for a provider (``NOT_APPLICABLE`` or a reason)."""
-    _, claude, gemini = MATRIX[scenario]
-    return claude if provider is ProviderId.CLAUDE_CLI else gemini
+    _, claude, gemini, chatgpt = MATRIX[scenario]
+    if provider is ProviderId.CLAUDE_CLI:
+        return claude
+    if provider is ProviderId.AGY_CLI:
+        return gemini
+    return chatgpt

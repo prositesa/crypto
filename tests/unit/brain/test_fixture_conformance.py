@@ -43,9 +43,17 @@ from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
 
 PATHS: Final = fixture_paths()
-CAPTURE_DIRS: Final = {ProviderId.CLAUDE_CLI: "claude", ProviderId.AGY_CLI: "agy"}
+CAPTURE_DIRS: Final = {
+    ProviderId.CLAUDE_CLI: "claude",
+    ProviderId.AGY_CLI: "agy",
+    ProviderId.CODEX_CLI: "codex",
+}
 ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
-MODELS: Final = {ProviderId.CLAUDE_CLI: "sonnet", ProviderId.AGY_CLI: "gemini-3-pro"}
+MODELS: Final = {
+    ProviderId.CLAUDE_CLI: "sonnet",
+    ProviderId.AGY_CLI: "gemini-3-pro",
+    ProviderId.CODEX_CLI: "gpt-6-luna",
+}
 NS_PER_SECOND: Final = 1_000_000_000
 LATENCY_MS: Final = 3150
 
@@ -78,12 +86,12 @@ def test_the_corpus_has_one_file_per_cell_and_nothing_else() -> None:
     cells = _cells(fixtures)
     assert set(cells) == expected
     assert [cell for cell, count in cells.items() if count > 1] == []
-    assert len(PATHS) == len(expected) == 2 * 26 + 3
+    assert len(PATHS) == len(expected) == 3 * 26 + 5
 
 
-def test_the_matrix_has_s01_to_s26_for_both_providers() -> None:
+def test_the_matrix_has_s01_to_s26_for_every_provider() -> None:
     assert tuple(MATRIX) == SCENARIOS == tuple(f"S{n:02d}" for n in range(1, 27))
-    assert all(title for title, _, _ in MATRIX.values())
+    assert all(title for title, *_ in MATRIX.values())
 
 
 @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
@@ -104,11 +112,13 @@ def test_every_cell_names_its_provenance_its_source_and_how_it_was_made() -> Non
         if fixture.provenance == "CAPTURED":
             folder = CAPTURE_DIRS[fixture.provider]
             assert fixture.source.startswith(f".cache/brain-design/captures/{folder}/")
-            assert re.search(r"\(sha256 [0-9a-f]{16}\.\.\., captured 2026-10-15\)", fixture.source)
+            assert re.search(
+                r"\(sha256 [0-9a-f]{16}\.\.\., captured 2026-10-(?:15|24)\)", fixture.source
+            )
 
 
 @pytest.mark.parametrize("provider", PROVIDERS)
-def test_claude_and_gemini_have_captured_s01_s02_and_s10_or_s11(provider: ProviderId) -> None:
+def test_every_provider_has_captured_s01_s02_and_s10_or_s11(provider: ProviderId) -> None:
     captured = {
         fixture.scenario
         for fixture in corpus()
@@ -268,6 +278,7 @@ def test_the_readme_names_the_cache_source_and_the_rules() -> None:
     for needed in (
         ".cache/brain-design/captures/claude/",
         ".cache/brain-design/captures/agy/",
+        ".cache/brain-design/captures/codex/",
         "CAPTURED",
         "SYNTHETIC",
         "redact",

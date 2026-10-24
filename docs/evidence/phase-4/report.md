@@ -1,9 +1,12 @@
 # Phase 4 report: risk engine and public diagnostics
 
-2026-10-24 verification checkpoint: repaired product source `6d8ed76a85e13ef929e2555a122c38b305b0094e`,
-1279 pinned files, archive SHA256 `5c89faab9da2119df82fe499ca7c4b1e523ea04d7b76d9bd4228ce3fe84cc1b8`.
-**Phase 4 remains OPEN at this draft checkpoint.** The final same-tree gate pair, thorough
-statistics and formal acceptance publication are pending; no pending result is treated as GREEN.
+2026-10-24 verified product and test source: `97e636807182ccfc19058232b848c98509e4faf6`,
+1279 pinned files, archive SHA256 `6957b2f92d0960a31b8b7c155364e985c6fcc7364d8c865366160a7085d4e6b7`.
+All 330 production files match repair checkpoint `6d8ed76a85e13ef929e2555a122c38b305b0094e`.
+**Phase 4 is CLOSED: required native verification and final evidence review passed.**
+Both authoritative gates and all 40 properties have terminal results. Metadata publication changes
+only HANDOFF, the recorded later user decision and this report; production, tests, locks and gate
+scripts remain the tested bytes. The actual passing pure phase-exit verdict is saved with the final acceptance evidence.
 
 ## What is implemented
 
@@ -72,17 +75,24 @@ The final source review reconciles **1031 original obligations**: 1015 causally 
 links reduce to 984 distinct task-fault payloads; 20 new own faults and actual INDEP02 yield
 1005 unique complete payloads. Equivalences, supersessions and rechecks add no kill credit.
 All four CTX faults have actual accepted evidence; old hold prose is retained as history.
-The lead accepted the earlier DDD-source obligation closure in receipt `96821046...`;
-its H4 gate/full-acceptance and whole-phase flags remain false. The new repair delta requires
-qualified source applicability and the final integrated review, with no new mutation credit.
+The original DDD-source receipts retain their historical flags. Final source applicability is
+closed in `h4-execution/acceptance/source-bound-obligations-final-97e.json`, SHA256
+`7a64518b99e48d14aadf35b97f63f62a1729914cb3883802af428122a4d96814`. It binds the accepted
+payloads and unchanged oracles through the repair and property-grid delta, without a new campaign
+or new execution/kill credit. Final combined evidence review precedes formal publication.
 
 KR12 passed **84 focused Linux cases**; all **14 original KR12 mutations** reached their
 named causal assertions with exact restoration. R12's historical 299-case union and its
 7-failure/2-pass public-boundary baseline remain saved; the boundary repair passed 13 native
 cases. The final supported-clock invalidation controls passed **2 cases**; the lifetime
 meter passed **16** (8 new, 8 affected). Earlier unsupported-clock failures remain recorded.
-ARM64 passed **1102 cases on A70**; it remains historical source-bound evidence. Applicability
-to the replay/R8/package repair delta is under review; this is not a fresh final-tree execution.
+ARM64 passed **1102 cases on A70**, with zero failures/skips. Independent source applicability
+to 97e is closed in `final-integrated-batch-review/dddaf3b505/arm64-applicability-97e/review.json`,
+SHA256 `5a239c4c84240fe2f470d50e5fc09c7007a9f2ae5aa5f46d2673a78b024c91c0`.
+Twelve of its 13 selected test files are byte-identical; the remaining mathematical oracle and
+physical bounds are unchanged, with a denser price grid. Selected consumers do not execute the
+new replay, flow-delegator or meter paths. This reuses the actual A70 ARM evidence; it claims no
+fresh ARM execution or current expanded-grid draws on ARM.
 
 The A70 whole gate finished RED with 33429 passes and 22 failures per leg: five retained
 failures and 17 new distinct failures. The scoped repairs now pass **76 native Linux cases**:
@@ -91,20 +101,22 @@ controls and one catalog case. All 1279 source pins remained unchanged. The repl
 now preserves both independently optional typed settlement-policy operands in V2; unsupported
 configured V1 captures refuse explicitly, while literal legacy V1/V2 bytes remain exact.
 R8 owns the pre-flow ledger update without changing working limits. The isolated catalog pass
-does not resolve the old full-load cause; its dedicated retry-contract fixture is being separated
-from end-to-end readiness, retaining the unpatched PAPER/SIM positive controls.
+does not prove the old full-load cause. Source 97e separates the direct native retry contract
+from full-command readiness; its **7 native cases passed** in 27.02 s, including unchanged
+PAPER/SIM positive commands and full-command refusals. The contract fixture has an explicit
+10 s test window; product deadlines, retry budgets and freshness rules remain unchanged.
 
 ## Run commands and actual public result
 
-Run from the project root; public diagnostics require no API key:
+These are the official command interfaces used from the committed archive; public diagnostics
+require no API key. Reuse the saved results while the qualified source is unchanged.
 
 ```powershell
 C:/Python314/python.exe -I scripts/linux_gate.py run -- python -m trader.admin.ctl risk limits
 C:/Python314/python.exe -I scripts/linux_gate.py run -- python -m trader.admin.ctl risk check --intent tests/integration/risk/data/intent_btc_long.json
-C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-V1-FINAL
-C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-V2-FINAL
+C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-CLOSE-V1
+C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-CLOSE-V2
 C:/Python314/python.exe -I scripts/linux_gate.py arm64 --label P4-V-ARM
-C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_engine_limit_properties.py tests/unit/risk/test_engine_gate_properties.py
 ```
 
 `check` accepts PAPER/SIMULATION and optional `--book`, `--limits`, `--equity`, `--wait-s`;
@@ -124,29 +136,46 @@ and an independent predicted/last-settled funding pair. The same run recorded fo
 read TIMEOUTs: `risk_listing`, `schedule`, `klines`, `depth`. Positive fixtures supply no
 evidence that those missing production facts were obtained.
 
-## Remaining formal exit evidence
+## Terminal verification and formal exit
 
-The older DDD-source `P4-V2-FINAL` finished RED: leg B had 33439 passes and 22 failures,
-including the same 17 new findings; leg A exited -9 without a report. Its measured maximum
-RSS was about 4 GiB, but no memory-kill cause is proven. `P4-V1-FINAL` is still running and
-is left to finish naturally, as the user requested. Neither job tests the new repaired source.
-The A70 thorough process hit the unchanged 7200 s wall timeout and exited 3; no terminal
-per-property statistics survived. Its progress dots earn no 10000-example credit.
+`P4-CLOSE-V1` and `P4-CLOSE-V2` both finished **GREEN / exit 0** on the same immutable 97e
+archive, using the unchanged authoritative gate. Each run's A and B legs recorded **33493
+passes, 5 known failures, 3 known collection entries and 115 known skips**. The expected ledger
+matched exactly with no new findings; GREEN does not mean those historical debts disappeared.
+Their raw wrapper logs have SHA256
+`f5a687e0710bd6422819ed6aa5cd0a1f05b0041e04e3a791d2707bf3ea9d0a1c` and
+`56b6f71b97352c9503b2b9f268ebf8eca802849ec15e6a4493684ca050591433`.
+Both used Python 3.14.8 on Linux x86_64. All 1279 source pins remained unchanged. The native
+inner summary honestly reports HEAD unknown because a Git archive contains no .git; the outer
+committed manifest and file hashes bind the results to 97e.
 
-V still requires two authoritative gates on one coherent accepted tree and actual statistics
-for **40 current properties** (22 math, 12 limits, 6 gates), 10000 passing examples each.
-The three earlier terminal R14 proofs may be reused only with exact source applicability.
-Two new KR12 price grids had fewer than 10000 possible tuples; their claimed repair refines
-price resolution within the same bounds and preserves every oracle. Remaining runs will save
-actual statistics per completed case, using the existing timeout. The affected source/evidence
-review is reopened by the real whole-gate findings. Final integrated closure, report and formal
-phase-exit publication await all required results, including INV-02/05/06/17 and GUARD-FENCE.
+All **40 current properties** have actual terminal statistics of **10000 passing, 0 failing
+examples each**: 22 math, 12 limits and 6 gates. The 37 new per-property processes used the
+official pytest-B interface with `--hypothesis-profile=thorough --hypothesis-show-statistics`
+and one exact node per process, retaining the existing timeout and every raw result. Three
+prior R14 terminal proofs are reused through exact source/helper/fixture qualification.
+Invalid generated trials remain recorded and are not counted as passing examples. This is
+400000 recorded passing examples across 40 properties, not 40 new executions on one tree.
+The final map is `thorough-A70-diagnosis/thorough40-final-evidence.json`, SHA256
+`2cafb852a5756aa98a5ba38eae93f69d740f89b8876670087435187a47ccf48f`.
 
-The existing phase-exit API consumes five boolean results: `invariants_green`, `property_cases`,
-`regression_green`, `docs_updated`, `user_approval`. Numeric 10000 is not a valid replacement
-for `property_cases=true`; detailed statistics belong in its evidence envelope. Existing
-recorded user authorization supports verified publication/merge and does not replace missing
-gate evidence. The pure API writes no runtime database or LIVE unlock.
+The older DDD-source final jobs both finished naturally RED, as requested: V1 leg A and V2
+leg B each had 33439 passes and 22 failures; their other legs exited -9 without reports.
+Measured RSS near 4 GiB does not establish a kill cause. Those jobs tested the older source.
+The older A70 thorough process timed out at its unchanged 7200 s wall limit and contributes
+no numeric sampling credit. These failures remain preserved rather than relabelled GREEN.
+
+The final evidence review covers the source-bound mutation dispositions, scoped repair proofs,
+ARM applicability, gate pair, actual property statistics and the existing INV-02/05/06/17 and
+GUARD-FENCE obligations. No passed campaign is repeated for this publication.
+
+The existing pure `evaluate_phase_exit(4, results)` API consumes exactly five boolean results:
+`invariants_green`, `property_cases`, `regression_green`, `docs_updated`, `user_approval`.
+Detailed counts and raw pins belong in `.cache/continuation-20261024/phase4-acceptance-97e/`;
+numeric 10000 is not substituted for a boolean. The final `phase-exit.json` records the actual
+API verdict after the independent review and report update. Existing user authorization covers
+verified closure/publication and agent merging. This API writes no runtime database and grants
+no LIVE unlock; the existing later-phase Store/Sys ownership remains unchanged.
 
 ## Phase 5 handoff
 
@@ -158,8 +187,8 @@ H5-09 signed reads, H5-10 audited runtime limits/resume/LIVE authorization and H
 metrics remain explicit integration work. R13 already supplies the preflight leverage cap;
 H5-11 is only its fallback. This is a handoff, not Phase 5 or LIVE acceptance.
 
-Evidence indexes: `.cache/continuation-20261024/phase4-report-proposal/final-delivery-claims.json`,
-`gate-closure-A70/checkpoint13/receipt.json`, and the pinned `P4-REPAIR13-6D8` native results.
-One combined final batch closes delivery after the actual exit evidence is complete;
-the cancelled per-slice review blocking is not reintroduced. No future safe-box publisher,
-router deployment, LIVE runtime or Phase 5 acceptance is claimed.
+Evidence root: `.cache/continuation-20261024/`; the accepted source remains in ordinary Git and
+ignored evidence travels through `sync-state`. The final acceptance directory binds the pair,
+40-property map, independent reviews, report and literal phase-exit verdict. Earlier scoped
+proofs, unsuccessful trials and checkpoint13 remain preserved under their original labels.
+No future safe-box publisher, router deployment, LIVE runtime or Phase 5 acceptance is claimed.

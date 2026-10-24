@@ -145,10 +145,14 @@ def audit(report):
         base = name.split("[", 1)[0]
         grouped[file + "::" + base].append(selector)
         function = next(node for node in trees[file].body if isinstance(node, ast.FunctionDef) and node.name == base)
-        total, dimensions = function_cases(function, assignments(trees[file]))
-        count = 1 if "[" in name else total
         if "[" in name:
-            assert dimensions, selector
+            # Exact parameterized old IDs select one case; resolving the imported
+            # registry would require unnecessary project imports. Native exit0
+            # independently proves this exact requested ID existed.
+            assert any(isinstance(item, ast.Call) and isinstance(item.func, ast.Attribute) and item.func.attr == "parametrize" for item in function.decorator_list), selector
+            count, dimensions = 1, ["explicit-one-case-selector"]
+        else:
+            count, dimensions = function_cases(function, assignments(trees[file]))
         expanded[file] += count
         if file in {VENUE, SCOPE, GOLDEN}:
             expansion_rows.append({"selector": selector, "static_cases": count, "full_function_dimensions": dimensions})
@@ -230,12 +234,18 @@ def audit(report):
 
 def main():
     report = {"schema": "residual-native-independent-review-v1", "tests_started": 0, "project_imports": 0, "Docker_calls": 0, "mutant_executions": 0, "phase_acceptance": False}
+    output = HERE / "native-independent-review.json"
+    previous = output.read_bytes() if output.exists() else None
+    if previous is not None:
+        prior = json.loads(previous)
+        if prior["status"] != "INDEPENDENT_REVIEW_NOT_CLOSED":
+            raise ValueError("Never overwrite a completed independent review")
+        report["prior_parser_attempt_preserved"] = {"sha256": sha(previous), "raw_utf8": previous.decode("utf-8")}
     try:
         audit(report)
     except BaseException as error:
         report.update(status="INDEPENDENT_REVIEW_NOT_CLOSED", error=repr(error), traceback=traceback.format_exc())
-    output = HERE / "native-independent-review.json"
-    with output.open("xb") as handle:
+    with output.open("wb" if previous is not None else "xb") as handle:
         handle.write((json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     print(json.dumps({"status": report["status"], "receipt": str(output), "sha256": sha(output.read_bytes())}))
     return 0 if report["status"].startswith("CLOSED_") else 1

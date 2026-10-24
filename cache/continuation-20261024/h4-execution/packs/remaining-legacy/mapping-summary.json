@@ -1,0 +1,175 @@
+{
+  "status": "STATIC_PROPOSAL_COMPLETE_EXECUTION_HOLD",
+  "source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+  "source_manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
+  "source_archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60",
+  "source_binding": "HOLD: do not run against the bad-glossary b909 archive; later root-approved corrected archive binding required.",
+  "main_rows": 102,
+  "main_states": {
+    "READY": 98,
+    "BLOCKED": 4
+  },
+  "equivalent_report_rows": 8,
+  "total_preserved_input_rows": 110,
+  "tables": [
+    {
+      "task": "R13",
+      "rows": 22,
+      "states": {
+        "READY": 22
+      },
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\R13-static-catalogue.json",
+      "sha256": "670f2a665d7f942d37314d0f4f7110678022c921fd1a1388d42e2fcbc316fba0"
+    },
+    {
+      "task": "MV14",
+      "rows": 8,
+      "states": {
+        "READY": 8
+      },
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14-static-catalogue.json",
+      "sha256": "b245c85a704dd82f999d2e0f4527364d439ee17755be3e48e3fe974987142ab3"
+    },
+    {
+      "task": "MV14b",
+      "rows": 52,
+      "states": {
+        "READY": 52
+      },
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14b-static-catalogue.json",
+      "sha256": "f62cf2a34c57608a5bd8aa72cd2b820786273546dcbffcbf407aa6ba22a8b16e"
+    },
+    {
+      "task": "KR1-second",
+      "rows": 20,
+      "states": {
+        "READY": 16,
+        "BLOCKED": 4
+      },
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\KR1-second-static-catalogue.json",
+      "sha256": "0edf483d370b33911ea387fa3b9d98ca80c7ff60e03e9ee50cb4a30afb54dd20"
+    },
+    {
+      "task": "MV14c-witnesses",
+      "rows": 8,
+      "states": {
+        "EQUIVALENT": 8
+      },
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14c-witnesses-static-catalogue.json",
+      "sha256": "9a6d7652b4bc0d4b55bf0d20c624f173e2d1b6ca23957e0ca4cd04d651d51f30"
+    }
+  ],
+  "same_payload_groups": [
+    [
+      "H4-MV14-M14-2",
+      "H4-MV14b-M14-2a"
+    ],
+    [
+      "H4-MV14-M14-3",
+      "H4-MV14b-M14-3a"
+    ],
+    [
+      "H4-MV14-M14-4",
+      "H4-MV14b-M14-4"
+    ],
+    [
+      "H4-MV14-M14-6",
+      "H4-MV14b-M14-6a"
+    ]
+  ],
+  "blocked": [
+    {
+      "id": "H4-KR1-second-CTX-1",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    },
+    {
+      "id": "H4-KR1-second-CTX-2",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    },
+    {
+      "id": "H4-KR1-second-CTX-3",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    },
+    {
+      "id": "H4-KR1-second-CTX-4",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    }
+  ],
+  "excluded_obsolete_plan_rows": {
+    "ids": [
+      "M14-9",
+      "M14-10"
+    ],
+    "reason": "Not in the preserved implemented tables. P4 PLAN.md:1621 later amendment removes escalation/contagion; never reinstate them to satisfy older MV plan prose."
+  },
+  "original_inventory": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-inventory\\result.json",
+    "sha256": "6244d23d3a810c610cccdd8f97c193c43fb9b21ddf7b85be7c3996a0d6f46b13"
+  },
+  "historical_inputs": {
+    "KR1_second_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\result.json",
+      "sha256": "d03d8495a90c25ebf4fd65c3290deb6794379c60caffb7e43d13cb1ffa91e883",
+      "bytes": 370655
+    },
+    "KR1_payload_adaptation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\payload-adaptations.json",
+      "sha256": "14cc9f8ea2056818d939917ee5eb5ff0bd44f0ad07547101ee8e38505754ce6a",
+      "bytes": 290
+    },
+    "MV14b_report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2-report.json",
+      "sha256": "d31759da2b361ccdfc3f87859cd473b7035d409397e2fe2b63b0ca5180509d99",
+      "bytes": 26321
+    },
+    "MV14b_results": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\results-r2.json",
+      "sha256": "5bcf0d19aacfd703e774b6b3b386be3e3d03362e97694adf72c33ddd3621a97d",
+      "bytes": 5782
+    }
+  },
+  "source_referenced_pins": {
+    "src/trader/sys/preflight/checks.py": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+    "tests/unit/ctl/test_preflight_checks.py": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+    "tests/unit/ctl/test_exchange_commands.py": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+    "src/trader/admin/ctl/exchange.py": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+    "src/trader/sys/preflight/report.py": "57d75f58224d5dd709337dc958776dabf5ffd1e5f832a83600616272a2f6f1d2",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "tests/unit/risk/test_engine_limit_properties.py": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+    "tests/unit/risk/test_engine_gate_properties.py": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "tests/unit/risk/test_engine_evaluate.py": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+    "src/trader_domain/risk_state.py": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "src/trader_domain/risk_aggregate.py": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd",
+    "tests/unit/risk/test_risk_math_properties.py": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "src/trader/config/keys.py": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "tests/unit/risk/test_engine_aggregate.py": "425ace47101b1928880af57efdfafb85b891b5406945ebdb99dfad432f64ae72",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "tests/unit/risk/test_collector.py": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+    "src/trader_domain/settlement.py": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+    "tests/unit/risk/test_settlement.py": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3",
+    "src/trader_domain/venue_liquidation.py": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "tests/unit/risk/test_kraken_rows.py": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "tests/architecture/test_risk_static.py": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "src/trader/config/consistency.py": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+    "tests/unit/config/test_kraken_keys.py": "ca23c16c3a064a20d2cf30cb1d8cb84e94a9f8443e4f7c87467625e6b704bc5f"
+  },
+  "source_referenced_pins_unchanged": true,
+  "execution": {
+    "project_imports": 0,
+    "pytest": 0,
+    "Docker": 0,
+    "mutants_executed": 0,
+    "new_kill_credit": 0,
+    "product_or_git_edits": 0
+  },
+  "next_steps": [
+    "Root-approved corrected immutable source binding, never merely relabel the old source head.",
+    "Root review of CTX1..4 exact decimal.Inexact semantic witnesses versus assertion-only classifier; no test rewriting or donated old credit.",
+    "Review exact payload groups before any de-duplication. MV14c8 are exact report copies; other shared-payload rows retain distinct named oracles.",
+    "Run only after explicit root release using strict fresh-child baseline/origin/JUnit/restoration/primary-cause protocol."
+  ]
+}

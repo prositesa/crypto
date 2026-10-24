@@ -1,0 +1,1020 @@
+{
+  "status": "STATIC_FOLLOWUP_20_DIRECT_WITNESS_SLOTS_3_CONDITIONAL_1_BLOCKED_NO_H4_CREDIT",
+  "reviewer": "/root/kr4_review (catalogue author self-audit requested by parent; not an external independent execution/review credit)",
+  "scope": "Read-only current H1/H2 source and named test assertions + old982 payload deltas + KR1 CASES20. Wrote only this follow-up and associated cache notes. No project imports, tests, mutants, Docker, source/catalogue/Git/HANDOFF changes.",
+  "governing_requirement": {
+    "plan": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+    "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    "lines": [
+      1432,
+      1436
+    ],
+    "meaning": "Reapply every task list, add at least20 own risk-critical mutations, kill every survivor with a test, report full table. A static-ready count does not meet execution or final gate requirements."
+  },
+  "catalogue": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\own20\\catalogue.json",
+    "sha256_before": "2aab716df6ddce0d876fc8e2de31a7f81aa76cee686bef8fac41c8b64fddc975",
+    "sha256_after": "2aab716df6ddce0d876fc8e2de31a7f81aa76cee686bef8fac41c8b64fddc975",
+    "not_modified": true,
+    "stored_source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+    "binding": "Archive/head refresh remains parent-owned after residual closure; six current module/test bytepins match catalogue exactly."
+  },
+  "current_source_pins_sha256": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "tests/unit/risk/test_hardening_bypass.py": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "tests/unit/risk/test_hardening_arithmetic.py": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+    "tests/unit/risk/test_cash_verifier_cost.py": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91"
+  },
+  "counts": {
+    "catalogue_rows": 24,
+    "catalogue_READY_static_only": 23,
+    "strict_named_direct_witness_slots": 20,
+    "conditional_integration_reserves": 3,
+    "BLOCKED": 1,
+    "distinct_named_existing_primary_selectors": 15,
+    "legacy_payload_rows_read": 982,
+    "KR1_payloads_read": 20,
+    "new_tests_run": 0,
+    "new_mutants_run": 0,
+    "actual_new_H4_kills": 0
+  },
+  "strict20_ids": [
+    "H4-OWN-01",
+    "H4-OWN-02",
+    "H4-OWN-03",
+    "H4-OWN-04",
+    "H4-OWN-05",
+    "H4-OWN-06",
+    "H4-OWN-07",
+    "H4-OWN-09",
+    "H4-OWN-10",
+    "H4-OWN-11",
+    "H4-OWN-12",
+    "H4-OWN-13",
+    "H4-OWN-14",
+    "H4-OWN-15",
+    "H4-OWN-16",
+    "H4-OWN-17",
+    "H4-OWN-21",
+    "H4-OWN-22",
+    "H4-OWN-23",
+    "H4-OWN-24"
+  ],
+  "conditional_ids": [
+    "H4-OWN-18",
+    "H4-OWN-19",
+    "H4-OWN-20"
+  ],
+  "blocked_ids": [
+    "H4-OWN-08"
+  ],
+  "answer": "At least20 separately targeted risk-critical rows have specific named causal assertions under static control-flow/fixture analysis, without relying on the three integration reserves. No actual kill is established until same-source GREEN baseline, one-mutation call-phase assertion failure, origin/source pins and exact restoration are verified and independently reviewed.",
+  "per_row": [
+    {
+      "id": "H4-OWN-01",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "ADMISSION_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Held exists, exactly one same-key working ADD, no reservation. Removing working changes evaluator target result POSITION_CONFLICT to no target refusal. Independent verifier may safely return CALC_FAILURE; the exact reason-code assertion is the witness, not an unsafe-approval claim.",
+      "source_scope": "_target_codes",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          243,
+          255
+        ],
+        "assertions": [
+          {
+            "line": 252,
+            "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+          },
+          {
+            "line": 253,
+            "source": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)"
+          },
+          {
+            "line": 254,
+            "source": "assert answer.approval is None"
+          },
+          {
+            "line": 255,
+            "source": "assert (1 + 2 * Fraction(PENDING_LEG)) * UNIT_RISK > _budget(case)"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": "working"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-02",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "ADMISSION_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Held exists, same-key reservation, no working entry. Removing reserved changes evaluator target result POSITION_CONFLICT to no target refusal; exact reason-code assertion detects that boundary even if independent verifier safely refuses later.",
+      "source_scope": "_target_codes",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          243,
+          255
+        ],
+        "assertions": [
+          {
+            "line": 252,
+            "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+          },
+          {
+            "line": 253,
+            "source": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)"
+          },
+          {
+            "line": 254,
+            "source": "assert answer.approval is None"
+          },
+          {
+            "line": 255,
+            "source": "assert (1 + 2 * Fraction(PENDING_LEG)) * UNIT_RISK > _budget(case)"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": "reserved"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-03",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INDEPENDENT_REFUSAL_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "The selected reserved test disables only evaluator target gate before caught=evaluate(*attack). ADD has no working rows; deleting the same-key reservation require removes the sole failing _sole_pending predicate. The named rejection/CalcFailure assertions precede the later deliberate whole-method bypass witness.",
+      "source_scope": "_Check._sole_pending",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          259,
+          276
+        ],
+        "assertions": [
+          {
+            "line": 269,
+            "source": "assert control.verdict.decision in APPROVED"
+          },
+          {
+            "line": 271,
+            "source": "assert caught.verdict.decision is VerdictDecision.REJECTED"
+          },
+          {
+            "line": 272,
+            "source": "assert _codes(caught) == (RiskCode.CALC_FAILURE,)"
+          },
+          {
+            "line": 275,
+            "source": "assert breached.approval is not None"
+          },
+          {
+            "line": 276,
+            "source": "assert breached.approval.quantity == PENDING_LEG"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": "reserved"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-04",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INDEPENDENT_REFUSAL_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "The selected working test disables only evaluator target gate. No reservation exists; ADD working list is nonempty. Changing _require(not working) to True removes the actual independent failing predicate; named REJECTED/CalcFailure assertions catch it before the later bypass witness.",
+      "source_scope": "_Check._sole_pending",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[working]",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          259,
+          276
+        ],
+        "assertions": [
+          {
+            "line": 269,
+            "source": "assert control.verdict.decision in APPROVED"
+          },
+          {
+            "line": 271,
+            "source": "assert caught.verdict.decision is VerdictDecision.REJECTED"
+          },
+          {
+            "line": 272,
+            "source": "assert _codes(caught) == (RiskCode.CALC_FAILURE,)"
+          },
+          {
+            "line": 275,
+            "source": "assert breached.approval is not None"
+          },
+          {
+            "line": 276,
+            "source": "assert breached.approval.quantity == PENDING_LEG"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": "working"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-05",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "ADMISSION_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Replacement has held position, one exact target working entry, no reservation. Dropping positioned removes the evaluator refusal; exact POSITION_CONFLICT assertion is required, even if verifier safely converts to CALC_FAILURE.",
+      "source_scope": "_target_codes",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          353,
+          364
+        ],
+        "assertions": [
+          {
+            "line": 361,
+            "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+          },
+          {
+            "line": 362,
+            "source": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)"
+          },
+          {
+            "line": 363,
+            "source": "assert answer.approval is None"
+          },
+          {
+            "line": 364,
+            "source": "assert _budget(case) < (4 + 5) * UNIT_RISK"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": "held-trade"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-06",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INDEPENDENT_REFUSAL_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Evaluator target gate is deliberately removed. The held-trade replacement otherwise has exactly its target working and no reservation; removing held-is-None makes its actual independent predicate pass. Named caught CalcFailure assertion is the witness.",
+      "source_scope": "_Check._sole_pending",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          367,
+          377
+        ],
+        "assertions": [
+          {
+            "line": 373,
+            "source": "assert _codes(caught) == (RiskCode.CALC_FAILURE,)"
+          },
+          {
+            "line": 376,
+            "source": "assert breached.approval is not None"
+          },
+          {
+            "line": 377,
+            "source": "assert Fraction(breached.approval.quantity) * UNIT_RISK == _budget(case)"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-07",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "ADMISSION_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Replacement has no held position/reservation, but target plus another working entry. Membership is true while exact-one tuple equality is false. Exact POSITION_CONFLICT assertion catches the changed evaluator contract.",
+      "source_scope": "_target_codes",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          353,
+          364
+        ],
+        "assertions": [
+          {
+            "line": 361,
+            "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+          },
+          {
+            "line": 362,
+            "source": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)"
+          },
+          {
+            "line": 363,
+            "source": "assert answer.approval is None"
+          },
+          {
+            "line": 364,
+            "source": "assert _budget(case) < (4 + 5) * UNIT_RISK"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": "another-resting-entry"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-08",
+      "catalogue_status_preserved": "BLOCKED",
+      "static_witness_class": "BLOCKED_NO_STANDALONE_ASSERTION",
+      "strict20_slot": false,
+      "causal_reasoning": "Existing another-resting-entry negative stops at the evaluator gate and cannot witness this verifier membership mutant alone. The cache-only direct verify_approval proposal has not been added or run; no ready or count credit.",
+      "source_scope": "_Check._sole_pending",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": null,
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-09",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "ADMISSION_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Replacement has sole target, no held position, but a prior replacement reservation. Dropping reserved removes only the evaluator pending guard; exact POSITION_CONFLICT assertion is the witness.",
+      "source_scope": "_target_codes",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]",
+        "test_source_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "function_lines": [
+          353,
+          364
+        ],
+        "assertions": [
+          {
+            "line": 361,
+            "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+          },
+          {
+            "line": 362,
+            "source": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)"
+          },
+          {
+            "line": 363,
+            "source": "assert answer.approval is None"
+          },
+          {
+            "line": 364,
+            "source": "assert _budget(case) < (4 + 5) * UNIT_RISK"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": "a-second-replacement-reserved"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-10",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "LITERAL_NATIVE_CASH_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "At quantity2 raw margin200 USD, quantum3e-8 USD and fee2e-10 USD, floor gives199.9999999802 instead of literal200.0000000102. Independent oracle remains unchanged; pool.pool_cost.use(2)==expected must fail.",
+      "source_scope": "PoolCost.use",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          510,
+          522
+        ],
+        "assertions": [
+          {
+            "line": 516,
+            "source": "assert pool.max_quantity == 2"
+          },
+          {
+            "line": 517,
+            "source": "assert pool.pool_cost is not None"
+          },
+          {
+            "line": 520,
+            "source": "assert _third_coin_pool_oracle(case, D(2)) == expected"
+          },
+          {
+            "line": 521,
+            "source": "assert pool.pool_cost.use(D(2)) == expected"
+          },
+          {
+            "line": 522,
+            "source": "assert expected <= 300 < _third_coin_pool_oracle(case, D(3))"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-11",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "MAXIMUM_NATIVE_GRID_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Unit raw margin100 USD, quantum3e-8 USD: per-unit ceiling100.00000002 times3 is300.00000006, whereas whole-order quantity3 is exactly300. The test pins independent q3==300, q4>300, and pool.max_quantity==3; faulty per-unit rounding underfills2.",
+      "source_scope": "PoolCost.use",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          497,
+          507
+        ],
+        "assertions": [
+          {
+            "line": 504,
+            "source": "assert _third_coin_pool_oracle(case, D(3)) == 300"
+          },
+          {
+            "line": 505,
+            "source": "assert _third_coin_pool_oracle(case, D(4)) > 300"
+          },
+          {
+            "line": 506,
+            "source": "assert pool.max_quantity == 3"
+          },
+          {
+            "line": 507,
+            "source": "assert pool.limit == 300"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-12",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "LITERAL_NATIVE_FEE_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Rounding the already-rounded q2 margin plus tiny fee to another3e-8 USD quantum yields200.00000004, not literal200.0000000102. Fee must stay its own exact addend.",
+      "source_scope": "PoolCost.use",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          510,
+          522
+        ],
+        "assertions": [
+          {
+            "line": 516,
+            "source": "assert pool.max_quantity == 2"
+          },
+          {
+            "line": 517,
+            "source": "assert pool.pool_cost is not None"
+          },
+          {
+            "line": 520,
+            "source": "assert _third_coin_pool_oracle(case, D(2)) == expected"
+          },
+          {
+            "line": 521,
+            "source": "assert pool.pool_cost.use(D(2)) == expected"
+          },
+          {
+            "line": 522,
+            "source": "assert expected <= 300 < _third_coin_pool_oracle(case, D(3))"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-13",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "LITERAL_NATIVE_FEE_SCALE_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "For quantity2, replacing amount*fee with one fee gives200.0000000101 instead of literal200.0000000102. Quantity scales the separate exact native fee addend.",
+      "source_scope": "PoolCost.use",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          510,
+          522
+        ],
+        "assertions": [
+          {
+            "line": 516,
+            "source": "assert pool.max_quantity == 2"
+          },
+          {
+            "line": 517,
+            "source": "assert pool.pool_cost is not None"
+          },
+          {
+            "line": 520,
+            "source": "assert _third_coin_pool_oracle(case, D(2)) == expected"
+          },
+          {
+            "line": 521,
+            "source": "assert pool.pool_cost.use(D(2)) == expected"
+          },
+          {
+            "line": 522,
+            "source": "assert expected <= 300 < _third_coin_pool_oracle(case, D(3))"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-14",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "LITERAL_ASSET_QUANTUM_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Index3 converts the native1e-8 BTC quantum to3e-8 USD. Dropping the quantum index makes q2 cost200.0000000002, not literal200.0000000102. Distinct from floor mutation OWN10, including a different wrong numeric result.",
+      "source_scope": "_pool_cost_exact",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          510,
+          522
+        ],
+        "assertions": [
+          {
+            "line": 516,
+            "source": "assert pool.max_quantity == 2"
+          },
+          {
+            "line": 517,
+            "source": "assert pool.pool_cost is not None"
+          },
+          {
+            "line": 520,
+            "source": "assert _third_coin_pool_oracle(case, D(2)) == expected"
+          },
+          {
+            "line": 521,
+            "source": "assert pool.pool_cost.use(D(2)) == expected"
+          },
+          {
+            "line": 522,
+            "source": "assert expected <= 300 < _third_coin_pool_oracle(case, D(3))"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-15",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "MAXIMUM_NATIVE_ASSET_VALUE_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Dropping index from raw margin compares100/3 as USD rather than100 USD/unit against300 USD available. The erroneous cap can admit9 instead of3; independent q3/q4 cost literals remain unchanged. pool.max_quantity==3 catches it.",
+      "source_scope": "_pool_cost_exact",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          497,
+          507
+        ],
+        "assertions": [
+          {
+            "line": 504,
+            "source": "assert _third_coin_pool_oracle(case, D(3)) == 300"
+          },
+          {
+            "line": 505,
+            "source": "assert _third_coin_pool_oracle(case, D(4)) > 300"
+          },
+          {
+            "line": 506,
+            "source": "assert pool.max_quantity == 3"
+          },
+          {
+            "line": 507,
+            "source": "assert pool.limit == 300"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-16",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "NATIVE_EQUALITY_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "q3 whole-order cost is exactly300 and available is300. Strict < makes that exact native grid point infeasible and returns2; pool.max_quantity==3 is the direct boundary assertion.",
+      "source_scope": "_pool_room",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          497,
+          507
+        ],
+        "assertions": [
+          {
+            "line": 504,
+            "source": "assert _third_coin_pool_oracle(case, D(3)) == 300"
+          },
+          {
+            "line": 505,
+            "source": "assert _third_coin_pool_oracle(case, D(4)) > 300"
+          },
+          {
+            "line": 506,
+            "source": "assert pool.max_quantity == 3"
+          },
+          {
+            "line": 507,
+            "source": "assert pool.limit == 300"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-17",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "NATIVE_MAXIMUM_ENDPOINT_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Returning lower+1 changes returned native quantity3 to4. The same test independently pins q3==300, q4>300 then max_quantity==3; the changed endpoint is a wrong returned value, not a timeout.",
+      "source_scope": "_pool_room",
+      "current_source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          497,
+          507
+        ],
+        "assertions": [
+          {
+            "line": 504,
+            "source": "assert _third_coin_pool_oracle(case, D(3)) == 300"
+          },
+          {
+            "line": 505,
+            "source": "assert _third_coin_pool_oracle(case, D(4)) > 300"
+          },
+          {
+            "line": 506,
+            "source": "assert pool.max_quantity == 3"
+          },
+          {
+            "line": 507,
+            "source": "assert pool.limit == 300"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-18",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INTEGRATION_CONDITIONAL",
+      "strict20_slot": false,
+      "causal_reasoning": "The named real evaluate test pins approval q2 and actual pool utilization used200.00000001/headroom99.99999999. Raw multiplication would report200. Numeric tail can be masked by earlier _approved rejection if verifier catches the inconsistent report; classify actual failure causally before credit. Not needed for strict20.",
+      "source_scope": "_cap_use",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_approved_pool_utilization_reports_actual_whole_order_rounded_margin",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          525,
+          537
+        ],
+        "assertions": [
+          {
+            "line": 529,
+            "source": "assert answer.approval is not None"
+          },
+          {
+            "line": 530,
+            "source": "assert answer.approval.quantity == 2"
+          },
+          {
+            "line": 532,
+            "source": "assert _third_coin_pool_oracle(case, D(2)) == expected"
+          },
+          {
+            "line": 535,
+            "source": "assert Fraction(row.used) == expected"
+          },
+          {
+            "line": 536,
+            "source": "assert Fraction(row.headroom_after) == 300 - expected"
+          },
+          {
+            "line": 537,
+            "source": "assert verify_approval(*case, answer)"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-19",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INTEGRATION_CONDITIONAL",
+      "strict20_slot": false,
+      "causal_reasoning": "The named native COIN-M short MARKET-to-LIMIT case computes a Fraction approved-price coin-cost oracle and requires approval plus verify_approval. Reverting effective LIMIT pool pricing may be safely caught as CALC_FAILURE at _approved before its cost inequality. Actual failure trajectory must be reviewed; not needed for strict20.",
+      "source_scope": "_EntryCase._cap_candidate",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          257,
+          278
+        ],
+        "assertions": [
+          {
+            "line": 265,
+            "source": "assert approval is not None"
+          },
+          {
+            "line": 269,
+            "source": "assert market.mark is not None"
+          },
+          {
+            "line": 270,
+            "source": "assert market.last_price is not None"
+          },
+          {
+            "line": 271,
+            "source": "assert spec.contract_size is not None"
+          },
+          {
+            "line": 277,
+            "source": "assert coins <= Fraction(pool.available_balance)"
+          },
+          {
+            "line": 278,
+            "source": "assert verify_approval(*case, answer)"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-20",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INTEGRATION_CONDITIONAL",
+      "strict20_slot": false,
+      "causal_reasoning": "The named real golden evaluate test derives distinct held keys and expects count3 despite quantity15, used3 and headroom limit-3. Multiplying unit count by quantity would report17, but verifier rejection may make _approved fail first. Requires actual causal failure review; not needed for strict20.",
+      "source_scope": "_cap_use",
+      "current_source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_the_open_position_row_counts_instruments_not_quantity",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          167,
+          181
+        ],
+        "assertions": [
+          {
+            "line": 179,
+            "source": "assert expected == 3"
+          },
+          {
+            "line": 180,
+            "source": "assert Fraction(row.used) == expected"
+          },
+          {
+            "line": 181,
+            "source": "assert Fraction(row.headroom_after) == Fraction(row.limit) - expected"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-21",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INDEPENDENT_LITERAL_NATIVE_CASH_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "The test oracle calls the actual exported approval_pool_requirement_usd with q3, entry/mark/last3, index3. Per-unit rounding yields300.00000006 versus literal300 at the first oracle assertion, while unmutated book cap still supplies its normal row.",
+      "source_scope": "approval_pool_requirement_usd",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          497,
+          507
+        ],
+        "assertions": [
+          {
+            "line": 504,
+            "source": "assert _third_coin_pool_oracle(case, D(3)) == 300"
+          },
+          {
+            "line": 505,
+            "source": "assert _third_coin_pool_oracle(case, D(4)) > 300"
+          },
+          {
+            "line": 506,
+            "source": "assert pool.max_quantity == 3"
+          },
+          {
+            "line": 507,
+            "source": "assert pool.limit == 300"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-22",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "INDEPENDENT_LITERAL_NATIVE_FEE_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "The selected oracle calls the actual independent full-order primitive with q2, fee1e-12 and index3. Rounding the fee as native margin yields200.00000004 versus literal200.0000000102 at the independent oracle assertion; book math is unmutated.",
+      "source_scope": "approval_pool_requirement_usd",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+        "test_source_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "function_lines": [
+          510,
+          522
+        ],
+        "assertions": [
+          {
+            "line": 516,
+            "source": "assert pool.max_quantity == 2"
+          },
+          {
+            "line": 517,
+            "source": "assert pool.pool_cost is not None"
+          },
+          {
+            "line": 520,
+            "source": "assert _third_coin_pool_oracle(case, D(2)) == expected"
+          },
+          {
+            "line": 521,
+            "source": "assert pool.pool_cost.use(D(2)) == expected"
+          },
+          {
+            "line": 522,
+            "source": "assert expected <= 300 < _third_coin_pool_oracle(case, D(3))"
+          }
+        ],
+        "raises_contexts": [],
+        "selected_parameter": null
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-23",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "ORIGINAL_FRACTION_REFUSAL_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Fixture forges original Fraction fields2/2 outside the raises context. Removing reducedness check lets Fraction(2,2) normalize to1 and complete otherwise valid cash math. pytest.raises(TypeError|ValueError, match exact|constraint) must report DID NOT RAISE; normalization is precisely the lost input-validation boundary.",
+      "source_scope": "approval_pool_requirement_usd",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]",
+        "test_source_sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+        "function_lines": [
+          180,
+          192
+        ],
+        "assertions": [],
+        "raises_contexts": [
+          {
+            "line": 191,
+            "source": "with pytest.raises((TypeError, ValueError), match='exact|constraint'):\n    approval_pool_requirement_usd(**raw)"
+          }
+        ],
+        "selected_parameter": "unreduced"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    },
+    {
+      "id": "H4-OWN-24",
+      "catalogue_status_preserved": "READY",
+      "static_witness_class": "ORIGINAL_FRACTION_TYPE_REFUSAL_DIRECT",
+      "strict20_slot": true,
+      "causal_reasoning": "Fixture forges original numerator True outside raises context. Without exact-int validation, positivity/gcd accept True and Fraction copying normalizes it to1; other complete cash inputs remain valid. Expected failure is DID NOT RAISE, never constructor/import-error credit.",
+      "source_scope": "approval_pool_requirement_usd",
+      "current_source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "named_causal_witness": {
+        "selector": "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]",
+        "test_source_sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+        "function_lines": [
+          180,
+          192
+        ],
+        "assertions": [],
+        "raises_contexts": [
+          {
+            "line": 191,
+            "source": "with pytest.raises((TypeError, ValueError), match='exact|constraint'):\n    approval_pool_requirement_usd(**raw)"
+          }
+        ],
+        "selected_parameter": "bool"
+      },
+      "new_credit": 0,
+      "runtime_kill_status": "NOT_EXECUTED"
+    }
+  ],
+  "semantic_dedup": {
+    "notes": "reviewer-followup-legacy-notes.json",
+    "notes_sha256": "3a7eeb3f3135794c473a947e516617bee58b3e3557fdfbe64339f687a7f56b2a",
+    "exact_collisions": [],
+    "semantic_duplicates_found": [],
+    "not_overclaimed": "Different E/V consumers and different native cost dimensions are distinguished explicitly; generic reservation/recheck/count-cap omissions remain excluded, not relabeled. All twenty KR1 cases and seven H3 reversals retain old-task credit only."
+  },
+  "preserved_OPEN": {
+    "OWN08": "BLOCKED, missing existing standalone direct verifier assertion; own08-control-proposal.json remains unchanged, no count",
+    "raw_cash_upper_bound_coverage_gap": "Existing300USD/3contract tests do not establish a kill for skipping rounded bisection and using raw upper. Earlier proposed200.00000001USD+tinyfee witness remains reserve only; no new source/test implemented.",
+    "integration_masking": "OWN18/19/20 may first fail _approved when verifier safely refuses. Review actual named call-phase failure and reason trajectory; never infer unsafe approval or numerical-tail reachability.",
+    "survivor_policy": "An actual survivor is test debt; cannot delete/relabel/swap credit silently. Add a real killing assertion under separate claim as required by plan."
+  },
+  "future_execution_acceptance": [
+    "Parent publishes refreshed immutable source manifest and all exact catalogue/application/test pins",
+    "Fresh positive baseline for every selected primary node and correct project-module origins",
+    "Each row changes exactly its one scoped source anchor, separately; constructor/import/collection/setup errors and timeouts yield no kill credit",
+    "Assert failure is in designated call-phase contract; OWN01/02/05/07/09 must prove POSITION_CONFLICT distinction even if verifier retains safe CALC_FAILURE",
+    "Actual numeric/independent-oracle assertion or explicit DID NOT RAISE for original fraction guards, no donated verdict",
+    "Byte-exact restoration and same inventory after every case; preserve actual survivors/errors",
+    "External independent causal review confirms at least20 new nonlegacy kills; full H4 task-list/gate obligations remain separate"
+  ],
+  "H4_complete": false
+}

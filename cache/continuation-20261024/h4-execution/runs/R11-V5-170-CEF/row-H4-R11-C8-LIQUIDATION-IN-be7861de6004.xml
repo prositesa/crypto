@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.064" timestamp="2026-10-24T08:37:23.677700+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_the_position_is_its_size_and_terms_not_the_liquidation_estimate" time="0.008"><failure message="AssertionError: assert (False, {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('51'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'}) == (False, {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('50'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'})&#10;  &#10;  At index 1 diff: {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('51'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'} != {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('50'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'}&#10;  &#10;  Full diff:&#10;    (&#10;        False,&#10;        {&#10;            'symbol': 'CAUSDT',&#10;            'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            'direction': &lt;PositionDirection.LONG: 'LONG'&gt;,&#10;            'quantity': Decimal('1'),&#10;            'entry_price': Decimal('100'),&#10;  -         'liquidation_price': Decimal('50'),&#10;  ?                                        ^&#10;  +         'liquidation_price': Decimal('51'),&#10;  ?                                        ^&#10;            'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;,&#10;            'leverage': 2,&#10;            'isolated_wallet': Decimal('50'),&#10;            'margin_asset': 'USDT',&#10;            'stop_price': Decimal('99'),&#10;            'trade_ref': 'trd_01JA0000000000000000000000',&#10;        },&#10;    )">def test_the_position_is_its_size_and_terms_not_the_liquidation_estimate() -&gt; None:
+        """``_position_of``: the exchange's liquidation estimate moves with the market and is left
+        out; the size, the stop and whether the venue knows the position are in."""
+        world = _simulation_world(1)
+        intent = world.intents[0]
+        position = make_position(
+            symbol=intent.symbol,
+            quantity=D(1),
+            entry_price=D(100),
+            liquidation_price=D(50),
+            isolated_wallet=D(50),
+            stop_price=D(99),
+        )
+        (account,) = world.inputs.accounts
+        (facts,) = world.inputs.venue_operating
+    
+        def held(**update: object) -&gt; object:
+            moved = position.model_copy(update=update)
+            accounts = (account.model_copy(update={"positions": (moved,)}),)
+            return engine_module._position_of(
+                intent, world.inputs.model_copy(update={"accounts": accounts})
+            )
+    
+        base = held()
+        assert base is not None
+&gt;       assert held(liquidation_price=D(51)) == base
+E       AssertionError: assert (False, {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('51'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'}) == (False, {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('50'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'})
+E         
+E         At index 1 diff: {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('51'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'} != {'symbol': 'CAUSDT', 'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;, 'direction': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('1'), 'entry_price': Decimal('100'), 'liquidation_price': Decimal('50'), 'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 'leverage': 2, 'isolated_wallet': Decimal('50'), 'margin_asset': 'USDT', 'stop_price': Decimal('99'), 'trade_ref': 'trd_01JA0000000000000000000000'}
+E         
+E         Full diff:
+E           (
+E               False,
+E               {
+E                   'symbol': 'CAUSDT',
+E                   'venue': &lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   'direction': &lt;PositionDirection.LONG: 'LONG'&gt;,
+E                   'quantity': Decimal('1'),
+E                   'entry_price': Decimal('100'),
+E         -         'liquidation_price': Decimal('50'),
+E         ?                                        ^
+E         +         'liquidation_price': Decimal('51'),
+E         ?                                        ^
+E                   'margin_type': &lt;MarginType.ISOLATED: 'ISOLATED'&gt;,
+E                   'leverage': 2,
+E                   'isolated_wallet': Decimal('50'),
+E                   'margin_asset': 'USDT',
+E                   'stop_price': Decimal('99'),
+E                   'trade_ref': 'trd_01JA0000000000000000000000',
+E               },
+E           )
+
+tests/unit/risk/test_engine_recheck.py:895: AssertionError</failure></testcase></testsuite></testsuites>

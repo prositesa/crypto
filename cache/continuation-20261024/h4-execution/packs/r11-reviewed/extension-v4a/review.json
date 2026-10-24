@@ -1,0 +1,2000 @@
+{
+  "schema": "h4-r11-bounded-static-review-v4a",
+  "status": "FROZEN100_ACTUAL_SOURCE_ORACLE_DECISIONS_NO_EXECUTION",
+  "catalogue_sha256": "03115b0747ea3a6c0efb000af5a97d71d2f068516bf0b4e1d783eb6639a9483d",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_files": 1257,
+  "original_task_mutation_rows": 468,
+  "preserved_historical_exclusion_metadata_witnesses": 41,
+  "original_total_inventory": 509,
+  "new_original_rows_reviewed": 100,
+  "selected_original_indexes_inclusive": [
+    67,
+    166
+  ],
+  "delta_statuses": {
+    "READY": 76,
+    "BLOCKED": 24
+  },
+  "prior67_plus_this100_originals_reviewed": 167,
+  "original_rows_still_pending_excluding_peer_v4b": 301,
+  "prior_static_READY57_plus_this_READY": 133,
+  "two_already_accepted_C3_promotions_are_separate_from_prior_base57": true,
+  "no_prior302_reexecution_or_relabel": true,
+  "all_other409_inventory_rows_preserved_by_overlay": true,
+  "root_static_single_edit_payload_and_original_selectors_preserved": true,
+  "decisions": [
+    {
+      "id": "H4-R11-C4-M27",
+      "original_row_index": 67,
+      "original_id": "C4-M27",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "_select_virtual",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "cff282639fbc8f162c807c540b9ce466b6c3ce06db15070a17390dd1b30dab8b",
+      "expected_behavior": "PAPER passes the copied canary and PAUSE together to StaticVirtualGuard. Native selection must retain the same origin scope, producer scopes list and approved evidence-venue decision; forcing None changes direct scope/record assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[PAPER-evidence-pause]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C4-M28",
+      "original_row_index": 68,
+      "original_id": "C4-M28",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "_select_virtual",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "49779c167cbe53a2398d693c00252350e442f131a6cb8734d416f436b3230ec3",
+      "expected_behavior": "Offered returns native well-typed facts with a rescoped or invented canary policy. Removing the source-equality clause accepts that valid-shaped foreign provenance and changes the expected (None,None)/unavailable selection assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[rescoped]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[scope-without-canary]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C4-M29",
+      "original_row_index": 69,
+      "original_id": "C4-M29",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "offline_guard_selection",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "e0040169d2ca332792981a7e4a19870c55b5943d96c2d5294b9d90ba4bc4ae65",
+      "expected_behavior": "The genuine OFFLINE virtual selection retains the identical leverage port and exact bound before evaluating the native approved case; dropping it fails the direct leverage identity/bound assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C4-M30",
+      "original_row_index": 70,
+      "original_id": "C4-M30",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "_read_bound",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "028415db7c188d169ac024794aa549e2c4ce70c0fddfa0edf265c9995e7ee727",
+      "expected_behavior": "The test deliberately returns bound.model_dump() as a dict. Removing _read_bound's exact-type gate reaches judge_leverage.bound.key before the expected None comparison: semantic optional-source API exception, not an import fault.",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "AttributeError",
+        "message_exact_or_required_fragment": "'dict' object has no attribute 'key'",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader/risk/inputs.py",
+          "function": "GuardSelection.judge_leverage",
+          "line": 307,
+          "end_line": 325,
+          "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "ast_sha256": "4292d0da418bc60f43e500d481ac4ef02374e1a3118d859940f255bed28dacf2",
+          "expression": "or bound.key != key"
+        },
+        "valid_original_call_contract": "valid alternate-type source must return None",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-C4-M31",
+      "original_row_index": 71,
+      "original_id": "C4-M31",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "read_guard",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "d12403fe2aebabb69b2c8c2532994e5e2f48ee82109a5261565724315211d5aa",
+      "expected_behavior": "read_guard must reject a literal string canary policy as TypeError. LIVE with absent sources otherwise returns unknown, so removing the exact enum type fence loses the explicit pytest.raises(TypeError) refusal.",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_guard_selection_binds_its_facts_origin_book_and_view"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M1",
+      "original_row_index": 72,
+      "original_id": "H5A-M1",
+      "status": "READY",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": null,
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "df98449d8e1177166a83c9ea0ce22317b306ec3dd7565f4164b5bbd6d01c5aa1",
+      "expected_behavior": "Direct truth-table and literal-book-set assertions require only BACKTEST/SIMULATION. PAPER lab arming is independently closed by evaluate_gates; adding PAPER changes actual boolean/code assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+        "tests/unit/risk/test_r9_contracts.py::test_the_lab_books_are_exactly_backtest_and_simulation",
+        "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M2",
+      "original_row_index": 73,
+      "original_id": "H5A-M2",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.run",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "3da6194038807ad621077048bb26fce0c341d6b2eb59c04ef5fb9e7819223253",
+      "expected_behavior": "The tests call real evaluate_gates first and require closed NO_BRAIN_AUTHORITY on PAPER/LIVE, including ADD/REPLACE_ENTRY. Removing authority() changes those direct gate assertions before any later verifier catch.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M3",
+      "original_row_index": 74,
+      "original_id": "H5A-M3",
+      "status": "READY",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "authority_admissible",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "6f084b6a391202b7f6e083ca0c650994222a1360f415a7d9441a65f403b969ff",
+      "expected_behavior": "authority_admissible's direct book/kind truth table and the parsed-intent test require PAPER/LIVE lab refusal. The helper can return True without constructor mutation; boolean/native gate assertions are meaningful witnesses.",
+      "primary_nodes": [
+        "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+        "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book",
+        "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M4",
+      "original_row_index": 75,
+      "original_id": "H5A-M4",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._authority",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "d047eb60fe43e3295b4f24d8f7a439b6921d94013273b33372ce7d563bdfbc03",
+      "expected_behavior": "Behavioral resealed native arming approvals must refuse the lab kind on PAPER/LIVE. The second original structural test also calls statements.index on the removed unconditional _require, causing raw ValueError; preserve both originals and hold mixed semantic/AST-oracle policy.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "is not in list",
+        "message_match_kind": "contains",
+        "producer_or_oracle_trace": {
+          "path": "tests/unit/risk/test_verify_independence.py",
+          "function": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "line": 1717,
+          "end_line": 1751,
+          "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+          "ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+          "expression": "statements.index"
+        },
+        "valid_original_call_contract": "structural AST lookup in retained second primary; not a native financial exception waiver",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-H5A-M5",
+      "original_row_index": 76,
+      "original_id": "H5A-M5",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": null,
+      "anchor_count": 2,
+      "candidate_mutant_sha256": null,
+      "expected_behavior": "Whole-file exact anchor occurs twice and is not uniquely scoped by the inherited application. Also changing the required book-set statement would make the original AST .index lookup raise ValueError. No narrower replacement was invented.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "blocking_reasons": [
+        "EXACT_SOURCE_ANCHOR_MISSING_OR_NONUNIQUE",
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "is not in list",
+        "message_match_kind": "contains",
+        "producer_or_oracle_trace": {
+          "path": "tests/unit/risk/test_verify_independence.py",
+          "function": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "line": 1717,
+          "end_line": 1751,
+          "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+          "ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+          "expression": "statements.index"
+        },
+        "valid_original_call_contract": "also nonunique inherited whole-file source anchor",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-H5A-M6",
+      "original_row_index": 77,
+      "original_id": "H5A-M6",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.authority",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "dc71d67337150eb91646f3e230f7ed511c91a5a336438881975ad68dfdfa9eeb",
+      "expected_behavior": "The unchanged gate test creates a MANUAL version of the valid lab-shaped intent and requires it open. Applying AI book checks to MANUAL changes this exemption assertion; no donated approval is used.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M7",
+      "original_row_index": 78,
+      "original_id": "H5A-M7",
+      "status": "READY",
+      "path": "src/trader_domain/risk_intent.py",
+      "scope": null,
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "0f0116623d8d0d35e85275e3ead6c8c20e2b2013293df8c74fd4b1f7ad45b559",
+      "expected_behavior": "TradeIntent shape validators do not invoke authority_ref_valid. The genuine parsed arm_-prefixed lab intent remains constructible, then direct authority_ref_valid assertions require True; changing the prefix gives actual boolean assertion failure, not a parser exception.",
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid",
+        "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M8",
+      "original_row_index": 79,
+      "original_id": "H5A-M8",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._authority",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "c9cd5d4a6f61db435d582e2547ac4169d58c7215b2c03c428681661bcedbdba3",
+      "expected_behavior": "Wrapping the verifier recheck under fast bypasses it for the ordinary resealed approval, but the retained second primary looks up the unconditional AST statement with list.index and raises ValueError. No selector removal or broad exception credit.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "is not in list",
+        "message_match_kind": "contains",
+        "producer_or_oracle_trace": {
+          "path": "tests/unit/risk/test_verify_independence.py",
+          "function": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "line": 1717,
+          "end_line": 1751,
+          "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+          "ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+          "expression": "statements.index"
+        },
+        "valid_original_call_contract": "structural AST lookup plus behavioral primary; preserve both",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-H5A-TSV1",
+      "original_row_index": 80,
+      "original_id": "H5A-TSV1",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._authority",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "be4c6114fd10fabc5f062a2d52aa03240a651fc35a920485e667ebe3438da434",
+      "expected_behavior": "Dead-code wrapping removes the unconditional verifier book guard from the AST statement list. The raw list.index ValueError in the original structural primary keeps this mixed behavioral/structural row held.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "is not in list",
+        "message_match_kind": "contains",
+        "producer_or_oracle_trace": {
+          "path": "tests/unit/risk/test_verify_independence.py",
+          "function": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "line": 1717,
+          "end_line": 1751,
+          "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+          "ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+          "expression": "statements.index"
+        },
+        "valid_original_call_contract": "structural AST lookup plus behavioral primary; preserve both",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-H5A-TSE1",
+      "original_row_index": 81,
+      "original_id": "H5A-TSE1",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.authority",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "5f6004a8b392cf8ee2e6ac96b44ffbbf2bacb20af350ed29c20f8594eef4eff1",
+      "expected_behavior": "The unchanged action/book cross product compares ADD and REPLACE_ENTRY lab gate codes to valid ARMING controls. Exempting ADD on PAPER/LIVE loses exactly NO_BRAIN_AUTHORITY in that direct set assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M9",
+      "original_row_index": 82,
+      "original_id": "H5A-M9",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "13f3a203a61b23b40d38967bafd7d69b718d30312a9a7e240890d000ea840a62",
+      "expected_behavior": "Native BACKTEST/SIMULATION lab cases have a registered ARMING. Comparing to LAB_ASSUMED_ARMED refuses the valid control, caught by direct APPROVED/provenance/verification assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M10",
+      "original_row_index": 83,
+      "original_id": "H5A-M10",
+      "status": "READY",
+      "path": "src/trader_domain/risk_intent.py",
+      "scope": null,
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "35238e8e02a4cc0b2d0a87895ed8b4a16c38114fce56dca9a041b01861dc613b",
+      "expected_behavior": "The intent-schema test first pins REGISTERED_KIND[LAB] to ARMING as a literal mapping. Genuine lab approvals and wrong-registry controls also consume the same mapping; changing to PLAN has direct meaningful assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_the_lab_assumed_arming_reaches_the_engine_which_judges_its_book",
+        "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+        "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M11",
+      "original_row_index": 84,
+      "original_id": "H5A-M11",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "206f55f5b2463b5b3c9374564fab60523391a9acee7fb86cc37a26be24cda3ee",
+      "expected_behavior": "Wrong registered PLAN/TWO_LEG/DRILL rows cover no lab assumption. Relaxing the evaluator comparison loses the exact NO_BRAIN_AUTHORITY refusal, possibly safely caught by the verifier as CALC_FAILURE; contract kill only.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M12",
+      "original_row_index": 85,
+      "original_id": "H5A-M12",
+      "status": "READY",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._authority",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "9a60e42f30f5defebf51882196d9ddf9f5214c93934341bdcaf10bbdb48a0426",
+      "expected_behavior": "An ordinary approved lab control must independently verify against registered ARMING. Requiring LAB_ASSUMED_ARMED instead invalidates that genuine control before forged-registry comparisons; actual approval/verification assertions are retained.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-H5A-M13",
+      "original_row_index": 86,
+      "original_id": "H5A-M13",
+      "status": "READY",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._authority",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "125657112a053d81dc4ce1b9048ba60d67b7710a32e5e34910b320d36c24f193",
+      "expected_behavior": "A genuine lab approval is resealed over either ARMING or PLAN registry facts; verifier result must equal registry-is-ARMING. Self-comparing authority.kind admits the PLAN reseal and changes that exact boolean assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M1",
+      "original_row_index": 87,
+      "original_id": "F1-M1",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "f8565d42c1a816dc418c7e53faf79c94e9ad9690c8a602e96dc2f413a114763a",
+      "expected_behavior": "A later zero-fee read lowers rederived cost to500 while retained original500.25 remains binding; exact1000.25 total must still refuse with held2001/4. Charging only the lower amount changes native commit/result assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M2",
+      "original_row_index": 88,
+      "original_id": "F1-M2",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "95b10a60793cab631a9f6b8892ae959f57d43b9fe0f98ab0d580a1982c0f2e9f",
+      "expected_behavior": "At later BTC99 the hold grows from500.25 to505.25: exact1005.5 boundary and one quantum below use independent Fraction literals. Missing/stale held last-price sources must also remain SOURCE_CHANGED.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary",
+        "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M3",
+      "original_row_index": 89,
+      "original_id": "F1-M3",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "1d7fc97c8a40dc0e837c41696998981dd98347d0ca054f62644bcf4ecf3a7eb0",
+      "expected_behavior": "Missing/stale held sources and another retained release must fail closed without publication. Keeping the old amount instead of incompatible SOURCE_CHANGED changes direct result/reason/root-preservation assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused",
+        "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M4",
+      "original_row_index": 90,
+      "original_id": "F1-M4",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "6bfad402ef37f4cd008b01699d76caae1d13823d6c0fe3490b07b2a7478dba3c",
+      "expected_behavior": "A fresh later financial epoch is explicitly allowed: same cash amounts with changed fee/account timestamp or availability bind once. Reintroducing one-epoch refusal changes the direct Committed assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M5",
+      "original_row_index": 91,
+      "original_id": "F1-M5",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "08661c700a8138ed76bd020c9bf0c89f7a75405ea35b37bfc001e38b00afda67",
+      "expected_behavior": "The genuine later epoch must charge its retained500.25 once, not original plus rederived. Exact available1000.5 positive and prior-hold/sum assertions expose double charging.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M6",
+      "original_row_index": 92,
+      "original_id": "F1-M6",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "4ed24000031c44a6e49780a239a30800f35cb3a9876ef9ee68ef14f982a5f8e4",
+      "expected_behavior": "After a mark move the charged prior view must publish505.25 although stored original stays500.25. Direct prior_holds replacement/whole-cost literals distinguish publication from unchanged ledger storage.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary",
+        "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M7",
+      "original_row_index": 93,
+      "original_id": "F1-M7",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "bbe7d484942bb6cdaf53c9d6d7a63e7db9b4d13c394c49ccb716214f4bed2d5b",
+      "expected_behavior": "A COIN-M hold is not charged in the new USD-M pool but still must rederive on another financial read. Its missing last price requires SOURCE_CHANGED, not a successful commit; source/read ownership is real.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M8",
+      "original_row_index": 94,
+      "original_id": "F1-M8",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "285db90bfafd141cf9974fdd06479ac04df2d3b6cc9aec352547fd1fe268e168",
+      "expected_behavior": "Both direct checked-requirement pytest.raises(another release) and native retained-release SOURCE_CHANGED contracts reject cross-release rederivation. Removing the guard can reach a direct DID NOT RAISE or native result assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source",
+        "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M9",
+      "original_row_index": 95,
+      "original_id": "F1-M9",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "572629452b0b2937e34e81e3e45cff8e2a3987735e3c80c12f0c79f0ab161eb2",
+      "expected_behavior": "The existing adversarial checked epoch changes only paying_pool.book after construction. rederived_native_amount must raise ValueError(its own book); removing this gate loses that exact direct refusal.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M10",
+      "original_row_index": 96,
+      "original_id": "F1-M10",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "b3c8c67bf9210954b427d4188cda60a24765ad975c4a472627c8c8746e12ffbe",
+      "expected_behavior": "A BTC5@100 held approval is rederived at the later ETH read's mark/fee data, with independent Fraction505.25/502.75/500 literals. Reading original.inputs produces a value assertion mismatch.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch",
+        "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M11",
+      "original_row_index": 97,
+      "original_id": "F1-M11",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "b8c5d517df4f54455ffcaa9dfbed0eb328c5b6af488d68fb4abbffdbb28a1474",
+      "expected_behavior": "The original same-epoch cross product includes long/short base, inverse and MARKET cases. It demands exact original native amount; forcing LONG changes short-side assumed-price cash in the genuine checked data.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M12",
+      "original_row_index": 98,
+      "original_id": "F1-M12",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "02d43fb844c2cfa1b41ab19101ea7536154fca8790c688c84225558d56217352",
+      "expected_behavior": "The later epoch can be MARKET while the held entry remains LIMIT, and vice versa. The original independent _oracles result keeps HELD order kind; using the new entry kind changes a direct exact amount assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M13",
+      "original_row_index": 99,
+      "original_id": "F1-M13",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "c776b5a3d70f1377dd8bc147752095d44aeba8585069a90870f798499e1c9ad3",
+      "expected_behavior": "Held COIN-M pool identity must survive a later USD-M entry. The direct missing-pool refusal and native other-pool publication assert exact original paying-pool ownership; no shared pool invention.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source",
+        "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M14",
+      "original_row_index": 100,
+      "original_id": "F1-M14",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "b094fdc0a6dd7ebca6c7513cd917d2433fb49a4ed5686352a86f1e030361d4a4",
+      "expected_behavior": "After removing the exact OpeningCashRequirement type gate, the original dict argument reaches epoch.expected_release_sha256 and raises AttributeError rather than the explicitly expected TypeError. Preserve semantic type-boundary policy hold.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_takes_only_checked_requirements"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "AttributeError",
+        "message_exact_or_required_fragment": "'dict' object has no attribute 'expected_release_sha256'",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader/risk/cash.py",
+          "function": "rederived_native_amount",
+          "line": 308,
+          "end_line": 343,
+          "file_sha256": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+          "ast_sha256": "879a01e59834015b204460389e64ccec1c9658339a284501f9723f2922c1a7ac",
+          "expression": "epoch.expected_release_sha256"
+        },
+        "valid_original_call_contract": "first dict argument is enclosed by pytest.raises(TypeError), not AttributeError",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-F1-M15",
+      "original_row_index": 101,
+      "original_id": "F1-M15",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "53a10d78268edf1c235c82ce92b5b61e53a41f50c5bdcca39543356a9c4c3391",
+      "expected_behavior": "The selected seventh tuple really has held BTC5@100 and later ETH6@50. The named default parameter ID remains99-fee6-LIMIT-LIMIT-later_entry6-505.25. Substituting quantity6 changes the independent held505.25 amount assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M16",
+      "original_row_index": 102,
+      "original_id": "F1-M16",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "2a34cc489defab45718bb8368d85969192f8f78d155643bf4ff70cad8c00a81c",
+      "expected_behavior": "The same existing seventh tuple pins held entry100 versus later entry50 before exact505.25 rederivation. Substituting the later entry price changes the genuine held-price oracle; no unused fixture dimension.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M17",
+      "original_row_index": 103,
+      "original_id": "F1-M17",
+      "status": "READY",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "ce5cc5c58e1658a79a8c7fc0a6b23075de987b5a797014e2ed5252462a070ac0",
+      "expected_behavior": "The existing seventh tuple's later entry is ETH while the hold is BTC. Current inputs list both; replacing held.key prices the wrong instrument instead of the independently derived BTC505.25.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M18",
+      "original_row_index": 104,
+      "original_id": "F1-M18",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/cash.py",
+      "scope": "rederived_native_amount",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "9f173ed5e9f8373d91f5cbe85ec4390ceccfbc805782cb637cb50b539451a612",
+      "expected_behavior": "Looser later20s terms deliberately accept a15s BTC last price that old10s terms reject. Using held terms raises unhandled ValueError in that valid-positive branch; tighter4s branch separately loses expected refusal. Keep mixed semantic policy held.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "the last price of USD_M:BTCUSDT is stale",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader/risk/cash.py",
+          "function": "rederived_native_amount",
+          "line": 308,
+          "end_line": 343,
+          "file_sha256": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+          "ast_sha256": "879a01e59834015b204460389e64ccec1c9658339a284501f9723f2922c1a7ac",
+          "expression": "original.policy.book_terms.restore()"
+        },
+        "valid_original_call_contract": "looser20s positive sees15s age rejected by held10s terms; tighter negative differs too",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-F1-M19",
+      "original_row_index": 105,
+      "original_id": "F1-M19",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "a6407e46429d94e308b3cdc2e72a8ab16f08fbfe9f5189322daa3315f594fd46",
+      "expected_behavior": "Two independently owned retained holds500.25/505.25 must sum to2011/2 exactly, and later three holds must sum to3*2001/4. Replacing += with assignment changes genuine cash sums and commit boundary.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once",
+        "tests/unit/risk/test_cash_memory.py::test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M20",
+      "original_row_index": 106,
+      "original_id": "F1-M20",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "5a79dafeaff1dedd6c14ee35635d4be2e8962502d2f99563d5cde6c6faf6fa7d",
+      "expected_behavior": "Only the second held ETH source moves or disappears. The first rederives cleanly; skipping later holds loses exact505.25 charge or SOURCE_CHANGED refusal in the unchanged two-hold rig.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once",
+        "tests/unit/risk/test_cash_memory.py::test_only_the_second_holds_missing_source_keeps_the_entry_refused"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M21",
+      "original_row_index": 107,
+      "original_id": "F1-M21",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "dcffdf46ab7fc4eb812c11a534fda20b0815e920bce99eee320f6ee96d6c464c",
+      "expected_behavior": "CashHoldView is a plain detached dataclass, so a Fraction charged amount reaches the original _exact helper. Its exact Decimal-type assertion rejects the published representation; not a constructor/import error or new risk-critical own mutation.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once",
+        "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary",
+        "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F1-M22",
+      "original_row_index": 108,
+      "original_id": "F1-M22",
+      "status": "READY",
+      "path": "src/trader/risk/memory_store.py",
+      "scope": "_cash_for",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "447e1637aad79a3eaf53df14f7b544639a0e4642fb23da6d667a6d28f369632d",
+      "expected_behavior": "The unchanged native insufficient-margin result pins the accurate rederived-holds detail string. Restoring obsolete full-original wording changes a direct detail assertion only; report-contract scope, no unsafe numerical claim.",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold",
+        "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once",
+        "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M02",
+      "original_row_index": 109,
+      "original_id": "C5-M02",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": null,
+      "anchor_count": 0,
+      "candidate_mutant_sha256": null,
+      "expected_behavior": "The original contiguous direct read_guard assignment no longer exists: CEF has the explicit preview_guard conditional before the pin. Exact anchor count0; preserve both moment-order primaries and do not transplant an old producer.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+      ],
+      "blocking_reasons": [
+        "EXACT_SOURCE_ANCHOR_MISSING_OR_NONUNIQUE"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M05",
+      "original_row_index": 110,
+      "original_id": "C5-M05",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "6c51c89a43b346416e6183ef5dfdd0a6fff35561c6dcb8fca0c8a4513184b21e",
+      "expected_behavior": "_held_case supplies stored undispatched reservations plus held positions/working entries. Native collector quotes every candidate/ETH/SOL/XRP key and returns exactly the stored reservation views; dropping them changes direct inputs/key assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M19",
+      "original_row_index": 111,
+      "original_id": "C5-M19",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "_of_key",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "27412b0256abe0cad4e9f6dae175494cecfa510e17b515c3266400d9189789cf",
+      "expected_behavior": "An exact InstrumentRiskSpec for another key is injected at its real instrument port. The unchanged primary expects CollectorUnavailable(another instrument); removing key identity loses that direct refusal.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[instrument-another instrument]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M20",
+      "original_row_index": 112,
+      "original_id": "C5-M20",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._account",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "0c2cde93fccb09717345a5f8b39ba0ad79f81fda657f20aabcc4869560b543cd",
+      "expected_behavior": "A native AccountState of another venue is returned by the own account reader. The direct CollectorUnavailable(another venue) context and native fail-closed preview reason are the original oracle.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[account-another venue]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M21",
+      "original_row_index": 113,
+      "original_id": "C5-M21",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._snapshot",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "6cdf5f4cceee37a4d2e174437a9f94d0b2db14d476008b9aa73e7bfbc3eb16d5",
+      "expected_behavior": "The original test presents a real current snapshot with revision+1 stamp. Collect must raise CollectorUnavailable(moved); accepting a moved stamp loses this genuine admission-state refusal.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_moved_book_or_an_unusable_clock_is_refused"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M22",
+      "original_row_index": 114,
+      "original_id": "C5-M22",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._pin",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "d8b13ceab6f616f0f9938eaf9980a86fe79254f9cf46e4bcffd7a819a7d60e8b",
+      "expected_behavior": "With FixedClock(None) and StageA unavailable the valid unknown-clock API must raise CollectorUnavailable(moment). Removing _pin's guard reaches GuardRead.select->_moment with None and raw ValueError before that expected class matches.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_moved_book_or_an_unusable_clock_is_refused"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "now_utc_ns and max_age_ns are nonnegative integers",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader/risk/inputs.py",
+          "function": "_moment",
+          "line": 353,
+          "end_line": 356,
+          "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "ast_sha256": "be5104f096717707a7c1b3a325902a957c01c3bea0ce2e4eb2cd6a56e2f4261d",
+          "expression": "raise ValueError"
+        },
+        "valid_original_call_contract": "FixedClock(None) expected CollectorUnavailable(moment) reaches GuardRead.select->_moment",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-C5-M32",
+      "original_row_index": 115,
+      "original_id": "C5-M32",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "038b46e52aa5749884d3ead535bb68e691854d63cd75bac0465da0f6bf8f4ff3",
+      "expected_behavior": "The PAPER CLOSE rig forbids every other venue and ledger/guard read using a deliberate AssertionError spy. Expanding account reads into the second venue triggers this actual no-forbidden-read assertion, preserving INV20.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M33",
+      "original_row_index": 116,
+      "original_id": "C5-M33",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "00b80187fff4f7446db7f00cc50b5c585751065341820bd855f8fd739ba9b41c",
+      "expected_behavior": "The native log requires depth,guard,bound,stage-a,pin and a StampingLeverage clock read before the pin. Moving the bound read later changes direct event order/clock-count/selected-bound assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+        "tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C5-M34",
+      "original_row_index": 117,
+      "original_id": "C5-M34",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "e00eb0ca3aad7f45a1e57063ab515d6506ff095f9b252cfda11caf6afdce7e4a",
+      "expected_behavior": "StampingLeverage plus the owned FixedClock makes a second post-pin bound read visible. The unchanged case requires exactly2clock reads and the originally sampled bound, so replacing judge_leverage with a fresh read violates direct native timing assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-R-M01",
+      "original_row_index": 118,
+      "original_id": "R-M01",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "489745799c793935ed9b67c2ca53c14f0a02ab6e4be451436c744ce33bbf3da7",
+      "expected_behavior": "A reduction's real collector must not repository.read again. The existing forbidden read function raises an intentional AssertionError on that exact forbidden operation; it is an actual call contract, not setup infrastructure.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-R-M02",
+      "original_row_index": 119,
+      "original_id": "R-M02",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "e67ea728da8eb6c07c439a0dfb929272584189b99dce24e9f595fc1819048b39",
+      "expected_behavior": "A valid reduction with unusable owned clock must return unread moment0 and still APPROVE. Replacing _reduction_moment by entry-only _pin raises CollectorUnavailable(no owned exchange-corrected moment) before positive assertions; semantic valid-call hold.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE]"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "CollectorUnavailable",
+        "message_exact_or_required_fragment": "no owned exchange-corrected moment",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader/risk/inputs.py",
+          "function": "RiskCollector._pin",
+          "line": 1667,
+          "end_line": 1671,
+          "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "ast_sha256": "53fe2c4554a15e9ea77740385343469e23865310855196cc8a47dc39c3b23d0c",
+          "expression": "raise CollectorUnavailable"
+        },
+        "valid_original_call_contract": "valid reduction must use unread0 instead of entry-only clock refusal",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-R-M03",
+      "original_row_index": 120,
+      "original_id": "R-M03",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "432e0e62e28082b52a75fd94f328be390c04342ec75d6f7470fbd093fee6bc06",
+      "expected_behavior": "PAPER CANCEL_ENTRY must not read stored book or reservation_views. Existing named spy functions raise AssertionError on precisely these forbidden reads; unchanged original selector is a meaningful reduction-read oracle.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CANCEL_ENTRY]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-M01",
+      "original_row_index": 121,
+      "original_id": "RV-M01",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "1095d995a2b0c8738bc4b12a99a3d03d62c443077f479e261c011bff1b99d600",
+      "expected_behavior": "MOVE_PROTECTION classification needs its own account. Removing it sends the native reduction down the entry path, whose stored book/guard reads are intentionally asserted forbidden by this exact original spy rig.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-MOVE_PROTECTION]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-M02",
+      "original_row_index": 122,
+      "original_id": "RV-M02",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._read",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "2b0b90b77d7949635056ae75317755b94a4cdf909cf12e8e4a583626d2203a42",
+      "expected_behavior": "The injected OutcomeReader returns two actual PAPER BTC losses around an unrelated SIMULATION outcome. Native inputs must preserve its book-filtered order and reject loss chasing; dropping outcomes changes the first exact tuple assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_outcomes_of_the_book_are_collected_from_their_reader"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-M03",
+      "original_row_index": 123,
+      "original_id": "RV-M03",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._venue_facts",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "08fe31f0aa10bf1adf0ca701acb2aa1418b769144fd200a5aaced7bd1f02ee5f",
+      "expected_behavior": "Each exact operating/activation/authorization object deliberately names a foreign venue. Existing parametrized CollectorUnavailable(another venue) and fail-closed preview assertions require this source identity check.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[operating-another venue]",
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[activation-another venue]",
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[authorization-another venue]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-M04",
+      "original_row_index": 124,
+      "original_id": "RV-M04",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._instrument",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "dc9bd4f1f2f8757a8dd47b26722d39836a22222345a9ed36d49c0eae4a2a2fd9",
+      "expected_behavior": "A real BracketTable for another instrument is supplied by its reader. The original named refusal context requires identity, not merely dataclass type; dropping key equality loses that source-bound refusal.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[brackets-another instrument]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-M05",
+      "original_row_index": 125,
+      "original_id": "RV-M05",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._instrument",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "ac30c3c74cdd529fcd9f04a5edf47a44c924fad881c92e9b6df697a288d05aa3",
+      "expected_behavior": "The original fixture's FeeRates has another key but valid shape. The real port refusal must be CollectorUnavailable(another instrument); replacing identity with optional-type acceptance loses that exact context.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[fees-another instrument]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-M06",
+      "original_row_index": 126,
+      "original_id": "RV-M06",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._instrument",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "f7e358b949fe64094a32a4f2b4c7817344a879b67ab60fcb065fda6285c5c541",
+      "expected_behavior": "The original foreign-key FundingSample remains well-typed. The native collector must refuse it as another instrument before publishing policy funding; direct expected exception is retained.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[funding-another instrument]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-M08",
+      "original_row_index": 127,
+      "original_id": "RV-M08",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector.collect_book",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "015ed65db66461eb29ec7ffdb8c1bf483251108a8e630b71269b3ceaaebfe877",
+      "expected_behavior": "Inherited primary_nodes is empty although the exact collect_book patch exists. No module-wide or invented named witness is substituted: original selector debt stays BLOCKED.",
+      "primary_nodes": [],
+      "blocking_reasons": [
+        "NO_NAMED_PRIMARY_ORACLE"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F-M01",
+      "original_row_index": 128,
+      "original_id": "F-M01",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "ae1c1b0a919d145f836517f1a9039c3132f6397130a203757f545d8dbfd25b22",
+      "expected_behavior": "Configured/observed fee cases first assert the exact bound selection/time; the third case explicitly expects the observation-age/model conflict. Dropping both policy fields changes a direct assertion or DID NOT RAISE without test edits.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[configured]",
+        "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[observed]",
+        "tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F-M02",
+      "original_row_index": 129,
+      "original_id": "F-M02",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._fee_model",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "21c6eab18abecbe92ecd9b8206f19228d3fbcba96c04cbb8c5e4bc45d6f27532",
+      "expected_behavior": "The valid LIVE fixture inherits test_gate_policy's non-None fee observation age. Reading its synthetic paper owner now binds a model and EvaluationPolicy rejects the mix with raw ValueError before the expected no-model assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_live_never_reads_a_paper_fee_model"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "a local fee model cannot mix with an observation-age policy",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "function": "EvaluationPolicy.__post_init__",
+          "line": 420,
+          "end_line": 467,
+          "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "ast_sha256": "c5ba49262d84eb76828f8d5217c7f809cf51cd63df00220e7ceb834c347dd66c",
+          "expression": "raise ValueError"
+        },
+        "valid_original_call_contract": "LIVE positive collection inherits fee_max_age_ns120s and now binds an unintended model",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-F-M03",
+      "original_row_index": 130,
+      "original_id": "F-M03",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._fee_model",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "865139d8b783d90412e22a595427c0e0b66eb8d263af687264a6694beeecbf28",
+      "expected_behavior": "UNAVAILABLE/CLOSED captures deliberately retain a last activation. Removing only availability binds that model into the valid observation-age collector terms, producing raw ValueError before the positive no-model tuple assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[UNAVAILABLE]",
+        "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[CLOSED]"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "a local fee model cannot mix with an observation-age policy",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "function": "EvaluationPolicy.__post_init__",
+          "line": 420,
+          "end_line": 467,
+          "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "ast_sha256": "c5ba49262d84eb76828f8d5217c7f809cf51cd63df00220e7ceb834c347dd66c",
+          "expression": "raise ValueError"
+        },
+        "valid_original_call_contract": "inactive capture retains activation; model bound into original observation-age terms",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-F-M04",
+      "original_row_index": 131,
+      "original_id": "F-M04",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._fee_model",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "3f532768ea1647f3e69b985a703934432485b4965e460c1cce3536b7e7f187ee",
+      "expected_behavior": "The configured case uses _model_terms with no fee observation age. Its genuine activation time is at; adding1 changes the direct policy.paper_fee_effective_at_utc_ns==at assertion without invalid fixture construction.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[configured]"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F-M05",
+      "original_row_index": 132,
+      "original_id": "F-M05",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._collect",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "4953a9741df26d7367438b5663d3985ab5787a58b647405f25d07411cc02162e",
+      "expected_behavior": "The original observation-age case wraps collect in pytest.raises(ValueError,match='observation-age'). Silently dropping the configured model avoids the required conflict and yields a genuine DID NOT RAISE.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-F-M06",
+      "original_row_index": 133,
+      "original_id": "F-M06",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "RiskCollector._fee_model",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "9508bbe604ac4218f64a7ccfc95140b059297ee8c68ed970fb7c50a81cf4ceca",
+      "expected_behavior": "A well-shaped SIMULATION capture is offered to PAPER. Removing its book guard binds a local model into existing observation-age terms, raising the same native ValueError before the expected no-model assertion; keep semantic policy held.",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[another-book]"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "a local fee model cannot mix with an observation-age policy",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "function": "EvaluationPolicy.__post_init__",
+          "line": 420,
+          "end_line": 467,
+          "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "ast_sha256": "c5ba49262d84eb76828f8d5217c7f809cf51cd63df00220e7ceb834c347dd66c",
+          "expression": "raise ValueError"
+        },
+        "valid_original_call_contract": "SIMULATION capture accepted for PAPER before original observation-age model conflict",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-M97",
+      "original_row_index": 134,
+      "original_id": "M97",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._fences",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "d61d6352256e97304f0d22578b30fa7eb7f969f40e4dc40721d4811bdc69fdc6",
+      "expected_behavior": "Real P9 evaluate cases require no CALC_FAILURE and every approval inside an independent Fraction fence; explicit edge examples require an actual approval and exact binding/next-step fence. Skipping final fences is eligible for those current semantic assertions, not a guaranteed kill.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-M99",
+      "original_row_index": 135,
+      "original_id": "M99",
+      "status": "READY",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_leverage",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "b4ce44021f7ea586d8bd7994e1e62a05f99fd83d0430e400cd82cf0a0f48a2f3",
+      "expected_behavior": "Independent P9 G7 oracle includes (B+1)*distance and tests leverage+1 at its bound. Dropping1 changes genuine full approval or independent unified leverage assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-M100-risk",
+      "original_row_index": 136,
+      "original_id": "M100-risk",
+      "status": "READY",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_risk",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "84ea6530a7110ce0ee31e41a887a7afc56d7b330b34d36a6b41c2e4ce856d6b4",
+      "expected_behavior": "P9's Fraction G6/G6F oracle retains fence_margin and explicit funding/reserved edge examples. Ignoring margin changes approved boundary or yields safely caught CALC_FAILURE; both original semantic checks remain.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-M100-headroom",
+      "original_row_index": 137,
+      "original_id": "M100-headroom",
+      "status": "READY",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_headroom",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "9a5761e6a7230bf18b4077a50bdac440e6293ae077a2a03a527930e3990ea637",
+      "expected_behavior": "P9 headroom literals and independent next-step G9/G10 terms require the actual fence margin, not zero. Original property and exact edge bindings are current named oracles.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-M100-gap",
+      "original_row_index": 138,
+      "original_id": "M100-gap",
+      "status": "READY",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_gap",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "f9f2b4b6dca3c02b9c4e0e9ec65d68bc13edd1c5a36051f2c5766247efc4ab8b",
+      "expected_behavior": "The G9g P9 oracle multiplies gap headroom by1-fence_margin and probes one quantity step above. Removing it changes actual gap-bound approval or independent-verifier contract assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-M103",
+      "original_row_index": 139,
+      "original_id": "M103",
+      "status": "READY",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_leverage",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "5a5e18a3c77a681f6a1af0043e62ef5ef3b87c34dd1cdefcb6ac6a46c5942299",
+      "expected_behavior": "P9's unified G7 Fraction expression includes numerator1-(B+1)d, with highest-leverage and leverage+1 controls. Replacing numerator by1 is a meaningful current numerical fault candidate.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-M104",
+      "original_row_index": 140,
+      "original_id": "M104",
+      "status": "READY",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_risk",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "00ea9cd21bb22b0791cf41ee348e34894a9ba9482f597ea5dbda1d7f402c865b",
+      "expected_behavior": "P9 explicit g6-funding cases independently include next funding in W+F. Omitting F from fence_risk eligibility changes current approval/binding/independent fence assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-ADD-held-leg-R9",
+      "original_row_index": 141,
+      "original_id": "ADD-held-leg-R9",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._fences",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "f8d10acedf4084cd84e6d402d09d4e5390d655adb5496983a57842a822061760",
+      "expected_behavior": "The original single-site ADD mutation retains independent verifier checking. P9 includes explicit add-held-leg and add-live-increment cases and forbids CALC_FAILURE even on rejections; meaningful native contract candidate without an unsafe-approval claim.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-D-ADD-held-leg",
+      "original_row_index": 142,
+      "original_id": "D-ADD-held-leg",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._fences",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "f8d10acedf4084cd84e6d402d09d4e5390d655adb5496983a57842a822061760",
+      "expected_behavior": "Original prose mandates producer PLUS verifier changes, but inherited executable application encodes only the producer and is byte-identical to the separate single-site ADD row. Composite authority/protocol review required; do not count this as a distinct double-site trial.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-D-ADD-credit-twice",
+      "original_row_index": 143,
+      "original_id": "D-ADD-credit-twice",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._fences",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "07e1275bacd7bb30d1c272a27b5548eb0677f986c004dc1c38906ae23fc20243",
+      "expected_behavior": "Original description explicitly includes a second verifier old_loss change, absent from the single-file application. Preserve intended two-consumer fault as BLOCKED; do not silently reapply only the producer.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-D-G9-coin-pool",
+      "original_row_index": 144,
+      "original_id": "D-G9-coin-pool",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._fences",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "7bd2b428565489fe6c7b03be75e21dd75237e34e92282548d44190c5b134cbf6",
+      "expected_behavior": "The declared double-site fault also removes verifier _coin_reserve, absent from the executable row. No second replacement is invented; composite payload/protocol debt remains explicit.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-D-G16-pause",
+      "original_row_index": 145,
+      "original_id": "D-G16-pause",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "fde387c7bd0b9248eed0dc64674c2edf0732c3fc25bca9bfb6552cfb08d1464b",
+      "expected_behavior": "The original named double fault removes both evaluator and verifier PAUSE checks, but the current row changes only evaluator text. Keep original payload and mark composite authority debt rather than mislabel a one-site kill.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-G4-ceiling-slippage",
+      "original_row_index": 146,
+      "original_id": "G4-ceiling-slippage",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": null,
+      "anchor_count": 0,
+      "candidate_mutant_sha256": null,
+      "expected_behavior": "Exact original old assignment no longer occurs in current _execution due later native refactoring. Anchor0 is retained; no current producer replacement or fabricated semantically similar patch is substituted.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+      ],
+      "blocking_reasons": [
+        "EXACT_SOURCE_ANCHOR_MISSING_OR_NONUNIQUE"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-D-M98",
+      "original_row_index": 147,
+      "original_id": "D-M98",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase.answer",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "0916ff7062ec70587ab5beda56c6e099f59d72bec0e4e8ac1d8522ece23bf593",
+      "expected_behavior": "Original prose changes both approval ceiling hash and verifier equality; only one target application is encoded. Composite source/protocol debt is held even though current P9 hash assertions are real.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-D-G8-reserved-pairs",
+      "original_row_index": 148,
+      "original_id": "RV-D-G8-reserved-pairs",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_headroom",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "6af1c20886d80e41426cdc2b852dfdda474a50251e63b81d95e3c86d4c369b63",
+      "expected_behavior": "Original description additionally changes independent verifier own-new count. The one-file fence_headroom application cannot represent the declared composite; keep BLOCKED, no protocol or source edits.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-D-G16-count",
+      "original_row_index": 149,
+      "original_id": "RV-D-G16-count",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_headroom",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "c0e7ad9d3e5cfbaaa606365f012f4440fb3f57cd86e123c7a82886135567fca7",
+      "expected_behavior": "Original description also removes the independent verifier canary count inequality. The encoded one-file mutation alone is not the declared two-site payload; preserve as composite review debt.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-RV-D-G9-reserved-risk",
+      "original_row_index": 150,
+      "original_id": "RV-D-G9-reserved-risk",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": "fence_headroom",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "210e9ddf15198c65e2184bea4fb8646c70a4bf2da8affe3d6d2764596d34ee51",
+      "expected_behavior": "The description demands a matching verifier _guard_headrooms reserved-risk change in addition to the encoded kernel edit. No exact second executable mapping is established, so keep this composite BLOCKED.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "blocking_reasons": [
+        "DECLARED_COMPOSITE_FAULT_NOT_ENCODED_BY_SINGLE_FILE_APPLICATION"
+      ],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-M1",
+      "original_row_index": 151,
+      "original_id": "AMD3-M1",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "7135de0367853f756c72a102b67b29d3dbb6c3c9e1259f70cc42f207915ad259",
+      "expected_behavior": "Real flawed AI entry/action/book controls require exact NO_BRAIN_AUTHORITY while valid registered and MANUAL controls approve. Skipping registry authority block loses exact current refusal contracts, even if verifier safely catches it.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_a_deadline_other_than_the_registered_one",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_an_authority_ref_absent_from_registered_authorities"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-M2",
+      "original_row_index": 152,
+      "original_id": "AMD3-M2",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "2d5bb9cdd4d4a7e1984b18e0e1eb9bd369d6dac9dc545dda2e3c2ef6363f61a5",
+      "expected_behavior": "Explicit original deadline cases at/before/after valid_until-margin and fresh aged guard facts require equality refusal. Removing evaluation-time comparison is targeted by the native deadline golden and independent generated authority oracle.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV3a",
+      "original_row_index": 153,
+      "original_id": "AMD3-RV3a",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "3a05ca64406c81eade8b4e8473567aa0716bb56562dab5db40c997619e4beab7",
+      "expected_behavior": "Current SCOPE_PARTS includes registered versus declared symbol scopes and valid cluster/family controls. Superset acceptance loses the exact golden authority refusal; no new scope fixture or producer transplant.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV4a",
+      "original_row_index": 154,
+      "original_id": "AMD3-RV4a",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "866e9afbd4e872c47f6db26c3e4092f4e74cd7d6d98884b9c1bc39842a7106a9",
+      "expected_behavior": "The same original source-scope cross product requires exact family-set equality, with approved matching controls. Superset family comparison changes a native authority refusal assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV5a",
+      "original_row_index": 155,
+      "original_id": "AMD3-RV5a",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "c136a7ab0d18d8367bbce0bce737dc6c23e39d77d507a9ffbca625eeefc9970e",
+      "expected_behavior": "Original per-side scope differences and matching controls exercise exact set equality. Widening the declared sides beyond registered sides loses the golden refusal contract, not merely source spelling.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV10a",
+      "original_row_index": 156,
+      "original_id": "AMD3-RV10a",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "e66392fa8613f22eb2f5b6020e0d4bd01bad45f003d2d3c68d3ce93fa7c08b53",
+      "expected_behavior": "Registered excluded-symbol identity must match, not accept any superset. Current scope/golden and generated flawed-authority assertions directly compare exact NO_BRAIN_AUTHORITY behavior.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV6",
+      "original_row_index": 157,
+      "original_id": "AMD3-RV6",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "0605f3fc001bcb41a3bcc1ee8748d18977f89e8bf63a1b447693b3e9d44d8a04",
+      "expected_behavior": "Native authority size factors.5/.75 must clip to quantity.500/.750 with literal verdict/money fields and independent verification; forcing1 changes actual approved size assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_scales_by_the_registered_size_factor"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV7a",
+      "original_row_index": 158,
+      "original_id": "AMD3-RV7a",
+      "status": "READY",
+      "path": "src/trader_domain/risk_intent.py",
+      "scope": "AuthorityScope.covers",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "5f246639ea8e652024705247ee027dfa2685b5600c772999f221a0fe6e2f93ce",
+      "expected_behavior": "Existing cluster/family/family-excluding-another cases are real approved controls. Removing family coverage turns valid family-scoped decisions into refusals, caught by _assert_approved's exact verdict/payload assertions.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_approves_a_cluster_or_family_scope"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV7b",
+      "original_row_index": 159,
+      "original_id": "AMD3-RV7b",
+      "status": "READY",
+      "path": "src/trader_domain/risk_intent.py",
+      "scope": "AuthorityScope.covers",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "59f75e7d70347938ec0b2875377107078643e566112716f8ef787020feef8581",
+      "expected_behavior": "The explicit cluster case relies on cluster membership even without listed symbols. Dropping cluster expansion in covers loses a genuine approved control, not a fabricated source-only assertion.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_approves_a_cluster_or_family_scope"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV8",
+      "original_row_index": 160,
+      "original_id": "AMD3-RV8",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "b466ec1750801f14ae4f99426b2e144fb85ea30a9751d3d9578af727cb6c1908",
+      "expected_behavior": "Current golden deadline cross product independently varies guard_age_ns0/1s/max while keeping evaluation time fixed. Using old guard.as_of_ns can admit expired authority; exact refusal/approval golden assertions detect that time-source error.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-AMD3-RV9",
+      "original_row_index": 161,
+      "original_id": "AMD3-RV9",
+      "status": "READY",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._guard_inputs",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "9a78d449e101aee37b446646d0e28dd259162eeef1462d3a3c796f8fe7f3b35c",
+      "expected_behavior": "The existing cluster scope must expand to the registry's symbols. Using only scope.symbols rejects a valid cluster control; both native golden scope/refusal controls and approved counterpart assertions remain.",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_approves_a_cluster_or_family_scope",
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C6-M15",
+      "original_row_index": 162,
+      "original_id": "C6-M15",
+      "status": "READY",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "scope": "_configured_model",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "ea595c5d040f163691bed2319cf3050f205f77e2f3d38d5bf7b1acff3e58dd6d",
+      "expected_behavior": "Original runtime/settings tests include two different USER_SET values with the same status, so retaining the separate status check does not mask their hash mismatch. The existing expected ValueError(built from other settings) and equal-row positive are real composition contracts.",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_settings_is_refused",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C6-M25",
+      "original_row_index": 163,
+      "original_id": "C6-M25",
+      "status": "READY",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "scope": "_configured_model",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "e2e1bf5d3e5e5921b074f515c6e669dc4effd045a852520555482c05d87e7979",
+      "expected_behavior": "A current method-only setting change leaves all row-backed controls equal. Removing method comparison loses the original expected built-from-other-settings ValueError; the rig calls real build_risk_engine.",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_method_constants_is_refused"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C6-M26",
+      "original_row_index": 164,
+      "original_id": "C6-M26",
+      "status": "BLOCKED",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "scope": "_offline_limits",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "fcd7e0c36872886d15a2b75c08fca89fac87d659e762b28c67c059cc1813dad6",
+      "expected_behavior": "Non-limit HUMAN/SYSTEM rows leave the runtime's configured limits REGISTRY_DEFAULT. Marking the collected set USER_SET hits _configured_model's still-present status comparison and raises ValueError(built from other settings) before this valid composition test's direct status assertion.",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status"
+      ],
+      "blocking_reasons": [
+        "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+      ],
+      "semantic_exception_signature": {
+        "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+        "exception_class": "ValueError",
+        "message_exact_or_required_fragment": "the runtime was built from other settings",
+        "message_match_kind": "exact",
+        "producer_or_oracle_trace": {
+          "path": "src/trader/admin/ctl/virtual_account.py",
+          "function": "_configured_model",
+          "line": 2939,
+          "end_line": 2971,
+          "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+          "ast_sha256": "f7609dd846ef5f195d7d4cebb2a917c59717d410af48f67e616b4930859b568b",
+          "expression": "selection.configured_limits.status is not limits.status"
+        },
+        "valid_original_call_contract": "valid non-limit-only settings now falsely become USER_SET, while native runtime remains REGISTRY_DEFAULT",
+        "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+      }
+    },
+    {
+      "id": "H4-R11-C6-M27",
+      "original_row_index": 165,
+      "original_id": "C6-M27",
+      "status": "READY",
+      "path": "src/trader/risk/inputs.py",
+      "scope": "_collected_book_terms",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "5f2b08bbcbd78a67e7b99c1fe759998e2a97df63f2f4aeb777c95359a3fa02f7",
+      "expected_behavior": "The native StageA matrix has BTC/ETH correlation.8. Its configured thresholds.60/.85 must produce ((BTC,ETH),(XRP)) versus three singles; fixing.60 changes direct collected BookTerms clusters and valid preview assertions.",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    },
+    {
+      "id": "H4-R11-C6-M28",
+      "original_row_index": 166,
+      "original_id": "C6-M28",
+      "status": "READY",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "scope": "policy_terms_from_settings",
+      "anchor_count": 1,
+      "candidate_mutant_sha256": "4348c26b279910e909766405ed0d53b87e8efd220892233fd67f00ccdabb4a08",
+      "expected_behavior": "ROW_CHANGES independently alters verdict age versus depth-snapshot age, and _term_values directly compares exactly one changed term and its hash. Swapping only verdict control changes this real projection assertion even though defaults are equal.",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash"
+      ],
+      "blocking_reasons": [],
+      "semantic_exception_signature": null
+    }
+  ],
+  "source_and_test_pins": {
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "tests/unit/risk/test_guard_selection.py": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "tests/unit/risk/test_r9_contracts.py": "dba1130407078ea53133cc1d710b0a4649b94419fff26f4a41cf0b8e4d5a1c26",
+    "tests/unit/risk/test_verify_independence.py": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "tests/unit/risk/test_intent_schema.py": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "src/trader/risk/memory_store.py": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+    "tests/unit/risk/test_cash_memory.py": "e25a5e251cc926205b7347472757ec4b92efd45928f784754223c1f8a376a86b",
+    "src/trader/risk/cash.py": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+    "tests/unit/risk/test_cash_requirement.py": "5cef35a897de2e1f3b04834f2636c6c78313355657b4f1c75a167c29b8c5a38f",
+    "tests/unit/risk/test_collector.py": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+    "tests/unit/risk/test_engine_limit_properties.py": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "tests/unit/risk/test_engine_gate_properties.py": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+    "tests/unit/risk/test_engine_mutation_guards.py": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "tests/unit/ctl/test_risk_engine_wiring.py": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+    "tests/unit/risk/test_engine_app.py": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c",
+    "tests/unit/risk/test_engine_execution_caps.py": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+  },
+  "function_evidence_file": "reviewed-functions.json",
+  "function_evidence_sha256": "6e475a2cbcddf91ba32d591cda4033256bd2dc7cc4314eb6e5e8136a0babab94",
+  "selection_sha256": "be5ea6b6f736d4abdb26723bfaffd5d418169271dcea563c5a0bec44a4158307",
+  "blockers_sha256": "91ef617cf2364dd1cc057703f0b2939b80f26493e255ffa87e205ad441dbbb7a",
+  "review_method": "Read current CEF native producer control flow and each designated named test/fixture/independent assertion. Exact scopes/byte hashes and source function/helper ASTs are retained. Metadata eligibility never claims that the future mutant is guaranteed killed.",
+  "policy": "Current driver unchanged. Valid-call domain exceptions are SEMANTIC_EXCEPTION_REVIEW, not automatically environment infrastructure. Static forecast signatures are not runtime proof. Composite prose/payload debts, missing/nonunique anchors and unnamed primaries remain BLOCKED; no test invention, selector removal, producer transplant or broad exception grant.",
+  "corrected_provisional_analysis": "After reading TradeIntent's actual shape validators, H5A-M7 parser-exception concern was withdrawn: schema accepts the reference shape and its explicit helper assertions are real. CashHoldView is plain, so F1-M21 reaches _exact's type assertion, not a constructor exception. No native failures had been claimed for either provisional concern.",
+  "latest_handoff_board": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+    "sha256_at_cache_review": "c470821ffe1b41c74e08708951fea4958220185b09e73153f19c0f05268b35e4",
+    "current_checkpoint": "first302 accepted; H4/V open; root owns separate Phase5 E0 architecture/contract tests only",
+    "competing_active_source_editor_for_immutable_CEF_inputs_detected": false,
+    "review_is_read_only_even_if_other_branches_advance": true
+  },
+  "input_pins": {
+    "v2": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+    "v3": "aeefb8de5c460037a63f3c58c24d531b49e1aa5d2ece7caace46415fa001b21e",
+    "original468": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+  },
+  "activity": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "Docker": 0,
+    "Git": 0,
+    "source_or_Handoff_edits": 0,
+    "new_credit": 0
+  },
+  "next": "Root independently reviews this100 delta and future semantic/composite policy debt, combines disjoint v4b by original IDs, then releases only accepted eligibility under a frozen native pack. Do not rerun302 or count earlier468 producer campaign as current acceptance."
+}

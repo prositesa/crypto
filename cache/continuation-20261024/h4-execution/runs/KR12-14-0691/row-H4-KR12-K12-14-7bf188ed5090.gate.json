@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+   "kind": "failed",
+   "fingerprint": "120de05ff801767eafbafabcca06de34d6c2416ae50e00b8b46ca59e04a93e74",
+   "lines": [
+    "E       AssertionError: assert None is not None",
+    "E        +  where None = trip(<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>)",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('599'), reference_capital=Decimal('1000'), units=Rational(numerator=1000, denominator=1), nav=Rational(numerator=599, denominator=1000), hwm_nav=Rational(numerator=1, denominato",
+    "E        +    and   <TripKind.TOTAL_LOSS: 'TOTAL_LOSS'> = TripKind.TOTAL_LOSS"
+   ]
+  }
+ ],
+ "skips": {}
+}

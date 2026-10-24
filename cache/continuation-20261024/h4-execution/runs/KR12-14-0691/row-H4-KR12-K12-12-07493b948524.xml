@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.578" timestamp="2026-10-24T13:28:27.981941+00:00" hostname="b22e0e1e273d"><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear" time="0.001"><failure message="AssertionError: assert 0 is None&#10; +  where 0 = BasisReading(state=&lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt;, held=&lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt;, since_ms=0).since_ms">def test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear() -&gt; None:
+        initial = SettlementQuote(usdt_usd=D(".9951"), source="recorded.index", as_of_ms=0)
+        first = basis_state(initial, 0, LIMITS, BasisState.TWO_LEG_BLOCKED, None)
+        half = SettlementQuote(usdt_usd=D(".995"), source="recorded.index", as_of_ms=3_000_000)
+        reset = basis_state(half, 3_000_000, LIMITS, first.held, first.since_ms)
+&gt;       assert reset.since_ms is None
+E       AssertionError: assert 0 is None
+E        +  where 0 = BasisReading(state=&lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt;, held=&lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt;, since_ms=0).since_ms
+
+tests/unit/risk/test_kr12_aggregate.py:287: AssertionError</failure></testcase></testsuite></testsuites>

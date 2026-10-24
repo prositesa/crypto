@@ -1,0 +1,34 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice[190-True]",
+   "kind": "failed",
+   "fingerprint": "d22a218218e4a52ffb6dcb11538dee20c8235b43d33992b5ba218fe310c9516a",
+   "lines": [
+    "E       AssertionError: assert Decimal('478.2745098') == (Decimal('292') + Decimal('190'))",
+    "E        +  where Decimal('478.2745098') = NavLedger(equity=Decimal('478.2745098'), reference_capital=Decimal('800'), units=Rational(numerator=10190, denominator=1), nav=Rational(numerator=2391372549, denominator=50950000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).equity",
+    "E        +    where NavLedger(equity=Decimal('478.2745098'), reference_capital=Decimal('800'), units=Rational(numerator=10190, denominator=1), nav=Rational(numerator=2391372549, denominator=50950000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGR",
+    "E        +  and   Decimal('292') = D(292)",
+    "E        +  and   Decimal('190') = D('190')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice[192-False]",
+   "kind": "failed",
+   "fingerprint": "9ecdb3260cdc719d2ea38995d1f021b00b963652e526c306db5a53b1f8240de2",
+   "lines": [
+    "E       AssertionError: assert Decimal('480.23529411') == (Decimal('292') + Decimal('192'))",
+    "E        +  where Decimal('480.23529411') = NavLedger(equity=Decimal('480.23529411'), reference_capital=Decimal('800'), units=Rational(numerator=10192, denominator=1), nav=Rational(numerator=3694117647, denominator=78400000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).equity",
+    "E        +    where NavLedger(equity=Decimal('480.23529411'), reference_capital=Decimal('800'), units=Rational(numerator=10192, denominator=1), nav=Rational(numerator=3694117647, denominator=78400000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGG",
+    "E        +  and   Decimal('292') = D(292)",
+    "E        +  and   Decimal('192') = D('192')"
+   ]
+  }
+ ],
+ "skips": {}
+}

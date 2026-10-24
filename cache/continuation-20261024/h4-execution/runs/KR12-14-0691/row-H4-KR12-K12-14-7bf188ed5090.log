@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop __
+
+    def test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop() -> None:
+    
+        case, scope = settlement_case(stale=True, price="1", usd="100")
+        account = case[1].accounts[0]
+        pool = account.pools[0].model_copy(update={"wallet_balance": D(600), "margin_balance": D(600)})
+        bare = case[1].model_copy(update={"accounts": (account.model_copy(update={"pools": (pool,)}),)})
+        inputs = with_settlement(
+            bare, component_pool(quantity="0", usd="100", loss="101"), stale=True, price="1", last="1"
+        )
+        total = next(s for s in scope.states if s.scope.venue is None)
+        total = RiskState.model_validate({**total.model_dump(), "ledger": NavLedger.start(D(1000))})
+        scope = replace(
+            scope, states=tuple(total if s.scope.venue is None else s for s in scope.states)
+        )
+        driver, repository, _, _, _ = native_driver((case[0], inputs, *case[2:]), scope)
+        published = asyncio.run(driver.observe(inputs.book))
+        aggregate = next(s for s in published.committed.states_after if s.scope.venue is None)
+        assert aggregate.ledger.equity == D(599)
+>       assert aggregate.trip(TripKind.TOTAL_LOSS) is not None
+E       AssertionError: assert None is not None
+E        +  where None = trip(<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>)
+E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('599'), reference_capital=Decimal('1000'), units=Rational(numerator=1000, denominator=1), nav=Rational(numerator=599, denominator=1000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=True), day=DayLedger(day_key=20736, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1791619201000000000, nav=Rational(numerator=1, denominator=1)),), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=0, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1791619201000000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=True, working_reset_pending=False).trip
+E        +    and   <TripKind.TOTAL_LOSS: 'TOTAL_LOSS'> = TripKind.TOTAL_LOSS
+
+tests/unit/risk/test_kr12_composition.py:456: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop
+1 failed in 2.53s

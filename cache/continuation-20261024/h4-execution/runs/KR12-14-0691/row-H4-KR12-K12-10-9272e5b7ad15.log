@@ -1,0 +1,90 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice[190-True] _
+
+usd = '190', email = True
+
+    @pytest.mark.parametrize(("usd", "email"), [("190", True), ("192", False)])
+    def test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice(
+        usd: str, email: bool
+    ) -> None:
+    
+        case, scope = settlement_case(stale=True, usd=usd)
+        account = case[1].accounts[0]
+        pool = account.pools[0].model_copy(update={"wallet_balance": D(292), "margin_balance": D(292)})
+        inputs = case[1].model_copy(
+            update={"accounts": (account.model_copy(update={"pools": (pool,)}), case[1].accounts[1])}
+        )
+        total = next(s for s in scope.states if s.scope.venue is None)
+        total = RiskState.model_validate(
+            {
+                **total.model_dump(),
+                "ledger": total.ledger.model_copy(update={"reference_capital": D(800)}),
+            }
+        )
+        scope = replace(
+            scope, states=tuple(total if s.scope.venue is None else s for s in scope.states)
+        )
+        changed = (case[0], inputs, *case[2:])
+        driver, repository, _, mail, _ = native_driver(changed, scope)
+        before = repository.read(inputs.book)
+        publication = asyncio.run(driver.observe(inputs.book))
+        after = repository.read(inputs.book)
+        assert before is not None
+        assert after is not None
+        assert after.stamp.revision == before.stamp.revision + 1
+        aggregate = next(s for s in after.states if s.scope.venue is None)
+>       assert aggregate.ledger.equity == D(292) + D(usd)
+E       AssertionError: assert Decimal('478.2745098') == (Decimal('292') + Decimal('190'))
+E        +  where Decimal('478.2745098') = NavLedger(equity=Decimal('478.2745098'), reference_capital=Decimal('800'), units=Rational(numerator=10190, denominator=1), nav=Rational(numerator=2391372549, denominator=50950000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).equity
+E        +    where NavLedger(equity=Decimal('478.2745098'), reference_capital=Decimal('800'), units=Rational(numerator=10190, denominator=1), nav=Rational(numerator=2391372549, denominator=50950000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('478.2745098'), reference_capital=Decimal('800'), units=Rational(numerator=10190, denominator=1), nav=Rational(numerator=2391372549, denominator=50950000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20736, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(Trip(trip_id='trip_e1791c123a00a637a9558a6203c99bce5cd002f6c4af3fd6a18ea98ad09ecbf1', kind=<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), started_ns=1791619201000000000, clean_since_ns=None, condition_holds=True, flatten=True),), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1791619201000000000, nav=Rational(numerator=1, denominator=1)), EquityPoint(at_ns=1791619201000000000, nav=Rational(numerator=2391372549, denominator=50950000000))), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=1, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1791619201000000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).ledger
+E        +  and   Decimal('292') = D(292)
+E        +  and   Decimal('190') = D('190')
+
+tests/unit/risk/test_kr12_composition.py:364: AssertionError
+_ test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice[192-False] _
+
+usd = '192', email = False
+
+    @pytest.mark.parametrize(("usd", "email"), [("190", True), ("192", False)])
+    def test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice(
+        usd: str, email: bool
+    ) -> None:
+    
+        case, scope = settlement_case(stale=True, usd=usd)
+        account = case[1].accounts[0]
+        pool = account.pools[0].model_copy(update={"wallet_balance": D(292), "margin_balance": D(292)})
+        inputs = case[1].model_copy(
+            update={"accounts": (account.model_copy(update={"pools": (pool,)}), case[1].accounts[1])}
+        )
+        total = next(s for s in scope.states if s.scope.venue is None)
+        total = RiskState.model_validate(
+            {
+                **total.model_dump(),
+                "ledger": total.ledger.model_copy(update={"reference_capital": D(800)}),
+            }
+        )
+        scope = replace(
+            scope, states=tuple(total if s.scope.venue is None else s for s in scope.states)
+        )
+        changed = (case[0], inputs, *case[2:])
+        driver, repository, _, mail, _ = native_driver(changed, scope)
+        before = repository.read(inputs.book)
+        publication = asyncio.run(driver.observe(inputs.book))
+        after = repository.read(inputs.book)
+        assert before is not None
+        assert after is not None
+        assert after.stamp.revision == before.stamp.revision + 1
+        aggregate = next(s for s in after.states if s.scope.venue is None)
+>       assert aggregate.ledger.equity == D(292) + D(usd)
+E       AssertionError: assert Decimal('480.23529411') == (Decimal('292') + Decimal('192'))
+E        +  where Decimal('480.23529411') = NavLedger(equity=Decimal('480.23529411'), reference_capital=Decimal('800'), units=Rational(numerator=10192, denominator=1), nav=Rational(numerator=3694117647, denominator=78400000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).equity
+E        +    where NavLedger(equity=Decimal('480.23529411'), reference_capital=Decimal('800'), units=Rational(numerator=10192, denominator=1), nav=Rational(numerator=3694117647, denominator=78400000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('480.23529411'), reference_capital=Decimal('800'), units=Rational(numerator=10192, denominator=1), nav=Rational(numerator=3694117647, denominator=78400000000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20736, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1791619201000000000, nav=Rational(numerator=1, denominator=1)), EquityPoint(at_ns=1791619201000000000, nav=Rational(numerator=3694117647, denominator=78400000000))), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=0, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1791619201000000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).ledger
+E        +  and   Decimal('292') = D(292)
+E        +  and   Decimal('192') = D('192')
+
+tests/unit/risk/test_kr12_composition.py:364: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice[190-True]
+FAILED tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice[192-False]
+2 failed in 2.51s

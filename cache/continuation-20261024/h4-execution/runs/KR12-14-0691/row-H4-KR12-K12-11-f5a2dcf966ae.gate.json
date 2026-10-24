@@ -1,0 +1,61 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 5,
+  "passed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens[.9951-TWO_LEG_BLOCKED-3600-OK]",
+   "kind": "failed",
+   "fingerprint": "9d56b8d065f4aeddd15db0218aae0b280622209c66fee4b18d28f5ffbc35cd7d",
+   "lines": [
+    "E       AssertionError: assert <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'> is <BasisState.OK: 'OK'>",
+    "E        +  where <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'> = BasisReading(state=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, held=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, since_ms=None).state",
+    "E        +    where BasisReading(state=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, held=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, since_ms=None) = settlement_reading(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance("
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens[.9949-TWO_LEG_BLOCKED-3600-TWO_LEG_BLOCKED]",
+   "kind": "failed",
+   "fingerprint": "9da20c5ee471cedb4889870a6edb59a34374d8e921e805218a5c4ceedcc37252",
+   "lines": [
+    "E       AssertionError: assert <BasisState.OK: 'OK'> is <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>",
+    "E        +  where <BasisState.OK: 'OK'> = BasisReading(state=<BasisState.OK: 'OK'>, held=<BasisState.OK: 'OK'>, since_ms=None).state",
+    "E        +    where BasisReading(state=<BasisState.OK: 'OK'>, held=<BasisState.OK: 'OK'>, since_ms=None) = settlement_reading(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', "
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens[1.0049-TWO_LEG_BLOCKED-3600-OK]",
+   "kind": "failed",
+   "fingerprint": "39f708f6a4427eef003752e2ceb818b6cc8adcfbd6c5b4215e035485d308a6d0",
+   "lines": [
+    "E       AssertionError: assert <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'> is <BasisState.OK: 'OK'>",
+    "E        +  where <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'> = BasisReading(state=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, held=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, since_ms=None).state",
+    "E        +    where BasisReading(state=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, held=<BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>, since_ms=None) = settlement_reading(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance("
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens[1.0051-TWO_LEG_BLOCKED-3600-TWO_LEG_BLOCKED]",
+   "kind": "failed",
+   "fingerprint": "a385fbbb298346f588e784022d8f8fc99fac1d43ef206970e6537222c9343d4d",
+   "lines": [
+    "E       AssertionError: assert <BasisState.OK: 'OK'> is <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>",
+    "E        +  where <BasisState.OK: 'OK'> = BasisReading(state=<BasisState.OK: 'OK'>, held=<BasisState.OK: 'OK'>, since_ms=None).state",
+    "E        +    where BasisReading(state=<BasisState.OK: 'OK'>, held=<BasisState.OK: 'OK'>, since_ms=None) = settlement_reading(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', "
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens[.9951-EXTREME-3600-TWO_LEG_BLOCKED]",
+   "kind": "failed",
+   "fingerprint": "5d47917a281fa86264269f68fe6ff5966313a0e9d1504d3e5a2898419092bbec",
+   "lines": [
+    "E       AssertionError: assert <BasisState.EXTREME: 'EXTREME'> is <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>",
+    "E        +  where <BasisState.EXTREME: 'EXTREME'> = BasisReading(state=<BasisState.EXTREME: 'EXTREME'>, held=<BasisState.EXTREME: 'EXTREME'>, since_ms=None).state",
+    "E        +    where BasisReading(state=<BasisState.EXTREME: 'EXTREME'>, held=<BasisState.EXTREME: 'EXTREME'>, since_ms=None) = settlement_reading(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD"
+   ]
+  }
+ ],
+ "skips": {}
+}

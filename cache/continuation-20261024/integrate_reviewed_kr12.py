@@ -9,16 +9,25 @@ def git(*args):return run(*args).decode('utf-8').strip()
 assert not git('status','--porcelain=v1')
 target='0691ca07073a2114187176a2ccfba76153e4f2e1';before=git('rev-parse','HEAD')
 pins=json.loads((cache/'kr12-implementation/api-r5/receipt.json').read_bytes())['pins']
-base=git('merge-base',before,target);allowed=set(pins)|{'docs/HANDOFF.md'}
+docs={'AGENTS.md','docs/HANDOFF.md','docs/spec/readme-answers.md'}
+base=git('merge-base',before,target);allowed=set(pins)|docs
 assert set(git('diff','--name-only',base,target).splitlines())<=allowed
+assert not git('diff',before,target,'--','AGENTS.md')
+decision=(tree/'docs/spec/readme-answers.md').read_text(encoding='utf-8')
+start=decision.index('## 2026-10-24 — Leave Phase 5, start Phase 6 (ChatGPT provider)')
+end=decision.index('## 2026-10-24 — Complete Phase 4 and publish its verified result',start)
+incoming_decision=run('show',target+':docs/spec/readme-answers.md').decode('utf-8')
+assert [line for line in (decision[:start]+decision[end:]).splitlines() if line.strip()]==[line for line in incoming_decision.splitlines() if line.strip()]
+kept_docs={name:(tree/name).read_bytes() for name in ['AGENTS.md','docs/spec/readme-answers.md']}
 for name,digest in pins.items():assert hashlib.sha256(run('show',target+':'+name)).hexdigest()==digest,name
 ours=(tree/'docs/HANDOFF.md').read_text(encoding='utf-8')
 (out/(target+'-HANDOFF.md')).write_bytes(run('show',target+':docs/HANDOFF.md'))
 protected={name:git('rev-parse','HEAD:'+name) for name in ['src/trader_safebox','tests/safebox','tests/invariants/fakes','tests/integration/risk/test_guard_independence.py','src/trader/admin/ctl/risk_wiring.py']}
 merged=subprocess.run(['git','-c','core.fsmonitor=false','merge','--no-ff','--no-commit','--no-edit',target],cwd=tree,capture_output=True)
 assert merged.returncode in [0,1],merged.stderr.decode('utf-8',errors='replace')
-conflicts=set(git('diff','--name-only','--diff-filter=U').splitlines());assert conflicts<={'docs/HANDOFF.md'},conflicts
-if conflicts:(tree/'docs/HANDOFF.md').write_text(ours,encoding='utf-8',newline='\n')
+conflicts=set(git('diff','--name-only','--diff-filter=U').splitlines());assert conflicts<=docs,conflicts
+if 'docs/HANDOFF.md' in conflicts:(tree/'docs/HANDOFF.md').write_text(ours,encoding='utf-8',newline='\n')
+for name,data in kept_docs.items():(tree/name).write_bytes(data)
 p=tree/'docs/HANDOFF.md';text=p.read_text(encoding='utf-8');marker=next(l for l in text.splitlines() if l.startswith('## Now ('))+'\n'
 block=f'''
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: KR12 reviewed branch integrated into PR9, NOT main acceptance.
@@ -43,7 +52,7 @@ text=text.replace(marker,marker+block,1)
 row=next(l for l in text.splitlines() if l.startswith('| P4 H4 final mutation campaign |'))
 text=text.replace(row,row+'\n| P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md. Cache proposal only until synced; limits unchanged, source/evidence accurate, no acceptance before final exits. |',1)
 p.write_text(text,encoding='utf-8',newline='\n')
-subprocess.run(['git','-c','core.fsmonitor=false','add','--','docs/HANDOFF.md',*pins],cwd=tree,check=True)
+subprocess.run(['git','-c','core.fsmonitor=false','add','--',*sorted(docs),*pins],cwd=tree,check=True)
 assert not git('diff','--name-only','--diff-filter=U')
 assert set(git('diff','--cached','--name-only').splitlines())<=allowed
 subprocess.run(['git','-c','core.fsmonitor=false','commit','-m','Merge reviewed KR12 component aggregate integration into phase4 delivery'],cwd=tree,check=True)

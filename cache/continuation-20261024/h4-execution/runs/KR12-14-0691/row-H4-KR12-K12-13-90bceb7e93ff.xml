@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="6" time="0.452" timestamp="2026-10-24T13:28:35.159082+00:00" hostname="b22e0e1e273d"><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_usdt_components_never_borrow_an_fx_factor[.90]" time="0.002"><failure message="AssertionError: assert Decimal('171.21960000') == Decimal('190.244')&#10; +  where Decimal('171.21960000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('171.219600'), margin_equity=Decimal('171.219600'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('172.080'), collateral=Decimal('171.219600')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.90'), source='recorded.index', as_of_ms=0), Decimal('0.90'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where Decimal('0.90') = D('.90')&#10; +  and   Decimal('190.244') = D('190.244')">price = '.90'
+
+    @pytest.mark.parametrize("price", [".90", ".95", ".98", ".99864", "1.02", "1.10"])
+    def test_usdt_components_never_borrow_an_fx_factor(price: str) -&gt; None:
+        pool = component_pool(quantity="191.2", price=price)
+        quote = SettlementQuote(usdt_usd=D(price), source="recorded.index", as_of_ms=0)
+        # 191.2*.995=190.244, independent of quote freshness, price and basis state.
+&gt;       assert pool_equity_agg(pool, quote, D(price), 0, LIMITS) == D("190.244")
+E       AssertionError: assert Decimal('171.21960000') == Decimal('190.244')
+E        +  where Decimal('171.21960000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('171.219600'), margin_equity=Decimal('171.219600'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('172.080'), collateral=Decimal('171.219600')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.90'), source='recorded.index', as_of_ms=0), Decimal('0.90'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E        +    where Decimal('0.90') = D('.90')
+E        +  and   Decimal('190.244') = D('190.244')
+
+tests/unit/risk/test_kr12_aggregate.py:142: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_usdt_components_never_borrow_an_fx_factor[.95]" time="0.001"><failure message="AssertionError: assert Decimal('180.73180000') == Decimal('190.244')&#10; +  where Decimal('180.73180000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('180.731800'), margin_equity=Decimal('180.731800'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('181.640'), collateral=Decimal('180.731800')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.95'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where Decimal('0.95') = D('.95')&#10; +  and   Decimal('190.244') = D('190.244')">price = '.95'
+
+    @pytest.mark.parametrize("price", [".90", ".95", ".98", ".99864", "1.02", "1.10"])
+    def test_usdt_components_never_borrow_an_fx_factor(price: str) -&gt; None:
+        pool = component_pool(quantity="191.2", price=price)
+        quote = SettlementQuote(usdt_usd=D(price), source="recorded.index", as_of_ms=0)
+        # 191.2*.995=190.244, independent of quote freshness, price and basis state.
+&gt;       assert pool_equity_agg(pool, quote, D(price), 0, LIMITS) == D("190.244")
+E       AssertionError: assert Decimal('180.73180000') == Decimal('190.244')
+E        +  where Decimal('180.73180000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('180.731800'), margin_equity=Decimal('180.731800'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('181.640'), collateral=Decimal('180.731800')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.95'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E        +    where Decimal('0.95') = D('.95')
+E        +  and   Decimal('190.244') = D('190.244')
+
+tests/unit/risk/test_kr12_aggregate.py:142: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_usdt_components_never_borrow_an_fx_factor[.98]" time="0.001"><failure message="AssertionError: assert Decimal('186.43912000') == Decimal('190.244')&#10; +  where Decimal('186.43912000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('186.439120'), margin_equity=Decimal('186.439120'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('187.376'), collateral=Decimal('186.439120')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.98'), source='recorded.index', as_of_ms=0), Decimal('0.98'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where Decimal('0.98') = D('.98')&#10; +  and   Decimal('190.244') = D('190.244')">price = '.98'
+
+    @pytest.mark.parametrize("price", [".90", ".95", ".98", ".99864", "1.02", "1.10"])
+    def test_usdt_components_never_borrow_an_fx_factor(price: str) -&gt; None:
+        pool = component_pool(quantity="191.2", price=price)
+        quote = SettlementQuote(usdt_usd=D(price), source="recorded.index", as_of_ms=0)
+        # 191.2*.995=190.244, independent of quote freshness, price and basis state.
+&gt;       assert pool_equity_agg(pool, quote, D(price), 0, LIMITS) == D("190.244")
+E       AssertionError: assert Decimal('186.43912000') == Decimal('190.244')
+E        +  where Decimal('186.43912000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('186.439120'), margin_equity=Decimal('186.439120'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('187.376'), collateral=Decimal('186.439120')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.98'), source='recorded.index', as_of_ms=0), Decimal('0.98'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E        +    where Decimal('0.98') = D('.98')
+E        +  and   Decimal('190.244') = D('190.244')
+
+tests/unit/risk/test_kr12_aggregate.py:142: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_usdt_components_never_borrow_an_fx_factor[.99864]" time="0.001"><failure message="AssertionError: assert Decimal('189.98526816') == Decimal('190.244')&#10; +  where Decimal('189.98526816') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('189.985268160'), margin_equity=Decimal('189.985268160'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('190.939968'), collateral=Decimal('189.985268160')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.99864'), source='recorded.index', as_of_ms=0), Decimal('0.99864'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where Decimal('0.99864') = D('.99864')&#10; +  and   Decimal('190.244') = D('190.244')">price = '.99864'
+
+    @pytest.mark.parametrize("price", [".90", ".95", ".98", ".99864", "1.02", "1.10"])
+    def test_usdt_components_never_borrow_an_fx_factor(price: str) -&gt; None:
+        pool = component_pool(quantity="191.2", price=price)
+        quote = SettlementQuote(usdt_usd=D(price), source="recorded.index", as_of_ms=0)
+        # 191.2*.995=190.244, independent of quote freshness, price and basis state.
+&gt;       assert pool_equity_agg(pool, quote, D(price), 0, LIMITS) == D("190.244")
+E       AssertionError: assert Decimal('189.98526816') == Decimal('190.244')
+E        +  where Decimal('189.98526816') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('189.985268160'), margin_equity=Decimal('189.985268160'), currencies=(SettlementCollateral(asset=&lt;SettlementAsset.USDT: 'USDT'&gt;, quantity=Decimal('191.2'), value=Decimal('190.939968'), collateral=Decimal('189.985268160')), SettlementCollateral(asset=&lt;SettlementAsset.USD: 'USD'&gt;, quantity=Decimal('0'), value=Decimal('0'), collateral=Decimal('0')))), SettlementQuote(usdt_usd=Decimal('0.99864'), source='recorded.index', as_of_ms=0), Decimal('0.99864'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E        +    where Decimal('0.99864') = D('.99864')
+E        +  and   Decimal('190.244') = D('190.244')
+
+tests/unit/risk/test_kr12_aggregate.py:142: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_usdt_components_never_borrow_an_fx_factor[1.02]" time="0.001" /><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_usdt_components_never_borrow_an_fx_factor[1.10]" time="0.001" /></testsuite></testsuites>

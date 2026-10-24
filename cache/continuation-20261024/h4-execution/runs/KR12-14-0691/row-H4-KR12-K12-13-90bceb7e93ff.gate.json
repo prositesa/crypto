@@ -1,0 +1,55 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_usdt_components_never_borrow_an_fx_factor[.90]",
+   "kind": "failed",
+   "fingerprint": "31292c30740277a78a7d069147edc99020994062c2426954eb8cb0b75b821f9a",
+   "lines": [
+    "E       AssertionError: assert Decimal('171.21960000') == Decimal('190.244')",
+    "E        +  where Decimal('171.21960000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('171.219600'), margin_equity=Decimal('171.219600'), currencies=(SettlementCollateral(asset=<SettlementAsset.USDT: 'USDT'>, quantity=Decimal('191.2'), value=Decimal('172.080'), collateral=Decimal('171.219600')), SettlementCollateral(asset=<SettlementAsset.USD: 'USD'>",
+    "E        +    where Decimal('0.90') = D('.90')",
+    "E        +  and   Decimal('190.244') = D('190.244')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_usdt_components_never_borrow_an_fx_factor[.95]",
+   "kind": "failed",
+   "fingerprint": "5678c92b35329a361633d5416918abce0a8d74cd752f2ef9b53abd4c5d237a9f",
+   "lines": [
+    "E       AssertionError: assert Decimal('180.73180000') == Decimal('190.244')",
+    "E        +  where Decimal('180.73180000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('180.731800'), margin_equity=Decimal('180.731800'), currencies=(SettlementCollateral(asset=<SettlementAsset.USDT: 'USDT'>, quantity=Decimal('191.2'), value=Decimal('181.640'), collateral=Decimal('180.731800')), SettlementCollateral(asset=<SettlementAsset.USD: 'USD'>",
+    "E        +    where Decimal('0.95') = D('.95')",
+    "E        +  and   Decimal('190.244') = D('190.244')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_usdt_components_never_borrow_an_fx_factor[.98]",
+   "kind": "failed",
+   "fingerprint": "0e5e0daf5848bbbd62a06cb6e35fd0e3acb953ba949c9ca444893b94363953af",
+   "lines": [
+    "E       AssertionError: assert Decimal('186.43912000') == Decimal('190.244')",
+    "E        +  where Decimal('186.43912000') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('186.439120'), margin_equity=Decimal('186.439120'), currencies=(SettlementCollateral(asset=<SettlementAsset.USDT: 'USDT'>, quantity=Decimal('191.2'), value=Decimal('187.376'), collateral=Decimal('186.439120')), SettlementCollateral(asset=<SettlementAsset.USD: 'USD'>",
+    "E        +    where Decimal('0.98') = D('.98')",
+    "E        +  and   Decimal('190.244') = D('190.244')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_usdt_components_never_borrow_an_fx_factor[.99864]",
+   "kind": "failed",
+   "fingerprint": "4563738327a8e88867d292256ff46df4ebbdf1c48064fbd99ed5c559ae22c73a",
+   "lines": [
+    "E       AssertionError: assert Decimal('189.98526816') == Decimal('190.244')",
+    "E        +  where Decimal('189.98526816') = pool_equity_agg(SettlementPool(as_of_utc_ns=1791619201000000000, collateral_value=Decimal('189.985268160'), margin_equity=Decimal('189.985268160'), currencies=(SettlementCollateral(asset=<SettlementAsset.USDT: 'USDT'>, quantity=Decimal('191.2'), value=Decimal('190.939968'), collateral=Decimal('189.985268160')), SettlementCollateral(asset=<SettlementAsset",
+    "E        +    where Decimal('0.99864') = D('.99864')",
+    "E        +  and   Decimal('190.244') = D('190.244')"
+   ]
+  }
+ ],
+ "skips": {}
+}

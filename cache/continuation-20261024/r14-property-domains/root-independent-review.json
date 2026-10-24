@@ -1,0 +1,16 @@
+{
+  "status": "ROOT_INDEPENDENT_REVIEW_NO_FINDINGS",
+  "pins": {
+    "tests/unit/risk/test_engine_limit_properties.py": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+    "tests/unit/risk/test_engine_gate_properties.py": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168"
+  },
+  "checks": [
+    "Read complete two-file diff and actual projected_quality consumer",
+    "Original assertion ASTs independently compared exactly",
+    "Ordered exact .1..1 multiplier pairs preserve interval without mirrored inputs",
+    "Exact USD40..100 headroom retains Fraction oracle",
+    "Disjoint first-bad partition consumes six actual critical aggregate inputs; literal GOOD_GLOBALS retains DEGRADED",
+    "No production, profiles, limits or other properties changed"
+  ],
+  "acceptance": "Native Linux 10000 per changed property pending; old33 campaigns not rerun"
+}

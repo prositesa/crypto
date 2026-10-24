@@ -167,6 +167,30 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: same-thread Phase4 follow-up ACTIVE, no code change.
+  Created and viewed Codex heartbeat id automation, interval10minutes, currentthread only.
+  It resumes this SAME HANDOFF/PR9/Claude memory, staysquiet unchanged, completes actual
+  gatepair/thorough/report/formalexit/verifiedmerge, then disables itself. No new project/lane.
+  Sourcefrozen dddaf3b505 and existing nativegate74198/88293,thorough23033 remainauthoritative;
+  no repeatingpassed work or startingnewphase. Userreaffirmed routertrader-vps is production,
+  Windows is development/sync only; current testsrun IN LinuxDocker onlaptop, notWindowsprod.
+  Attempt to stop ONLY obsoleteA70 devgate was rejected by automaticapproval BEFOREexecution;
+  reason requires directtrustedhuman authorization for exactWindowsprocess+2Dockerstops.
+  Zero stops/collectors/actions; rejection93bd1d65 cached inobsolete-a70-cancellation.
+  Safealternative adopted: leaveA70gate52697 naturallyfinish, no retry/indirectbypass/userask.
+  Rootaccepted mutationobligations closure96821046: all1031resolved,1005distinct payloads,
+  zero newexec/credit; H4gate/phaseflags remainFALSE pendingnativefinalchecks.
+  Finalbatch source/runtime/disposition sealed37d65d4a; reportdraft5ca194d2 READY, original
+  limitlabel/table/H5handoff bytes preserved. Actualpublic56 >expected40 stays explicit.
+  Publication docs audit5efcbf65: canonical57d18 incoming12commits ONLY HANDOFF+readmeanswers;
+  AGENTSexact. Fournewuserdecisionblocks absentPR9; eventualordinarymerge mustpreserveboth
+  HANDOFFstates/Phase6Kimi updates; prove allnon-doc blobs remainexactddd afterresolution.
+  Lastmanualsync51597 EXIT0at57d18, state2up/0down/0conflicts,routerreachable/drift5,
+  7695massdeletionsREFUSED unchanged. DoNOT --allow-deletions orforce/reset sharedrefs.
+  PR9body now accuratelyreports finalsource/public1/weight56/1031dispositions; DRAFT/OPEN.
+  NEXT actualfinalpair+40property10000stats→accuratefinalreport/batch→formalexit→eligiblePR9
+  merge+canonical/shared-memorysync. No currentPhase4completion/routerdeploymentclaim.
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: P6-CHATGPT-CORPUS focused Linux leg B GREEN:
   2327 PASS/0 fail/0 skip on the router's environment (Python 3.14.8 x86_64), branch snapshot 1219
   files incl. the codex corpus (run of 15:09Z). The codex slice's buildable work is DONE; only the

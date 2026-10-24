@@ -1,0 +1,46 @@
+{
+  "status": "CACHE_ONLY_PROPOSED_SMALLEST_CONTRACT_WINDOW_SPLIT_REQUIRES_ROOT_SCOPE_DECISION",
+  "current_source": "6d8ed76a85e13ef929e2555a122c38b305b0094e",
+  "owned_test_paths_only": [
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/ctl/risk_support.py"
+  ],
+  "source_proof": "Existing _bootstrap_market creates one deadline before waiting bar/gate readiness and passes that same deadline unchanged into _bootstrap_risk_listings. The first native read is mandatory even after expiry; a genuine native clock winner consumes it STALE, and expiry then forbids the intended second read. Thus current unit recovery test's deliberate first fault and unconditional success require a separate surviving window that the fixture does not guarantee.",
+  "old_full_load_exact_cause": "Not fully proved: raw A70 records computed unmapped refusal, not retry count/deadline. Isolated native1PASS does not resolve it.",
+  "smallest_proposed_fixture_stages": [
+    {
+      "phase": "ordinary-bootstrap",
+      "call": "Call original _bootstrap_risk_listings(keys, ORIGINAL deadline, resources, runtime, inputs)",
+      "faults": "Deliberate test clock-winner/missing-row faults disabled only for this preparation phase",
+      "deadline": "Original product shared deadline, unmodified",
+      "purpose": "Keep actual normal production bootstrap integration and native owned graph. No synthetic listing/StageA/verdict introduced."
+    },
+    {
+      "phase": "retry-contract",
+      "call": "Call the same original _bootstrap_risk_listings on the same native graph, with an explicit separate unit-contract deadline measured from actual SystemClock now",
+      "faults": "Enable existing exact native clock publication count/missing vendor-row control for this phase only",
+      "window": "10 seconds as the unit-test's explicit contract input; production command deadline/defaults remain unchanged",
+      "observation": "Count actual HTTP reads tagged retry-contract; preserve all preparation/global reads separately without resetting counters",
+      "purpose": "Prove exact2 fresh reads after1actual root winner, max3 persistent-winner refusal, or1missing-row refusal without spending this unit window on unrelated readiness."
+    },
+    {
+      "phase": "normal-rest-and-preview",
+      "call": "Continue original _bootstrap_market remaining public reads, then original native _preview/engine and command rendering",
+      "purpose": "All native data freshness/availability gates remain real; any unrelated missing fact can still cause the positive assertion to fail. No approval, source DTO, StageA or verdict is donated."
+    }
+  ],
+  "assertions": "Preserve all17 original predicate ASTs and expected numeric/verdict values. Only the reads variable measures the explicitly isolated phase-B real read count; whole-run native counts/weight remain visible separately.",
+  "existing_positive_full_command_controls": [
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]"
+  ],
+  "native_fault_not_masked_by_preparation": "Every genuine fetch_instrument_risk _begin closes RISK_LISTING. A stale contract completion cannot reuse the earlier preparation row; the second native completion must reopen actual OwnedInstruments. Actual final engine still checks it. Missing-row/persistent-winner controls must stay refused.",
+  "scope_boundary": "This becomes an explicitly isolated helper contract fixture inside the real graph; retain separate unchanged ordinary full-command PAPER/SIM acceptance. Do not relabel its extra preparation read as production behavior.",
+  "minimal_implementation_shape": "Extend existing observation wrapper to run explicit A then B stages; add opt-in phase labels/fault gate to the fake only; default fixture behavior and other tests unchanged. No source/wiring/kernel edits.",
+  "no_product_deadline_or_limits_change": true,
+  "no_refusal_accepted_as_positive_oracle": true,
+  "no_new_sleep_or_host_clock_primitive_patch": true,
+  "no_facts_restamped_or_forged": true,
+  "tracked_edits_or_tests_executed_for_proposal": 0,
+  "required_validation_if_claimed": "Affected contract3cases on a new immutable checkpoint; retain existing full-command controls causally unless a shared default branch changes. Do not replay the just-accepted unchanged observation1."
+}

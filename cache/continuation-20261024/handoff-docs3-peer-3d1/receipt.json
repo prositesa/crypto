@@ -1,0 +1,77 @@
+{
+  "base": "bcdf167c247d69bc2fe3efba9015a9eb42b021dc",
+  "board_owner_fields44_exact": true,
+  "board_task_names44_exact": true,
+  "changed_paths_exact": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "docs3_pins": {
+    "AGENTS.md": {
+      "base_sha256": "7710d448df30f8c574ebb52c97a32b28ad7c4ed438fbe06cc88b82cffa39ab5c",
+      "head_sha256": "a4b13e8f0fd891beb0a84c4c1376632391f6460fa99a4a4b8b293aa5ccdc2517"
+    },
+    "docs/HANDOFF.md": {
+      "base_sha256": "f9b3621f63a7b3b481b4790797c9c9daf2d16de672ddba41a4b5cf2b5011be50",
+      "head_sha256": "dc69b5b6e7e3c3d9607b048f74ff21412add12e9feab49c7f848a6c0c55f892c"
+    },
+    "docs/spec/readme-answers.md": {
+      "base_sha256": "0aa0810a740c5f19efe51f9408fc2d3279db6f99a50311c4fada81414a94d878",
+      "head_sha256": "47467a6814e6685e579a9efddeaf4654c90ecdb1bb1cf981a3a8a91548f6779a"
+    }
+  },
+  "docs_only_delta_needs_no_native_replay_or_full_gate": true,
+  "evidence": {
+    "before_handoff": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\handoff-current-reconciliation\\before-HANDOFF.md",
+      "sha256": "ded773c5de11290ed5c25cd38ea7e02834079f2e4be5c5886688e34040d57c74"
+    },
+    "docs3_patch_sha256": "8ac632ac0f3a3d3bf215a2f2acdd6b1a9096cfce1bfadfb4ef2f9f5f6eac4ad9",
+    "helper_sha256": "84b6bb82dd04e066ccc446767b48c758581a199830126605beefbd525dcd3ee4"
+  },
+  "head_reviewed": "3d1eba406dd2618af956f914ebb5025aca1f9c47",
+  "issues": [
+    {
+      "finding": "Now and KR6 board row still call gate18911 RUNNING; ROOT reports actual terminal RED with six new StageA-wiring unique findings, kr4 diagnosis active.",
+      "id": "CURRENT-PR10",
+      "locations": [
+        30,
+        76
+      ],
+      "path": "docs/HANDOFF.md",
+      "required_before_merge": "Replace current Now, exact KR6 row and summary/next as appropriate with terminal RED, source/raw evidence and actual diagnostic owner/next; preserve original result, no generic GREEN/fullKR6 acceptance or replay."
+    },
+    {
+      "finding": "Now still says native53+affected pending, but current server row correctly records actual65PASS (53new+12affected),1360sourcepins unchanged,source7083411d.",
+      "id": "CURRENT-SERVER",
+      "locations": [
+        36,
+        37,
+        88
+      ],
+      "path": "docs/HANDOFF.md",
+      "required_before_merge": "Replace superseded pending Now bullet with actual bounded native65 result/source/evidence and remaining IMAGE/authority/S09 work; retain synthetic-positive/nativeuid1000-negative qualifications."
+    }
+  ],
+  "limits": "Pinned3d1 review only. ROOT already plans both current-state refreshes; after those edits bind refreshed doc pins/diff before merge. Native65 comes from ROOT result94443/raw7d379cc0 authority, not a new independent runtime audit here.",
+  "new_tests_or_native_runs": 0,
+  "no_production_tests_locks_scripts_or_grant_changes": true,
+  "non_doc_git_entries_exact": 1276,
+  "original_before4d_checkpoint_body_preserved_exact_with_declared_heading_rename": true,
+  "rule_review": {
+    "CLAUDE_existing_AGENTS_import": true,
+    "actual_github_merge_required": true,
+    "actual_source_evidence_owner_remaining_next": true,
+    "bounded_component_vs_phase_acceptance_explicit": true,
+    "each_meaningful_repair_terminal_result_review_merge": true,
+    "no_completed_check_replay_from_stale_history": true,
+    "not_end_only": true,
+    "preserve_concurrent_owners_history_original_failures": true,
+    "same_commit_now_board_summary": true,
+    "status": "CLOSED"
+  },
+  "single_current_Now_and_board_precede_explicit_history": true,
+  "status": "SOURCE_RULES_CLOSED_TWO_CURRENT_STATE_REFRESHES_REQUIRED_BEFORE_MERGE",
+  "tracked_docs_source_Git_index_mutations": 0
+}

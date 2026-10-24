@@ -1,0 +1,67 @@
+{
+  "status": "SOURCE_DELTA_REVIEW_CLOSED_NATIVE_NOT_RUN",
+  "reviewer": "/root/mv14c_review",
+  "findings": [],
+  "inputs": {
+    "current": {
+      "tests/architecture/rules/scope.py": "400c6d92c79e048ffeac975738bbaebc4a6f1d2c7c835522ecf1966d3d43242d",
+      "tests/architecture/test_tripwires.py": "3a7b1c8f18838665b4ccd74869a584bc40fb33d44e1632a20bfeb77398e80647",
+      "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30"
+    },
+    "scope_before": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tripwires_before": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc"
+  },
+  "scope_named_AST_changed": [
+    "PHASE_5_GRANTS"
+  ],
+  "tripwires_named_AST_changed": [
+    "PINNED_PHASE_5_RESTRICTED",
+    "test_nothing_that_trades_is_granted",
+    "test_phase_5_grants_are_pinned_by_identity_and_name_their_owner"
+  ],
+  "tripwires_named_AST_removed_or_renamed": [
+    "test_phase_5_opens_exactly_its_named_homes_without_a_grant"
+  ],
+  "tripwires_named_AST_added_or_renamed": [
+    "_assert_e1_declarative_write_ports",
+    "test_e1_declaration_grants_cannot_hide_implementation_or_type_rebinding",
+    "test_e1_write_name_grants_cover_only_exact_abstract_token_first_ports",
+    "test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations"
+  ],
+  "protected_scope_AST_equal": {
+    "PHASE_2_GRANTS": true,
+    "PHASE_3_GRANTS": true,
+    "PHASE_4_GRANTS": true,
+    "Grant": true,
+    "apply_grants": true,
+    "unused_grants": true,
+    "new_restricted_grants": true,
+    "_name_findings": true,
+    "PHASE_5_PACKAGES": true,
+    "RESTRICTED_GRANT_RULES": true
+  },
+  "protected_tripwire_AST_equal": {
+    "test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields": true,
+    "test_step_1b_scope_law_holds_in_src": true,
+    "test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach": true
+  },
+  "Phase2_READ_allowed_assignment_granted_assignment_and_assert_AST_equal": true,
+  "reviewed_semantics": [
+    "Exactly five full-path SCOPE-TRADE defines grants; no call/import/network/signing/credential/write runtime grants.",
+    "Independent exact five literal restricted pins, identity-based comparison, existing stale/path/owner/reason checks retained.",
+    "Actual VenueWrites equals a literal class AST after dropping only its class docstring. This fixes sole Protocol base, no decorators/keywords, exact scope property and seven async signatures/body Ellipsis.",
+    "Every seven method name has exactly one full-module definition, and its node is a direct member. A duplicate concrete function cannot hide behind the line-agnostic grant.",
+    "Canonical type imports checked for exact owner/unaliased/top-level/absolute binding; wildcard and declaration imports, Name Store/Del rebindings and duplicate named declarations refused.",
+    "Five negative source fixtures split at the actual VenueWrites declaration, so concrete/token-order/algo changes affect the intended write class; duplicate/rebinding appended to that module. Each requires a structural AssertionError rather than relying on import/compile failure.",
+    "Raw scanner remains responsible for any distinct calls/imports/other-file finding; no generic Protocol exemption was introduced."
+  ],
+  "review_scope": "Current two-file source delta and direct frozen venue_ports consumer only; no arbitrary Python execution solver claim.",
+  "actions": {
+    "source_edits": 0,
+    "project_or_test_imports": 0,
+    "tests": 0,
+    "native": 0,
+    "Git": 0
+  },
+  "acceptance": "Conditional source eligibility only. ROOT owns official affected native checks and E1 gate; no new runtime credit."
+}

@@ -1,0 +1,55 @@
+{
+  "status": "TINY_COPY_DELTA_SOURCE_REVIEW_CLOSED_FIRST_NATIVE132_PENDING",
+  "reviewer": "/root/mv14c_review",
+  "findings": [],
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final\\mv14-source-review.json",
+    "sha256": "0737d429fa9f86bee7787be762618edb46dc0513209c08f91fea2ea6e4ada1a0",
+    "unchanged_API_review_reused": true
+  },
+  "v2_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final-v2\\source-ready.json",
+    "sha256": "9c14832ea5ce51519234e52b93648dd01a92583f46974703fd21e337c7812418"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final-v2\\copy-boundary.patch",
+    "sha256": "a204666c06def9f0647d659e97d3f731f1b7ed6a8c32e7ce984e4f213ae69165"
+  },
+  "current_pins": {
+    "src/trader_domain/venue_models.py": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+    "tests/unit/execution/test_venue_models.py": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+    "tests/unit/execution/test_venue_ports.py": "2a8725d41d5835b34561e3eea3d2ed561107b731ea3a253dfd024a5760be1384"
+  },
+  "current_matches_frozen": {
+    "src/trader_domain/venue_models.py": true,
+    "src/trader_domain/venue_ports.py": true,
+    "tests/unit/execution/test_venue_models.py": true,
+    "tests/unit/execution/test_venue_ports.py": true
+  },
+  "independent_stdlib_AST_comparison": {
+    "production_named_AST_changed": [
+      "_copy_snapshot"
+    ],
+    "test_named_AST_changed": [
+      "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+    ],
+    "all_assertion_ASTs_equal": true,
+    "ports_byte_exact": true,
+    "port_tests_byte_exact": true
+  },
+  "reviewed_semantics": [
+    "Copy a mapping of raw declared fields, not serialized dataclass InstrumentKey mappings, into the same type(value).model_validate(strict=True). No coercion, bypass or strict-mode reduction.",
+    "Existing _Record revalidate_instances=always plus inherited _detach_key and optional key validators revalidate/copy key and VenueScope; existing VenueConfig bracket/trading-status validators detach nested mutable read facts.",
+    "One quantity-negative input construction uses raw typed fields so the original executed_quantity>quantity assertion reaches the intended validation boundary. All assertion ASTs and all other production/test named ASTs remain unchanged.",
+    "The unchanged BracketTable-specific copy path is unaffected by this InstrumentKey correction and remains subject to its existing independent tests."
+  ],
+  "actions": {
+    "source_edits": 0,
+    "project_or_pydantic_imports": 0,
+    "tests": 0,
+    "native": 0,
+    "Git": 0
+  },
+  "acceptance": "Source delta eligibility only, not native132 or formal E1 acceptance. Original freeze/review and source concern are retained unchanged."
+}

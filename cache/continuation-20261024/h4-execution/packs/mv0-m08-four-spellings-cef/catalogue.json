@@ -1,0 +1,161 @@
+{
+  "mutations": [
+    {
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue is ContractVenue.USD_M else \"dapi\"\n"
+      },
+      "base_absent": true,
+      "base_sha256": null,
+      "candidate_mutant_sha256": "b01e5dcf11d7db7da882984a785af052b5c08411ef94f80a7407474acc55f1aa",
+      "description": "Original/amended M0-8 enum-member",
+      "disposition": "Root independently reviewed exact original/amended syntax-valid enum/string/alias/match branch; validated complete source-create/native scanner controls permit first actual trial only.",
+      "existing_source_guard": {
+        "path": "tests/architecture/test_venue_static.py",
+        "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3"
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "H4-MV0-M0-8-enum-member",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "path": "src/trader_domain/scratch_mv0.py",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "recheck_restored": true,
+      "requirement": "MV0 M0-8 + MUT-MV-02; native absence/source-text scan proof before four original/amended fault spellings",
+      "status": "READY",
+      "target_kind": "new_source_text",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ]
+    },
+    {
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue == \"USD_M\" else \"dapi\"\n"
+      },
+      "base_absent": true,
+      "base_sha256": null,
+      "candidate_mutant_sha256": "4186f7454283ee61d7a0f5bd24cb68ba54119b9eaf6b022cc436727ece9925c5",
+      "description": "Original/amended M0-8 value-string",
+      "disposition": "Root independently reviewed exact original/amended syntax-valid enum/string/alias/match branch; validated complete source-create/native scanner controls permit first actual trial only.",
+      "existing_source_guard": {
+        "path": "tests/architecture/test_venue_static.py",
+        "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3"
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "H4-MV0-M0-8-value-string",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "path": "src/trader_domain/scratch_mv0.py",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "recheck_restored": true,
+      "requirement": "MV0 M0-8 + MUT-MV-02; native absence/source-text scan proof before four original/amended fault spellings",
+      "status": "READY",
+      "target_kind": "new_source_text",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ]
+    },
+    {
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\nsegment = ContractVenue\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue is segment.USD_M else \"dapi\"\n"
+      },
+      "base_absent": true,
+      "base_sha256": null,
+      "candidate_mutant_sha256": "b5b2c55062941ad1ebcab2726f81e60808ebd2d5cbb1cdd160375961626c62f2",
+      "description": "Original/amended M0-8 enum-alias",
+      "disposition": "Root independently reviewed exact original/amended syntax-valid enum/string/alias/match branch; validated complete source-create/native scanner controls permit first actual trial only.",
+      "existing_source_guard": {
+        "path": "tests/architecture/test_venue_static.py",
+        "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3"
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "H4-MV0-M0-8-enum-alias",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "path": "src/trader_domain/scratch_mv0.py",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "recheck_restored": true,
+      "requirement": "MV0 M0-8 + MUT-MV-02; native absence/source-text scan proof before four original/amended fault spellings",
+      "status": "READY",
+      "target_kind": "new_source_text",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ]
+    },
+    {
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    match venue.value:\n        case \"USD_M\":\n            return \"fapi\"\n        case _:\n            return \"dapi\"\n"
+      },
+      "base_absent": true,
+      "base_sha256": null,
+      "candidate_mutant_sha256": "fe623c6c4342d9a946d331a1c11684bb6e0b79185691d0448ab1bb287aab27b2",
+      "description": "Original/amended M0-8 match-value",
+      "disposition": "Root independently reviewed exact original/amended syntax-valid enum/string/alias/match branch; validated complete source-create/native scanner controls permit first actual trial only.",
+      "existing_source_guard": {
+        "path": "tests/architecture/test_venue_static.py",
+        "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3"
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "H4-MV0-M0-8-match-value",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "path": "src/trader_domain/scratch_mv0.py",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "recheck_restored": true,
+      "requirement": "MV0 M0-8 + MUT-MV-02; native absence/source-text scan proof before four original/amended fault spellings",
+      "status": "READY",
+      "target_kind": "new_source_text",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ]
+    }
+  ],
+  "pack_id": "MV0-M08-FOUR-SPELLINGS-CEF",
+  "schema": "h4-create-source-pack-v1",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+}

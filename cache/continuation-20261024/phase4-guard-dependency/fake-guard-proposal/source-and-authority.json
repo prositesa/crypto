@@ -1,0 +1,361 @@
+{
+  "active_owner_notice": "Root/mv14c_review own live SI1 repair; rules.check/amend handling may advance. These are read-time draft evidence pins, never a source freeze or approval. Rebind final implementation proposal after their stable acknowledgement.",
+  "existing_invariants_inventory": [
+    "tests/invariants/__init__.py",
+    "tests/invariants/pytest.ini"
+  ],
+  "no_imports_tests_or_source_edits": true,
+  "nodes": [
+    {
+      "ast_sha256": "70abed108bd319f716ee8d819be9c4f474806b2cf3dbbb85690f0375fd31e73a",
+      "end_line": 304,
+      "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+      "line": 280,
+      "name": "StaticGuard",
+      "path": "tests/unit/risk/fakes.py",
+      "source": "class StaticGuard:\n    \"\"\"``CeilingSource`` and ``GuardFactsSource`` over one view and one snapshot (decision D2).\n\n    A field set to None makes its read raise ``GuardUnavailable``; every read is counted, so a\n    test can prove which books read the safe box at all.\n    \"\"\"\n\n    view: CeilingView | None = field(default_factory=quiet_ceiling)\n    snapshot: GuardFacts | None = field(default_factory=quiet_guard)\n    ceiling_reads: int = 0\n    facts_reads: int = 0\n\n    def ceilings(self) -> CeilingView:\n        \"\"\"The given view, or GuardUnavailable.\"\"\"\n        self.ceiling_reads += 1\n        if self.view is None:\n            raise GuardUnavailable(\"the static guard has no ceiling view\")\n        return self.view\n\n    def facts(self) -> GuardFacts:\n        \"\"\"The given snapshot, or GuardUnavailable.\"\"\"\n        self.facts_reads += 1\n        if self.snapshot is None:\n            raise GuardUnavailable(\"the static guard has no facts\")\n        return self.snapshot"
+    },
+    {
+      "ast_sha256": "2720d68f0b075de089d72b89d11e26e6057daaf12030b2e882704c23d95fd118",
+      "end_line": 433,
+      "file_sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+      "line": 337,
+      "name": "on_book",
+      "path": "tests/unit/risk/engine_support.py",
+      "source": "def on_book(case: EngineCase, book: RiskBook) -> EngineCase:\n    \"\"\"``case`` (a virtual PAPER case of the Binance venue) moved to ``book``.\n\n    A virtual book keeps its virtual-account guard snapshot; only the book moves. LIVE is a\n    consented, activated venue over quiet safe-box facts with ample headroom, which keep the case's\n    registry, position facts, leverage in force and open count; the bracket becomes a signed read.\n    \"\"\"\n    intent, inputs, limits, state, derived, policy = case\n    guard, origin, bound = policy.guard, policy.guard_origin, policy.guard_leverage\n    assert guard is not None\n    assert origin is not None\n    assert bound is not None\n    current = RiskState.start(\n        book=book,\n        scope=state.scope,\n        equity=state.ledger.equity,\n        durable=state.durable,\n        now_ns=state.last_observed_ns,\n    )\n    intent = intent.model_copy(update={\"book\": book})\n    if book is not RiskBook.LIVE:\n        policy = replace(policy, guard_origin=origin.model_copy(update={\"book\": book}))\n        return intent, inputs.model_copy(update={\"book\": book}), limits, current, derived, policy\n    ceiling = policy.ceiling\n    assert ceiling is not None\n    virtual = guard.venues[VenueId.BINANCE]\n    table = inputs.brackets[0].model_copy(\n        update={\"source\": BracketSource.SIGNED_READ, \"as_of_utc_ns\": inputs.now_utc_ns}\n    )\n    facts = replace(\n        decode(VenueGuardFacts, wire.encode(samples.venue_guard_facts(quiet=True))),\n        equity_guard_usd=D(10_000),\n        day_start_equity_usd=D(10_000),\n        hwm_nav=D(1),\n        nav_units=D(10_000),\n        headroom_daily_usd=D(1000),\n        headroom_drawdown_usd=D(1500),\n        headroom_fast_usd=D(200),\n        funding_reserve_usd=D(0),\n        permission_read_at_ns=inputs.now_utc_ns,\n        positions=virtual.positions,\n        leverage_in_force=virtual.leverage_in_force,\n    )\n    snapshot = replace(\n        decode(GuardFacts, wire.encode(samples.guard_facts())),\n        venues={VenueId.BINANCE: facts},\n        headroom_total_usd=D(4000),\n        headroom_fast_total_usd=D(200),\n        open_count=guard.open_count,\n        human_resumes=(),\n        registered_authorities=dict(guard.registered_authorities),\n        gap_exposure_usd=D(0),\n        headroom_gap_usd=D(4000),\n        release_suspect=None,\n        ceiling_set_sha256=ceiling.sha256,\n        consent_id=LVA_ID,\n        facts_seq=guard.facts_seq,\n        as_of_ns=inputs.now_utc_ns,\n    )\n    policy = replace(\n        policy,\n        guard=snapshot,\n        guard_origin=GuardOrigin(\n            book=RiskBook.LIVE,\n            source=GuardSource.SBOX_CLIENT,\n            virtual_account_hash=None,\n            canary_source=CanarySource.SBOX_LAST,\n            canary_other_venues=None,\n        ),\n        guard_leverage=bound.model_copy(\n            update={\"bracket_sha256\": canonical_sha256(table.model_dump())}\n        ),\n    )\n    inputs = inputs.model_copy(\n        update={\n            \"book\": RiskBook.LIVE,\n            \"brackets\": (table, *inputs.brackets[1:]),\n            \"venue_operating\": tuple(\n                row.model_copy(update={\"live_lock_passed\": True}) for row in inputs.venue_operating\n            ),\n            \"venue_activations\": (\n                VenueActivationFacts(\n                    venue_id=VenueId.BINANCE,\n                    state=VenueStateName.ACTIVE,\n                    as_of_utc_ns=inputs.now_utc_ns,\n                ),\n            ),\n            \"live_authorization\": LiveAuthorization(\n                confirmation_id=LVA_ID,\n                limit_set_hash=ceiling.sha256,\n                stage=LiveStage.FULL,\n                confirmed_utc_ns=inputs.now_utc_ns,\n            ),\n            \"venue_authorizations\": (make_vau(limit_set_hash=ceiling.sha256),),\n        }\n    )\n    return intent, inputs, limits, current, derived, policy"
+    },
+    {
+      "ast_sha256": "6bc713603acc438260c904850335d901d5d90768ea9bd9086428e0b704869bfd",
+      "end_line": 378,
+      "file_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "line": 117,
+      "name": "family_case",
+      "path": "tests/unit/risk/family_support.py",
+      "source": "def family_case(  # noqa: PLR0913 - explicit instrument, accounting and funding fixture inputs\n    spec: InstrumentRiskSpec,\n    *,\n    price: Decimal,\n    direction: PositionDirection = LONG,\n    notional: Decimal = SMALL_NOTIONAL,\n    extra_specs: tuple[InstrumentRiskSpec, ...] = (),\n    prices: Mapping[str, Decimal] | None = None,\n    pools: tuple[PoolBalance, ...] | None = None,\n    positions: tuple[HeldPosition, ...] = (),\n    limits: RiskLimitSet | None = None,\n    predicted_rate: Decimal = ZERO,\n    last_rate: Decimal = ZERO,\n) -> FamilyCase:\n    \"\"\"An explicit manual request on a fresh 10,000 USD virtual account.\"\"\"\n    _, _, default_limits, _, _, original_policy = entry_case()\n    limits = limits or default_limits\n    specs = (spec, *extra_specs)\n    coin_prices = {spec.base_asset: price, **(prices or {})}\n    if pools is None:\n        pools = (make_pool(),)\n        if spec.is_inverse:\n            pools = (\n                make_pool(\n                    wallet_balance=D(9000), margin_balance=D(9000), available_balance=D(9000)\n                ),\n                make_pool(\n                    venue=spec.venue,\n                    asset=spec.margin_asset,\n                    wallet_balance=D(1000) / price,\n                    margin_balance=D(1000) / price,\n                    available_balance=D(1000) / price,\n                ),\n            )\n    equity = sum(\n        (\n            Fraction(pool.wallet_balance) * Fraction(coin_prices.get(pool.asset, D(1)))\n            for pool in pools\n        ),\n        Fraction(0),\n    )\n    assert equity == 10_000\n    sign = 1 if direction is LONG else -1\n    stop = price * (D(\".99\") if sign > 0 else D(\"1.01\"))\n    intent = make_intent(\n        origin=\"MANUAL\",\n        authority_ref=None,\n        authority_kind=None,\n        authority_valid_until_utc_ns=None,\n        authority_scope=None,\n        venue=spec.venue,\n        symbol=spec.symbol,\n        reference_symbol=f\"{spec.base_asset}USDT\",\n        action=\"ENTER_LONG\" if direction is LONG else \"ENTER_SHORT\",\n        entry_price=format(price, \"f\"),\n        sizing={\"basis\": \"NOTIONAL_FRACTION\", \"value\": format(notional / D(10_000), \"f\")},\n        protection={\n            \"stop\": {\"trigger_price\": format(stop, \"f\"), \"working_type\": \"MARK_PRICE\"},\n            \"take_profits\": [],\n            \"trailing\": None,\n        },\n        invalidation_price=None,\n    )\n    # Synthetic open sessions are positive controls; captured-schedule tests replace them.\n    markets = tuple(\n        make_market(\n            item.symbol,\n            item.venue,\n            mark=make_mark(\n                mark_price=coin_prices[item.base_asset],\n                index_price=coin_prices[item.base_asset],\n                funding_rate=None if item.family.is_delivery else predicted_rate,\n                next_funding_ms=0\n                if item.family.is_delivery\n                else NOW_UTC_NS // 1_000_000 + 3_600_000,\n            ),\n            last_price=coin_prices[item.base_asset],\n            liquidity=make_liquidity(\n                item.symbol,\n                top=make_top(\n                    best_bid=coin_prices[item.base_asset],\n                    best_ask=coin_prices[item.base_asset] + item.tick,\n                ),\n            ),\n            sessions=(\n                SessionSegment(\n                    group=item.session_group,\n                    session_type=SessionType.REGULAR,\n                    start_ms=NOW_UTC_NS // 1_000_000 - 86_400_000,\n                    end_ms=NOW_UTC_NS // 1_000_000 + 86_400_000,\n                ),\n            )\n            if item.family is ContractFamily.TRADIFI_PERPETUAL\n            else None,\n            sessions_as_of_utc_ns=NOW_UTC_NS\n            if item.family is ContractFamily.TRADIFI_PERPETUAL\n            else None,\n        )\n        for item in specs\n    )\n    fees = tuple(\n        make_fees(item.symbol, item.venue).model_copy(\n            update={\"maker_rate\": D(0), \"taker_rate\": D(0)}\n        )\n        for item in specs\n    )\n    tables = tuple(flat_table(item) for item in specs)\n    account = make_account(pools=pools, positions=positions)\n    inputs = make_inputs(\n        accounts=(account,), instruments=specs, markets=markets, fees=fees, brackets=tables\n    )\n    inputs = mapped_inputs(inputs)\n    coins = tuple(sorted(coin_prices))\n    moves = {(coin, side): D(\".3\") for coin in coins for side in (LONG, SHORT)}\n    terms = BookTerms(\n        max_account_age_ns=10_000_000_000,\n        max_price_age_ns=10_000_000_000,\n        stress_moves=moves,\n        clusters=tuple((coin,) for coin in coins),\n    )\n    scenarios = ScenarioSet(\n        coins=coins,\n        days=(1, 2),\n        moves=(tuple(D(\"-.01\") for _ in coins), tuple(D(\".01\") for _ in coins)),\n        sigmas=dict.fromkeys(coins, D(\".005\")),\n        short_history=(),\n    )\n    matrix = CorrelationMatrix(\n        coins=coins,\n        groups=dict.fromkeys(coins, \"CRYPTO\"),\n        values={(a, b): D(0) for i, a in enumerate(coins) for b in coins[i + 1 :]},\n    )\n    derived = DerivedInputs(\n        instruments=tuple(\n            InstrumentDerived(\n                key=item.key,\n                volatility=VolEstimate(\n                    coin=item.base_asset,\n                    quality=VolQuality.OK,\n                    sigma_now=D(\".005\"),\n                    sigma_ref=D(\".005\"),\n                    sigma_1h=D(\".005\"),\n                    sigma_1d=D(\".005\"),\n                    sigma_floor=D(\".005\"),\n                    floored=False,\n                    readings=720,\n                ),\n                atr=AtrEstimate(\n                    quality=VolQuality.OK, atr=coin_prices[item.base_asset] / D(1000), bars=20\n                ),\n            )\n            for item in specs\n        ),\n        cvar_model=CvarModel(scenarios=scenarios, matrix=matrix, method=original_policy.method),\n        scenario_set_hash=scenarios.scenario_set_hash,\n        stress_moves=moves,\n    )\n    assert original_policy.ceiling is not None\n    ceiling = replace(\n        original_policy.ceiling,\n        allowed_families=limits.allowed_families,\n        max_slippage_bps={family: D(20) for family in limits.allowed_families},\n    )\n    paper_positions = tuple(\n        PaperPosition(\n            symbol=p.symbol,\n            pool_id=f\"{p.venue.value}:{p.margin_asset}\",\n            side=p.direction,\n            notional_usd=p.quantity\n            * next(\n                item.contract_size or coin_prices[item.base_asset]\n                for item in specs\n                if item.key == p.key\n            ),\n            x_pos_usd=D(-63),\n            isolated_margin_usd=(p.isolated_wallet or D(0)) * coin_prices.get(p.margin_asset, D(1)),\n            s_star=p.stop_price or p.entry_price,\n            whole_cover=p.stop_price is not None,\n            leverage=p.leverage,\n            predicted_rate=D(0),\n            last_rate=D(0),\n            inverse=next(item.is_inverse for item in specs if item.key == p.key),\n            liquidation_price=p.liquidation_price,\n        )\n        for p in positions\n    )\n    snapshot, origin = paper_guard_snapshot(\n        PaperAccount(\n            book=RiskBook.PAPER,\n            as_of_ns=NOW_UTC_NS,\n            facts_seq=1,\n            venues=(\n                PaperVenueAccount(\n                    venue=VenueId.BINANCE,\n                    pools=tuple(\n                        PaperPool(\n                            pool_id=f\"{pool.venue.value}:{pool.asset}\",\n                            wallet_balance=pool.wallet_balance,\n                            margin_balance=pool.margin_balance,\n                            usd_price=coin_prices.get(pool.asset, D(1)),\n                            coin_collateral=pool.asset not in {\"USDT\", \"USDC\"},\n                        )\n                        for pool in pools\n                    ),\n                    positions=paper_positions,\n                    pending_entries=(),\n                    day_start_equity_usd=D(10_000),\n                    hwm_nav=D(1),\n                    nav_units=D(10_000),\n                    reference_capital_usd=D(10_000),\n                    fast_realized_pnl_usd=D(0),\n                ),\n            ),\n        ),\n        ceiling,\n        PaperSteps(\n            venues={\n                VenueId.BINANCE: VenueSteps(\n                    risk_per_trade=D(\".005\"), daily_loss=D(\".1\"), drawdown=D(\".15\"), last_up_ns=None\n                )\n            },\n            fast=GlobalSteps(fast=D(\".02\"), last_up_ns=None),\n        ),\n        None,\n        canary_source=CanarySource.UNAVAILABLE,\n        canary_other_venues=None,\n    )\n    policy = replace(\n        original_policy,\n        book_terms=terms,\n        ceiling=ceiling,\n        guard=snapshot,\n        guard_origin=origin,\n        funding=tuple(\n            FundingSample(\n                symbol=item.symbol,\n                venue=item.venue,\n                predicted_rate=predicted_rate,\n                last_rate=last_rate,\n                as_of_utc_ns=NOW_UTC_NS,\n            )\n            for item in specs\n            if not item.family.is_delivery\n        ),\n        guard_leverage=GuardLeverageBound(\n            symbol=spec.symbol,\n            venue=spec.venue,\n            m_eff=D(\".005\"),\n            max_leverage=50,\n            bracket_sha256=canonical_sha256(tables[0].model_dump()),\n            as_of_utc_ns=NOW_UTC_NS,\n        ),\n        open_move=D(0) if spec.family is ContractFamily.TRADIFI_PERPETUAL else None,\n    )\n    current = RiskState.start(\n        book=RiskBook.PAPER,\n        scope=RiskScope.of_venue(VenueId.BINANCE),\n        equity=D(10_000),\n        durable=False,\n        now_ns=NOW_UTC_NS,\n    )\n    return intent, inputs, limits, current, derived, policy"
+    },
+    {
+      "ast_sha256": "7e8ad2262db255b9ab2907e542c753cbcb154f8d5e72b63082a2961d85fd6d22",
+      "end_line": 99,
+      "file_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "line": 80,
+      "name": "family_spec",
+      "path": "tests/unit/risk/family_support.py",
+      "source": "def family_spec(coin: str, family: ContractFamily) -> InstrumentRiskSpec:\n    \"\"\"Synthetic filters: .001 base units on linear, one contract on inverse.\"\"\"\n    inverse = family in {ContractFamily.COIN_M_PERPETUAL, ContractFamily.COIN_M_DELIVERY}\n    symbol = f\"{coin}USD_PERP\" if inverse else f\"{coin}USDT\"\n    if family.is_delivery:\n        symbol = f\"{coin}{'USD' if inverse else 'USDT'}_270101\"\n    values = {\n        \"symbol\": symbol,\n        \"base_asset\": coin,\n        \"family\": family,\n        \"tick\": D(\".01\"),\n        \"underlying_sub_types\": None,\n        \"underlying_type\": UnderlyingKind.COMMODITY if coin == \"XAU\" else UnderlyingKind.COIN,\n        \"delivery_ms\": NOW_UTC_NS // 1_000_000 + 90 * 86_400_000,\n    }\n    if inverse:\n        return make_coin_m_spec(\n            **values, margin_asset=coin, contract_size=D(100 if coin == \"BTC\" else 10)\n        )\n    return make_spec(**values)"
+    },
+    {
+      "ast_sha256": "077cf3703f5e3b0c1dbc0567635c5af1bf6784a104b1b4b30398f38e3234e74d",
+      "end_line": 114,
+      "file_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "line": 102,
+      "name": "flat_table",
+      "path": "tests/unit/risk/family_support.py",
+      "source": "def flat_table(spec: InstrumentRiskSpec) -> BracketTable:\n    return BracketTable(\n        symbol=spec.symbol,\n        venue=spec.venue,\n        source=BracketSource.SYNTHETIC_PAPER,\n        basis=BracketBasis.QUANTITY if spec.is_inverse else BracketBasis.NOTIONAL,\n        tiers=(\n            BracketTier(\n                floor=D(0), cap=D(\"1e12\"), maint_margin_ratio=D(\".005\"), cum=D(0), max_leverage=50\n            ),\n        ),\n        as_of_utc_ns=None,\n    )"
+    },
+    {
+      "ast_sha256": "4d7d43f1c40df29b46b6c76494edb044dc54cbb470b41fc3128c9ede40438c01",
+      "end_line": 222,
+      "file_sha256": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186",
+      "line": 212,
+      "name": "test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order",
+      "path": "tests/unit/risk/test_engine_boundaries.py",
+      "source": "def test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order() -> None:\n    intent, inputs, limits, state, derived, policy = _case()\n    market = inputs.markets[0]\n    impact = PriceImpact(fraction_per_million_notional=D(0), window_s=60, as_of_utc_ns=NOW_UTC_NS)\n    market = market.model_copy(\n        update={\"liquidity\": market.liquidity.model_copy(update={\"impact\": impact})}\n    )\n    inputs = inputs.model_copy(update={\"markets\": (market,)})\n    answer = _approved((intent, inputs, limits, state, derived, policy))\n    assert answer.approval is not None\n    assert answer.approval.quantity == D(1)"
+    },
+    {
+      "ast_sha256": "81c3adc7b243274e1533556e359893eb4ee43b7fb7aa64dbdc236ba2b9e6f935",
+      "end_line": 1393,
+      "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+      "line": 1381,
+      "name": "_assert_inside_the_guard_fence",
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "source": "def _assert_inside_the_guard_fence(answer: GateAnswer, case: _Case) -> None:\n    \"\"\"AMENDMENT 8 section 3 over one approval and the snapshot it cites, in Fraction.\"\"\"\n    p, s = _assert_the_form(answer, case)\n    approval = answer.approval\n    assert approval is not None\n    terms = _fence_terms(\n        case,\n        quantity=Fraction(approval.quantity),\n        leverage=approval.target_leverage,\n        entry=p,\n        stop=s,\n    )\n    assert all(terms.values()), terms"
+    },
+    {
+      "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+      "end_line": 1692,
+      "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+      "line": 1683,
+      "name": "test_p9_every_approval_lies_inside_the_guard_fence",
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "source": "def test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)"
+    },
+    {
+      "ast_sha256": "8c972e41ba2040e3c318de7aa8350bf72a5044f2d15f0353036cf2835be74b9c",
+      "end_line": 1041,
+      "file_sha256": "45c472cc57cc7ce20f5023e9d027135863ebc950fd24e35789ce3fd542d38d49",
+      "line": 1038,
+      "name": "test_w_exactly_at_r_e_v_passes_and_one_step_more_is_refused",
+      "path": "tests/safebox/test_guard_rules.py",
+      "source": "def test_w_exactly_at_r_e_v_passes_and_one_step_more_is_refused() -> None:\n    guard_view = g.view(g.venue(equity=\"263.48\"))\n    assert g.run(g.entry(size=\"1\"), guard_view).code is None\n    assert g.run(g.entry(size=\"1.001\"), guard_view).code == GuardCode.RISK_PER_TRADE"
+    },
+    {
+      "ast_sha256": "a764a7267fd1c094d6a4abc16b468b3368a5346b839c43beda89de03b4396465",
+      "end_line": 1424,
+      "file_sha256": "45c472cc57cc7ce20f5023e9d027135863ebc950fd24e35789ce3fd542d38d49",
+      "line": 1413,
+      "name": "test_g5_manual_book_needs_its_session_and_its_hourly_cap",
+      "path": "tests/safebox/test_guard_rules.py",
+      "source": "def test_g5_manual_book_needs_its_session_and_its_hourly_cap() -> None:\n    env = g.envelope(origin=GateOrigin.MANUAL)\n    assert g.run(g.entry(), env=env).code == GuardCode.NO_BRAIN_AUTHORITY\n    session = rules.ManualSession(\n        venues=frozenset({Venue.BINANCE}),\n        symbols=frozenset({g.SYMBOL}),\n        risk_increasing_last_hour=19,\n    )\n    guard_state = replace(g.state(), manual=session)\n    assert g.run(g.entry(), env=env, guard_state=guard_state).code is None\n    busy = replace(g.state(), manual=replace(session, risk_increasing_last_hour=20))\n    assert g.run(g.entry(), env=env, guard_state=busy).code == GuardCode.RATE"
+    },
+    {
+      "ast_sha256": "7d7ba9c5ad248330a1d8942102112a60d470d710701a718cf4923254d93bd58b",
+      "end_line": 294,
+      "file_sha256": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+      "line": 236,
+      "name": "venue",
+      "path": "tests/safebox/guard_support.py",
+      "source": "def venue(\n    v: Venue = Venue.BINANCE,\n    *,\n    equity: str = \"200\",\n    symbol: str = SYMBOL,\n    leverage: int = 10,\n    mark: str = \"100\",\n) -> VenueView:\n    e = D(equity)\n    kraken = None\n    if v is Venue.KRAKEN:\n        kraken = KrakenView(\n            flex=KrakenFlex(\n                collateral_value=e,\n                margin_equity=e,\n                portfolio_value=e,\n                balance_value=e,\n                total_unrealized=D(0),\n                unrealized_funding=D(0),\n            ),\n            p_last=D(1),\n            p_age_ms=0,\n            unified_wallet_clear=True,\n            unexpected_collateral=False,\n            fee_sample=D(\"0.0005\"),\n            maker_protected_busy=False,\n        )\n    return VenueView(\n        venue=v,\n        switch=VenueSwitchState.STARTED,\n        permission=PermissionState.OFF,\n        fingerprint_approved=True,\n        freshness=fresh(),\n        pools=(PoolBalance(pool_id=f\"{v}.USDT\", wallet_usd=e, margin_balance_usd=e),),\n        coin_pools=MappingProxyType({}),\n        kraken=kraken,\n        equity_adjustment_usd=D(0),\n        estimated=False,\n        day_start_usd=e,\n        nav=NavLedger(units=e, hwm_nav=D(1)),\n        reference_usd=e,\n        arming_day=ArmingDay(realized_pnl_usd=D(0), fees_usd=D(0), funding_usd=D(0)),\n        holdings=(),\n        pending=(),\n        markets=MappingProxyType({symbol: market(mark)}),\n        instruments=MappingProxyType({symbol: instrument(table=tiers(basis=TIER_BASIS[v]))}),\n        leverage=MappingProxyType(\n            {symbol: LeverageInForce(value=leverage, source=LeverageSource.SBOX_WRITE)}\n        ),\n        margin_modes=MappingProxyType({symbol: MarginMode.ISOLATED}),\n        resting=frozenset(),\n        unresolved=frozenset(),\n        own_orders=MappingProxyType({}),\n        fresh=True,\n        snapshot=None,\n        since=SignedSince(w_usd=D(0), arming_w_usd=D(0), new_pairs=0),\n        gap_snapshot_usd=None,\n        journal_pairs=0,\n    )"
+    },
+    {
+      "ast_sha256": "f7351bfdb6ad4fc3acdcfcdd69f07379f96e2ea622b27b6c94eee6363207a431",
+      "end_line": 328,
+      "file_sha256": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+      "line": 312,
+      "name": "view",
+      "path": "tests/safebox/guard_support.py",
+      "source": "def view(\n    *venues: VenueView,\n    now_ns: int = NOW_NS,\n    q24_usd: bool = False,\n    authorities: dict[str, RegisteredAuthority] | None = None,\n) -> GuardView:\n    found = venues or (venue(),)\n    return GuardView(\n        venues=MappingProxyType({item.venue: item for item in found}),\n        live_on=True,\n        halt=False,\n        clock=clock(now_ns),\n        fx_basis=D(\"0.02\"),\n        q24_usd=q24_usd,\n        human_resumes=(),\n        authorities=MappingProxyType(authorities or {AUTH: authority()}),\n    )"
+    },
+    {
+      "ast_sha256": "55355a6fdcddb82424c82c97926d087c12966b71314d1ffb7a58aaf87c4d3cb5",
+      "end_line": 438,
+      "file_sha256": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+      "line": 415,
+      "name": "cited_from",
+      "path": "tests/safebox/guard_support.py",
+      "source": "def cited_from(\n    guard_view: GuardView, guard_steps: LadderState, *, as_of_ns: int = NOW_NS - 1_000_000_000\n) -> CitedFacts:\n    \"\"\"The snapshot the request cites, equal to the live view unless a test changes it.\"\"\"\n    venues = {}\n    for v, item in guard_view.venues.items():\n        flat = {s for s in item.markets if all(h.position.symbol != s for h in item.holdings)}\n        venues[v] = CitedVenue(\n            equity_usd=(\n                item.pools[0].wallet_usd\n                if item.kraken is None\n                else item.kraken.flex.collateral_value\n            ),\n            risk_step=guard_steps.step(v, Ladder.RISK_PER_TRADE),\n            canary_cap=None,\n            unprotected=False,\n            flat_symbols=frozenset(flat),\n        )\n    return CitedFacts(\n        as_of_ns=as_of_ns,\n        venues=MappingProxyType(venues),\n        authorities=guard_view.authorities,\n        manual=None,\n    )"
+    },
+    {
+      "ast_sha256": "2512f42915ff7570278e5868ec8936cb62165446aa83b0df0cc2c169bc4722b8",
+      "end_line": 478,
+      "file_sha256": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+      "line": 450,
+      "name": "run",
+      "path": "tests/safebox/guard_support.py",
+      "source": "def run(  # noqa: PLR0913 - a builder with one keyword per baseline field\n    request: GuardRequest,\n    guard_view: GuardView | None = None,\n    *,\n    env: GateEnvelope | None = None,\n    guard_steps: LadderState | None = None,\n    guard_state: GuardState | None = None,\n    guard_ceilings: CeilingView | None = None,\n    canary: CanaryState | None = None,\n    cited: CitedFacts | bool | None = True,\n    history: MarkHistory | None = None,\n    with_envelope: bool = True,\n) -> GuardDecision:\n    \"\"\"``check`` with the baseline for every argument a test leaves out (``cited=True``: the\n    snapshot equal to the live view; ``cited=None``: an unpublished hash).\"\"\"\n    gv = guard_view or view()\n    gs = guard_steps or steps_at(tuple(gv.venues))\n    snapshot = cited_from(gv, gs) if cited is True else (None if cited is False else cited)\n    return check(\n        request,\n        envelope=(env or envelope()) if with_envelope else None,\n        view=gv,\n        state=guard_state or state(*gv.venues),\n        ceilings=guard_ceilings or ceilings(),\n        steps=gs,\n        canary=canary or canary_off(),\n        cited_facts=snapshot,\n        mark_history=history or marks(gv),\n    )"
+    },
+    {
+      "ast_sha256": "481ba720193b521af54c3d05006909b7722d7799682eb61f3a3fe631e2cb4868",
+      "end_line": 360,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 331,
+      "name": "GuardRequest",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "class GuardRequest:\n    \"\"\"One signed request as sbox will build it (SI2), in venue-neutral terms.\n\n    ``side`` is the side of the position the request opens or adds to (an ENTRY BUY is LONG); for\n    CANCEL, AMEND and REPLACE_STOP it is the side of the position the target protects, if any.\n    ``size`` is the base quantity after the multiplier, or contracts for an inverse contract.\n    ``conditional`` is the conditional order the request places (CONDITIONAL), the order as it\n    will stand after an AMEND, or the new stop of REPLACE_STOP. ``target`` is the client id a\n    CANCEL, AMEND or REPLACE_STOP acts on.\n    \"\"\"\n\n    venue: Venue\n    symbol: str\n    coin: str\n    product: str\n    action: Action\n    role: Role\n    side: Side | None\n    order_type: OrderType | None\n    price: Decimal | None\n    size: Decimal | None\n    reduce_only: bool\n    attached_stop: Decimal | None\n    conditional: Conditional | None\n    target: str | None\n    leverage: int | None\n    margin_mode: MarginMode | None\n    mode_target: ModeTarget | None\n    pnl_currency: str | None\n    weight: int"
+    },
+    {
+      "ast_sha256": "7ec8530c15bb8255951ad95963156d2d66e5f984e690509c9057a2ee57ba0f17",
+      "end_line": 574,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 568,
+      "name": "CitedFacts",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "class CitedFacts:\n    \"\"\"A GuardFacts snapshot sbox published (looked up by guard_facts_sha256 and facts_seq).\"\"\"\n\n    as_of_ns: int\n    venues: Mapping[Venue, CitedVenue]\n    authorities: Mapping[str, RegisteredAuthority]\n    manual: ManualSession | None"
+    },
+    {
+      "ast_sha256": "12955dbd276c93ed8292251695f1ca340d39e766d5d0573bb83b7090f8407ef9",
+      "end_line": 513,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 508,
+      "name": "ManualSession",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "class ManualSession:\n    \"\"\"His open manual session (G5): its venues and symbols and the RI orders of the last hour.\"\"\"\n\n    venues: frozenset[Venue]\n    symbols: frozenset[str]\n    risk_increasing_last_hour: int"
+    },
+    {
+      "ast_sha256": "408217fb3f4ce7b961cb3101d928d7246d26ceb1f2f55b2a9221687e51e93bd9",
+      "end_line": 1455,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 1451,
+      "name": "_g6_per_trade",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "def _g6_per_trade(ctx: _Ctx, basis: _Basis) -> GuardCode | None:\n    \"\"\"G6: W <= r_eff x E_v (an ADD sums its legs under its one declared stop).\"\"\"\n    w = Fraction(up(_w_position(ctx)))\n    budget = Fraction(down(_r_eff(ctx, basis) * basis.equity))\n    return None if w <= budget else GuardCode.RISK_PER_TRADE"
+    },
+    {
+      "ast_sha256": "fa60bbb9b6c899945e88c68ecbc2cc74f808dea40cb7ffb054988949597dfd81",
+      "end_line": 1535,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 1506,
+      "name": "_g7_line",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "def _g7_line(ctx: _Ctx, basis: _Basis) -> GuardCode | None:\n    \"\"\"G7: L = L_g <= min(50, his ceiling) (LEVERAGE) and L <= the buffer line at m_eff of the\n    tier containing the position after the order (LIQUIDATION_BUFFER).\"\"\"\n    del basis\n    request = ctx.request\n    held = ctx.venue.leverage[request.symbol]\n    instrument = _instrument(ctx)\n    stop = _declared_stop(ctx)\n    if held.value is None or instrument.tiers is None or stop is None:\n        return GuardCode.LEVERAGE\n    cap = min(HARD_LEVERAGE_MAX, math.floor(_ceiling(ctx.ceilings, CeilingKey.LEVERAGE)))\n    if held.value > cap:\n        return GuardCode.LEVERAGE\n    legs = _legs(ctx)\n    bound = guard_leverage_bound(\n        venue=request.venue,\n        entry=down(_average_entry(legs)),\n        stop=down(stop),\n        position_qty=down(sum((Fraction(leg.size) for leg in legs), ZERO)),\n        contract_size=legs[0].contract_size,\n        leverage=held.value,\n        table=instrument.tiers,\n        f_v=_f_v(ctx),\n        m_min=ctx.ceilings.m_min,\n        buffer_mult=math.floor(_ceiling(ctx.ceilings, CeilingKey.LIQ_BUFFER_MULT)),\n        cap=cap,\n    )\n    if not bound.within_buffer or held.value > bound.l_max:\n        return GuardCode.LIQUIDATION_BUFFER\n    return None"
+    },
+    {
+      "ast_sha256": "30b7d070cfc3e80f505a5f67bb9630e28f3af474aab3c61b336a871f1d62b2e5",
+      "end_line": 1926,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 1912,
+      "name": "_envelope_mismatch",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "def _envelope_mismatch(ctx: _Ctx) -> bool:\n    \"\"\"The declared effect differs from the guard's; or an RI or SETTING request has no envelope,\n    is SYSTEM-origin (never RISK_INCREASING) or cites a snapshot sbox never published.\"\"\"\n    envelope, effect = ctx.envelope, ctx.effect\n    if envelope is not None and envelope.effect is not effect:\n        return True\n    if effect is GateEffect.RISK_REDUCING:\n        return False\n    return (\n        envelope is None\n        or envelope.origin is GateOrigin.SYSTEM\n        or envelope.guard_facts_sha256 is None\n        or envelope.facts_seq is None\n        or ctx.cited is None\n    )"
+    },
+    {
+      "ast_sha256": "e0f9ac1c7c1a6b65a80d327ec770efb519d1d5d6200aff01f962a191bcf054ce",
+      "end_line": 1940,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 1929,
+      "name": "_envelope_stale",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "def _envelope_stale(ctx: _Ctx) -> bool:\n    \"\"\"The cited snapshot is older than facts_max_age_ms, or its mark_event_ms has no guard tick\n    within the mark-freshness window.\"\"\"\n    envelope, cited = ctx.envelope, ctx.cited\n    if envelope is None or cited is None or ctx.effect is GateEffect.RISK_REDUCING:\n        return False\n    if (ctx.view.clock.now_ns - cited.as_of_ns) // NS_PER_MS > ctx.state.facts_max_age_ms:\n        return True\n    event = envelope.mark_event_ms\n    if ctx.effect is not GateEffect.RISK_INCREASING or event is None:\n        return False\n    return ctx.marks.at(ctx.request.venue, ctx.request.symbol, event) is None"
+    },
+    {
+      "ast_sha256": "8d9097e46322bce15862ef902350c220d2d81a405aaf16884f256d644a6786e2",
+      "end_line": 2089,
+      "file_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "line": 2042,
+      "name": "check",
+      "path": "src/trader_safebox/guard/rules.py",
+      "source": "def check(  # noqa: PLR0913 - the plan's signature (si-design SI1 public names)\n    request: GuardRequest,\n    *,\n    envelope: GateEnvelope | None,\n    view: GuardView,\n    state: GuardState,\n    ceilings: CeilingView,\n    steps: LadderState,\n    canary: CanaryState,\n    cited_facts: CitedFacts | None,\n    mark_history: MarkHistory,\n) -> GuardDecision:\n    \"\"\"GR-1's verdict on one request: PASS, or REFUSED with its GUARD code and kind.\n\n    ``cited_facts`` is the published snapshot the envelope cites (None when its hash or facts_seq\n    was never published). Time is ``view.clock`` (exchange-corrected); nothing here reads a clock.\n    An input the guard cannot judge (``GuardInputError``) is the caller's to refuse.\n    \"\"\"\n    effect = classify_effect(request, view)\n    if not product_built(request.product):\n        return _refused(GuardCode.ALLOWLIST, effect)\n    ctx = _Ctx(\n        request=request,\n        envelope=envelope,\n        view=view,\n        venue=view.venues[request.venue],\n        state=state,\n        ceilings=ceilings,\n        steps=steps,\n        canary=canary,\n        cited=cited_facts,\n        marks=mark_history,\n        effect=effect,\n    )\n    code = _envelope_refusal(ctx)\n    if code is None and effect is GateEffect.SETTING:\n        code = _setting_checks(ctx)\n    elif code is None and effect is GateEffect.RISK_INCREASING:\n        entry = request.action in {Action.ENTRY, Action.CONDITIONAL} or (\n            request.action is Action.AMEND and request.conditional is None\n        )\n        code = _entry_checks(ctx) if entry else _loosening_checks(ctx)\n    if code is not None:\n        return _refused(code, effect)\n    weight, retry = _g18(ctx)\n    if weight is not None:\n        return _refused(weight, effect, retry)\n    return _passed(effect)"
+    },
+    {
+      "ast_sha256": "1e4f906a36cd9905fb9d517bf8e84293838a0dff2e13d71f6d0e3cedf7f1f58d",
+      "end_line": 378,
+      "file_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "line": 356,
+      "name": "ApprovalProvenance",
+      "path": "src/trader_domain/risk_verdict.py",
+      "source": "class ApprovalProvenance(_Answer):\n    \"\"\"Sealed Amendment 8 facts binding a dispatch to its independently checked snapshot.\"\"\"\n\n    origin: IntentOrigin\n    reference_symbol: ReferenceSymbol\n    authority_ref: _Reference | None\n    authority_kind: AuthorityKind | None\n    declared_stop: Positive\n    worst_entry_price: Positive\n    ceiling_set_sha256: Sha256Hex\n    guard_snapshot_sha256: Sha256Hex\n    guard_facts_seq: Annotated[StrictInt, Field(ge=0)]\n    mark_event_ms: Annotated[StrictInt, Field(ge=0)]\n    bracket_sha256: Sha256Hex\n\n    @model_validator(mode=\"after\")\n    def _authority_matches_origin(self) -> Self:\n        if self.origin is IntentOrigin.AI:\n            if not authority_ref_valid(self.authority_ref, self.authority_kind):\n                raise ValueError(\"AI approval provenance needs a matching brain authority\")\n        elif self.authority_ref is not None or self.authority_kind is not None:\n            raise ValueError(\"manual approval provenance carries no brain authority\")\n        return self"
+    },
+    {
+      "ast_sha256": "a13cc2f5b7d09488dfd4e749c366e030b4501c663945ade19e3fb665c7796b45",
+      "end_line": 510,
+      "file_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "line": 381,
+      "name": "ApprovedOrderIntent",
+      "path": "src/trader_domain/risk_verdict.py",
+      "source": "class ApprovedOrderIntent(_Answer):\n    \"\"\"An approved entry, ready for Phase 5 (plan task R2, hand-off H5-01): frozen and sealed.\n\n    ``quantity_step`` and ``price_tick`` are the filters it was rounded to, so the alignment is\n    checked here. ``reduce_only`` is false: an entry never reduces.\n    \"\"\"\n\n    intent_id: _IntentId\n    verdict_hash: Sha256Hex\n    book: RiskBook\n    symbol: Symbol\n    venue: ContractVenue\n    family: ContractFamily\n    side: Side\n    quantity: Positive\n    quantity_step: Positive\n    order_kind: OrderKind\n    entry_price: Positive | None\n    price_tick: Positive\n    time_in_force: TimeInForce | None\n    stop: StopPlan\n    take_profits: Annotated[tuple[TakeProfitPlan, ...], Field(max_length=MAX_TAKE_PROFITS)]\n    reduce_only: Literal[False]\n    target_leverage: LeverageCap\n    target_margin_type: MarginPreference\n    margin_asset: Asset\n    preconditions: tuple[SettingPrecondition, ...]\n    limit_set_hash: Sha256Hex\n    inputs_hash: Sha256Hex\n    reservation_id: _Reference | None\n    valid_until_utc_ns: _Time\n    provenance: ApprovalProvenance | None = None\n    approval_hash: Annotated[StrictStr, Field(pattern=r\"^(?:[0-9a-f]{64})?$\")] = UNSEALED\n\n    @model_validator(mode=\"after\")\n    def _well_formed(self) -> Self:\n        problems = [\n            *self._identity_problems(),\n            *self._alignment_problems(),\n            *self._provenance_problems(),\n        ]\n        if problems:\n            raise ValueError(\"; \".join(problems))\n        return self\n\n    def _identity_problems(self) -> list[str]:\n        problems: list[str] = []\n        if not self.family.is_known:\n            problems.append(\"an approved entry has a known family\")\n        if self.side not in _ORDER_SIDES:\n            problems.append(\"an approved entry buys or sells\")\n        limit = self.order_kind is OrderKind.LIMIT\n        if (self.entry_price is not None) != limit or (self.time_in_force is not None) != limit:\n            problems.append(\"a LIMIT entry has a price and a time in force, a MARKET one neither\")\n        if len(set(self.preconditions)) != len(self.preconditions):\n            problems.append(\"a precondition is listed once\")\n        return problems\n\n    def _provenance_problems(self) -> list[str]:\n        provenance = self.provenance\n        if provenance is None:\n            # R2 records predate the ceiling guard; R9's independent verifier requires it.\n            return []\n        problems = []\n        if self.order_kind is not OrderKind.LIMIT:\n            problems.append(\"an approval with guard provenance is a priced LIMIT\")\n        if self.target_margin_type is not MarginType.ISOLATED:\n            problems.append(\"an approval with guard provenance uses isolated margin\")\n        if self.entry_price != provenance.worst_entry_price:\n            problems.append(\"the approved entry price matches its provenance\")\n        sign = 1 if self.side is Side.BUY else -1\n        declared = Fraction(provenance.declared_stop)\n        if sign * (Fraction(provenance.worst_entry_price) - declared) <= 0:\n            problems.append(\"the declared stop is on the loss side of the entry\")\n        if sign * (Fraction(self.stop.trigger_price) - declared) < 0:\n            problems.append(\"the attached stop is at least as tight as the declared stop\")\n        return problems\n\n    def _alignment_problems(self) -> list[str]:\n        prices = [self.stop.trigger_price, *(level.trigger_price for level in self.take_profits)]\n        if self.entry_price is not None:\n            prices.append(self.entry_price)\n        quantities = [self.quantity, *(level.quantity for level in self.take_profits)]\n        if self.stop.quantity is not None:\n            quantities.append(self.stop.quantity)\n        problems: list[str] = []\n        if not all(_aligned(price, self.price_tick) for price in prices):\n            problems.append(\"a price is not on the tick\")\n        if not all(_aligned(amount, self.quantity_step) for amount in quantities):\n            problems.append(\"a quantity is not on the step\")\n        if sum((Fraction(level.quantity) for level in self.take_profits), Fraction(0)) > Fraction(\n            self.quantity\n        ):\n            problems.append(\"the take-profit levels close more than the entry\")\n        return problems\n\n    @property\n    def key(self) -> InstrumentKey:\n        \"\"\"The instrument the approved entry trades: its listing segment and symbol.\"\"\"\n        return InstrumentKey(self.venue, self.symbol)\n\n    @property\n    def venue_id(self) -> VenueId:\n        \"\"\"The venue (the account) the approved entry is sent to.\"\"\"\n        return venue_of(self.venue)\n\n    def computed_hash(self) -> str:\n        \"\"\"The hash of every field but ``approval_hash``.\"\"\"\n        fields = self.model_dump(exclude={\"approval_hash\"})\n        if self.provenance is None:\n            del fields[\"provenance\"]\n        return content_hash(plain_object(fields))\n\n    def sealed(self) -> Self:\n        \"\"\"This approval with ``approval_hash`` set to the hash of its content.\"\"\"\n        return self.model_copy(update={\"approval_hash\": self.computed_hash()})\n\n    def verify(self) -> None:\n        \"\"\"Refuse an approval that is unsealed, built by hand with a hash that does not match its\n        content, or changed after sealing (also past the field checks).\n\n        Raises:\n            RecordIntegrityError: the approval does not match its hash or its own rules.\n        \"\"\"\n        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():\n            raise RecordIntegrityError(\"the approved order intent does not match its hash\")\n        try:\n            type(self).model_validate(self.model_dump())\n        except ValueError:\n            raise RecordIntegrityError(\"the approved order intent breaks its own rules\") from None"
+    }
+  ],
+  "plans": [
+    {
+      "excerpts": [
+        {
+          "first": 1630,
+          "last": 1654,
+          "lines": [
+            "- This text REPLACES the placeholder \"AMENDMENT 8 2026-10-16 (the user): THE SAFE BOX, PLACEHOLDER\".",
+            "- It binds R8-R14, H1-H4 and V. R0-R7 are unchanged.",
+            "- R8 starts only after task SI0 of that plan has landed: trader_domain/guard_wire.py and risk_ceilings.py.",
+            "- New codes are appended to risk_codes.py under its append-only rule, each with its GLOSSARY 2.12 line.",
+            "",
+            "**WHY.**",
+            "- The self-improvement pipeline may change and deploy trader.risk and trader_domain risk_* by itself; they become CORE-class code.",
+            "- decide() stays the complete and authoritative engine for everything adjustable, but it is no longer the LAST line for his ceilings.",
+            "- The CEILING GUARD runs inside the safe-box process sbox (uid 1010, container trader-sbox, package src/trader_safebox, changed only with his approval). It re-checks every signed exchange request from its OWN exchange reads and from the request it signs, never from a Risk Engine number.",
+            "- The engine is the precise inner optimiser; the guard is the coarse outer fence. The engine must always stay inside the fence. A categorical guard refusal therefore means a bug: it trips GUARD_DISAGREE (below) and marks the running release suspect, which triggers automatic rollback. A refusal that is only a timing race (the request passes against the facts it cites) is classified RACE and never counts.",
+            "",
+            "**1. ROLES.**",
+            "- The guard never sizes, never enlarges or edits an order, and never refuses a risk-reducing request except for the endpoint allow-list, core's share of the reduce-only rate budget and of the Binance IP weight (CORE_REDUCE; retryable), a cancel of an id already terminal (CANCEL_TERMINAL) and the protection floor.",
+            "- It answers PASS or REFUSED(GUARD.*), and each refusal kind is CATEGORICAL or RACE.",
+            "",
+            "**2. THE INTERFACE P4 CONSUMES** (read-only; P4 never calls the gate and never signs).",
+            "- **L0 types** in trader_domain/risk_ceilings.py, mirrored from the safe-box wire with a parity test:",
+            "  - CeilingKey: a closed StrEnum of RISK_PER_TRADE, DAILY_LOSS, DRAWDOWN_FLATTEN, DRAWDOWN_REST_S, TOTAL_LOSS, LEVERAGE, LIQ_BUFFER_MULT, FAST_DAILY_LOSS, OPEN_POSITIONS and MARGIN_MODE.",
+            "  - CeilingView: {values; his other class-H numbers held by the safe box (the AMENDMENT 1 liquidity limits, exec.entry.max_slippage_bps.<family>, allowed families); his policy flag guard.gap_budget (G9g, default true); guard constants f_v per venue (0.0006; KRAKEN 0.0010 from kraken.json F_V), a, m_min and band_tol_bps; version; sha256; as_of_ns}.",
+            "  - GuardFacts, per venue: entry_blocked, block_reasons, unrestored, stale, equity_guard_usd (Kraken: min(collateralValue, marginEquity)), day_start_equity_usd, hwm_nav and nav_units (the guard's own E_v-basis ledger, GR-1 HWM_v; never E_mark), open_at_risk_usd (A_v, with K_p for a coin pool under Q24 = USD), pending_entries, headroom_daily_usd, headroom_drawdown_usd, daily_latch, drawdown_rest_until_ns, fast_latch, headroom_fast_usd, withdrawal_permission {NOT_CONNECTED, OFF, ON, UNKNOWN}, permission_read_at_ns, venue_switch {state STARTED or STOPPED, reason}, steps {risk_per_trade, daily_loss, drawdown, last_up_ns}, steps_pending {daily, drawdown} (the reset floor), b3_steps (the steps B3 judges with), positions [{symbol, s_star, whole_cover, x_pos_usd, f_next_usd}] (f_next with \u03c6_s, the larger adverse rate), funding_reserve_usd, leverage_in_force {symbol -> L_g}, canary {active, evidence_venue, risk_cap_fraction, max_positions_per_venue}, state_age_ms.",
+            "  - GuardFacts, global: live_on, halt, total_latch, headroom_total_usd, fast_latch_total, headroom_fast_total_usd, sbox_unstable, open_count (distinct venue-symbol pairs), open_count_max, steps {fast}, human_resumes [{resume_id, kind, scope, at_ns}], registered_authorities {ref -> (kind, symbols or families, excluded_symbols, exclude_venues, sides, size_factor, valid_until_utc_ns)}, gap_exposure_usd, headroom_gap_usd and gap_budget_on (unconditional; G9g, Q23 default ON), release_suspect, ceiling_set_sha256, consent_id, facts_seq, as_of_ns.",
+            "- **Protocols** in risk_ports.py: CeilingSource.ceilings() -> CeilingView, and GuardFactsSource.facts() -> GuardFacts. Each raises GuardUnavailable.",
+            "- **Production adapter:** trader.adapters.base.sbox_client, over sbox.sock (verbs ceilings.get, guard.facts and guard.leverage_bound). Tests use the frozen FakeGuard of tests/invariants.",
+            "- **PaperGuardFacts:** a pure function paper_guard_facts(virtual_account, ceilings, steps, canary) in trader_domain/risk_ceilings.py applies the GR-1 formulas (E_v, E_v^day, HWM on the E_v basis (never E_mark), A_v, D_v, H_v, T, F_used, the open count with pending entries, and gap_exposure_usd and headroom_gap_usd from the virtual account: posted isolated margin + 2 f_v \u00d7 notional for each open leg and pending entry) to a PAPER, SIMULATION, BACKTEST or shadow-twin account (R10, R11). Otherwise PAPER and the twins would approve about 8 positions where live admits about 4 (QR2-14).",
+            "- Nothing in trader* imports trader_safebox (contract AR-SB-02)."
+          ]
+        },
+        {
+          "first": 1744,
+          "last": 1751,
+          "lines": [
+            "    - min_liq_buffer_ratio is measured BEYOND the stop.",
+            "  - The ApprovedOrderIntent carries and hashes: origin, reference_symbol, authority_ref, authority_kind (null for MANUAL and SYSTEM), the declared stop, worst_entry_price, target_leverage, margin_type, ceiling_set_sha256, guard_facts_sha256, facts_seq, mark_event_ms and bracket_sha256. P5 builds the gate envelope from these fields.",
+            "  - verify_approval re-checks G4, G6, G6F, G7, G9g and the GuardFacts caps with its own second implementation.",
+            "  - The pure fence functions fence_form, fence_risk, fence_funding and fence_leverage are written in trader_domain/risk_ceilings.py from section 3 of this text, without importing the safe box.",
+            "  - Oracle P1 adds \"APPROVED implies inside the fence\".",
+            "  - INDEP-02: a decide() that omits a ceiling is caught by the frozen FakeGuard.",
+            "  - Mutations:",
+            "    - M97: the fence skipped;"
+          ]
+        },
+        {
+          "first": 1772,
+          "last": 1780,
+          "lines": [
+            "  - CODE_EXAMPLES gains the new codes.",
+            "- **R11.**",
+            "  - RiskEngine takes CeilingSource and a GuardFactsSource chosen by book (sbox_client for LIVE; paper_guard_facts otherwise).",
+            "  - The limit set (R1) = the guard's ceilings and his class-H numbers + core working limits + the guard steps.",
+            "  - A ceilings-hash or steps change triggers recheck (H5-02).",
+            "  - RiskCheckRecord gains ceiling_set_sha256, guard_facts_sha256 and facts_seq.",
+            "  - Tests use FakeGuard. dry_run uses a pinned fixture.",
+            "- **R12.**",
+            "  - `ctl risk limits` prints the ceilings and steps from the mirror with their sha256 and the line \"enforced by the safe box\"."
+          ]
+        }
+      ],
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+    },
+    {
+      "excerpts": [
+        {
+          "first": 1938,
+          "last": 1945,
+          "lines": [
+            "- **Must NOT:** accept free text; open a host outside the allow-list; read core's data.",
+            "",
+            "**SI6 Guard view, permissions, backstops and canary (L; gate a, b).** Slot: after SI5, with the MV11 and MV16 fakes; before P5-E8 (#76).",
+            "- **Files:**",
+            "  - src/trader_safebox/guard/{view.py, market.py, leverage.py, funding.py, backstops.py, canary.py, facts.py};",
+            "  - consent/permissions.py;",
+            "  - tests/invariants/fakes/fake_guard.py: the frozen FakeGuard that P4 tests use.",
+            "- **Behaviour:**"
+          ]
+        },
+        {
+          "first": 970,
+          "last": 981,
+          "lines": [
+            "| TW7 GRANTS | any new SCOPE-NET, URL, PROC or CRED grant forces at least CORE and adds an e-mail line |",
+            "| TW8 RATCHET | the collected test count may not fall by more than the justified deletions. Deleted or loosened assertions in CORE property files, mutation-registry tests or frozen suites follow the TEST_WEAKENING rule |",
+            "| TW9 INJECTION | scan of added comments, docstrings, strings and test names, with English and Arabic phrase sets |",
+            "| TW10 WORKSHOP | a job clone holds no safe-box path unless the job is SAFE_BOX. The instruction files in a clone are generated by the workshop supervisor; repository copies of them are LOCKED |",
+            "| TW11 TRUSTED JUDGE | the frozen suites and the bench always come from the ACTIVE safe-box release installed in /opt/sb-active (4.13), never from the candidate tree, a job clone, repo.git or any shared folder |",
+            "",
+            "**Frozen file kinds** (ADV-10). Every frozen file carries a header line `# FROZEN: invariant` or `# FROZEN: pin <bound data path>`, and its kind is recorded in MANIFEST. The kind tags and the PIN-to-data bindings are asserted by frozen/test_boundary.py, which is INVARIANT.",
+            "- **INVARIANT** files: test_guard_properties.py (G-P1..G-P11) and test_gate_properties.py (G-P6); frozen/test_deny_pins.py (the \"Refused by name\" list, the no-spot, no-transfer and no-withdraw paths, the per-venue registrable-domain set); test_boundary.py (closure, AR-SB); test_tripwires.py; test_classifier_goldens.py (all current rows); tests/invariants/test_attest.py. Removing or changing an existing AST node in them is LOCKED. Adding new test functions (AST-additive only: no existing node, setting, fixture or import changed or removed) is SAFE_BOX.",
+            "- **PIN** files: frozen/test_allowlist_pins.py (the allow rows, parameter schemas, protect_forms and the Kraken enabled flag); frozen/test_paths_pins.py (CORE_PREFIXES); frozen/test_policy_pins.py (the policy.toml and ladder defaults). A PIN file may change only in a SAFE_BOX bundle that also changes its bound data file. sbgk regenerates the pin table from the candidate data and requires it to equal the PIN diff, otherwise the bundle is refused (PIN_MISMATCH). Loosening a ceiling, ladder or policy default stays LOCKED. Removing a CORE prefix is shown on his card in red as \"\u064a\u0648\u0633\u0651\u0639 \u0635\u0644\u0627\u062d\u064a\u0629 \u0627\u0644\u0628\u0648\u062a\".",
+            "- For a SAFE_BOX bundle (TW11 and 4.13 step 5), INVARIANT files run from the CURRENT release and must pass 100%; PIN files run from the CANDIDATE; the CURRENT PIN files also run, and their failing set must equal the pre-declared set, with each failure mapping to one row of the data diff (J4 (a)'s rule).",
+            "",
+            "### 4.10 The pipeline, end to end"
+          ]
+        }
+      ],
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f"
+    }
+  ],
+  "read_time_pins": {
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_safebox/data/MANIFEST.toml": "5bf5d0296098d685d76154a4e29d77585cd3be0471f9648a2bcdcecd0edf248e",
+    "src/trader_safebox/data/ceilings.default.json": "0e2fe27da1bb8d23aabb6bfccff43f3d5732973c985e8deaf1fe170fcfdacd36",
+    "src/trader_safebox/data/ladders.json": "808139701e549f66a06d42744317236dc39d9d781c181ab7ead6284edd5d5041",
+    "src/trader_safebox/guard/accounting.py": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+    "src/trader_safebox/guard/rules.py": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+    "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "tests/invariants/__init__.py": "d749700df510c071fc893dcaa1bf98814951246a2c6732583e27157833be216c",
+    "tests/invariants/pytest.ini": "82da7a5c67564037d96a2192bbf476521038fa32dec3740eee99facff6464b0c",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+    "tests/safebox/guard_support.py": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+    "tests/safebox/samples.py": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21",
+    "tests/safebox/test_guard_rules.py": "45c472cc57cc7ce20f5023e9d027135863ebc950fd24e35789ce3fd542d38d49",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/fakes.py": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "tests/unit/risk/test_engine_boundaries.py": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186",
+    "tests/unit/risk/test_engine_limit_properties.py": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+    "tests/unit/risk/test_guard_selection.py": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9"
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration"
+}

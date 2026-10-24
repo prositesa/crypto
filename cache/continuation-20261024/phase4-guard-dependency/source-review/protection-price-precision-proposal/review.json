@@ -1,0 +1,16 @@
+{
+  "status": "CACHE_ONLY_EXACT_NONCURRENCY_PRICE_WITNESSES_NOT_EXECUTED",
+  "tests_sha256": "82b7028bc404eef32d4bc68234223d6179a3276bb16691b496b34d95f46785df",
+  "native_cases_proposed": 4,
+  "producer_sites": [
+    "cover.b4_stop382 down(price)",
+    "cover.s_star233/235 down(price/best)",
+    "cover.whole_cover_price329/330 down(price)"
+  ],
+  "causes": [
+    "B4 exact tickceil price can carry35digits even accepted35digit tick adjusted-2. down34 then makes returnedprice off-tick and potentially below exact long buffer bound.",
+    "Short whole-stop trigger down34 becomes tighter than actual acknowledged stop, so has_whole_cover falsely fails and Sstar/wholecoverprice miss actual whole protection. Conservative false rejection, no unsafe approval alleged for this second symptom."
+  ],
+  "minimal_repair": "Use exact terminatingFraction-to-Decimal conversion for noncurrency stop prices and step quantities; no ambientcontext, no newprecisionlimit. Keep currency up/down unchanged. Reuse same exact helper proposed for PoolU/B3.",
+  "project_execution": 0
+}

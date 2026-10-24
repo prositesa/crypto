@@ -94,7 +94,7 @@ SEMANTIC = {
         "expression": "for venue in scope.venues",
         "named_call_path": "tests/unit/risk/test_portfolio.py",
         "named_call_function": "test_a_portfolio_reads_one_repository_through_its_own_exact_collector",
-        "named_call_expression": "_metrics(portfolio, cast(Any, (VENUE, BINANCE)))",
+        "named_call_expression": "_metrics(portfolio, cast(\"Any\", (\"VENUE\", BINANCE)))",
         "valid_original_contract": "The deliberately invalid tuple scope must receive TypeError before reading. After removal of the exact-type fence, the real metric kernel sees tuple.venues. Original negative fixture/assertion remains unchanged.",
     },
     "P415-POLICY": {

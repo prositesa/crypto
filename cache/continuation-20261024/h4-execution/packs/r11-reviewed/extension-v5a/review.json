@@ -1,7 +1,7 @@
 {
   "schema": "h4-r11-bounded-static-review-v5a",
   "status": "FROZEN100_ACTUAL_CURRENT_CEF_PRODUCER_FIXTURE_ORACLE_DECISIONS_NO_NATIVE_CREDIT",
-  "catalogue_sha256": "6cc09c28a4c7e2c6a39bfd2abb06845eda496ab9253e682ae4b8c95f05d5bb71",
+  "catalogue_sha256": "67bbdb2ed123fcf29f9973e10443b13cdc5d9a1ebb39616271a008d5b9356c2b",
   "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
   "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
   "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
@@ -1283,7 +1283,7 @@
         "expression": "for venue in scope.venues",
         "named_call_path": "tests/unit/risk/test_portfolio.py",
         "named_call_function": "test_a_portfolio_reads_one_repository_through_its_own_exact_collector",
-        "named_call_expression": "_metrics(portfolio, cast(Any, (VENUE, BINANCE)))",
+        "named_call_expression": "_metrics(portfolio, cast(\"Any\", (\"VENUE\", BINANCE)))",
         "valid_original_contract": "The deliberately invalid tuple scope must receive TypeError before reading. After removal of the exact-type fence, the real metric kernel sees tuple.venues. Original negative fixture/assertion remains unchanged.",
         "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
         "message_match_kind": "exact",
@@ -1841,7 +1841,7 @@
   "function_evidence_sha256": "719188853180b75eac760510196ab00ff03f9ab6c505db38229e8e2ba5c3d01b",
   "module_parameter_and_literal_evidence_sha256": "2baf693f285ee2ab3fb51a108760338a550a8d67c285ccb3bc4cce7e9d6afcd7",
   "selection_sha256": "7aa25e61a468b62a86494167785aefe1325ed07d40bd676be3a300fda3b3ccff",
-  "blockers_sha256": "7be411747e131e6a8175daa8027403108171775ebf734ff90f64b2520d5bc8e2",
+  "blockers_sha256": "a3a57c6b78ba3c177ec1064347d6942444044a7a9040839c34c164eea4e97898",
   "previously_frozen_authorities_reused": {
     "extension-v2/catalogue.json": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
     "extension-v3/catalogue.json": "aeefb8de5c460037a63f3c58c24d531b49e1aa5d2ece7caace46415fa001b21e",
@@ -1862,7 +1862,7 @@
   "policy": "P4 plan failing-test requirement is broader than the current cached strict driver. Valid-call domain/oracle exceptions are SEMANTIC_EXCEPTION_REVIEW pending row-specific policy; they are not permanent product blockers or automatic infrastructure. Current driver/assertions/fixtures unchanged. No broad exception waiver, invented selector, transplanted producer or donated historical kill.",
   "handoff_ownership_read": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
-    "sha256_at_read": "2c6434f5140bf11061fa8f0a0c9cafb2ec2fe84931d66558df9f7cf3d8449d4e",
+    "sha256_at_read": "87d04ce843eb7280a768a39b2adc1f22cc719555b5ec7f8846861a32b41dfcaf",
     "matching_parent_routing_correction": "v4b already frozen by mv14c; kr4 retains original267-366 v5a and mv14c retains367-467 v5b",
     "source_review_is_immutable_CEF_read_only": true
   },

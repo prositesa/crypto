@@ -1021,20 +1021,46 @@ INPUT_MODELS: Final = tuple(
     and item.__module__ == risk_inputs.__name__
     and not item.__name__.startswith("_")
 )
+LEGACY_NONE_FIELDS: Final = frozenset(
+    {
+        ("AccountModes", "unified_wallet"),
+        ("AccountModes", "pnl_usd_symbols"),
+        ("RiskInputs", "settlement"),
+        ("RiskInputs", "basis"),
+    }
+)
+"""KR1's exact legacy-byte exceptions: absent means UNKNOWN and is omitted, never a safe value."""
 
 
 def test_no_input_field_has_a_default_or_a_float() -> None:
     assert len(INPUT_MODELS) >= 25
+    seen_legacy: set[tuple[str, str]] = set()
     for model in INPUT_MODELS:
         for name, info in model.model_fields.items():
-            assert info.is_required(), f"{model.__name__}.{name}"
+            field = (model.__name__, name)
+            if field in LEGACY_NONE_FIELDS:
+                seen_legacy.add(field)
+                assert not info.is_required(), field
+                assert info.default is None, field
+                assert info.exclude_if is not None, field
+                assert info.exclude_if(None) is True, field
+                assert info.exclude_if(False) is False, field
+                assert info.exclude_if(()) is False, field
+                assert info.exclude_if(object()) is False, field
+            else:
+                assert info.is_required(), f"{model.__name__}.{name}"
             assert "float" not in repr(info.annotation), f"{model.__name__}.{name}"
         assert model.model_config.get("frozen") is True
         assert model.model_config.get("extra") == "forbid"
+    assert seen_legacy == LEGACY_NONE_FIELDS
 
 
 def test_the_input_fields_of_the_example_cover_every_field_of_the_inputs() -> None:
-    assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields)
+    legacy = {name for model, name in LEGACY_NONE_FIELDS if model == "RiskInputs"}
+    assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields) - legacy
+    inputs = make_inputs()
+    assert all(getattr(inputs, name) is None for name in legacy)
+    assert not legacy & inputs.model_dump(mode="json").keys()
 
 
 # --- the ports and their fakes -------------------------------------------------------------------

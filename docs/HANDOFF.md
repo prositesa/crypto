@@ -165,6 +165,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: ALL SIX BRAINS INSTALLED AND CONNECTED ON THE
+  ROUTER (user: «ثبتها من الحين عالراوتر واربطها وحط بالمجلد المشترك»). The shared record is
+  .cache/brain-design/provider-status-20261024.md (synced): every CLI at its plan-pinned version
+  (claude 2.1.292, agy 1.3.5, codex 0.162.1, grok 1.0.52, copilot 1.0.95, kimi 2.1.1; ollama
+  0.40.3 installed with models, server off until start-ollama.sh), every sign-in file present
+  0600/trader (stat only, never opened), and a REAL headless canary PASS from each of the six
+  (codex via O2 case2; canary run ~/ai-probe/runs/20261024T143722Z-canary; redacted views in
+  captures/canary-20261024-out.txt). The first TOOLUSE lines of my canary script were false
+  positives on JSON keys (server_tool_use / categoryScores.tool_use); the verified verdicts are
+  PASS with empty tool use. Mistral/DeepSeek stay UNAVAILABLE until his opt-in (B15); Qwen stays
+  out. He keeps ONE dedicated account per vendor (readme-answers); the account-switch commands
+  are in the status file. Brain phases map for the record: master prompt 6=ChatGPT (B13, my
+  current lane), 7=Claude, 8=Gemini, 9=routing/ensemble; Grok/Copilot/Kimi/local are the
+  2026-10-15 amendment's wave 2/3 (B13/B14). Phase 6 next: the codex fixture corpus now that
+  S01/S02 are captured, then the full gate; nothing merged, no acceptance claimed.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / kr4_review / win-naji: CLAIM R12 whole-run meter.
   Exact2newclaimedpaths inPR9: src/trader/adapters/binance/budget.py and
   tests/unit/binance_read/test_budget.py (handoff_audit); coordinated one-line consumption in

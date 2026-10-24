@@ -1,0 +1,124 @@
+{
+  "status": "HANDOFF_INDEPENDENT_PROPERTY_DOMAIN_SOURCE_REVIEW_CLOSED_THOROUGH_PENDING",
+  "created_utc": "2026-10-24T02:59:37.566173+00:00",
+  "issues": [],
+  "source_pins": {
+    "tests/unit/risk/test_engine_limit_properties.py": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+    "tests/unit/risk/test_engine_gate_properties.py": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168"
+  },
+  "scope_proof": {
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "original_sha256": "86c63b11bb8ea6ad901459ea3d543f77fa2931e4b12df1cf24ebfd02555171ee",
+      "current_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+      "changed_properties": [
+        "test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles",
+        "test_tightening_a_downward_multiplier_never_enlarges_quantity"
+      ],
+      "new_helpers": [
+        "_downward_multiplier_pairs"
+      ],
+      "other_definitions_exact": 40,
+      "assertions": {
+        "test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles": {
+          "original_assertions": 9,
+          "all_exact_ast_preserved": true
+        },
+        "test_tightening_a_downward_multiplier_never_enlarges_quantity": {
+          "original_assertions": 2,
+          "all_exact_ast_preserved": true
+        }
+      },
+      "whole_module_ast_outside_explicit_scope_identical": true
+    },
+    "tests/unit/risk/test_engine_gate_properties.py": {
+      "original_sha256": "493a2aea903a61d1b3c123ad14bf2885d540d20efcb8257f57d0392fc8162ff2",
+      "current_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "changed_properties": [
+        "test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate"
+      ],
+      "new_helpers": [
+        "_p3_critical_states",
+        "_p3_only_bad"
+      ],
+      "other_definitions_exact": 22,
+      "assertions": {
+        "test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate": {
+          "original_assertions": 8,
+          "all_exact_ast_preserved": true
+        }
+      },
+      "whole_module_ast_outside_explicit_scope_identical": true
+    }
+  },
+  "domain_semantics": {
+    "ordered_multiplier_pairs": {
+      "same_interval": "0.1..1",
+      "new_quantum": "0.0001 exactDecimal",
+      "distinct_policy_pairs": 40513501,
+      "no_unused_or_mirrored_draws": true,
+      "reason": "before1000..10000,after1000..before; no sort/assume/filter, bothactualevaluatecallsconsumeeachfactor. Endpointsandequal/onetickexplicitexamples."
+    },
+    "gap_headroom": {
+      "same_interval_USD": [
+        40,
+        100
+      ],
+      "quantum_USD": "0.001",
+      "distinct_values": 60001,
+      "independent_fraction_quantity_leverage_liquidation_oracles_retained": true,
+      "reason": "Integer40000..100000 mapsinjectivelytoexactthousandths; actualguardgapheadroomandoriginalceil/LPinequalitiesconsumeit."
+    },
+    "critical_state_vectors": {
+      "six_actual_required_kinds": [
+        "CONNECTION",
+        "MARK",
+        "BOOK_TOP",
+        "PRICE",
+        "BOOK",
+        "CANDLES"
+      ],
+      "state_vectors": 1000000,
+      "all_good_vectors": 729,
+      "bad_vectors_partitioned_by_unique_first_bad_index": 999271,
+      "global_states": 4,
+      "forged_flags": 3,
+      "full_native_input_tuples": 12000000,
+      "reason": "Firstbadindexpartitionsvectorsdisjointly; priorstatesgood,thatstatebad,tailallstates; otherbranchallgood. projected_qualityconsumesall6throughSYMBOL_KINDS withbook/candlesrequired. LiteraloracleallstatesGOOD plusGOOD_GLOBALSretainsDEGRADED. Isolatedfault@examplesforeachkind preventunconsumedentropy."
+    }
+  },
+  "saved_execution_evidence": {
+    "raw_xml_nodes": 3,
+    "raw_statistics_generate_pass_counts": [
+      500,
+      500,
+      500
+    ],
+    "errors_or_skips": 0,
+    "nonvacuity_author_receipt": {
+      "tightening": "100%positive before;44.8%quantity decreases",
+      "P2": "lowest feasible leverage1,2,3 all observed",
+      "P3": "26.4%real approvals/gate open,73.6%gate closed"
+    },
+    "new_test_execution_by_reviewer": 0,
+    "meaning": "Gate-profile3PASS/500generatedexamplesperproperty, NOTnative10000 acceptance. Oldfinite100/61/120proofpreserved; nofunctionalREDinvented."
+  },
+  "prior_baselines_preserved": true,
+  "no_production_profile_or_limit_changes_in_two_file_patch": true,
+  "pending": [
+    "Parentcommittedarchive/nativeexact3propertythorough10000eachactualstatistics",
+    "Phase4/R14acceptance; notest/profile numericthresholdrelaxation"
+  ],
+  "input_sha256": {
+    "final-verification.json": "13e63d422d83db0c686b39dc1d359dfdf75b6792a5f5bd95c969aedeac21df8b",
+    "baseline-preservation.json": "67fb062226a325ed36285996337a3cd1bac4d7d9d12368a2bd0e745c31bbe4a0",
+    "scope-and-oracle-audit.json": "0ef0e0534f5f0c58a20547eb7bfc5c1d0a5df28c327a67b28108377bf16137f7",
+    "gate3-windows/junit.xml": "76180335389d77a609968ca4b8a9e0e367796b94cccea053ced175baf899563a",
+    "gate3-windows/receipt.json": "c3f7a18208bfff5d6b7599c9aa661882213852a07141820bd1f21fa3aaf6a41e",
+    "gate3-windows/run.log": "af2b97a757ad4f68a193ec284d0307cbdbeb08bc335beb1f0636ea1fbe6dd77c"
+  },
+  "read_native_helper": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-r14-properties\\tests\\unit\\risk\\gate_support.py",
+    "sha256": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "project_modules_imported": false
+  }
+}

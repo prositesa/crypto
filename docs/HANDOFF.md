@@ -165,6 +165,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: CURRENT PR9 integrateda70bb5ec, phase4 stillOPEN.
+  Native KR12source0691:84PASS/all1260exact/fd8faa10; nativeR12source7098:13PASS/all1275
+  exact/87d53260. Root merged exact reviewed13 KR12paths intoPR9, preservedguard/FakeGuard/
+  frozen/R12blobs and complete originalbranch history; no mainmerge. Finalarchive
+  linux-archives/P4-INTEGRATED-A70:1278files, manifested41db422a5a99fd292e275d59a6a11b4f5529dfa026e2277ca574fdff1837ba,
+  ZIP7b925bd0cd411d7b7bf248645eecfa1ff4ec245255c0301d44947d96cebd6191.
+  KR12-14-0691 terminal14KILLED_CANDIDATE,13freshbaselinegroups/fullsource/private restored,
+  log80214ce1f77f8a32c460484cbfb78e6dc585f0e46573936d089e2d6bac5b5d17; independent
+  actual-cause review pending, no1005credityet. first99167e66c4 remainsbounded oldsource.
+  Final nativegateP4-H4-V1 running onimmutableA70; exactprocess/log/result underthatarchive.
+  PublicCHECK single current-source runreleased sealedplan76d98560; no limitsrepeat, no
+  fakeclock/exit3/weight. Original59acEXIT4 and differentdiagnostic retained. No router/LIVE.
+  Rootclaims docs/evidence/phase-4/report.md inPR9; authorcache-onlydraft pendingadoptionafter
+  thissync. NEXT raw14review/impact, publicresult, gateV1/V2samearchive, ARM/thorough/scope/
+  finalreport, then authorizedverifiedagentmerge. No repeatedpassedwork withoutsourcecause.
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 ChatGPT (codex_cli) SLICE 1 DELIVERED,
   DRAFT PR #13 on kimi/p6-chatgpt-provider (ee60b0f18 + merge fa7a74b8e over the post-PR4 main;
   the only overlap was test_tripwires.py, resolved keeping BOTH the Kraken and the brain rows).
@@ -7261,7 +7277,8 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first991 bounded. Guard174GREEN; literalINDEP02 causal proof CLOSED. KR12 finalnative/14mutations/impact, publicriskcheckEXIT4, finalH4/V/ARM/thorough/report OPEN. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Integrateda70bb5ec: KR12native84GREEN; R12native13GREEN; newKR1214terminalpeerpending. first991bounded. V1running; currentpublic/impact/V2/ARM/thorough/scope/report OPEN. |
+| P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md; current source/evidence update aftersync, no acceptance before actual exits. |
 | P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | CLAIMED risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py only. PubliccheckEXIT4; concrete declared-read/nontrading-depth boundaries. Real native verdict required; no generic catch/exit relaxation. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |

@@ -1,0 +1,100 @@
+{
+  "status": "SOURCE_FROZEN_STATIC_GREEN_WINDOWS_COLLECTION_INFRA_LINUX_PENDING",
+  "claim": "44d0f6c1f; parent reports sync99388 EXIT0",
+  "owned_path": "tests/unit/ctl/test_market_scope.py",
+  "sha256": "c81f07998383c227e27ad91f485f8dce26478a6217ae5ab34f1817084348e025",
+  "before": {
+    "before_proof": "Existing fullgate c414 A/B2unique FAIL reused; no baseline execution",
+    "raw_gate_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\gate-MV8.log",
+    "original_archive_sha256": "9188eb2e3f4bcbab0c21bb18fd4e2751f8eb7abe0e6b2e9af24f9d101d395f4a",
+    "saved_canonical_before_sha256": "addca9afca148469ba904b5f5b4ea1b6527364a6f97eb66b4702b0bed2478ea9",
+    "affected_two_functions_and_scan_helper_AST_equal": {
+      "test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group": true,
+      "test_the_two_stream_hosts_are_written_once_each_and_in_one_file": true,
+      "findings_in_src": true
+    },
+    "whole_file_bytes_equal": false,
+    "bounded_unrelated_difference": "--- c414\n+++ saved-canonical\n@@ -198,11 +198,11 @@\n         assert forbidden not in modules\n \n \n-def test_the_composition_root_takes_only_hosts_and_helpers_from_the_exchange_wiring() -> None:\n+def test_the_composition_root_takes_only_hosts_and_helpers_from_public_settings() -> None:\n     names = {\n         alias.name\n         for node in ast.walk(ast.parse(source_of(\"market_real_wiring\")))\n-        if isinstance(node, ast.ImportFrom) and node.module == \"trader.admin.ctl.real_wiring\"\n+        if isinstance(node, ast.ImportFrom) and node.module == \"trader.admin.ctl.public_settings\"\n         for alias in node.names\n     }\n     assert names == {\n@@ -210,6 +210,7 @@\n         \"PRODUCTION_FUTURES_ORIGIN\",\n         \"ConfigValues\",\n         \"RegistryDefaults\",\n+        \"production_read_settings\",\n         \"read_settings\",\n     }\n     assert \"trader.admin.vault\" not in \" \".join(imported(\"market_real_wiring\"))\n",
+    "initial_inventory": "An initial whole-file byte-identity assumption failed before any tests ran. Whole-file equality is not claimed; exact affected AST equality checked. The sole unrelated native public-settings test update is preserved."
+  },
+  "change": "Account only for the exact existing MV_GRANTS Bybit settings stream-origin grant; all remaining stream findings must equal the two original Binance origins at market_real_wiring, with original literal counts1each. Global scan no longer assumes every venue stream is Phase3 Binance. No product code/default/grant-table change.",
+  "grant_identity": {
+    "path": "src/trader/adapters/bybit/settings.py",
+    "rule": "SCOPE-URL",
+    "detail": "literal 'wss://stream.bybit.com'",
+    "sole_existing_grant_and_literal_required": true
+  },
+  "preservation": {
+    "only_existing_functions_changed": [
+      "test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+      "test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group"
+    ],
+    "new_negative_functions": [
+      "test_a_copy_of_the_bybit_stream_origin_outside_its_exact_grant_is_refused",
+      "test_another_stream_origin_in_bybit_settings_is_not_covered"
+    ],
+    "all_other_existing_function_AST_unchanged": true,
+    "original_Binance_copy_refusal_assertions_unchanged": true,
+    "unrelated_public_settings_native_test_preserved": true,
+    "no_adapter_wide_or_path_only_exemption": true,
+    "no_future_host_preapproval": true
+  },
+  "new_negative_cases": {
+    "copied_Bybit_origin_wrong_file": 5,
+    "wrong_origin_or_route_in_granted_file": 4,
+    "total_new_distinct": 9
+  },
+  "checks": {
+    "ruff1": {
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-new-gate-diagnosis\\hostscopefix\\ruff.log"
+    },
+    "format1": {
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-new-gate-diagnosis\\hostscopefix\\format-check.log"
+    },
+    "strict_mypy1": {
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-new-gate-diagnosis\\hostscopefix\\mypy.log"
+    },
+    "affected_native_Windows": {
+      "pytest_exit": 4,
+      "collected": 0,
+      "passed_credit": 0,
+      "xml_counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 1,
+        "skipped": 0
+      },
+      "source_pins_unchanged": true,
+      "classification": "INFRA/platform collection: existing market -> market_plan -> render -> wiring -> store.writer_lock imports Unix fcntl, unavailable on Windows",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-new-gate-diagnosis\\hostscopefix\\affected.log",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-new-gate-diagnosis\\hostscopefix\\affected.xml"
+    }
+  },
+  "affected_selection": {
+    "expected_native_cases": 39,
+    "targets": [
+      "test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts",
+      "test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+      "test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+      "test_a_copy_of_a_stream_host_in_another_ctl_module_is_a_finding_no_grant_covers",
+      "test_the_literal_in_the_composition_root_is_covered_and_a_third_host_is_not",
+      "test_a_copy_of_the_bybit_stream_origin_outside_its_exact_grant_is_refused",
+      "test_another_stream_origin_in_bybit_settings_is_not_covered"
+    ],
+    "composition": "2 repaired +26 existing copied-Binance negatives +1 root third-host refusal +1 exact Phase3 grant table +9 new negative cases",
+    "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-new-gate-diagnosis\\hostscopefix\\run_affected.py"
+  },
+  "next_step": "Parent native Linux affected39 run on frozen source; no Windows fcntl stub, source relaxation, AST substitute, or broad cohort replay.",
+  "source_pins": {
+    "tests/unit/ctl/test_market_scope.py": "c81f07998383c227e27ad91f485f8dce26478a6217ae5ab34f1817084348e025",
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/rules/scope_mv.py": "6fc8f8b9e6575b3322af62ea18b4cd95a7ac91f03d3aef21f91f3b67f08db369",
+    "src/trader/adapters/bybit/settings.py": "5927dcf0c7302b5897caff60453aba14a447f50fe00502fb240bb8da16d85591",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e"
+  },
+  "diff": "--- native-before/tests/unit/ctl/test_market_scope.py\n+++ owned-repair/tests/unit/ctl/test_market_scope.py\n@@ -6,6 +6,7 @@\n These tests pin that table exactly, prove that a copy of a stream host anywhere else is a finding\n that no grant covers, and read the five market modules as source: no Vault, no environment, no\n sleeping outside the one waiter, no state shared with the ``exchange`` commands.\n+MV7's one exact existing Bybit stream grant is accounted for separately; Phase 3's table is fixed.\n \"\"\"\n \n import ast\n@@ -20,6 +21,7 @@\n     apply_grants,\n     scan_scope_law,\n )\n+from tests.architecture.rules.scope_mv import MV_GRANTS\n from tests.architecture.rules.sources import Violation\n from trader.admin.ctl import (\n     market,\n@@ -55,6 +57,13 @@\n PURE_MARKET_MODULES: Final = tuple(name for name in MARKET_MODULES if name != \"market_real_wiring\")\n FSTREAM_LITERAL: Final = \"literal 'wss://fstream.binance.com'\"\n DSTREAM_LITERAL: Final = \"literal 'wss://dstream.binance.com'\"\n+BYBIT_SETTINGS: Final = \"src/trader/adapters/bybit/settings.py\"\n+BYBIT_STREAM_LITERAL: Final = \"literal 'wss://stream.bybit.com'\"\n+BYBIT_STREAM_GRANTS: Final = tuple(\n+    grant\n+    for grant in MV_GRANTS\n+    if (grant.path, grant.rule, grant.detail) == (BYBIT_SETTINGS, \"SCOPE-URL\", BYBIT_STREAM_LITERAL)\n+)\n \n \n def source_of(name: str) -> str:\n@@ -116,11 +125,18 @@\n \n \n def test_the_two_stream_hosts_are_written_once_each_and_in_one_file() -> None:\n-    wss = [\n-        (finding.path, finding.detail)\n+    streams = [\n+        finding\n         for finding in findings_in_src()\n         if \"wss://\" in finding.detail or \"ws://\" in finding.detail\n     ]\n+    assert len(BYBIT_STREAM_GRANTS) == 1\n+    assert [\n+        (finding.path, finding.detail)\n+        for finding in streams\n+        if BYBIT_STREAM_GRANTS[0].matches(finding)\n+    ] == [(BYBIT_SETTINGS, BYBIT_STREAM_LITERAL)]\n+    wss = [(finding.path, finding.detail) for finding in apply_grants(streams, BYBIT_STREAM_GRANTS)]\n     assert sorted(wss) == [(ROOT_REAL_WIRING, DSTREAM_LITERAL), (ROOT_REAL_WIRING, FSTREAM_LITERAL)]\n     text = source_of(\"market_real_wiring\")\n     assert text.count('\"wss://fstream.binance.com\"') == 1\n@@ -128,13 +144,44 @@\n \n \n def test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group() -> None:\n-    for path in sorted(SRC_ROOT.rglob(\"*.py\")):\n-        if path.name == \"market_real_wiring.py\":\n-            continue\n-        body = path.read_text(encoding=\"utf-8\")\n-        for code_line in (line for line in body.splitlines() if not line.lstrip().startswith(\"#\")):\n-            assert '\"wss://' not in code_line, path\n-            assert \"'wss://\" not in code_line, path\n+    other_streams = [\n+        finding\n+        for finding in findings_in_src()\n+        if finding.path != ROOT_REAL_WIRING\n+        and (\"wss://\" in finding.detail or \"ws://\" in finding.detail)\n+    ]\n+    assert apply_grants(other_streams, BYBIT_STREAM_GRANTS) == []\n+\n+\n+@pytest.mark.parametrize(\n+    \"label\",\n+    [\n+        ROOT_REAL_WIRING,\n+        \"src/trader/admin/ctl/market_wiring.py\",\n+        \"src/trader/adapters/bybit/market_client.py\",\n+        \"src/trader/adapters/bybit/nested/settings.py\",\n+        \"src/trader/adapters/okx/settings.py\",\n+    ],\n+)\n+def test_a_copy_of_the_bybit_stream_origin_outside_its_exact_grant_is_refused(label: str) -> None:\n+    found = scan_scope_law(ast.parse('HOST = \"wss://stream.bybit.com\"\\n'), label)\n+    assert [finding.rule for finding in found] == [\"SCOPE-URL\"]\n+    assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found\n+\n+\n+@pytest.mark.parametrize(\n+    \"literal\",\n+    [\n+        \"wss://fstream.binance.com\",\n+        \"wss://dstream.binance.com\",\n+        \"wss://other.bybit.com\",\n+        \"wss://stream.bybit.com/private\",\n+    ],\n+)\n+def test_another_stream_origin_in_bybit_settings_is_not_covered(literal: str) -> None:\n+    found = scan_scope_law(ast.parse(f'HOST = \"{literal}\"\\n'), BYBIT_SETTINGS)\n+    assert [finding.rule for finding in found] == [\"SCOPE-URL\"]\n+    assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found\n \n \n @pytest.mark.parametrize(\"literal\", [\"wss://fstream.binance.com\", \"wss://dstream.binance.com\"])\n",
+  "scope_exclusions": "No product code/docs/git/sync/other source edits. Existing KR4 config two-row repair not repeated."
+}

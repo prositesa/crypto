@@ -32,6 +32,7 @@ from trader_domain.stream_seam import (
     REFUSED_SINGLE_READER,
     CloseInfo,
     CloseInitiator,
+    ControlDialect,
     ControlMethod,
     StreamClosedError,
     StreamControl,
@@ -280,6 +281,69 @@ class StreamTransportSuite(ABC):
                 '{"method":"SUBSCRIBE","params":["币安人生usdt@bookTicker","!markPrice@arr@1s"],"id":2}'
             )
             assert received[3] == '{"method":"LIST_SUBSCRIPTIONS","id":4}'
+
+        self.run_scenario(scenario)
+
+    def test_send_control_puts_the_bybit_and_okx_dialects_on_the_wire(self) -> None:
+        """Multi-venue plan MV5: a Bybit or OKX control goes out in its own dialect, never
+        re-encoded as a Binance one (the review of MV5 found the WebSocket session doing that).
+        The texts are the shapes the venues answered in the keyless capture of 2026-10-15, with
+        the decimal ids this seam writes; which route a dialect may use is task MV12's."""
+        controls = [
+            StreamControl(ControlMethod.SUBSCRIBE, ("tickers.BTCUSDT",), 1, ControlDialect.BYBIT),
+            StreamControl(ControlMethod.PING, (), 2, ControlDialect.BYBIT),
+            StreamControl(
+                ControlMethod.SUBSCRIBE, ("tickers:BTC-USDT-SWAP",), 3, ControlDialect.OKX
+            ),
+            StreamControl(ControlMethod.PING, (), 4, ControlDialect.OKX),
+        ]
+
+        async def scenario(world: StreamWorld) -> None:
+            session = await connect(world)
+            for control in controls:
+                await session.send_control(control)  # four at one instant: all allowed
+            received = await world.received_controls(len(controls))
+            assert received == [encode_control(control) for control in controls]
+            assert received == [
+                '{"op":"subscribe","req_id":"1","args":["tickers.BTCUSDT"]}',
+                '{"op":"ping"}',
+                (
+                    '{"id":"3","op":"subscribe","args":[{"channel":"tickers",'
+                    '"instId":"BTC-USDT-SWAP"}]}'
+                ),
+                "ping",
+            ]
+
+        self.run_scenario(scenario)
+
+    def test_send_control_puts_the_kraken_dialect_on_the_wire(self) -> None:
+        """Kraken plan KR4: a Kraken control goes out in its own dialect, one feed and its
+        products per frame, no request id (DOC "Subscribe request"; the frames the keyless probe
+        of 2026-10-16 sent). Kraken has no PING message: its Ping frames are the library's."""
+        controls = [
+            StreamControl(ControlMethod.SUBSCRIBE, ("heartbeat",), 1, ControlDialect.KRAKEN),
+            StreamControl(
+                ControlMethod.SUBSCRIBE,
+                ("book:PF_XBTUSD", "book:PF_ETHUSD"),
+                2,
+                ControlDialect.KRAKEN,
+            ),
+            StreamControl(
+                ControlMethod.UNSUBSCRIBE, ("ticker_lite:PF_ALGOUSD",), 3, ControlDialect.KRAKEN
+            ),
+        ]
+
+        async def scenario(world: StreamWorld) -> None:
+            session = await connect(world)
+            for control in controls:
+                await session.send_control(control)
+            received = await world.received_controls(len(controls))
+            assert received == [encode_control(control) for control in controls]
+            assert received == [
+                '{"event":"subscribe","feed":"heartbeat"}',
+                '{"event":"subscribe","feed":"book","product_ids":["PF_XBTUSD","PF_ETHUSD"]}',
+                '{"event":"unsubscribe","feed":"ticker_lite","product_ids":["PF_ALGOUSD"]}',
+            ]
 
         self.run_scenario(scenario)
 

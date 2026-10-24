@@ -338,10 +338,10 @@ def _wiring(model: ExchangeKeyModel, **flags: bool | None) -> ScenarioWiring:
     return wiring
 
 
-def test_the_full_model_prints_its_section_its_warns_and_exits_three() -> None:
+def test_the_full_model_prints_its_section_its_warns_and_exits_zero() -> None:
     result = run_ctl(STATUS, _wiring(FULL))
     out = result.stdout
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK  # a WARN passes; R13 judges the leverage cap
     assert "[FAIL]" not in out
     assert "KEY MODEL (sec.exchange_key.model)" in out
     assert "SINGLE_KEY_FULL_TRADING: one key keeps every trading permission by your decision" in out
@@ -359,8 +359,8 @@ def test_the_full_model_prints_its_section_its_warns_and_exits_three() -> None:
     assert "exchange key 'binance_read'" in out
     assert "read key '" not in out
     assert "Binance USD-M single-key status" in out
-    assert "NOT VERIFIED: nothing failed, but 1 of 17 checks" in out
-    assert unknown_check_ids(out) == UNREADABLE
+    assert "PASSED with WARN: 17 of 17 checks passed (13 PASS, 4 WARN)." in out
+    assert unknown_check_ids(out) == frozenset()
     assert API_KEY_ID not in result.everything
 
 
@@ -480,10 +480,10 @@ def test_the_futures_only_model_fails_what_it_does_not_allow_and_passes_futures(
     assert f"[WARN]    {MODEL_CHECK}" in result.stdout
 
 
-def test_the_full_model_with_futures_off_is_a_warn_not_information_and_exits_three() -> None:
+def test_the_full_model_with_futures_off_is_a_warn_not_information_and_exits_zero() -> None:
     result = run_ctl(STATUS, _wiring(FULL, enable_futures=False))
     flat = " ".join(result.stdout.split())
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
     assert "[WARN]    BX-DC-14.futures_permission" in result.stdout
     assert "enableFutures false (needed, but off)" in flat
@@ -502,7 +502,7 @@ def test_an_open_ip_rule_is_said_in_the_key_model_warning_and_changes_no_verdict
     )
     assert sentence in " ".join(opened.stdout.split())
     assert "any IP address" not in closed.stdout
-    assert opened.code == closed.code == EXIT_UNVERIFIED
+    assert opened.code == closed.code == EXIT_OK
     assert f"[WARN]    {MODEL_CHECK}" in opened.stdout
     assert f"[WARN]    {MODEL_CHECK}" in closed.stdout
 
@@ -523,7 +523,7 @@ def test_options_or_fix_trading_on_under_the_full_model_is_a_warn_that_never_fai
 ) -> None:
     result = run_ctl(STATUS, _wiring(FULL, **{flag: True}))
     flat = " ".join(result.stdout.split())
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
     assert "[WARN]    BX-DC-14.other_trading_permissions" in result.stdout
     assert "no decision of the user names it" in flat
@@ -557,7 +557,7 @@ def test_the_futures_only_model_with_futures_off_is_a_warn_not_a_fail() -> None:
             permits_universal_transfer=False,
         ),
     )
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
     assert "[WARN]    BX-DC-14.futures_permission" in result.stdout
 
@@ -566,14 +566,14 @@ def test_the_separate_design_prints_its_section_and_no_key_model_check() -> None
     clean = dict.fromkeys(USERS_KEY, False)
     result = run_ctl(STATUS, _wiring(SEPARATE, **clean))
     out = result.stdout
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK
     assert "KEY MODEL (sec.exchange_key.model)" in out
     assert "SEPARATE_READ_TRADE: this key is the READ key" in out
     assert "read key 'binance_read'" in out
     assert "exchange key '" not in out
     assert MODEL_CHECK not in out
     assert "Binance USD-M read-key status" in out
-    assert "NOT VERIFIED: nothing failed, but 1 of 16 checks" in out
+    assert "PASSED: 16 of 16 checks passed (16 PASS)." in out
 
 
 def test_the_separate_design_still_fails_the_users_key_on_all_three_checks() -> None:

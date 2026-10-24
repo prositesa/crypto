@@ -9,6 +9,11 @@ derived float is reconstructed by RiskMethod's factory and is never serialized.
 The frozen v1 API represents its original legacy policy fields only. Configured
 paper fee models require the explicit outer v2 model declaration and complete
 evaluation_policy(); the inner decision.policy remains a legacy projection.
+
+A decision on an AGGREGATE scope (multi-venue task MV14b) stores the scope in the outer v2
+model too (``aggregate``: its record, ``aggregate_states``: its state slots as models, as the
+decision's own pre-state is kept), so its replay decides both layers again. A decision without
+one stores neither, so every earlier context keeps its bytes and its hash.
 """
 
 from contextlib import suppress
@@ -35,6 +40,7 @@ from trader_domain.paper_config import paper_fee_model_from_record, paper_fee_mo
 from trader_domain.risk_book import BookTerms
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import (
+    AggregateContext,
     DerivedInputs,
     EvaluationPolicy,
     GatePolicy,
@@ -570,11 +576,24 @@ class _PayloadV2(_Stored):
     expected_payload_sha256: Sha256Hex | None
     release_sha256: Sha256Hex
     paper_fee_model: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
+    aggregate: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
+    aggregate_states: tuple[RiskState, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    def aggregate_context(self) -> AggregateContext | None:
+        """The AGGREGATE scope the decision was judged on, or None (one venue)."""
+        if self.aggregate is None:
+            return None
+        return AggregateContext.from_record(self.aggregate, states=self.aggregate_states or ())
 
     @model_validator(mode="after")
     def _v2_metadata_matches(self) -> Self:
         if self.paper_fee_model is not None:
             paper_fee_model_from_record(self.paper_fee_model)
+        if (self.aggregate is None) != (self.aggregate_states is None):
+            raise ValueError("an AGGREGATE scope is stored with its state slots, or not at all")
+        self.aggregate_context()
         _v2_wire(CeilingView, self.original_ceiling_wire)
         _v2_wire(GuardFacts, self.original_guard_wire)
         _v2_wire(CeilingView, self.decision.policy.ceiling_wire)
@@ -618,6 +637,8 @@ def _v2_paper_fee_model(policy: EvaluationPolicy) -> JsonObject | None:
 def _v2_check_bindings(
     data: _PayloadV2, answer: GateAnswer, derived: DerivedInputs, policy: EvaluationPolicy
 ) -> None:
+    """The evidence an executable answer cites, and its independent verification on the same
+    originals (with the stored AGGREGATE scope, when there is one)."""
     approval = answer.approval or answer.protection_approval
     if approval is None:
         return
@@ -655,6 +676,7 @@ def _v2_check_bindings(
         derived,
         verification_policy,
         answer,
+        aggregate=data.aggregate_context(),
     ):
         raise ValueError("v2 independent approval verification failed")
 
@@ -692,8 +714,10 @@ class DecisionContextV2(_Stored):
         release_sha256: str,
         record_prev_hash: str,
         record_at_utc_ns: int,
+        aggregate: AggregateContext | None = None,
     ) -> Self:
-        """Capture/re-evaluate supplied originals; refuse a fabricated expected answer."""
+        """Capture/re-evaluate supplied originals; refuse a fabricated expected answer.
+        ``aggregate`` is the decision's AGGREGATE scope (task MV14b), stored and replayed."""
         original = DecisionContext.capture(
             intent,
             inputs,
@@ -725,6 +749,8 @@ class DecisionContextV2(_Stored):
                     "expected_payload_sha256": digest,
                     "release_sha256": release_sha256,
                     "paper_fee_model": _v2_paper_fee_model(policy),
+                    "aggregate": None if aggregate is None else aggregate.to_record(),
+                    "aggregate_states": None if aggregate is None else aggregate.states,
                 }
             )
         )
@@ -773,6 +799,7 @@ class DecisionContextV2(_Stored):
                     originals.pre_state,
                     derived,
                     policy,
+                    aggregate=data.aggregate_context(),
                 )
             )
         )

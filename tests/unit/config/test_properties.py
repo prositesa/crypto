@@ -18,7 +18,7 @@ from hypothesis import strategies as st
 
 from tests.unit.config.support import bootstrap_text, raw_row, row, valid_bootstrap
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
-from tests.unit.config.test_risk_keys import PHASE_4_DEFAULTS
+from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
 from trader.config import keys as k
 from trader.config.keys import decimal_key
@@ -64,7 +64,6 @@ _BOOL_KEYS: Final = (
     "provider.copilot_cli.enabled",
     "provider.kimi_cli.enabled",
     "provider.vibe_cli.enabled",
-    "provider.dsh_cli.enabled",
     "notify.toast.enabled",
     "notify.telegram.enabled",
     "notify.email.enabled",
@@ -91,6 +90,7 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.recv_window_ms",  # BX-CFG-02, BX-TIME-01 (milliseconds)
     "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
     "time.resync_interval_s",  # BX-CFG-03 (seconds)
+    "venue.kraken.ws_ping_s",  # Kraken plan KR4: WebSocket protocol ping interval (seconds)
     "data.max_age_ms.book_top",  # Phase 3 data quality thresholds (MARKET_INTELLIGENCE section 11)
     "data.max_age_ms.book_top_throttled",
     "data.max_age_ms.mark",
@@ -193,6 +193,7 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **_ENUM_KEYS,
         **_PHASE_4_TYPES,
         **{name: type(value) for name, value in MAP_DEFAULTS.items()},  # task MV2
+        **{name: type(value) for name, value in AGGREGATE_DEFAULTS.items()},  # task MV14
     }
 )
 

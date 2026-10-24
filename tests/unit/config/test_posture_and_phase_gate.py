@@ -103,6 +103,40 @@ def test_all_results_true_passes_phase_1() -> None:
     assert (verdict.missing, verdict.failed, verdict.unexpected) == ((), (), ())
 
 
+PHASE_4_NAMES = (
+    "invariants_green",
+    "property_cases",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_4_registration_requires_evidence_and_does_not_record_acceptance() -> None:
+    assert exit_names(4) == PHASE_4_NAMES
+    absent = evaluate_phase_exit(4, {})
+    assert not absent.passed
+    assert absent.missing == PHASE_4_NAMES
+    assert evaluate_phase_exit(4, dict.fromkeys(PHASE_4_NAMES, True)).passed
+
+
+@pytest.mark.parametrize("name", PHASE_4_NAMES)
+def test_no_phase_4_evidence_or_human_approval_can_be_omitted(name: str) -> None:
+    results = dict.fromkeys(PHASE_4_NAMES, True)
+    del results[name]
+    verdict = evaluate_phase_exit(4, results)
+    assert not verdict.passed
+    assert verdict.missing == (name,)
+
+
+def test_phase_4_example_count_is_evidence_for_a_result_not_a_truthy_gate_value() -> None:
+    verdict = evaluate_phase_exit(
+        4, {**dict.fromkeys(PHASE_4_NAMES, True), "property_cases": 10000}
+    )
+    assert not verdict.passed
+    assert verdict.failed == ("property_cases",)
+
+
 @pytest.mark.parametrize("name", sorted(PHASE_1_RESULTS))
 def test_a_false_result_fails_the_gate(name: str) -> None:
     verdict = evaluate_phase_exit(1, {**PHASE_1_RESULTS, name: False})

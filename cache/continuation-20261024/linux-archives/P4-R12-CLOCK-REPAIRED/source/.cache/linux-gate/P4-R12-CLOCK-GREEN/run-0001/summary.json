@@ -1,0 +1,56 @@
+{
+ "label": "P4-R12-CLOCK-GREEN",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]"
+ ],
+ "started_utc": "2026-10-24T14:21:03.469540+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 148060,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.0,
+   "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}",
+   "files": 1278,
+   "directories": 135,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 20.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]",
+      "kind": "failed",
+      "fingerprint": "223932e7fa3cbfae82f7c1ba14a7e7e8413d70c3b5c803e399b85a7211b2f2b0",
+      "lines": [
+       "E           AssertionError: (4, '', 'error: unexpected PaperConfigurationUnavailable; nothing was stored or sent",
+       "E             ')",
+       "E           assert 'error: unexpected PaperConfigurationUnavailable; nothing was stored or sent\\n' == ''",
+       "E",
+       "E             + error: unexpected PaperConfigurationUnavailable; nothing was stored or sent"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

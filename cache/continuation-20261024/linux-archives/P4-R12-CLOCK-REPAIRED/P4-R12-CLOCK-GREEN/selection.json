@@ -1,0 +1,17 @@
+{
+  "head": "38336b070a79f6cd73c46846ede63247ce781ac9",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-CLOCK-REPAIRED\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P4-R12-CLOCK-GREEN",
+    "--",
+    "tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time",
+    "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run[clock]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]"
+  ]
+}

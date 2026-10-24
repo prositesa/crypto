@@ -1,0 +1,221 @@
+error-suffix-on-exception-name: Exception name `ServiceRefused` should be named with an Error suffix
+  --> src\trader_safebox\attestd\server.py:35:7
+   |
+35 | class ServiceRefused(ValueError):
+   |       ^^^^^^^^^^^^^^
+36 |     """A constant local refusal; never includes a prompt, backend exception or credential."""
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> src\trader_safebox\attestd\server.py:80:17
+   |
+78 |     if type(option) is not int or raw_socket is None:
+79 |         raise ServiceRefused("peer credentials unavailable")
+80 |     peer = cast(_PeerSocket, raw_socket)
+   |                 ^^^^^^^^^^^
+81 |     if peer.family != socket.AF_UNIX:
+82 |         raise ServiceRefused("local socket required")
+   |
+help: Add quotes
+   |
+79 |         raise ServiceRefused("peer credentials unavailable")
+   -     peer = cast(_PeerSocket, raw_socket)
+80 +     peer = cast("_PeerSocket", raw_socket)
+81 |     if peer.family != socket.AF_UNIX:
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> src\trader_safebox\attestd\server.py:174:21
+    |
+172 |             raise ServiceRefused("trusted backend unavailable")
+173 |         _seconds(self._frame_timeout_ms)
+174 |         return cast(int, self._frame_timeout_ms)
+    |                     ^^^
+175 |
+176 |     async def start(self, listener: socket.socket) -> asyncio.AbstractServer:
+    |
+help: Add quotes
+    |
+173 |         _seconds(self._frame_timeout_ms)
+    -         return cast(int, self._frame_timeout_ms)
+174 +         return cast("int", self._frame_timeout_ms)
+175 |
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_safebox\attestd\server.py:196:17
+    |
+194 |             payload = wire.encode(frame)
+195 |             if len(payload) > MAX_CALL_BYTES:
+196 |                 raise ServiceRefused("backend frame exceeds transport bound")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+197 |             acknowledged = await attestation.submit(frame)
+198 |         except Exception:
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader_safebox\attestd\server.py:198:16
+    |
+196 |                 raise ServiceRefused("backend frame exceeds transport bound")
+197 |             acknowledged = await attestation.submit(frame)
+198 |         except Exception:
+    |                ^^^^^^^^^
+199 |             raise ServiceRefused("trusted backend refused") from None
+200 |         if acknowledged is not True or wire.encode(frame) != payload:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_safebox\attestd\server.py:207:101
+    |
+205 |         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, profile: LaunchProfile
+206 |     ) -> None:
+207 |         """Internal path after kernel authentication; unit fixtures may supply synthetic profiles."""
+    |                                                                                                     ^
+208 |         timeout_ms = self._ready()
+209 |         lease = self._slots.acquire(profile.provider)
+    |
+
+error-suffix-on-exception-name: Exception name `SlotRefused` should be named with an Error suffix
+  --> src\trader_safebox\attestd\slots.py:13:7
+   |
+13 | class SlotRefused(ValueError):
+   |       ^^^^^^^^^^^
+14 |     """A profile or lease is invalid, or the pinned call capacity is occupied."""
+   |
+
+private-member-access: Private member accessed: `_owner`
+  --> src\trader_safebox\attestd\slots.py:77:40
+   |
+75 |     def release(self, lease: Lease) -> None:
+76 |         """Return exactly one original receipt; wrong-owner, copied and duplicate returns refuse."""
+77 |         if type(lease) is not Lease or lease._owner is not self:
+   |                                        ^^^^^^^^^^^^
+78 |             raise SlotRefused("foreign lease")
+79 |         with self._lock:
+   |
+
+private-member-access: Private member accessed: `_nonce`
+  --> src\trader_safebox\attestd\slots.py:80:33
+   |
+78 |             raise SlotRefused("foreign lease")
+79 |         with self._lock:
+80 |             if self._leases.get(lease._nonce) is not lease:
+   |                                 ^^^^^^^^^^^^
+81 |                 raise SlotRefused("inactive lease")
+82 |             del self._leases[lease._nonce]
+   |
+
+private-member-access: Private member accessed: `_nonce`
+  --> src\trader_safebox\attestd\slots.py:82:30
+   |
+80 |             if self._leases.get(lease._nonce) is not lease:
+81 |                 raise SlotRefused("inactive lease")
+82 |             del self._leases[lease._nonce]
+   |                              ^^^^^^^^^^^^
+83 |             self._counts[lease.provider] -= 1
+   |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> tests\safebox\attestd\test_server.py:13:29
+   |
+11 | import socket
+12 | import sys
+13 | from collections.abc import Callable
+   |                             ^^^^^^^^
+14 | from contextlib import suppress
+15 | from dataclasses import replace
+   |
+help: Move into type-checking block
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\safebox\attestd\test_server.py:130:21
+    |
+128 |         if self.change is not None:
+129 |             self.change(value)
+130 |         return cast(bool, self.answer)
+    |                     ^^^^
+help: Add quotes
+    |
+129 |             self.change(value)
+    -         return cast(bool, self.answer)
+130 +         return cast("bool", self.answer)
+131 |
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\safebox\attestd\test_server.py:146:52
+    |
+144 | ) -> None:
+145 |     # Explicit unit seam, not SO_PEERCRED evidence or a real-brn positive.
+146 |     await server._admitted_connection(reader, cast(asyncio.StreamWriter, writer), profile)
+    |                                                    ^^^^^^^^^^^^^^^^^^^^
+help: Add quotes
+    |
+145 |     # Explicit unit seam, not SO_PEERCRED evidence or a real-brn positive.
+    -     await server._admitted_connection(reader, cast(asyncio.StreamWriter, writer), profile)
+146 +     await server._admitted_connection(reader, cast("asyncio.StreamWriter", writer), profile)
+147 |
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\safebox\attestd\test_server.py:353:68
+    |
+351 |     table = profiles()
+352 |     with pytest.raises(ServiceRefused):
+353 |         AttestServer(table, SlotPool(table), frame_timeout_ms=cast(int, timeout))
+    |                                                                    ^^^
+help: Add quotes
+    |
+352 |     with pytest.raises(ServiceRefused):
+    -         AttestServer(table, SlotPool(table), frame_timeout_ms=cast(int, timeout))
+353 +         AttestServer(table, SlotPool(table), frame_timeout_ms=cast("int", timeout))
+354 |
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\attestd\test_server.py:383:24
+    |
+381 |     result.bind(str(path))
+382 |     result.listen()
+383 |     result.setblocking(False)
+    |                        ^^^^^
+384 |     return result
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\safebox\attestd\test_server.py:405:40
+    |
+403 |         first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+404 |         try:
+405 |             actual_uid = peer_uid(cast(asyncio.StreamWriter, KernelSocketView(first)))
+    |                                        ^^^^^^^^^^^^^^^^^^^^
+406 |         finally:
+407 |             first.close()
+    |
+help: Add quotes
+    |
+404 |         try:
+    -             actual_uid = peer_uid(cast(asyncio.StreamWriter, KernelSocketView(first)))
+405 +             actual_uid = peer_uid(cast("asyncio.StreamWriter", KernelSocketView(first)))
+406 |         finally:
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\safebox\attestd\test_slots.py:48:27
+   |
+46 |     pool = SlotPool(profiles())
+47 |     with pytest.raises(SlotRefused, match="unknown"):
+48 |         pool.acquire(cast(str, invalid))
+   |                           ^^^
+49 |     assert pool.snapshot().total == 0
+   |
+help: Add quotes
+   |
+47 |     with pytest.raises(SlotRefused, match="unknown"):
+   -         pool.acquire(cast(str, invalid))
+48 +         pool.acquire(cast("str", invalid))
+49 |     assert pool.snapshot().total == 0
+   |
+
+Found 17 errors.
+[*] 7 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

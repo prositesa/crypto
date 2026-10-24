@@ -1,0 +1,73 @@
+{
+  "MANIFEST_and_socket_grants_owned_by_root": true,
+  "native_runs": 0,
+  "pytest_runs": 0,
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/slots.py",
+        "tests/safebox/attestd/test_server.py",
+        "tests/safebox/attestd/test_slots.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\static-r1\\format.log",
+      "log_sha256": "ecadcab6ba8db65f26e491b8a5abf181e94e6e96cf96718dc2e4c83e7c8ab2c5",
+      "tool": "format"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/slots.py",
+        "tests/safebox/attestd/test_server.py",
+        "tests/safebox/attestd/test_slots.py"
+      ],
+      "exit": 1,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\static-r1\\ruff.log",
+      "log_sha256": "9d4e48fd3b5a2def465024fd793578e06bb8db9d785ffbf31a13f58de29eb9fd",
+      "tool": "ruff"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/slots.py",
+        "tests/safebox/attestd/test_server.py",
+        "tests/safebox/attestd/test_slots.py"
+      ],
+      "exit": 1,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\static-r1\\mypy.log",
+      "log_sha256": "c361ea0f2db39348785a261bfdf12f7d683fe4ef23dcfe96ea362a09dfaf4e60",
+      "tool": "mypy"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/slots.py",
+        "tests/safebox/attestd/test_server.py",
+        "tests/safebox/attestd/test_slots.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\static-r1\\format-check.log",
+      "log_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "tool": "format-check"
+    }
+  ],
+  "source_files": {
+    "src/trader_safebox/attestd/server.py": "288b283cc49704a75096d9421b73cf26bafa3d2f71cb3aedfec0468852c160ee",
+    "src/trader_safebox/attestd/slots.py": "c6cc9e8304d5e2c1ee373544f8d4c1fe3b8f894774c6b9de369718e5e43c80d6",
+    "tests/safebox/attestd/test_server.py": "d6599bd3dea870e4d120446dab9f81a2a6e6df5d6937d5832e499242b4b1f4c9",
+    "tests/safebox/attestd/test_slots.py": "dc968a3eacf9824995170d7471be5e4ed8c47231f0be452660dbf1890e0a2111"
+  },
+  "status": "STATIC_RED"
+}

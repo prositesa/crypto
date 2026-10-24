@@ -1,0 +1,1350 @@
+--- a/src/trader_domain/outcomes.py
++++ b/src/trader_domain/outcomes.py
+@@ -18,10 +18,28 @@
+ text (GL D-29) and may contain anything. ``rule`` is a short code naming the table row that matched.
+ """
+ 
+-from dataclasses import dataclass
++from collections.abc import Mapping
++from dataclasses import dataclass, field, replace
+ from enum import StrEnum
+ from types import MappingProxyType
+ from typing import Final
++
++from trader_domain.canonical_json import CanonicalJsonError, loads_strict
++from trader_domain.contract_family import ContractVenue
++from trader_domain.guard_wire import (
++    FaultPhase as GateFaultPhase,
++)
++from trader_domain.guard_wire import (
++    GateOutcome,
++    GateOutcomeKind,
++    GateRefusal,
++    GuardCode,
++    NotReadyReason,
++    RefusalKind,
++    SentAnswer,
++    kind_of,
++)
++from trader_domain.risk_codes import RiskCode
+ 
+ 
+ class OutcomeClass(StrEnum):
+@@ -34,6 +52,7 @@
+     AUTH_OR_CLOCK = "AUTH_OR_CLOCK"
+     STATE_CONFLICT = "STATE_CONFLICT"
+     INDETERMINATE = "INDETERMINATE"
++    NOT_SENT = "NOT_SENT"
+ 
+ 
+ class TransportPhase(StrEnum):
+@@ -263,3 +282,502 @@
+     if problem is not None or http_status is None:
+         return _indeterminate(problem or "input:no_status", None, None)
+     return _response_outcome(http_status, exchange_code, message)
++
++
++# E1 / P5 5.6 and AMD5: writes do not use the read classifier. In particular a
++# WRITE fault is unknown, and a locally refused request is provably NOT_SENT.
++# P2's retained UM/CM error-code captures bind codes to a listing segment. A
++# number with a different meaning on dapi must never inherit its fapi meaning.
++WRITE_REJECTED_EXTRA: Final = MappingProxyType(
++    {
++        ContractVenue.USD_M: frozenset(
++            {
++                -4087,
++                -4088,
++                -4109,
++                -4131,
++                -4135,
++                -4137,
++                -4138,
++                -4140,
++                -4141,
++                -4142,
++                -4161,
++                -4183,
++                -4184,
++                -4192,
++                -4210,
++                -4211,
++                -4402,
++                -4403,
++                -5040,
++                -5047,
++                -2023,
++                -5024,
++                -5025,
++            }
++        ),
++        ContractVenue.COIN_M: frozenset(
++            {
++                -4087,
++                -4088,
++                -4089,
++                -4090,
++                -4112,
++                -4113,
++                -4135,
++                -4137,
++                -4138,
++                -4142,
++                -4150,
++                -4178,
++                -4192,
++                -4196,
++                -4199,
++                -2023,
++            }
++        ),
++    }
++)
++WRITE_INDETERMINATE_EXTRA: Final = MappingProxyType(
++    {
++        ContractVenue.USD_M: frozenset({-1016, -5028}),
++        ContractVenue.COIN_M: frozenset({-1016, -4188}),
++    }
++)
++_COIN_REJECTED: Final = frozenset(
++    {
++        -4189,
++        -4120,
++        -4061,
++        -4060,
++        -4059,
++        -4058,
++        -4057,
++        -4056,
++        -4055,
++        -4054,
++        -4053,
++        -4052,
++        -4051,
++        -4050,
++        -4049,
++        -4048,
++        -4047,
++        -4046,
++        -4045,
++        -4044,
++        -4033,
++        -4032,
++        -4031,
++        -4030,
++        -4029,
++        -4028,
++        -4027,
++        -4026,
++        -4025,
++        -4024,
++        -4023,
++        -4022,
++        -4021,
++        -4020,
++        -4019,
++        -4018,
++        -4017,
++        -4016,
++        -4015,
++        -4014,
++        -4013,
++        -4012,
++        -4011,
++        -4010,
++        -4009,
++        -4008,
++        -4007,
++        -4006,
++        -4005,
++        -4004,
++        -4003,
++        -2028,
++        -2027,
++        -2026,
++        -2025,
++        -2024,
++        -2022,
++        -2021,
++        -2020,
++        -2019,
++        -2018,
++        -2010,
++        -1130,
++        -1128,
++        -1127,
++        -1125,
++        -1121,
++        -1120,
++        -1119,
++        -1118,
++        -1117,
++        -1116,
++        -1115,
++        -1114,
++        -1113,
++        -1112,
++        -1111,
++        -1110,
++        -1109,
++        -1108,
++        -1106,
++        -1105,
++        -1104,
++        -1103,
++        -1102,
++        -1101,
++        -1100,
++    }
++)
++_WRITE_AUTH: Final = frozenset({-1002, -1021, -1022, -2014, -2015})
++_WRITE_CLOCK: Final = MappingProxyType(
++    {
++        ContractVenue.USD_M: frozenset({-1021, -5028}),
++        ContractVenue.COIN_M: frozenset({-1021, -4188}),
++    }
++)
++_WRITE_CONFLICT: Final = MappingProxyType(
++    {
++        ContractVenue.USD_M: STATE_CONFLICT_CODES,
++        ContractVenue.COIN_M: frozenset({-2011, -2013, -4046, -4059, -4197, -4198}),
++    }
++)
++_WRITE_REJECTION_RULES: Final = MappingProxyType(
++    {
++        ContractVenue.USD_M: (
++            (
++                frozenset({-1111, -4003, -4004, -4005, -4014, -4023, -4131, -4164}),
++                "write:rejected_filter",
++            ),
++            (frozenset({-2018, -2019}), "write:rejected_margin"),
++            (frozenset({-2022, -4118}), "write:rejected_reduce_only"),
++            (
++                frozenset({-4105, -4106, -4107, -4400, -4401, -4140, -4141}),
++                "write:symbol_restricted",
++            ),
++            (
++                frozenset({-4087, -4088, -4109, -4189, -4192, -4402, -4403, -2023}),
++                "write:account_restricted",
++            ),
++        ),
++        ContractVenue.COIN_M: (
++            (
++                frozenset({-1111, -4003, -4004, -4005, -4014, -4023, -4113, -4178}),
++                "write:rejected_filter",
++            ),
++            (frozenset({-2018, -2019}), "write:rejected_margin"),
++            (frozenset({-2022, -4112}), "write:rejected_reduce_only"),
++            (frozenset({-4089, -4090, -4189, -4192, -2023}), "write:account_restricted"),
++        ),
++    }
++)
++EXCH_CODE_BY_RULE: Final = MappingProxyType(
++    {
++        "write:rejected_filter": RiskCode.REJECTED_FILTER,
++        "write:rejected_margin": RiskCode.REJECTED_MARGIN,
++        "write:rejected_reduce_only": RiskCode.REJECTED_REDUCE_ONLY,
++        "write:rejected_other": RiskCode.REJECTED_OTHER,
++        "write:symbol_restricted": RiskCode.SYMBOL_RESTRICTED,
++        "write:account_restricted": RiskCode.ACCOUNT_RESTRICTED,
++        "write:retryable": RiskCode.RETRYABLE_FAILURE,
++        "write:rate_limited": RiskCode.RATE_LIMITED,
++        "write:auth_clock": RiskCode.AUTH_OR_CLOCK,
++        "write:state_conflict": RiskCode.STATE_CONFLICT,
++        "write:indeterminate": RiskCode.INDETERMINATE,
++        "write:gate_refused": RiskCode.GATE_REFUSED,
++    }
++)
++_ORDER_ACK_STATES: Final = frozenset(
++    {
++        "NEW",
++        "PARTIALLY_FILLED",
++        "FILLED",
++        "CANCELED",
++        "PENDING_CANCEL",
++        "EXPIRED",
++        "EXPIRED_IN_MATCH",
++    }
++)
++_ALGO_ACK_STATES: Final = frozenset(
++    {"NEW", "CANCELED", "TRIGGERING", "TRIGGERED", "FINISHED", "EXPIRED"}
++)
++
++
++@dataclass(frozen=True, slots=True)
++class ClassifiedWriteOutcome(ClassifiedOutcome):
++    """Write acknowledgement only: never a fill, a snapshot or permission to resend.
++
++    ``exchange_code`` remains the native integer; ``reason_code`` is the fixed
++    caller-facing catalogue reason. Guard kinds and retry advice retain their
++    original typed wire meaning. The OMS owns all N2/N4 retry decisions.
++    """
++
++    segment: ContractVenue | None = field(default=None, kw_only=True)
++    reason_code: RiskCode | None = field(default=None, kw_only=True)
++    needs_clock_resync: bool = field(default=False, kw_only=True)
++    guard_code: GuardCode | None = field(default=None, kw_only=True)
++    refusal_kind: RefusalKind | None = field(default=None, kw_only=True)
++    retry_after_ms: int | None = field(default=None, kw_only=True)
++    not_ready: NotReadyReason | None = field(default=None, kw_only=True)
++
++    @property
++    def clock_resync_required(self) -> bool:
++        """Only the timestamp codes documented for this listing segment."""
++        return self.needs_clock_resync
++
++    @property
++    def read_retry_allowed(self) -> bool:
++        """A write result never authorizes an automatic read-style retry."""
++        return False
++
++
++def _write_result(
++    kind: OutcomeClass,
++    rule: str,
++    segment: ContractVenue | None,
++    status: int | None = None,
++    code: int | None = None,
++) -> ClassifiedWriteOutcome:
++    return ClassifiedWriteOutcome(
++        kind,
++        rule,
++        status,
++        code,
++        segment=segment,
++        reason_code=EXCH_CODE_BY_RULE.get(rule),
++        needs_clock_resync=segment is not None and code in _WRITE_CLOCK.get(segment, frozenset()),
++    )
++
++
++def _write_unknown(segment: ContractVenue | None) -> ClassifiedWriteOutcome:
++    return _write_result(OutcomeClass.INDETERMINATE, "write:indeterminate", segment)
++
++
++def _write_rejection(segment: ContractVenue, code: int) -> str | None:
++    rejected = code in WRITE_REJECTED_EXTRA[segment]
++    rejected = rejected or (
++        _in_rejected_family(code) if segment is ContractVenue.USD_M else code in _COIN_REJECTED
++    )
++    if not rejected:
++        return None
++    for codes, rule in _WRITE_REJECTION_RULES[segment]:
++        if code in codes:
++            return rule
++    return "write:rejected_other"
++
++
++def _write_code(segment: ContractVenue, status: int, code: int) -> ClassifiedWriteOutcome:
++    """P5 5.6: native code first; a definitive refusal additionally needs 4XX."""
++    known = (
++        (RETRYABLE_CODES, OutcomeClass.RETRYABLE_FAILURE, "write:retryable"),
++        (RATE_LIMITED_CODES, OutcomeClass.RATE_LIMITED, "write:rate_limited"),
++        (_WRITE_AUTH, OutcomeClass.AUTH_OR_CLOCK, "write:auth_clock"),
++        (_WRITE_CONFLICT[segment], OutcomeClass.STATE_CONFLICT, "write:state_conflict"),
++    )
++    for codes, kind, rule in known:
++        if code in codes:
++            return _write_result(kind, rule, segment, status, code)
++    if code in INDETERMINATE_CODES or code in WRITE_INDETERMINATE_EXTRA[segment]:
++        return _write_result(
++            OutcomeClass.INDETERMINATE, "write:indeterminate", segment, status, code
++        )
++    rejection_rule = _write_rejection(segment, code)
++    if rejection_rule is not None and HTTP_CLIENT_ERROR_FIRST <= status <= HTTP_CLIENT_ERROR_LAST:
++        return _write_result(OutcomeClass.REJECTED, rejection_rule, segment, status, code)
++    return _write_result(OutcomeClass.INDETERMINATE, "write:indeterminate", segment, status, code)
++
++
++def _write_response(
++    segment: ContractVenue, status: int, code: int | None, message: str | None
++) -> ClassifiedWriteOutcome:
++    if code is not None and code != EXCHANGE_SUCCESS_CODE:
++        return _write_code(segment, status, code)
++    if status == HTTP_OK:
++        return _write_result(OutcomeClass.ACCEPTED, "write:accepted", segment, status, code)
++    if code is not None:
++        return _write_result(
++            OutcomeClass.INDETERMINATE, "write:indeterminate", segment, status, code
++        )
++    if status in {HTTP_TOO_MANY_REQUESTS, HTTP_TEAPOT_BAN}:
++        return _write_result(OutcomeClass.RATE_LIMITED, "write:rate_limited", segment, status)
++    text = (message or "").strip().rstrip(".").casefold()
++    if status == HTTP_SERVICE_UNAVAILABLE and text == _SERVICE_UNAVAILABLE_TEXT:
++        return _write_result(OutcomeClass.RETRYABLE_FAILURE, "write:retryable", segment, status)
++    return _write_result(OutcomeClass.INDETERMINATE, "write:indeterminate", segment, status)
++
++
++def _write_fault(segment: ContractVenue, phase: object) -> ClassifiedWriteOutcome:
++    if isinstance(phase, str) and phase == TransportPhase.CONNECT:
++        return _write_result(OutcomeClass.NOT_SENT, "write:connect", segment)
++    return _write_unknown(segment)
++
++
++def _gate_identity_valid(outcome: object, request_id: object) -> bool:
++    return isinstance(outcome, GateOutcomeKind) and isinstance(request_id, str) and bool(request_id)
++
++
++def _gate_shape_valid(gate: GateOutcome) -> bool:
++    if not _gate_identity_valid(gate.outcome, gate.request_id):
++        return False
++    parts = (gate.sent, gate.refusal, gate.not_ready, gate.fault_phase)
++    return sum(part is not None for part in parts) == 1
++
++
++def _guard_identity_valid(code: object, kind: object) -> bool:
++    return isinstance(code, GuardCode) and isinstance(kind, RefusalKind)
++
++
++def _write_guard_refusal(segment: ContractVenue, refusal: object) -> ClassifiedWriteOutcome:
++    if not isinstance(refusal, GateRefusal):
++        return _write_unknown(segment)
++    if not _guard_identity_valid(refusal.code, refusal.kind):
++        return _write_unknown(segment)
++    if refusal.kind is not kind_of(refusal.code):
++        return _write_unknown(segment)
++    delay = refusal.retry_after_ms
++    if delay is not None and (
++        not _is_plain_int(delay) or delay < 0 or refusal.kind is not RefusalKind.RACE
++    ):
++        return _write_unknown(segment)
++    rule = "write:gate_refused" if refusal.kind is RefusalKind.CATEGORICAL else "write:gate_race"
++    return replace(
++        _write_result(OutcomeClass.NOT_SENT, rule, segment),
++        guard_code=refusal.code,
++        refusal_kind=refusal.kind,
++        retry_after_ms=delay,
++    )
++
++
++def _ack_shape_valid(payload: dict[str, object]) -> bool:
++    # WF-ORD-07 is UNVERIFIED: HTTP 200 REJECTED is never definitive no-fill.
++    if "code" in payload and not _is_plain_int(payload["code"]):
++        return False
++    if "msg" in payload and not _is_text(payload["msg"]):
++        return False
++    states = (("status", _ORDER_ACK_STATES), ("algoStatus", _ALGO_ACK_STATES))
++    for key, allowed in states:
++        if key in payload and (not isinstance(payload[key], str) or payload[key] not in allowed):
++            return False
++    return payload.get("success") is not False
++
++
++def _rate_headers_valid(headers: object) -> bool:
++    return isinstance(headers, Mapping) and all(
++        isinstance(key, str) and isinstance(value, str) for key, value in headers.items()
++    )
++
++
++def _sent_shape_valid(sent: SentAnswer) -> bool:
++    if not _is_text(sent.body):
++        return False
++    if not _is_plain_int(sent.sign_ts) or sent.sign_ts < 0:
++        return False
++    return _rate_headers_valid(sent.rate_headers)
++
++
++def _write_sent(segment: ContractVenue, sent: object) -> ClassifiedWriteOutcome:
++    if not isinstance(sent, SentAnswer) or not _sent_shape_valid(sent):
++        return _write_unknown(segment)
++    try:
++        payload = loads_strict(sent.body.encode("utf-8"))
++    except (CanonicalJsonError, UnicodeEncodeError):
++        if sent.status == HTTP_SERVICE_UNAVAILABLE:
++            return _write_raw(segment, sent.status, None, sent.body)
++        return _write_unknown(segment)
++    if not isinstance(payload, dict) or not _ack_shape_valid(payload):
++        return _write_unknown(segment)
++    return _write_raw(segment, sent.status, payload.get("code"), payload.get("msg"))
++
++
++def _write_gate(segment: ContractVenue, gate: object) -> ClassifiedWriteOutcome:
++    if not isinstance(gate, GateOutcome) or not _gate_shape_valid(gate):
++        return _write_unknown(segment)
++    if gate.outcome is GateOutcomeKind.SENT and gate.sent is not None:
++        return _write_sent(segment, gate.sent)
++    if gate.outcome is GateOutcomeKind.REFUSED and gate.refusal is not None:
++        return _write_guard_refusal(segment, gate.refusal)
++    if gate.outcome is GateOutcomeKind.NOT_READY and isinstance(gate.not_ready, NotReadyReason):
++        reason = (
++            RiskCode.SAFEBOX_KEY_MISSING if gate.not_ready is NotReadyReason.KEY_MISSING else None
++        )
++        return replace(
++            _write_result(OutcomeClass.NOT_SENT, "write:gate_not_ready", segment),
++            not_ready=gate.not_ready,
++            reason_code=reason,
++        )
++    if gate.outcome is GateOutcomeKind.FAULT and isinstance(gate.fault_phase, GateFaultPhase):
++        return _write_fault(segment, gate.fault_phase)
++    return _write_unknown(segment)
++
++
++def _write_raw(
++    segment: ContractVenue, status: object, code: object, message: object
++) -> ClassifiedWriteOutcome:
++    if _input_problem(status, code, message) is not None:
++        return _write_unknown(segment)
++    if segment not in WRITE_REJECTED_EXTRA or not isinstance(status, int):
++        return _write_unknown(segment)
++    # The whole-input check above excludes bools and wrong types. Keep those
++    # checks local too so the narrowed values never cross an untyped boundary.
++    if code is not None and (not isinstance(code, int) or isinstance(code, bool)):
++        return _write_unknown(segment)
++    if message is not None and not isinstance(message, str):
++        return _write_unknown(segment)
++    return _write_response(segment, status, code, message)
++
++
++def _write_context_valid(segment: object, local_refused: object) -> bool:
++    return isinstance(segment, ContractVenue) and isinstance(local_refused, bool)
++
++
++def classify_write_outcome(
++    *,
++    segment: ContractVenue,
++    http_status: int | None = None,
++    exchange_code: int | None = None,
++    message: str | None = None,
++    fault_phase: TransportPhase | str | None = None,
++    local_refused: bool = False,
++    gate_outcome: GateOutcome | None = None,
++) -> ClassifiedWriteOutcome:
++    """Classify a write without sending, adopting state, or granting a retry.
++
++    P5 5.6 / P2's segment-bound DOC rows / AMD5's typed gate table. Unknown,
++    contradictory or malformed evidence stays INDETERMINATE. A negative code
++    outranks HTTP rate status; a REJECTED code is definitive only on 4XX.
++    Other venues need their native classifiers; Binance codes never spill over.
++    The old read function, tables and clock/retry policy are unchanged.
++    """
++    if not _write_context_valid(segment, local_refused):
++        return _write_unknown(None)
++    raw_present = any(
++        value is not None for value in (http_status, exchange_code, message, fault_phase)
++    )
++    if gate_outcome is not None:
++        result = (
++            _write_unknown(segment)
++            if raw_present or local_refused
++            else _write_gate(segment, gate_outcome)
++        )
++    elif local_refused:
++        result = (
++            _write_unknown(segment)
++            if raw_present
++            else _write_result(OutcomeClass.NOT_SENT, "write:local_refused", segment)
++        )
++    elif fault_phase is not None:
++        result = (
++            _write_unknown(segment)
++            if any(value is not None for value in (http_status, exchange_code, message))
++            else _write_fault(segment, fault_phase)
++        )
++    else:
++        result = _write_raw(segment, http_status, exchange_code, message)
++    return result
+--- a/src/trader_domain/risk_codes.py
++++ b/src/trader_domain/risk_codes.py
+@@ -69,6 +69,7 @@
+     RISK = "RISK"
+     MODE = "MODE"
+     SYS = "SYS"
++    EXCH = "EXCH"
+ 
+ 
+ class RiskCode(StrEnum):
+@@ -175,6 +176,31 @@
+     SETTLEMENT_BASIS_TWO_LEG = "NTC.SETTLEMENT_BASIS_TWO_LEG"
+     INSTRUMENT_DISLOCATED = "RISK.INSTRUMENT_DISLOCATED"
+     VENUE_POSITION_CAP = "RISK.VENUE_POSITION_CAP"
++    # Phase 5 E1 and AMEND5, append-only after all Phase 4 / Kraken members.
++    SYMBOL_LOCKED_MANUAL = "RISK.SYMBOL_LOCKED_MANUAL"
++    STOP_LOOSENING_REFUSED = "RISK.STOP_LOOSENING_REFUSED"
++    MISSING_PROTECTION = "NTC.MISSING_PROTECTION"
++    SYMBOL_FROZEN = "NTC.SYMBOL_FROZEN"
++    STOP_LIVE_ACTIVE = "NTC.STOP_LIVE_ACTIVE"
++    EMERGENCY_ACTIVE = "NTC.EMERGENCY_ACTIVE"
++    EXCESSIVE_SLIPPAGE = "NTC.EXCESSIVE_SLIPPAGE"
++    REJECTED_FILTER = "EXCH.REJECTED_FILTER"
++    REJECTED_MARGIN = "EXCH.REJECTED_MARGIN"
++    REJECTED_REDUCE_ONLY = "EXCH.REJECTED_REDUCE_ONLY"
++    REJECTED_OTHER = "EXCH.REJECTED_OTHER"
++    RETRYABLE_FAILURE = "EXCH.RETRYABLE_FAILURE"
++    RATE_LIMITED = "EXCH.RATE_LIMITED"
++    AUTH_OR_CLOCK = "EXCH.AUTH_OR_CLOCK"
++    STATE_CONFLICT = "EXCH.STATE_CONFLICT"
++    INDETERMINATE = "EXCH.INDETERMINATE"
++    SYMBOL_RESTRICTED = "EXCH.SYMBOL_RESTRICTED"
++    ACCOUNT_RESTRICTED = "EXCH.ACCOUNT_RESTRICTED"
++    WIND_DOWN_REDUCE_ONLY = "MODE.WIND_DOWN_REDUCE_ONLY"
++    GATE_REFUSED = "EXCH.GATE_REFUSED"
++    GATE_DOWN = "NTC.GATE_DOWN"
++    SAFEBOX_KEY_MISSING = "NTC.SAFEBOX_KEY_MISSING"
++    GUARD_BACKSTOP = "NTC.GUARD_BACKSTOP"
++    RELAY_PATH = "NTC.RELAY_PATH"
+ 
+     @property
+     def domain(self) -> CodeDomain:
+@@ -373,5 +399,29 @@
+         ),
+         RiskCode.INSTRUMENT_DISLOCATED: "The exchange reports this instrument as dislocated.",
+         RiskCode.VENUE_POSITION_CAP: "The position or open interest cap of the exchange applies.",
++        RiskCode.SYMBOL_LOCKED_MANUAL: "The symbol is locked by a human.",
++        RiskCode.STOP_LOOSENING_REFUSED: "Loosening protection is refused.",
++        RiskCode.MISSING_PROTECTION: "The position has no verified protection.",
++        RiskCode.SYMBOL_FROZEN: "The symbol is frozen for reconciliation.",
++        RiskCode.STOP_LIVE_ACTIVE: "The stop-live state blocks new entries.",
++        RiskCode.EMERGENCY_ACTIVE: "Emergency mode blocks new entries.",
++        RiskCode.EXCESSIVE_SLIPPAGE: "The slippage limit was exceeded.",
++        RiskCode.REJECTED_FILTER: "The exchange refused a request parameter or filter.",
++        RiskCode.REJECTED_MARGIN: "The exchange refused the available margin.",
++        RiskCode.REJECTED_REDUCE_ONLY: "The exchange refused the reduce-only request.",
++        RiskCode.REJECTED_OTHER: "The exchange definitively refused the request.",
++        RiskCode.RETRYABLE_FAILURE: "The exchange reported that the request failed.",
++        RiskCode.RATE_LIMITED: "The exchange rate limit applies.",
++        RiskCode.AUTH_OR_CLOCK: "The exchange refused authentication or request time.",
++        RiskCode.STATE_CONFLICT: "The exchange state must be reconciled.",
++        RiskCode.INDETERMINATE: "Whether the request took effect is unknown.",
++        RiskCode.SYMBOL_RESTRICTED: "The exchange restricts this symbol.",
++        RiskCode.ACCOUNT_RESTRICTED: "The exchange restricts this account.",
++        RiskCode.WIND_DOWN_REDUCE_ONLY: "Wind-down permits reductions only.",
++        RiskCode.GATE_REFUSED: "The guard refused the request before sending.",
++        RiskCode.GATE_DOWN: "The signing gate is unavailable.",
++        RiskCode.SAFEBOX_KEY_MISSING: "The safe box has no active key for this exchange.",
++        RiskCode.GUARD_BACKSTOP: "The guard supplied a verified backstop.",
++        RiskCode.RELAY_PATH: "An execution relay path is reported.",
+     }
+ )
+--- a/tests/unit/execution/test_write_outcome.py
++++ b/tests/unit/execution/test_write_outcome.py
+@@ -0,0 +1,494 @@
++"""E1 P5 5.6/AMD5: independent DOC rows and conservative write evidence.
++
++UM rows: retained src-um-error-code.md; CM rows: src-cm-error-code.md in
++.cache/p5-design/binance-orders. P2 tables/README corrections 357-367 bind
++the same integer to its native listing segment. The oracle is literal here,
++never built from the producer's rejection or clock tables.
++"""
++
++from dataclasses import FrozenInstanceError, replace
++from typing import NoReturn, cast
++
++import pytest
++
++from trader_domain import outcomes
++from trader_domain.contract_family import ContractVenue
++from trader_domain.guard_wire import (
++    FaultPhase,
++    GateOutcome,
++    GateOutcomeKind,
++    GateRefusal,
++    GuardCode,
++    NotReadyReason,
++    RefusalKind,
++    SentAnswer,
++)
++from trader_domain.outcomes import (
++    EXCH_CODE_BY_RULE,
++    WRITE_INDETERMINATE_EXTRA,
++    WRITE_REJECTED_EXTRA,
++    OutcomeClass,
++    TransportPhase,
++    classify_read_outcome,
++    classify_write_outcome,
++)
++from trader_domain.risk_codes import RiskCode
++
++UM = ContractVenue.USD_M
++CM = ContractVenue.COIN_M
++
++# P5 5.6 plus segment-specific DOC equivalents; each row is a separate oracle.
++REJECTIONS = (
++    (UM, (-1111, -4003, -4004, -4005, -4014, -4023, -4131, -4164), RiskCode.REJECTED_FILTER),
++    (UM, (-2018, -2019), RiskCode.REJECTED_MARGIN),
++    (UM, (-2022, -4118), RiskCode.REJECTED_REDUCE_ONLY),
++    (UM, (-4105, -4106, -4107, -4400, -4401, -4140, -4141), RiskCode.SYMBOL_RESTRICTED),
++    (UM, (-4087, -4088, -4109, -4189, -4192, -4402, -4403, -2023), RiskCode.ACCOUNT_RESTRICTED),
++    (
++        UM,
++        (
++            -2010,
++            -2020,
++            -2021,
++            -4120,
++            -4135,
++            -4137,
++            -4138,
++            -4142,
++            -4161,
++            -4183,
++            -4184,
++            -4210,
++            -4211,
++            -5021,
++            -5022,
++            -5024,
++            -5025,
++            -5040,
++            -5047,
++        ),
++        RiskCode.REJECTED_OTHER,
++    ),
++    (CM, (-1111, -4003, -4004, -4005, -4014, -4023, -4113, -4178), RiskCode.REJECTED_FILTER),
++    (CM, (-2018, -2019), RiskCode.REJECTED_MARGIN),
++    (CM, (-2022, -4112), RiskCode.REJECTED_REDUCE_ONLY),
++    (CM, (-4089, -4090, -4189, -4192, -2023), RiskCode.ACCOUNT_RESTRICTED),
++    (
++        CM,
++        (-4087, -4088, -4150, -4196, -4199, -4135, -4137, -4138, -4142, -4120),
++        RiskCode.REJECTED_OTHER,
++    ),
++)
++REJECTION_CASES = tuple(
++    (segment, code, reason) for segment, codes, reason in REJECTIONS for code in codes
++)
++
++
++def _sent(status: int, body: str) -> GateOutcome:
++    return GateOutcome(
++        request_id="wr_1",
++        outcome=GateOutcomeKind.SENT,
++        sent=SentAnswer(status=status, rate_headers={}, body=body, sign_ts=1000),
++        refusal=None,
++        not_ready=None,
++        fault_phase=None,
++    )
++
++
++def _refused(code: GuardCode, kind: RefusalKind, delay: int | None = None) -> GateOutcome:
++    return GateOutcome(
++        request_id="wr_1",
++        outcome=GateOutcomeKind.REFUSED,
++        sent=None,
++        refusal=GateRefusal(code=code, kind=kind, retry_after_ms=delay),
++        not_ready=None,
++        fault_phase=None,
++    )
++
++
++@pytest.mark.parametrize(("segment", "code", "reason"), REJECTION_CASES)
++def test_doc_rejection_rows_need_a_definitive_4xx(
++    segment: ContractVenue,
++    code: int,
++    reason: RiskCode,
++) -> None:
++    result = classify_write_outcome(segment=segment, http_status=400, exchange_code=code)
++    assert result.outcome_class is OutcomeClass.REJECTED
++    assert result.reason_code is reason
++    assert result.exchange_code == code
++    assert result.segment is segment
++    for status in (200, 500, 503):
++        unknown = classify_write_outcome(segment=segment, http_status=status, exchange_code=code)
++        assert unknown.outcome_class is OutcomeClass.INDETERMINATE
++        assert unknown.reason_code is RiskCode.INDETERMINATE
++
++
++@pytest.mark.parametrize("segment", [UM, CM])
++@pytest.mark.parametrize(
++    ("codes", "expected", "reason"),
++    [
++        ((-1001, -1008), OutcomeClass.RETRYABLE_FAILURE, RiskCode.RETRYABLE_FAILURE),
++        ((-1003, -1015), OutcomeClass.RATE_LIMITED, RiskCode.RATE_LIMITED),
++        ((-1002, -1021, -1022, -2014, -2015), OutcomeClass.AUTH_OR_CLOCK, RiskCode.AUTH_OR_CLOCK),
++        ((-1006, -1007, -1016), OutcomeClass.INDETERMINATE, RiskCode.INDETERMINATE),
++        ((-2011, -2013, -4046, -4059), OutcomeClass.STATE_CONFLICT, RiskCode.STATE_CONFLICT),
++    ],
++)
++def test_code_precedes_http_including_rate_status(
++    segment: ContractVenue,
++    codes: tuple[int, ...],
++    expected: OutcomeClass,
++    reason: RiskCode,
++) -> None:
++    for code in codes:
++        for status in (200, 400, 418, 429, 503):
++            result = classify_write_outcome(segment=segment, http_status=status, exchange_code=code)
++            assert result.outcome_class is expected
++            assert result.reason_code is reason
++            assert result.stop_all_requests is (status == 418)
++            assert not result.read_retry_allowed
++
++
++@pytest.mark.parametrize(
++    ("segment", "codes"),
++    [(UM, (-4116, -4117, -5026, -5027, -5043)), (CM, (-4197, -4198))],
++)
++def test_native_modify_conflicts_stay_unknown_to_the_oms(
++    segment: ContractVenue,
++    codes: tuple[int, ...],
++) -> None:
++    for code in codes:
++        result = classify_write_outcome(segment=segment, http_status=400, exchange_code=code)
++        assert result.outcome_class is OutcomeClass.STATE_CONFLICT
++        assert result.reason_code is RiskCode.STATE_CONFLICT
++        assert not result.data_trustworthy
++
++
++@pytest.mark.parametrize(
++    ("segment", "code", "clock"),
++    [
++        (UM, -1021, True),
++        (CM, -1021, True),
++        (UM, -5028, True),
++        (CM, -4188, True),
++        (UM, -4188, False),
++        (CM, -5028, False),
++        (UM, -1022, False),
++        (CM, -2015, False),
++    ],
++)
++def test_native_clock_codes_never_broadcast_between_segments(
++    segment: ContractVenue,
++    code: int,
++    clock: bool,
++) -> None:
++    result = classify_write_outcome(segment=segment, http_status=400, exchange_code=code)
++    assert result.clock_resync_required is clock
++    if code in {-4188, -5028}:
++        assert result.outcome_class is OutcomeClass.INDETERMINATE
++    # Old read semantics intentionally remain unchanged, including -5028.
++    old = classify_read_outcome(http_status=400, exchange_code=code)
++    assert old.clock_resync_required is (code in {-1021, -5028})
++
++
++@pytest.mark.parametrize(
++    ("segment", "codes"),
++    [
++        (UM, (-4089, -4090, -4112, -4113, -4150, -4178, -4196, -4197, -4198, -4199)),
++        (
++            CM,
++            (
++                -4105,
++                -4116,
++                -4117,
++                -4118,
++                -4131,
++                -4140,
++                -4141,
++                -4161,
++                -4164,
++                -4210,
++                -4211,
++                -4400,
++                -4401,
++                -4402,
++                -4403,
++                -5024,
++                -5025,
++                -5026,
++                -5027,
++                -5043,
++            ),
++        ),
++    ],
++)
++def test_foreign_doc_numbers_do_not_inherit_a_known_write_meaning(
++    segment: ContractVenue,
++    codes: tuple[int, ...],
++) -> None:
++    for code in codes:
++        result = classify_write_outcome(segment=segment, http_status=400, exchange_code=code)
++        assert result.outcome_class is OutcomeClass.INDETERMINATE
++
++
++@pytest.mark.parametrize(
++    ("status", "message", "expected"),
++    [
++        (200, None, OutcomeClass.ACCEPTED),
++        (418, None, OutcomeClass.RATE_LIMITED),
++        (429, None, OutcomeClass.RATE_LIMITED),
++        (503, "Service Unavailable.", OutcomeClass.RETRYABLE_FAILURE),
++        (503, "Unknown error, execution status unknown.", OutcomeClass.INDETERMINATE),
++        (503, "anything else", OutcomeClass.INDETERMINATE),
++        (408, None, OutcomeClass.INDETERMINATE),
++        (500, None, OutcomeClass.INDETERMINATE),
++        (204, None, OutcomeClass.INDETERMINATE),
++    ],
++)
++def test_http_only_doc_rows(status: int, message: str | None, expected: OutcomeClass) -> None:
++    result = classify_write_outcome(segment=UM, http_status=status, message=message)
++    assert result.outcome_class is expected
++    assert result.data_trustworthy is (expected is OutcomeClass.ACCEPTED)
++    assert not result.read_retry_allowed
++
++
++@pytest.mark.parametrize("phase", list(TransportPhase))
++def test_transport_fault_is_not_a_read_retry(phase: TransportPhase) -> None:
++    result = classify_write_outcome(segment=UM, fault_phase=phase)
++    assert result.outcome_class is (
++        OutcomeClass.NOT_SENT if phase is TransportPhase.CONNECT else OutcomeClass.INDETERMINATE
++    )
++    assert not result.read_retry_allowed
++    if phase is TransportPhase.CONNECT:
++        assert (
++            classify_read_outcome(fault_phase=phase).outcome_class is OutcomeClass.RETRYABLE_FAILURE
++        )
++
++
++def test_guard_categorical_and_race_preserve_typed_provenance() -> None:
++    categorical = classify_write_outcome(
++        segment=UM,
++        gate_outcome=_refused(GuardCode.RISK_PER_TRADE, RefusalKind.CATEGORICAL),
++    )
++    assert categorical.outcome_class is OutcomeClass.NOT_SENT
++    assert categorical.reason_code is RiskCode.GATE_REFUSED
++    assert categorical.guard_code is GuardCode.RISK_PER_TRADE
++    assert categorical.refusal_kind is RefusalKind.CATEGORICAL
++    assert categorical.retry_after_ms is None
++    race = classify_write_outcome(
++        segment=CM,
++        gate_outcome=_refused(GuardCode.RATE, RefusalKind.RACE, 25),
++    )
++    assert race.outcome_class is OutcomeClass.NOT_SENT
++    assert race.guard_code is GuardCode.RATE
++    assert race.refusal_kind is RefusalKind.RACE
++    assert race.retry_after_ms == 25
++    assert race.reason_code is None
++    assert not race.read_retry_allowed
++
++
++@pytest.mark.parametrize("reason", list(NotReadyReason))
++def test_guard_not_ready_is_zero_sent_without_a_fabricated_clock_probe(
++    reason: NotReadyReason,
++) -> None:
++    gate = GateOutcome(
++        request_id="wr_1",
++        outcome=GateOutcomeKind.NOT_READY,
++        sent=None,
++        refusal=None,
++        not_ready=reason,
++        fault_phase=None,
++    )
++    result = classify_write_outcome(segment=UM, gate_outcome=gate)
++    assert result.outcome_class is OutcomeClass.NOT_SENT
++    assert result.not_ready is reason
++    assert result.reason_code is (
++        RiskCode.SAFEBOX_KEY_MISSING if reason is NotReadyReason.KEY_MISSING else None
++    )
++    assert not result.clock_resync_required
++
++
++@pytest.mark.parametrize("phase", list(FaultPhase))
++def test_native_guard_fault_uses_the_same_send_boundary(phase: FaultPhase) -> None:
++    gate = GateOutcome(
++        request_id="wr_1",
++        outcome=GateOutcomeKind.FAULT,
++        sent=None,
++        refusal=None,
++        not_ready=None,
++        fault_phase=phase,
++    )
++    result = classify_write_outcome(segment=UM, gate_outcome=gate)
++    assert result.outcome_class is (
++        OutcomeClass.NOT_SENT if phase is FaultPhase.CONNECT else OutcomeClass.INDETERMINATE
++    )
++
++
++@pytest.mark.parametrize(
++    "body",
++    [
++        "not JSON",
++        '{"code":200,"code":-2010}',
++        '{"price":NaN}',
++        '{"price":0.1}',
++        "[]",
++        "null",
++        '{"code":true}',
++        '{"code":null}',
++        '{"code":"-2010"}',
++        '{"msg":{}}',
++        '{"msg":null}',
++        '{"status":"REJECTED"}',
++        '{"algoStatus":"REJECTED"}',
++        '{"status":"FUTURE"}',
++        '{"status":{}}',
++        '{"success":false}',
++    ],
++)
++def test_native_sent_unparsed_or_unverified_status_never_grants_success(body: str) -> None:
++    result = classify_write_outcome(segment=UM, gate_outcome=_sent(200, body))
++    assert result.outcome_class is OutcomeClass.INDETERMINATE
++    assert not result.data_trustworthy
++
++
++@pytest.mark.parametrize(
++    "body", ["{}", '{"code":200,"msg":"success"}', '{"status":"NEW"}', '{"algoStatus":"TRIGGERED"}']
++)
++def test_native_sent_success_is_only_acknowledgement(body: str) -> None:
++    result = classify_write_outcome(segment=UM, gate_outcome=_sent(200, body))
++    assert result.outcome_class is OutcomeClass.ACCEPTED
++    assert result.http_status == 200
++    assert not result.read_retry_allowed
++    assert not hasattr(result, "fill")
++    assert not hasattr(result, "snapshot")
++
++
++def test_native_sent_code_and_503_text_keep_documented_precedence() -> None:
++    rejected = classify_write_outcome(
++        segment=CM, gate_outcome=_sent(400, '{"code":-4087,"msg":"arbitrary"}')
++    )
++    assert rejected.reason_code is RiskCode.REJECTED_OTHER
++    retry = classify_write_outcome(segment=UM, gate_outcome=_sent(503, "Service Unavailable."))
++    assert retry.outcome_class is OutcomeClass.RETRYABLE_FAILURE
++    unknown = classify_write_outcome(
++        segment=UM, gate_outcome=_sent(503, '{"code":-999999,"msg":"Service Unavailable."}')
++    )
++    assert unknown.outcome_class is OutcomeClass.INDETERMINATE
++
++
++def test_local_refusal_and_contradictory_evidence() -> None:
++    assert (
++        classify_write_outcome(segment=UM, local_refused=True).outcome_class
++        is OutcomeClass.NOT_SENT
++    )
++    for gate in (_sent(200, "{}"), _refused(GuardCode.RATE, RefusalKind.RACE)):
++        assert (
++            classify_write_outcome(segment=UM, gate_outcome=gate, http_status=200).outcome_class
++            is OutcomeClass.INDETERMINATE
++        )
++        assert (
++            classify_write_outcome(segment=UM, gate_outcome=gate, local_refused=True).outcome_class
++            is OutcomeClass.INDETERMINATE
++        )
++    assert (
++        classify_write_outcome(segment=UM, local_refused=True, message="unexpected").outcome_class
++        is OutcomeClass.INDETERMINATE
++    )
++    assert (
++        classify_write_outcome(
++            segment=UM, fault_phase=TransportPhase.CONNECT, message="unexpected"
++        ).outcome_class
++        is OutcomeClass.INDETERMINATE
++    )
++
++
++def test_forged_wire_parts_and_advice_fail_closed() -> None:
++    valid = _refused(GuardCode.RATE, RefusalKind.RACE)
++    assert valid.refusal is not None
++    for delay in (-1, True, "25"):
++        bad = replace(valid, refusal=replace(valid.refusal, retry_after_ms=cast("int", delay)))
++        assert (
++            classify_write_outcome(segment=UM, gate_outcome=bad).outcome_class
++            is OutcomeClass.INDETERMINATE
++        )
++    forged = _sent(200, "{}")
++    object.__setattr__(forged, "outcome", GateOutcomeKind.REFUSED)
++    assert (
++        classify_write_outcome(segment=UM, gate_outcome=forged).outcome_class
++        is OutcomeClass.INDETERMINATE
++    )
++    assert (
++        classify_write_outcome(segment=UM, gate_outcome=cast("GateOutcome", object())).outcome_class
++        is OutcomeClass.INDETERMINATE
++    )
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("status", True),
++        ("body", None),
++        ("rate_headers", {"x": 1}),
++        ("rate_headers", None),
++        ("sign_ts", True),
++        ("sign_ts", -1),
++    ],
++)
++def test_native_sent_fields_are_revalidated_at_the_classifier_boundary(
++    field: str, value: object
++) -> None:
++    gate = _sent(200, "{}")
++    assert gate.sent is not None
++    object.__setattr__(gate.sent, field, value)
++    assert (
++        classify_write_outcome(segment=UM, gate_outcome=gate).outcome_class
++        is OutcomeClass.INDETERMINATE
++    )
++
++
++@pytest.mark.parametrize(
++    "segment", [ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]
++)
++def test_binance_response_rows_do_not_classify_other_venues(segment: ContractVenue) -> None:
++    for code in (None, -1001, -2019):
++        assert (
++            classify_write_outcome(
++                segment=segment, http_status=200, exchange_code=code
++            ).outcome_class
++            is OutcomeClass.INDETERMINATE
++        )
++    assert (
++        classify_write_outcome(segment=segment, local_refused=True).outcome_class
++        is OutcomeClass.NOT_SENT
++    )
++
++
++def test_write_mapping_is_immutable_and_never_calls_read_classifier(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    def forbidden(**_kwargs: object) -> NoReturn:
++        raise AssertionError("writes must not use the read classifier")
++
++    monkeypatch.setattr(outcomes, "classify_read_outcome", forbidden)
++    result = classify_write_outcome(segment=UM, exchange_code=-5028, http_status=400)
++    assert result.outcome_class is OutcomeClass.INDETERMINATE
++    with pytest.raises(TypeError):
++        EXCH_CODE_BY_RULE["write:accepted"] = RiskCode.REJECTED_OTHER  # type: ignore[index]
++    assert WRITE_INDETERMINATE_EXTRA[UM] == {-1016, -5028}
++    assert WRITE_INDETERMINATE_EXTRA[CM] == {-1016, -4188}
++    assert -4089 not in WRITE_REJECTED_EXTRA[UM]
++    assert -4089 in WRITE_REJECTED_EXTRA[CM]
++    assert tuple(OutcomeClass)[-1] is OutcomeClass.NOT_SENT
++    with pytest.raises(FrozenInstanceError):
++        result.rule = "forged"  # type: ignore[misc]
++
++
++def test_untrusted_text_and_native_codes_never_reach_fixed_messages() -> None:
++    secret = "untrusted arbitrary response text"
++    result = classify_write_outcome(
++        segment=UM, http_status=400, exchange_code=-2019, message=secret
++    )
++    assert result.reason_code is RiskCode.REJECTED_MARGIN
++    assert result.reason_code.message == "The exchange refused the available margin."
++    assert secret not in repr(result)
++    assert "-2019" not in result.reason_code.message
+--- a/tests/unit/execution/test_oms_properties.py
++++ b/tests/unit/execution/test_oms_properties.py
+@@ -0,0 +1,117 @@
++"""P-file 1, OP-4: total write classification with independent success constraints.
++
++No sender, journal or order adoption is simulated by this vocabulary property.
++Cross-book identities and the remaining OMS properties have separate owners.
++"""
++
++import json
++from typing import cast
++
++from hypothesis import event, example, given
++from hypothesis import strategies as st
++
++from trader_domain.contract_family import ContractVenue
++from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, SentAnswer
++from trader_domain.outcomes import OutcomeClass, TransportPhase, classify_write_outcome
++
++_MALFORMED = st.one_of(
++    st.none(),
++    st.booleans(),
++    st.integers(),
++    st.text(max_size=80),
++    st.lists(st.integers(), max_size=3),
++)
++_SEGMENTS = st.one_of(st.sampled_from(list(ContractVenue)), st.text(max_size=20), st.none())
++_RAW_CASES = st.one_of(
++    st.tuples(
++        st.sampled_from([ContractVenue.USD_M, ContractVenue.COIN_M]),
++        st.sampled_from([200, 400, 418, 429, 503]),
++        st.one_of(st.none(), st.integers(), st.sampled_from([200, -2010, -5028, -4188])),
++        st.one_of(st.none(), st.text(max_size=80)),
++        st.none(),
++        st.just(value=False),
++    ),
++    st.tuples(
++        _SEGMENTS,
++        _MALFORMED,
++        _MALFORMED,
++        _MALFORMED,
++        st.one_of(st.none(), st.sampled_from(list(TransportPhase)), st.text(max_size=20)),
++        st.one_of(st.booleans(), st.integers(), st.text(max_size=10)),
++    ),
++)
++
++
++@given(case=_RAW_CASES)
++@example(case=(ContractVenue.USD_M, 200, None, None, None, False))
++@example(case=(ContractVenue.COIN_M, 200, 200, None, None, False))
++@example(case=(ContractVenue.USD_M, 200, -2010, None, None, False))
++def test_op4_raw_classifier_is_total_and_success_requires_clean_http_200(
++    case: tuple[object, object, object, object, object, object],
++) -> None:
++    segment, status, code, message, phase, refused = case
++    result = classify_write_outcome(
++        segment=cast("ContractVenue", segment),
++        http_status=cast("int | None", status),
++        exchange_code=cast("int | None", code),
++        message=cast("str | None", message),
++        fault_phase=cast("TransportPhase | str | None", phase),
++        local_refused=cast("bool", refused),
++    )
++    assert isinstance(result.outcome_class, OutcomeClass)
++    event(result.outcome_class.value)
++    assert not result.read_retry_allowed
++    if result.outcome_class is OutcomeClass.ACCEPTED:
++        assert isinstance(segment, ContractVenue)
++        assert segment in {ContractVenue.USD_M, ContractVenue.COIN_M}
++        assert type(status) is int
++        assert status == 200
++        assert code is None or (type(code) is int and code == 200)
++        assert message is None or isinstance(message, str)
++        assert phase is None
++        assert refused is False
++    if result.outcome_class is OutcomeClass.NOT_SENT:
++        assert status is None
++        assert code is None
++        assert message is None
++        assert (refused is True and phase is None) or (
++            refused is False and isinstance(phase, str) and phase == "CONNECT"
++        )
++
++
++@given(
++    status=st.one_of(_MALFORMED, st.sampled_from([200, 400, 503])),
++    body=st.one_of(
++        st.text(max_size=300),
++        st.sampled_from(["{}", '{"code":200}', '{"code":-2010}', '{"status":"REJECTED"}']),
++    ),
++)
++@example(status=200, body="{}")
++@example(status=200, body='{"code":-2010}')
++@example(status=200, body='{"status":"REJECTED"}')
++def test_op4_native_sent_body_never_turns_parse_uncertainty_into_success(
++    status: object, body: str
++) -> None:
++    gate = GateOutcome(
++        request_id="op4",
++        outcome=GateOutcomeKind.SENT,
++        sent=SentAnswer(status=cast("int", status), rate_headers={}, body=body, sign_ts=1),
++        refusal=None,
++        not_ready=None,
++        fault_phase=None,
++    )
++    result = classify_write_outcome(segment=ContractVenue.USD_M, gate_outcome=gate)
++    assert isinstance(result.outcome_class, OutcomeClass)
++    event(result.outcome_class.value)
++    assert result.outcome_class is not OutcomeClass.NOT_SENT
++    if result.outcome_class is OutcomeClass.ACCEPTED:
++        assert type(status) is int
++        assert status == 200
++        assert result.exchange_code in {None, 200}
++        payload = json.loads(body)
++        assert isinstance(payload, dict)
++        native_code = payload.get("code")
++        assert "code" not in payload or (type(native_code) is int and native_code == 200)
++        assert payload.get("status") != "REJECTED"
++        assert payload.get("algoStatus") != "REJECTED"
++    assert not result.read_retry_allowed
+--- a/tests/unit/exchange_core/test_outcomes.py
++++ b/tests/unit/exchange_core/test_outcomes.py
+@@ -67,6 +67,7 @@
+         "AUTH_OR_CLOCK",
+         "STATE_CONFLICT",
+         "INDETERMINATE",
++        "NOT_SENT",
+     ]
+ 
+ 
+--- a/tests/unit/risk/test_reason_codes.py
++++ b/tests/unit/risk/test_reason_codes.py
+@@ -119,6 +119,30 @@
+     "NTC.SETTLEMENT_BASIS_TWO_LEG",
+     "RISK.INSTRUMENT_DISLOCATED",
+     "RISK.VENUE_POSITION_CAP",
++    "RISK.SYMBOL_LOCKED_MANUAL",
++    "RISK.STOP_LOOSENING_REFUSED",
++    "NTC.MISSING_PROTECTION",
++    "NTC.SYMBOL_FROZEN",
++    "NTC.STOP_LIVE_ACTIVE",
++    "NTC.EMERGENCY_ACTIVE",
++    "NTC.EXCESSIVE_SLIPPAGE",
++    "EXCH.REJECTED_FILTER",
++    "EXCH.REJECTED_MARGIN",
++    "EXCH.REJECTED_REDUCE_ONLY",
++    "EXCH.REJECTED_OTHER",
++    "EXCH.RETRYABLE_FAILURE",
++    "EXCH.RATE_LIMITED",
++    "EXCH.AUTH_OR_CLOCK",
++    "EXCH.STATE_CONFLICT",
++    "EXCH.INDETERMINATE",
++    "EXCH.SYMBOL_RESTRICTED",
++    "EXCH.ACCOUNT_RESTRICTED",
++    "MODE.WIND_DOWN_REDUCE_ONLY",
++    "EXCH.GATE_REFUSED",
++    "NTC.GATE_DOWN",
++    "NTC.SAFEBOX_KEY_MISSING",
++    "NTC.GUARD_BACKSTOP",
++    "NTC.RELAY_PATH",
+ )
+ """The catalogue as of task R2 (2026-10-15) and the multi-venue task MV1 (2026-10-16).
+ Append-only: a later phase adds at the end."""
+@@ -126,7 +150,7 @@
+     PINNED.index("RISK.UNDERLYING_HELD_ON_OTHER_VENUE") : PINNED.index("NTC.GUARD_UNAVAILABLE")
+ ]
+ 
+-CODE_RE: Final = re.compile(r"^(RISK|NTC|MODE|SYS)\.[A-Z][A-Z0-9_]*$")
++CODE_RE: Final = re.compile(r"^(RISK|NTC|MODE|SYS|EXCH)\.[A-Z][A-Z0-9_]*$")
+ GLOSSARY: Final = PROJECT_ROOT / "docs" / "GLOSSARY.md"
+ SECTION_START: Final = "### 2.12 Reason codes, tool statuses, outcome classes"
+ SECTION_END: Final = "### 2.13 Id formats"
+@@ -183,6 +207,7 @@
+         *_row_codes("RISK"),
+         *_row_codes("MODE"),
+         *_row_codes("SYS"),
++        *_row_codes("EXCH"),
+         *_phase_4_rows(),
+     }
+ 
+@@ -263,17 +288,55 @@
+ 
+ 
+ def test_kr1_codes_append_with_their_required_kinds_and_keep_older_meanings() -> None:
+-    assert tuple(RiskCode)[-5:] == (
++    codes = tuple(RiskCode)
++    start = codes.index(RiskCode.SETTLEMENT_BASIS_EXTREME)
++    assert codes[start : start + 5] == (
+         RiskCode.SETTLEMENT_BASIS_EXTREME,
+         RiskCode.SETTLEMENT_FX_UNKNOWN,
+         RiskCode.SETTLEMENT_BASIS_TWO_LEG,
+         RiskCode.INSTRUMENT_DISLOCATED,
+         RiskCode.VENUE_POSITION_CAP,
+     )
+-    for code in tuple(RiskCode)[-5:-1]:
++    for code in codes[start : start + 4]:
+         assert CODE_KINDS[code] == REJECT
+     assert CODE_KINDS[RiskCode.VENUE_POSITION_CAP] == frozenset({CodeKind.R, CodeKind.C})
+     assert CODE_KINDS[RiskCode.ACCOUNT_MODE_UNSUPPORTED] == REJECT
++
++
++def test_e1_codes_append_after_kr1_without_reinterpreting_prior_catalogues() -> None:
++    codes = tuple(RiskCode)
++    start = codes.index(RiskCode.SYMBOL_LOCKED_MANUAL)
++    expected = (
++        "RISK.SYMBOL_LOCKED_MANUAL",
++        "RISK.STOP_LOOSENING_REFUSED",
++        "NTC.MISSING_PROTECTION",
++        "NTC.SYMBOL_FROZEN",
++        "NTC.STOP_LIVE_ACTIVE",
++        "NTC.EMERGENCY_ACTIVE",
++        "NTC.EXCESSIVE_SLIPPAGE",
++        "EXCH.REJECTED_FILTER",
++        "EXCH.REJECTED_MARGIN",
++        "EXCH.REJECTED_REDUCE_ONLY",
++        "EXCH.REJECTED_OTHER",
++        "EXCH.RETRYABLE_FAILURE",
++        "EXCH.RATE_LIMITED",
++        "EXCH.AUTH_OR_CLOCK",
++        "EXCH.STATE_CONFLICT",
++        "EXCH.INDETERMINATE",
++        "EXCH.SYMBOL_RESTRICTED",
++        "EXCH.ACCOUNT_RESTRICTED",
++        "MODE.WIND_DOWN_REDUCE_ONLY",
++        "EXCH.GATE_REFUSED",
++        "NTC.GATE_DOWN",
++        "NTC.SAFEBOX_KEY_MISSING",
++        "NTC.GUARD_BACKSTOP",
++        "NTC.RELAY_PATH",
++    )
++    assert codes[start - 1] is RiskCode.VENUE_POSITION_CAP
++    assert tuple(code.value for code in codes[start:]) == expected
++    for code in codes[start:]:
++        assert CODE_KINDS[code] == REJECT
++    assert tuple(domain.value for domain in CodeDomain) == ("NTC", "RISK", "MODE", "SYS", "EXCH")
+ 
+ 
+ # --- C6 to C8: GLOSSARY 2.12 in both directions --------------------------------------------------

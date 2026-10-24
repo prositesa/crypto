@@ -1,0 +1,133 @@
+{
+  "status": "SOURCE_FROZEN_STATIC_ONLY_NATIVE_PENDING_ROOT_CHECKPOINT",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "claim": "80fc5f149c4f70e44b3cfed9ddd6b9bc96a1786b; sync95700 EXIT0",
+  "paths": {
+    "src/trader_domain/outcomes.py": "ec331c7105fa2c7c3c88011fafd46028028502a958f1a555264f826b24c40bd9",
+    "src/trader_domain/risk_codes.py": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+    "tests/unit/execution/test_write_outcome.py": "b08e6d35fade7132f416c0c54abbcd2d893fcb0c61af0610b454bd284f0403a1",
+    "tests/unit/execution/test_oms_properties.py": "011c2e395537b71ba4dba9816510b91e5d2d4c47915173f516a3d3e02025e63d",
+    "tests/unit/exchange_core/test_outcomes.py": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+    "tests/unit/risk/test_reason_codes.py": "d8eda39faa4fd61dbb9a3fd6ff6961345d9716f33f3f3d3b3c9361768b38b89d"
+  },
+  "preimages": {
+    "src/trader_domain/outcomes.py": "bf6c073d636ae9f22a601ec15b794cd34bb0496bf3019ac573fc1515e466ab57",
+    "src/trader_domain/risk_codes.py": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "tests/unit/execution/test_write_outcome.py": null,
+    "tests/unit/execution/test_oms_properties.py": null,
+    "tests/unit/exchange_core/test_outcomes.py": "bef43ee1fc5a0356377411e7a9bbad0db75bc89346dcb644faba8dc24553b62b",
+    "tests/unit/risk/test_reason_codes.py": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046"
+  },
+  "preservation": {
+    "all_old_read_definitions_ast_exact": [
+      "TransportPhase",
+      "ClassifiedOutcome",
+      "ExchangeReadError",
+      "_is_plain_int",
+      "_is_text",
+      "_indeterminate",
+      "_in_rejected_family",
+      "_fault_outcome",
+      "_code_outcome",
+      "_status_outcome",
+      "_input_problem",
+      "_response_outcome",
+      "classify_read_outcome"
+    ],
+    "all_old_read_tables_ast_exact": [
+      "AUTH_OR_CLOCK_CODES",
+      "CLOCK_RESYNC_CODES",
+      "EXCHANGE_SUCCESS_CODE",
+      "HTTP_CLIENT_ERROR_FIRST",
+      "HTTP_CLIENT_ERROR_LAST",
+      "HTTP_MAX_STATUS",
+      "HTTP_MIN_STATUS",
+      "HTTP_OK",
+      "HTTP_REQUEST_TIMEOUT",
+      "HTTP_SERVICE_UNAVAILABLE",
+      "HTTP_TEAPOT_BAN",
+      "HTTP_TOO_MANY_REQUESTS",
+      "INDETERMINATE_CODES",
+      "RATE_LIMITED_CODES",
+      "REJECTED_CODES",
+      "REJECTED_RANGES",
+      "RETRYABLE_CODES",
+      "STATE_CONFLICT_CODES",
+      "_CLASS_BY_CODE",
+      "_SERVICE_UNAVAILABLE_TEXT",
+      "_UNKNOWN_ERROR_PREFIX"
+    ],
+    "outcome_enum": {
+      "old_members": 7,
+      "new_members": 8,
+      "prefix_exact": true,
+      "old_methods_exact": []
+    },
+    "code_enums": {
+      "CodeDomain": {
+        "old_members": 4,
+        "new_members": 5,
+        "prefix_exact": true,
+        "old_methods_exact": []
+      },
+      "RiskCode": {
+        "old_members": 92,
+        "new_members": 116,
+        "prefix_exact": true,
+        "old_methods_exact": [
+          "catalogue_index",
+          "domain",
+          "message"
+        ]
+      }
+    },
+    "old_message_values_and_order_exact": 92,
+    "old_read_test_defs_exact_except_single_catalogue_literal_append": 32,
+    "old_read_test_data_assignments_exact": true,
+    "old_reason_test_defs_exact_except_documented_EXCH_and_KR1_anchor": 23,
+    "KR1_original_five_literals_loop_kind_assertions_and_last_two_assertions_exact": true,
+    "KR1_tail_replaced_with_anchored_five_slice_only": true,
+    "PINNED_old_prefix_exact_new24": true
+  },
+  "write_contract": {
+    "record": "ClassifiedWriteOutcome(ClassifiedOutcome)",
+    "old_base_fields_unchanged": true,
+    "new_fields_all_keyword_only_defaults": [
+      "segment",
+      "reason_code",
+      "needs_clock_resync",
+      "guard_code",
+      "refusal_kind",
+      "retry_after_ms",
+      "not_ready"
+    ],
+    "raw_integer_field": "exchange_code",
+    "fixed_reason_field": "reason_code",
+    "no_read_classifier_reuse": true,
+    "no_automatic_retry_authority": true,
+    "typed_gate_provenance": true,
+    "segment_corrections": [
+      "DAPI-4188 timestamp unknown+resync",
+      "DAPI-4087/4088 invalid pair/time",
+      "DAPI-4089/4090 permission",
+      "no FAPI-only broadcast"
+    ],
+    "HTTP200_negative_REJECTED_unverified": "INDETERMINATE; no no-fill/adoption inference",
+    "relay_path": "reserved catalogue wording only; no runtime availability claim"
+  },
+  "native_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-outcomes\\final\\native-selection.json",
+    "sha256": "49a86e30c6bfb290c68223bf87785a16f14f0f4d7fea944a695458ae085a1c9f"
+  },
+  "native_tests_executed": 0,
+  "not_full_E1_acceptance": [
+    "E0 integration/gate",
+    "models/ports separately owned",
+    "cross-book property and remaining E1 duties",
+    "actual native/thorough results pending"
+  ],
+  "root_glossary": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\docs\\GLOSSARY.md",
+    "sha256": "4f4f7df866a316d67cad66a5e28ecc77219ebad648b878e42f00ef5b1fe4386e"
+  }
+}

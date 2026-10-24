@@ -1,0 +1,70 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_exchange_percent_price_band_includes_both_exact_endpoints[95-94] _____
+
+price = '95', stop = '94'
+
+    @pytest.mark.parametrize(("price", "stop"), [("95", "94"), ("105", "99")])
+    def test_exchange_percent_price_band_includes_both_exact_endpoints(price: str, stop: str) -> None:
+        # mark=100, PERCENT_PRICE multipliers .95 and 1.05, tick=.01.
+        case = _intent(
+            _case(),
+            entry_price=price,
+            protection={
+                "stop": {"trigger_price": stop, "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+>       answer = _approved(case)
+                 ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_boundaries.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _approved(case: FamilyCase) -> GateAnswer:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_boundaries.py:44: AssertionError
+____ test_exchange_percent_price_band_includes_both_exact_endpoints[105-99] ____
+
+price = '105', stop = '99'
+
+    @pytest.mark.parametrize(("price", "stop"), [("95", "94"), ("105", "99")])
+    def test_exchange_percent_price_band_includes_both_exact_endpoints(price: str, stop: str) -> None:
+        # mark=100, PERCENT_PRICE multipliers .95 and 1.05, tick=.01.
+        case = _intent(
+            _case(),
+            entry_price=price,
+            protection={
+                "stop": {"trigger_price": stop, "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+>       answer = _approved(case)
+                 ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_boundaries.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _approved(case: FamilyCase) -> GateAnswer:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_boundaries.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints[95-94]
+FAILED tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints[105-99]
+2 failed in 0.37s

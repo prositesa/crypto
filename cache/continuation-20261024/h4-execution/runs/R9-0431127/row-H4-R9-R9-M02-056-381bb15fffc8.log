@@ -1,0 +1,39 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap _____
+
+    def test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap() -> None:
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        limits = make_limits({"risk.limits.max_coin_collateral_fraction": D(".51")})
+        pools = (
+            make_pool(wallet_balance=D(5000), margin_balance=D(5000), available_balance=D(100)),
+            make_pool(
+                venue=ContractVenue.COIN_M,
+                asset="BTC",
+                wallet_balance=D(".05"),
+                margin_balance=D(".05"),
+                available_balance=D(".05"),
+            ),
+        )
+        case = family_case(spec, price=D(100000), notional=D(200), limits=limits, pools=pools)
+        # D=5,000, allowance=5,100, room=100, equal to the paying pool's room.
+        assert Fraction(".51") * 10000 - Fraction(".05") * 100000 == 100
+>       answer = _approved(case)
+                 ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_boundaries.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _approved(case: FamilyCase) -> GateAnswer:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='48bf8eb545520fd141919e1e130bca007ac0741cb26d48857f28a6dd101df8cc', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='db0b4324bfcf1db9f27e08db6d77f1c9fbece9a40bf03db81dde49ad417aa704', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='dd926ccf14c66c9644ab7b04bb7c9f39450c32357bc3eecd85aa2d31e10b3ad2', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_boundaries.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap
+1 failed in 0.27s

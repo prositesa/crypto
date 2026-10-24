@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.383" timestamp="2026-10-24T04:33:52.942396+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_execution_caps" name="test_fresh_measured_impact_can_only_lower_the_order_size" time="0.026"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='7df26c490e0c8c57bb165dcc2499b045559a470554bcfba96811fb2b8250510b', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_fresh_measured_impact_can_only_lower_the_order_size() -&gt; None:
+        case = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100))
+        intent, inputs, limits, state, derived, policy = case
+        market = inputs.markets[0]
+        impact = PriceImpact(fraction_per_million_notional=D(25), window_s=60, as_of_utc_ns=NOW_UTC_NS)
+        market = market.model_copy(
+            update={"liquidity": market.liquidity.model_copy(update={"impact": impact})}
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        max_move = Fraction(policy.entry_slippage_bps) / 10000
+        assert Fraction(".800") * 100 * 25 / 1000000 == max_move
+        assert Fraction(".801") * 100 * 25 / 1000000 &gt; max_move
+&gt;       _assert_quantity(
+            (intent, inputs, limits, state, derived, policy), ".800", RiskCode.DEPTH_TOO_THIN
+        )
+
+tests/unit/risk/test_engine_execution_caps.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '.800', binding = &lt;RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'&gt;
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -&gt; GateAnswer:
+        answer = evaluate(*case)
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='7df26c490e0c8c57bb165dcc2499b045559a470554bcfba96811fb2b8250510b', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_execution_caps.py:57: AssertionError</failure></testcase></testsuite></testsuites>

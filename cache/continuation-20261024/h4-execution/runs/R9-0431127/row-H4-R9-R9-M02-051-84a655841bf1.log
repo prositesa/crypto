@@ -1,0 +1,59 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_quantity_search_never_revisits_a_candidate_at_one_leverage ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76969fc37360>
+
+    def test_quantity_search_never_revisits_a_candidate_at_one_leverage(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        original = _EntryCase._fences
+        visited: set[tuple[Decimal, int]] = set()
+    
+        def observe(case: _EntryCase, quantity: Decimal, leverage: int) -> None:
+            candidate = quantity, leverage
+            # Search shrinks an integer interval after every real evaluation.
+            # A repeated point means no progress, rather than another cap value.
+            assert candidate not in visited, "quantity search revisited a converged interval"
+            visited.add(candidate)
+            original(case, quantity, leverage)
+    
+        monkeypatch.setattr(_EntryCase, "_fences", observe)
+>       answer = _approved(_case())
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_boundaries.py:454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_boundaries.py:43: in _approved
+    answer = evaluate(*case)
+             ^^^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:978: in evaluate
+    return _evaluate_increasing(
+src/trader_domain/risk_evaluate.py:1172: in _evaluate_increasing
+    return _entry(intent, inputs, limits, state, derived, policy, gates, aggregate=aggregate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:3992: in _entry
+    return case.answer(case.search())
+                       ^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:3600: in search
+    sized = self._sized_at(leverage)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:3627: in _sized_at
+    self._fences(quantity, leverage)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = <trader_domain.risk_evaluate._EntryCase object at 0x76969f85a900>
+quantity = Decimal('1.000'), leverage = 1
+
+    def observe(case: _EntryCase, quantity: Decimal, leverage: int) -> None:
+        candidate = quantity, leverage
+        # Search shrinks an integer interval after every real evaluation.
+        # A repeated point means no progress, rather than another cap value.
+>       assert candidate not in visited, "quantity search revisited a converged interval"
+E       AssertionError: quantity search revisited a converged interval
+E       assert (Decimal('1.000'), 1) not in {(Decimal('1.000'), 1)}
+
+tests/unit/risk/test_engine_boundaries.py:449: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_quantity_search_never_revisits_a_candidate_at_one_leverage
+1 failed in 0.41s

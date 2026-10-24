@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[bound-3000000000-True]",
+   "kind": "failed",
+   "fingerprint": "986976fa1b2e8dd47b9ca5f1420dfde6521bc40741fa3eb87f21847f6b68819d",
+   "lines": [
+    "E           AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E           assert None is not None",
+    "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge _
+
+    def test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge() -> None:
+        limits = make_limits({"risk.limits.max_coin_collateral_fraction": D(".4")})
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        long_case = family_case(
+            spec, price=D(100000), notional=D(100), pools=_collateral_wallets(), limits=limits
+        )
+        rejected = evaluate(*long_case)
+        assert rejected.verdict.decision is VerdictDecision.REJECTED
+>       assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E       AssertionError: assert (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,) == (<RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,)
+E         
+E         At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,
+E         +     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,
+E           )
+
+tests/unit/risk/test_families.py:173: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+1 failed in 0.30s

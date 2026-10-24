@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[exchange_max]",
+   "kind": "failed",
+   "fingerprint": "353db6699e42618c31e9a86daca565d9e006801e8dab846a0a67f82288ac49bf",
+   "lines": [
+    "E       AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>",
+    "E        +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIM",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode."
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[book_cap]",
+   "kind": "failed",
+   "fingerprint": "77342c37df1f91bf3a8a28d22a4fcb4bdcfdc1ad012b133387028365712f16c2",
+   "lines": [
+    "E       AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>",
+    "E        +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIM",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode."
+   ]
+  }
+ ],
+ "skips": {}
+}

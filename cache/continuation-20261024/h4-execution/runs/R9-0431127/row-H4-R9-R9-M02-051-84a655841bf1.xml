@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.368" timestamp="2026-10-24T04:34:35.495937+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_quantity_search_never_revisits_a_candidate_at_one_leverage" time="0.009"><failure message="AssertionError: quantity search revisited a converged interval&#10;assert (Decimal('1.000'), 1) not in {(Decimal('1.000'), 1)}">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x76969fc37360&gt;
+
+    def test_quantity_search_never_revisits_a_candidate_at_one_leverage(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        original = _EntryCase._fences
+        visited: set[tuple[Decimal, int]] = set()
+    
+        def observe(case: _EntryCase, quantity: Decimal, leverage: int) -&gt; None:
+            candidate = quantity, leverage
+            # Search shrinks an integer interval after every real evaluation.
+            # A repeated point means no progress, rather than another cap value.
+            assert candidate not in visited, "quantity search revisited a converged interval"
+            visited.add(candidate)
+            original(case, quantity, leverage)
+    
+        monkeypatch.setattr(_EntryCase, "_fences", observe)
+&gt;       answer = _approved(_case())
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_boundaries.py:454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_boundaries.py:43: in _approved
+    answer = evaluate(*case)
+             ^^^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:978: in evaluate
+    return _evaluate_increasing(
+src/trader_domain/risk_evaluate.py:1172: in _evaluate_increasing
+    return _entry(intent, inputs, limits, state, derived, policy, gates, aggregate=aggregate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:3992: in _entry
+    return case.answer(case.search())
+                       ^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:3600: in search
+    sized = self._sized_at(leverage)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:3627: in _sized_at
+    self._fences(quantity, leverage)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = &lt;trader_domain.risk_evaluate._EntryCase object at 0x76969f85a900&gt;
+quantity = Decimal('1.000'), leverage = 1
+
+    def observe(case: _EntryCase, quantity: Decimal, leverage: int) -&gt; None:
+        candidate = quantity, leverage
+        # Search shrinks an integer interval after every real evaluation.
+        # A repeated point means no progress, rather than another cap value.
+&gt;       assert candidate not in visited, "quantity search revisited a converged interval"
+E       AssertionError: quantity search revisited a converged interval
+E       assert (Decimal('1.000'), 1) not in {(Decimal('1.000'), 1)}
+
+tests/unit/risk/test_engine_boundaries.py:449: AssertionError</failure></testcase></testsuite></testsuites>

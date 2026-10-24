@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.252" timestamp="2026-10-24T04:34:32.580845+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_families" name="test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge" time="0.013"><failure message="AssertionError: assert (&lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt;,) == (&lt;RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt; != &lt;RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'&gt;,&#10;  +     &lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt;,&#10;    )">def test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge() -&gt; None:
+        limits = make_limits({"risk.limits.max_coin_collateral_fraction": D(".4")})
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        long_case = family_case(
+            spec, price=D(100000), notional=D(100), pools=_collateral_wallets(), limits=limits
+        )
+        rejected = evaluate(*long_case)
+        assert rejected.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E       AssertionError: assert (&lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt;,) == (&lt;RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt; != &lt;RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'&gt;,
+E         +     &lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt;,
+E           )
+
+tests/unit/risk/test_families.py:173: AssertionError</failure></testcase></testsuite></testsuites>

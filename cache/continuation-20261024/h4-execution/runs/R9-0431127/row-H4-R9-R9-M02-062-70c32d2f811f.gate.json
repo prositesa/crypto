@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_trade_and_funding_budget_includes_exact_equality",
+   "kind": "failed",
+   "fingerprint": "bd36d63170ce3d3b25068d5a876586b9dee654241d3c23f235d4e644899920c5",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = FenceRiskResult(loss_usd=Decimal('1.29105200'), notional_usd=Decimal('98.00000000'), budget_usd=Decimal('1.29105200'), allowed=False).allowed"
+   ]
+  }
+ ],
+ "skips": {}
+}

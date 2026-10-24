@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.288" timestamp="2026-10-24T04:33:32.058932+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_registered_authority_now_must_precede_deadline_by_one_nanosecond[1-True]" time="0.021" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_registered_authority_now_must_precede_deadline_by_one_nanosecond[0-False]" time="0.018"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">delta = 0, allowed = False
+
+    @pytest.mark.parametrize(("delta", "allowed"), [(1, True), (0, False), (-1, False)])
+    def test_registered_authority_now_must_precede_deadline_by_one_nanosecond(
+        delta: int, *, allowed: bool
+    ) -&gt; None:
+        _, inputs, limits, state, derived, policy = _case("none", D(100))
+        assert policy.guard is not None
+        expiry = inputs.now_utc_ns + policy.authority_margin_ns + delta
+        intent = make_intent(
+            entry_price="100",
+            invalidation_price=None,
+            sizing={"basis": "NOTIONAL_FRACTION", "value": "0.01"},
+            authority_valid_until_utc_ns=expiry,
+            protection={
+                "stop": {"trigger_price": "99", "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+        assert intent.authority_ref is not None
+        authority = RegisteredAuthority(
+            kind=AuthorityKind.PLAN,
+            symbols=(intent.symbol,),
+            families=(),
+            excluded_symbols=(),
+            exclude_venues=(),
+            sides=(AuthoritySide.LONG,),
+            size_factor=D(1),
+            valid_until_utc_ns=expiry,
+        )
+        policy = replace(
+            policy,
+            guard=replace(policy.guard, registered_authorities={intent.authority_ref: authority}),
+        )
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        if allowed:
+            assert answer.approval is not None, answer.verdict.reason_codes
+            assert answer.approval.quantity == D(1)
+        else:
+            assert answer.approval is None
+&gt;           assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E           AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E             
+E             At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E             
+E             Full diff:
+E               (
+E             -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E             +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E               )
+
+tests/unit/risk/test_engine_mutation_guards.py:261: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_registered_authority_now_must_precede_deadline_by_one_nanosecond[-1-False]" time="0.008" /></testsuite></testsuites>

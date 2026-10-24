@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]",
+   "kind": "failed",
+   "fingerprint": "3efabaa5db899b3dcb6d3155a76c0ffcd61fbaa00d81434c07822dd0a3a41c7d",
+   "lines": [
+    "E       AssertionError: (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,), binding_constraint=None, approved_quantity=None, approved_"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979]",
+   "kind": "failed",
+   "fingerprint": "b1094914444b6ec412b56508e613744ce272f883989fd4b2e8cb47ffe2953f38",
+   "lines": [
+    "E       AssertionError: (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,), binding_constraint=None, approved_quantity=None, approved_"
+   ]
+  }
+ ],
+ "skips": {}
+}

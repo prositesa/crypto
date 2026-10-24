@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]",
+   "kind": "failed",
+   "fingerprint": "9f8c2ceb2c1fda57318c038f5aef70a09dc3617d49d9b28a793895c630567348",
+   "lines": [
+    "E           AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)",
+    "E",
+    "E             At index 0 diff: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,",
+    "E             +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,",
+    "E               )"
+   ]
+  }
+ ],
+ "skips": {}
+}

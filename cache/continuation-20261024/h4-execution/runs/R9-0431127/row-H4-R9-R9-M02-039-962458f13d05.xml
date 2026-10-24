@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="15" time="0.453" timestamp="2026-10-24T04:34:05.049325+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[-1-mark]" time="0.024" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[-1-funding]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[-1-volume]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[-1-depth]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[-1-impact]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[0-mark]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[0-funding]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[0-volume]" time="0.008"><failure message="AssertionError: (&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='355842fb9531729786d0d391001d9ccefdd999e359c7d353c07d08cdc8648e7c', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='6072786065d9be7318bd8a381c4c9a43db87a356dd18b01444f3bf52ef21b168', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">field = 'volume', offset = 0
+
+    @pytest.mark.parametrize("field", ["mark", "funding", "volume", "depth", "impact"])
+    @pytest.mark.parametrize("offset", [-1, 0, 1])
+    def test_input_freshness_includes_the_exact_age_limit(field: str, offset: int) -&gt; None:
+        intent, inputs, limits, state, derived, policy = _case()
+        market = inputs.markets[0]
+        age_limit = (
+            policy.max_guard_age_ns if field == "funding" else policy.book_terms.max_price_age_ns
+        )
+        if field == "depth":
+            assert policy.gate_policy is not None
+            age_limit = min(age_limit, policy.gate_policy.depth_snapshot_max_age_ns)
+        at = NOW_UTC_NS - age_limit - offset
+        expected_quantity = D(1)
+        if field == "mark":
+            assert market.mark is not None
+            market = market.model_copy(
+                update={"mark": market.mark.model_copy(update={"as_of_utc_ns": at})}
+            )
+        elif field == "funding":
+            policy = replace(
+                policy, funding=(policy.funding[0].model_copy(update={"as_of_utc_ns": at}),)
+            )
+        elif field == "volume":
+            limits = make_limits({"risk.limits.max_notional_share_of_volume_24h": D(".000015")})
+            volume = VolumeSample(quote_volume_24h=D(5000000), as_of_utc_ns=at)
+            market = market.model_copy(
+                update={"liquidity": market.liquidity.model_copy(update={"volume": volume})}
+            )
+            expected_quantity = D(".750")
+        elif field == "depth":
+            assert market.liquidity.depth is not None
+            depth = market.liquidity.depth.model_copy(
+                update={"ask_notional": D(750), "as_of_utc_ns": at}
+            )
+            market = market.model_copy(
+                update={"liquidity": market.liquidity.model_copy(update={"depth": depth})}
+            )
+            expected_quantity = D(".750")
+        else:
+            impact = PriceImpact(fraction_per_million_notional=D(25), window_s=60, as_of_utc_ns=at)
+            market = market.model_copy(
+                update={"liquidity": market.liquidity.model_copy(update={"impact": impact})}
+            )
+            expected_quantity = D(1) if offset &gt; 0 else D(".800")
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        case = intent, inputs, limits, state, derived, policy
+        if offset &gt; 0 and field != "impact":
+            answer = evaluate(*case)
+            expected = (
+                RiskCode.LIQUIDITY_UNKNOWN if field in {"volume", "depth"} else RiskCode.CALC_FAILURE
+            )
+            assert answer.verdict.reason_codes == (expected,)
+            assert answer.approval is None
+        else:
+&gt;           answer = _approved(case)
+                     ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_boundaries.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _approved(case: FamilyCase) -&gt; GateAnswer:
+        answer = evaluate(*case)
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='355842fb9531729786d0d391001d9ccefdd999e359c7d353c07d08cdc8648e7c', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='6072786065d9be7318bd8a381c4c9a43db87a356dd18b01444f3bf52ef21b168', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_boundaries.py:44: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[0-depth]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[0-impact]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[1-mark]" time="0.006" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[1-funding]" time="0.006" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[1-volume]" time="0.006" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[1-depth]" time="0.006" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_input_freshness_includes_the_exact_age_limit[1-impact]" time="0.019" /></testsuite></testsuites>

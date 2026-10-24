@@ -1,0 +1,64 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False] _
+
+wallet = '1', allowed = False
+
+    @pytest.mark.parametrize(("wallet", "allowed"), [("1", False), ("5", True)])
+    def test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin(
+        wallet: str,
+        *,
+        allowed: bool,
+    ) -> None:
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL).model_copy(
+            update={"max_qty": D(1), "market_max_qty": D(1)}
+        )
+        held = make_position(
+            quantity=D(1),
+            entry_price=D(100),
+            stop_price=D(99),
+            leverage=20,
+            isolated_wallet=D(wallet),
+            liquidation_price=D("99.5"),
+        )
+        limits = make_limits(
+            {
+                "risk.limits.max_leverage": 20,
+                family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
+                "risk.limits.min_liq_distance_fraction": D(".01"),
+            }
+        )
+        intent, inputs, limits, state, derived, policy = family_case(
+            spec, price=D(100), notional=D(1000), positions=(held,), limits=limits
+        )
+        intent = TradeIntent.model_validate(
+            {**intent.model_dump(mode="json"), "action": "ADD", "trade_ref": TRADE_ID, "leg": 1}
+        )
+        # An ADD of one unit deposits 100/20=5 USD. Previously posted margin is
+        # the observed wallet, not the five USD originally posted at entry.
+        actual_wallet = Fraction(wallet) + Fraction(100, 20)
+        lp = (Fraction(2 * 100) - actual_wallet) / (2 * (1 - Fraction(5, 1000)))
+        assert ((100 - lp) / 100 >= Fraction(4, 100)) is allowed
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        if allowed:
+            assert answer.approval is not None, answer.verdict.reason_codes
+            assert answer.approval.quantity == D(1)
+            assert answer.approval.target_leverage == held.leverage == 20
+            assert verify_approval(intent, inputs, limits, state, derived, policy, answer)
+        else:
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+>           assert answer.verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,)
+E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E             
+E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,
+E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               )
+
+tests/unit/risk/test_families.py:369: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]
+1 failed in 0.33s

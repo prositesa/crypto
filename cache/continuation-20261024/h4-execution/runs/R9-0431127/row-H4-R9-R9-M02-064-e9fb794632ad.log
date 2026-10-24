@@ -1,0 +1,82 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980] _
+
+maintenance = '.006', quantity = '.980'
+
+    @pytest.mark.parametrize(("maintenance", "quantity"), [(".006", ".980"), (".005", ".979")])
+    def test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap(
+        maintenance: str, quantity: str
+    ) -> None:
+        intent, inputs, limits, state, derived, policy = _case("none", D(98))
+        intent = intent.model_copy(update={"leverage_request": 1})
+        assert policy.guard_leverage is not None
+        tiers = (
+            BracketTier(floor=ZERO, cap=D(196), maint_margin_ratio=D(".005"), cum=ZERO, max_leverage=1),
+            BracketTier(
+                floor=D(196), cap=D("1e12"), maint_margin_ratio=D(".006"), cum=ZERO, max_leverage=1
+            ),
+        )
+        table = inputs.brackets[0].model_copy(update={"tiers": tiers})
+        inputs = inputs.model_copy(update={"brackets": (table,)})
+        policy = replace(
+            policy,
+            guard_leverage=policy.guard_leverage.model_copy(
+                update={
+                    "m_eff": D(maintenance),
+                    "max_leverage": 1,
+                    "bracket_sha256": canonical_sha256(table.model_dump()),
+                }
+            ),
+        )
+        # At q=.980, L=1: N*(1+1/L)=196, exactly the second tier's floor.
+        assert Fraction(".980") * 100 * (1 + Fraction(1, 1)) == 196
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='c330091d4cfd8a6d19aa7e0847edcd3535c0694b556f8f933ae816d6378df6a3', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='067d7a31d40cb91d776a82d2b74ce68dfa21b95c44a51b55fb1de18689752d41', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_mutation_guards.py:292: AssertionError
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979] _
+
+maintenance = '.005', quantity = '.979'
+
+    @pytest.mark.parametrize(("maintenance", "quantity"), [(".006", ".980"), (".005", ".979")])
+    def test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap(
+        maintenance: str, quantity: str
+    ) -> None:
+        intent, inputs, limits, state, derived, policy = _case("none", D(98))
+        intent = intent.model_copy(update={"leverage_request": 1})
+        assert policy.guard_leverage is not None
+        tiers = (
+            BracketTier(floor=ZERO, cap=D(196), maint_margin_ratio=D(".005"), cum=ZERO, max_leverage=1),
+            BracketTier(
+                floor=D(196), cap=D("1e12"), maint_margin_ratio=D(".006"), cum=ZERO, max_leverage=1
+            ),
+        )
+        table = inputs.brackets[0].model_copy(update={"tiers": tiers})
+        inputs = inputs.model_copy(update={"brackets": (table,)})
+        policy = replace(
+            policy,
+            guard_leverage=policy.guard_leverage.model_copy(
+                update={
+                    "m_eff": D(maintenance),
+                    "max_leverage": 1,
+                    "bracket_sha256": canonical_sha256(table.model_dump()),
+                }
+            ),
+        )
+        # At q=.980, L=1: N*(1+1/L)=196, exactly the second tier's floor.
+        assert Fraction(".980") * 100 * (1 + Fraction(1, 1)) == 196
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='c330091d4cfd8a6d19aa7e0847edcd3535c0694b556f8f933ae816d6378df6a3', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='3d2682397cbbaee3305de980d389dfb969c810c27265271016d6b2eb88963acd', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_mutation_guards.py:292: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979]
+2 failed in 0.47s

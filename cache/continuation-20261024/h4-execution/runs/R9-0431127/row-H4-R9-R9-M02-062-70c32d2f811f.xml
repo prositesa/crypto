@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.399" timestamp="2026-10-24T04:35:06.304064+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_guard_trade_and_funding_budget_includes_exact_equality" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = FenceRiskResult(loss_usd=Decimal('1.29105200'), notional_usd=Decimal('98.00000000'), budget_usd=Decimal('1.29105200'), allowed=False).allowed">def test_guard_trade_and_funding_budget_includes_exact_equality() -&gt; None:
+        case = FenceRiskCase(
+            legs=(FenceLeg(side=LONG, entry_price=D(100), quantity=D(".980"), contract_size=None),),
+            declared_stop=D(99),
+            fee_rate=D(".0006"),
+            slippage_allowance=D(".002"),
+            equity_guard_usd=D("263.48"),
+            ceiling_fraction=D(".1"),
+            guard_step_fraction=D(".005"),
+            canary_cap_fraction=None,
+            fence_margin=D(".02"),
+            reserved_risk_usd=ZERO,
+            next_funding_usd=ZERO,
+        )
+        expected = Fraction("263.48") * Fraction(".005") * FACTOR
+        assert expected == BOUND_Q * UNIT_W
+        result = fence_risk(case)
+        assert Fraction(result.loss_usd) == expected == Fraction(result.budget_usd)
+&gt;       assert result.allowed
+E       AssertionError: assert False
+E        +  where False = FenceRiskResult(loss_usd=Decimal('1.29105200'), notional_usd=Decimal('98.00000000'), budget_usd=Decimal('1.29105200'), allowed=False).allowed
+
+tests/unit/risk/test_engine_mutation_guards.py:319: AssertionError</failure></testcase></testsuite></testsuites>

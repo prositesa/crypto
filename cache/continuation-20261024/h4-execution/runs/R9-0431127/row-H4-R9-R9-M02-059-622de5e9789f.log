@@ -1,0 +1,54 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive ___
+
+    def test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive() -> None:
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        held = make_position(
+            quantity=D(1),
+            entry_price=D(100),
+            stop_price=D(99),
+            leverage=1,
+            isolated_wallet=D(100),
+            liquidation_price=D(".5"),
+        )
+        case = family_case(spec, price=D(103), positions=(held,))
+        case = _intent(
+            case,
+            action="MOVE_PROTECTION",
+            trade_ref=TRADE_ID,
+            entry_price=None,
+            sizing=None,
+            order_kind=None,
+            time_in_force=None,
+            leverage_request=None,
+            margin_type_pref=None,
+            protection={
+                "stop": {"trigger_price": "98", "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+        intent, inputs, limits, state, derived, policy = case
+        assert policy.guard is not None
+        assert policy.guard_leverage is not None
+        facts = policy.guard.venues[VenueId.BINANCE]
+        facts = replace(facts, positions=(replace(facts.positions[0], x_pos_usd=D("-1.2574")),))
+        policy = replace(
+            policy,
+            downward_multipliers=(D(".2"),),
+            guard=replace(policy.guard, venues={VenueId.BINANCE: facts}),
+            guard_leverage=policy.guard_leverage.model_copy(update={"max_leverage": 1}),
+        )
+        assert limits.initial_risk_fraction == D(".0025")
+        assert Fraction(".0025") * Fraction(".2") * 10000 == 103 - 98 == 5
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+>       assert answer.protection_approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='74c7d8cdf1292879838182ecd95e00ddab205a2f28e14001a774e0aa54b4902c', derived_hash='143d73915b3ecd42bf119e376caf0a3089acb18720bcb5a5a7eb2878a56b21f6', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='d14461d618bc5dc1d46ee77a4c01ce8de2734e5603bb8611c0b726c1cebd7499', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))), approval=None, protection_approval=None).protection_approval
+
+tests/unit/risk/test_engine_boundaries.py:402: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive
+1 failed in 0.27s

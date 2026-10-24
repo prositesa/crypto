@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity1-expected1-RISK.LIMIT_RISK_PER_TRADE]",
+   "kind": "failed",
+   "fingerprint": "b5fc487814b5565067e1a6bdd49f393e8f00aa98f4f7261c7c7b29dea2799b05",
+   "lines": [
+    "E           AssertionError: assert <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> is <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>",
+    "E            +  where <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.INV_L",
+    "E            +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>), binding_const"
+   ]
+  }
+ ],
+ "skips": {}
+}

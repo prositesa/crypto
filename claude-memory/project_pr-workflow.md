@@ -245,3 +245,15 @@ PID14236/exec64762,56ready2originalequiv0credit. Actual job manifests/results in
 h4-execution/{launchers,runs}/<label>; do not startduplicates; terminalreceipts overrideRUNNING.
 MV14independentauditsown20; handoffR10; rootallGit. Noactualkillaccepteduntilprimary/raw/restore
 reviews. Otherpack inventories preserved withBLOCKEDdebt. H4gate/finalV/productionfacts stillopen.
+
+
+2026-10-24 LATEST H4 first76 independently accepted onimmutable0431127/1257.
+Own20actual20newkills/14greenbaselines/34freshPIDs, peer013d7949 CLOSED; own20noveltyc1dbf507.
+R10actual56reapplykills/48greenbaselinegroups/104freshPIDs, peer61da8454 CLOSED;2equiv0credit,
+BRAKE-TIE normalformonly. Rootkilltableacceptance/first76.json2e2d3ca3; fullrestores/sourcepins.
+Exec35314/PID28460 and64762/PID14236 CLOSED EXIT0: NEVER relaunch, noneoftheseiswholeH4acceptance.
+R9actualRUNNINGPID23456/exec66056 bundle5b9ede4f130ready10equiv2blocked; readterminalreceiptfirst.
+Remainingbundle1640eb01 PREPAREDNOTRUN94uniqueedits/110originrows,4sharealiases+8reportdupes0,
+4CTXsemanticcallpolicyblocked; kr4reviewdedup. R0-R8prepared174ready32blocked0run. R11extension
+reviewsunreviewed457; C3ValueError semanticregressionsareNOTimportinfra, noforcedtestrewrites.
+H4othertables/blockers/gate and finalV/SI1/productionfacts/usercommandsremainOPEN.

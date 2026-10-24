@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_quantity_search_never_revisits_a_candidate_at_one_leverage",
+   "kind": "failed",
+   "fingerprint": "fc7c7aa2e64064a012c12e5988a65b23f75784b0c25f29ff7d966af470f22857",
+   "lines": [
+    "E       AssertionError: quantity search revisited a converged interval",
+    "E       assert (Decimal('1.000'), 1) not in {(Decimal('1.000'), 1)}"
+   ]
+  }
+ ],
+ "skips": {}
+}

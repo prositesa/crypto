@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_guard_trade_and_funding_budget_includes_exact_equality __________
+
+    def test_guard_trade_and_funding_budget_includes_exact_equality() -> None:
+        case = FenceRiskCase(
+            legs=(FenceLeg(side=LONG, entry_price=D(100), quantity=D(".980"), contract_size=None),),
+            declared_stop=D(99),
+            fee_rate=D(".0006"),
+            slippage_allowance=D(".002"),
+            equity_guard_usd=D("263.48"),
+            ceiling_fraction=D(".1"),
+            guard_step_fraction=D(".005"),
+            canary_cap_fraction=None,
+            fence_margin=D(".02"),
+            reserved_risk_usd=ZERO,
+            next_funding_usd=ZERO,
+        )
+        expected = Fraction("263.48") * Fraction(".005") * FACTOR
+        assert expected == BOUND_Q * UNIT_W
+        result = fence_risk(case)
+        assert Fraction(result.loss_usd) == expected == Fraction(result.budget_usd)
+>       assert result.allowed
+E       AssertionError: assert False
+E        +  where False = FenceRiskResult(loss_usd=Decimal('1.29105200'), notional_usd=Decimal('98.00000000'), budget_usd=Decimal('1.29105200'), allowed=False).allowed
+
+tests/unit/risk/test_engine_mutation_guards.py:319: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_trade_and_funding_budget_includes_exact_equality
+1 failed in 0.45s

@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond[0-False]",
+   "kind": "failed",
+   "fingerprint": "a5cebe73907947b5d21e661f65109caa2cdd574bf7f8c53a271258e7ab5efb2d",
+   "lines": [
+    "E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+    "E",
+    "E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E               )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,60 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_registered_authority_now_must_precede_deadline_by_one_nanosecond[0-False] _
+
+delta = 0, allowed = False
+
+    @pytest.mark.parametrize(("delta", "allowed"), [(1, True), (0, False), (-1, False)])
+    def test_registered_authority_now_must_precede_deadline_by_one_nanosecond(
+        delta: int, *, allowed: bool
+    ) -> None:
+        _, inputs, limits, state, derived, policy = _case("none", D(100))
+        assert policy.guard is not None
+        expiry = inputs.now_utc_ns + policy.authority_margin_ns + delta
+        intent = make_intent(
+            entry_price="100",
+            invalidation_price=None,
+            sizing={"basis": "NOTIONAL_FRACTION", "value": "0.01"},
+            authority_valid_until_utc_ns=expiry,
+            protection={
+                "stop": {"trigger_price": "99", "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+        assert intent.authority_ref is not None
+        authority = RegisteredAuthority(
+            kind=AuthorityKind.PLAN,
+            symbols=(intent.symbol,),
+            families=(),
+            excluded_symbols=(),
+            exclude_venues=(),
+            sides=(AuthoritySide.LONG,),
+            size_factor=D(1),
+            valid_until_utc_ns=expiry,
+        )
+        policy = replace(
+            policy,
+            guard=replace(policy.guard, registered_authorities={intent.authority_ref: authority}),
+        )
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        if allowed:
+            assert answer.approval is not None, answer.verdict.reason_codes
+            assert answer.approval.quantity == D(1)
+        else:
+            assert answer.approval is None
+>           assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)
+E             
+E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,
+E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               )
+
+tests/unit/risk/test_engine_mutation_guards.py:261: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond[0-False]
+1 failed, 2 passed in 0.33s

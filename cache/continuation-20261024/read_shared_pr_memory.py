@@ -3,6 +3,8 @@ import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 path = Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_pr-workflow.md')
-for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-    if number <= 190:
+lines = path.read_text(encoding='utf-8').splitlines()
+print(f'TOTAL_LINES={len(lines)}')
+for number, line in enumerate(lines, 1):
+    if number > len(lines) - 110:
         print(f'{number}: {line}')

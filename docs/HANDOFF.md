@@ -8,7 +8,8 @@ commit. History stays in git; this file says only what is true now.
 - 2026-10-24: العمل الحالي في المرحلة الرابعة وتوسعات البورصات؛ ملخصات المرحلة الثانية
   القديمة لا تصف الوضع الحالي. أُكملت حالات R12 المركزة (299 حالة متميزة)، وبوابات
   KR1/MV8/KR5 انتهت بنتائج حمراء محفوظة؛ أُصلحت أسبابها المشتركة وجُمعت الفروع
-  للمراجعة. نجح ARM السابق في925 حالة، وفحص thorough الأصلي مستمر دون إعادة تشغيل.
+  للمراجعة في PR9؛ نجح إصلاح التكامل على Linux. البوابة الشاملة المجمعة وARM
+  وفحص الخاصية المعدلة جارية مرة واحدة؛ فحص thorough الأصلي مستمر دون إعادة تشغيل.
   استُكملت رقع H1/H2 المحفوظة وأُغلقت عيوبها:755 حالة Windows متميزة ناجحة باتحاد
   الفحوص المتأثرة والنتائج السابقة غير المتأثرة، دون احتساب الإعادات. نجح أول فحص
   Linux في1007 حالات بلا فشل أو تخطٍّ؛ البوابات الكاملة وARM واعتماد المرحلة مفتوحة.
@@ -145,6 +146,23 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 / win-naji: coherent source1f9706a7666978f5f98541f7e7b81dfb96670860
+  FROZEN1255trackedpins, ZIP01c0412a73d5fdaff669f081d70bce84a08041c61519d48f564c682068952fcb,
+  linux-archives/P4-INTEGRATED. NativeLinux7PASS/0fail/skip,1255pinsunchanged; refusaldiff
+  independentlyCLOSED/noissues. Premerge/mergedcost11pass retained with exactmathASTreuse,
+  source585H1/H2Linux1007 remains bounded priorproof, no duplicate fullcohort.
+  ONE unchanged authoritative combinedgate RUNNING PID34204/exec95644;
+  currentARM RUNNING PID1008/exec73517;
+  changedP5-onlythorough10000 RUNNING PID41992/exec42632.
+  Allread SAMEimmutablearchive; originaloldR14thorough22320/exec80035 continues separately.
+  Bounds remain6slots/PYTEST7200/TOOLS2400/ARM5400/WAIT7200, no policylimit/ledger changes.
+  Exactlogs/process/resultJSON inP4-INTEGRATED; pollreceipts, NEVER restart duplicatejobs.
+  OriginalR14ARM925green is old0525scope, not thissourceapproval; currentARM separatelyrequired.
+  PR9 https://github.com/prositesa/crypto/pull/9 isOPEN/DRAFT/unmerged, mergeable as lastread;
+  main still75694d7e1801739da4106ffcf650bfe82ecd5b26. Rootgit/HANDOFF, mv14c_review monitors;
+  idle reviewers onlyread-only plan/evidence audits. NEXT inspect terminalJSON +rawstats,
+  preserveallRED/INFRA; anyfinding gets failed/affectedrepaironly. Fullphaseacceptance OPEN.
 
 - 2026-10-24, Codex01a16a93 / win-naji: FOUR published taskbranches now assembled in
   codex/phase4-integration at6b6c829cb (ordinary merges, allparents preserved), main untouched.
@@ -6562,7 +6580,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration | Assembled6b6c829cb from4published taskrefs; shared49LinuxPASS reused. One new unsupported-cost refusal fix under disjoint review, then focused probes and ONE combined full gate. Main user merge only. |
+| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source1f9706/1255pins frozen; newrefusal independentlyclosed,7LinuxPASS+11mathPASS reused. ONEcombinedgate95644/currentARM73517/changedP5thorough42632 RUNNING. ReadP4-INTEGRATED receipts before anyrun; main usermerge only. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |
 | KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93, codex/kr1-risk-recovery PR7 | Publishedbf045testrepairs; financial336f unchanged, independent20/20mutants preserved. OriginalfullRED kept; included in coherent integration review, no oldgate rerun. |

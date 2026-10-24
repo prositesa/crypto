@@ -1,10 +1,12 @@
 """The pinned provider spec of ChatGPT (codex_cli; brain plan wave 2.1, task B13, Codex slice).
 
 Every table here is typed in from the brain plan, the ai-tools runbook and the O2 codex captures
-of 2026-10-15 (case1 login status, case4 invalid flag, case5 version), never read back from
-``trader_domain.brain_specs``. The call's JSONL stream is not captured yet (O2 cases 2/3 are
-BLOCKED on router writes); the parsers of that stream are pinned by ``test_cli_parsers_codex.py``
-with streams that say they are SYNTHETIC.
+(2026-10-15: case1 login status, case4 invalid flag, case5 version; 2026-10-24: case1b signed-out
+status, case2's dead-token failure stream), never read back from
+``trader_domain.brain_specs``. The SUCCESS call's JSONL stream is not captured yet (case2 of
+2026-10-24 met the revoked token; cases 2/3 rerun after the user's re-login); the parsers of a
+success stream are pinned by ``test_cli_parsers_codex.py`` with streams that say they are
+SYNTHETIC, plus the verbatim replay of the captured failure stream.
 """
 
 import dataclasses
@@ -164,13 +166,16 @@ def test_the_version_text_of_the_capture() -> None:
     assert version_reason(CODEX_SPEC, "garbage") is BrainReason.CLI_ERROR
 
 
-def test_the_status_probe_is_the_captured_signed_in_line_on_stderr() -> None:
-    """O2 case1 (CAPTURED): the line on stderr, stdout empty, exit 0 means signed in."""
+def test_the_status_probe_signed_in_and_signed_out_lines_are_captured() -> None:
+    """O2 case1 (CAPTURED): signed-in line on stderr, exit 0. O2 case1b (CAPTURED 2026-10-24):
+    "Not logged in" on stderr with a fresh empty CODEX_HOME, exit 1."""
     status = parse_status(ProviderId.CODEX_CLI, f"{SIGNED_IN_LINE}\n")
     assert (status.signed_in, status.auth_method, status.reason) == (True, "chatgpt", None)
-    # the signed-out text is not captured (O2 case 1b): anything else is CLI_ERROR, never a
-    # guessed NOT_SIGNED_IN
-    for text in ("", "Not logged in\n", "Logged in using ChatGPT Plus\n"):
+    out = parse_status(ProviderId.CODEX_CLI, "Not logged in\n")
+    assert (out.signed_in, out.reason) == (False, BrainReason.NOT_SIGNED_IN)
+    # O2 2026-10-24: the probe said signed-in the same day a call died on the revoked token —
+    # the probe reads the local file, so an unknown text is CLI_ERROR, never a guess
+    for text in ("", "Logged in using ChatGPT Plus\n"):
         other = parse_status(ProviderId.CODEX_CLI, text)
         assert (other.signed_in, other.reason) == (None, BrainReason.CLI_ERROR), text
 
@@ -211,16 +216,26 @@ def test_the_model_grammar_keeps_chatgpt_on_the_gpt_family() -> None:
 
 
 def test_the_anchored_texts_and_their_reasons() -> None:
-    """O2 case4 (CAPTURED): the clap usage error, matched after the ``error:`` prefix is
-    stripped; no other codex text is anchored, so an uncaptured quota text is CLI_ERROR."""
-    (row,) = CODEX_SPEC.error_texts
-    assert re.match(row.pattern, "unexpected argument '--no-such-flag' found")
-    assert (row.reason, row.provenance, row.resets) == (
+    """Two anchored rows, both CAPTURED: the clap usage error (case4; matched after the
+    ``error:`` prefix is stripped) and the dead-token 401 text (case2 of 2026-10-24). No quota
+    text is captured, so an uncaptured quota text is CLI_ERROR, never a guess."""
+    rows = CODEX_SPEC.error_texts
+    assert len(rows) == 2
+    usage, dead_token = rows
+    assert re.match(usage.pattern, "unexpected argument '--no-such-flag' found")
+    assert (usage.reason, usage.provenance, usage.resets) == (
         BrainReason.CLI_ERROR,
         Provenance.CAPTURED,
         False,
     )
-    assert row.source
+    assert re.match(dead_token.pattern, "workspace routing discovery unauthorized (401)")
+    assert (dead_token.reason, dead_token.provenance, dead_token.resets) == (
+        BrainReason.NOT_SIGNED_IN,
+        Provenance.CAPTURED,
+        False,
+    )
+    for row in rows:
+        assert row.source
 
 
 def test_the_lockdown_is_the_item_type_watch() -> None:

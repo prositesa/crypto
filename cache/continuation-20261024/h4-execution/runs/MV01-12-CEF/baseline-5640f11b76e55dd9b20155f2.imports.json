@@ -1,0 +1,159 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/order/create]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/order/amend]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/order/cancel]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/order/cancel-all]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/order/create-batch]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/position/set-leverage]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/position/switch-mode]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/position/switch-isolated]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/position/trading-stop]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/position/set-auto-add-margin]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/position/add-margin]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/position/set-tpsl-mode]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/account/set-margin-mode]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/account/upgrade-to-uta]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/account/set-collateral-switch]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/account/set-hedging-mode]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/asset/transfer/inter-transfer]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/asset/withdraw/create]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/batch-orders]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/cancel-order]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/cancel-batch-orders]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/amend-order]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/amend-batch-orders]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/close-position]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order-algo]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/cancel-algos]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/amend-algos]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/mass-cancel]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/cancel-all-after]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/account/set-leverage]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/account/set-position-mode]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/account/set-account-level]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/account/position/margin-balance]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/account/set-isolated-mode]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/asset/transfer]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/asset/withdrawal]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/order/realtime]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/v5/order/history]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]",
+    "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "/work/tests/architecture/rules/scope.py",
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    "tests.architecture.rules.scope_mv": {
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.boundary": {
+      "path": "/work/tests/unit/boundary/__init__.py",
+      "sha256": "26a9c1121a4e646872cea6c138bda3a5318e0507738cd4511d3152c3f428bcd2"
+    },
+    "tests.unit.boundary.test_scope_mv_rule": {
+      "path": "/work/tests/unit/boundary/test_scope_mv_rule.py",
+      "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 35,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 0,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "source_text",
+    "path": "tests/architecture/rules/scope.py",
+    "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+  },
+  "target_after": {
+    "kind": "source_text",
+    "path": "/work/tests/architecture/rules/scope.py",
+    "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+  },
+  "target_before": {
+    "kind": "source_text",
+    "path": "/work/tests/architecture/rules/scope.py",
+    "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

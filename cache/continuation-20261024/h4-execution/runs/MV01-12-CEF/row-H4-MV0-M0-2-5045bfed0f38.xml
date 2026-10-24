@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="0.371" timestamp="2026-10-24T10:31:21.673022+00:00" hostname="4144cc113d7e"><testcase classname="tests.architecture.test_venue_static" name="test_the_venue_and_segment_tables_are_total_and_inverse" time="0.001"><failure message="assert False&#10; +  where False = all(&lt;generator object test_the_venue_and_segment_tables_are_total_and_inverse.&lt;locals&gt;.&lt;genexpr&gt; at 0x7bb66ff857e0&gt;)">def test_the_venue_and_segment_tables_are_total_and_inverse() -&gt; None:
+        assert set(SEGMENTS_OF) == set(VenueId)
+        listed = [segment for segments in SEGMENTS_OF.values() for segment in segments]
+        assert sorted(listed) == sorted(ContractVenue)  # each segment exactly once
+        for venue, segments in SEGMENTS_OF.items():
+&gt;           assert all(venue_of(segment) is venue for segment in segments)
+E           assert False
+E            +  where False = all(&lt;generator object test_the_venue_and_segment_tables_are_total_and_inverse.&lt;locals&gt;.&lt;genexpr&gt; at 0x7bb66ff857e0&gt;)
+
+tests/architecture/test_venue_static.py:1310: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_venues" name="test_venue_of_names_the_account_of_each_segment[BYBIT_LINEAR-BYBIT]" time="0.001" /><testcase classname="tests.unit.domain.test_venues" name="test_venue_of_names_the_account_of_each_segment[COIN_M-BINANCE]" time="0.000" /><testcase classname="tests.unit.domain.test_venues" name="test_venue_of_names_the_account_of_each_segment[KRAKEN_PF-KRAKEN]" time="0.000" /><testcase classname="tests.unit.domain.test_venues" name="test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]" time="0.001"><failure message="AssertionError: assert &lt;VenueId.BINANCE: 'BINANCE'&gt; is &lt;VenueId.OKX: 'OKX'&gt;&#10; +  where &lt;VenueId.BINANCE: 'BINANCE'&gt; = venue_of(&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;)">segment = &lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, venue = &lt;VenueId.OKX: 'OKX'&gt;
+
+    @pytest.mark.parametrize(("segment", "venue"), sorted(VENUE_OF.items()))
+    def test_venue_of_names_the_account_of_each_segment(segment: ContractVenue, venue: VenueId) -&gt; None:
+&gt;       assert venue_of(segment) is venue
+E       AssertionError: assert &lt;VenueId.BINANCE: 'BINANCE'&gt; is &lt;VenueId.OKX: 'OKX'&gt;
+E        +  where &lt;VenueId.BINANCE: 'BINANCE'&gt; = venue_of(&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;)
+
+tests/unit/domain/test_venues.py:126: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_venues" name="test_venue_of_names_the_account_of_each_segment[USD_M-BINANCE]" time="0.000" /></testsuite></testsuites>

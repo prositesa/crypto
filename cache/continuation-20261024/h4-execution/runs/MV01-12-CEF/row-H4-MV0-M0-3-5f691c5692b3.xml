@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="6" time="0.228" timestamp="2026-10-24T10:31:26.338707+00:00" hostname="4144cc113d7e"><testcase classname="tests.unit.domain.test_contract_segments" name="test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.01-81220.95]" time="0.002"><failure message="AssertionError: assert Fraction(1624419, 2000) == (Fraction(1, 10000) * Fraction(1624419, 20))&#10; +  where Fraction(1624419, 2000) = Fraction(Decimal('812.2095'))&#10; +    where Decimal('812.2095') = notional(Decimal('81220.95'), Decimal('0.01'))&#10; +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.01')).notional&#10; +      and   Decimal('81220.95') = Decimal('81220.95')&#10; +      and   Decimal('0.01') = Decimal('0.01')&#10; +  and   Fraction(1624419, 20) = Fraction('81220.95')">inst_id = 'BTC-USDT-SWAP', contracts = '0.01', price = '81220.95'
+
+    @pytest.mark.parametrize(
+        ("inst_id", "contracts", "price"),
+        [
+            ("BTC-USDT-SWAP", "0.01", "81220.95"),  # the plan's K6: the OKX minimum at the LIVE mark
+            ("BTC-USDT-SWAP", "0.06", "81220.95"),  # 0.0006 BTC = 48.73 USD (plan K6)
+            ("ETH-USDT-SWAP", "0.01", "4000.37"),
+            ("PEPE-USDT-SWAP", "0.1", "0.000009871"),
+            ("YFI-USDT-SWAP", "3", "5321.5"),
+        ],
+    )
+    def test_the_okx_notional_is_contracts_times_contract_value_times_price(
+        inst_id: str, contracts: str, price: str
+    ) -&gt; None:
+        record = okx_record(inst_id)
+        row = okx_row(inst_id)
+        coins = Fraction(contracts) * Fraction(row["ctVal"]) * Fraction(row["ctMult"])
+&gt;       assert Fraction(record.notional(Decimal(price), Decimal(contracts))) == coins * Fraction(price)
+E       AssertionError: assert Fraction(1624419, 2000) == (Fraction(1, 10000) * Fraction(1624419, 20))
+E        +  where Fraction(1624419, 2000) = Fraction(Decimal('812.2095'))
+E        +    where Decimal('812.2095') = notional(Decimal('81220.95'), Decimal('0.01'))
+E        +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.01')).notional
+E        +      and   Decimal('81220.95') = Decimal('81220.95')
+E        +      and   Decimal('0.01') = Decimal('0.01')
+E        +  and   Fraction(1624419, 20) = Fraction('81220.95')
+
+tests/unit/domain/test_contract_segments.py:256: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_contract_segments" name="test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.06-81220.95]" time="0.001"><failure message="AssertionError: assert Fraction(4873257, 1000) == (Fraction(3, 5000) * Fraction(1624419, 20))&#10; +  where Fraction(4873257, 1000) = Fraction(Decimal('4873.2570'))&#10; +    where Decimal('4873.2570') = notional(Decimal('81220.95'), Decimal('0.06'))&#10; +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.01')).notional&#10; +      and   Decimal('81220.95') = Decimal('81220.95')&#10; +      and   Decimal('0.06') = Decimal('0.06')&#10; +  and   Fraction(1624419, 20) = Fraction('81220.95')">inst_id = 'BTC-USDT-SWAP', contracts = '0.06', price = '81220.95'
+
+    @pytest.mark.parametrize(
+        ("inst_id", "contracts", "price"),
+        [
+            ("BTC-USDT-SWAP", "0.01", "81220.95"),  # the plan's K6: the OKX minimum at the LIVE mark
+            ("BTC-USDT-SWAP", "0.06", "81220.95"),  # 0.0006 BTC = 48.73 USD (plan K6)
+            ("ETH-USDT-SWAP", "0.01", "4000.37"),
+            ("PEPE-USDT-SWAP", "0.1", "0.000009871"),
+            ("YFI-USDT-SWAP", "3", "5321.5"),
+        ],
+    )
+    def test_the_okx_notional_is_contracts_times_contract_value_times_price(
+        inst_id: str, contracts: str, price: str
+    ) -&gt; None:
+        record = okx_record(inst_id)
+        row = okx_row(inst_id)
+        coins = Fraction(contracts) * Fraction(row["ctVal"]) * Fraction(row["ctMult"])
+&gt;       assert Fraction(record.notional(Decimal(price), Decimal(contracts))) == coins * Fraction(price)
+E       AssertionError: assert Fraction(4873257, 1000) == (Fraction(3, 5000) * Fraction(1624419, 20))
+E        +  where Fraction(4873257, 1000) = Fraction(Decimal('4873.2570'))
+E        +    where Decimal('4873.2570') = notional(Decimal('81220.95'), Decimal('0.06'))
+E        +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.01')).notional
+E        +      and   Decimal('81220.95') = Decimal('81220.95')
+E        +      and   Decimal('0.06') = Decimal('0.06')
+E        +  and   Fraction(1624419, 20) = Fraction('81220.95')
+
+tests/unit/domain/test_contract_segments.py:256: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_contract_segments" name="test_the_okx_notional_is_contracts_times_contract_value_times_price[ETH-USDT-SWAP-0.01-4000.37]" time="0.001"><failure message="AssertionError: assert Fraction(400037, 10000) == (Fraction(1, 1000) * Fraction(400037, 100))&#10; +  where Fraction(400037, 10000) = Fraction(Decimal('40.0037'))&#10; +    where Decimal('40.0037') = notional(Decimal('4000.37'), Decimal('0.01'))&#10; +      where notional = ContractRecord(symbol='ETH-USDT-SWAP', pair='ETH-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.01'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.1')).notional&#10; +      and   Decimal('4000.37') = Decimal('4000.37')&#10; +      and   Decimal('0.01') = Decimal('0.01')&#10; +  and   Fraction(400037, 100) = Fraction('4000.37')">inst_id = 'ETH-USDT-SWAP', contracts = '0.01', price = '4000.37'
+
+    @pytest.mark.parametrize(
+        ("inst_id", "contracts", "price"),
+        [
+            ("BTC-USDT-SWAP", "0.01", "81220.95"),  # the plan's K6: the OKX minimum at the LIVE mark
+            ("BTC-USDT-SWAP", "0.06", "81220.95"),  # 0.0006 BTC = 48.73 USD (plan K6)
+            ("ETH-USDT-SWAP", "0.01", "4000.37"),
+            ("PEPE-USDT-SWAP", "0.1", "0.000009871"),
+            ("YFI-USDT-SWAP", "3", "5321.5"),
+        ],
+    )
+    def test_the_okx_notional_is_contracts_times_contract_value_times_price(
+        inst_id: str, contracts: str, price: str
+    ) -&gt; None:
+        record = okx_record(inst_id)
+        row = okx_row(inst_id)
+        coins = Fraction(contracts) * Fraction(row["ctVal"]) * Fraction(row["ctMult"])
+&gt;       assert Fraction(record.notional(Decimal(price), Decimal(contracts))) == coins * Fraction(price)
+E       AssertionError: assert Fraction(400037, 10000) == (Fraction(1, 1000) * Fraction(400037, 100))
+E        +  where Fraction(400037, 10000) = Fraction(Decimal('40.0037'))
+E        +    where Decimal('40.0037') = notional(Decimal('4000.37'), Decimal('0.01'))
+E        +      where notional = ContractRecord(symbol='ETH-USDT-SWAP', pair='ETH-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.01'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.1')).notional
+E        +      and   Decimal('4000.37') = Decimal('4000.37')
+E        +      and   Decimal('0.01') = Decimal('0.01')
+E        +  and   Fraction(400037, 100) = Fraction('4000.37')
+
+tests/unit/domain/test_contract_segments.py:256: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_contract_segments" name="test_the_okx_notional_is_contracts_times_contract_value_times_price[PEPE-USDT-SWAP-0.1-0.000009871]" time="0.001"><failure message="AssertionError: assert Fraction(9871, 10000000000) == (Fraction(1000000, 1) * Fraction(9871, 1000000000))&#10; +  where Fraction(9871, 10000000000) = Fraction(Decimal('9.871E-7'))&#10; +    where Decimal('9.871E-7') = notional(Decimal('0.000009871'), Decimal('0.1'))&#10; +      where notional = ContractRecord(symbol='PEPE-USDT-SWAP', pair='PEPE-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='PEPE', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1E-9'), step_size=Decimal('0.1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('10000000')).notional&#10; +      and   Decimal('0.000009871') = Decimal('0.000009871')&#10; +      and   Decimal('0.1') = Decimal('0.1')&#10; +  and   Fraction(9871, 1000000000) = Fraction('0.000009871')">inst_id = 'PEPE-USDT-SWAP', contracts = '0.1', price = '0.000009871'
+
+    @pytest.mark.parametrize(
+        ("inst_id", "contracts", "price"),
+        [
+            ("BTC-USDT-SWAP", "0.01", "81220.95"),  # the plan's K6: the OKX minimum at the LIVE mark
+            ("BTC-USDT-SWAP", "0.06", "81220.95"),  # 0.0006 BTC = 48.73 USD (plan K6)
+            ("ETH-USDT-SWAP", "0.01", "4000.37"),
+            ("PEPE-USDT-SWAP", "0.1", "0.000009871"),
+            ("YFI-USDT-SWAP", "3", "5321.5"),
+        ],
+    )
+    def test_the_okx_notional_is_contracts_times_contract_value_times_price(
+        inst_id: str, contracts: str, price: str
+    ) -&gt; None:
+        record = okx_record(inst_id)
+        row = okx_row(inst_id)
+        coins = Fraction(contracts) * Fraction(row["ctVal"]) * Fraction(row["ctMult"])
+&gt;       assert Fraction(record.notional(Decimal(price), Decimal(contracts))) == coins * Fraction(price)
+E       AssertionError: assert Fraction(9871, 10000000000) == (Fraction(1000000, 1) * Fraction(9871, 1000000000))
+E        +  where Fraction(9871, 10000000000) = Fraction(Decimal('9.871E-7'))
+E        +    where Decimal('9.871E-7') = notional(Decimal('0.000009871'), Decimal('0.1'))
+E        +      where notional = ContractRecord(symbol='PEPE-USDT-SWAP', pair='PEPE-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='PEPE', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1E-9'), step_size=Decimal('0.1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('10000000')).notional
+E        +      and   Decimal('0.000009871') = Decimal('0.000009871')
+E        +      and   Decimal('0.1') = Decimal('0.1')
+E        +  and   Fraction(9871, 1000000000) = Fraction('0.000009871')
+
+tests/unit/domain/test_contract_segments.py:256: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_contract_segments" name="test_the_okx_notional_is_contracts_times_contract_value_times_price[YFI-USDT-SWAP-3-5321.5]" time="0.001"><failure message="AssertionError: assert Fraction(31929, 2) == (Fraction(3, 10000) * Fraction(10643, 2))&#10; +  where Fraction(31929, 2) = Fraction(Decimal('15964.5'))&#10; +    where Decimal('15964.5') = notional(Decimal('5321.5'), Decimal('3'))&#10; +      where notional = ContractRecord(symbol='YFI-USDT-SWAP', pair='YFI-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='YFI', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1'), step_size=Decimal('1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.0001')).notional&#10; +      and   Decimal('5321.5') = Decimal('5321.5')&#10; +      and   Decimal('3') = Decimal('3')&#10; +  and   Fraction(10643, 2) = Fraction('5321.5')">inst_id = 'YFI-USDT-SWAP', contracts = '3', price = '5321.5'
+
+    @pytest.mark.parametrize(
+        ("inst_id", "contracts", "price"),
+        [
+            ("BTC-USDT-SWAP", "0.01", "81220.95"),  # the plan's K6: the OKX minimum at the LIVE mark
+            ("BTC-USDT-SWAP", "0.06", "81220.95"),  # 0.0006 BTC = 48.73 USD (plan K6)
+            ("ETH-USDT-SWAP", "0.01", "4000.37"),
+            ("PEPE-USDT-SWAP", "0.1", "0.000009871"),
+            ("YFI-USDT-SWAP", "3", "5321.5"),
+        ],
+    )
+    def test_the_okx_notional_is_contracts_times_contract_value_times_price(
+        inst_id: str, contracts: str, price: str
+    ) -&gt; None:
+        record = okx_record(inst_id)
+        row = okx_row(inst_id)
+        coins = Fraction(contracts) * Fraction(row["ctVal"]) * Fraction(row["ctMult"])
+&gt;       assert Fraction(record.notional(Decimal(price), Decimal(contracts))) == coins * Fraction(price)
+E       AssertionError: assert Fraction(31929, 2) == (Fraction(3, 10000) * Fraction(10643, 2))
+E        +  where Fraction(31929, 2) = Fraction(Decimal('15964.5'))
+E        +    where Decimal('15964.5') = notional(Decimal('5321.5'), Decimal('3'))
+E        +      where notional = ContractRecord(symbol='YFI-USDT-SWAP', pair='YFI-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='YFI', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1'), step_size=Decimal('1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('0.0001')).notional
+E        +      and   Decimal('5321.5') = Decimal('5321.5')
+E        +      and   Decimal('3') = Decimal('3')
+E        +  and   Fraction(10643, 2) = Fraction('5321.5')
+
+tests/unit/domain/test_contract_segments.py:256: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_contract_segments" name="test_the_plans_k6_figure_for_btc_on_okx" time="0.001"><failure message="AssertionError: assert Decimal('4873.2570') == Decimal('48.732570')&#10; +  where Decimal('48.732570') = Decimal('48.732570')">def test_the_plans_k6_figure_for_btc_on_okx() -&gt; None:
+        """Plan check K6: 0.0006 BTC on OKX at the mark 81,220.95 is 48.73 USD (rounded)."""
+        notional = okx_record().notional(Decimal("81220.95"), Decimal("0.06"))
+&gt;       assert notional == Decimal("48.732570")
+E       AssertionError: assert Decimal('4873.2570') == Decimal('48.732570')
+E        +  where Decimal('48.732570') = Decimal('48.732570')
+
+tests/unit/domain/test_contract_segments.py:263: AssertionError</failure></testcase></testsuite></testsuites>

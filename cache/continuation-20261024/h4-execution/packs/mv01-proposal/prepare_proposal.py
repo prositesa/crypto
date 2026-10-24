@@ -219,7 +219,7 @@ for task, runner, original_rows in [('MV0', MV0, rows0), ('MV1', MV1, rows1)]:
             assert amended_contracts == [item for item in original_contracts if item['id'] != 'AR-MV-INDEP']
         row.update({'base_sha256': MANIFEST['files'][row['path']],
                     'application': {'kind': 'scoped_replace', 'scope': scope, 'old': old, 'new': new, 'expected_matches': 1},
-                    'target_kind': 'python_module' if row['path'].startswith('src/') else 'source_text',
+                    'target_kind': 'python_module' if row['path'].endswith('.py') else 'metadata',
                     'status': 'READY', 'disposition': 'SOURCE_ELIGIBLE_NATIVE_OBSERVATION_ONLY' if identifier in FORECASTS else 'SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL',
                     'application_mapping': mapping, 'scope_pin': region_pin,
                     'candidate_mutant_sha256': sha(changed.encode()), 'static_anchor_matches': 1,

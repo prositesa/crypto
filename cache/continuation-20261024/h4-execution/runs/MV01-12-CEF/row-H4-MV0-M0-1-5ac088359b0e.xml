@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="5.480" timestamp="2026-10-24T10:31:06.165993+00:00" hostname="4144cc113d7e"><testcase classname="tests.architecture.test_venue_static" name="test_every_binary_branch_over_the_segments_is_listed_and_guarded" time="4.644"><failure message="AssertionError: assert ['src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'] == []&#10;  &#10;  Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded '&#10;  +     'branch in _host_of',&#10;  + ]">def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -&gt; None:
+&gt;       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'] == []
+E         
+E         Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded '
+E         +     'branch in _host_of',
+E         + ]
+
+tests/architecture/test_venue_static.py:1046: AssertionError</failure></testcase><testcase classname="tests.unit.venues.test_segment_guards" name="test_the_host_of_a_segment[BYBIT_LINEAR]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">segment = &lt;ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'&gt;
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -&gt; None:
+&gt;       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = &lt;function test_the_host_of_a_segment.&lt;locals&gt;.&lt;lambda&gt; at 0x72f6b06552d0&gt;
+
+    def refused(call: Callable[[], object]) -&gt; None:
+&gt;       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:81: Failed</failure></testcase><testcase classname="tests.unit.venues.test_segment_guards" name="test_the_host_of_a_segment[OKX_SWAP]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">segment = &lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -&gt; None:
+&gt;       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = &lt;function test_the_host_of_a_segment.&lt;locals&gt;.&lt;lambda&gt; at 0x72f6b0682c40&gt;
+
+    def refused(call: Callable[[], object]) -&gt; None:
+&gt;       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:81: Failed</failure></testcase><testcase classname="tests.unit.venues.test_segment_guards" name="test_the_host_of_a_segment[KRAKEN_PF]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">segment = &lt;ContractVenue.KRAKEN_PF: 'KRAKEN_PF'&gt;
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -&gt; None:
+&gt;       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = &lt;function test_the_host_of_a_segment.&lt;locals&gt;.&lt;lambda&gt; at 0x72f6b06831c0&gt;
+
+    def refused(call: Callable[[], object]) -&gt; None:
+&gt;       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:81: Failed</failure></testcase></testsuite></testsuites>

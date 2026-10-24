@@ -18,7 +18,9 @@ def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def read(path): return json.loads(path.read_bytes())
 def save(name, data):
     path = OUT / name
-    assert not path.exists(), name
+    if path.exists():
+        assert name == 'si1-preserved-files.json' and read(path) == data, name
+        return sha(path)
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     return sha(path)
 def inventory(root):
@@ -69,7 +71,8 @@ inputs = ('docs/HANDOFF.md', 'docs/spec/RULES-PRECEDENCE.md', 'docs/spec/readme-
 input_pins = {name: sha(BASE / name) for name in inputs}
 OUT.mkdir(parents=True, exist_ok=True)
 preserved_sha = save('si1-preserved-files.json', pins)
-assert preserved_sha == '848efcc084c0611df5951d4c15d2770fe56d564ecd3193822effdca232030957'
+preserved_normalized_sha = hashlib.sha256((OUT / 'si1-preserved-files.json').read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+assert preserved_normalized_sha == '848efcc084c0611df5951d4c15d2770fe56d564ecd3193822effdca232030957'
 delta_sha = save('current-adoption-delta.json', {'paths': delta, 'existing20_file_rows_and4_locks_unchanged': True, 'added15_manifest_paths': sorted(set(dm) - set(cm)), 'do_not_adopt_stub': adoption['do_not_adopt'], 'real_SI2_Kraken_dependency': {'path': str(si2), 'sha256': sha(si2), 'F_V': '0.0010'}, 'frozen_test_import_dependencies': test_dependencies})
 board_rows = [line for line in (BASE / 'docs/HANDOFF.md').read_text(encoding='utf-8').splitlines() if line.startswith('|') and any(x in line for x in ('Linux SAFE BOX foundation', 'P4 H4 final mutation campaign', 'P4 chunk B', 'Phase 6 ChatGPT'))]
 result = {
@@ -104,6 +107,10 @@ result = {
  'phase4_closed': False, 'SI1_accepted': False, 'three_production_observations_available': False,
 }
 assert inventory(OLD) == pins, 'Original SI1 bytes unchanged'
+result['recovery']['preserved_inventory_normalized_LF_sha256'] = preserved_normalized_sha
+integration_pin = BASE / '.cache/continuation-20261024/phase4-guard-dependency/config-integration-pin.json'
+result['latest_root_checkpoint']['config_integration'] = {'receipt': str(integration_pin), 'sha256': sha(integration_pin), 'status': read(integration_pin)['status'], 'additive_nonfrozen_test_only': True, 'current_config_binding_source_review_pending': True}
+result['source_review_questions'][1]['qualification'] += ' Root has now added the separate nonfrozen shipped-config control in reviewtree; source review and native execution pending.'
 result_sha = save('result.json', result)
 final_sha = save('finalization.json', {'status': result['status'], 'result_sha256': result_sha, 'si1_preserved_files_sha256': preserved_sha, 'adoption_delta_sha256': delta_sha, 'tests_and_tracked_edits': 0, 'phase_acceptance': False})
 print(json.dumps({'status': result['status'], 'result_sha256': result_sha, 'finalization_sha256': final_sha, 'preserved48_sha256': preserved_sha, 'delta_sha256': delta_sha}))

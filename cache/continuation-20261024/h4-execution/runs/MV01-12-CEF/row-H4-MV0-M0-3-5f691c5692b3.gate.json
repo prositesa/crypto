@@ -1,0 +1,89 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.01-81220.95]",
+   "kind": "failed",
+   "fingerprint": "2c0018e355a88de49b2160aa42c7f216bdf5654fdc565dac6b2c7305e57da79a",
+   "lines": [
+    "E       AssertionError: assert Fraction(1624419, 2000) == (Fraction(1, 10000) * Fraction(1624419, 20))",
+    "E        +  where Fraction(1624419, 2000) = Fraction(Decimal('812.2095'))",
+    "E        +    where Decimal('812.2095') = notional(Decimal('81220.95'), Decimal('0.01'))",
+    "E        +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delive",
+    "E        +      and   Decimal('81220.95') = Decimal('81220.95')",
+    "E        +      and   Decimal('0.01') = Decimal('0.01')",
+    "E        +  and   Fraction(1624419, 20) = Fraction('81220.95')"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.06-81220.95]",
+   "kind": "failed",
+   "fingerprint": "c7093e9550fabbddd522438aeeb195743e11b8718fccc8541bda7dc35998ecdb",
+   "lines": [
+    "E       AssertionError: assert Fraction(4873257, 1000) == (Fraction(3, 5000) * Fraction(1624419, 20))",
+    "E        +  where Fraction(4873257, 1000) = Fraction(Decimal('4873.2570'))",
+    "E        +    where Decimal('4873.2570') = notional(Decimal('81220.95'), Decimal('0.06'))",
+    "E        +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delive",
+    "E        +      and   Decimal('81220.95') = Decimal('81220.95')",
+    "E        +      and   Decimal('0.06') = Decimal('0.06')",
+    "E        +  and   Fraction(1624419, 20) = Fraction('81220.95')"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[ETH-USDT-SWAP-0.01-4000.37]",
+   "kind": "failed",
+   "fingerprint": "40bea6f6feb2ebbc9ed2b2edce656a945f7d5ede563b0d8d5bff65ba37209960",
+   "lines": [
+    "E       AssertionError: assert Fraction(400037, 10000) == (Fraction(1, 1000) * Fraction(400037, 100))",
+    "E        +  where Fraction(400037, 10000) = Fraction(Decimal('40.0037'))",
+    "E        +    where Decimal('40.0037') = notional(Decimal('4000.37'), Decimal('0.01'))",
+    "E        +      where notional = ContractRecord(symbol='ETH-USDT-SWAP', pair='ETH-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.01'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, deliv",
+    "E        +      and   Decimal('4000.37') = Decimal('4000.37')",
+    "E        +      and   Decimal('0.01') = Decimal('0.01')",
+    "E        +  and   Fraction(400037, 100) = Fraction('4000.37')"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[PEPE-USDT-SWAP-0.1-0.000009871]",
+   "kind": "failed",
+   "fingerprint": "a10f842f77bbd6df3ca24fea9c77f83624a1aebe8d00c78386c31a2c8b3030db",
+   "lines": [
+    "E       AssertionError: assert Fraction(9871, 10000000000) == (Fraction(1000000, 1) * Fraction(9871, 1000000000))",
+    "E        +  where Fraction(9871, 10000000000) = Fraction(Decimal('9.871E-7'))",
+    "E        +    where Decimal('9.871E-7') = notional(Decimal('0.000009871'), Decimal('0.1'))",
+    "E        +      where notional = ContractRecord(symbol='PEPE-USDT-SWAP', pair='PEPE-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='PEPE', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1E-9'), step_size=Decimal('0.1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, del",
+    "E        +      and   Decimal('0.000009871') = Decimal('0.000009871')",
+    "E        +      and   Decimal('0.1') = Decimal('0.1')",
+    "E        +  and   Fraction(9871, 1000000000) = Fraction('0.000009871')"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[YFI-USDT-SWAP-3-5321.5]",
+   "kind": "failed",
+   "fingerprint": "c9524b36c7103a9617f9791c4ddae54d0223877c5382ae62389233495cd17460",
+   "lines": [
+    "E       AssertionError: assert Fraction(31929, 2) == (Fraction(3, 10000) * Fraction(10643, 2))",
+    "E        +  where Fraction(31929, 2) = Fraction(Decimal('15964.5'))",
+    "E        +    where Decimal('15964.5') = notional(Decimal('5321.5'), Decimal('3'))",
+    "E        +      where notional = ContractRecord(symbol='YFI-USDT-SWAP', pair='YFI-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='YFI', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('1'), step_size=Decimal('1'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms",
+    "E        +      and   Decimal('5321.5') = Decimal('5321.5')",
+    "E        +      and   Decimal('3') = Decimal('3')",
+    "E        +  and   Fraction(10643, 2) = Fraction('5321.5')"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx",
+   "kind": "failed",
+   "fingerprint": "3d9f79c36254d579b887996e2c6900091d13be2585c4e01da143579625d5fa7b",
+   "lines": [
+    "E       AssertionError: assert Decimal('4873.2570') == Decimal('48.732570')",
+    "E        +  where Decimal('48.732570') = Decimal('48.732570')"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="0.145" timestamp="2026-10-24T10:31:30.634490+00:00" hostname="4144cc113d7e"><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[make_record-changes0-a USD-M contract has no contract value]" time="0.001"><failure message="Failed: DID NOT RAISE ValidationError">build = &lt;function make_record at 0x739bcb143950&gt;
+changes = {'contract_value': Decimal('0.01')}
+message = 'a USD-M contract has no contract value'
+
+    @pytest.mark.parametrize(
+        ("build", "changes", "message"),
+        [
+            (
+                make_record,
+                {"contract_value": Decimal("0.01")},
+                "a USD-M contract has no contract value",
+            ),
+            (make_record, {"contract_size": Decimal(10)}, "a USD-M contract has no contract size"),
+            (make_coin_m_record, {"contract_size": None}, "a COIN-M contract needs its contract size"),
+            (
+                make_coin_m_record,
+                {"contract_value": Decimal(1)},
+                "a COIN-M contract has no contract value",
+            ),
+            (
+                bybit_record,
+                {"contract_size": Decimal(1)},
+                "a Bybit linear contract has no contract size",
+            ),
+            (
+                bybit_record,
+                {"contract_value": Decimal(1)},
+                "a Bybit linear contract has no contract value",
+            ),
+            (okx_record, {"contract_value": None}, "an OKX swap contract needs its contract value"),
+            (okx_record, {"contract_size": Decimal(100)}, "an OKX swap contract has no contract size"),
+            (
+                kraken_record,
+                {"contract_size": Decimal(1)},
+                "a Kraken perpetual contract has no contract size",
+            ),
+            (
+                kraken_record,
+                {"contract_value": Decimal(1)},
+                "a Kraken perpetual contract has no contract value",
+            ),
+        ],
+    )
+    def test_each_segment_carries_exactly_its_size_fields(
+        build: Any, changes: dict[str, Any], message: str
+    ) -&gt; None:
+&gt;       with pytest.raises(ValidationError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/domain/test_contract_segments.py:206: Failed</failure></testcase><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[make_record-changes1-a USD-M contract has no contract size]" time="0.001" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[make_coin_m_record-changes2-a COIN-M contract needs its contract size]" time="0.001" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[make_coin_m_record-changes3-a COIN-M contract has no contract value]" time="0.001" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[bybit_record-changes4-a Bybit linear contract has no contract size]" time="0.001" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[bybit_record-changes5-a Bybit linear contract has no contract value]" time="0.000" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[okx_record-changes6-an OKX swap contract needs its contract value]" time="0.001" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[okx_record-changes7-an OKX swap contract has no contract size]" time="0.001" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[kraken_record-changes8-a Kraken perpetual contract has no contract size]" time="0.001" /><testcase classname="tests.unit.domain.test_contract_segments" name="test_each_segment_carries_exactly_its_size_fields[kraken_record-changes9-a Kraken perpetual contract has no contract value]" time="0.000" /></testsuite></testsuites>

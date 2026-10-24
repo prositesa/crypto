@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+   "kind": "failed",
+   "fingerprint": "b5ff4b637b56c50fe91e028cedaecd4378757a38ecded7df73f6724a12e00fc4",
+   "lines": [
+    "E           assert False",
+    "E            +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]",
+   "kind": "failed",
+   "fingerprint": "c1beb8443fd6cc5af62837664d9d2881fbbe2ba4eeb92c92836d1158316d7926",
+   "lines": [
+    "E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>",
+    "E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.OKX_SWAP: 'OKX_SWAP'>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,199 @@
+{
+  "command": [
+    "/opt/venv/bin/python",
+    "/harness/fresh_pytest.py",
+    "/evidence/row-H4-MV0-M0-3-5f691c5692b3-restored.request.json",
+    "/evidence/row-H4-MV0-M0-3-5f691c5692b3-restored.imports.json",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/evidence/row-H4-MV0-M0-3-5f691c5692b3-restored.gate.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=/scratch/row-H4-MV0-M0-3-5f691c5692b3-restored/basetemp",
+    "--junitxml=/evidence/row-H4-MV0-M0-3-5f691c5692b3-restored.xml",
+    "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price",
+    "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx"
+  ],
+  "exit": 0,
+  "gate": {
+    "deselected": 0,
+    "exit_status": 0,
+    "failures": [],
+    "outcomes": {
+      "passed": 6
+    },
+    "skips": {}
+  },
+  "gate_report": "row-H4-MV0-M0-3-5f691c5692b3-restored.gate.json",
+  "import_proof": "row-H4-MV0-M0-3-5f691c5692b3-restored.imports.json",
+  "junit": {
+    "cases": 6,
+    "errors": 0,
+    "failures": 0,
+    "missing": false,
+    "skipped": 0
+  },
+  "junit_file": "row-H4-MV0-M0-3-5f691c5692b3-restored.xml",
+  "log": "row-H4-MV0-M0-3-5f691c5692b3-restored.log",
+  "pid": 140,
+  "process_group": 140,
+  "proof": {
+    "bytecode_after_tests": [],
+    "bytecode_before_imports": [],
+    "collected_nodeids": [
+      "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.01-81220.95]",
+      "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.06-81220.95]",
+      "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[ETH-USDT-SWAP-0.01-4000.37]",
+      "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[PEPE-USDT-SWAP-0.1-0.000009871]",
+      "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[YFI-USDT-SWAP-3-5321.5]",
+      "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx"
+    ],
+    "configured": true,
+    "cwd": "/work",
+    "effective_test_settings": {},
+    "executable": "/opt/venv/bin/python",
+    "failures": [],
+    "finished": true,
+    "hash_seed": "1",
+    "ignore_environment": 0,
+    "integrity_errors": [],
+    "machine": "x86_64",
+    "module_origins": {
+      "scripts": {
+        "path": "/work/scripts/__init__.py",
+        "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+      },
+      "scripts.linux_gate": {
+        "path": "/work/scripts/linux_gate.py",
+        "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+      },
+      "tests": {
+        "path": "/work/tests/__init__.py",
+        "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+      },
+      "tests.conftest": {
+        "path": "/work/tests/conftest.py",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+      },
+      "tests.unit": {
+        "path": "/work/tests/unit/__init__.py",
+        "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+      },
+      "tests.unit.domain": {
+        "path": "/work/tests/unit/domain/__init__.py",
+        "sha256": "8dd40069e07d295bf582cea02ca9de997953c55b6e7c44d338da8689985dbfbc"
+      },
+      "tests.unit.domain.market_support": {
+        "path": "/work/tests/unit/domain/market_support.py",
+        "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+      },
+      "tests.unit.domain.test_contract_segments": {
+        "path": "/work/tests/unit/domain/test_contract_segments.py",
+        "sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4"
+      },
+      "trader_domain": {
+        "path": "/work/src/trader_domain/__init__.py",
+        "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+      },
+      "trader_domain.clock": {
+        "path": "/work/src/trader_domain/clock.py",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+      },
+      "trader_domain.contract_family": {
+        "path": "/work/src/trader_domain/contract_family.py",
+        "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+      },
+      "trader_domain.exchange_models": {
+        "path": "/work/src/trader_domain/exchange_models.py",
+        "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+      },
+      "trader_domain.market_models": {
+        "path": "/work/src/trader_domain/market_models.py",
+        "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+      },
+      "trader_domain.order_book": {
+        "path": "/work/src/trader_domain/order_book.py",
+        "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+      },
+      "trader_domain.venues": {
+        "path": "/work/src/trader_domain/venues.py",
+        "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+      }
+    },
+    "module_origins_before": {
+      "scripts": {
+        "path": "/work/scripts/__init__.py",
+        "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+      },
+      "scripts.linux_gate": {
+        "path": "/work/scripts/linux_gate.py",
+        "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+      },
+      "tests": {
+        "path": "/work/tests/__init__.py",
+        "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+      },
+      "tests.conftest": {
+        "path": "/work/tests/conftest.py",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+      },
+      "trader_domain": {
+        "path": "/work/src/trader_domain/__init__.py",
+        "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+      },
+      "trader_domain.clock": {
+        "path": "/work/src/trader_domain/clock.py",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+      },
+      "trader_domain.contract_family": {
+        "path": "/work/src/trader_domain/contract_family.py",
+        "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+      },
+      "trader_domain.exchange_models": {
+        "path": "/work/src/trader_domain/exchange_models.py",
+        "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+      }
+    },
+    "parent_pid": 7,
+    "pid": 140,
+    "platform": "linux",
+    "profile": {
+      "database_is_none": true,
+      "deadline_is_none": true,
+      "derandomize": true,
+      "max_examples": 500,
+      "name": "gate"
+    },
+    "pytest_exit": 0,
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "schema": "h4-child-proof-v1",
+    "source_target": {
+      "kind": "python_module",
+      "path": "src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "target_after": {
+      "kind": "python_module",
+      "module": "trader_domain.contract_family",
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "target_before": {
+      "kind": "python_module",
+      "module": "trader_domain.contract_family",
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "utf8_mode": 1,
+    "version": "3.14.8"
+  },
+  "seconds": 1.962321,
+  "status": "BASELINE_PASS",
+  "unexpected_live_processes": {}
+}

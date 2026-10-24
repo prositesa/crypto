@@ -1,0 +1,29 @@
+F...F.                                                                   [100%]
+=================================== FAILURES ===================================
+___________ test_the_venue_and_segment_tables_are_total_and_inverse ____________
+
+    def test_the_venue_and_segment_tables_are_total_and_inverse() -> None:
+        assert set(SEGMENTS_OF) == set(VenueId)
+        listed = [segment for segments in SEGMENTS_OF.values() for segment in segments]
+        assert sorted(listed) == sorted(ContractVenue)  # each segment exactly once
+        for venue, segments in SEGMENTS_OF.items():
+>           assert all(venue_of(segment) is venue for segment in segments)
+E           assert False
+E            +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x7bb66ff857e0>)
+
+tests/architecture/test_venue_static.py:1310: AssertionError
+________ test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX] _________
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, venue = <VenueId.OKX: 'OKX'>
+
+    @pytest.mark.parametrize(("segment", "venue"), sorted(VENUE_OF.items()))
+    def test_venue_of_names_the_account_of_each_segment(segment: ContractVenue, venue: VenueId) -> None:
+>       assert venue_of(segment) is venue
+E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>
+E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.OKX_SWAP: 'OKX_SWAP'>)
+
+tests/unit/domain/test_venues.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse
+FAILED tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]
+2 failed, 4 passed in 0.41s

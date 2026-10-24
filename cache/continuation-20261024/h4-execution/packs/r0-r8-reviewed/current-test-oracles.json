@@ -1,0 +1,3457 @@
+{
+  "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field": {
+    "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "function_ast_sha256": "8824b5ab40aab156022c86e858a4c6e84a223b99a2d3a02566bb182b19d291ca",
+    "function_line": 150,
+    "assertions": [
+      "assert _render(scan_files(scan_money_floats, SRC_CODE)) == []"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_render",
+      "test_no_float_in_a_money_field"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_risk_static.py::test_a_phase_4_money_word_makes_a_float_a_finding": {
+    "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "function_ast_sha256": "9a0911ea2cee81cbf867aa15733ab90cdef05d5862a61561444e8369858d5d13",
+    "function_line": 534,
+    "assertions": [
+      "assert token in MONEY_TOKENS",
+      "assert rules_of(scan_text(scan_money_floats, f\"{token}_level: float\\n\")) == {\"MON-1\"}",
+      "assert scan_text(scan_money_floats, f\"{token}_fraction: float = 0.5\\n\") == []"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_phase_4_money_word_makes_a_float_a_finding"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set": {
+    "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "function_ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+    "function_line": 90,
+    "assertions": [
+      "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+      "assert configured[spec.contract_id][\"name\"] == spec.name",
+      "assert configured[spec.contract_id][\"type\"] == spec.kind"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_configuration",
+      "_configured_contracts",
+      "test_contracts_are_exactly_the_documented_set"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists": {
+    "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "function_ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+    "function_line": 115,
+    "assertions": [
+      "assert unknown == set()",
+      "assert set(configured[option]) == expected, option",
+      "assert configured.get(option) == expected_value, option"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_configuration",
+      "_configured_contracts",
+      "test_contract_options_match_the_documented_module_lists"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract": {
+    "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "function_ast_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+    "function_line": 143,
+    "assertions": [
+      "assert real_tree_run.returncode == 0, real_tree_run.output",
+      "assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output",
+      "assert set(real_tree_run.verdicts.values()) == {KEPT}, real_tree_run.output"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_real_tree_keeps_every_contract"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged": {
+    "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "function_ast_sha256": "51d8c71e839ffa627192d8ec1738147ad10c7be9b96273b84d07d525512e08f6",
+    "function_line": 524,
+    "assertions": [
+      "assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_clean_risk_fixture_is_not_flagged"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark": {
+    "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "function_ast_sha256": "48cedc1c2c13fd76ae0c204ffb67a55ce739aafeb7fda94edb98789d67d5f247",
+    "function_line": 605,
+    "assertions": [
+      "assert [finding.render() for finding in findings] == []"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "risk_files",
+      "test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach": {
+    "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "function_ast_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+    "function_line": 169,
+    "assertions": [
+      "assert [f\"{grant.path} [{grant.rule}] {grant.detail}\" for grant in stale] == []"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes": {
+    "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "function_ast_sha256": "6c8e5892a9ef277529f5dbb862b69fbd72b5e13710201e143b26c00289103982",
+    "function_line": 307,
+    "assertions": [
+      "assert rows == sorted(PHASE_4_LATER_ROWS)",
+      "assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2",
+      "assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract": {
+    "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "function_ast_sha256": "449253fa2fae908ea35e6f15ecc67c367c8aea944afcc4eb13d71f4b52867dab",
+    "function_line": 242,
+    "assertions": [
+      "assert run.broken() == {_contract_name(\"AR-P-04-RISK\")}, run.output"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_contract_name",
+      "test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open": {
+    "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "function_ast_sha256": "22256f8e1d19ff6546ed531b9c66733ac5513d177b452cead7a059f27e5209c1",
+    "function_line": 211,
+    "assertions": [
+      "assert run.broken() == {spec.name}, run.output"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_market_data_contracts_close_the_doors_their_first_lists_left_open"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_tripwires.py::test_phase_4_packages_are_new_and_the_risk_package_exists": {
+    "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "function_ast_sha256": "50202317e0163828ef179d895a3733a0b591235a200abf6c6c5b9390bbd08859",
+    "function_line": 332,
+    "assertions": [
+      "assert set(_packages()) >= PHASE_4_PACKAGES",
+      "assert not PHASE_4_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES)",
+      "assert _may_hold_code(\"trader.risk\")",
+      "assert not _may_hold_code(\"trader.execution\")",
+      "assert not _may_hold_code(\"trader.recon\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_may_hold_code",
+      "_packages",
+      "test_phase_4_packages_are_new_and_the_risk_package_exists"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone": {
+    "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "function_ast_sha256": "9ae47bd122c973131570fccae8e802f8b5745502b387e2e743017c8aecbd203a",
+    "function_line": 507,
+    "assertions": [
+      "assert rules_of(scan_text(scan_risk_static, source)) == {rule}"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_planted_breach_is_flagged_by_its_rule_alone"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged": {
+    "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "function_ast_sha256": "b44c3cd1a74a370536eedee89c4e104ff30e55ce86950777bec4f77a081c5b0c",
+    "function_line": 516,
+    "assertions": [
+      "assert rule in rules_of(scan_text(scan_risk_static, source))"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_table_cases",
+      "test_every_row_of_the_tables_is_flagged"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules": {
+    "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "function_ast_sha256": "e60bd2fdc3fd32c0330855f30b3e571460244fa7f50a20dd1c234f967c7afbd8",
+    "function_line": 540,
+    "assertions": [
+      "assert [label_of(path, tmp_path) for path in risk_files(tmp_path)] == [\n        \"src/trader/risk/__init__.py\",\n        \"src/trader/risk/book/state.py\",\n        \"src/trader_domain/canonical_json.py\",\n        \"src/trader_domain/risk_limits.py\",\n        \"src/trader_domain/settlement.py\",\n        \"src/trader_domain/venue_liquidation.py\",\n    ]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "risk_files",
+      "test_the_rules_cover_the_risk_package_and_the_l0_risk_modules"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package": {
+    "path_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "function_ast_sha256": "854ae48a3f0f3fae4a58995e1d1c7b3209eb2df4784845ab14a2b59aa29983cf",
+    "function_line": 592,
+    "assertions": [
+      "assert PROJECT_ROOT / RISK_PACKAGE_ROOT / \"__init__.py\" in files",
+      "assert all(label_of(path).startswith(prefixes) for path in files)",
+      "assert PROJECT_ROOT / DOMAIN_ROOT / name in files"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "risk_files",
+      "test_the_rules_look_at_the_real_risk_package"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document": {
+    "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "function_ast_sha256": "4daa78979f5c31f34d6fd804e5ad49aa6cbda1998d0f72a3b8d9c9fb04cce60d",
+    "function_line": 298,
+    "assertions": [
+      "assert (PROJECT_ROOT / grant.path).is_file(), grant.path",
+      "assert \"AR-P-04\" in grant.document, grant",
+      "assert grant.reason.strip(), grant"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_phase_4_grants_name_a_file_that_exists_and_a_document"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/architecture/test_tripwires.py::test_the_phase_4_package_names_phase_4_in_its_docstring": {
+    "path_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "function_ast_sha256": "48dfc34c2dc243913a71c704c9f269ded7bb435e59fa04a605e1d24a26960817",
+    "function_line": 322,
+    "assertions": [
+      "assert phase_four >= PHASE_4_PACKAGES",
+      "assert names_phase(sources[\"trader.risk\"], 4)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_packages",
+      "test_the_phase_4_package_names_phase_4_in_its_docstring"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14": {
+    "path_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+    "function_ast_sha256": "79aec3abe1229d89f63e53b564d2e019931525e0d2b0f338e97e635c41ac8d32",
+    "function_line": 89,
+    "assertions": [
+      "assert token in rows, f\"GL 2.14 has no row for {token}\"",
+      "assert owner == rule.owner, f\"{token}: owner document differs\"",
+      "assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"",
+      "assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\""
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_gl_2_14_rows",
+      "_read",
+      "_token_of",
+      "test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai": {
+    "path_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+    "function_ast_sha256": "473ac89f34ae668a93337529430aeb4790f97ed8555ca184a738f65b4329fc0c",
+    "function_line": 128,
+    "assertions": [
+      "assert key.cls is KeyClass.H",
+      "assert rule is not None",
+      "assert rule.ai_reach is AiReach.NEVER"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_session_filter_keys_are_class_h_and_never_ai"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "6a57901e9e98561624cbd97eaa1cf52d227f958681af375a63f5af8173637b98",
+    "function_line": 293,
+    "assertions": [
+      "assert rule is not None",
+      "assert rule.prefix == \"risk.limits.\"",
+      "assert rule.owner == \"RISK_PORTFOLIO\"",
+      "assert rule.cls is KeyClass.H",
+      "assert rule.ai_reach is AiReach.NEVER",
+      "assert rule.write_tool is None",
+      "assert rule.write_roles == frozenset()",
+      "assert rule.read_tools == frozenset()",
+      "assert \"RULES-PRECEDENCE resolved 2\" in rule.note",
+      "assert REGISTRY.rule_for(name) is rule, name",
+      "assert REGISTRY.resolve(name).cls is KeyClass.H, name"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k11_no_namespace_rule_names_the_void_limit_tools": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "7221243a7e60abc1b969d53bb283a602560f2ed237b56dd9cea00d036d23d387",
+    "function_line": 309,
+    "assertions": [
+      "assert len(rows) == 1",
+      "assert rule.write_tool not in void, rule.prefix",
+      "assert not rule.read_tools & void, rule.prefix"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_k11_no_namespace_rule_names_the_void_limit_tools"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "52c2897c503abe64e902098deec7afd162b9dd27f521c7a9e5415d69785e378f",
+    "function_line": 553,
+    "assertions": [
+      "assert caught.value.kinds <= {\n            IssueKind.WRONG_TYPE,\n            IssueKind.INVALID_VALUE,\n            IssueKind.MALFORMED_ROW,\n        }, text"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ConfigError)"
+    ],
+    "local_test_helper_closure": [
+      "test_k5_a_value_outside_the_range_or_of_another_type_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "851febe217af884044aa45ee894c352da271ee18a96dffd9c2de9faeb69b3462",
+    "function_line": 612,
+    "assertions": [
+      "assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]",
+      "assert f\"rule {rule} \" in issues[0].detail",
+      "assert larger in issues[0].detail",
+      "assert check_consistency({smaller: bound, larger: bound}) == []",
+      "assert check_consistency({smaller: _above(bound)}) == []",
+      "assert isinstance(value, Decimal)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_above",
+      "test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "5d5b9d984808e3eab8e7cb64839ade4b06072f233e35174277377df29698d1bb",
+    "function_line": 624,
+    "assertions": [
+      "assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, gross)]",
+      "assert \"rule 8 \" in issues[0].detail",
+      "assert check_consistency({gross: D(\"3.0\"), **budget}) == []",
+      "assert check_consistency({gross: D(100), leverage: 5}) == []"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "a708dbe47aed9a797d8682306f42515f662ccbb011462cb2975d7d69de1beb1e",
+    "function_line": 335,
+    "assertions": [
+      "assert settings.version_of(key) == 1",
+      "assert error.kinds == {IssueKind.CLASS_VIOLATION}, actor.kind",
+      "assert error.reason_codes == (\"SYS.CLASS_VIOLATION\",)"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ConfigError)"
+    ],
+    "local_test_helper_closure": [
+      "accepted",
+      "json_of",
+      "refused",
+      "test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "25a03a748535912b905cdce3d0f0c8168ec91fb659c88d2a4d3819295f8cd110",
+    "function_line": 348,
+    "assertions": [
+      "assert settings.values[key.name] == D(\"25000\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "accepted",
+      "test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "d90ae7bf9e13da984f6db7219534567931a587c2ed088e25214113ed7a702e0b",
+    "function_line": 394,
+    "assertions": [
+      "assert rule is not None",
+      "assert key.source.startswith(f\"{LABEL}. \"), name",
+      "assert len(key.source) > len(LABEL) + 2",
+      "assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)",
+      "assert (key.cls, rule.ai_reach) == (KeyClass.C, AiReach.READ)",
+      "assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_every_phase_4_default_equals_section_5_of_the_plan": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "23dd2d5e7f5a1c8f8ceed19c90326b22b0c3f36744d6560622ef7ff1d06e5b67",
+    "function_line": 273,
+    "assertions": [
+      "assert actual == expected",
+      "assert type(actual) is type(expected)",
+      "assert defaults.versions[name] == 0",
+      "assert str(actual) == str(expected)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_every_phase_4_default_equals_section_5_of_the_plan"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry": {
+    "path_sha256": "533f9ff8f8d421282d5d873be2ea7a9e511dafd04fb3dacd6344dcfac0310e04",
+    "function_ast_sha256": "6fd07c305c2f42dbcb6d6406741f2032edbb8f7893845add983dbae6aa649596",
+    "function_line": 26,
+    "assertions": [
+      "assert EXAMPLE.read_text(encoding=\"utf-8\") == render_defaults_toml()"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_committed_example_equals_the_rendering_of_the_registry"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/config/test_risk_keys.py::test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults": {
+    "path_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "function_ast_sha256": "cacb56502f25bc5454bf227e6bc787660a8a817ca76ef666951eac0572a46248",
+    "function_line": 971,
+    "assertions": [
+      "assert name not in {row.name for row in DEFERRED_KEYS}",
+      "assert REGISTRY.resolve(name).default.value == PHASE_4_DEFAULTS[name]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place": {
+    "path_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "function_ast_sha256": "52d6c966743a7d8925c7f694e28f13255ece95ddf5fe5f07c9d4af8ee119d691",
+    "function_line": 200,
+    "assertions": [
+      "assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned": {
+    "path_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "function_ast_sha256": "cf4da2ca9f24e90a3d93ba7181c1fd33191d3e3435e9bd39942dfcdb03725fe5",
+    "function_line": 205,
+    "assertions": [
+      "assert len(RiskCode) == len(PINNED)",
+      "assert len(set(PINNED)) == len(PINNED)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_c3_a_new_code_is_appended_and_pinned"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code": {
+    "path_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "function_ast_sha256": "499eae403b1f7cc051409a5496a005553b288b00b9d969d5703d534c7df4d71f",
+    "function_line": 194,
+    "assertions": [
+      "assert CODE_RE.fullmatch(code.value)",
+      "assert code.domain is CodeDomain(code.value.split(\".\")[0])",
+      "assert code.name == code.value.split(\".\", 1)[1]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_c1_every_value_is_domain_dot_code"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_limit_set.py::test_the_direction_of_every_key_is_the_plans": {
+    "path_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+    "function_ast_sha256": "675296021880e12455506892cb72b826337ca204642b4d1906fff79668d2f3b6",
+    "function_line": 163,
+    "assertions": [
+      "assert LIMIT_DIRECTIONS[key] is _expected(key)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_expected",
+      "_name",
+      "test_the_direction_of_every_key_is_the_plans"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_limit_set.py::test_a_tighter_value_of_one_key_is_tighter_and_never_looser": {
+    "path_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+    "function_ast_sha256": "53c803c8697b8c031d9283fb0cb5ccebad49c957f249f27987c753823db9520a",
+    "function_line": 168,
+    "assertions": [
+      "assert tighter_or_equal(tighter, reference)",
+      "assert not tighter_or_equal(reference, tighter)",
+      "assert looser_keys(reference, tighter) == (key,)",
+      "assert looser_keys(tighter, reference) == ()",
+      "assert tighter.content_hash != reference.content_hash",
+      "assert _consistent(key, looser), key",
+      "assert isinstance(value, int)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_consistent",
+      "_loose_and_tight",
+      "_name",
+      "_step",
+      "test_a_tighter_value_of_one_key_is_tighter_and_never_looser"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "4956d195c88e4d36e35bd9033fab0471644e32c064cafdb6b4e032c656f7fbfd",
+    "function_line": 80,
+    "assertions": [
+      "assert canonical_json(value) == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'",
+      "assert canonical_json(dict(reversed(list(value.items())))) == canonical_json(value)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_canonical_text_sorts_keys_and_has_no_white_space"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "9429ca8fbdcb9d811e49feb88e71427a6aa6f712f30fd0a98d370995dcfa38e5",
+    "function_line": 137,
+    "assertions": [
+      "assert content_hash(value) == expected",
+      "assert content_hash(dict(reversed(list(value.items())))) == expected"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_content_hash_is_the_sha256_of_the_canonical_text"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id": {
+    "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "function_ast_sha256": "36642a972f53fb134b730603e681ef1a7f91c05d0ec00dc990f00116ab15f49d",
+    "function_line": 481,
+    "assertions": [
+      "assert text == GOLDEN_KEY_TEXT",
+      "assert _oracle_id(key) == GOLDEN_ID",
+      "assert make_intent().intent_id == GOLDEN_ID",
+      "assert trade_intent_id(make_intent().intent_key) == GOLDEN_ID",
+      "assert make_intent().intent_id != RETIRED_V1_ID"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_key_fields",
+      "_oracle_id",
+      "test_the_golden_intent_id"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id": {
+    "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "function_ast_sha256": "18dcc7b4f254ff0b9b1dc1eb258c95a36319f3ab35295cf69831497e66dacdfe",
+    "function_line": 519,
+    "assertions": [
+      "assert changed.intent_id != GOLDEN_ID",
+      "assert changed.intent_id == _oracle_id(_key_fields(changed))"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_key_fields",
+      "_oracle_id",
+      "test_every_key_field_changes_the_id"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "8faf73bb70c47e681c28a1767f36721da682aa9e1fddf4da961cc9ab827281c8",
+    "function_line": 611,
+    "assertions": [
+      "assert not is_money_name(name), name",
+      "assert \"bench\" not in name.lower(), name",
+      "assert \"key\" not in name.lower(), name"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_ai_view_has_no_money_named_and_no_benchmark_field"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly": {
+    "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "function_ast_sha256": "0e3f723f041d9ae299610afdc30697be5b82b729e45ed0b37f75da154b1da31e",
+    "function_line": 166,
+    "assertions": [
+      "assert intent.risk_reward == Decimal(\"2.5\")",
+      "assert intent.raw_confidence == Decimal(\"0.1\")",
+      "assert intent.expected_value_r == Decimal(\"-0.30000000000000004\")",
+      "assert intent.raw_confidence != binary_tenth"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_json_number_in_a_recorded_field_is_read_exactly"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book": {
+    "path_sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+    "function_ast_sha256": "9a6ad25fe20bb37041504d4bf2b13f65d95101d4226810bfbbe18588cf66359e",
+    "function_line": 328,
+    "assertions": [
+      "assert code_kind(RiskCode.KELLY_NO_EDGE, live=True) == REJECT",
+      "assert code_kind(RiskCode.KELLY_NO_EDGE, live=False) == frozenset({CodeKind.I})",
+      "assert CODE_KINDS[RiskCode.KELLY_NO_EDGE] == frozenset({CodeKind.R, CodeKind.I})",
+      "assert code_kind(code, live=True) == code_kind(code, live=False) == CODE_KINDS[code]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_c9_only_kelly_no_edge_depends_on_the_book"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "b674c2379a355fd98ebd9b3ab3de18f94d1ddbbc893226633b2a02b517813a4b",
+    "function_line": 481,
+    "assertions": [
+      "assert RiskVerdict.from_record(verdict.to_record()) == verdict",
+      "assert RiskVerdict.from_record(json.loads(canonical_json(verdict))) == verdict"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_consistent_verdict_is_accepted_and_reads_back"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "ef03d6f8313a1c4c973f81a5d05024a2b4d86a5db2aae1f4d568f5f66cc0f05a",
+    "function_line": 545,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(RecordIntegrityError)",
+      "pytest.raises(RecordIntegrityError)"
+    ],
+    "local_test_helper_closure": [
+      "test_a_hand_built_approval_with_a_wrong_hash_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "b71dc87c427d04dc747431d91e5a8a679b488358da5acb08859f9ade05419f33",
+    "function_line": 553,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(RecordIntegrityError)",
+      "pytest.raises(RecordIntegrityError, match=\"rules\")"
+    ],
+    "local_test_helper_closure": [
+      "test_an_approval_changed_after_sealing_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_a_removed_or_reordered_record_breaks_the_chain": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "36b0b38ad8ccd5a2fde081ef0b61075eaf422beeff2379466edc13fbb9e6ab0e",
+    "function_line": 238,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(RecordIntegrityError, match=\"record 1 does not link\")",
+      "pytest.raises(RecordIntegrityError, match=\"record 0 does not link\")",
+      "pytest.raises(RecordIntegrityError, match=\"record 0 does not link\")"
+    ],
+    "local_test_helper_closure": [
+      "_chain",
+      "_event",
+      "_rejection",
+      "_scenario_record",
+      "test_a_removed_or_reordered_record_breaks_the_chain"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_records.py::test_a_verdict_that_contradicts_itself_is_refused": {
+    "path_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "function_ast_sha256": "f33564a43232b06295a65cc3e55e6bb04560f551536442076d2869378fe8a8cb",
+    "function_line": 523,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(ValidationError)"
+    ],
+    "local_test_helper_closure": [
+      "test_a_verdict_that_contradicts_itself_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values": {
+    "path_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+    "function_ast_sha256": "f2874b4e02308fa40d1ee57381b146d544b5df1cef3a1dbe0424b5195654192f",
+    "function_line": 309,
+    "assertions": [
+      "assert make_limits().content_hash == _oracle_hash(LIMIT_VALUES)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_canonical",
+      "_oracle_hash",
+      "test_the_hash_is_the_sha256_of_the_sorted_canonical_values"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status": {
+    "path_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+    "function_ast_sha256": "a517a745b41ef7a6fe4da5dcf999da5d99b185eeefee56599e196be95a2d80da",
+    "function_line": 319,
+    "assertions": [
+      "assert isinstance(value, Decimal)",
+      "assert make_limits({SHARE_KEY: padded}).content_hash == make_limits().content_hash",
+      "assert confirmed.content_hash == make_limits().content_hash"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_hash_names_the_numbers_not_their_spelling_or_the_status"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid": {
+    "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "function_ast_sha256": "4bd9566ec17215f95be4b8c441e125efa5c3302874eedefcbfa95cd3eeb66dbc",
+    "function_line": 406,
+    "assertions": [
+      "assert authority_ref_valid(ref, kind) is valid"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_authority_ref_valid"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_limit_set.py::test_an_unknown_hard_limit_is_refused": {
+    "path_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+    "function_ast_sha256": "2e0967beed628470d5ee04742b99ca037d0ccc25b64e328e20e0f0ba5e349f19",
+    "function_line": 225,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=r\"risk\\.limits\\.max_weekly_loss_fraction\")"
+    ],
+    "local_test_helper_closure": [
+      "test_an_unknown_hard_limit_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_money_field_is_refused": {
+    "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "function_ast_sha256": "0233b322894c08d84375afe2b0be7f22fe787b13fafc004fc514aac243bea16c",
+    "function_line": 136,
+    "assertions": [
+      "assert f'\"entry_price\": {number}' in text"
+    ],
+    "pytest_raises": [
+      "pytest.raises(IntentSchemaError)"
+    ],
+    "local_test_helper_closure": [
+      "test_a_json_number_in_a_money_field_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_nested_money_field_is_refused": {
+    "path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "function_ast_sha256": "8a48287735baf43ed8a16f889a6f05f60ba07996572068e6229c0fb7883c826a",
+    "function_line": 143,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(IntentSchemaError)"
+    ],
+    "local_test_helper_closure": [
+      "test_a_json_number_in_a_nested_money_field_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden": {
+    "path_sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "function_ast_sha256": "d3aec5c5f65d199360653eab85b32bd99c0fa71bbd875e40b565167e74765fd5",
+    "function_line": 133,
+    "assertions": [
+      "assert found.venue is ContractVenue.USD_M",
+      "assert found.family is ContractFamily.CRYPTO_PERPETUAL",
+      "assert (found.base_asset, found.quote_asset, found.margin_asset) == (\"BTC\", \"USDT\", \"USDT\")",
+      "assert found.contract_size is None",
+      "assert found.tick == Decimal(\"0.10\")",
+      "assert (found.step, found.min_qty, found.max_qty) == (\n        Decimal(\"0.001\"),\n        Decimal(\"0.001\"),\n        Decimal(1000),\n    )",
+      "assert (found.market_step, found.market_min_qty, found.market_max_qty) == (\n        Decimal(\"0.001\"),\n        Decimal(\"0.001\"),\n        Decimal(120),\n    )",
+      "assert found.min_notional == Decimal(50)",
+      "assert (found.percent_price_up, found.percent_price_down) == (Decimal(\"1.05\"), Decimal(\"0.95\"))",
+      "assert found.liquidation_fee == Decimal(\"0.0125\")",
+      "assert found.market_take_bound == Decimal(\"0.05\")",
+      "assert found.trigger_protect == Decimal(\"0.05\")",
+      "assert found.underlying_type is UnderlyingKind.COIN",
+      "assert found.underlying_sub_types == (\"PoW\", \"Crypto\")",
+      "assert found.delivery_ms == PERPETUAL_DELIVERY_MS",
+      "assert found.onboard_ms == 1_567_965_300_000",
+      "assert found.position_control_side == \"NONE\"",
+      "assert found.status_raw == \"TRADING\"",
+      "assert found.status is SymbolStatus.TRADING",
+      "assert found.is_trading",
+      "assert not found.is_inverse",
+      "assert found.session_group is SessionGroup.NONE",
+      "assert found.as_of_utc_ns == AS_OF",
+      "assert found is not None",
+      "assert parsed.rejected == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "body",
+      "listing",
+      "spec",
+      "test_btcusdt_golden"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional": {
+    "path_sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "function_ast_sha256": "2bcdb38f2c9f08c8e33c5b2478ca1d28f60819123d1ff9d8e40d469d7da8fb34",
+    "function_line": 176,
+    "assertions": [
+      "assert btc.contract_size == Decimal(100)",
+      "assert quarter.contract_size == Decimal(100)",
+      "assert eth.contract_size == Decimal(10)",
+      "assert (btc.margin_asset, eth.margin_asset) == (\"BTC\", \"ETH\")",
+      "assert (btc.family, eth.family) == (ContractFamily.COIN_M_PERPETUAL,) * 2",
+      "assert quarter.family is ContractFamily.COIN_M_DELIVERY",
+      "assert (btc.max_qty, btc.market_max_qty) == (Decimal(1_000_000), Decimal(60_000))",
+      "assert (eth.tick, eth.market_max_qty) == (Decimal(\"0.01\"), Decimal(500_000))",
+      "assert (quarter.market_max_qty, quarter.liquidation_fee) == (Decimal(1000), Decimal(\"0.01\"))",
+      "assert btc.liquidation_fee == Decimal(\"0.015\")",
+      "assert btc.underlying_sub_types == (\"PoW\",)",
+      "assert found.venue is ContractVenue.COIN_M",
+      "assert found.is_inverse",
+      "assert (found.step, found.min_qty, found.market_step) == (\n            Decimal(1),\n            Decimal(1),\n            Decimal(1),\n        )",
+      "assert found.min_notional is None",
+      "assert found.position_control_side is None",
+      "assert found.status is SymbolStatus.TRADING",
+      "assert found.quote_asset == \"USD\"",
+      "assert found is not None",
+      "assert parsed.rejected == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "body",
+      "listing",
+      "spec",
+      "test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read": {
+    "path_sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "function_ast_sha256": "1aa01007e134a82c5879fe9747bc549310512aec2434e793885b20a00038d2d0",
+    "function_line": 288,
+    "assertions": [
+      "assert parsed == reference",
+      "assert parsed.rejected == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "answer_of",
+      "body",
+      "row",
+      "test_maint_and_required_margin_percent_are_never_read"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none": {
+    "path_sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "function_ast_sha256": "e07adfc60893475fd04b79558bd6cb598f5f442379783dd7cd874063ffbf34ef",
+    "function_line": 321,
+    "assertions": [
+      "assert \"symbols\" in strings",
+      "assert not [text for text in strings if any(key in text for key in IGNORED_KEYS)]",
+      "assert not [name for name in names if \"maint\" in name or \"required\" in name]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_code_strings",
+      "test_the_parser_names_no_ignored_field_and_the_model_has_none"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time": {
+    "path_sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "function_ast_sha256": "53cc41c0e6f83ab51245bfaea5f0fc627dfb1ee3a12126e4094465bca428c61e",
+    "function_line": 236,
+    "assertions": [
+      "assert usd_m.family is ContractFamily.QUARTERLY_DELIVERY",
+      "assert usd_m.delivery_ms == QUARTER_261225_MS",
+      "assert coin_m.delivery_ms == QUARTER_261225_MS",
+      "assert usd_m.underlying_sub_types == ()",
+      "assert (usd_m.max_qty, usd_m.market_max_qty) == (Decimal(500), Decimal(1))",
+      "assert nxt.family is ContractFamily.QUARTERLY_DELIVERY",
+      "assert nxt.delivery_ms == row(FAPI, \"BTCUSDT_270326\")[\"deliveryDate\"]",
+      "assert nxt.delivery_ms is not None",
+      "assert nxt.delivery_ms > QUARTER_261225_MS",
+      "assert found is not None",
+      "assert parsed.rejected == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "body",
+      "listing",
+      "row",
+      "spec",
+      "test_the_quarterlies_carry_their_delivery_time"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted": {
+    "path_sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "function_ast_sha256": "60b932c8c596b8ffa79e39bd6bb7ac246faf2cff725a0cbe51d740c08b93d432",
+    "function_line": 430,
+    "assertions": [
+      "assert parsed.rejected == 1",
+      "assert parsed.value.skipped_symbols == (\"BTCUSD_PERP\",)",
+      "assert parsed.value.spec(\"BTCUSD_PERP\") is None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "answer_of",
+      "body",
+      "row",
+      "test_a_malformed_coin_m_row_is_skipped_never_defaulted"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size": {
+    "path_sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "function_ast_sha256": "061384aeb1124ea4281f0664f19c08b332aad039134c458877e49656efebee1f",
+    "function_line": 168,
+    "assertions": [
+      "assert found.market_max_qty == Decimal(120)",
+      "assert found.max_qty == Decimal(1000)",
+      "assert spec(\"ETHUSDT\").market_max_qty == Decimal(2000)",
+      "assert spec(\"ETHUSDT\").max_qty == Decimal(10000)",
+      "assert found is not None",
+      "assert parsed.rejected == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "body",
+      "listing",
+      "spec",
+      "test_the_market_maximum_is_market_lot_size_not_lot_size"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "3383ae62dd98076ae69d187b33f6079ac643ee70c6314819891d224d273fab8b",
+    "function_line": 355,
+    "assertions": [
+      "assert bracket_admissible(book, table) is expected",
+      "assert (book in SYNTHETIC_BRACKET_BOOKS) is (book is not RiskBook.LIVE)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_bracket_admissibility_matrix"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "cad37593eae44eeb9010f86cd937178acffbf87f16cb206c3ee245a5b687a432",
+    "function_line": 385,
+    "assertions": [
+      "assert best_bracket_table(RiskBook.LIVE, [synthetic]) is None",
+      "assert best_bracket_table(RiskBook.LIVE, []) is None",
+      "assert best_bracket_table(RiskBook.PAPER, [synthetic]) == synthetic",
+      "assert best_bracket_table(RiskBook.PAPER, [synthetic, read]) == read",
+      "assert best_bracket_table(RiskBook.LIVE, [synthetic, read]) == read",
+      "assert best_bracket_table(RiskBook.LIVE, [push, read]) == read",
+      "assert best_bracket_table(RiskBook.LIVE, [read, push]) == read",
+      "assert best_bracket_table(RiskBook.LIVE, [read, later_push]) == later_push"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=\"one instrument\")",
+      "pytest.raises(ValueError, match=\"one instrument\")"
+    ],
+    "local_test_helper_closure": [
+      "_table",
+      "test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "41876f876db12d7be0b16513b37b3d4613c7213ddf3fa72a3abbc126b7651936",
+    "function_line": 513,
+    "assertions": [
+      "assert liquidity_input_admissible(book, source) is expected",
+      "assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_liquidity_source_admissibility_matrix"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "9be614cae9086599b124d893100467242a41622795891dba6afc9bbe6a298f4e",
+    "function_line": 253,
+    "assertions": [
+      "assert spec.entry_side_blocked(PositionDirection.LONG) is long_blocked",
+      "assert spec.entry_side_blocked(PositionDirection.SHORT) is short_blocked"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=\"LONG or SHORT\")"
+    ],
+    "local_test_helper_closure": [
+      "test_the_position_control_side_blocks_entries_on_its_side"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "b2ccfa82b5065600304aa3362081d827d6246e1fbe4d1466dc8966afb9d4b0dc",
+    "function_line": 744,
+    "assertions": [
+      "assert sample is not None",
+      "assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)",
+      "assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (\n        bid_notional,\n        ask_notional,\n    )",
+      "assert (sample.best_bid, sample.best_ask) == (bids[0][0], asks[0][0])",
+      "assert sample.bid_complete is (whole or reaches_edge_bid)",
+      "assert sample.band_fraction == DEPTH_BAND_FRACTION"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_band_oracle",
+      "levels",
+      "test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_a_side_reaching_past_the_band_is_complete_without_being_whole": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "fadd7f92ba0c6052880f0b09f002b4985580b5f8f53d14fd54fe55d86da1d2a0",
+    "function_line": 797,
+    "assertions": [
+      "assert sample is not None",
+      "assert (sample.bid_quantity, sample.ask_quantity) == (Decimal(1), Decimal(1))",
+      "assert (sample.bid_notional, sample.ask_notional) == (Decimal(100), Decimal(101))",
+      "assert sample.bid_complete",
+      "assert sample.ask_complete"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_side_reaching_past_the_band_is_complete_without_being_whole"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "42caf288e58445e709202c3f2f99d2f0d1e8a6f5b73e9a34789ff011244696a6",
+    "function_line": 778,
+    "assertions": [
+      "assert sample is not None",
+      "assert not sample.bid_complete",
+      "assert not sample.ask_complete",
+      "assert sample.bid_quantity == sum((q for _, q in levels(body[\"bids\"])), Decimal(0))"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "levels",
+      "test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "3e7e2842f90fa8c37252f9d3708f3bb74eb42ff925055578102ef09e928ca739",
+    "function_line": 671,
+    "assertions": [
+      "assert Fraction(top.mid_price) == (bid + ask) / 2",
+      "assert abs(Fraction(top.spread_bps) - oracle) < Fraction(1, 10**150)",
+      "assert exact.spread_bps == Decimal(15)",
+      "assert not exact.spread_above(Decimal(15))",
+      "assert exact.spread_above(Decimal(\"14.999999999999999999999999999999\"))",
+      "assert exact.spread_bps == Decimal(15)",
+      "assert not exact.spread_above(Decimal(15))",
+      "assert top.mid_price == Decimal(\"82784.35\")"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValidationError)"
+    ],
+    "local_test_helper_closure": [
+      "test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "c5807f32735fb4b50d10f3aec99ab45261344b2bc9c59d58eb15abf5fc7d2ad8",
+    "function_line": 1214,
+    "assertions": [
+      "assert GateAnswer(verdict=dry, approval=None).approval is None",
+      "assert GateAnswer(verdict=rejected, approval=None).verdict.decision is VerdictDecision.REJECTED"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValidationError)",
+      "pytest.raises(ValidationError)"
+    ],
+    "local_test_helper_closure": [
+      "_rejected_verdict",
+      "test_a_dry_run_a_rejection_never_carry_an_approval"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "8fa2028b18ea21d9786e8887b261008273ce1e447444a8a3c5a6cd210cf70375",
+    "function_line": 205,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(ValidationError)"
+    ],
+    "local_test_helper_closure": [
+      "test_a_spec_refuses_a_contradiction_or_a_bad_value"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_inputs.py::test_a_coin_m_spec_refuses_what_belongs_to_usd_m": {
+    "path_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "function_ast_sha256": "e7fc4a4df08135354598ec72e21ec71bf3ac5da0e0dda2e0cfd9c31443f3a06b",
+    "function_line": 219,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(ValidationError)"
+    ],
+    "local_test_helper_closure": [
+      "test_a_coin_m_spec_refuses_what_belongs_to_usd_m"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "35e3b44d91f681277452ba2c6ef15a273f02512a72d696afada3588f71301db6",
+    "function_line": 619,
+    "assertions": [
+      "assert (estimate.status, estimate.tier_index) == (status, tier)",
+      "assert estimate.price == (None if price is None else Decimal(price))",
+      "assert estimate.price is not None",
+      "assert abs(estimate.price - Decimal(documented)) <= CENT"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_estimate",
+      "binance_model",
+      "test_liquidation_goldens_and_worked_examples"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "4f1c4bf409c5e2d2c0331efd42729e2811fe8fd657ae218fd2682e24c0cb1d0c",
+    "function_line": 632,
+    "assertions": [
+      "assert root is not None",
+      "assert root > 0",
+      "assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (\n        tier_index\n    )",
+      "assert residual == 0",
+      "assert estimate.price is not None",
+      "assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)",
+      "assert root is None or root <= 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_estimate",
+      "binance_model",
+      "test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "c5cc6344ef29e3ef6e8b8344b7b2819fdbd3752c8324da40c0c453799af4168f",
+    "function_line": 387,
+    "assertions": [
+      "assert tier is not None",
+      "assert tier.floor == Decimal(expected_floor)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_tier_holds_its_floor_and_not_its_cap"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_no_tier_holds_a_size_at_or_above_the_last_cap": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "781c611ecf6787b1b545b48db629ffd3b542bdca9cad7896a9c0302ed0928732",
+    "function_line": 393,
+    "assertions": [
+      "assert bracket_for(FAQ_BTC_TABLE, Decimal(20_000_000)) is None",
+      "assert bracket_for(FAQ_BTC_TABLE, Decimal(10**12)) is None",
+      "assert (\n        maintenance_margin(\n            FAQ_BTC_TABLE, quantity=Decimal(400), price=Decimal(50_000), contract_size=None\n        )\n        is None\n    )"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_no_tier_holds_a_size_at_or_above_the_last_cap"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_g11_live_2026_10_10_coin_value_is_cut_not_rounded": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "e859baac4901e331e8583e5e3b282018b2b4fbb76a2c21ce17a5f3e6c2d4f3fb",
+    "function_line": 271,
+    "assertions": [
+      "assert cs is not None",
+      "assert cs == Decimal(100)",
+      "assert coin_value(Decimal(257), cs, Decimal(\"82714.4\")) == Decimal(\"0.31070768\")",
+      "assert found is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "captured_spec",
+      "test_g11_live_2026_10_10_coin_value_is_cut_not_rounded"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "0e394856ddb97c04ec39e6a537683a27fee3637155cfcce0c8f8fc1d8af1f8aa",
+    "function_line": 289,
+    "assertions": [
+      "assert cs is not None",
+      "assert coin_value(Decimal(10), cs, Decimal(10_104)) == Decimal(\"0.09897070\")",
+      "assert fee == Decimal(\"0.00004949\")",
+      "assert Fraction(fee) >= Fraction(1000, 10_104) * Fraction(TAKER)",
+      "assert found is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "captured_spec",
+      "test_doc_coin_m_fee_faq_example_in_the_coin"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "9f4e27fc522f2b6193172c8c724a0298e01d8ea2a5ba6d38826b1b8cab7f377d",
+    "function_line": 323,
+    "assertions": [
+      "assert margin == Decimal(\"0.0016\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_hostile_global_decimal_context_changes_nothing": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "c49c298f06c68035926b348bdca4acbcf82fe7634c563315f0efde35c5f1ddbe",
+    "function_line": 1871,
+    "assertions": [
+      "assert hostile == expected",
+      "assert margin.denominator == 1 or (margin * 10**8).denominator == 1"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_battery",
+      "_estimate",
+      "_opening_margin",
+      "_terms",
+      "_venue_estimate",
+      "binance_model",
+      "costs",
+      "test_a_hostile_global_decimal_context_changes_nothing"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "3f9b1b3389b38f3aa71c7019ba105ec6d47fa041a53ff392813486637317ca50",
+    "function_line": 1312,
+    "assertions": [
+      "assert exact == Fraction(900_000, 19)",
+      "assert long_entry == Decimal(\"47368.42105263157894736842105263157894737\")",
+      "assert short_entry == Decimal(\"47368.42105263157894736842105263157894736\")",
+      "assert Fraction(short_entry) < exact < Fraction(long_entry)",
+      "assert pnl(exact, 20) == legs_sum",
+      "assert abs(pnl(Fraction(long_entry), 20) - legs_sum) < Fraction(1, 10**40)",
+      "assert abs(pnl(Fraction(47_500), 20) - legs_sum) > Fraction(1, 10**6)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "0b5046e922f43d0803172e58c96d18feadebada8e0e22c1954f2a5f129ba3f0d",
+    "function_line": 251,
+    "assertions": [
+      "assert abs(combined_inverse - legs_inverse) < tolerance",
+      "assert sign * (inverse_entry - harmonic) >= 0",
+      "assert abs(sign * total * (exit_price - linear_entry) - legs_linear) < tolerance",
+      "assert sign * (linear_entry - arithmetic) >= 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_price",
+      "test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "eca742133e9600b40b1f0cae58cf02f7a3d50571bb74fb6604f84db7a3207d26",
+    "function_line": 263,
+    "assertions": [
+      "assert result == Decimal(expected)",
+      "assert Fraction(result) <= exact < Fraction(result) + Fraction(MONEY_QUANTUM)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "9222324f34af0b79c9202b195975748ab9069246783e8aea9616c12778be8de5",
+    "function_line": 761,
+    "assertions": [
+      "assert maintenance_margin(\n        COIN_M_ONE_TIER, quantity=Decimal(10), price=Decimal(97_800), contract_size=cs\n    ) == Decimal(\"0.00004090\")",
+      "assert inverse_pnl(SHORT, Decimal(10), cs, Decimal(102_000), Decimal(97_800)) == Decimal(\n        \"0.00042102\"\n    )",
+      "assert maintenance_margin(\n        COIN_M_ONE_TIER, quantity=Decimal(30), price=Decimal(97_000), contract_size=cs\n    ) == Decimal(\"0.00012372\")",
+      "assert inverse_pnl(LONG, Decimal(30), cs, Decimal(100_000), Decimal(97_000)) == Decimal(\n        \"-0.00092784\"\n    )"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_coin_m_cross_rests_are_the_engines_own_rounded_values"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "5c1443d0a305e23160e67b4e176d70c42e350ef538cc56ce60e7a04b72779d50",
+    "function_line": 192,
+    "assertions": [
+      "assert result == Decimal(expected)",
+      "assert result <= Decimal(value)",
+      "assert Fraction(result) / Fraction(Decimal(step)) == int(Fraction(result) / Fraction(step))"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_quantity_is_rounded_down_to_its_step_never_up"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "56cd54a8823d2e4c1236de1cb85a0cf61ace9350801917115e9758b6765a4ba1",
+    "function_line": 212,
+    "assertions": [
+      "assert price_on_tick(Decimal(price), captured_spec(\"BTCUSDT\").tick, rounding) == Decimal(\n        expected\n    )",
+      "assert found is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "captured_spec",
+      "test_a_price_moves_to_the_tick_in_the_named_direction"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_stop_is_rounded_toward_the_entry": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "144c619974953d7c82e9adb103c52f032c1175223f20f5df23af42b3c9c10603",
+    "function_line": 229,
+    "assertions": [
+      "assert stop_toward_entry(Decimal(stop), side=side, tick=tick) == Decimal(expected)",
+      "assert found is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "captured_spec",
+      "test_a_stop_is_rounded_toward_the_entry"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_pool_under_maintenance_at_every_price_is_immediate_never_none": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "c05ffc0d40a5246c2331f21fe3861d009a0e5e24a9bfad754a6ce856be16ef21",
+    "function_line": 847,
+    "assertions": [
+      "assert (estimate.status, estimate.price) == (LiquidationStatus.IMMEDIATE, None)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_pool",
+      "binance_model",
+      "test_a_pool_under_maintenance_at_every_price_is_immediate_never_none"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "02c943324383efa34e1d8022a1bdc3d452bf7ec20103a2c4b561593e89e181c7",
+    "function_line": 997,
+    "assertions": [
+      "assert assumed == Decimal(\"9272.878485\")",
+      "assert cost == Decimal(\"470.18392425\")",
+      "assert cost.quantize(CENT, rounding=ROUND_HALF_UP) == Decimal(\"470.18\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_limit_short_assumes_the_highest_of_three_prices": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "c6d0f7b0a5a4a0a5bf0e98c93bce76ed6c769f7e762318d1c357042fdf4af4f2",
+    "function_line": 1046,
+    "assertions": [
+      "assert result == Decimal(expected)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_limit_short_assumes_the_highest_of_three_prices"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_long_uses_the_order_price_and_has_no_open_loss": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "37c88900574fe86e54a2c67ddb5c298e8189d65d22776957e5fc6ae35be1f5a0",
+    "function_line": 1019,
+    "assertions": [
+      "assert assumed == FAQ_ORDER",
+      "assert cost == Decimal(\"462.665\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_doc_cost_faq_example_1_long_uses_the_order_price_and_has_no_open_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "a8bef5187cab2532c391f46d3181e1c5640a6e6879f5d9190e350f7e2f80599b",
+    "function_line": 1220,
+    "assertions": [
+      "assert loss(rate) - loss(\"0\") == Decimal(added)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "costs",
+      "test_only_adverse_funding_adds_to_the_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "98780326cf40fd4eaf7f61c393193f5e4493ce8182c2914ab51a09b9046279a2",
+    "function_line": 1238,
+    "assertions": [
+      "assert loss(\"-0.0001\") == loss(\"0\") == Decimal(\"5.0475\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "costs",
+      "test_a_fee_rebate_never_lowers_the_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "a65d46991ed24e79a78c868e941db9a3715a455d82a9394a430436834d7b9d3a",
+    "function_line": 1188,
+    "assertions": [
+      "assert long_loss == Decimal(\"1324.5388\")",
+      "assert short_loss == Decimal(\"1324.3805\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "costs",
+      "test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "81356205751c853995059237e31d48ba0b8028fb683ff93e8f827df3e4f2cc53",
+    "function_line": 2015,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(ValueError)"
+    ],
+    "local_test_helper_closure": [
+      "test_an_input_that_cannot_be_priced_is_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "709c590674f42482c0e8f1fd84ac998d87aad5f91ea134348c468f9006521378",
+    "function_line": 1252,
+    "assertions": [
+      "assert per_contract == Decimal(\"1.81818182\")",
+      "assert coin_loss == Decimal(\"0.00011785\")",
+      "assert exact_usd == 7 * Fraction(100) * 2_000 / 110_000",
+      "assert 7 * Fraction(per_contract) >= exact_usd"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "costs",
+      "test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "3d84f5b172b33ba46624853df536a7402e3b86182940a4a9a27804e2b733b7c5",
+    "function_line": 356,
+    "assertions": [
+      "assert not report.continuous",
+      "assert [(gap.tier_index, gap.floor, gap.expected_cum, gap.cum) for gap in report.gaps] == [\n        (2, Decimal(250_000), Decimal(1_300), Decimal(1_301))\n    ]",
+      "assert [(gap.tier_index, gap.expected_cum) for gap in cum_continuity_report(first).gaps] == [\n        (0, Decimal(0))\n    ]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "6488518a39de475fc7de30c2c47761d91283725539bda6443c7a987f280a877b",
+    "function_line": 957,
+    "assertions": [
+      "assert not cum_continuity_report(swinging).continuous",
+      "assert (estimate.status, estimate.price, estimate.iterations) == (\n        LiquidationStatus.CALC_FAILURE,\n        None,\n        MAX_TIER_ITERATIONS,\n    )"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_cum_of_unknown_unit_is_never_used": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "d82991e44b14d9b34657d8381ee877a5ab742fb1cb0f54cdcdf377b3e7b0d13b",
+    "function_line": 416,
+    "assertions": [
+      "assert (\n        maintenance_margin(\n            usd_basis, quantity=Decimal(10), price=Decimal(50_000), contract_size=Decimal(100)\n        )\n        is None\n    )",
+      "assert estimate.status is LiquidationStatus.CALC_FAILURE",
+      "assert synthetic is not None",
+      "assert coin_margin == Decimal(\"0.0002\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_cum_of_unknown_unit_is_never_used"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_initial_margin_of_an_inverse_position_is_in_the_coin": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "6cb8eefa651cd9bc0e6da3832ee32173c0ec7bafcddaa975df6223275dbb85c6",
+    "function_line": 1107,
+    "assertions": [
+      "assert margin == Decimal(\"0.001\")",
+      "assert third == Decimal(\"2766.66666667\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_initial_margin_of_an_inverse_position_is_in_the_coin"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "222a32f02962a2087813ade50db55ed6d54f7ef698477c2269b58fe7203ff148",
+    "function_line": 778,
+    "assertions": [
+      "assert cum_continuity_report(table).continuous",
+      "assert (estimate.status, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        0,\n        2,\n    )",
+      "assert estimate.price == Decimal(\"1010.11\")",
+      "assert root == Fraction(100_000, 99)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_tier_that_never_liquidates_defers_to_the_lowest_tier"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "d49edb4e5a886d72ede7a6b63666eb4bd2a0b7fe907a3f9569c858a8c1f93368",
+    "function_line": 726,
+    "assertions": [
+      "assert (estimate.status, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        2,\n        3,\n    )",
+      "assert estimate.price == Decimal(26_000)",
+      "assert root == Fraction(26_000)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "a2ee33b54e3c293eee30dd38ec60197c28c6daa9f592e8cd8f03dacd87286497",
+    "function_line": 1448,
+    "assertions": [
+      "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        Decimal(price),\n        tier_index,\n        evaluations,\n    )",
+      "assert residual == 0",
+      "assert oracle_tier_of(oracle_tiers(table), size) == tier_index",
+      "assert Fraction(Decimal(price)) == toward_entry(root, Fraction(Decimal(tick)), sign)",
+      "assert root is not None",
+      "assert value is not None",
+      "assert root is not None",
+      "assert margin.denominator == 1 or (margin * 10**8).denominator == 1"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_base_quantity",
+      "_opening_margin",
+      "_terms",
+      "_venue_estimate",
+      "test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "1b9f7741f1f3c3a171b3083f86c97c8b0a49aaa86af28d5acf3070e91c11308d",
+    "function_line": 404,
+    "assertions": [
+      "assert held + sign * base * (root - entry) == due",
+      "assert estimate.status is LiquidationStatus.PRICE",
+      "assert estimate.price is not None",
+      "assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)",
+      "assert value is not None",
+      "assert root is not None",
+      "assert sign > 0",
+      "assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)",
+      "assert model is MarginModel.BYBIT_LINEAR"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_price",
+      "_text",
+      "_wallet",
+      "test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "51f4f1acf8dd240a9c8d26642381308cb01f8f5c5482298051aab9476c356775",
+    "function_line": 1496,
+    "assertions": [
+      "assert estimate(BYBIT, _terms(BYBIT_TAKER, \"0\")) == estimate(USDM, None)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_terms",
+      "test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "4c70f5762c577a14a4d72c7608ded55086ea6f3455d1d1016b5022caf44940e7",
+    "function_line": 1522,
+    "assertions": [
+      "assert okx == usd_m"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_terms",
+      "test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "1fecb1333f69332f90e5f0e496812e36c105f91e526fdfb271b1d1fc92f8d45e",
+    "function_line": 1574,
+    "assertions": [
+      "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.CALC_FAILURE,\n        None,\n        0,\n        1,\n    )"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_terms",
+      "test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_okx_tiers_count_contracts_not_coin": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "0ef073c4b1e2b805df547317786234ec2832a7043d0d5ff6f7e4f38244cb62da",
+    "function_line": 1556,
+    "assertions": [
+      "assert (estimate.status, estimate.tier_index) == (LiquidationStatus.PRICE, tier_index)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_terms",
+      "test_the_okx_tiers_count_contracts_not_coin"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_contract_linear_notional_is_contracts_times_contract_value_times_price": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "e8ecbfed7037624be588d99d876c6dc8834bed5ff4cdc1d1bafb51614f6fdd1a",
+    "function_line": 1342,
+    "assertions": [
+      "assert btc == Decimal(\"5685.4665\")",
+      "assert Fraction(btc) == 7 * Fraction(1, 100) * Fraction(Decimal(\"81220.95\"))",
+      "assert eth == Decimal(\"840.2779\")",
+      "assert linear_notional(Decimal(\"81220.95\"), Decimal(7)) == 100 * btc"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_contract_linear_notional_is_contracts_times_contract_value_times_price"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "14ae8209b07cba10b7445b612e01dc24d2cfb98b45aaf3d8cdd36c1302a8408d",
+    "function_line": 1692,
+    "assertions": [
+      "assert interval == 4 * HOUR_MS",
+      "assert count(interval) == 6",
+      "assert count(480 * 60_000) == 3",
+      "assert count(HOUR_MS) == 22"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_a_funding_time_at_either_end_of_the_hold_counts": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "5271be4c18c954c4534bddc29b8557094fd5c5d3fedb2b1e0ee2224781c0adae",
+    "function_line": 1722,
+    "assertions": [
+      "assert found == expected"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_a_funding_time_at_either_end_of_the_hold_counts"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "25034919861debd38e94000a1d51af9c00d2c3e13e7301a676bba5494fa19c72",
+    "function_line": 1634,
+    "assertions": [
+      "assert paid == Decimal(expected)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "c93b6a9a3aa549d50d73f35173502322a56f28a7302e6fdae6677d06f317c950",
+    "function_line": 1665,
+    "assertions": [
+      "assert model not in PLACEHOLDER_ROWS",
+      "assert funding(cs, cv) > 0"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=\"contract size\")",
+      "pytest.raises(ValueError, match=\"contract value\")"
+    ],
+    "local_test_helper_closure": [
+      "test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "703b27da31e3e92900c0c047a28bf731eb7893fdee5fa473188d9b2c5c2cdca6",
+    "function_line": 1732,
+    "assertions": [],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=\"no cost-to-open row\")"
+    ],
+    "local_test_helper_closure": [
+      "test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_golden.py::test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line": {
+    "path_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "function_ast_sha256": "3d9d71d912372bcb24513fc6f931aa91f06f776eef58231f3288096b1bea69dd",
+    "function_line": 1602,
+    "assertions": [
+      "assert estimate.status is status"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_terms",
+      "test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "b7bfba989e4610699c4407da8a2967fcd0ecd12d5f5ebd98f13b17dd23743726",
+    "function_line": 761,
+    "assertions": [
+      "assert result.cvar == Decimal(expected)",
+      "assert result.k == k",
+      "assert result.window == 10",
+      "assert result.components == {\"BTC\": Decimal(expected).quantize(MONEY_QUANTUM)}"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_one_coin_set",
+      "test_cv01_golden_cvar_on_minus_five_to_four"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "9cf221ab7bc6f8bef0dfb9c3c0c6d14ee7ec15ded73c030e39aeb76d4a96ca0c",
+    "function_line": 720,
+    "assertions": [
+      "assert Fraction(result.cvar) == ceil_quantum(expected, MONEY_QUANTUM)",
+      "assert result.k == math.ceil(len(scenarios.days) * (1 - Fraction(alpha)))",
+      "assert abs(total - expected) <= len(scenarios.coins) * QUANTUM"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_book",
+      "_losses",
+      "scenario_sets",
+      "test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt05_m63_fewer_bars_than_the_minimum_are_insufficient": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "f2cb9fae62030159492ffafb0b111a127bf3401fefea46f06328cfe75d97fa5d",
+    "function_line": 303,
+    "assertions": [
+      "assert _quality(BTC_1H[-LOWERED_BARS:]) is VolQuality.OK",
+      "assert _quality(BTC_1H[-(LOWERED_BARS - 1) :]) is VolQuality.INSUFFICIENT",
+      "assert registry is VolQuality.INSUFFICIENT",
+      "assert isinstance(clock, BarClock)",
+      "assert completeness is None or not isinstance(completeness, str)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_quality",
+      "test_vt05_m63_fewer_bars_than_the_minimum_are_insufficient"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt01_a_kernel_never_returns_a_number_it_cannot_stand_behind": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "647315664d13c0c3828ecc9df7d9087795bd0d4c2e4184b9aae603626db58852",
+    "function_line": 161,
+    "assertions": [
+      "assert callable(call)",
+      "assert _code(caught) is code"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StatsError)"
+    ],
+    "local_test_helper_closure": [
+      "_code",
+      "test_vt01_a_kernel_never_returns_a_number_it_cannot_stand_behind"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt01_quantize_ratio_refuses_what_has_no_decimal": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "67cf2e68183abc2082f6274c6c6854c7ba4c5bda836000df30d6843ec59aab9c",
+    "function_line": 192,
+    "assertions": [
+      "assert _code(caught) is RiskCode.CALC_FAILURE"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StatsError)"
+    ],
+    "local_test_helper_closure": [
+      "_code",
+      "test_vt01_quantize_ratio_refuses_what_has_no_decimal"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt05_m70_a_forming_bar_makes_the_series_incomplete": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "63ceb8f4398e5bf448c1921db4c4384328277d5964992bdc81c792f62f5fef4a",
+    "function_line": 287,
+    "assertions": [
+      "assert forming[-1].closed is False",
+      "assert _quality(forming, completeness=completeness_of(forming[:-1])) is VolQuality.INCOMPLETE",
+      "assert _quality(claimed, completeness=completeness_of(BTC_1H)) is VolQuality.INCOMPLETE",
+      "assert isinstance(clock, BarClock)",
+      "assert completeness is None or not isinstance(completeness, str)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_quality",
+      "test_vt05_m70_a_forming_bar_makes_the_series_incomplete"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt07_the_forming_bar_never_reaches_a_number": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "95185eb733b2975cd8949e333847af17e6acd50257c4c88163836265d8fc9be2",
+    "function_line": 428,
+    "assertions": [
+      "assert answers == {(VolQuality.INCOMPLETE, None)}",
+      "assert daily[-1].closed is False",
+      "assert _code(caught) is RiskCode.STATS_UNAVAILABLE"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StatsError)"
+    ],
+    "local_test_helper_closure": [
+      "_code",
+      "test_vt07_the_forming_bar_never_reaches_a_number"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "af65d38272df00bf34a5b5934704ca67eca7da74e69528f11dc367f4f77e70bd",
+    "function_line": 514,
+    "assertions": [
+      "assert estimate.quality is VolQuality.OK",
+      "assert estimate.sigma_1h is not None",
+      "assert estimate.sigma_1h < floor",
+      "assert estimate.sigma_now == floor",
+      "assert estimate.sigma_ref == floor",
+      "assert estimate.floored",
+      "assert estimate.sigma_floor == floor == sigma_floor(family, METHOD)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_synthetic_series",
+      "_wave",
+      "test_m71_a_quiet_series_gets_the_family_floor"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt05_m72_premium_and_mark_bars_are_not_prices": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "57a8961fae49f767a1498ffab064ac8aa76f35e99f57aa7c3a8aa1fad361a68d",
+    "function_line": 281,
+    "assertions": [
+      "assert _quality(bars) is VolQuality.UNRELIABLE",
+      "assert isinstance(clock, BarClock)",
+      "assert completeness is None or not isinstance(completeness, str)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_quality",
+      "test_vt05_m72_premium_and_mark_bars_are_not_prices"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/integration/risk/test_replay_volatility.py::test_rp3_premium_index_klines_are_refused_as_prices": {
+    "path_sha256": "e0f5a039c3698c402efa7a55bbc04ac9be9af75196d60dc0d5d999b1ccb583e4",
+    "function_ast_sha256": "d2c6a48631f1ab5fb4ab9cec0bc5401292ee4d47661356ed02cc37866f8c2213",
+    "function_line": 177,
+    "assertions": [
+      "assert any(bar.close < 0 for bar in bars)",
+      "assert answer.quality is VolQuality.UNRELIABLE",
+      "assert answer.atr is None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_bars",
+      "_capture",
+      "test_rp3_premium_index_klines_are_refused_as_prices"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt05_m73_no_daily_reading_is_insufficient_never_a_default_sigma": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "7af420cc567433b7c5bcb0eb0b687435a8e3c1d2c3d4b44b997557d904d488eb",
+    "function_line": 373,
+    "assertions": [
+      "assert (\n        series_quality(bars, completeness=completeness_of(bars), clock=CLOCK, method=method)\n        is VolQuality.OK\n    )",
+      "assert estimate.quality is VolQuality.INSUFFICIENT",
+      "assert estimate.sigma_now is None",
+      "assert estimate.sigma_ref is None",
+      "assert estimate.readings == 0",
+      "assert (\n        vol_estimate(\n            series_of(\"BTCUSDT\", bars_1h=longer, completeness=completeness_of(longer)),\n            clock=CLOCK,\n            method=method,\n        ).readings\n        == 1\n    )"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_vt05_m73_no_daily_reading_is_insufficient_never_a_default_sigma"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "93371a148d6ca6994cd416e989c05482e299838b30948f90f12dc7857be7e363",
+    "function_line": 618,
+    "assertions": [
+      "assert pair_correlation(xs, ys) is not None",
+      "assert pair_correlation(xs, ys) < -0.99",
+      "assert value > Decimal(\"0.99\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_mirrored",
+      "_wave",
+      "test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "14a7dfb102119a0833d3e7b05c23081b028f76f5bab7fab808177752c8fddc50",
+    "function_line": 785,
+    "assertions": [
+      "assert scenarios.coins == (\"AVAX\", \"BTC\", \"ETH\", \"SOL\", \"XAU\")",
+      "assert scenarios.short_history == (\"TSLA\",)",
+      "assert window == 287",
+      "assert result.k == 8",
+      "assert Fraction(result.cvar) == ceil_quantum(expected, MONEY_QUANTUM)",
+      "assert abs(total - expected) <= len(exposures) * Fraction(MONEY_QUANTUM)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt01_seasonal_profile_shrinks_each_hour_toward_one_with_n0_30": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "2d4eeb152af5a60f6b7ff1ec7c673cc86d640d0a7de5038e925481cd022b4ec6",
+    "function_line": 218,
+    "assertions": [
+      "assert len(profile) == 24",
+      "assert abs(profile[0] - 167 / 144) < 1e-12",
+      "assert all(abs(value - 143 / 144) < 1e-12 for value in profile[1:])",
+      "assert without_shrinkage[0] > profile[0]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_vt01_seasonal_profile_shrinks_each_hour_toward_one_with_n0_30"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cv04_the_crash_constant_is_present_even_on_a_calm_window": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "b6e4b261275f1fb32c381c730977bfc1fd7dd55edcb44a516e754e98e97c32f2",
+    "function_line": 1107,
+    "assertions": [
+      "assert worst_adverse_move(btc.bars_1d, LONG, window=499) < Decimal(\"0.01\")",
+      "assert stress_move(sol, SHORT, clock=CLOCK, method=METHOD) == Decimal(\"0.360\")",
+      "assert stress_move(other, LONG, clock=CLOCK, method=METHOD) == Decimal(\"0.30\")",
+      "assert stress_move(btc, side, clock=CLOCK, method=METHOD) == Decimal(\"0.452\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_calm",
+      "_wave",
+      "test_cv04_the_crash_constant_is_present_even_on_a_calm_window"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9": {
+    "path_sha256": "e0f5a039c3698c402efa7a55bbc04ac9be9af75196d60dc0d5d999b1ccb583e4",
+    "function_ast_sha256": "e7d748530491e92e883ebdc5e36659238f2357a9a87d80b4975a40b3195ac668",
+    "function_line": 75,
+    "assertions": [
+      "assert estimate.quality is VolQuality.OK",
+      "assert abs(float(got[2] or 0) - oracle.sigma_1h) < 1e-9",
+      "assert abs(float(got[3] or 0) - oracle.sigma_1d) < 1e-9",
+      "assert abs(float(got[1] or 0) - oracle.sigma_ref) < 1e-9",
+      "assert estimate.readings == oracle.readings == 13",
+      "assert not estimate.floored",
+      "assert value is not None",
+      "assert abs(value - Decimal(pinned)) <= TOLERANCE"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_vt09_the_captured_sigmas_replay_at_1e_9"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vol_estimate_agrees_with_the_plan_oracle_on_a_synthetic_series": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "016ed1fef54aff702abad1951b39ab88521c2121ce8ced4b02f91b23e84a11f8",
+    "function_line": 482,
+    "assertions": [
+      "assert estimate.quality is VolQuality.OK",
+      "assert estimate.sigma_1h is not None",
+      "assert estimate.sigma_1d is not None",
+      "assert estimate.sigma_now is not None",
+      "assert estimate.sigma_ref is not None",
+      "assert abs(float(estimate.sigma_1h) - oracle.sigma_1h) < 1e-12",
+      "assert abs(float(estimate.sigma_1d) - oracle.sigma_1d) < 1e-12",
+      "assert abs(float(estimate.sigma_ref) - oracle.sigma_ref) < 1e-12",
+      "assert estimate.sigma_now == max(estimate.sigma_1h, estimate.sigma_1d)",
+      "assert estimate.readings == oracle.readings",
+      "assert not estimate.floored"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_synthetic_series",
+      "_wave",
+      "test_vol_estimate_agrees_with_the_plan_oracle_on_a_synthetic_series"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "071658b14689ec36d97e3896cd57668189e5871b990cb57909e3caa3e5cd5882",
+    "function_line": 958,
+    "assertions": [
+      "assert Fraction(used.addon) == ceil_quantum(NORMAL_CVAR * 2_000 * sigma_tsla, MONEY_QUANTUM)",
+      "assert Fraction(used.normal_floor) == ceil_quantum(\n        NORMAL_CVAR * 10_000 * sigma_btc, MONEY_QUANTUM\n    )",
+      "assert abs(Fraction(used.used) - exact) <= 2 * Fraction(MONEY_QUANTUM)",
+      "assert alone.addon == 0",
+      "assert used.used > alone.used"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "cf525c0859daf683ef494cac92f4bed01b3b21236d8dd12d69dfaf9591c3ae16",
+    "function_line": 1040,
+    "assertions": [
+      "assert max_add_under_cvar(model, {}, candidate, budget=Decimal(\"6999999.99999999\")) == 6",
+      "assert max_add_under_cvar(model, {}, candidate, budget=Decimal(7_000_000)) == 7"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_cv02_the_answer_is_the_feasible_end_floored_to_the_step"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "5566411b442d4950f6bcc5338d30b17a6680340f256b39a1bdb1145a72b806b3",
+    "function_line": 1021,
+    "assertions": [
+      "assert Decimal(0) < quantity < Decimal(500)",
+      "assert quantity % step == 0",
+      "assert used(quantity) <= budget < used(quantity + step)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_cv02_the_bisection_is_maximal_within_one_step"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cr05_a_missing_rho_is_one_within_a_group_and_a_half_across": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "82934f0b5b52d6d9b784ebd82755f3c0be2a5d55bce07b5dd2a0eee4969219f6",
+    "function_line": 668,
+    "assertions": [
+      "assert rho_used(young, series_of(\"BTCUSDT\"), clock=CLOCK, method=METHOD) == Decimal(1)",
+      "assert rho_used(young, series_of(\"XAUUSDT\"), clock=CLOCK, method=METHOD) == Decimal(\"0.5\")",
+      "assert rho_used(daily_only, series_of(\"BTCUSDT\"), clock=CLOCK, method=METHOD) == Decimal(1)",
+      "assert across >= Decimal(\"0.5\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_cr05_a_missing_rho_is_one_within_a_group_and_a_half_across"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_position_stress_loss_goldens": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "3c863105192d93bd2b30d914209c5d2197b6aab1ba55f54fa62043ffead070da",
+    "function_line": 1211,
+    "assertions": [
+      "assert position_stress_loss(_position(**changes)) == Decimal(expected)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_position",
+      "test_position_stress_loss_goldens"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "4550da76f650340fc1b33b64eded8117d127971a8c5af7102ff24b28da18457e",
+    "function_line": 865,
+    "assertions": [
+      "assert Fraction(stress_loss(built)) == expected"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt05_a_series_that_stopped_before_the_last_closed_bar_is_stale": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "9daf4a6083f24c4bec3ce77f89d91c136df160fc5de4cf453673f253d27fc8aa",
+    "function_line": 323,
+    "assertions": [
+      "assert _quality(BTC_1H, clock=later) is VolQuality.STALE",
+      "assert isinstance(clock, BarClock)",
+      "assert completeness is None or not isinstance(completeness, str)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_quality",
+      "test_vt05_a_series_that_stopped_before_the_last_closed_bar_is_stale"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_cr02_the_same_coin_is_one_bet_with_rho_one": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "c98852caf531cadb21653bb7ee5b29e29f151cc1f722080f2236c0b9259748cf",
+    "function_line": 659,
+    "assertions": [
+      "assert rho_used(btc, perp, clock=CLOCK, method=METHOD) == Decimal(1)",
+      "assert matrix.rho(\"BTC\", \"BTC\") == Decimal(1)"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=\"one statistics series per coin\")"
+    ],
+    "local_test_helper_closure": [
+      "test_cr02_the_same_coin_is_one_bet_with_rho_one"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "df4eb5ae1704251342c6292b57c05ffeea96e60007d46901e9af1c100c3116ea",
+    "function_line": 807,
+    "assertions": [
+      "assert len(got) == len(expected) == 19",
+      "assert all(abs(a - b) < 1e-12 for a, b in zip(got, expected, strict=True))",
+      "assert large.moves[-1][0] == Decimal(\"-0.99\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_wave",
+      "test_fhs_scenario_uses_the_sigma_known_the_day_before"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_vt05_more_than_a_fifth_of_zero_range_bars_in_the_last_168_is_unreliable": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "197c12b237c1b31508f652f2b7ef2cfb8408c8ff5a21eff925d2f0429cadaf43",
+    "function_line": 332,
+    "assertions": [
+      "assert _quality(_flatten(BTC_1H, 33)) is VolQuality.OK",
+      "assert _quality(_flatten(BTC_1H, 34)) is VolQuality.UNRELIABLE",
+      "assert isinstance(clock, BarClock)",
+      "assert completeness is None or not isinstance(completeness, str)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_flatten",
+      "_quality",
+      "test_vt05_more_than_a_fifth_of_zero_range_bars_in_the_last_168_is_unreliable"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_clusters_join_at_the_threshold_and_not_below": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "749e8b6632df9d0c57df32b5cb2f878293a4420dd9eaa22a23b8431d222f41b5",
+    "function_line": 725,
+    "assertions": [
+      "assert clusters(matrix, threshold=Decimal(\"0.60\")) == ((\"A\", \"B\"), (\"C\",))",
+      "assert _code(caught) is RiskCode.STATS_UNAVAILABLE"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StatsError)",
+      "pytest.raises(ValueError, match=\"every pair\")"
+    ],
+    "local_test_helper_closure": [
+      "_code",
+      "test_clusters_join_at_the_threshold_and_not_below"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "1de4b4113844f8e338e3e736dba89695ef58639974eb50199901a66454b239a6",
+    "function_line": 786,
+    "assertions": [
+      "assert Fraction(quantity) % Fraction(step) == 0",
+      "assert 0 <= quantity <= upper",
+      "assert used(Fraction(quantity)) <= budget",
+      "assert used(Fraction(quantity + step)) > budget"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_matrix",
+      "scenario_sets",
+      "test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_stats.py::test_the_normal_floor_gives_no_hedge_credit": {
+    "path_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "function_ast_sha256": "a5fdcdac8c5f4c025411f635f4062f127db47c99aaee62df50c58f209ab6b202",
+    "function_line": 974,
+    "assertions": [
+      "assert same.normal_floor == hedged.normal_floor",
+      "assert abs(Fraction(same.normal_floor) - floor) < Fraction(1, 10**6)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_normal_floor_gives_no_hedge_credit"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "7e06dba0b04ad512ddbf2fefd49067de6ff88ffbaab24c41034330d055df8a90",
+    "function_line": 400,
+    "assertions": [
+      "assert vol_multiplier(sigma_ref=Decimal(\"0.02\"), sigma_now=Decimal(\"0.04\"), floor=floor) == (\n        Decimal(\"0.5\")\n    )",
+      "assert vol_multiplier(sigma_ref=Decimal(\"0.02\"), sigma_now=Decimal(\"0.12\"), floor=floor) == (\n        floor\n    )",
+      "assert vol_multiplier(sigma_ref=Decimal(\"0.04\"), sigma_now=Decimal(\"0.02\"), floor=floor) == (\n        Decimal(1)\n    )",
+      "assert vol_multiplier(sigma_ref=Decimal(1), sigma_now=Decimal(3), floor=Decimal(\"0.1\")) == (\n        Decimal(\"0.333333333333\")\n    )"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=\"above zero\")"
+    ],
+    "local_test_helper_closure": [
+      "test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "708e468cc35140280e2fc3bdc93d919dd26e095112ce5256a8672b2d84c172c0",
+    "function_line": 933,
+    "assertions": [
+      "assert Fraction(brake(now)) == expected",
+      "assert lowest <= Fraction(brake(now)) <= 1",
+      "assert brake(now + bump) <= brake(now)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_floor_ratio",
+      "test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "a8850165abd0002cc774bd17573d2f3ce94e94c90e93e911e527cacf429fb0cb",
+    "function_line": 226,
+    "assertions": [
+      "assert before.phase is KellyPhase.BOOTSTRAP",
+      "assert after.phase is KellyPhase.ACTIVE",
+      "assert after.cap <= before.cap == LIMITS.initial_risk_fraction"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "outcomes",
+      "test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "47d95b2e43515ec95f31891ad7994078b7bfce908d61f5455364cb02144d687d",
+    "function_line": 363,
+    "assertions": [
+      "assert before < after",
+      "assert oracle_lcb(COUNTER, KAPPA, Z90) < oracle_lcb([*COUNTER, \"-0.001\"], KAPPA, Z90)",
+      "assert ladder.cap == before",
+      "assert next_ladder.cap == ladder.cap"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "oracle_lcb",
+      "outcomes",
+      "state",
+      "test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not",
+      "upper_sqrt"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "2e2b9a4bc9f7fe2823f55d5e23c5c43594ca29153c7f3c9be773497b335a6825",
+    "function_line": 167,
+    "assertions": [
+      "assert oracle_lcb(results, KAPPA, Fraction(0)) > 0",
+      "assert oracle_lcb(results, KAPPA, Z90) == 0",
+      "assert kelly_lcb_fraction(\n        [Decimal(r) for r in results], kelly_fraction=Decimal(\"0.25\"), quantile=Decimal(\"1.2816\")\n    ) == Decimal(0)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "oracle_lcb",
+      "test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge",
+      "upper_sqrt"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl02_golden_kelly_on_the_lower_bound": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "137324b4e37f7eef1ed57cb7fce945264de99d5c34da956edfaf24386340a14b",
+    "function_line": 157,
+    "assertions": [
+      "assert value == Decimal(\"0.024321247871\")",
+      "assert 0 <= exact - Fraction(value) < Fraction(1, 10**12)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "oracle_lcb",
+      "test_kl02_golden_kelly_on_the_lower_bound",
+      "upper_sqrt"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "0d4ec666d514a1add48fe7dc5061b214eebaa7177a16afb7ae7f301304f12a0c",
+    "function_line": 326,
+    "assertions": [
+      "assert _grown(now_utc_ns=T0 + WEEK_NS - 1).cap == Decimal(\"0.002\")",
+      "assert _grown(at_closed_equity_high=False).cap == Decimal(\"0.002\")",
+      "assert _grown(results=[2] * 30 + [-1] * 30).cap == Decimal(\"0.002\")",
+      "assert _grown(at_closed_equity_high=False).last_step_utc_ns == T0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_grown",
+      "outcomes",
+      "state",
+      "test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "5803e146f69ee4c285206f058193b731c0932079c0f012f72003e0c8126c57ba",
+    "function_line": 695,
+    "assertions": [
+      "assert (choice.lowest_feasible, choice.highest_allowed, choice.leverage) == (9, 5, 5)",
+      "assert (choice.quantity, choice.binding) == (Decimal(\"0.018\"), RiskCode.LIMIT_STRESS_LOSS)",
+      "assert (roomy.leverage, roomy.quantity, roomy.binding) == (9, Decimal(\"0.030\"), None)",
+      "assert BTC_TABLE is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "case",
+      "test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "88d26057784b025082ae0ae278d2c48c402583282885317591981b2081e7916b",
+    "function_line": 1014,
+    "assertions": [
+      "assert Fraction(choice.notional) <= notional",
+      "assert choice.quantity <= case.quantity",
+      "assert (choice.leverage, choice.quantity, choice.binding) == (\n            feasible[0],\n            case.quantity,\n            None,\n        )",
+      "assert choice.leverage in {None, top}",
+      "assert choice.binding is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_the_inverse_requirement_uses_the_inverse_liquidation": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "1bb45ebdc0e17c4d8bcdfa40f3042e82977fd94c4c459e0ac22ca4c700c250bd",
+    "function_line": 780,
+    "assertions": [
+      "assert choice.highest_allowed == 2",
+      "assert choose_leverage(linear_twin).highest_allowed == 3",
+      "assert BTC_TABLE is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "case",
+      "test_the_inverse_requirement_uses_the_inverse_liquidation"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "628fea4cd638130fc5f966a1ca3b888ce942ba5a8544c5af6926eec0e661fe4b",
+    "function_line": 821,
+    "assertions": [
+      "assert clip is not None",
+      "assert (clip.quantity, clip.risk_fraction) == (Decimal(\"0.020\"), Decimal(\"0.003\"))",
+      "assert reentry_clip([loss], key=BTC, now_utc_ns=T0 + window - 1, method=METHOD) is not None",
+      "assert reentry_clip([loss], key=BTC, now_utc_ns=T0 + window, method=METHOD) is None",
+      "assert reentry_clip([loss], key=ETH, now_utc_ns=now, method=METHOD) is None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "3bc60c5756714bab3f0f87ace5a706069f526c0377c683ad5692edbdf799ed66",
+    "function_line": 852,
+    "assertions": [
+      "assert add_on_loss_side(side=LONG, mark_price=Decimal(94), legs=legs, contract_size=None)",
+      "assert not add_on_loss_side(side=LONG, mark_price=Decimal(96), legs=legs, contract_size=None)",
+      "assert add_on_loss_side(side=SHORT, mark_price=Decimal(96), legs=short_legs, contract_size=None)",
+      "assert not add_on_loss_side(\n        side=SHORT, mark_price=Decimal(94), legs=short_legs, contract_size=None\n    )",
+      "assert not add_on_loss_side(\n        side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=Decimal(10)\n    )",
+      "assert add_on_loss_side(side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=None)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "376f2240150eae7a36fe99babe891c7f371fd0ba2a2cf19206e37aa2119835be",
+    "function_line": 572,
+    "assertions": [
+      "assert METHOD.stop_min_atr_multiple == Decimal(\"1.5\")",
+      "assert cost == Decimal(\"0.0010\")",
+      "assert round_trip_cost_fraction(\n        entry_fee_rate=Decimal(\"-0.0001\"), exit_fee_rate=Decimal(\"0.0005\")\n    ) == Decimal(\"0.0005\")",
+      "assert sanity(\"99401\") is RiskCode.STOP_TOO_TIGHT",
+      "assert sanity(\"99400\") is None",
+      "assert sanity(\"99601\", calm_atr) is RiskCode.STOP_TOO_TIGHT",
+      "assert sanity(\"99600\", calm_atr) is None",
+      "assert sanity(\"102999\", wide_atr) is RiskCode.STOP_TOO_TIGHT",
+      "assert sanity(\"103000\", wide_atr) is None",
+      "assert sanity(\"90000\", stale) is RiskCode.STATS_UNAVAILABLE",
+      "assert got is expected"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "9608d0f8001882f152c6031f8c40f0c35f8c41f2cb319fbb90f532de6eb6d5a7",
+    "function_line": 633,
+    "assertions": [
+      "assert required(\"0.03\", \"0.01\") == Decimal(\"0.12\")",
+      "assert required(\"0.01\", \"0.025\") == Decimal(\"0.1\")",
+      "assert required(\"0.01\", \"0.01\") == Decimal(\"0.08\")",
+      "assert required(\"0.01\", \"0.01\", \"0.12\") == Decimal(\"0.12\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_the_liquidation_requirement_is_the_largest_of_its_four_terms"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "81db1b09c3b587af1ed5d38194a9d3ae3d2e07d552442c08d18d77ad5c77df58",
+    "function_line": 256,
+    "assertions": [
+      "assert kelly_fraction_for(after, RiskBook.LIVE) == (Decimal(0), RiskCode.KELLY_NO_EDGE)",
+      "assert kelly_fraction_for(state(\"0.003\", phase), RiskBook.LIVE) == (Decimal(\"0.003\"), None)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "outcomes",
+      "state",
+      "test_kl04_no_edge_is_zero_in_live"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "7a0c9a4f709928d5117c31aeb898e1d99f766c580bd35f4709b0bf57c2569a0b",
+    "function_line": 386,
+    "assertions": [
+      "assert after.phase is KellyPhase.NO_EDGE",
+      "assert oracle_lcb(results, KAPPA, Z90) > 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "oracle_lcb",
+      "outcomes",
+      "state",
+      "test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record",
+      "upper_sqrt"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_lq06_an_add_keeps_at_least_the_held_leverage": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "6a5b13aa146c4f19950ce7044322397d9e0697488d4d22fe4386a790aa0f89bb",
+    "function_line": 773,
+    "assertions": [
+      "assert held.leverage == 4",
+      "assert (above.leverage, above.binding) == (None, RiskCode.LIMIT_LIQUIDATION_BUFFER)",
+      "assert BTC_TABLE is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "case",
+      "test_lq06_an_add_keeps_at_least_the_held_leverage"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "3a495d81b46adc8cad00e9103841e4b94fe64d5383736247059229b65137370e",
+    "function_line": 319,
+    "assertions": [
+      "assert grown.cap == Decimal(\"0.0025\")",
+      "assert grown.last_step_utc_ns == T0 + WEEK_NS",
+      "assert _grown(terms=WIDE_TERMS).cap == Decimal(\"0.0025\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_grown",
+      "outcomes",
+      "state",
+      "test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "569235aa1e444764fb9b81ec4366034a40612f17e5b37b39eef63c9e36a8ac20",
+    "function_line": 503,
+    "assertions": [
+      "assert effective() == (Decimal(\"0.004\"), None)",
+      "assert effective(multipliers=(Decimal(\"0.5\"), Decimal(\"0.5\"))) == (Decimal(\"0.001\"), None)",
+      "assert effective(kelly_cap=Decimal(\"0.0025\")) == (\n        Decimal(\"0.0025\"),\n        RiskCode.LIMIT_RISK_PER_TRADE,\n    )",
+      "assert effective(requested=Decimal(\"0.01\")) == (\n        Decimal(\"0.005\"),\n        RiskCode.LIMIT_RISK_PER_TRADE,\n    )",
+      "assert effective(kelly_cap=Decimal(0)) == (Decimal(0), RiskCode.KELLY_NO_EDGE)",
+      "assert effective(reentry_cap=Decimal(\"0.003\")) == (Decimal(\"0.003\"), RiskCode.INV_LOSS_CHASING)",
+      "assert effective(reentry_cap=Decimal(\"0.004\")) == (Decimal(\"0.004\"), None)",
+      "assert effective(multipliers=(Decimal(1) / 3,)) == (Decimal(\"0.001333333333\"), None)"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValueError, match=r\"\\[0, 1\\]\")"
+    ],
+    "local_test_helper_closure": [
+      "test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum": {
+    "path_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "function_ast_sha256": "99abb4a8c45fcdd8d2f637649bfbb33c6a2febee83b75cf8b600d73974a96bc0",
+    "function_line": 905,
+    "assertions": [
+      "assert Fraction(result.fraction) == expected",
+      "assert Fraction(result.fraction) <= min(requested, kelly, ceiling)",
+      "assert 0 <= Fraction(result.brake) <= 1"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "_floor_ratio",
+      "test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl06_a_decrease_applies_at_once_and_the_clamp_holds_without_a_step": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "abee91e4b573f6930f5310d79db7b088211fdf8ec1a9425b80d5adcaf4653918",
+    "function_line": 333,
+    "assertions": [
+      "assert after.cap == LIMITS.probe_risk_fraction",
+      "assert same.cap == Decimal(\"0.003\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "outcomes",
+      "state",
+      "test_kl06_a_decrease_applies_at_once_and_the_clamp_holds_without_a_step"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_sizing.py::test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it": {
+    "path_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "function_ast_sha256": "d9074a7ca7fd7bdcaa7ca4097718d6fc56681c3471b2ec35b60e2af128a2c84b",
+    "function_line": 199,
+    "assertions": [
+      "assert (fresh.phase, fresh.cap, fresh.trades) == (\n        KellyPhase.BOOTSTRAP,\n        LIMITS.initial_risk_fraction,\n        0,\n    )",
+      "assert below.cap == Decimal(\"0.001\")",
+      "assert above.cap == LIMITS.initial_risk_fraction"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "37e0f5a37de019ed51e40ec86d114f6a1cfc2cbea13a294e571653a0964964b8",
+    "function_line": 781,
+    "assertions": [
+      "assert metrics.gross == Decimal(1_400)",
+      "assert metrics.net == Decimal(600)",
+      "assert metrics.long_side == Decimal(1_000)",
+      "assert metrics.short_side == Decimal(400)",
+      "assert metrics.fraction(metrics.net) == Decimal(\"0.06\")"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "long_and_short",
+      "metrics_of",
+      "test_net_is_signed_and_gross_is_absolute"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk": {
+    "path_sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec",
+    "function_ast_sha256": "3587b612ce54cfee102f5a8a81471d74d8dd68e358ebdc29fe6217fbf6071825",
+    "function_line": 125,
+    "assertions": [
+      "assert metrics.clusters == {\"AVAX\": Decimal(100)}",
+      "assert metrics.net == Decimal(1000)",
+      "assert cluster_cap(rows).max_quantity == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "candidate_of",
+      "cluster_cap",
+      "four_longs",
+      "metrics_of",
+      "test_cr04_an_opposite_position_frees_no_cluster_risk"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "5112d9962c73a232d489c31e521c9f5612ec2708eeb8344e58ebc9d4b9da49f6",
+    "function_line": 790,
+    "assertions": [
+      "assert net.code is RiskCode.LIMIT_ACCOUNT_EXPOSURE",
+      "assert Fraction(net.max_quantity or 0) == room / 100",
+      "assert net.used == Decimal(600)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "candidate",
+      "cap_of",
+      "long_and_short",
+      "metrics_of",
+      "test_the_net_cap_gives_more_room_against_the_net_than_with_it"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "7cd5014dfa93aa32f10d6b3470eebca34c6ed72b1dad33eeda73b87dea68235c",
+    "function_line": 651,
+    "assertions": [
+      "assert metrics.position_count == 3",
+      "assert position_count(metrics.exposures) == 3",
+      "assert metrics.counted == {\n        InstrumentKey(ContractVenue.USD_M, symbol) for symbol in (\"BTCUSDT\", \"ETHUSDT\", \"SOLUSDT\")\n    }"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "counted_book",
+      "metrics_of",
+      "test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_reservations_count_against_every_cap_like_positions": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "cafa20a93dec775b455f53adf08c6d0035733f78778afe8511f18cd43e401399",
+    "function_line": 662,
+    "assertions": [
+      "assert metrics.open_risk == Decimal(125)",
+      "assert metrics.gross == Decimal(2_500)",
+      "assert metrics.instruments[InstrumentKey(ContractVenue.USD_M, \"BTCUSDT\")].notional == Decimal(\n        1_000\n    )",
+      "assert metrics.margin == Decimal(1_050)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "counted_book",
+      "metrics_of",
+      "test_reservations_count_against_every_cap_like_positions"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_portfolio_correlation.py::test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected": {
+    "path_sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec",
+    "function_ast_sha256": "29594d28ac4aea4a7b1522d242722c651727efefa622a09662621857f02f6d5a",
+    "function_line": 96,
+    "assertions": [
+      "assert metrics.clusters == {\"AVAX\": Decimal(100)}",
+      "assert Fraction(metrics.clusters[\"AVAX\"]) == CLUSTER_CAP",
+      "assert metrics.fraction(metrics.clusters[\"AVAX\"]) == LIMITS.max_cluster_risk_fraction",
+      "assert cluster_cap(rows).max_quantity == 0",
+      "assert binding is not None",
+      "assert binding.code is RiskCode.LIMIT_CORRELATION",
+      "assert binding.max_quantity == 0",
+      "assert open_risk.max_quantity == 10"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "candidate_of",
+      "cluster_cap",
+      "four_longs",
+      "metrics_of",
+      "test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "ec6804c3f489d39adba2331cefd567e6f4c9b8eb29b2785dbe05b8a9719d6438",
+    "function_line": 435,
+    "assertions": [
+      "assert row.kind is ExposureKind.COLLATERAL",
+      "assert row.side is LONG",
+      "assert row.symbol is None",
+      "assert row.notional == row.delta == Decimal(5_000)",
+      "assert Fraction(row.risk) == Fraction(5_000) * Fraction(STRESS)",
+      "assert row.stress == row.risk",
+      "assert metrics.net == Decimal(5_000)",
+      "assert metrics.underlyings[\"BTC\"].gross == Decimal(5_000)",
+      "assert metrics.clusters == {\"AVAX\": row.risk}",
+      "assert metrics.stress == row.risk",
+      "assert metrics.cvar_exposures == {\"BTC\": Decimal(5_000)}",
+      "assert metrics.gross == 0",
+      "assert metrics.open_risk == 0",
+      "assert metrics.position_count == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "btc_inputs",
+      "coin_pool",
+      "metrics_of",
+      "test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "71869f173677ac6d73d6c58fecc03ebbc3a1bb7c1e3b9849c949f6116a98efd5",
+    "function_line": 468,
+    "assertions": [
+      "assert row.delta == Decimal(3_000)",
+      "assert metrics.net == Decimal(3_000)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "btc_inputs",
+      "coin_pool",
+      "coin_short",
+      "metrics_of",
+      "test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "24c5274014dc11acf489179f7beb4ba7db000f6f83c862656d7b1ad426a3edaa",
+    "function_line": 534,
+    "assertions": [
+      "assert Fraction(row.risk) == Fraction(500) * Fraction(STRESS)",
+      "assert row.risk > 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "coin_pool",
+      "one_row",
+      "test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "f3719f9066b1eb8065f426bafe50af833d42062377441f72327bd1b52f4d2801",
+    "function_line": 195,
+    "assertions": [
+      "assert equity_for_sizing(inputs, BINANCE, TERMS) == Decimal(10_300)",
+      "assert equity_marked(inputs, BINANCE, TERMS).value == Decimal(10_400)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "c1eea82fd99d5b383a20b1ba554395611cc93045a67c683a2e82d39df0eece21",
+    "function_line": 733,
+    "assertions": [
+      "assert pool_available_usd(inputs, BTCUSDC, TERMS) is None",
+      "assert pool.code is RiskCode.INSUFFICIENT_MARGIN",
+      "assert pool.max_quantity == 0",
+      "assert binding is not None",
+      "assert binding.code is RiskCode.INSUFFICIENT_MARGIN"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "candidate",
+      "cap_of",
+      "metrics_of",
+      "test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "d661b0c685d3eddd8f8b70263d27b3aaab27d43231f43bcdd603ba3679a15fc8",
+    "function_line": 681,
+    "assertions": [
+      "assert metrics.position_count == LIMITS.max_open_positions",
+      "assert count.code is RiskCode.LIMIT_OPEN_POSITIONS",
+      "assert count.max_quantity == expected"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "cap_of",
+      "test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_a_dispatched_reservation_and_its_working_order_count_once": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "0afb3d9c90137028600f2be3af5684cb9c8d8d997d5b686571437e32a9de156f",
+    "function_line": 674,
+    "assertions": [
+      "assert metrics.open_risk == Decimal(100)",
+      "assert kinds == [ExposureKind.RESERVATION]"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "counted_book",
+      "metrics_of",
+      "test_a_dispatched_reservation_and_its_working_order_count_once"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_the_aggregate_sums_the_fresh_venues_and_a_stale_venue_counts_zero": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "a78cce039def72daee6714e060c704da5b94325ddc3c3f20d6dc42f9114d53b7",
+    "function_line": 297,
+    "assertions": [
+      "assert equity_for_sizing(fresh, AGGREGATE, TERMS) == Decimal(12_000)",
+      "assert equity_marked(fresh, AGGREGATE, TERMS).estimated == ()",
+      "assert equity_for_sizing(stale, AGGREGATE, TERMS) == EQUITY",
+      "assert marked.value == Decimal(12_000)",
+      "assert marked.estimated == (VenueId.BYBIT,)",
+      "assert equity_for_sizing(stale, BINANCE, TERMS) == EQUITY"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "bybit_account",
+      "test_the_aggregate_sums_the_fresh_venues_and_a_stale_venue_counts_zero"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "2cd398a4535c4fc2bff540e9e76c15cb529f98a49fb5015b69fc08283c655a01",
+    "function_line": 863,
+    "assertions": [
+      "assert Fraction(cap_of(rows, \"max_position_notional_fraction\").max_quantity or 0) == room / 100"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "candidate",
+      "cap_of",
+      "long_and_short",
+      "metrics_of",
+      "test_the_position_notional_cap_is_on_the_base_equity"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero": {
+    "path_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "function_ast_sha256": "0c49151b4436dd067fea11514ccfac23fa05d2bc171997ba77db75a602dfe924",
+    "function_line": 456,
+    "assertions": [
+      "assert metrics.collateral_coins() == ()",
+      "assert metrics.net == 0",
+      "assert metrics.cvar_exposures == {\"BTC\": Decimal(0)}",
+      "assert metrics.underlyings[\"BTC\"].gross == Decimal(5_000)",
+      "assert metrics.gross == Decimal(5_000)",
+      "assert metrics.position_count == 1"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "btc_inputs",
+      "coin_pool",
+      "coin_short",
+      "metrics_of",
+      "test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_day_latch_releases_at_exact_corrected_midnight": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "2015f958cd1f0d6648b28a5f43280d5784fcb18a392b459074a2df513b3f6bfe",
+    "function_line": 130,
+    "assertions": [
+      "assert latched.day.latched",
+      "assert not released.state.day.latched",
+      "assert released.state.day.day_key == 1",
+      "assert released.state.resume_remaining == 5",
+      "assert any(event.event_kind.value == \"KILL_SWITCH_RELEASED\" for event in released.events)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_day_latch_releases_at_exact_corrected_midnight"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "27b754758acb2c8530281d2a6a543a142fffa65a008326c820378a045f747623",
+    "function_line": 152,
+    "assertions": [
+      "assert trip is not None",
+      "assert result.state.trip(kind) is None",
+      "assert result.state.consumed_resumes == (\"human_1\",)",
+      "assert [item.record_kind for item in audit] == [RecordKind.RISK_EVENT, RecordKind.RISK_STATE]",
+      "assert audit[1].prev_hash == audit[0].record_hash"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ResumeRefusedError)",
+      "pytest.raises(ResumeRefusedError)"
+    ],
+    "local_test_helper_closure": [
+      "test_human_only_stops_require_the_matching_safe_box_act"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "7bfd4517d1ebdb291749f555e1067f26fbb29bfc549eb2cbcc15978f9832b063",
+    "function_line": 167,
+    "assertions": [
+      "assert observed.consecutive_losses == 1",
+      "assert (\n        evaluate_trips(\n            observed, observation(now_ns=NOW + 11, outcomes=rows), POLICY\n        ).state.consecutive_losses\n        == 1\n    )",
+      "assert won.consecutive_losses == 0"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "16fff280932921b7c2a73f6c6350af29f27a2e05c8345cb537c5aec0711c2a70",
+    "function_line": 56,
+    "assertions": [
+      "assert result.state.blocks(IntentEffect.RISK_INCREASING)",
+      "assert not result.state.blocks(IntentEffect.RISK_REDUCING)",
+      "assert result.commands[0].kind is KillCommand.CANCEL_ENTRIES",
+      "assert not repeated.commands",
+      "assert result.state.trips[0].trip_id == repeated.state.trips[0].trip_id"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_every_trip_blocks_increases_and_never_blocks_reductions"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "ff5b0e684bdc4a69e2245c3ef9e432b0eb44cb589ec5bc25075c16efd44973fe",
+    "function_line": 275,
+    "assertions": [
+      "assert unchanged.trip(TripKind.DRAWDOWN, TripSource.GUARD) is not None",
+      "assert not cleared.trips"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StateError)",
+      "pytest.raises(StateError)",
+      "pytest.raises(StateError)",
+      "pytest.raises(ResumeRefusedError)"
+    ],
+    "local_test_helper_closure": [
+      "test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "f872de5a79c48c99a2e66898a26c461f103186164adc69e7142f15374684a5d9",
+    "function_line": 233,
+    "assertions": [
+      "assert result.state.trip(TripKind.GUARD_DISAGREE) is None",
+      "assert result.state.guard_disagreements == ()",
+      "assert result.state.headroom_refusals == (NOW,)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_races_and_registration_refusals_do_not_count_as_disagreement"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "387e057caa87ee1fb2b57c3a46cab60296391ccc377513ba72b9a9f2c5bbe46d",
+    "function_line": 243,
+    "assertions": [
+      "assert result.state.trips == ()",
+      "assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)",
+      "assert other.working == WorkingLimits()",
+      "assert not other.blocks(IntentEffect.RISK_INCREASING)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_no_aggregate_market_loss_trip_and_no_other_venue_reset"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_reset_floor_keeps_headroom_instead_of_resetting_to_start": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "fe35339b2fa90cd97af25faade33be38213cf2885f6e6049fdf17dd859cbf3fa",
+    "function_line": 369,
+    "assertions": [
+      "assert result.state.working.drawdown == D(expected)",
+      "assert result.state.trip(TripKind.DRAWDOWN) is None",
+      "assert not any(command.kind is KillCommand.FLATTEN for command in result.commands)",
+      "assert recovered.working.drawdown == D(\".15\")",
+      "assert fell_again.working.drawdown <= recovered.working.drawdown"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_reset_floor_keeps_headroom_instead_of_resetting_to_start"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_tampering_and_foreign_scope_cannot_restore": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "7521b4da11192f683e0655aba40ced2412ebe8751f380d91720048d642a59227",
+    "function_line": 106,
+    "assertions": [
+      "assert blocked.trip(TripKind.ENGINE_FAULT) is not None",
+      "assert blocked.blocks(IntentEffect.RISK_INCREASING)",
+      "assert rejected.trip(TripKind.ENGINE_FAULT) is not None"
+    ],
+    "pytest_raises": [
+      "pytest.raises(RecordIntegrityError)"
+    ],
+    "local_test_helper_closure": [
+      "test_tampering_and_foreign_scope_cannot_restore"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "bf49fc7688cac3fefd981a2d7b79fd078f2dfe9cee76e191b31b5833ca7ee027",
+    "function_line": 423,
+    "assertions": [
+      "assert stale.working.drawdown == D(\".25\")",
+      "assert stale.working_reset_pending",
+      "assert stale.ledger.hwm_nav.fraction == 1",
+      "assert fresh.state.working.drawdown == D(\".225\")",
+      "assert not any(command.kind is KillCommand.FLATTEN for command in fresh.commands)",
+      "assert fresh.state.trip(TripKind.DRAWDOWN) is None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_future_outcomes_and_state_snapshots_are_refused": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "e68a0c4ed769c0bc37fb103edd9c62223bb0c12c7a6766653f23dfe7563d8039",
+    "function_line": 257,
+    "assertions": [
+      "assert blocked.trip(TripKind.ENGINE_FAULT) is not None"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StateError, match=\"future\")"
+    ],
+    "local_test_helper_closure": [
+      "test_future_outcomes_and_state_snapshots_are_refused"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "c0f157fef7898dc35b921d1df242834e48d038482f9e46e4edd21656aa02a61d",
+    "function_line": 73,
+    "assertions": [
+      "assert durable.status is StateStatus.UNRESTORED",
+      "assert durable.blocks(IntentEffect.RISK_INCREASING)",
+      "assert not durable.blocks(IntentEffect.RISK_REDUCING)",
+      "assert restored.status is StateStatus.UNRESTORED",
+      "assert restored.blocks(IntentEffect.RISK_INCREASING)",
+      "assert known.status is StateStatus.RESTORED",
+      "assert not known.blocks(IntentEffect.RISK_INCREASING)"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ValidationError)"
+    ],
+    "local_test_helper_closure": [
+      "test_durable_books_fail_closed_until_a_verified_restore"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "edab70c418d8d1fa52693851e10ff2f97ee6124c0f5720a17aeb3463ceb09f54",
+    "function_line": 178,
+    "assertions": [
+      "assert trip is not None",
+      "assert next_trip is not None"
+    ],
+    "pytest_raises": [
+      "pytest.raises(ResumeRefusedError)",
+      "pytest.raises(ResumeRefusedError)"
+    ],
+    "local_test_helper_closure": [
+      "test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_rebase_never_changes_total_loss_reference_or_units": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "26466ef2988dc59216c10113cd4adafa45f72b9aa498dfcddff4f474ecc3a717",
+    "function_line": 56,
+    "assertions": [
+      "assert rebased.drawdown == 0",
+      "assert rebased.reference_capital == D(200)",
+      "assert rebased.units == ledger.units",
+      "assert rebased.hwm_closed_nav == ledger.hwm_closed_nav"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_rebase_never_changes_total_loss_reference_or_units"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "0273220ff44760c438d68f9da239132a180b0bfbb0332b825272ff452b292e10",
+    "function_line": 413,
+    "assertions": [
+      "assert result.state.outage_started_ns is None",
+      "assert result.state.trip(TripKind.DATA_OUTAGE) is not None"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_six_outage_episodes_trip_even_when_current_feed_has_recovered"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "b6b1decee55375155ae133a0323e9f94879c15f6262ce638b2823a2af0e0892c",
+    "function_line": 484,
+    "assertions": [
+      "assert resumed.trip(TripKind.EXCHANGE_FAULT) is None",
+      "assert resumed.working.drawdown == D(\".25\")",
+      "assert resumed.working.daily_loss == D(\".20\")",
+      "assert resumed.working.fast == D(\".10\")",
+      "assert resumed.working_reset_pending",
+      "assert fresh.state.working.drawdown == D(\".225\")",
+      "assert not fresh.state.working_reset_pending",
+      "assert fresh.state.trip(TripKind.DRAWDOWN) is None",
+      "assert not any(command.kind is KillCommand.FLATTEN for command in fresh.commands)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "e93f2e6e2e7941661e54e11eb362683b95fea0e2c68702924172c00761ecfbf9",
+    "function_line": 537,
+    "assertions": [
+      "assert released.state.resume_remaining == policy.resume_trades",
+      "assert released.state.resume_multiplier == policy.resume_multiplier",
+      "assert released.events"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_guard_release_applies_the_configured_resume_brake"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "7dd98490b9c957bf115622a90a4ba0e8fd26b90058fa299f34999e242531400e",
+    "function_line": 556,
+    "assertions": [
+      "assert stopped.state.working.fast == D(\".02\")",
+      "assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)",
+      "assert stopped.fast_step_reset"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_fast_guard_latch_resets_fast_working_limit"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_drawdown_resume_waits_for_fresh_equity_before_rebasing": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "720309e90193b262f43981a19e7b5184c583d8a6c80a00c9bf4a800c7f4867b7",
+    "function_line": 572,
+    "assertions": [
+      "assert stopped.trip(TripKind.DRAWDOWN) is not None",
+      "assert stale.trip(TripKind.DRAWDOWN) is not None",
+      "assert stale.ledger.hwm_nav.fraction == 1",
+      "assert fresh.state.trip(TripKind.DRAWDOWN) is None",
+      "assert unchanged.state.trip(TripKind.DRAWDOWN) is None",
+      "assert not any(command.kind is KillCommand.FLATTEN for command in unchanged.commands)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_drawdown_resume_waits_for_fresh_equity_before_rebasing"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "9e2e0d04c2225f4661c0283395498a8fe35a1fb0d31c3a3c98bfaed582500088",
+    "function_line": 288,
+    "assertions": [
+      "assert midnight.state.day.day_key == 1",
+      "assert midnight.state.day.latched",
+      "assert midnight.state.blocks(IntentEffect.RISK_INCREASING)",
+      "assert not midnight.state.blocks(IntentEffect.RISK_REDUCING)"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "02debbb93c123d7a9836346d36e5b6f3e5dccbbed3257a74256cae40f15b3b7a",
+    "function_line": 277,
+    "assertions": [
+      "assert flowed.nav == ledger.nav",
+      "assert flowed.drawdown == ledger.drawdown",
+      "assert flowed.reference_capital == D(200) + withdrawal",
+      "assert flowed.equity == D(300) + withdrawal",
+      "assert flowed.reference_capital - flowed.equity == D(-100)",
+      "assert NavLedger.model_validate(flowed.model_dump()) == flowed"
+    ],
+    "pytest_raises": [],
+    "local_test_helper_closure": [
+      "test_withdrawn_profits_may_make_reference_capital_nonpositive"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_state.py::test_late_earlier_win_cannot_erase_a_more_recent_loss": {
+    "path_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "function_ast_sha256": "4cba656443355e046d15ec99d7dc1f6ceae8d637fa721c09dbb7a09546162faf",
+    "function_line": 297,
+    "assertions": [
+      "assert current.consecutive_losses == 1",
+      "assert current.consecutive_losses == 1",
+      "assert len(current.last_losses) == 1"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StateError, match=\"chronological\")"
+    ],
+    "local_test_helper_closure": [
+      "test_late_earlier_win_cannot_erase_a_more_recent_loss"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  },
+  "tests/unit/risk/test_kill_switch.py::test_daily_release_refuses_time_before_the_latest_guard_observation": {
+    "path_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "function_ast_sha256": "6fe8b2b851fbeca06ccb83a85946f33176c743978da223b3035b773717d8d3b4",
+    "function_line": 592,
+    "assertions": [
+      "assert current.day.latched"
+    ],
+    "pytest_raises": [
+      "pytest.raises(StateError, match=\"latest corrected observation\")"
+    ],
+    "local_test_helper_closure": [
+      "test_daily_release_refuses_time_before_the_latest_guard_observation"
+    ],
+    "proof_basis": "Identical saved whole-file bytes and named function AST; reused saved assertion/helper witness, no execution."
+  }
+}

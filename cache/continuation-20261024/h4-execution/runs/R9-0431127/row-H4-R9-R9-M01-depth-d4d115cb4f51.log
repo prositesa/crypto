@@ -1,0 +1,92 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_depth_cap_uses_only_the_side_that_will_be_taken[LONG] __________
+
+side = <PositionDirection.LONG: 'LONG'>
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    def test_depth_cap_uses_only_the_side_that_will_be_taken(side: PositionDirection) -> None:
+        case = family_case(
+            family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100), direction=side
+        )
+        intent, inputs, limits, state, derived, policy = case
+        market = inputs.markets[0]
+        assert market.liquidity.depth is not None
+        depth = market.liquidity.depth.model_copy(
+            update={
+                "ask_notional": D(750 if side is LONG else 5000),
+                "bid_notional": D(750 if side is SHORT else 5000),
+            }
+        )
+        market = market.model_copy(
+            update={"liquidity": market.liquidity.model_copy(update={"depth": depth})}
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        room = Fraction(750) * Fraction(limits.max_notional_share_of_depth)
+        assert Fraction(".750") * 100 == room
+        assert Fraction(".751") * 100 > room
+>       _assert_quantity(
+            (intent, inputs, limits, state, derived, policy), ".750", RiskCode.DEPTH_TOO_THIN
+        )
+
+tests/unit/risk/test_engine_execution_caps.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '.750', binding = <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='9380c9c0b26817cda7749967fefbb872a426ff04f30183846cefe505180163a0', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_execution_caps.py:57: AssertionError
+_________ test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT] __________
+
+side = <PositionDirection.SHORT: 'SHORT'>
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    def test_depth_cap_uses_only_the_side_that_will_be_taken(side: PositionDirection) -> None:
+        case = family_case(
+            family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100), direction=side
+        )
+        intent, inputs, limits, state, derived, policy = case
+        market = inputs.markets[0]
+        assert market.liquidity.depth is not None
+        depth = market.liquidity.depth.model_copy(
+            update={
+                "ask_notional": D(750 if side is LONG else 5000),
+                "bid_notional": D(750 if side is SHORT else 5000),
+            }
+        )
+        market = market.model_copy(
+            update={"liquidity": market.liquidity.model_copy(update={"depth": depth})}
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        room = Fraction(750) * Fraction(limits.max_notional_share_of_depth)
+        assert Fraction(".750") * 100 == room
+        assert Fraction(".751") * 100 > room
+>       _assert_quantity(
+            (intent, inputs, limits, state, derived, policy), ".750", RiskCode.DEPTH_TOO_THIN
+        )
+
+tests/unit/risk/test_engine_execution_caps.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '.750', binding = <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='16137cfb9bb60ac193419a0d94c68508021079472859c03fb00657fcae9fd549', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_execution_caps.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[LONG]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT]
+2 failed in 0.33s

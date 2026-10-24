@@ -1,0 +1,473 @@
+{
+  "status": "SEMANTIC_MAPPING_PROPOSALS_ONLY_EXECUTION_HOLD",
+  "source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+  "source_manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
+  "source_archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60",
+  "mapping_count": 24,
+  "proposals": [
+    {
+      "id": "R0.M5",
+      "original_path": "tests/architecture/rules/scope.py",
+      "original_anchor_matches": 0,
+      "path": "tests/architecture/rules/scope.py",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n",
+        "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/risk/__init__.py\", \"SCOPE-TRADE\", \"defines place_order\",\n        \"ARCHITECTURE AR-P-04\", \"mutation\",\n    ),\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "R11 completed the two permitted SCOPE-LATER grants. Append the forbidden trade grant without removing either approved grant; the original no-trade-grant obligation still applies.",
+      "mapping_kind": "AMENDMENT_AWARE_MAPPING",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R0.M14",
+      "original_path": "tests/architecture/rules/scope.py",
+      "original_anchor_matches": 0,
+      "path": "tests/architecture/rules/scope.py",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n",
+        "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n    PHASE_2_GRANTS[0],\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "Retain the native two-grant table and append the Phase2 network grant; the no-restricted-grant identity fence remains the original oracle.",
+      "mapping_kind": "AMENDMENT_AWARE_MAPPING",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R1.R1-M3",
+      "original_path": "src/trader/config/consistency.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader/config/consistency.py",
+      "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_hard_limits",
+        "old": "        *ordering_contradictions(values, (VERDICT_AGE_ORDERING,)),\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "Rule10 now has a named constant plus its own evaluation call. Remove that call rather than deleting a declaration and causing NameError.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R1.R1-M3b",
+      "original_path": "src/trader/config/consistency.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "limit_contradictions",
+        "old": "    if gross is None or leverage is None or margin is None or gross <= leverage * margin:\n",
+        "new": "    if True:\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The margin product rule moved to the shared L0 definition; returning existing ordering findings unconditionally drops only rule8.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R1.R1-M3c",
+      "original_path": "src/trader/config/consistency.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ordering_contradictions",
+        "old": "if smaller is not None and larger is not None and smaller > larger:",
+        "new": "if smaller is not None and larger is not None and smaller >= larger:",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The exact shared ordering comparison moved from configuration to L0. Equality is still admissible.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R1.R1-M3d",
+      "original_path": "src/trader/config/consistency.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    *(LimitOrdering(4, _PER_TRADE, family_key(f, \"max_risk_fraction\")) for f in LIMIT_FAMILIES),\n",
+        "new": "    *(LimitOrdering(4, _PER_TRADE, family_key(f, \"max_risk_fraction\")) for f in LIMIT_FAMILIES[:4]),\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "Family rule4 is now declared once in L0 using family_key; restrict the same iteration to the first four families.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R1.R1-M4",
+      "original_path": "src/trader/config/settings.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader/config/settings.py",
+      "base_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_check_row",
+        "old": "elif rule is not None and rule.human_rows_only and row.actor.kind is not ActorKind.HUMAN:",
+        "new": "elif rule is not None and rule.human_rows_only and row.actor.kind is ActorKind.AI:",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "Namespace metadata replaced the duplicated HUMAN_ONLY_PREFIXES guard. AI already fails the preceding branch, so accepting SYSTEM is the identical fault.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R1.R1-M4b",
+      "original_path": "src/trader/config/settings.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader/config/registry.py",
+      "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    NamespaceRule(\n        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n        note=\"user-owned hard limits: M\u00a710, M\u00a725, M\u00a738; RULES-PRECEDENCE resolved 2\",\n        human_rows_only=True,\n    ),",
+        "new": "    NamespaceRule(\n        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n        note=\"user-owned hard limits: M\u00a710, M\u00a725, M\u00a738; RULES-PRECEDENCE resolved 2\",\n        human_rows_only=False,\n    ),",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "A misspelled HUMAN-only prefix formerly bypassed only the special actor rule. Native metadata now holds that rule on the risk.limits namespace. Disable its flag while keeping the namespace spelled correctly, so this remains an actor assertion rather than a registry/import fault.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R2.R2-M4",
+      "original_path": "src/trader_domain/risk_records.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/canonical_json.py",
+      "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "canonical_bytes",
+        "old": "        sort_keys=True,\n",
+        "new": "        sort_keys=False,\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "Both risk record encoding and trade_intent_id now delegate to the one canonical encoder. Disabling sorting in canonical_bytes is the same original operation; each row retains its distinct record-text or golden-intent-id primary oracle. The two rows share one current kernel mutation and are not two new H4-own designs.",
+      "mapping_kind": "SHARED_KERNEL_TWO_DISTINCT_CALLER_ORACLES",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R2.R2-M4b",
+      "original_path": "src/trader_domain/risk_intent.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/canonical_json.py",
+      "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "canonical_bytes",
+        "old": "        sort_keys=True,\n",
+        "new": "        sort_keys=False,\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "Both risk record encoding and trade_intent_id now delegate to the one canonical encoder. Disabling sorting in canonical_bytes is the same original operation; each row retains its distinct record-text or golden-intent-id primary oracle. The two rows share one current kernel mutation and are not two new H4-own designs.",
+      "mapping_kind": "SHARED_KERNEL_TWO_DISTINCT_CALLER_ORACLES",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R2.R2-M8",
+      "original_path": "src/trader_domain/risk_verdict.py",
+      "original_anchor_matches": 2,
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ApprovedOrderIntent.verify",
+        "old": "        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():\n",
+        "new": "        if self.approval_hash == UNSEALED:\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 2,
+      "semantic_mapping": "A later protection approval added a second identical hash check. Scope this original row to ApprovedOrderIntent.verify; do not mutate the protection class.",
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R2.R2-M11",
+      "original_path": "src/trader_domain/risk_limits.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskLimitSet.content_hash",
+        "old": "        return limit_values_hash(LIMIT_SET_VERSION, self.to_values())\n",
+        "new": "        return limit_values_hash(LIMIT_SET_VERSION, {**self.to_values(), \"status\": self.status})\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The property now delegates to limit_values_hash and no longer imports content_hash. Include status in its already-canonicalized payload without adding a foreign import; both original fixed-number hash and status-independence assertions detect the same forbidden status coupling.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R3.R3-M10",
+      "original_path": "src/trader_domain/risk_inputs.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_level_notional",
+        "old": "        return _ARITHMETIC.multiply(quantity, contract_size)\n",
+        "new": "        return _ARITHMETIC.multiply(quantity, price)\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The inverse branch moved into _level_notional. Replace contract size with price only inside that branch, leaving linear None handling intact. This implements price*contracts on COIN-M with a real numeric oracle rather than an incidental None TypeError.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R3.R3-M15",
+      "original_path": "src/trader_domain/risk_inputs.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "InstrumentRiskSpec._segment_problems",
+        "old": "            elif not required and value is not None:\n",
+        "new": "            elif not required and value is not None and name != \"contract size\":\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "Segment rules now validate contract size/value/minimum-notional together. Skip only the prohibition on unrequired contract size; retain all required-size and other-field checks.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R4.R4-O7",
+      "original_path": "src/trader_domain/risk_money.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "loss_per_unit",
+        "old": "    entry_fee = max(_ZERO, Fraction(costs.entry_fee_rate))\n",
+        "new": "    entry_fee = Fraction(costs.entry_fee_rate)\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The loss formula extracted a carry variable, but entry-fee rebates must still be clamped to zero before use.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R4.R4-O9",
+      "original_path": "src/trader_domain/risk_money.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "loss_per_unit",
+        "old": "    return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))\n",
+        "new": "    return _snap(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee), MONEY_QUANTUM, ROUND_FLOOR)\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "H2 moved the inverse per-contract expression to the exact adverse formula. Keep that repaired expression and mutate only its upward quantization into floor.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R4.R4-A4",
+      "original_path": "src/trader_domain/venue_liquidation.py",
+      "original_anchor_matches": 2,
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "okx_isolated_line",
+        "old": "    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)\n",
+        "new": "    return collateral, Fraction(tier.maint_margin_ratio)\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 2,
+      "semantic_mapping": "Drop OKX taker fee from its maintenance rate. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R4.R4-A5",
+      "original_path": "src/trader_domain/venue_liquidation.py",
+      "original_anchor_matches": 2,
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "okx_isolated_line",
+        "old": "    if tier.cum != 0:\n        return None\n",
+        "new": "    if False:\n        return None\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 2,
+      "semantic_mapping": "Accept an unsupported OKX maintenance deduction. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R4.R4-A6",
+      "original_path": "src/trader_domain/venue_liquidation.py",
+      "original_anchor_matches": 2,
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "okx_isolated_line",
+        "old": "    collateral = margin + Fraction(terms.extra_margin)\n",
+        "new": "    collateral = margin\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 2,
+      "semantic_mapping": "Drop OKX extra collateral. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R4.R4-A16",
+      "original_path": "src/trader_domain/risk_money.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "opening_cost",
+        "old": "    if margin_model in VENUE_ROWS:\n",
+        "new": "    if False:\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "H2 extracted the exact pre-rounding cost kernel (now named opening_cost in the combined native API). Disable venue-row refusal in opening_cost, through which native cost_to_open delegates; never replace the current numeric formula.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R4.R4-A18",
+      "original_path": "src/trader_domain/risk_money.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "        MarginModel.BYBIT_LINEAR: bybit_isolated_line,\n        MarginModel.OKX_SWAP: okx_isolated_line,\n",
+        "new": "        MarginModel.BYBIT_LINEAR: okx_isolated_line,\n        MarginModel.OKX_SWAP: bybit_isolated_line,\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The old Bybit/OKX conditional dispatch became a native frozen _LINES mapping. Swap only those two function values; preserve the Kraken line and all held native numeric bodies.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R5.A2",
+      "original_path": "src/trader_domain/risk_stats.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_stats.py",
+      "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    steps = math.floor(low / step)\n",
+        "new": "    steps = math.floor(high / step)\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The bisection output now names its step count and checks the next step for maximality. Select the infeasible high end instead of the feasible low end, preserving the native maximality check.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R6.R6-O2",
+      "original_path": "src/trader_domain/risk_sizing.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_sizing.py",
+      "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "add_on_loss_side",
+        "old": "    return sign * (mark - combined) < 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0\n",
+        "new": "    return sign * (mark - combined) > 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "The original weighted-entry variable is now combined and RK55 gained two additional independent adverse checks. Flip only the original combined-entry sign; preserve the two later safeguards. Existing healthy-side assertions remain a decisive oracle.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    },
+    {
+      "id": "R7.R7-O2",
+      "original_path": "src/trader_domain/risk_book.py",
+      "original_anchor_matches": 0,
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_pool_room",
+        "old": "    available = _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available)\n",
+        "new": "    available = Fraction(10**9) if candidate.pool_available is None else Fraction(candidate.pool_available)\n",
+        "expected_matches": 1
+      },
+      "whole_file_current_matches": 1,
+      "semantic_mapping": "H2 exact native whole-order pool inversion extracted _pool_room. Change only missing-pool zero to fictitious availability; preserve PoolCost one-rounding and native step bisection.",
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
+    }
+  ],
+  "renamed_primary_selectors": [
+    {
+      "ids": [
+        "R5.A7",
+        "R5.A8"
+      ],
+      "old": "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor",
+      "new": "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before",
+      "reason": "The renamed function still asserts the lagged-variance oracle and the explicit -0.99 floor; no oracle was dropped."
+    },
+    {
+      "ids": [
+        "R6.R6-O3"
+      ],
+      "old": "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips",
+      "new": "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips",
+      "reason": "Plan amendment6 superseded 0.5ATR by 1.5ATR. The mutation remains strict-inequality versus equality, now using the amended literal boundary oracle."
+    }
+  ],
+  "compile_import_sensitive_review_required": [
+    "R0.M2",
+    "R0.M2b",
+    "R0.M3",
+    "R0.M4",
+    "R0.M4b",
+    "R1.R1-M1",
+    "R2.R2-M1",
+    "R2.R2-M5"
+  ],
+  "classification_rule": "No compile/import/collection error is a kill. A READY row still requires a GREEN exact selector baseline, a fresh child, designated assertion phase/type, current source origins and byte-exact restoration. Original artifacts are historical only.",
+  "fresh_mutant_executions": 0,
+  "new_pytest_runs": 0
+}

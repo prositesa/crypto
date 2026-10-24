@@ -1,0 +1,2626 @@
+[
+  {
+    "id": "R0.M1",
+    "status": "READY",
+    "path": "tests/architecture/rules/money.py",
+    "base_sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_risk_static.py::test_a_phase_4_money_word_makes_a_float_a_finding"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M2",
+    "status": "BLOCKED",
+    "path": "pyproject.toml",
+    "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+      "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R0.M2b",
+    "status": "BLOCKED",
+    "path": "tests/architecture/rules/contracts.py",
+    "base_sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R0.M3",
+    "status": "BLOCKED",
+    "path": "src/trader/risk/__init__.py",
+    "base_sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R0.M4",
+    "status": "BLOCKED",
+    "path": "tests/architecture/test_risk_static.py",
+    "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R0.M4b",
+    "status": "BLOCKED",
+    "path": "src/trader/risk/__init__.py",
+    "base_sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R0.M5",
+    "status": "BLOCKED",
+    "path": "tests/architecture/rules/scope.py",
+    "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R0.M6",
+    "status": "READY",
+    "path": "pyproject.toml",
+    "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+      "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M7",
+    "status": "READY",
+    "path": "pyproject.toml",
+    "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+      "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M8",
+    "status": "READY",
+    "path": "tests/architecture/test_tripwires.py",
+    "base_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_tripwires.py::test_phase_4_packages_are_new_and_the_risk_package_exists"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M9",
+    "status": "READY",
+    "path": "tests/architecture/test_risk_static.py",
+    "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M10",
+    "status": "READY",
+    "path": "tests/architecture/test_risk_static.py",
+    "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone",
+      "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M11",
+    "status": "READY",
+    "path": "tests/architecture/test_risk_static.py",
+    "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules",
+      "tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M12",
+    "status": "READY",
+    "path": "tests/architecture/test_risk_static.py",
+    "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M13",
+    "status": "READY",
+    "path": "tests/architecture/test_risk_static.py",
+    "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R0.M14",
+    "status": "BLOCKED",
+    "path": "tests/architecture/rules/scope.py",
+    "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+      "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R0.M15",
+    "status": "READY",
+    "path": "src/trader/risk/__init__.py",
+    "base_sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/architecture/test_tripwires.py::test_the_phase_4_package_names_phase_4_in_its_docstring"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M1",
+    "status": "BLOCKED",
+    "path": "src/trader/config/registry.py",
+    "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+      "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R1.R1-M1b",
+    "status": "READY",
+    "path": "src/trader/config/registry.py",
+    "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool",
+      "tests/unit/config/test_risk_keys.py::test_k11_no_namespace_rule_names_the_void_limit_tools"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M2",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M2b",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M2c",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M2d",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M3",
+    "status": "BLOCKED",
+    "path": "src/trader/config/consistency.py",
+    "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+    "scope": "_hard_limits",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R1.R1-M3b",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_limits.py",
+    "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "scope": "limit_contradictions",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R1.R1-M3c",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_limits.py",
+    "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "scope": "ordering_contradictions",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+      "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R1.R1-M3d",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_limits.py",
+    "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R1.R1-M4",
+    "status": "BLOCKED",
+    "path": "src/trader/config/settings.py",
+    "base_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "scope": "_check_row",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R1.R1-M4b",
+    "status": "BLOCKED",
+    "path": "src/trader/config/registry.py",
+    "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R1.R1-M5",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M6",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M7",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_every_phase_4_default_equals_section_5_of_the_plan",
+      "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R1.R1-M8",
+    "status": "READY",
+    "path": "src/trader/config/keys.py",
+    "base_sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/config/test_risk_keys.py::test_every_phase_4_default_equals_section_5_of_the_plan",
+      "tests/unit/config/test_risk_keys.py::test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M1",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_codes.py",
+    "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+      "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R2.R2-M2",
+    "status": "READY",
+    "path": "src/trader_domain/risk_codes.py",
+    "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code",
+      "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M2b",
+    "status": "READY",
+    "path": "src/trader_domain/risk_codes.py",
+    "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code",
+      "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M3",
+    "status": "READY",
+    "path": "src/trader_domain/risk_limits.py",
+    "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_limit_set.py::test_the_direction_of_every_key_is_the_plans",
+      "tests/unit/risk/test_limit_set.py::test_a_tighter_value_of_one_key_is_tighter_and_never_looser"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M4",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/canonical_json.py",
+    "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "scope": "canonical_bytes",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+      "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R2.R2-M4b",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/canonical_json.py",
+    "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "scope": "canonical_bytes",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+      "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R2.R2-M5",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_verdict.py",
+    "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field"
+    ],
+    "blocking_reasons": [
+      "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+    ]
+  },
+  {
+    "id": "R2.R2-M6",
+    "status": "READY",
+    "path": "src/trader_domain/risk_intent.py",
+    "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M7",
+    "status": "READY",
+    "path": "src/trader_domain/risk_codes.py",
+    "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book",
+      "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M8",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_verdict.py",
+    "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "scope": "ApprovedOrderIntent.verify",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+      "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R2.R2-M9",
+    "status": "READY",
+    "path": "src/trader_domain/risk_records.py",
+    "base_sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_records.py::test_a_removed_or_reordered_record_breaks_the_chain"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M10",
+    "status": "READY",
+    "path": "src/trader_domain/risk_verdict.py",
+    "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_records.py::test_a_verdict_that_contradicts_itself_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M11",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_limits.py",
+    "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "scope": "RiskLimitSet.content_hash",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+      "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R2.R2-M12",
+    "status": "READY",
+    "path": "src/trader_domain/risk_intent.py",
+    "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M13",
+    "status": "READY",
+    "path": "src/trader_domain/risk_limits.py",
+    "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_limit_set.py::test_an_unknown_hard_limit_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R2.R2-M14",
+    "status": "READY",
+    "path": "src/trader_domain/risk_intent.py",
+    "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_money_field_is_refused",
+      "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_nested_money_field_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M1",
+    "status": "READY",
+    "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+    "base_sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M1b",
+    "status": "READY",
+    "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+    "base_sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M2",
+    "status": "READY",
+    "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+    "base_sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M3",
+    "status": "READY",
+    "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+    "base_sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M4",
+    "status": "READY",
+    "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+    "base_sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M5",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix",
+      "tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M5b",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix",
+      "tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M6",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M7",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M8",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M9",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+      "tests/unit/risk/test_inputs.py::test_a_side_reaching_past_the_band_is_complete_without_being_whole"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M10",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": "_level_notional",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+      "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R3.R3-M11",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+      "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M12",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M13",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M14",
+    "status": "READY",
+    "path": "src/trader_domain/risk_ports.py",
+    "base_sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R3.R3-M15",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": "InstrumentRiskSpec._segment_problems",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R3.R3-M16",
+    "status": "READY",
+    "path": "src/trader_domain/risk_inputs.py",
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value",
+      "tests/unit/risk/test_inputs.py::test_a_coin_m_spec_refuses_what_belongs_to_usd_m"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M10",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M10b",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M11",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M12",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M12b",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M13",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap",
+      "tests/unit/risk/test_risk_math_golden.py::test_no_tier_holds_a_size_at_or_above_the_last_cap"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M17",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M18",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M20",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_g11_live_2026_10_10_coin_value_is_cut_not_rounded",
+      "tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M21",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin",
+      "tests/unit/risk/test_risk_math_golden.py::test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M22",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_hostile_global_decimal_context_changes_nothing"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M22b",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_hostile_global_decimal_context_changes_nothing"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M23",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M24",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position",
+      "tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M25",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M26",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up",
+      "tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-M27",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O1",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_stop_is_rounded_toward_the_entry"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O2",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_pool_under_maintenance_at_every_price_is_immediate_never_none"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O3",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O4",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss",
+      "tests/unit/risk/test_risk_math_golden.py::test_a_limit_short_assumes_the_highest_of_three_prices"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O5",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss",
+      "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_long_uses_the_order_price_and_has_no_open_loss"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O6",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O7",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": "loss_per_unit",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R4.R4-O8",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times",
+      "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O9",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": "loss_per_unit",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R4.R4-O10",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have",
+      "tests/unit/risk/test_risk_math_golden.py::test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O11",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_cum_of_unknown_unit_is_never_used"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O12",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position",
+      "tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O13",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O14",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_initial_margin_of_an_inverse_position_is_in_the_coin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O15",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O16",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-O17",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A1",
+    "status": "READY",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A2",
+    "status": "READY",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A3",
+    "status": "READY",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A4",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "scope": "okx_isolated_line",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R4.R4-A5",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "scope": "okx_isolated_line",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R4.R4-A6",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "scope": "okx_isolated_line",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R4.R4-A7",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_okx_tiers_count_contracts_not_coin"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A8",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A9",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_contract_linear_notional_is_contracts_times_contract_value_times_price"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A10",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h",
+      "tests/unit/risk/test_risk_math_golden.py::test_a_funding_time_at_either_end_of_the_hold_counts"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A11",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_a_funding_time_at_either_end_of_the_hold_counts"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A12",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A13",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms",
+      "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A14",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A15",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A16",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": "opening_cost",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R4.R4-A17",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A18",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R4.R4-A19",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R4.R4-A20",
+    "status": "READY",
+    "path": "src/trader_domain/risk_money.py",
+    "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms",
+      "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M62",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four",
+      "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M63",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt05_m63_fewer_bars_than_the_minimum_are_insufficient"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M64",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt01_a_kernel_never_returns_a_number_it_cannot_stand_behind",
+      "tests/unit/risk/test_stats.py::test_vt01_quantize_ratio_refuses_what_has_no_decimal"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M70",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt05_m70_a_forming_bar_makes_the_series_incomplete",
+      "tests/unit/risk/test_stats.py::test_vt07_the_forming_bar_never_reaches_a_number"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M71",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M72",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt05_m72_premium_and_mark_bars_are_not_prices",
+      "tests/integration/risk/test_replay_volatility.py::test_rp3_premium_index_klines_are_refused_as_prices"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M73",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt05_m73_no_daily_reading_is_insufficient_never_a_default_sigma"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M-abs",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M-ceil",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four",
+      "tests/unit/risk/test_stats.py::test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M-shrink",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt01_seasonal_profile_shrinks_each_hour_toward_one_with_n0_30"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M-crash",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cv04_the_crash_constant_is_present_even_on_a_calm_window"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.M-lambda",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9",
+      "tests/unit/risk/test_stats.py::test_vol_estimate_agrees_with_the_plan_oracle_on_a_synthetic_series"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A1",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A2",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+      "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R5.A3",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cr05_a_missing_rho_is_one_within_a_group_and_a_half_across"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A4",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_position_stress_loss_goldens",
+      "tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A5",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt05_a_series_that_stopped_before_the_last_closed_bar_is_stale"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A6",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cr02_the_same_coin_is_one_bet_with_rho_one"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A7",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A8",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A9",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_vt05_more_than_a_fifth_of_zero_range_bars_in_the_last_168_is_unreliable"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A10",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_clusters_join_at_the_threshold_and_not_below"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A11",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one",
+      "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R5.A12",
+    "status": "READY",
+    "path": "src/trader_domain/risk_stats.py",
+    "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_stats.py::test_the_normal_floor_gives_no_hedge_credit"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-M40",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one",
+      "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-M41",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss",
+      "tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-CLAMP",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not",
+      "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-T0",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge",
+      "tests/unit/risk/test_sizing.py::test_kl02_golden_kelly_on_the_lower_bound"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-HIGH",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-STRESS",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss",
+      "tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-INVERSE",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_the_inverse_requirement_uses_the_inverse_liquidation"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O1",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O2",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": "add_on_loss_side",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R6.R6-O3",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O4",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O5",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O6",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O7",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_lq06_an_add_keeps_at_least_the_held_leverage"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O8",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O9",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding",
+      "tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O10",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss",
+      "tests/unit/risk/test_sizing.py::test_kl06_a_decrease_applies_at_once_and_the_clamp_holds_without_a_step"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R6.R6-O11",
+    "status": "READY",
+    "path": "src/trader_domain/risk_sizing.py",
+    "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_sizing.py::test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-M06a",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute",
+      "tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-M06b",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute",
+      "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-M07",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol",
+      "tests/unit/risk/test_book.py::test_reservations_count_against_every_cap_like_positions"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-M60",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-M61",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_portfolio_correlation.py::test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-COLL",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress",
+      "tests/unit/risk/test_book.py::test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-NOSTOP",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O1",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O2",
+    "status": "BLOCKED",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": "_pool_room",
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+    ],
+    "blocking_reasons": [
+      "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+    ]
+  },
+  {
+    "id": "R7.R7-O3",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O4",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_a_dispatched_reservation_and_its_working_order_count_once"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O5",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_the_aggregate_sums_the_fresh_venues_and_a_stale_venue_counts_zero"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O6",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O7",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O8",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R7.R7-O9",
+    "status": "READY",
+    "path": "src/trader_domain/risk_book.py",
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M50",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_day_latch_releases_at_exact_corrected_midnight"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M51",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M52",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M53",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M54",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M55",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M56",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M57",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M57b",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_reset_floor_keeps_headroom_instead_of_resetting_to_start"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M58",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_tampering_and_foreign_scope_cannot_restore"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M59",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M60",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M61",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_future_outcomes_and_state_snapshots_are_refused"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M62",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M63",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M64",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_rebase_never_changes_total_loss_reference_or_units"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M65",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M66",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M67",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M68",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M69",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M70",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_drawdown_resume_waits_for_fresh_equity_before_rebasing"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M71",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M72",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M73",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_state.py::test_late_earlier_win_cannot_erase_a_more_recent_loss"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M74",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_daily_release_refuses_time_before_the_latest_guard_observation"
+    ],
+    "blocking_reasons": []
+  },
+  {
+    "id": "R8.R8-M75",
+    "status": "READY",
+    "path": "src/trader_domain/risk_state.py",
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "scope": null,
+    "anchor_count": 1,
+    "primary_nodes": [
+      "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit"
+    ],
+    "blocking_reasons": []
+  }
+]

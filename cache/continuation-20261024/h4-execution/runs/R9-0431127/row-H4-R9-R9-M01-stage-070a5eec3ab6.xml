@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.451" timestamp="2026-10-24T04:31:30.563192+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_execution_caps" name="test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]" time="0.025"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'&gt;, valid_until_utc_ns=None, inputs_hash='3b0bf65dedc67fc5d262b7fd9c3e2ac6dc31082b47eb302a3792591e30292f00', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='c432276de71d1dfb25e1248632cd5d9125f0a54db84836f1c6de46543b0d01a3', gates=GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">stage = &lt;LiveStage.CONTROLLED: 'CONTROLLED'&gt;, reference = '10000'
+expected = '1'
+
+    @pytest.mark.parametrize(
+        ("stage", "reference", "expected"),
+        [
+            (LiveStage.CONTROLLED, "10000", "1"),
+            (LiveStage.CONTROLLED, "25000", "2.5"),
+            (LiveStage.FULL, "10000", "10"),
+        ],
+    )
+    def test_controlled_live_uses_the_smaller_capital_base_for_the_request(
+        stage: LiveStage, reference: str, expected: str
+    ) -&gt; None:
+        case = _live_stage_case(stage, D(reference))
+        limits = case[2]
+        base = (
+            min(
+                Fraction(10000), Fraction(limits.controlled_live_capital_fraction) * Fraction(reference)
+            )
+            if stage is LiveStage.CONTROLLED
+            else Fraction(10000)
+        )
+        # Original request is 10% notional. With a 1% stop the cost-free risk
+        # fraction is .001; both the request and f_eff use the controlled base.
+        assert Fraction(expected) * 100 == Fraction(".1") * base
+&gt;       _assert_quantity(case, expected, None)
+
+tests/unit/risk/test_engine_execution_caps.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#9...urce.SBOX_LAST: 'SBOX_LAST'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '1', binding = None
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -&gt; GateAnswer:
+        answer = evaluate(*case)
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'&gt;, valid_until_utc_ns=None, inputs_hash='3b0bf65dedc67fc5d262b7fd9c3e2ac6dc31082b47eb302a3792591e30292f00', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='c432276de71d1dfb25e1248632cd5d9125f0a54db84836f1c6de46543b0d01a3', gates=GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_execution_caps.py:57: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_execution_caps" name="test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]" time="0.020"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'&gt;, valid_until_utc_ns=None, inputs_hash='3b0bf65dedc67fc5d262b7fd9c3e2ac6dc31082b47eb302a3792591e30292f00', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='413b43a6051a580342971a8b7979be00e25cf1cb12920a8fc3b49db9e470b948', gates=GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">stage = &lt;LiveStage.CONTROLLED: 'CONTROLLED'&gt;, reference = '25000'
+expected = '2.5'
+
+    @pytest.mark.parametrize(
+        ("stage", "reference", "expected"),
+        [
+            (LiveStage.CONTROLLED, "10000", "1"),
+            (LiveStage.CONTROLLED, "25000", "2.5"),
+            (LiveStage.FULL, "10000", "10"),
+        ],
+    )
+    def test_controlled_live_uses_the_smaller_capital_base_for_the_request(
+        stage: LiveStage, reference: str, expected: str
+    ) -&gt; None:
+        case = _live_stage_case(stage, D(reference))
+        limits = case[2]
+        base = (
+            min(
+                Fraction(10000), Fraction(limits.controlled_live_capital_fraction) * Fraction(reference)
+            )
+            if stage is LiveStage.CONTROLLED
+            else Fraction(10000)
+        )
+        # Original request is 10% notional. With a 1% stop the cost-free risk
+        # fraction is .001; both the request and f_eff use the controlled base.
+        assert Fraction(expected) * 100 == Fraction(".1") * base
+&gt;       _assert_quantity(case, expected, None)
+
+tests/unit/risk/test_engine_execution_caps.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#9...urce.SBOX_LAST: 'SBOX_LAST'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '2.5', binding = None
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -&gt; GateAnswer:
+        answer = evaluate(*case)
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'&gt;, valid_until_utc_ns=None, inputs_hash='3b0bf65dedc67fc5d262b7fd9c3e2ac6dc31082b47eb302a3792591e30292f00', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='413b43a6051a580342971a8b7979be00e25cf1cb12920a8fc3b49db9e470b948', gates=GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_execution_caps.py:57: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_execution_caps" name="test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10]" time="0.022" /></testsuite></testsuites>

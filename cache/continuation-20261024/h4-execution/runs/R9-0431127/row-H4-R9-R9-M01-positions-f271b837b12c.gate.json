@@ -1,0 +1,59 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[held]",
+   "kind": "failed",
+   "fingerprint": "719d2e8855faec2df4e268d793590e83cd1eba7dc2319c0e3a7cb2975e7973d3",
+   "lines": [
+    "E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,)",
+    "E",
+    "E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             -     <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,",
+    "E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E               )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[working]",
+   "kind": "failed",
+   "fingerprint": "719d2e8855faec2df4e268d793590e83cd1eba7dc2319c0e3a7cb2975e7973d3",
+   "lines": [
+    "E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,)",
+    "E",
+    "E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             -     <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,",
+    "E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E               )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved]",
+   "kind": "failed",
+   "fingerprint": "719d2e8855faec2df4e268d793590e83cd1eba7dc2319c0e3a7cb2975e7973d3",
+   "lines": [
+    "E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,)",
+    "E",
+    "E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             -     <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,",
+    "E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E               )"
+   ]
+  }
+ ],
+ "skips": {}
+}

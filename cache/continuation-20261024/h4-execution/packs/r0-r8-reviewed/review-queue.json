@@ -1,0 +1,493 @@
+{
+  "status": "ROOT_REVIEW_PENDING_NO_EXECUTION",
+  "semantic_or_scoped_proposals": [
+    {
+      "id": "R0.M5",
+      "status": "BLOCKED",
+      "path": "tests/architecture/rules/scope.py",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+        "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R0.M14",
+      "status": "BLOCKED",
+      "path": "tests/architecture/rules/scope.py",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+        "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R1.R1-M3",
+      "status": "BLOCKED",
+      "path": "src/trader/config/consistency.py",
+      "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "scope": "_hard_limits",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R1.R1-M3b",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "scope": "limit_contradictions",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R1.R1-M3c",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "scope": "ordering_contradictions",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+        "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R1.R1-M3d",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R1.R1-M4",
+      "status": "BLOCKED",
+      "path": "src/trader/config/settings.py",
+      "base_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "scope": "_check_row",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R1.R1-M4b",
+      "status": "BLOCKED",
+      "path": "src/trader/config/registry.py",
+      "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R2.R2-M4",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/canonical_json.py",
+      "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "scope": "canonical_bytes",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+        "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R2.R2-M4b",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/canonical_json.py",
+      "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "scope": "canonical_bytes",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R2.R2-M8",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "scope": "ApprovedOrderIntent.verify",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+        "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R2.R2-M11",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_limits.py",
+      "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "scope": "RiskLimitSet.content_hash",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+        "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R3.R3-M10",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "scope": "_level_notional",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+        "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R3.R3-M15",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "scope": "InstrumentRiskSpec._segment_problems",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R4.R4-O7",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "scope": "loss_per_unit",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R4.R4-O9",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "scope": "loss_per_unit",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R4.R4-A4",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "scope": "okx_isolated_line",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R4.R4-A5",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "scope": "okx_isolated_line",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R4.R4-A6",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "scope": "okx_isolated_line",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R4.R4-A16",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "scope": "opening_cost",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R4.R4-A18",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/venue_liquidation.py",
+      "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R5.A2",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_stats.py",
+      "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+        "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R6.R6-O2",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_sizing.py",
+      "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+      "scope": "add_on_loss_side",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    },
+    {
+      "id": "R7.R7-O2",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_book.py",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "scope": "_pool_room",
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+      ],
+      "blocking_reasons": [
+        "PENDING_ROOT_REVIEW_OF_PRESERVED_SEMANTIC_OR_SCOPED_MAPPING"
+      ]
+    }
+  ],
+  "compile_import_sensitive": [
+    {
+      "id": "R0.M2",
+      "status": "BLOCKED",
+      "path": "pyproject.toml",
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    },
+    {
+      "id": "R0.M2b",
+      "status": "BLOCKED",
+      "path": "tests/architecture/rules/contracts.py",
+      "base_sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    },
+    {
+      "id": "R0.M3",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/__init__.py",
+      "base_sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    },
+    {
+      "id": "R0.M4",
+      "status": "BLOCKED",
+      "path": "tests/architecture/test_risk_static.py",
+      "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    },
+    {
+      "id": "R0.M4b",
+      "status": "BLOCKED",
+      "path": "src/trader/risk/__init__.py",
+      "base_sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    },
+    {
+      "id": "R1.R1-M1",
+      "status": "BLOCKED",
+      "path": "src/trader/config/registry.py",
+      "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+        "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    },
+    {
+      "id": "R2.R2-M1",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_codes.py",
+      "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+        "tests/unit/risk/test_reason_codes.py::test_c3_a_new_code_is_appended_and_pinned"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    },
+    {
+      "id": "R2.R2-M5",
+      "status": "BLOCKED",
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "scope": null,
+      "anchor_count": 1,
+      "primary_nodes": [
+        "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field"
+      ],
+      "blocking_reasons": [
+        "PENDING_COMPILE_IMPORT_SENSITIVE_GUARD_REVIEW_NO_IMPORT_FAILURE_CREDIT"
+      ]
+    }
+  ],
+  "preserved_mapping_notes": "semantic-mappings.proposed.json",
+  "preserved_mapping_notes_sha256": "fe1d30cf02fcabbc4709102b164d1d24e8cf8c2ee357810c0032611b50250bda",
+  "selector_renames": [
+    {
+      "ids": [
+        "R5.A7",
+        "R5.A8"
+      ],
+      "old": "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor",
+      "new": "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before",
+      "reason": "The renamed function still asserts the lagged-variance oracle and the explicit -0.99 floor; no oracle was dropped."
+    },
+    {
+      "ids": [
+        "R6.R6-O3"
+      ],
+      "old": "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips",
+      "new": "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips",
+      "reason": "Plan amendment6 superseded 0.5ATR by 1.5ATR. The mutation remains strict-inequality versus equality, now using the amended literal boundary oracle."
+    }
+  ],
+  "no_additional_semantic_mapping_attempted": true
+}

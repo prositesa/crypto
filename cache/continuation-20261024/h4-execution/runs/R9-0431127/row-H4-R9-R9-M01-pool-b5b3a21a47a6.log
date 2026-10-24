@@ -1,0 +1,42 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750] ____
+
+available = '75', quantity = '.750'
+
+    @pytest.mark.parametrize(("available", "quantity"), [("75", ".750"), ("100", "1.000")])
+    def test_only_the_paying_pool_available_balance_can_fund_the_order(
+        available: str, quantity: str
+    ) -> None:
+        spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        # Total sizing equity remains 10,000; the other 9,900 USDC cannot pay
+        # for this USDT-margined order. Zero fees make its pool cost exactly 100q.
+        pools = (
+            make_pool(wallet_balance=D(100), margin_balance=D(100), available_balance=D(available)),
+            make_pool(
+                asset="USDC", wallet_balance=D(9900), margin_balance=D(9900), available_balance=D(9900)
+            ),
+        )
+        case = family_case(spec, price=D(100), pools=pools)
+        assert Fraction(quantity) * 100 <= Fraction(available)
+        assert (Fraction(quantity) + Fraction(spec.step)) * 100 > Fraction(available)
+>       _assert_quantity(case, quantity, None if available == "100" else RiskCode.INSUFFICIENT_MARGIN)
+
+tests/unit/risk/test_engine_execution_caps.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = '.750'
+binding = <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+
+    def _assert_quantity(case: FamilyCase, quantity: str, binding: RiskCode | None) -> GateAnswer:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a76b1167ebdfda93ec3c33b1e354fefa49c5c0637b7c390a9e41d9ffaeae8847', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='9d42b6f538faf25eae5aae901c10bbf0505708c12b1c2dd6aae8cfb3c42234fe', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_execution_caps.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]
+1 failed, 1 passed in 0.29s

@@ -1,0 +1,104 @@
+{
+  "status": "FROZEN_CACHE_ONLY_PROTOCOL_NORMALIZATION_NO_EXECUTION",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+    "head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+    "manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+    "archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+    "file_count": 1257
+  },
+  "summary": {
+    "original_rows_preserved": 206,
+    "ready_static_protocol_only": 174,
+    "blocked_semantic_or_scoped_proposals": 24,
+    "blocked_compile_import_sensitive": 8,
+    "blocked_total": 32,
+    "r8_final_rows": 27,
+    "renamed_selector_rows_preserved": 3,
+    "unique_exact_scoped_anchors": 206,
+    "distinct_named_primary_selectors": 206,
+    "source_and_oracle_pin_mismatches": [],
+    "source_files_read_for_protocol": 45,
+    "fresh_baselines": 0,
+    "mutants_executed": 0,
+    "pytest_runs": 0,
+    "new_own20_credit": 0,
+    "historical_kills_credited": 0
+  },
+  "catalogue_sha256": "122289a517b0ecb5415b914f72ae709aeda67e15922ff37c74412959c78c4ace",
+  "normalization_checks_sha256": "abc2ada111b59dd53d08869c499d32bb6396734ca6c9e27d489f6e3464f4de9d",
+  "current_test_oracles_sha256": "039725b883bcbddde83a0af3fbb06d862de9952c78607ef54956c8a36fb22822",
+  "current_source_pins_sha256": "1db6a3b1c4d551951c238962f88c400d2210515836d02538147480193a4a382f",
+  "preserved_original_catalogue_sha256": "728a08ac38deb6238d48f68ef301a40f030cee470c0c2c5e1ca2b3fe8b5df8d8",
+  "preserved_mapping_notes_sha256": "fe1d30cf02fcabbc4709102b164d1d24e8cf8c2ee357810c0032611b50250bda",
+  "original_catalogue_unchanged": true,
+  "original_mapping_notes_unchanged": true,
+  "original_source_table_hashes_verified": [
+    {
+      "task": "R0",
+      "path": ".cache/p4-impl/R0/mutations.json",
+      "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+      "rows": 17
+    },
+    {
+      "task": "R1",
+      "path": ".cache/p4-impl/R1/mutations.json",
+      "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+      "rows": 16
+    },
+    {
+      "task": "R2",
+      "path": ".cache/p4-impl/R2/mutations.json",
+      "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+      "rows": 16
+    },
+    {
+      "task": "R3",
+      "path": ".cache/p4-impl/R3/mutations.json",
+      "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+      "rows": 18
+    },
+    {
+      "task": "R4",
+      "path": ".cache/p4-impl/R4/mutations.json",
+      "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+      "rows": 54
+    },
+    {
+      "task": "R5",
+      "path": ".cache/p4-impl/R5/mutations.json",
+      "sha256": "e470ef5e19a15f46f316ebdd52f49f98feb4fe095d61e2214e1119c2130a9518",
+      "rows": 24
+    },
+    {
+      "task": "R6",
+      "path": ".cache/p4-impl/R6/mutations.json",
+      "sha256": "292e4ca1bc2130ced9415b6cbe0cab54b21c333bd9402c73dabc4b1a08791caf",
+      "rows": 18
+    },
+    {
+      "task": "R7",
+      "path": ".cache/p4-impl/R7/mutations.json",
+      "sha256": "c60820ffad68b7f407c57381435f69394f6454eb56b2ccc4e40fb99de405b6d3",
+      "rows": 16
+    },
+    {
+      "task": "R8",
+      "path": ".cache/p4-impl/R8/mutation-final/mutations.json",
+      "sha256": "0158cf3669563601c80f27fd75140b3f2c3e5840e30050637359ba728d04f207",
+      "rows": 27
+    }
+  ],
+  "generator_sha256": "a32c2a7aa2943f2613d25dde8e21cf36847c90b636787dedaa72c82fcccb7388",
+  "activity": {
+    "stdlib_file_json_hash_ast_only": true,
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "docker": 0,
+    "git": 0,
+    "source_or_handoff_edits": 0
+  },
+  "generator_preparation_note": "First stdlib-only generator pass stopped at an overly specific R8FINAL task-label assertion. Original rows correctly use task R8 and catalogue mutation-final; the metadata assertion was corrected to that retained provenance and27 rows. No catalogue was emitted by that interrupted pass; no project code/test/mutant executed.",
+  "next_step": "Root review the preserved24 mapping proposals and8 sensitive guards, then explicitly release only accepted rows under the strict harness with fresh baselines. No broad old-campaign re-audit or repeated native work is required by this normalization."
+}

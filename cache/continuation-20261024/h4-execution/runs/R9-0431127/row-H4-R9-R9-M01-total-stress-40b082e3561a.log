@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0] _
+
+reserved = Decimal('500')
+
+    @pytest.mark.parametrize("reserved", [D(500), D(600)])
+    def test_total_stress_reservations_consume_the_leverage_free_book_budget(reserved: Decimal) -> None:
+        case = _case({"risk.limits.max_stress_loss_fraction": D(".03")}, reserved_notional=reserved)
+        answer = evaluate(*case)
+        budget = E * Fraction(".03")
+        used = Fraction(reserved) * MOVE
+        quantity = (budget - used) / (P * MOVE)
+        assert quantity == (5 if reserved == 500 else 4)
+>       _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+
+tests/unit/risk/test_engine_budget_caps.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+quantity = Fraction(5, 1)
+code = <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>
+
+    def _assert_clipped(
+        case: FamilyCase, answer: GateAnswer, quantity: Fraction, code: RiskCode
+    ) -> None:
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='23ddb86170c8c9523dbb0ecd045a7f352bdb6ab44cdecb846aac8c1a0a3b96f6', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='d953efa1597ee033c175693db87d2f17ea7b34d74e2b576bc033434bc10f3c09', derived_hash='f09922ca604c889fffa5dc0b9bc7599ac553e9150f125cd87eb0b7076c59b02e', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0721948e67c6a156147260848a27c4c3fe879f4c1e0e1143c81be24abccc0072', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_budget_caps.py:66: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0]
+1 failed in 0.28s

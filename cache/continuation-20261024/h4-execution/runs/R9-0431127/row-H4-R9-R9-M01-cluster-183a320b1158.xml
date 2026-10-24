@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.219" timestamp="2026-10-24T04:31:03.319038+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_book_caps" name="test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION]" time="0.046"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='1ad19cd2f7428e02fa3f594f0840e151c4946f745bdadc7e8ddbeed299ad3f4f', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='603f59d90e7691ce62f2f8cf53174218f7894853e1787f73289c99f91b6f7cc4', derived_hash='f75f6d77418304f47e6add577602e784805e7ef77ea9aede01524233c4e01733', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='305d14489825fa79db7333a11dc035ac71579848fe0d65e5d53eb6ff18543c1c', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">cap = 'cluster'
+binding = &lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;
+reserved = False, request_kind = 'one-step-above'
+
+    @pytest.mark.parametrize(("cap", "binding"), CAPS)
+    @pytest.mark.parametrize("reserved", [False, True])
+    @pytest.mark.parametrize("request_kind", ["at", "one-step-above", "larger"])
+    def test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation(
+        cap: str,
+        binding: RiskCode,
+        *,
+        reserved: bool,
+        request_kind: str,
+    ) -&gt; None:
+        expected = D(".5") if reserved else D(1)
+        boundary_notional = expected * 100
+        request = {
+            "at": boundary_notional,
+            "one-step-above": boundary_notional + D(".1"),
+            "larger": D(200),
+        }[request_kind]
+        case = _case(cap, reserved=reserved, request=request)
+        answer = evaluate(*case)
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='1ad19cd2f7428e02fa3f594f0840e151c4946f745bdadc7e8ddbeed299ad3f4f', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='603f59d90e7691ce62f2f8cf53174218f7894853e1787f73289c99f91b6f7cc4', derived_hash='f75f6d77418304f47e6add577602e784805e7ef77ea9aede01524233c4e01733', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='305d14489825fa79db7333a11dc035ac71579848fe0d65e5d53eb6ff18543c1c', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_book_caps.py:141: AssertionError</failure></testcase></testsuite></testsuites>

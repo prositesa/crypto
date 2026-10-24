@@ -1,0 +1,199 @@
+.FFF                                                                     [100%]
+=================================== FAILURES ===================================
+__ test_one_position_limit_counts_held_working_and_undispatched_symbols[held] __
+
+existing = 'held'
+
+    @pytest.mark.parametrize("existing", ["none", "held", "working", "reserved"])
+    def test_one_position_limit_counts_held_working_and_undispatched_symbols(existing: str) -> None:
+        btc = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        eth = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        held = (
+            ()
+            if existing != "held"
+            else (
+                make_position(
+                    symbol=eth.symbol,
+                    quantity=D(".1"),
+                    entry_price=D(100),
+                    stop_price=D(99),
+                    leverage=1,
+                    isolated_wallet=D(10),
+                ),
+            )
+        )
+        limits = make_limits({"risk.limits.max_open_positions": 1})
+        intent, inputs, limits, state, derived, policy = family_case(
+            btc,
+            price=D(100),
+            extra_specs=(eth,),
+            prices={"ETH": D(100)},
+            positions=held,
+            limits=limits,
+        )
+        if existing == "working":
+            entry = make_working_entry(
+                symbol=eth.symbol, quantity=D(".1"), price=D(100), stop_price=D(99)
+            )
+            account = inputs.accounts[0].model_copy(update={"working_entries": (entry,)})
+            inputs = inputs.model_copy(update={"accounts": (account,)})
+        elif existing == "reserved":
+            pending = make_reservation(
+                symbol=eth.symbol, quantity=D(".1"), entry_price=D(100), stop_price=D(99), margin=D(10)
+            )
+            inputs = inputs.model_copy(update={"reservations": (pending,)})
+        case = intent, inputs, limits, state, derived, policy
+        if existing == "none":
+            _assert_quantity(case, "1", None)
+        else:
+            # One existing distinct symbol plus this new BTC symbol exceeds one;
+            # shrinking the candidate cannot make a second position permissible.
+            after = 1 + 1
+            assert after > limits.max_open_positions
+            answer = evaluate(*case)
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+>           assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,)
+E             
+E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,
+E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               )
+
+tests/unit/risk/test_engine_execution_caps.py:220: AssertionError
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[working] _
+
+existing = 'working'
+
+    @pytest.mark.parametrize("existing", ["none", "held", "working", "reserved"])
+    def test_one_position_limit_counts_held_working_and_undispatched_symbols(existing: str) -> None:
+        btc = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        eth = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        held = (
+            ()
+            if existing != "held"
+            else (
+                make_position(
+                    symbol=eth.symbol,
+                    quantity=D(".1"),
+                    entry_price=D(100),
+                    stop_price=D(99),
+                    leverage=1,
+                    isolated_wallet=D(10),
+                ),
+            )
+        )
+        limits = make_limits({"risk.limits.max_open_positions": 1})
+        intent, inputs, limits, state, derived, policy = family_case(
+            btc,
+            price=D(100),
+            extra_specs=(eth,),
+            prices={"ETH": D(100)},
+            positions=held,
+            limits=limits,
+        )
+        if existing == "working":
+            entry = make_working_entry(
+                symbol=eth.symbol, quantity=D(".1"), price=D(100), stop_price=D(99)
+            )
+            account = inputs.accounts[0].model_copy(update={"working_entries": (entry,)})
+            inputs = inputs.model_copy(update={"accounts": (account,)})
+        elif existing == "reserved":
+            pending = make_reservation(
+                symbol=eth.symbol, quantity=D(".1"), entry_price=D(100), stop_price=D(99), margin=D(10)
+            )
+            inputs = inputs.model_copy(update={"reservations": (pending,)})
+        case = intent, inputs, limits, state, derived, policy
+        if existing == "none":
+            _assert_quantity(case, "1", None)
+        else:
+            # One existing distinct symbol plus this new BTC symbol exceeds one;
+            # shrinking the candidate cannot make a second position permissible.
+            after = 1 + 1
+            assert after > limits.max_open_positions
+            answer = evaluate(*case)
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+>           assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,)
+E             
+E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,
+E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               )
+
+tests/unit/risk/test_engine_execution_caps.py:220: AssertionError
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved] _
+
+existing = 'reserved'
+
+    @pytest.mark.parametrize("existing", ["none", "held", "working", "reserved"])
+    def test_one_position_limit_counts_held_working_and_undispatched_symbols(existing: str) -> None:
+        btc = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        eth = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        held = (
+            ()
+            if existing != "held"
+            else (
+                make_position(
+                    symbol=eth.symbol,
+                    quantity=D(".1"),
+                    entry_price=D(100),
+                    stop_price=D(99),
+                    leverage=1,
+                    isolated_wallet=D(10),
+                ),
+            )
+        )
+        limits = make_limits({"risk.limits.max_open_positions": 1})
+        intent, inputs, limits, state, derived, policy = family_case(
+            btc,
+            price=D(100),
+            extra_specs=(eth,),
+            prices={"ETH": D(100)},
+            positions=held,
+            limits=limits,
+        )
+        if existing == "working":
+            entry = make_working_entry(
+                symbol=eth.symbol, quantity=D(".1"), price=D(100), stop_price=D(99)
+            )
+            account = inputs.accounts[0].model_copy(update={"working_entries": (entry,)})
+            inputs = inputs.model_copy(update={"accounts": (account,)})
+        elif existing == "reserved":
+            pending = make_reservation(
+                symbol=eth.symbol, quantity=D(".1"), entry_price=D(100), stop_price=D(99), margin=D(10)
+            )
+            inputs = inputs.model_copy(update={"reservations": (pending,)})
+        case = intent, inputs, limits, state, derived, policy
+        if existing == "none":
+            _assert_quantity(case, "1", None)
+        else:
+            # One existing distinct symbol plus this new BTC symbol exceeds one;
+            # shrinking the candidate cannot make a second position permissible.
+            after = 1 + 1
+            assert after > limits.max_open_positions
+            answer = evaluate(*case)
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+>           assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,)
+E             
+E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>,
+E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               )
+
+tests/unit/risk/test_engine_execution_caps.py:220: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[held]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[working]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved]
+3 failed, 1 passed in 0.35s

@@ -1,5 +1,5 @@
 {
-  "status": "RAW_AUDIT_COMPLETE_MANUAL_CAUSAL_REVIEW_PENDING",
+  "status": "CLOSED_INDEPENDENT_R10_RUNTIME_REVIEW",
   "issues": [],
   "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
   "source_files": 1257,
@@ -1040,7 +1040,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-M31-V",
@@ -1087,7 +1089,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-M32-E",
@@ -1151,7 +1155,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is False"
     },
     {
       "id": "H4-R10-R10-M32-V",
@@ -1194,7 +1200,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is False"
     },
     {
       "id": "H4-R10-R10-M33-E",
@@ -1235,7 +1243,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>)"
     },
     {
       "id": "H4-R10-R10-M33-V",
@@ -1282,7 +1292,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is (5000000001 <= 5000000000)"
     },
     {
       "id": "H4-R10-R10-M34-V",
@@ -1338,7 +1350,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-M35-E",
@@ -1379,7 +1393,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert {<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>} == {<RiskCode.INVALID_PRICE: 'NTC.INVALID_PRICE'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>}"
     },
     {
       "id": "H4-R10-R10-M35-GLOBAL-E",
@@ -1422,7 +1438,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert () == (<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>,)"
     },
     {
       "id": "H4-R10-R10-M36-E",
@@ -1463,7 +1481,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert () == (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)"
     },
     {
       "id": "H4-R10-R10-M37-E",
@@ -1504,7 +1524,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert <IntentEffect.RISK_INCREASING: 'RISK_INCREASING'> is <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>"
     },
     {
       "id": "H4-R10-R10-M43-SCHEMA",
@@ -1545,7 +1567,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not {'benchmark'}"
     },
     {
       "id": "H4-R10-R10-M90-CODES",
@@ -1586,7 +1610,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert (<RiskCode.STOP_BEYOND_LIQUIDATION: 'RISK.STOP_BEYOND_LIQUIDATION'>, <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, <RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>, <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>, <RiskCode.CLOCK_SKEW: 'NTC.CLOCK_SKEW'>, <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>, <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>, <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.SETTLEMENT_BASIS_TWO_LEG: 'NTC.SETTLEMENT_BASIS_TWO_LEG'>, <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.ROUTE_NO_ELIGIBLE_VENUE: 'RISK.ROUTE_NO_ELIGIBLE_VENUE'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>, <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>, <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>, <RiskCode.VOLUME_TOO_LOW: 'RISK.VOLUME_TOO_LOW'>, <RiskCode.BOOK_DISABLED: 'MODE.BOOK_DISABLED'>, <RiskCode.SYMBOL_REDUCE_ONLY: 'NTC.SYMBOL_REDUCE_ONLY'>, <RiskCode.ROUTE_DISLOCATED: 'RISK.ROUTE_DISLOCATED'>, <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>, <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>, <RiskCode.DB_CORRUPTION: 'NTC.DB_CORRUPTION'>, <RiskCode.INVALID_PRICE: 'NTC.INVALID_PRICE'>, <RiskCode.VENUE_MISMATCH: 'RISK.VENUE_MISMATCH'>, <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>, <RiskCode.VENUE_NOT_ACTIVE: 'RISK.VENUE_NOT_ACTIVE'>, <RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, <RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>, <RiskCode.SYMBOL_NOT_ACTIVE: 'RISK.SYMBOL_NOT_ACTIVE'>, <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>, <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>, <RiskCode.INSTRUMENT_DISLOCATED: 'RISK.INSTRUMENT_DISLOCATED'>, <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.INTERNAL_FAULT: 'SYS.INTERNAL_FAULT'>, <RiskCode.AUDIT_UNWRITABLE: 'NTC.AUDIT_UNWRITABLE'>, <RiskCode.LIMIT_STAGE_ALLOCATION: 'RISK.LIMIT_STAGE_ALLOCATION'>, <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>, <RiskCode.LIMIT_CONSECUTIVE_LOSSES: 'RISK.LIMIT_CONSECUTIVE_LOSSES'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.VENUE_HALTED: 'RISK.VENUE_HALTED'>, <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'>, <RiskCode.CONFIG_INVALID: 'SYS.CONFIG_INVALID'>, <RiskCode.PRICE_OUT_OF_BAND: 'RISK.PRICE_OUT_OF_BAND'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>, <RiskCode.UNKNOWN_POSITION_STATE: 'NTC.UNKNOWN_POSITION_STATE'>, <RiskCode.REDUCE_ONLY_REQUIRED: 'RISK.REDUCE_ONLY_REQUIRED'>, <RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>, <RiskCode.DELIVERY_TOO_CLOSE: 'RISK.DELIVERY_TOO_CLOSE'>, <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.RECONCILIATION_PENDING: 'NTC.RECONCILIATION_PENDING'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>, <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>, <RiskCode.SPREAD_TOO_WIDE: 'RISK.SPREAD_TOO_WIDE'>, <RiskCode.RECONCILIATION_FAILED: 'NTC.RECONCILIATION_FAILED'>, <RiskCode.VENUE_POSITION_CAP: 'RISK.VENUE_POSITION_CAP'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, <RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>, <RiskCode.STAGE_NOT_ELIGIBLE: 'MODE.STAGE_NOT_ELIGIBLE'>, <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>, <RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>, <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>) == (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.INVALID_PRICE: 'NTC.INVALID_PRICE'>, <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.RECONCILIATION_PENDING: 'NTC.RECONCILIATION_PENDING'>, <RiskCode.RECONCILIATION_FAILED: 'NTC.RECONCILIATION_FAILED'>, <RiskCode.UNKNOWN_POSITION_STATE: 'NTC.UNKNOWN_POSITION_STATE'>, <RiskCode.SYMBOL_REDUCE_ONLY: 'NTC.SYMBOL_REDUCE_ONLY'>, <RiskCode.CLOCK_SKEW: 'NTC.CLOCK_SKEW'>, <RiskCode.DB_CORRUPTION: 'NTC.DB_CORRUPTION'>, <RiskCode.AUDIT_UNWRITABLE: 'NTC.AUDIT_UNWRITABLE'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>, <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>, <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>, <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, <RiskCode.LIMIT_STAGE_ALLOCATION: 'RISK.LIMIT_STAGE_ALLOCATION'>, <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>, <RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>, <RiskCode.STOP_BEYOND_LIQUIDATION: 'RISK.STOP_BEYOND_LIQUIDATION'>, <RiskCode.REDUCE_ONLY_REQUIRED: 'RISK.REDUCE_ONLY_REQUIRED'>, <RiskCode.SYMBOL_NOT_ACTIVE: 'RISK.SYMBOL_NOT_ACTIVE'>, <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>, <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>, <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>, <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>, <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>, <RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.LIMIT_CONSECUTIVE_LOSSES: 'RISK.LIMIT_CONSECUTIVE_LOSSES'>, <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>, <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>, <RiskCode.DELIVERY_TOO_CLOSE: 'RISK.DELIVERY_TOO_CLOSE'>, <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>, <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'>, <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>, <RiskCode.PRICE_OUT_OF_BAND: 'RISK.PRICE_OUT_OF_BAND'>, <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.VOLUME_TOO_LOW: 'RISK.VOLUME_TOO_LOW'>, <RiskCode.SPREAD_TOO_WIDE: 'RISK.SPREAD_TOO_WIDE'>, <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>, <RiskCode.LISTING_COOLDOWN: 'RISK.LISTING_COOLDOWN'>, <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>, <RiskCode.STAGE_NOT_ELIGIBLE: 'MODE.STAGE_NOT_ELIGIBLE'>, <RiskCode.BOOK_DISABLED: 'MODE.BOOK_DISABLED'>, <RiskCode.INTERNAL_FAULT: 'SYS.INTERNAL_FAULT'>, <RiskCode.CONFIG_INVALID: 'SYS.CONFIG_INVALID'>, <RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>, <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>, <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>, <RiskCode.VENUE_NOT_ACTIVE: 'RISK.VENUE_NOT_ACTIVE'>, <RiskCode.VENUE_HALTED: 'RISK.VENUE_HALTED'>, <RiskCode.VENUE_MISMATCH: 'RISK.VENUE_MISMATCH'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.ROUTE_NO_ELIGIBLE_VENUE: 'RISK.ROUTE_NO_ELIGIBLE_VENUE'>, <RiskCode.ROUTE_DISLOCATED: 'RISK.ROUTE_DISLOCATED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>, <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>, <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>, <RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>, <RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>, <RiskCode.SETTLEMENT_BASIS_TWO_LEG: 'NTC.SETTLEMENT_BASIS_TWO_LEG'>, <RiskCode.INSTRUMENT_DISLOCATED: 'RISK.INSTRUMENT_DISLOCATED'>, <RiskCode.VENUE_POSITION_CAP: 'RISK.VENUE_POSITION_CAP'>)"
     },
     {
       "id": "H4-R10-R10-M91-CLOCK",
@@ -1627,7 +1653,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert '7d8de03623288ee977aa509aa0843ab4b810d2d96496c1b4f376f9e7d758f116' == '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d'"
     },
     {
       "id": "H4-R10-R10-M91-UUID",
@@ -1668,7 +1696,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'cdd51ac678c36ef3fa90b4bb7a9ac0d6fada188c5ce45454021bc5319d68110e' == '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d'"
     },
     {
       "id": "H4-R10-R10-M92-RECORD",
@@ -1709,7 +1739,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert '86970d3bd3cd0a73ac1676a4de736a38a2644c2741b4b6f9851b762a48b78873' == '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d'"
     },
     {
       "id": "H4-R10-R10-M93-MONEY",
@@ -1860,7 +1892,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
     },
     {
       "id": "H4-R10-R10-HELD-V",
@@ -1901,7 +1935,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-HELD-E",
@@ -1942,7 +1978,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-DELIVERY-CLOCK-E",
@@ -1983,7 +2021,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.DELIVERY_TOO_CLOSE: 'RISK.DELIVERY_TOO_CLOSE'>,)"
     },
     {
       "id": "H4-R10-R10-FUTURE-E",
@@ -2047,7 +2087,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is False"
     },
     {
       "id": "H4-R10-R10-FUTURE-V",
@@ -2107,7 +2149,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-QUALITY-EQUALITY-E",
@@ -2171,7 +2215,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert False is True"
     },
     {
       "id": "H4-R10-R10-SESSION-EQUALITY-E",
@@ -2219,7 +2265,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-SESSION-GAP-E",
@@ -2262,7 +2310,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-SESSION-UNKNOWN-E",
@@ -2322,7 +2372,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is False"
     },
     {
       "id": "H4-R10-R10-SESSION-EQUALITY-V",
@@ -2366,7 +2418,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is False"
     },
     {
       "id": "H4-R10-R10-VIRTUAL-DAILY-V",
@@ -2410,7 +2464,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-VIRTUAL-TOTAL-V",
@@ -2452,7 +2508,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-INTEGRITY-V",
@@ -2509,7 +2567,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is False"
     },
     {
       "id": "H4-R10-R10-SOURCE-E",
@@ -2565,7 +2625,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-CANARY-UNAVAILABLE-E",
@@ -2621,7 +2683,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-CANARY-PAUSE-E",
@@ -2677,7 +2741,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-P5-GLOBAL-E",
@@ -2739,7 +2805,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert not True"
     },
     {
       "id": "H4-R10-R10-P5-GLOBAL-V",
@@ -2799,7 +2867,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert True is (True is not True)"
     },
     {
       "id": "H4-R10-R10-POLICY-GATES-HASH",
@@ -2945,7 +3015,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'"
     },
     {
       "id": "H4-R10-R10-POLICY-ORIGIN-HASH",
@@ -3046,7 +3118,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d' != 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d'"
     },
     {
       "id": "H4-R10-R10-BRAKE-DEDUP",
@@ -3102,7 +3176,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Fraction(18, 25) == Fraction(72, 125)"
     },
     {
       "id": "H4-R10-R10-BRAKE-TIE",
@@ -3147,7 +3223,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NORMAL_FORM_ONLY_NOT_NUMERICAL_SIZING",
+      "observed_oracle": "Equal Decimal encodings retain incorrect input-dependent tuple string order: (.8,.80,.9) differs from (.80,.8,.9). Actual .576 quantity and independent approval verification pass before the string-tuple assertion; later fingerprint/prior assertions are not reached in this mutant."
     },
     {
       "id": "H4-R10-R10-INPUT-ORDER",
@@ -3319,7 +3397,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'"
     },
     {
       "id": "H4-R10-R10-POSITION-ORDER",
@@ -3403,7 +3483,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'b117c6a8dac676ee310f3883c6dd196c55dd3471596c484919cda59024211d55' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'"
     },
     {
       "id": "H4-R10-R10-ACCOUNT-ORDER",
@@ -3500,7 +3582,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'b4159bfcfd1a877f9faa888a498b1fb99ff6eb70e896e3928f76a5b30d492b36' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'"
     },
     {
       "id": "H4-R10-R10-RESERVATION-ORDER",
@@ -3588,7 +3672,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'"
     },
     {
       "id": "H4-R10-R10-DERIVED-ORDER",
@@ -3629,7 +3715,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert 'cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0' == '519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db'"
     },
     {
       "id": "H4-R10-R10-D7-EXTERNAL-HASH",
@@ -3674,7 +3762,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE any of (ValueError, ValidationError, CanonicalJsonError)"
     },
     {
       "id": "H4-R10-R10-D7-INTERNAL-HASH",
@@ -3719,7 +3809,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE any of (ValueError, ValidationError, CanonicalJsonError)"
     },
     {
       "id": "H4-R10-R10-D7-CANONICAL-BYTES",
@@ -3764,7 +3856,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE any of (ValueError, ValidationError, CanonicalJsonError)"
     },
     {
       "id": "H4-R10-R10-D7-NESTED-INTEGRITY",
@@ -3805,7 +3899,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE ValueError"
     },
     {
       "id": "H4-R10-R10-D7-PRESTATE",
@@ -3846,7 +3942,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert Decimal('1.000') == Decimal('0.8')"
     },
     {
       "id": "H4-R10-R10-D7-READINGS",
@@ -3917,7 +4015,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35' != '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35'"
     },
     {
       "id": "H4-R10-R10-D7-SCENARIO-REFERENCE",
@@ -3969,7 +4069,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE ValidationError"
     },
     {
       "id": "H4-R10-R10-D7-METHOD-KEYSET",
@@ -4025,7 +4127,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE ValidationError"
     },
     {
       "id": "H4-R10-R10-D4-TP-SHARE-SUM",
@@ -4066,7 +4170,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE ValidationError"
     },
     {
       "id": "H4-R10-R10-D4-TP-QUANTITY-SUM",
@@ -4107,7 +4213,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "DID NOT RAISE ValidationError"
     },
     {
       "id": "H4-R10-R10-D4-INVERSE-ABS",
@@ -4193,7 +4301,9 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "assert None is not None"
     },
     {
       "id": "H4-R10-R10-D2-CLUSTER-MEMBERS",
@@ -4260,16 +4370,25 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_primary_causal_review": "ACCEPTED_NAMED_CALL_ASSERTION",
+      "observed_oracle": "(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)"
     }
   ],
   "summary": {
     "KILLED_CANDIDATE": 56
   },
   "source_unchanged_and_fully_restored": true,
-  "H4_credit": 0,
+  "H4_credit": "56 bounded existing R10 reapplication kills; zero new own20 credit; whole H4 acceptance pending",
   "phase_acceptance": false,
-  "acceptance_limits": "Raw candidates await independent manual named assertion review; normal-form-only and original equivalent dispositions must remain explicit. This receipt does not establish whole H4 or Phase4 acceptance.",
+  "acceptance_limits": [
+    "All56 eligible rows have actual designated call-phase AssertionError or DID NOT RAISE with zero setup/collection/import errors, green same-selector baselines, exact native module/source pins and byte restoration. These are bounded R10 reapplication results, not whole H4 or Phase4 acceptance.",
+    "Original SESSION-NS-E and SESSION-NS-V rows remain EQUIVALENT, unexecuted and zero-credit. No restored-equivalent count is donated.",
+    "BRAKE-TIE has an actual approved .576 quantity and both independent verifier positives before its failing Decimal-spelling tuple normal-form assertion. It proves ordering determinism only; it does not prove a changed financial quantity, approval, subsequent fingerprint or prior-identity result.",
+    "M93-MONEY has direct canonical decimal value failures (100.0/-0.0/0.0/scientific notation/precision loss) plus literal v1/v2 hash failures; its early complete-builder CALC_FAILURE is not the sole causal witness.",
+    "D4-INVERSE-ABS produces real native fail-closed CALC_FAILURE answers under hostile decimal context, then four direct expected-approval AssertionErrors. No uncaught decimal exception/import/collection issue is credited.",
+    "215 baseline case executions across48 selector groups represent169 distinct case identities; no duplicate baseline pass inflation. The56 mutated children are separate fresh processes (104 total including baselines)."
+  ],
   "raw_artifact_sha256": {
     "baseline-0173f54a815cc00e1dfffc20.gate.json": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
     "baseline-0173f54a815cc00e1dfffc20.imports.json": "cc9967767aa6031df95e6db219387a9aba926d2099be829a83425e7aac1e45fd",
@@ -4858,5 +4977,24 @@
     "setup-packages.log": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1",
     "setup-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
   },
-  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits."
+  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits.",
+  "manual_review_complete": true,
+  "independently_accepted_reapplication_kills": 56,
+  "normal_form_only_rows": [
+    "H4-R10-R10-BRAKE-TIE"
+  ],
+  "other_named_contract_kills": 55,
+  "fresh_baseline_groups": 48,
+  "baseline_case_executions": 215,
+  "baseline_unique_case_ids": 169,
+  "fresh_process_count": 104,
+  "actual_failure_types": {
+    "AssertionError": 106,
+    "Failed": 9
+  },
+  "actual_failure_phases": {
+    "call": 115
+  },
+  "helper_sha256": "c70f80a2a7317816b95cd175cdbfd6668375a1b611e0d1fc4a29ec3662b05bf5",
+  "independent_review_method": "Read retained raw primary traces against each exact applied row and named selector; verified XML counts, fresh native origins/profile and backup/1257 inventory equality with cache-only helper. No source imports, mutants, pytest, Docker, source edits or Git operations."
 }

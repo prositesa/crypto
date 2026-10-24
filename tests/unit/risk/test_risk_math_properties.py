@@ -1315,3 +1315,35 @@ def test_kr12_components_and_residuals_follow_independent_fraction_bounds(
     assert pool_equity_agg(pool, None, price, 120_001, LIMITS) <= pool_equity_agg(
         pool, quote, price, 0, LIMITS
     )
+
+
+@given(price_tick=st.integers(9500,10500), usd_pool=st.booleans(), unknown=st.booleans())
+@example(price_tick=10500, usd_pool=True, unknown=True)
+@example(price_tick=9986, usd_pool=False, unknown=False)
+def test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws(price_tick: int, usd_pool: bool, unknown: bool) -> None:
+    from tests.unit.risk.test_kr12_aggregate import LIMITS, component_pool  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_aggregate import activate_settlement_venue  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.settlement import SettlementQuote  # noqa: PLC0415 - append-only KR12 extension
+
+    price = Decimal(price_tick).scaleb(-4)
+    pool = component_pool(quantity='0' if usd_pool else '200', price=str(price), usd='100' if usd_pool else '0')
+    quote = None if unknown else SettlementQuote(usdt_usd=price,source='recorded.activation.property',as_of_ms=0)
+    original = NavLedger.start(Decimal(600)).mark(Decimal(570))
+    joined = activate_settlement_venue(original,rows=pool,quote=quote,p_last=price,now_ms=0,limits=LIMITS)
+    trip_factor = min(Fraction(1),1/Fraction(price))
+    factor = min(trip_factor,1/Fraction('1.02')) if unknown else trip_factor
+    reference_raw = Fraction(100)*factor if usd_pool else Fraction(199)
+    unit_raw = Fraction(100)*trip_factor if usd_pool else Fraction(199)
+    reference = Fraction((reference_raw*100_000_000).__floor__(),100_000_000)
+    units = Fraction((unit_raw*100_000_000).__floor__(),100_000_000)
+    venue = Fraction(100) if usd_pool else Fraction(200)*Fraction(price)*Fraction('.995')
+    assert Fraction(joined.venue.equity) == venue
+    assert joined.venue.nav.fraction == 1
+    assert Fraction(joined.aggregate.reference_capital)-Fraction(original.reference_capital) == reference
+    assert Fraction(joined.aggregate.equity)-Fraction(original.equity) == units
+    assert joined.aggregate.units.fraction-original.units.fraction == units/original.nav.fraction
+    assert joined.aggregate.nav == original.nav
+    assert joined.aggregate.drawdown == original.drawdown
+    assert joined.aggregate.hwm_nav == original.hwm_nav
+    # Stored trip-ledger R-E moves by reference minus unit flow under UNKNOWN; no false law.
+    assert (Fraction(joined.aggregate.reference_capital)-Fraction(joined.aggregate.equity))-(Fraction(original.reference_capital)-Fraction(original.equity)) == reference-units

@@ -1,0 +1,71 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 6,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_XBTUSD-0.0006-81871.5]",
+   "kind": "failed",
+   "fingerprint": "4366e5eba35a54d293e56c8f99bcde0d09cc55ffde4572d586e2597590773290",
+   "lines": [
+    "E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>",
+    "E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = ContractRecord(symbol='PF_XBTUSD', pair='PF_XBTUSD', venue=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USD', margin_asset='USD', tick_size=Decimal('1'), step_size=Decimal('0.0001'), min_price=Decimal('0'), max_price=Decimal('0'",
+    "E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_ETHUSD-0.001-4000.37]",
+   "kind": "failed",
+   "fingerprint": "fc82b7b8fa189c41ec16e99994132e2d70b912ce17eb2cff2a78a1dded68f513",
+   "lines": [
+    "E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>",
+    "E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = ContractRecord(symbol='PF_ETHUSD', pair='PF_ETHUSD', venue=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='USD', margin_asset='USD', tick_size=Decimal('0.1'), step_size=Decimal('0.001'), min_price=Decimal('0'), max_price=Decimal('0",
+    "E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_PEPEUSD-1000-0.0000098712]",
+   "kind": "failed",
+   "fingerprint": "5066c61354b3f4976a613c46294b3df78ce9bacd40dfb0d8c2ff5880c77bac19",
+   "lines": [
+    "E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>",
+    "E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = ContractRecord(symbol='PF_PEPEUSD', pair='PF_PEPEUSD', venue=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='PEPE', quote_asset='USD', margin_asset='USD', tick_size=Decimal('1E-10'), step_size=Decimal('1E+3'), min_price=Decimal('0'), max_price=Decima",
+    "E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+   "kind": "failed",
+   "fingerprint": "016069f610626e547d91cf9823431166e3132d9aea1b55481d5cafe03cda1244",
+   "lines": [
+    "E           AssertionError: KRAKEN_PF",
+    "E           assert False is (<QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'>)",
+    "E            +  where False = _SegmentSizes(label='a Kraken perpetual', contract_size=False, contract_value=False).contract_value",
+    "E            +  and   <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = QuantityUnit.CONTRACT_LINEAR"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+   "kind": "failed",
+   "fingerprint": "39d3454b0fc4a3aaf0a0f367383902282c26c319e50e5c30b281427bc6ac4c63",
+   "lines": [
+    "E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>",
+    "E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = quantity_unit_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)",
+    "E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment[KRAKEN_PF-BASE]",
+   "kind": "failed",
+   "fingerprint": "0d95534b67c51ba8ce51d01a66bb7455f11f30b9068480f578aa986dfa0be41a",
+   "lines": [
+    "E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>",
+    "E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = quantity_unit_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

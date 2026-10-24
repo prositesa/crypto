@@ -1,0 +1,51 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 31
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[futures.kraken.com]",
+   "kind": "failed",
+   "fingerprint": "7d3c7dac45cac24da4e8d86b93a3cebb1b2f4d4f00f76126736ff6d716c2f131",
+   "lines": [
+    "E       assert 'SCOPE-URL' in set()",
+    "E        +  where set() = rules_of([])",
+    "E        +    where [] = scan_text(scan_scope_law, \"HOST = 'futures.kraken.com'\\n\")"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[api.kraken.com]",
+   "kind": "failed",
+   "fingerprint": "6e8d7ac45418df75f44cf791766b466665fb605537774e081ca5d1190daef06b",
+   "lines": [
+    "E       assert 'SCOPE-URL' in set()",
+    "E        +  where set() = rules_of([])",
+    "E        +    where [] = scan_text(scan_scope_law, \"HOST = 'api.kraken.com'\\n\")"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[demo-futures.kraken.com]",
+   "kind": "failed",
+   "fingerprint": "80e6518d03dc3e762eef92cdc9f19fcee628a1def1b3b85d6d870168525e1725",
+   "lines": [
+    "E       assert 'SCOPE-URL' in set()",
+    "E        +  where set() = rules_of([])",
+    "E        +    where [] = scan_text(scan_scope_law, \"HOST = 'demo-futures.kraken.com'\\n\")"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[api.futures.kraken.com]",
+   "kind": "failed",
+   "fingerprint": "20472244da2f2fa4e779b56805021d31813e8e8e0ee81be2230fbcbcfb31b01a",
+   "lines": [
+    "E       assert 'SCOPE-URL' in set()",
+    "E        +  where set() = rules_of([])",
+    "E        +    where [] = scan_text(scan_scope_law, \"HOST = 'api.futures.kraken.com'\\n\")"
+   ]
+  }
+ ],
+ "skips": {}
+}

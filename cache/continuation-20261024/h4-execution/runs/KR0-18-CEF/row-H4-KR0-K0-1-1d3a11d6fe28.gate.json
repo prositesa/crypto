@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+   "kind": "failed",
+   "fingerprint": "b5ff4b637b56c50fe91e028cedaecd4378757a38ecded7df73f6724a12e00fc4",
+   "lines": [
+    "E           assert False",
+    "E            +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+   "kind": "failed",
+   "fingerprint": "6030e713f0c14e51133c292f9de821e18d66ad5b83b6c3dd71beef0d360d6f5e",
+   "lines": [
+    "E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.KRAKEN: 'KRAKEN'>",
+    "E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)",
+    "E        +  and   <VenueId.KRAKEN: 'KRAKEN'> = VenueId.KRAKEN"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[KRAKEN_PF-KRAKEN]",
+   "kind": "failed",
+   "fingerprint": "2aa89eca096b1e52aabd6b2ccecd13472b9a1e55ebc33343f44415fe27ebdf3c",
+   "lines": [
+    "E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.KRAKEN: 'KRAKEN'>",
+    "E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

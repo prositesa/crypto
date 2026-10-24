@@ -1,0 +1,116 @@
+FFFFF..F..                                                               [100%]
+=================================== FAILURES ===================================
+_ test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_XBTUSD-0.0006-81871.5] _
+
+symbol = 'PF_XBTUSD', qty = '0.0006', price = '81871.5'
+
+    @pytest.mark.parametrize(
+        ("symbol", "qty", "price"),
+        [
+            ("PF_XBTUSD", "0.0006", "81871.5"),  # the Kraken plan's golden position (4.4): 49.12 USD
+            ("PF_ETHUSD", "0.001", "4000.37"),
+            ("PF_PEPEUSD", "1000", "0.0000098712"),  # the step is 1,000 PEPE (precision -3)
+        ],
+    )
+    def test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price(
+        symbol: str, qty: str, price: str
+    ) -> None:
+        record = kraken_record(symbol)
+>       assert record.quantity_unit is QuantityUnit.BASE
+E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>
+E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = ContractRecord(symbol='PF_XBTUSD', pair='PF_XBTUSD', venue=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USD', margin_asset='USD', tick_size=Decimal('1'), step_size=Decimal('0.0001'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=None).quantity_unit
+E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE
+
+tests/unit/domain/test_contract_segments.py:323: AssertionError
+_ test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_ETHUSD-0.001-4000.37] _
+
+symbol = 'PF_ETHUSD', qty = '0.001', price = '4000.37'
+
+    @pytest.mark.parametrize(
+        ("symbol", "qty", "price"),
+        [
+            ("PF_XBTUSD", "0.0006", "81871.5"),  # the Kraken plan's golden position (4.4): 49.12 USD
+            ("PF_ETHUSD", "0.001", "4000.37"),
+            ("PF_PEPEUSD", "1000", "0.0000098712"),  # the step is 1,000 PEPE (precision -3)
+        ],
+    )
+    def test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price(
+        symbol: str, qty: str, price: str
+    ) -> None:
+        record = kraken_record(symbol)
+>       assert record.quantity_unit is QuantityUnit.BASE
+E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>
+E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = ContractRecord(symbol='PF_ETHUSD', pair='PF_ETHUSD', venue=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='USD', margin_asset='USD', tick_size=Decimal('0.1'), step_size=Decimal('0.001'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=None).quantity_unit
+E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE
+
+tests/unit/domain/test_contract_segments.py:323: AssertionError
+_ test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_PEPEUSD-1000-0.0000098712] _
+
+symbol = 'PF_PEPEUSD', qty = '1000', price = '0.0000098712'
+
+    @pytest.mark.parametrize(
+        ("symbol", "qty", "price"),
+        [
+            ("PF_XBTUSD", "0.0006", "81871.5"),  # the Kraken plan's golden position (4.4): 49.12 USD
+            ("PF_ETHUSD", "0.001", "4000.37"),
+            ("PF_PEPEUSD", "1000", "0.0000098712"),  # the step is 1,000 PEPE (precision -3)
+        ],
+    )
+    def test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price(
+        symbol: str, qty: str, price: str
+    ) -> None:
+        record = kraken_record(symbol)
+>       assert record.quantity_unit is QuantityUnit.BASE
+E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>
+E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = ContractRecord(symbol='PF_PEPEUSD', pair='PF_PEPEUSD', venue=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='PEPE', quote_asset='USD', margin_asset='USD', tick_size=Decimal('1E-10'), step_size=Decimal('1E+3'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=None).quantity_unit
+E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE
+
+tests/unit/domain/test_contract_segments.py:323: AssertionError
+______ test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment _______
+
+    def test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment() -> None:
+        for segment in ContractVenue:
+            sizes = contract_family._SEGMENT_SIZES[segment]
+            unit = contract_family.quantity_unit_of(segment)
+            assert sizes.contract_size is (unit is QuantityUnit.CONTRACT_INVERSE), segment
+>           assert sizes.contract_value is (unit is QuantityUnit.CONTRACT_LINEAR), segment
+E           AssertionError: KRAKEN_PF
+E           assert False is (<QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'>)
+E            +  where False = _SegmentSizes(label='a Kraken perpetual', contract_size=False, contract_value=False).contract_value
+E            +  and   <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = QuantityUnit.CONTRACT_LINEAR
+
+tests/unit/domain/test_contract_segments.py:161: AssertionError
+____________ test_the_kraken_segment_is_kraken_s_and_kraken_s_only _____________
+
+    def test_the_kraken_segment_is_kraken_s_and_kraken_s_only() -> None:
+        """Mutation K0-1 (venue_of(KRAKEN_PF) = BINANCE) and K0-2 (its unit CONTRACT_LINEAR) disagree
+        with these; the Binance guard refuses it before anything is read (plan 4.1, MV K1)."""
+        assert venue_of(KRAKEN_PF) is VenueId.KRAKEN
+        assert SEGMENTS_OF[VenueId.KRAKEN] == (KRAKEN_PF,)
+        assert KRAKEN_PF not in BINANCE_SEGMENTS
+>       assert quantity_unit_of(KRAKEN_PF) is QuantityUnit.BASE
+E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>
+E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = quantity_unit_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)
+E        +  and   <QuantityUnit.BASE: 'BASE'> = QuantityUnit.BASE
+
+tests/unit/domain/test_venues.py:422: AssertionError
+____________ test_the_quantity_unit_of_each_segment[KRAKEN_PF-BASE] ____________
+
+segment = <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>
+unit = <QuantityUnit.BASE: 'BASE'>
+
+    @pytest.mark.parametrize(("segment", "unit"), sorted(UNIT_OF.items()))
+    def test_the_quantity_unit_of_each_segment(segment: ContractVenue, unit: QuantityUnit) -> None:
+>       assert quantity_unit_of(segment) is unit
+E       AssertionError: assert <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> is <QuantityUnit.BASE: 'BASE'>
+E        +  where <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'> = quantity_unit_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)
+
+tests/unit/domain/test_venues.py:175: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_XBTUSD-0.0006-81871.5]
+FAILED tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_ETHUSD-0.001-4000.37]
+FAILED tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price[PF_PEPEUSD-1000-0.0000098712]
+FAILED tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment
+FAILED tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only
+FAILED tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment[KRAKEN_PF-BASE]
+6 failed, 4 passed in 0.45s

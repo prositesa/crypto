@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.286" timestamp="2026-10-24T11:32:11.412974+00:00" hostname="9f532877b701"><testcase classname="tests.unit.domain.test_venues" name="test_the_descriptor_of_each_venue" time="0.001"><failure message="AssertionError: assert ('Kraken', (&lt;ContractVenue.KRAKEN_PF: 'KRAKEN_PF'&gt;,), (&lt;CredentialKind.HMAC: 'HMAC'&gt;,)) == ('Kraken', (&lt;ContractVenue.KRAKEN_PF: 'KRAKEN_PF'&gt;,), (&lt;CredentialKind.HMAC_SHA512: 'HMAC_SHA512'&gt;,))&#10;  &#10;  At index 2 diff: (&lt;CredentialKind.HMAC: 'HMAC'&gt;,) != (&lt;CredentialKind.HMAC_SHA512: 'HMAC_SHA512'&gt;,)&#10;  &#10;  Full diff:&#10;    (&#10;        'Kraken',&#10;        (&#10;            &lt;ContractVenue.KRAKEN_PF: 'KRAKEN_PF'&gt;,&#10;        ),&#10;        (&#10;  -         &lt;CredentialKind.HMAC_SHA512: 'HMAC_SHA512'&gt;,&#10;  ?                             -------       -------&#10;  +         &lt;CredentialKind.HMAC: 'HMAC'&gt;,&#10;        ),&#10;    )">def test_the_descriptor_of_each_venue() -&gt; None:
+        assert list(VENUE_DESCRIPTORS) == list(VenueId)
+        binance, bybit, okx, kraken = (VENUE_DESCRIPTORS[venue] for venue in VenueId)
+        assert (binance.display_name, binance.segments, binance.credential_kinds) == (
+            "Binance",
+            (USD_M, COIN_M),
+            (CredentialKind.KEYPAIR_ED25519,),
+        )
+        assert (bybit.display_name, bybit.segments, bybit.credential_kinds) == (
+            "Bybit",
+            (BYBIT_LINEAR,),
+            (CredentialKind.KEYPAIR_RSA2048, CredentialKind.HMAC),
+        )
+        assert (okx.display_name, okx.segments, okx.credential_kinds) == (
+            "OKX",
+            (OKX_SWAP,),
+            (CredentialKind.HMAC_PASSPHRASE,),
+        )
+        # Kraken plan 4.1 and 4.7: an API key with its base64 private key, HMAC-SHA512, the only kind
+&gt;       assert (kraken.display_name, kraken.segments, kraken.credential_kinds) == (
+            "Kraken",
+            (KRAKEN_PF,),
+            (CredentialKind.HMAC_SHA512,),
+        )
+E       AssertionError: assert ('Kraken', (&lt;ContractVenue.KRAKEN_PF: 'KRAKEN_PF'&gt;,), (&lt;CredentialKind.HMAC: 'HMAC'&gt;,)) == ('Kraken', (&lt;ContractVenue.KRAKEN_PF: 'KRAKEN_PF'&gt;,), (&lt;CredentialKind.HMAC_SHA512: 'HMAC_SHA512'&gt;,))
+E         
+E         At index 2 diff: (&lt;CredentialKind.HMAC: 'HMAC'&gt;,) != (&lt;CredentialKind.HMAC_SHA512: 'HMAC_SHA512'&gt;,)
+E         
+E         Full diff:
+E           (
+E               'Kraken',
+E               (
+E                   &lt;ContractVenue.KRAKEN_PF: 'KRAKEN_PF'&gt;,
+E               ),
+E               (
+E         -         &lt;CredentialKind.HMAC_SHA512: 'HMAC_SHA512'&gt;,
+E         ?                             -------       -------
+E         +         &lt;CredentialKind.HMAC: 'HMAC'&gt;,
+E               ),
+E           )
+
+tests/unit/domain/test_venues.py:351: AssertionError</failure></testcase></testsuite></testsuites>

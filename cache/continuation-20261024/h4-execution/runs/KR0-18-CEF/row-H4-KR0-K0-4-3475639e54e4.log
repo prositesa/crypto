@@ -1,0 +1,98 @@
+.................................F.....................F                 [100%]
+=================================== FAILURES ===================================
+_ test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/sendorder] _
+
+path = '/derivatives/api/v3/sendorder'
+
+    @pytest.mark.parametrize("path", DENIED)
+    def test_every_write_and_refused_path_is_a_stream_finding(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v3/sendorder')
+
+tests/unit/boundary/test_scope_kr_rule.py:217: AssertionError
+______________ test_the_read_tables_are_exactly_the_reviewed_ones ______________
+
+    def test_the_read_tables_are_exactly_the_reviewed_ones() -> None:
+        """A row is added only by the task of the plan that names that read (plan law 11)."""
+        assert dict(KRAKEN_READ_GROUPS) == {
+            "derivatives/api/v3": {"tickers", "instruments"},
+            "api/history/v3": {"market"},
+            "api/auth/v1": set(),
+            "api/charts/v1": {KRAKEN_ANY_PATH},
+        }
+>       assert dict(KRAKEN_READS) == {
+            "derivatives/api/v3": {
+                "orderbook",
+                "history",
+                "historical-funding-rates",
+                "accounts",
+                "openpositions",
+                "openorders",
+                "fills",
+                "notifications",
+                "trading/instruments",
+            },
+            "api/history/v3": {"executions", "orders", "triggers", "positions", "account-log"},
+            "api/auth/v1": {"api-keys/v3/check"},
+            "api/charts/v1": set(),
+        }
+E       AssertionError: assert {'derivatives/api/v3': frozenset({'openorders', 'accounts', 'fills', 'orderbook', 'notifications', 'historical-funding-rates', 'history', 'sendorder', 'openpositions', 'trading/instruments'}), 'api/history/v3': frozenset({'orders', 'account-log', 'positions', 'triggers', 'executions'}), 'api/auth/v1': frozenset({'api-keys/v3/check'}), 'api/charts/v1': frozenset()} == {'derivatives/api/v3': {'openorders', 'accounts', 'fills', 'orderbook', 'historical-funding-rates', 'history', 'notifications', 'openpositions', 'trading/instruments'}, 'api/history/v3': {'orders', 'account-log', 'positions', 'triggers', 'executions'}, 'api/auth/v1': {'api-keys/v3/check'}, 'api/charts/v1': set()}
+E         
+E         Common items:
+E         {'api/auth/v1': frozenset({'api-keys/v3/check'}),
+E          'api/charts/v1': frozenset(),
+E          'api/history/v3': frozenset({'account-log',
+E                                       'executions',
+E                                       'orders',
+E                                       'positions',
+E                                       'triggers'})}
+E         Differing items:
+E         {'derivatives/api/v3': frozenset({'accounts', 'fills', 'historical-funding-rates', 'history', 'notifications', 'openorders', ...})} != {'derivatives/api/v3': {'accounts', 'fills', 'historical-funding-rates', 'history', 'notifications', 'openorders', ...}}
+E         
+E         Full diff:
+E           {
+E         -     'derivatives/api/v3': {
+E         +     'derivatives/api/v3': frozenset({
+E         ?                           ++++++++++
+E                   'accounts',
+E                   'fills',
+E                   'historical-funding-rates',
+E                   'history',
+E                   'notifications',
+E                   'openorders',
+E                   'openpositions',
+E                   'orderbook',
+E         +         'sendorder',
+E                   'trading/instruments',
+E         -     },
+E         +     }),
+E         ?      +
+E         -     'api/history/v3': {
+E         +     'api/history/v3': frozenset({
+E         ?                       ++++++++++
+E                   'account-log',
+E                   'executions',
+E                   'orders',
+E                   'positions',
+E                   'triggers',
+E         -     },
+E         +     }),
+E         ?      +
+E         -     'api/auth/v1': {
+E         +     'api/auth/v1': frozenset({
+E         ?                    ++++++++++
+E                   'api-keys/v3/check',
+E         -     },
+E         +     }),
+E         ?      +
+E         -     'api/charts/v1': set(),
+E         +     'api/charts/v1': frozenset(),
+E         ?                      ++++++
+E           }
+
+tests/unit/boundary/test_scope_kr_rule.py:386: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/sendorder]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones
+2 failed, 54 passed in 0.23s

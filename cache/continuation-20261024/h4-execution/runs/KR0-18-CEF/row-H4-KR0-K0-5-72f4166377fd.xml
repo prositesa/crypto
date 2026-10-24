@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="38" time="5.030" timestamp="2026-10-24T11:32:04.407166+00:00" hostname="9f532877b701"><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01]" time="0.003" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01-IND]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-01-L0]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[SW-4]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-B-01-NOCRED]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01-ENG]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-R-01-SQL]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-B-01-VAULT]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-01-ACYC]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-08-MD]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-WS]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-T-NOKEYRING]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM-MV]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-WS-MV]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-MV-INDEP]" time="0.003"><failure message="AssertionError: modules&#10;assert {'trader.adapters.binance', 'trader.adapters.bybit', 'trader.adapters.okx'} == frozenset({'trader.adapters.binance', 'trader.adapters.kraken', 'trader.adapters.bybit', 'trader.adapters.okx'})&#10;  &#10;  Extra items in the right set:&#10;  'trader.adapters.kraken'&#10;  &#10;  Full diff:&#10;  - frozenset({&#10;  + {&#10;        'trader.adapters.binance',&#10;        'trader.adapters.bybit',&#10;  -     'trader.adapters.kraken',&#10;        'trader.adapters.okx',&#10;  - })&#10;  + }">spec = ContractSpec(contract_id='AR-MV-INDEP', name='AR-MV: the four venue adapters do not import each other', kind='independ...', 'trader.adapters.okx'})}, fixture={'trader/adapters/bybit/leak.py': 'import trader.adapters.binance\n'}, scalars={})
+
+    @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)
+    def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -&gt; None:
+        configured = _configured_contracts()[spec.contract_id]
+        for option, expected in spec.options.items():
+&gt;           assert set(configured[option]) == expected, option
+E           AssertionError: modules
+E           assert {'trader.adapters.binance', 'trader.adapters.bybit', 'trader.adapters.okx'} == frozenset({'trader.adapters.binance', 'trader.adapters.kraken', 'trader.adapters.bybit', 'trader.adapters.okx'})
+E             
+E             Extra items in the right set:
+E             'trader.adapters.kraken'
+E             
+E             Full diff:
+E             - frozenset({
+E             + {
+E                   'trader.adapters.binance',
+E                   'trader.adapters.bybit',
+E             -     'trader.adapters.kraken',
+E                   'trader.adapters.okx',
+E             - })
+E             + }
+
+tests/architecture/test_import_contracts.py:118: AssertionError</failure></testcase><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM-KR]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-D-06-WS-KR]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-SB-01]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-SB-02]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts" name="test_contract_options_match_the_documented_module_lists[AR-SB-03]" time="0.002" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[okx speaks HTTP itself]" time="0.317" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[bybit opens a socket]" time="0.327" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[bybit imports websockets]" time="0.328" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[okx imports selectors]" time="0.329" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[bybit imports anyio]" time="0.313" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[okx imports the bybit adapter]" time="0.308" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[the binance adapter imports okx]" time="0.326" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[bybit reaches binance through the shared base package]" time="0.323" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[kraken speaks HTTP itself]" time="0.320" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[kraken opens a socket]" time="0.314" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[kraken imports websockets]" time="0.324" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[kraken imports selectors]" time="0.326" /><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[kraken imports the okx adapter]" time="0.324"><failure message="AssertionError: &#10;  ---------&#10;  Contracts&#10;  ---------&#10;  &#10;  Analyzed 44 files, 1 dependencies.&#10;  ----------------------------------&#10;  &#10;  AR-R-01: satellite processes never import the process core KEPT&#10;  AR-R-01: satellite processes do not import each other KEPT&#10;  AR-D-01: trader_domain (L0) imports no other project package KEPT&#10;  SW-4: shim, harness, lab and the shared domain never import a database library KEPT&#10;  AR-B-01: satellite processes and the shared domain hold no credentials KEPT&#10;  AR-R-01: engines never import adapters KEPT&#10;  AR-R-01: SQL lives in the store package only KEPT&#10;  AR-B-01: only the admin package may reach the Credential Manager KEPT&#10;  AR-D-01: core sub-packages form no import cycle KEPT&#10;  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT&#10;  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT&#10;  AR-D-06: only the transport package speaks WebSocket KEPT&#10;  AR-T-03: keyring is not used anywhere (CRED-04) KEPT&#10;  AR-P-04: the risk engine imports no other core package and no satellite KEPT&#10;  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT&#10;  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT&#10;  AR-MV: the four venue adapters do not import each other KEPT&#10;  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT&#10;  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT&#10;  AR-SB-01: the safe box imports no trader package KEPT&#10;  AR-SB-02: no trader package imports the safe box KEPT&#10;  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT&#10;  &#10;  Contracts: 22 kept, 0 broken.&#10;  &#10;assert set() == {'AR-MV: the four venue adapters do not import each other'}&#10;  &#10;  Extra items in the right set:&#10;  'AR-MV: the four venue adapters do not import each other'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'AR-MV: the four venue adapters do not import each other',&#10;  - }">files = {'trader/adapters/kraken/leak.py': 'import trader.adapters.okx\n'}
+broken = {'AR-MV-INDEP'}
+tmp_path = PosixPath('/scratch/row-H4-KR0-K0-5-72f4166377fd/basetemp/test_each_door_breaks_exactly_12')
+
+    @pytest.mark.parametrize(
+        ("files", "broken"), [case[1:] for case in DOORS], ids=[case[0] for case in DOORS]
+    )
+    def test_each_door_breaks_exactly_the_venue_contracts_that_close_it(
+        files: dict[str, str], broken: set[str], tmp_path: Path
+    ) -&gt; None:
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+&gt;       assert run.broken() == {_name(contract_id) for contract_id in broken}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         
+E         Contracts: 22 kept, 0 broken.
+E         
+E       assert set() == {'AR-MV: the four venue adapters do not import each other'}
+E         
+E         Extra items in the right set:
+E         'AR-MV: the four venue adapters do not import each other'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-MV: the four venue adapters do not import each other',
+E         - }
+
+tests/architecture/test_import_contracts_mv.py:163: AssertionError</failure></testcase><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[the bybit adapter imports kraken]" time="0.314"><failure message="AssertionError: &#10;  ---------&#10;  Contracts&#10;  ---------&#10;  &#10;  Analyzed 44 files, 1 dependencies.&#10;  ----------------------------------&#10;  &#10;  AR-R-01: satellite processes never import the process core KEPT&#10;  AR-R-01: satellite processes do not import each other KEPT&#10;  AR-D-01: trader_domain (L0) imports no other project package KEPT&#10;  SW-4: shim, harness, lab and the shared domain never import a database library KEPT&#10;  AR-B-01: satellite processes and the shared domain hold no credentials KEPT&#10;  AR-R-01: engines never import adapters KEPT&#10;  AR-R-01: SQL lives in the store package only KEPT&#10;  AR-B-01: only the admin package may reach the Credential Manager KEPT&#10;  AR-D-01: core sub-packages form no import cycle KEPT&#10;  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT&#10;  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT&#10;  AR-D-06: only the transport package speaks WebSocket KEPT&#10;  AR-T-03: keyring is not used anywhere (CRED-04) KEPT&#10;  AR-P-04: the risk engine imports no other core package and no satellite KEPT&#10;  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT&#10;  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT&#10;  AR-MV: the four venue adapters do not import each other KEPT&#10;  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT&#10;  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT&#10;  AR-SB-01: the safe box imports no trader package KEPT&#10;  AR-SB-02: no trader package imports the safe box KEPT&#10;  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT&#10;  &#10;  Contracts: 22 kept, 0 broken.&#10;  &#10;assert set() == {'AR-MV: the four venue adapters do not import each other'}&#10;  &#10;  Extra items in the right set:&#10;  'AR-MV: the four venue adapters do not import each other'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'AR-MV: the four venue adapters do not import each other',&#10;  - }">files = {'trader/adapters/bybit/leak.py': 'import trader.adapters.kraken\n'}
+broken = {'AR-MV-INDEP'}
+tmp_path = PosixPath('/scratch/row-H4-KR0-K0-5-72f4166377fd/basetemp/test_each_door_breaks_exactly_13')
+
+    @pytest.mark.parametrize(
+        ("files", "broken"), [case[1:] for case in DOORS], ids=[case[0] for case in DOORS]
+    )
+    def test_each_door_breaks_exactly_the_venue_contracts_that_close_it(
+        files: dict[str, str], broken: set[str], tmp_path: Path
+    ) -&gt; None:
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+&gt;       assert run.broken() == {_name(contract_id) for contract_id in broken}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         
+E         Contracts: 22 kept, 0 broken.
+E         
+E       assert set() == {'AR-MV: the four venue adapters do not import each other'}
+E         
+E         Extra items in the right set:
+E         'AR-MV: the four venue adapters do not import each other'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-MV: the four venue adapters do not import each other',
+E         - }
+
+tests/architecture/test_import_contracts_mv.py:163: AssertionError</failure></testcase><testcase classname="tests.architecture.test_import_contracts_mv" name="test_each_door_breaks_exactly_the_venue_contracts_that_close_it[kraken reaches binance through the shared base package]" time="0.314"><failure message="AssertionError: &#10;  ---------&#10;  Contracts&#10;  ---------&#10;  &#10;  Analyzed 45 files, 2 dependencies.&#10;  ----------------------------------&#10;  &#10;  AR-R-01: satellite processes never import the process core KEPT&#10;  AR-R-01: satellite processes do not import each other KEPT&#10;  AR-D-01: trader_domain (L0) imports no other project package KEPT&#10;  SW-4: shim, harness, lab and the shared domain never import a database library KEPT&#10;  AR-B-01: satellite processes and the shared domain hold no credentials KEPT&#10;  AR-R-01: engines never import adapters KEPT&#10;  AR-R-01: SQL lives in the store package only KEPT&#10;  AR-B-01: only the admin package may reach the Credential Manager KEPT&#10;  AR-D-01: core sub-packages form no import cycle KEPT&#10;  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT&#10;  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT&#10;  AR-D-06: only the transport package speaks WebSocket KEPT&#10;  AR-T-03: keyring is not used anywhere (CRED-04) KEPT&#10;  AR-P-04: the risk engine imports no other core package and no satellite KEPT&#10;  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT&#10;  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT&#10;  AR-MV: the four venue adapters do not import each other KEPT&#10;  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT&#10;  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT&#10;  AR-SB-01: the safe box imports no trader package KEPT&#10;  AR-SB-02: no trader package imports the safe box KEPT&#10;  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT&#10;  &#10;  Contracts: 22 kept, 0 broken.&#10;  &#10;assert set() == {'AR-MV: the four venue adapters do not import each other'}&#10;  &#10;  Extra items in the right set:&#10;  'AR-MV: the four venue adapters do not import each other'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'AR-MV: the four venue adapters do not import each other',&#10;  - }">files = {'trader/adapters/base/leak.py': 'import trader.adapters.binance\n', 'trader/adapters/kraken/leak.py': 'import trader.adapters.base.leak\n'}
+broken = {'AR-MV-INDEP'}
+tmp_path = PosixPath('/scratch/row-H4-KR0-K0-5-72f4166377fd/basetemp/test_each_door_breaks_exactly_14')
+
+    @pytest.mark.parametrize(
+        ("files", "broken"), [case[1:] for case in DOORS], ids=[case[0] for case in DOORS]
+    )
+    def test_each_door_breaks_exactly_the_venue_contracts_that_close_it(
+        files: dict[str, str], broken: set[str], tmp_path: Path
+    ) -&gt; None:
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+&gt;       assert run.broken() == {_name(contract_id) for contract_id in broken}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 45 files, 2 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         
+E         Contracts: 22 kept, 0 broken.
+E         
+E       assert set() == {'AR-MV: the four venue adapters do not import each other'}
+E         
+E         Extra items in the right set:
+E         'AR-MV: the four venue adapters do not import each other'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-MV: the four venue adapters do not import each other',
+E         - }
+
+tests/architecture/test_import_contracts_mv.py:163: AssertionError</failure></testcase><testcase classname="tests.architecture.test_import_contracts_mv" name="test_the_pinned_binance_contracts_keep_their_own_sources" time="0.003"><failure message="AssertionError: assert {'trader.adapters.binance', 'trader.adapters.bybit', 'trader.adapters.okx'} == frozenset({'trader.adapters.binance', 'trader.adapters.kraken', 'trader.adapters.bybit', 'trader.adapters.okx'})&#10;  &#10;  Extra items in the right set:&#10;  'trader.adapters.kraken'&#10;  &#10;  Full diff:&#10;  - frozenset({&#10;  + {&#10;        'trader.adapters.binance',&#10;        'trader.adapters.bybit',&#10;  -     'trader.adapters.kraken',&#10;        'trader.adapters.okx',&#10;  - })&#10;  + }">def test_the_pinned_binance_contracts_keep_their_own_sources() -&gt; None:
+        configured = _configured()
+        assert set(configured[SEAM]["source_modules"]) == {BINANCE_ADAPTER}
+        assert set(configured[WS]["source_modules"]) == {BINANCE_ADAPTER, "trader.marketdata"}
+        assert set(configured[SEAM_MV]["source_modules"]) == VENUE_ADAPTERS_MV
+        assert set(configured[WS_MV]["source_modules"]) == VENUE_ADAPTERS_MV
+&gt;       assert set(configured[INDEP]["modules"]) == VENUE_ADAPTERS
+E       AssertionError: assert {'trader.adapters.binance', 'trader.adapters.bybit', 'trader.adapters.okx'} == frozenset({'trader.adapters.binance', 'trader.adapters.kraken', 'trader.adapters.bybit', 'trader.adapters.okx'})
+E         
+E         Extra items in the right set:
+E         'trader.adapters.kraken'
+E         
+E         Full diff:
+E         - frozenset({
+E         + {
+E               'trader.adapters.binance',
+E               'trader.adapters.bybit',
+E         -     'trader.adapters.kraken',
+E               'trader.adapters.okx',
+E         - })
+E         + }
+
+tests/architecture/test_import_contracts_mv.py:71: AssertionError</failure></testcase></testsuite></testsuites>

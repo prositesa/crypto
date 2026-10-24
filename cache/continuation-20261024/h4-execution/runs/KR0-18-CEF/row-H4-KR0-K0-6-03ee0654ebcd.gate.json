@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue",
+   "kind": "failed",
+   "fingerprint": "3890822f5ffb4863d824156576f3678408346b1b68b99b4f43b6eca63f2b77e0",
+   "lines": [
+    "E       AssertionError: assert ('Kraken', (<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>,), (<CredentialKind.HMAC: 'HMAC'>,)) == ('Kraken', (<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>,), (<CredentialKind.HMAC_SHA512: 'HMAC_SHA512'>,))",
+    "E",
+    "E         At index 2 diff: (<CredentialKind.HMAC: 'HMAC'>,) != (<CredentialKind.HMAC_SHA512: 'HMAC_SHA512'>,)",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               'Kraken',",
+    "E               (",
+    "E                   <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>,",
+    "E               ),",
+    "E               (",
+    "E         -         <CredentialKind.HMAC_SHA512: 'HMAC_SHA512'>,",
+    "E         ?                             -------       -------",
+    "E         +         <CredentialKind.HMAC: 'HMAC'>,",
+    "E               ),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

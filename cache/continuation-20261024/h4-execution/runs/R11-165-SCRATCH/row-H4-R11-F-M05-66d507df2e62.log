@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e274f7eb230>
+
+    def test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """The fixture terms age fees by observation (gate_policy.fee_max_age_ns): with a configured
+        model bound, EvaluationPolicy refuses the pair, so the collection fails and the engine
+        answers CALC_FAILURE; the model is never dropped to let the observation rule pass."""
+        case = _referenced(entry_case())
+        assert case[5].gate_policy is not None
+        assert case[5].gate_policy.fee_max_age_ns is not None
+        repository, _asked = _configured_world(
+            case, _configuration(RiskBook.PAPER, NOW_UTC_NS), monkeypatch
+        )
+        collector = _collector(repository, case)
+>       with pytest.raises(ValueError, match="observation-age"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_collector.py:1534: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model
+1 failed in 2.50s

@@ -1,0 +1,93 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_the_moment_is_pinned_once_after_every_read[own-clock] __________
+
+stage = 'own-clock'
+
+    @pytest.mark.parametrize("stage", ["stage-a", "own-clock"])
+    def test_the_moment_is_pinned_once_after_every_read(stage: str) -> None:
+        """Stage A's own owned-clock reading pins the moment when Stage A is collected; without
+        it the decision clock is read exactly once. Either way the pin follows the awaited depth
+        read, the guard read (a virtual guard derives its facts at its own clock read) and the
+        read of the candidate's leverage bound."""
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        log: list[str] = []
+        later = NOW_UTC_NS + 1_000_000_000
+        clock = LoggedClock(log, (later,))
+        producer = _stage_a(case, log=log, unavailable=stage == "own-clock")
+        collector = _collector(
+            repository,
+            case,
+            venues={BINANCE: _logged(case, log)},
+            clock=clock,
+            stage_a=producer,
+            guards=_guards(case, LoggedGuard(log, _virtual(case)), LoggedLeverage(log, _bounds(case))),
+        )
+        packet = _collect(repository, collector, case[0])
+        if stage == "stage-a":
+            assert log == ["depth", "guard", "bound", "stage-a"]
+            assert packet.inputs.now_utc_ns == NOW_UTC_NS
+        else:
+>           assert log == ["depth", "guard", "bound", "stage-a", "pin"]
+E           AssertionError: assert ['depth', 'stage-a', 'pin', 'guard', 'bound'] == ['depth', 'guard', 'bound', 'stage-a', 'pin']
+E             
+E             At index 1 diff: 'stage-a' != 'guard'
+E             
+E             Full diff:
+E               [
+E                   'depth',
+E             +     'stage-a',
+E             +     'pin',
+E                   'guard',
+E                   'bound',
+E             -     'stage-a',
+E             -     'pin',
+E               ]
+
+tests/unit/risk/test_collector.py:1131: AssertionError
+___________ test_the_moment_is_pinned_once_after_every_read[stage-a] ___________
+
+stage = 'stage-a'
+
+    @pytest.mark.parametrize("stage", ["stage-a", "own-clock"])
+    def test_the_moment_is_pinned_once_after_every_read(stage: str) -> None:
+        """Stage A's own owned-clock reading pins the moment when Stage A is collected; without
+        it the decision clock is read exactly once. Either way the pin follows the awaited depth
+        read, the guard read (a virtual guard derives its facts at its own clock read) and the
+        read of the candidate's leverage bound."""
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        log: list[str] = []
+        later = NOW_UTC_NS + 1_000_000_000
+        clock = LoggedClock(log, (later,))
+        producer = _stage_a(case, log=log, unavailable=stage == "own-clock")
+        collector = _collector(
+            repository,
+            case,
+            venues={BINANCE: _logged(case, log)},
+            clock=clock,
+            stage_a=producer,
+            guards=_guards(case, LoggedGuard(log, _virtual(case)), LoggedLeverage(log, _bounds(case))),
+        )
+        packet = _collect(repository, collector, case[0])
+        if stage == "stage-a":
+>           assert log == ["depth", "guard", "bound", "stage-a"]
+E           AssertionError: assert ['depth', 'stage-a', 'guard', 'bound'] == ['depth', 'guard', 'bound', 'stage-a']
+E             
+E             At index 1 diff: 'stage-a' != 'guard'
+E             
+E             Full diff:
+E               [
+E                   'depth',
+E             +     'stage-a',
+E                   'guard',
+E                   'bound',
+E             -     'stage-a',
+E               ]
+
+tests/unit/risk/test_collector.py:1128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]
+FAILED tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]
+2 failed in 2.90s

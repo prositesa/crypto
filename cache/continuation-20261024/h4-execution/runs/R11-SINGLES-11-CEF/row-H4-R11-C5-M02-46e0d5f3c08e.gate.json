@@ -1,0 +1,50 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+   "kind": "failed",
+   "fingerprint": "7cdf558e6c80688a4e7d9ce7e33299e114f1b71fac3668ba186057b3d2fffa59",
+   "lines": [
+    "E           AssertionError: assert ['depth', 'stage-a', 'pin', 'guard', 'bound'] == ['depth', 'guard', 'bound', 'stage-a', 'pin']",
+    "E",
+    "E             At index 1 diff: 'stage-a' != 'guard'",
+    "E",
+    "E             Full diff:",
+    "E               [",
+    "E                   'depth',",
+    "E             +     'stage-a',",
+    "E             +     'pin',",
+    "E                   'guard',",
+    "E                   'bound',",
+    "E             -     'stage-a',",
+    "E             -     'pin',",
+    "E               ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+   "kind": "failed",
+   "fingerprint": "3c7c38ebf3c1a5bc530f2862abc7a9f8324fb9ce4cac1c867dc9a40671da9e9e",
+   "lines": [
+    "E           AssertionError: assert ['depth', 'stage-a', 'guard', 'bound'] == ['depth', 'guard', 'bound', 'stage-a']",
+    "E",
+    "E             At index 1 diff: 'stage-a' != 'guard'",
+    "E",
+    "E             Full diff:",
+    "E               [",
+    "E                   'depth',",
+    "E             +     'stage-a',",
+    "E                   'guard',",
+    "E                   'bound',",
+    "E             -     'stage-a',",
+    "E               ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

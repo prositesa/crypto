@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.420" timestamp="2026-10-24T08:58:41.204603+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model" time="0.009"><failure message="Failed: DID NOT RAISE ValueError">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7e274f7eb230&gt;
+
+    def test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        """The fixture terms age fees by observation (gate_policy.fee_max_age_ns): with a configured
+        model bound, EvaluationPolicy refuses the pair, so the collection fails and the engine
+        answers CALC_FAILURE; the model is never dropped to let the observation rule pass."""
+        case = _referenced(entry_case())
+        assert case[5].gate_policy is not None
+        assert case[5].gate_policy.fee_max_age_ns is not None
+        repository, _asked = _configured_world(
+            case, _configuration(RiskBook.PAPER, NOW_UTC_NS), monkeypatch
+        )
+        collector = _collector(repository, case)
+&gt;       with pytest.raises(ValueError, match="observation-age"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_collector.py:1534: Failed</failure></testcase></testsuite></testsuites>

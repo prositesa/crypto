@@ -1,0 +1,37 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[activation-another venue]",
+   "kind": "failed",
+   "fingerprint": "1a8b8090a52529898f08922ea24df8d64b33033736efd95937837980a789db5e",
+   "lines": [
+    "E       Failed: DID NOT RAISE CollectorUnavailable"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[authorization-another venue]",
+   "kind": "failed",
+   "fingerprint": "acf1d7989a9668053d52ae173fda3d50511b0a8e20a5a629631d8af9b2e7c2b0",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs",
+    "E       venue_authorizations.0",
+    "E         Value error, the signing algorithm is not one the program uses on the venue [type=value_error, input_value=VenueAuthorization(vau_id..._ns=1791619201000000000), input_type=VenueAuthorization]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[operating-another venue]",
+   "kind": "failed",
+   "fingerprint": "1a8b8090a52529898f08922ea24df8d64b33033736efd95937837980a789db5e",
+   "lines": [
+    "E       Failed: DID NOT RAISE CollectorUnavailable"
+   ]
+  }
+ ],
+ "skips": {}
+}

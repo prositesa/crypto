@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False]",
+   "kind": "failed",
+   "fingerprint": "d8267f85bfb1e10bf6a497646a10274e2cd0ec025da6ec620f3a52a62604504b",
+   "lines": [
+    "E       AssertionError: assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+   "kind": "failed",
+   "fingerprint": "a3405dc334f517914cd204af1ec07403b173450d4fb359d4103f96b1cbad4d95",
+   "lines": [
+    "E       ValueError: list.index(x): x not in list"
+   ]
+  }
+ ],
+ "skips": {}
+}

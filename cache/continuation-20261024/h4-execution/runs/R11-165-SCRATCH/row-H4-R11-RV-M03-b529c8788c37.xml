@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="2.838" timestamp="2026-10-24T08:57:58.210311+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_a_port_answering_another_instrument_or_venue_is_refused[activation-another venue]" time="0.017"><failure message="Failed: DID NOT RAISE CollectorUnavailable">port = 'activation', message = 'another venue'
+
+    @pytest.mark.parametrize(
+        ("port", "message"),
+        [
+            ("instrument", "another instrument"),
+            ("brackets", "another instrument"),
+            ("fees", "another instrument"),
+            ("funding", "another instrument"),
+            ("account", "another venue"),
+            ("operating", "another venue"),
+            ("activation", "another venue"),
+            ("authorization", "another venue"),
+        ],
+    )
+    def test_a_port_answering_another_instrument_or_venue_is_refused(port: str, message: str) -&gt; None:
+        """A port's answer must name what it was asked: a row of another instrument, or a fact of
+        another venue, is refused rather than filed under the asked key (the engine then answers
+        CALC_FAILURE), never silently dropped or kept."""
+        case, sources, consent = _foreign_entry(port)
+        repository = _repository(case)
+        guards = None
+        if case[0].book is RiskBook.LIVE:
+            live = StaticGuard(view=case[5].ceiling, snapshot=case[5].guard)
+            guards = GuardSources(live_ceilings=live, live_facts=live, live_leverage=_bounds(case))
+        collector = _collector(
+            repository, case, venues={BINANCE: sources}, guards=guards, authorization=consent
+        )
+&gt;       with pytest.raises(CollectorUnavailable, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:1298: Failed</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_a_port_answering_another_instrument_or_venue_is_refused[authorization-another venue]" time="0.017"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs&#10;venue_authorizations.0&#10;  Value error, the signing algorithm is not one the program uses on the venue [type=value_error, input_value=VenueAuthorization(vau_id..._ns=1791619201000000000), input_type=VenueAuthorization]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">port = 'authorization', message = 'another venue'
+
+    @pytest.mark.parametrize(
+        ("port", "message"),
+        [
+            ("instrument", "another instrument"),
+            ("brackets", "another instrument"),
+            ("fees", "another instrument"),
+            ("funding", "another instrument"),
+            ("account", "another venue"),
+            ("operating", "another venue"),
+            ("activation", "another venue"),
+            ("authorization", "another venue"),
+        ],
+    )
+    def test_a_port_answering_another_instrument_or_venue_is_refused(port: str, message: str) -&gt; None:
+        """A port's answer must name what it was asked: a row of another instrument, or a fact of
+        another venue, is refused rather than filed under the asked key (the engine then answers
+        CALC_FAILURE), never silently dropped or kept."""
+        case, sources, consent = _foreign_entry(port)
+        repository = _repository(case)
+        guards = None
+        if case[0].book is RiskBook.LIVE:
+            live = StaticGuard(view=case[5].ceiling, snapshot=case[5].guard)
+            guards = GuardSources(live_ceilings=live, live_facts=live, live_leverage=_bounds(case))
+        collector = _collector(
+            repository, case, venues={BINANCE: sources}, guards=guards, authorization=consent
+        )
+        with pytest.raises(CollectorUnavailable, match=message):
+&gt;           _collect(repository, collector, case[0])
+
+tests/unit/risk/test_collector.py:1299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1551: in _collect
+    inputs=_inputs(book, now, accounts, reservations, read, mappings),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+book = &lt;RiskBook.LIVE: 'LIVE'&gt;, now_utc_ns = 1791619201000000000
+accounts = (AccountState(as_of_utc_ns=1791619201000000000, venue_id=&lt;VenueId.BINANCE: 'BINANCE'&gt;, durable=False, reconciled=True,...es=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)),)
+reservations = ()
+read = _Read(venue_operating=(VenueOperatingFacts(as_of_utc_ns=1791619201000000000, venue_id=&lt;VenueId.BINANCE: 'BINANCE'&gt;, ne...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', stage=&lt;LiveStage.FULL: 'FULL'&gt;, confirmed_utc_ns=1791619201000000000))
+mappings = (CoinMappingFacts(venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT', match=&lt;CoinMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)
+
+    def _inputs(
+        book: RiskBook,
+        now_utc_ns: int,
+        accounts: tuple[AccountState, ...],
+        reservations: tuple[ReservationView, ...],
+        read: _Read,
+        mappings: tuple[CoinMappingFacts, ...],
+    ) -&gt; RiskInputs:
+        """The RiskInputs of one collection; a global fact that was not read is UNKNOWN at the
+        moment (L0 reads None as failing), never a favorable default."""
+        operating = read.operating
+        if operating is None:
+            operating = OperatingFacts(
+                as_of_utc_ns=now_utc_ns,
+                ai_available=None,
+                db_ok=None,
+                audit_ok=None,
+                malformed_ai_response=None,
+            )
+        quality = read.quality
+        if quality is None:
+            quality = GlobalQuality(state=GlobalState.UNKNOWN, ntc_codes=(), as_of_utc_ns=now_utc_ns)
+&gt;       return RiskInputs(
+            book=book,
+            now_utc_ns=now_utc_ns,
+            accounts=accounts,
+            operating=operating,
+            venue_operating=read.venue_operating,
+            venue_authorizations=read.authorizations,
+            global_quality=quality,
+            instruments=read.instruments,
+            brackets=read.brackets,
+            fees=read.fees,
+            markets=read.markets,
+            reservations=reservations,
+            outcomes=read.outcomes,
+            live_authorization=read.live_authorization,
+            venue_activations=read.activations,
+            coin_mappings=mappings,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs
+E       venue_authorizations.0
+E         Value error, the signing algorithm is not one the program uses on the venue [type=value_error, input_value=VenueAuthorization(vau_id..._ns=1791619201000000000), input_type=VenueAuthorization]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/risk/inputs.py:1315: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_a_port_answering_another_instrument_or_venue_is_refused[operating-another venue]" time="0.012"><failure message="Failed: DID NOT RAISE CollectorUnavailable">port = 'operating', message = 'another venue'
+
+    @pytest.mark.parametrize(
+        ("port", "message"),
+        [
+            ("instrument", "another instrument"),
+            ("brackets", "another instrument"),
+            ("fees", "another instrument"),
+            ("funding", "another instrument"),
+            ("account", "another venue"),
+            ("operating", "another venue"),
+            ("activation", "another venue"),
+            ("authorization", "another venue"),
+        ],
+    )
+    def test_a_port_answering_another_instrument_or_venue_is_refused(port: str, message: str) -&gt; None:
+        """A port's answer must name what it was asked: a row of another instrument, or a fact of
+        another venue, is refused rather than filed under the asked key (the engine then answers
+        CALC_FAILURE), never silently dropped or kept."""
+        case, sources, consent = _foreign_entry(port)
+        repository = _repository(case)
+        guards = None
+        if case[0].book is RiskBook.LIVE:
+            live = StaticGuard(view=case[5].ceiling, snapshot=case[5].guard)
+            guards = GuardSources(live_ceilings=live, live_facts=live, live_leverage=_bounds(case))
+        collector = _collector(
+            repository, case, venues={BINANCE: sources}, guards=guards, authorization=consent
+        )
+&gt;       with pytest.raises(CollectorUnavailable, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:1298: Failed</failure></testcase></testsuite></testsuites>

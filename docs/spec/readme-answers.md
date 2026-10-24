@@ -1005,3 +1005,14 @@ not merely an old document. Carry that migration as OPEN until the real Linux/sa
 and its tests are complete. Reuse the existing SI3 Linux vault candidate and evidence;
 do not duplicate vault cryptography in core, migrate/read existing credentials, silently
 stub an implemented feature or call a document correction a completed runtime migration.
+
+
+### Q-SI3-1 remains binding during the Linux runtime correction (2026-10-25)
+
+The preceding Windows-remnant reaffirmation does NOT revoke the user's 2026-10-23 A3
+choice in Q-SI3-1 (above): L6 builds the program-side Linux vault and retains KeyManager
+until SI9, separately from SI3's safe-box vault. The two code copies are explicitly
+authorized until SI9 and share a known-answer file-format fixture, with no cross-import,
+TMP-SB-L6 shim or LOCKED boundary-test amendment. SI9 migrates the data and deletes the
+core vault. The preceding instruction against duplication means unnecessary reimplementation,
+not cancellation of this authorized interim. Reuse recovered Linux vault source/evidence.

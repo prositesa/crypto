@@ -439,6 +439,10 @@ def _coin_price(inputs: RiskInputs, asset: str, terms: BookTerms) -> Fraction:
 def _asset_usd(inputs: RiskInputs, asset: str, amount: Decimal, terms: BookTerms) -> Fraction:
     """``amount`` of ``asset`` in USD: 1:1 for a stable USD asset, else at the coin's index."""
     value = Fraction(_decimal(amount, f"an amount of {asset}"))
+    account = inputs.account(VenueId.KRAKEN)
+    if asset == "USD" and account is not None and account.settlement_pool is not None:
+        # Native USD venue units only. KR12 converts this account separately at AGGREGATE.
+        return value
     if asset in STABLE_USD_ASSETS:
         return value
     return value * _coin_price(inputs, asset, terms)
@@ -863,6 +867,12 @@ def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> 
         if (position.venue, position.margin_asset) not in pools:
             raise _failure(f"no coin pool margins the position on {position.key}")
     for (segment, asset), pool in sorted(pools.items()):
+        if (
+            account.venue_id is VenueId.KRAKEN
+            and asset == "USD"
+            and account.settlement_pool is not None
+        ):
+            continue  # native cash, never a USD coin exposure or a synthetic index
         if asset in STABLE_USD_ASSETS:
             continue
         coins = Fraction(pool.wallet_balance)

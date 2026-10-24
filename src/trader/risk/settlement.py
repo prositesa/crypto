@@ -5,7 +5,7 @@ mail.send is an injected fixed-template port (actual delivery/templates remain K
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Context, Decimal
 from fractions import Fraction
 from types import MappingProxyType
@@ -225,6 +225,7 @@ class SettlementDriver:
         if type(limits) is not SettlementLimits or type(policy) is not RiskPolicy:
             raise TypeError("settlement uses the existing exact KR1 limits and native risk policy")
         self._repository, self._collector = repository, collector
+        self._venues = tuple(collector._venues)  # noqa: SLF001 - original connected native read ports
         self._publish_state = repository.commit_state_events
         self._limits = SettlementLimits.model_validate(limits.model_dump())
         self._policy = RiskPolicy.model_validate(policy.model_dump())
@@ -295,10 +296,14 @@ class SettlementDriver:
         covered = tuple(
             account for account in inputs.accounts if state.scope.covers(account.venue_id)
         )
-        reconciled = bool(covered) and all(
-            account.reconciled
-            and 0 <= inputs.now_utc_ns - account.as_of_utc_ns <= terms.max_account_age_ns
-            for account in covered
+        reconciled = (
+            not estimated
+            and bool(covered)
+            and all(
+                account.reconciled
+                and 0 <= inputs.now_utc_ns - account.as_of_utc_ns <= terms.max_account_age_ns
+                for account in covered
+            )
         )
         return RiskObservation(
             now_ns=inputs.now_utc_ns,
@@ -417,7 +422,9 @@ class SettlementDriver:
         stale = not quote_is_fresh(inputs.settlement, inputs.now_utc_ns // 1_000_000, self._limits)
         conditions = (
             reading.state is BasisState.EXTREME,
-            stale and Fraction(values.approval_equity) <= threshold < Fraction(values.trip_equity),
+            not values.estimated_account
+            and stale
+            and Fraction(values.approval_equity) <= threshold < Fraction(values.trip_equity),
         )
         previous = self._conditions.get(inputs.book, (False, False))
         quote = inputs.settlement
@@ -453,6 +460,13 @@ class SettlementDriver:
             values = aggregate_valuation(
                 inputs, terms, self._limits, max_state_age_ns=self._state_age_ns
             )
+            expected = set(self._venues) | {
+                state.scope.venue for state in snapshot.states if state.scope.venue is not None
+            }
+            if not expected <= {account.venue_id for account in inputs.accounts}:
+                # An absent original account is not a proved loss or reconciled flat book.
+                # Keep the partial mark explicitly estimated; never synthesize its equity.
+                values = replace(values, estimated_account=True)
             batch = self._transitions(snapshot, inputs, terms, values, flow)
             unit = PreparedStateEvents(
                 snapshot.stamp,

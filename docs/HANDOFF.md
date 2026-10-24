@@ -161,6 +161,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 peer boundary follow-up.
+  Original APIr2 source review found two further concrete isolation gaps. Both first REDs are
+  retained: missing-account-red is an actual estimated=False assertion; irrelevant-fx-red
+  retains2 call failures from raising/malformed unused ports. Repair binds trip completeness
+  to original configured read ports plus stored venue scopes: a missing account marks the
+  partial aggregate estimated/unreconciled, never synthesizes E or proves TOTAL_LOSS/FLATTEN.
+  The ordinary collector reads FX only for an actual already-read Kraken USD pool; no-key FX
+  notices remain an explicit separate observer read. Targeted7 PASS in peer-isolation-green;
+  scoped Ruff/format/strict mypy13 PASS in static-peer-final. APIr1/r2 and earlier Windows logs
+  remain historical exact-source proofs, NOT exact-final runtime claims. NEXT: freeze this
+  source, independent final delta review, native NEW KR12 files plus ONLY3 appended properties,
+  then original14 mutation qualification/dedup. REVIEW DRAFT; no task/phase acceptance.
+
 - 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 REVIEW DRAFT, NOT ACCEPTED.
   Implemented the claimed13 paths: original typed Kraken currency/account/history facts;
   component-aware adverse aggregate equity/exposures; independent verifier conversion/state

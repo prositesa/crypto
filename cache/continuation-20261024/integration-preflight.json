@@ -1,5 +1,5 @@
 {
-  "status": "READ_ONLY_INTEGRATION_PREFLIGHT_COMPLETE",
+  "status": "READ_ONLY_INTEGRATION_PREFLIGHT_COMPLETE_WITH_ONE_REFUSAL_FINDING",
   "pinned_refs": {
     "canonical": "ffdfe8a44e9a3577c07018d121ffdf86f3caa57a",
     "KR1": "336f8432f63bfbf1e94616de4fec399db051876a",
@@ -76556,7 +76556,14 @@
         "canonical",
         "all task snapshots"
       ],
-      "finding": "Canonical alone has new ordinary local native factory import. All four task source snapshots share old resolver bytes. Keep canonical fix and its10 focused control evidence; no task changes signing helper contracts."
+      "finding": "Canonical has fixed lazy native factory init SHA7e47928d. KR1/KR5/H1H2 carry the prior lazy immutable-capsule init SHAe8c87524. MV8 retains the original eager init SHA8b616baa with no resolver functions. No task changed this file relative to its own merge base; preserve canonical init in integration, never restore either inherited variant.",
+      "variant_sha256": {
+        "canonical": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+        "KR1": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661",
+        "MV8": "8b616baaf9d88cd089e9e1793cc7becd40fc39a219a39bf23081eb781d0c28b4",
+        "KR5": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661",
+        "H1_H2": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661"
+      }
     },
     {
       "path": "src/trader_domain/ws_book.py",
@@ -76578,5 +76585,113 @@
     ".cache/continuation-20261024/kr1/mutations.json": "71eb994300a887026c76a6d98901129425b9c34a109c317b34bd9697d35ba198",
     ".cache/continuation-20261024/hardening-recovery/union-audit.json": "755 focused Windows distinct causal union; separate immutable1007 Linux B success belongs to parent, no replay.",
     ".cache/continuation-20261024/kr1-new-gate-diagnosis/native-fix/result.json": "Canonical shared transport10 focused PASS and static tools; exact init native factory import preserved."
-  }
+  },
+  "resolved_wording_corrections": [
+    {
+      "field": "other_integration_notes transport init prose",
+      "correction": "MV8 is original eager, while only KR1/KR5/H1H2 share prior lazy init. Original snapshots/AST hashes were already correct and unchanged.",
+      "root_notified": true
+    }
+  ],
+  "integration_findings": [
+    {
+      "id": "UNSUPPORTED_KRAKEN_POOL_BUDGET_FALLBACK",
+      "status": "CONFIRMED_BY_SOURCE_CONTRACT_REPAIR_PENDING",
+      "scope": "Standalone native L0 numeric APIs; no end-to-end Kraken runtime approval/bypass asserted.",
+      "branches_combined": [
+        "KR1",
+        "H1_H2"
+      ],
+      "cause": "KR1 promotes KRAKEN_PF to a known venue model/instrument, yet risk_money.cost_to_open deliberately refuses its cost row. H2 book and existing independent verifier use every-non-Binance fallback despite documenting only Bybit/OKX model budgets. Generic numeric API paths therefore calculate a Kraken notional+fee budget without invoking the refusal.",
+      "source_evidence": [
+        {
+          "path": "src/trader_domain/risk_book.py",
+          "source_pin": "5851492d17d01f1d238c0f55bebb20d346bf930f",
+          "file_sha256": "4407bf5a42ff673c1b24ac05dc4dc01819bd3fa5214a2fb83166a7bb65aaf603",
+          "locations": {
+            "_COST_ROWS": 148,
+            "cap_candidate_documented_assumption": [
+              1337,
+              1342
+            ],
+            "cap_candidate_calls": [
+              1371,
+              1380
+            ],
+            "pool_cost_per_unit_usd_broad_guard": [
+              1415,
+              1418
+            ],
+            "_pool_cost_exact_broad_guard": [
+              1458,
+              1461
+            ]
+          },
+          "contract": "_COST_ROWS contains only Binance. Both complement branches return generic size+fee and contain no native binding/gate/model-specific refusal."
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "source_pin": "5851492d17d01f1d238c0f55bebb20d346bf930f",
+          "file_sha256": "4b1a23f8d16dd63a57a1a1555d0f2a0f2ca9837eb015c7dfeb399f6561257794",
+          "locations": {
+            "approval_pool_requirement_usd": [
+              196,
+              249
+            ],
+            "_Check._pool": [
+              1614,
+              1650
+            ]
+          },
+          "contract": "Public helper checks native exact types/positive facts, calculates Binance explicitly, then returns n*(1+fee) for every other model. _Check._pool calls that same helper, with extra freshness only for Binance."
+        },
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "source_pin": "336f8432f63bfbf1e94616de4fec399db051876a",
+          "function": "cost_to_open",
+          "contract": "VENUE_ROWS includes KRAKEN_PF and is explicitly refused; no Kraken cost row is created. Keep this boundary in merged raw helper/wrapper."
+        },
+        {
+          "path": "src/trader_domain/risk_inputs.py",
+          "source_pin": "336f8432f63bfbf1e94616de4fec399db051876a",
+          "contract": "KR1 _SEGMENT_RULES permits KRAKEN_PF CRYPTO_PERPETUAL, base quantity and USD pools; strict type acceptance alone does not imply a documented opening-cash model."
+        }
+      ],
+      "why_no_native_gate_guarantee": "These public numeric APIs are callable without Stage-A native binding or an entry gate precondition. cap_candidate calls the raw cost path itself. Current missing USD index/aggregate/runtime inputs may incidentally refuse a complete Kraken evaluate, but they are not a categorical unsupported-cost fence. No claim that full Kraken trading is currently enabled.",
+      "minimal_safe_remedy": "Whitelist exactly BYBIT_LINEAR and OKX_SWAP for existing model budget; use existing native Binance cash formulas only for Binance; explicitly fail CALC_FAILURE for other unsupported cost models, including KRAKEN_PF, in both risk_book pool helpers and independent verifier helper. Do not add USD1:1 valuation, settlement conversion, cost assumptions, new financial defaults or fence relaxation.",
+      "kr12_debt_preserved": {
+        "spec_path": ".cache/kr-design/PLAN.md",
+        "spec_lines": [
+          1547,
+          1563
+        ],
+        "required": "KR12 explicitly owns aggregate conversion through to_aggregate_unit, USD/USDT component equity/flows and basis entry gates. These remain OPEN.",
+        "incidental_current_refusal": "risk_book.STABLE_USD_ASSETS131 excludes USD; _asset_usd437 demands coin pricing for other assets. Do not turn this missing support into an assurance that generic model-budget fallbacks are safe."
+      },
+      "classification": "Concrete integration refusal-boundary finding to resolve before accepting combined numeric APIs; distinct from still-open KR12 runtime integration.",
+      "runtime_probe_status": "NOT_RUN; read-only source proof only. Parent owns any narrow future unsupported-model regression."
+    }
+  ],
+  "reuse_blocked_until_resolution": [
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "functions": [
+        "pool_cost_per_unit_usd",
+        "_pool_cost_exact"
+      ],
+      "reason": "New explicit unsupported-cost guard is required for combined Kraken model. Preserve native Binance mathematical kernel evidence causally; new non-Binance refusal behavior needs its own narrow control, not blanket cohort reruns."
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "functions": [
+        "approval_pool_requirement_usd"
+      ],
+      "reason": "Same unsupported-cost guard in independent numeric verification; do not treat unchanged legacy broad fallback as accepted solely because AST matches."
+    }
+  ],
+  "plan_reference_sha256": {
+    ".cache/kr-design/PLAN.md": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+    ".cache/p4-design/PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+  },
+  "updated_utc": "2026-10-24T01:14:27.564195+00:00"
 }

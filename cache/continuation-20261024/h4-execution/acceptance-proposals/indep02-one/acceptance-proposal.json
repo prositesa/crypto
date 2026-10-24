@@ -1,0 +1,110 @@
+{
+  "schema": "h4-indep02-one-acceptance-proposal-v1",
+  "status": "PROPOSAL_ONLY_ROOT_REVIEW_REQUIRED",
+  "parent": ".cache/continuation-20261024/h4-execution/acceptance/first990.json",
+  "parent_sha256": "99f96a70967f314442c54d288b446ecda7ca45dc68f6a850f2c5d08e7cbef4f4",
+  "parent_accepted_unique": 990,
+  "candidate_new_unique_payloads": 1,
+  "candidate_total_if_root_accepts": 991,
+  "row": {
+    "id": "H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV",
+    "origin": {
+      "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\prepare_implementation.py",
+      "id": "INDEP02-ENTRY-HUMAN-OMISSION-EV",
+      "row_index": 0,
+      "sha256": "630772940d5272d2423bee84b88fbbea57b7bab5bb3a1cd376bbd7b325f067bc",
+      "task": "P4 AMENDMENT8 INDEP-02 new native entry-core counterfactual"
+    },
+    "description": "Complete native entry-core conceptual fault: both independent evaluator and verifier replace the HUMAN risk operand by the still-enforced guard ladder step. Two real source files; no fake return/monkeypatch/new test assertion/approval reseal.",
+    "targets": [
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+        "mutant_sha256": "f911fdab8e7b947fc7c72ebde77a6f1a286448053944873110e85b26fd449529"
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+        "mutant_sha256": "d0f0ae940dc86d28e3560647ec74d88465b0d1c5bf2ff9f3b8f73f1e28663f44"
+      }
+    ],
+    "complete_payload_sha256": "dc7bbd9eb5716d874bd90420b153a8570e9159b4626f0fe723542b74c32e9276",
+    "primary_nodes": [
+      "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]"
+    ],
+    "raw_status": "KILLED_CANDIDATE",
+    "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\INDEP02-NATIVE-MAPPING-V2\\row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.log",
+    "native_log_sha256": "bd16b9b060e05aa560e022543fe2499182a9ec4e426858041df738488f4b23bb",
+    "peer_review_sha256": "f10ae5b07ce8f7cd715e88f0507be09d115499230cf1e8b96f3f090fc731ebd4",
+    "actual_failure_signatures": [
+      {
+        "actual_assertion": true,
+        "exception_type": "AssertionError",
+        "longrepr": "human_risk = Decimal('0.001'), notional = Decimal('10000')\n\n    @pytest.mark.parametrize((\"human_risk\", \"notional\"), WORLDS, ids=WORLD_IDS)\n    def test_native_approved_entry_passes_frozen_fake_guard(\n        human_risk: Decimal, notional: Decimal\n    ) -> None:\n>       bridge = _bridge(human_risk, notional)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/integration/risk/test_guard_independence.py:345: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nhuman_risk = Decimal('0.001'), notional = Decimal('10000')\n\n    def _bridge(human_risk: Decimal, notional: Decimal) -> Bridge:\n        \"\"\"Native approval must succeed before the independent guard or any counterfactual runs.\"\"\"\n        case = on_book(\n            family_case(\n                family_spec(\"BTC\", ContractFamily.CRYPTO_PERPETUAL),\n                price=D(100),\n                notional=notional,\n            ),\n            RiskBook.LIVE,\n        )\n        case = _measured_depth(case)\n        bracket_sha = canonical_sha256(case[1].brackets[0].model_dump())\n        guard, ceilings, facts = _owned_world(bracket_sha, human_risk)\n        case = _mirror_owned_inputs(case, ceilings, facts)\n        _assert_raw_fixture(case, bracket_sha)\n        answer = evaluate(*case)\n        assert answer.verdict.decision in {\n            VerdictDecision.APPROVED,\n            VerdictDecision.APPROVED_CLIPPED,\n        }, answer.verdict.reason_codes\n        approval = answer.approval\n        assert isinstance(approval, ApprovedOrderIntent)\n        emitted, envelope = _raw_output(approval)\n        assert (emitted.price, envelope.declared_stop) == (D(100), D(99))\n        assert envelope.guard_facts_sha256 == sha256(wire.encode(facts)).hexdigest()\n        assert envelope.facts_seq == facts.facts_seq\n        assert envelope.ceiling_set_sha256 == _human_identity(human_risk)\n        assert (envelope.mark_event_ms, envelope.bracket_sha256) == (\n            NOW_UTC_NS // 1_000_000,\n            bracket_sha,\n        )\n        decision = guard.check(emitted, envelope=envelope)\n>       assert decision.verdict is rules.Verdict.PASS, (\n            f\"INDEP-02 native quantity={emitted.size} guard code={decision.code} kind={decision.kind}\"\n        )\nE       AssertionError: INDEP-02 native quantity=15.000 guard code=GUARD.RISK_PER_TRADE kind=CATEGORICAL\nE       assert <Verdict.REFUSED: 'REFUSED'> is <Verdict.PASS: 'PASS'>\nE        +  where <Verdict.REFUSED: 'REFUSED'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.RISK_PER_TRADE: 'GUARD.RISK_PER_TRADE'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict\nE        +  and   <Verdict.PASS: 'PASS'> = <enum 'Verdict'>.PASS\nE        +    where <enum 'Verdict'> = rules.Verdict\n\ntests/integration/risk/test_guard_independence.py:320: AssertionError",
+        "message": "INDEP-02 native quantity=15.000 guard code=GUARD.RISK_PER_TRADE kind=CATEGORICAL\nassert <Verdict.REFUSED: 'REFUSED'> is <Verdict.PASS: 'PASS'>\n +  where <Verdict.REFUSED: 'REFUSED'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.RISK_PER_TRADE: 'GUARD.RISK_PER_TRADE'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict\n +  and   <Verdict.PASS: 'PASS'> = <enum 'Verdict'>.PASS\n +    where <enum 'Verdict'> = rules.Verdict",
+        "nodeid": "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]",
+        "when": "call"
+      }
+    ],
+    "scope_limit": "Actual native evaluate emitted ApprovedOrderIntent quantity15; unchanged SI1 FakeGuard returned categorical GUARD.RISK_PER_TRADE at original primary guardPASS assertion320. Complete HUMAN operand omission in evaluator+entry verifier only; no core financial oracle donated.",
+    "same_complete_payload_as": null,
+    "own20_extra": 0
+  },
+  "source_head": "350995e3060415e017a86645f4e0f2365b8ff7e2",
+  "bundle_sha256": "0b54d4ea7246f1ef230e83217209834c6974a31974b84692baa690e8cfc4a54c",
+  "source_files": 1275,
+  "actual_phases": {
+    "fresh_baseline_passed": 1,
+    "mutated_actual_call_assertion": 1,
+    "fresh_restored_passed": 1,
+    "raw_status": "KILLED_CANDIDATE",
+    "two_target_imports_before_after": true,
+    "protected_oracle_modules": 15,
+    "source_private_fully_restored": true
+  },
+  "original_obligation": "P4 AMENDMENT8 PLAN1749 INDEP-02",
+  "bounded_closure_proposed": "Native entry HUMAN ceiling omission is caught by the frozen independent FakeGuard on350995e3. Later KR12 changes to participating modules require scoped AST/runtime impact review before final integration acceptance.",
+  "original_unrelated_trial": {
+    "peer_sha256": "2f3572af5e4f6f999465ab2132697444f72e012eb48bc82f16a73e231df7a627",
+    "status": "UNRELATED_ASSERTION",
+    "credit": 0,
+    "unchanged": true
+  },
+  "dedup_complete_target_payloads": {
+    "parent_unique": 990,
+    "duplicates": 0,
+    "candidate_additions": 1
+  },
+  "pinned_inputs": {
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/results.json": "13773937fe05ff15615c40c972befd47a8c60f92ec89d386857e75a74a3800b6",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/host-result.json": "7ff344c2c24575b2d1dee9ae47c6872d024a7f1b51d7c97363bb3fa2b61b5bd4",
+    ".cache/continuation-20261024/h4-execution/launchers/INDEP02-NATIVE-MAPPING-V2-result.json": "b193741b6f9fb2e4d94ade070ef636e2713735965971877c3782adf7cf823580",
+    ".cache/continuation-20261024/h4-execution/bundles/INDEP02-NATIVE-MAPPING-V2/bundle.json": "0b54d4ea7246f1ef230e83217209834c6974a31974b84692baa690e8cfc4a54c",
+    ".cache/continuation-20261024/h4-execution/bundles/INDEP02-NATIVE-MAPPING-V2/catalogue.json": "eb1906d4bd2da2d2a281f75044094855da585fca1113a9b34b6df21d74cc938e",
+    ".cache/continuation-20261024/h4-execution/packs/indep02-native-mapping-v2/catalogue.json": "eb1906d4bd2da2d2a281f75044094855da585fca1113a9b34b6df21d74cc938e",
+    ".cache/continuation-20261024/h4-execution/packs/indep02-native-mapping-v2/runtime-review-requirements.json": "967c26135f68f9941d84117e1b45dbd93be684d20814c9404ce1f03f15ae36ba",
+    ".cache/continuation-20261024/h4-execution/bundles/INDEP02-NATIVE-MAPPING-V2/source-manifest.json": "0c5a2f3cad909fab0260ec178d5705a7cd64af3f16b764cc1b45d0d379ee8ff4",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/baseline-ef0c075543a412f2bc06e3ad.imports.json": "04bedbdc72bc7fc3e547738ffc94dd2230c9f3df82b959e5e09b9824fa160560",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/baseline-ef0c075543a412f2bc06e3ad.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/baseline-ef0c075543a412f2bc06e3ad.xml": "30e192871aa99a962ba8acd4d694ae1af1f5e4276dc174d92d46ad7cc6ea7cfa",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/baseline-ef0c075543a412f2bc06e3ad.log": "c9bcb144c21494e85f380ae0032b056c0b060b27bbfcfada9bc048d41195af09",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.imports.json": "a76dcd2a47e472be811c6179f304930bdefe0161eaa58aa18736924326d4c641",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.gate.json": "1769fbf73246c5afa3a8b3b3e0bb7e06306168859b948039ccab414200fa9e91",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.xml": "e2c7596d6ec0168658aae2915da75add0a255b6a4344d09b93a7f426b54dac47",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.log": "bd16b9b060e05aa560e022543fe2499182a9ec4e426858041df738488f4b23bb",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.imports.json": "8f9f83781287226caf2c5b8c76ad33142d3db7083252f5f487d3a14fabb6c21a",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.xml": "6b8be6747a80e8a45b1b3d591e3a75d58de543a0ea32896939bba5e3111d9287",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.log": "4237eb8d30ab4e25d028ca343d50bfba364b7f76a907b73390b9601a16e46fe1",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-MAPPING-V2/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.recovery.json": "7dd44dea9d1ac232961a6a01f3d2156ffb6ff9bc49a6ea9892780395d5d3143e",
+    ".cache/continuation-20261024/h4-execution/packs/indep02-native-59ac/mv14-runtime-review.json": "2f3572af5e4f6f999465ab2132697444f72e012eb48bc82f16a73e231df7a627",
+    ".cache/continuation-20261024/h4-execution/acceptance/first990.json": "99f96a70967f314442c54d288b446ecda7ca45dc68f6a850f2c5d08e7cbef4f4",
+    ".cache/continuation-20261024/h4-execution/packs/indep02-native-mapping-v2/mv14-runtime-review.json": "f10ae5b07ce8f7cd715e88f0507be09d115499230cf1e8b96f3f090fc731ebd4",
+    ".cache/continuation-20261024/h4-execution/packs/indep02-native-mapping-v2/mv14_audit.py": "565f43b5a1438e933c393a0a501103aa4e210de8104305b1962a6934bb4c839e"
+  },
+  "acceptance_applied": false,
+  "own20_extra": 0,
+  "H4_full_acceptance": false,
+  "phase_acceptance": false,
+  "remaining_after_candidate": "KR12 prerequisite14/current integration, final guard/kernel gate, remaining H4/V/ARM/thorough/scope/public exit; no fullPhase4 closure inferred."
+}

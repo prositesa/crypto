@@ -138,6 +138,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: CLAIM existing stopped H1/H2 hardening recovery
+  on codex/p4-hardening-recovery, isolated review copy .claude/worktrees/codex-p4-hardening.
+  Branch from this published R14 source/claim; canonical/active gate archives stay unchanged.
+  Delta inventory proves H1/H2candidate hunks and named34+11testfunctions are NOT incorporated;
+  stopped workflow has only started rows, no completed review/green evidence. Reuse saved
+  hard/base and hard/H1/tree +hard/H2/tree, never regenerate tests or copy a whole verifier.
+  Preserve newer public-bracket provenance. Root owns shared risk_evaluate.py/risk_verify.py
+  ONLY, applies coordinated hunk proposals sequentially. handoff_audit owns risk_state.py and
+  NEW test_hardening_bypass.py; kr4_review owns risk_book.py/risk_money.py/risk_sizing.py and
+  NEW test_hardening_arithmetic.py. No overlapping file writers. H2stopped field migration
+  unit_margin_exact->CapCandidate.exact must be completed in root's shared hunk, not copied
+  mechanically. First reproduce saved findings on frozenbase/newtests, then selective repairs,
+  independent review/focused checks. Do not claim hardening/phase complete or restart6jobs.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: exact running acceptance checkpoint, DO NOT
   restart these processes or rerun already completed focused cohorts. Immutable R14 source
  0525a5d58c96d1daa97ba9b26aceec191d2fb4e8,1185files, ZIP72d53ae9014edda4975c058de6e6e17122c1926a37227cbaeef5a4d3f8d8aab1.

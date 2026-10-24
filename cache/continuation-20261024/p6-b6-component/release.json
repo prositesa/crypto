@@ -1,0 +1,30 @@
+{
+  "canonical_claim": "976237e2",
+  "manual_attempts_11310_49687": "lock failures, not claimed EXIT0",
+  "pr13_claim": "7664700b4",
+  "rounds": [
+    {
+      "conflicts": 0,
+      "down": 0,
+      "pid": 1509,
+      "up": 16,
+      "watch_log_lines": "2280-2286"
+    },
+    {
+      "conflicts": 0,
+      "pid": 1477,
+      "up": 8
+    }
+  ],
+  "status": "RELEASED_BY_PARENT_BACKGROUND_SYNC_PROOF",
+  "tracked_scope": [
+    "src/trader_harness/supervisor/__init__.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_harness/supervisor/env.py",
+    "tests/unit/brain/test_runner.py",
+    "tests/unit/brain/test_env.py",
+    "tests/unit/brain/test_prep_grok.py",
+    "tests/architecture/rules/scope_brain.py",
+    "tests/architecture/test_tripwires.py"
+  ]
+}

@@ -443,3 +443,26 @@ remainsreported. Lastmanualsync51597 EXIT0/state2up0conflict, massdeletionsrefus
   HANDOFF, final-source gate/review then agent merge. Full KR6 is not a foundation-scope blocker.
 
 PR9 committed source 6d8ed76a85e13ef929e2555a122c38b305b0094e; canonical pointer 352dcd0c9161e1e40c272928c9a7c7c2608b0e10. Native checks pending; no phase close or router publication yet.
+
+## Phase4 actual76 and final evidence fixes (Codex01a16a93)
+
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: final evidence fixes FROZEN/staticPASS checkpoint.
+  Four claimed test files only: KR12 price grids refined1e-5 with identical physicalbounds,
+  examples/oracles (40004/20001 possible tuples), and direct native catalog-helper contract
+  on its own explicit test window after genuine listing preparation. No full-command deadline
+  override: unpatched PAPER/SIM positive controls retained; negative full-command cases retained
+  separately. Original17 meaningful predicate mapping is explicit, not all17ASTexact and not
+  proof of oldfull-load cause. All production src blobs EXACT6d8; no productfix/limit change.
+  Scoped Ruff/format/strictmypy4 PASS. Root adopted truthful OPEN report (limits+H5 exact),
+  recording76 focused native passes, oldDDDRED/-9 and thoroughwalltimeout/no10000stats.
+  NEXT one immutable sourcearchive; native7catalog/direct/negative/PAPERSIM cases then
+  two authoritative same-source gates SEQUENTIALLY. Separate officialpytest-B perproperty
+  thorough10000+showstatistics, bounded1worker duringfullgate, persist each actual raw/result
+  independently and neverautoretry. 37remainingproperties only after exact3R14sourcebinding;
+  no customplugin/collector/timeout/sourceoverlay, no samplingpadding, no falsePASSfromsettings.
+  DDD P4-V1-FINAL74198 remains running naturally; neverstop perhuman. V2terminalRED retained;
+  currentthin76PASSdoesnotreplacefullgates. Existing1005/1031 proof-impactreview inprogress,
+  oldARM1102/publicCHECK56 stayqualifiedhistorical; no blindreplays. Phase4 OPEN until actual
+  evidence, finalbatch/5booleanAPI/report+docs and verifiedagentmerge. PR10 afterward asNowabove.
+
+PR9source 97e636807182ccfc19058232b848c98509e4faf6; canonical 4bcd19ced51945ddae461eb38c4cd316b3a4ccdf.

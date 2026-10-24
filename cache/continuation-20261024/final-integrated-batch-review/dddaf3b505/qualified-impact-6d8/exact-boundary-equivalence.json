@@ -1,0 +1,21 @@
+{
+  "R8": {
+    "exactly_one_pre_flow_constructor_moved": true,
+    "all_transition_AST_exact_after_reversing_only_that_call": true,
+    "new_call": "mark_pre_flow_equity(state, before, estimated=estimated)",
+    "removed_call": "RiskState.model_validate({**state.model_dump(), 'ledger': state.ledger.mark(before, estimated=estimated)})",
+    "new_helper_return": "return _updated(state, ledger=state.ledger.mark(equity, estimated=estimated))",
+    "old_updated_function_AST_exact": true,
+    "old_updated_function": "def _updated(state: RiskState, **changes: object) -> RiskState:\n    return RiskState.model_validate({**state.model_dump(), **changes})",
+    "affected_accepted_mutation_ids": [
+      "H4-KR12-K12-9",
+      "H4-KR12-K12-10"
+    ]
+  },
+  "replay_V1": {
+    "guard_at_capture_body_index": 1,
+    "guard": "if policy.settlement_limits is not None or policy.settlement_total_loss_fraction is not None:\n    raise ValueError('v1 cannot store configured settlement policy; use v2')",
+    "entire_original_DecisionContext_class_AST_exact_after_removing_only_guard": true
+  },
+  "producer_or_test_execution": 0
+}

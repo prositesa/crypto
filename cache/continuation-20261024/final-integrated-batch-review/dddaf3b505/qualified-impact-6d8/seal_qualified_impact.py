@@ -1,6 +1,7 @@
 """Offline source/evidence binding only: never import project or run tests."""
 
 import ast
+import copy
 import hashlib
 import json
 import re
@@ -197,8 +198,65 @@ for accepted_row in accepted_rows:
 impact_pin = dump('mutation-applicability.json', impact)
 oracles_pin = dump('primary-oracle-applicability.json', list(oracles.values()))
 targets = [t for row in impact for t in row['targets']]
-changed_targets = [{'id': row['id'], **target} for row in impact for target in row['targets'] if not target['whole_file_exact']]
+changed_targets = [{'id': row['id'], **target} for row in impact for target in row['targets'] if not target['whole_file_exact'] and not target.get('transient_target_absent_before_after')]
 changed_oracles = [r for r in oracles.values() if not r['whole_file_exact']]
+assert all(t.get('anchor_match_count_exact', True) for t in changed_targets)
+assert all(r.get('function_AST_exact') for r in changed_oracles)
+
+# Prove the two changed-scope applications differ only by the already reviewed
+# R8 move. No producer is executed and no counterfactual project file is written.
+_, _, old_driver_defs = parsed(OLD, 'src/trader/risk/settlement.py')
+_, _, new_driver_defs = parsed(NEW, 'src/trader/risk/settlement.py')
+old_transition = old_driver_defs['SettlementDriver._transitions']
+new_transition = new_driver_defs['SettlementDriver._transitions']
+old_constructions = [n for n in ast.walk(old_transition) if isinstance(n, ast.Call)
+                     and isinstance(n.func, ast.Attribute) and n.func.attr == 'model_validate'
+                     and isinstance(n.func.value, ast.Name) and n.func.value.id == 'RiskState']
+new_marks = [n for n in ast.walk(new_transition) if isinstance(n, ast.Call)
+             and isinstance(n.func, ast.Name) and n.func.id == 'mark_pre_flow_equity']
+assert len(old_constructions) == len(new_marks) == 1
+
+
+class RestoreMovedConstruction(ast.NodeTransformer):
+    def visit_Call(self, node):
+        if isinstance(node.func, ast.Name) and node.func.id == 'mark_pre_flow_equity':
+            return copy.deepcopy(old_constructions[0])
+        return self.generic_visit(node)
+
+
+transition_restored = RestoreMovedConstruction().visit(copy.deepcopy(new_transition))
+assert normalized(transition_restored) == normalized(old_transition)
+_, _, old_state_defs = parsed(OLD, 'src/trader_domain/risk_state.py')
+_, _, new_state_defs = parsed(NEW, 'src/trader_domain/risk_state.py')
+assert normalized(old_state_defs['_updated']) == normalized(new_state_defs['_updated'])
+mark = new_state_defs['mark_pre_flow_equity']
+expected_mark_return = ast.parse('return _updated(state, ledger=state.ledger.mark(equity, estimated=estimated))').body[0]
+assert len(mark.body) == 2 and normalized(mark.body[1]) == normalized(expected_mark_return)
+expected_mark_call = ast.parse('mark_pre_flow_equity(state, before, estimated=estimated)').body[0].value
+assert normalized(new_marks[0]) == normalized(expected_mark_call)
+
+_, _, old_replay_defs = parsed(OLD, 'src/trader_domain/risk_replay.py')
+_, _, new_replay_defs = parsed(NEW, 'src/trader_domain/risk_replay.py')
+old_v1 = old_replay_defs['DecisionContext']
+new_v1 = copy.deepcopy(new_replay_defs['DecisionContext'])
+capture = next(n for n in new_v1.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == 'capture')
+expected_guard = ast.parse('if policy.settlement_limits is not None or policy.settlement_total_loss_fraction is not None:\n    raise ValueError("v1 cannot store configured settlement policy; use v2")').body[0]
+assert normalized(capture.body[1]) == normalized(expected_guard)
+del capture.body[1]
+assert normalized(old_v1) == normalized(new_v1)
+equivalence_pin = dump('exact-boundary-equivalence.json', {
+    'R8': {'exactly_one_pre_flow_constructor_moved': True,
+           'all_transition_AST_exact_after_reversing_only_that_call': True,
+           'new_call': ast.unparse(new_marks[0]),
+           'removed_call': ast.unparse(old_constructions[0]),
+           'new_helper_return': ast.unparse(mark.body[1]),
+           'old_updated_function_AST_exact': True,
+           'old_updated_function': ast.unparse(old_state_defs['_updated']),
+           'affected_accepted_mutation_ids': ['H4-KR12-K12-9', 'H4-KR12-K12-10']},
+    'replay_V1': {'guard_at_capture_body_index': 1, 'guard': ast.unparse(expected_guard),
+                  'entire_original_DecisionContext_class_AST_exact_after_removing_only_guard': True},
+    'producer_or_test_execution': 0,
+})
 
 
 def native_log(path):
@@ -271,12 +329,22 @@ summary = {
         'added_paths': sorted(set(new_files) - set(old_files)), 'removed_paths': sorted(set(old_files) - set(new_files)),
         'payload_rows': len(impact), 'target_edits': len(targets), 'changed_module_target_edits': len(changed_targets),
         'target_qualifications': dict(Counter(t['qualification'] for t in targets if 'qualification' in t)),
+        'all_changed_module_anchor_counts_exact': True,
         'unique_primary_selectors': len(oracles), 'changed_module_primary_selectors': len(changed_oracles),
         'changed_actual_primary_function_ASTs': [r for r in changed_oracles if not r.get('function_AST_exact')],
         'changed_module_target_rows': changed_targets,
         'changed_module_primary_rows': changed_oracles},
     'artifacts': {'source_delta': source_delta_pin, 'mutation_applicability': impact_pin,
-        'primary_oracles': oracles_pin, 'focused_native': focused_pin, 'resource_concern': memory_pin},
+        'primary_oracles': oracles_pin, 'focused_native': focused_pin, 'resource_concern': memory_pin,
+        'exact_boundary_equivalence': equivalence_pin},
+    'reused_review_authorities': [pin(BASE / p) for p in [
+        'gate-closure-A70/kr12/repair/source-review.json',
+        'gate-closure-A70/r8/static-receipt.json',
+        'final-integrated-batch-review/dddaf3b505/a70-triage2/native-four-verification.json',
+        'kr12-implementation/h4-impact-inventory/historical-scope-consolidation.json',
+        'final-integrated-batch-review/dddaf3b505/h4-obligation-closure-proposed.json',
+        'final-integrated-batch-review/dddaf3b505/runtime-evidence-review.json',
+    ]],
     'qualified_changes': [
         {'area': 'R8 native pre-flow mark', 'conclusion': 'State construction moves to R8, not a changed financial operation. mark_pre_flow_equity(state,before,estimated) delegates the unchanged _updated(state,ledger=state.ledger.mark(before,estimated)); _updated is exactly the removed RiskState.model_validate construction. All61 old state definitions remain AST exact. K12-9/10 fault anchors remain outside the moved expression; no fault bypass is introduced. Existing native causal proofs are rebound by this expression equality, with18 current-source functional/writer controls, not donated as new mutant kills.'},
         {'area': 'Replay V1/V2', 'conclusion': 'Eight accepted replay target methods remain AST exact. V1 capture adds only the explicit configured-settlement refusal; native literal legacy bytes/hash and all19 other V1 definitions remain exact. V2 restores both independent optional metadata fields before native evaluation and independent verification.53 current-source controls cover genuine mixed USD aggregate, omission/change/reseal tampering, external anchors and independent optional values. Old default-policy mutant fixture domains remain guarded-off; no old accepted fault target is the new V2 metadata branch.'},

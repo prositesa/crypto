@@ -53,13 +53,14 @@
     "removed_paths": [],
     "payload_rows": 1005,
     "target_edits": 1014,
-    "changed_module_target_edits": 44,
+    "changed_module_target_edits": 40,
     "target_qualifications": {
       "UNCHANGED_TARGET_MODULE": 970,
       "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE": 38,
       "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE": 4,
       "TWO_KR12_TARGETS_REQUIRE_EXACT_PRE_FLOW_CONSTRUCTION_EQUIVALENCE_BINDING": 2
     },
+    "all_changed_module_anchor_counts_exact": true,
     "unique_primary_selectors": 838,
     "changed_module_primary_selectors": 32,
     "changed_actual_primary_function_ASTs": [],
@@ -594,50 +595,6 @@
         "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
       },
       {
-        "id": "H4-MV0-M0-8-enum-member",
-        "path": "src/trader_domain/scratch_mv0.py",
-        "application_kind": "create_sealed_source",
-        "scope": null,
-        "whole_file_exact": false,
-        "before_sha256": null,
-        "after_sha256": null,
-        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
-        "transient_target_absent_before_after": true
-      },
-      {
-        "id": "H4-MV0-M0-8-value-string",
-        "path": "src/trader_domain/scratch_mv0.py",
-        "application_kind": "create_sealed_source",
-        "scope": null,
-        "whole_file_exact": false,
-        "before_sha256": null,
-        "after_sha256": null,
-        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
-        "transient_target_absent_before_after": true
-      },
-      {
-        "id": "H4-MV0-M0-8-enum-alias",
-        "path": "src/trader_domain/scratch_mv0.py",
-        "application_kind": "create_sealed_source",
-        "scope": null,
-        "whole_file_exact": false,
-        "before_sha256": null,
-        "after_sha256": null,
-        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
-        "transient_target_absent_before_after": true
-      },
-      {
-        "id": "H4-MV0-M0-8-match-value",
-        "path": "src/trader_domain/scratch_mv0.py",
-        "application_kind": "create_sealed_source",
-        "scope": null,
-        "whole_file_exact": false,
-        "before_sha256": null,
-        "after_sha256": null,
-        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
-        "transient_target_absent_before_after": true
-      },
-      {
         "id": "H4-KR12-K12-7",
         "path": "src/trader/risk/settlement.py",
         "application_kind": "scoped_replace",
@@ -973,8 +930,38 @@
     "resource_concern": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\whole-gate-resource-concern.json",
       "sha256": "a6c3a9c6181e817593e5ee849be9cdedfdb72f67be8b1aadaf9d17ed9834b89f"
+    },
+    "exact_boundary_equivalence": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\exact-boundary-equivalence.json",
+      "sha256": "73ba43c563b3455bd9baf88d1f46584189d31149c8ce67b56057c0e6af61833f"
     }
   },
+  "reused_review_authorities": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-A70\\kr12\\repair\\source-review.json",
+      "sha256": "8b8ddee36023f7df4ed84455b7a80ab63cc554d59fdbce15078666d55f52e1db"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-A70\\r8\\static-receipt.json",
+      "sha256": "1de043e4a2fc71017c5f916520a6309a8d858a05b937c9ed78659ed178a153bc"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\a70-triage2\\native-four-verification.json",
+      "sha256": "3a967ceff6ff871774ea7a319530553f735d9ce1093c535df24d2313ce86190e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr12-implementation\\h4-impact-inventory\\historical-scope-consolidation.json",
+      "sha256": "241e17e1ba17c4e6b4c630876cb97f1a302b0266659368a9bcf494c35e51201e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\h4-obligation-closure-proposed.json",
+      "sha256": "ef3f6d5cad3560d65a82320e72bfc9c3bf4705e0d90e8b8a00f3a1a041149a0c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\runtime-evidence-review.json",
+      "sha256": "1b803b619111dbd21790647742f2270676cf1394ca4df1acd50bf312808045a6"
+    }
+  ],
   "qualified_changes": [
     {
       "area": "R8 native pre-flow mark",

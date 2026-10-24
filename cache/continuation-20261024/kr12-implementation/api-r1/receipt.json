@@ -1,0 +1,27 @@
+{
+  "claim": "9ce342953217653942d87218546eb57ee40b2230",
+  "known_unfinished": [
+    "app driver formatting/static cleanup; native composition tests",
+    "coin collateral in independent stale FX headroom must support existing native indexes instead of blanket stable-only refusal",
+    "all3property appends; fourteen original mutations after oracles",
+    "flow activation/removal authority and no donor-state runtime controls"
+  ],
+  "pins": {
+    "src/trader/risk/inputs.py": "5a35fd24382c1939a423dd85873747f585cc1f049a7d10cea9f6bea907735015",
+    "src/trader/risk/settlement.py": "e49c638ba856360b880b74bbac9343aba36df3048c083404eda94c37ace2d517",
+    "src/trader_domain/risk_aggregate.py": "2e84f02c8e609b73287135c1a36559a4000c9ed13bd5965add30b02b35681475",
+    "src/trader_domain/risk_book.py": "1e5da9363ced542e29db71a5a0d478d5e18e0071f9eb55eaf7faeec8590e7c8b",
+    "src/trader_domain/risk_evaluate.py": "af2aafa850b3448f11ec9fdb063bcef1a46cdf7441e647be58f92bfa055cc151",
+    "src/trader_domain/risk_inputs.py": "04252e937a3fae48751ef4f51bb4814576b7838465f034ccda9f726f3fe7b8ac",
+    "src/trader_domain/risk_verify.py": "24479498444a1dc1415e9f781f29ee8ae15cf6dc407cec71471c4138acb1ad13"
+  },
+  "review_focus": [
+    "typed currency totals bound to original USD account; absent serialization",
+    "component equity adverse positive/negative residual rounding",
+    "independent verifier FX/basis recomputation",
+    "native collector read protocol and existing audited CAS publication",
+    "Flow under UNKNOWN has distinct worst-case headroom and p_last trip valuation; reference-flow valuation needs explicit semantic review to keep both accounting purposes honest. No acceptance claimed."
+  ],
+  "status": "IMMUTABLE_PARTIAL_API_DRAFT_SOURCE_ONLY_NOT_VERIFIED",
+  "tests_written_or_run_yet": false
+}

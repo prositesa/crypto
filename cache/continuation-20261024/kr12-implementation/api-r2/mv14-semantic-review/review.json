@@ -1,0 +1,182 @@
+{
+  "status": "BOUNDED_API_R2_FOUR_FIXES_SOURCE_REVIEW_COMPLETE_TWO_RESIDUAL_FINDINGS_OPEN",
+  "receipt_sha256": "1689173d5d10739f87a89ebd94b97bf1d55224a54602437c96762e4a851f9c55",
+  "snapshot_pins_verified": {
+    "src/trader/risk/inputs.py": "88c330565a49431822121d9b75792a4beacbfd3892306f0f0fde529b60f61e7a",
+    "src/trader/risk/settlement.py": "ae4c4e476e7406a498bdf353a32d6a2632c8e3bb0e9b7edba2bc4fb23cd58f84",
+    "src/trader_domain/risk_aggregate.py": "93afa389bd675ffab666b0da7aafb72be17d90511c33467f822aa947e8d87773",
+    "src/trader_domain/risk_book.py": "ea5c529bb6ea365f45770867248c9715a37d8ef353c8de8a3548bbf5f66645b3",
+    "src/trader_domain/risk_evaluate.py": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/risk_state.py": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+    "src/trader_domain/risk_verify.py": "a94308ce6562de662853c8ddb4a7861c3c5ce6cae121624849110a22b0a89a49",
+    "tests/unit/risk/test_engine_gate_properties.py": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+    "tests/unit/risk/test_engine_limit_properties.py": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+    "tests/unit/risk/test_kr12_aggregate.py": "8ad4dd13086e581af602c6e551496fe882d9d4c38f8563017ef7c5678346fbe7",
+    "tests/unit/risk/test_kr12_composition.py": "6540dd75c783c0268c80f3be1741f1b3dff25819387463f3389a657116aacb0a",
+    "tests/unit/risk/test_risk_math_properties.py": "1984c8ce2400a365f59beb66b3a7857a3f61b6106765ec2b355050d6e7aa29ed"
+  },
+  "reviewed_scope": "Only four r1 findings, dual-flow API/default absence, relevant regression oracles and successful no-Kraken serialization; no full re-review of unaffected money/portfolio code.",
+  "original_findings": [
+    {
+      "id": "KR12-R1-FLOW-PURPOSE",
+      "status": "SOURCE_REPAIR_COHERENT_UNDER_ROOT_EXPLICIT_DUAL_PURPOSE_CONTRACT",
+      "source": [
+        "src/trader_domain/risk_state.py:209",
+        "src/trader_domain/risk_state.py:741",
+        "src/trader/risk/settlement.py:173",
+        "src/trader/risk/settlement.py:343"
+      ],
+      "proof": "Native NavLedger.flow keeps default same amount for R and units. Explicit reference_delta books adverse approval-equity delta once; amount uses p_last/par trip-equity delta for units. _observe handles reference-only flows and retains flow_id idempotence. Prior R is never reconverted.",
+      "honesty": "Stored trip ledger R-E changes by reference_flow-unit_flow. This is documented explicitly; only approval-projection R-E and trip NAV/DD are separately neutral. No claim the two differently valued E fields are identical or literal stored R-E remains neutral.",
+      "regression_oracles": [
+        "test_split_flow_keeps_booked_worst_reference_and_trip_nav_purposes",
+        "test_original_same_amount_native_flow_law_and_bytes_stay_unchanged",
+        "test_native_flow_publication_keeps_reference_and_units_exactly_once"
+      ]
+    },
+    {
+      "id": "KR12-R1-NEGATIVE-TRIP",
+      "status": "ORIGINAL_NONNEGATIVE_STANDING_FAILURE_FIXED_BY_SOURCE",
+      "source": [
+        "src/trader_domain/risk_aggregate.py:310",
+        "src/trader/risk/settlement.py:317"
+      ],
+      "proof": "aggregate_valuation now sums signed component p_last values directly, with negative Kraken contribution retained alongside other venues. Only final observation equity clamps to zero; entry sizing can still fail closed.",
+      "regression_oracles": [
+        "test_fresh_negative_kraken_equity_is_kept_in_the_total_trip_projection",
+        "test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop"
+      ],
+      "remaining": "Missing-account completeness below is a distinct remaining trip uncertainty boundary."
+    },
+    {
+      "id": "KR12-R1-RAW-STATE-FRESHNESS",
+      "status": "SOURCE_REPAIR_COHERENT",
+      "source": [
+        "src/trader_domain/risk_verify.py:266",
+        "src/trader_domain/risk_verify.py:788"
+      ],
+      "proof": "Independent raw threshold now requires reconciled account age and LIVE activation existence/state/age using original facts, matching producer _state_unknown and native verifier _venue_fresh. Non-LIVE ignores activation exactly as before. Coin collateral uses independently resolved confirmed native indexes.",
+      "regression_oracle": "test_independent_stale_threshold_excludes_unknown_other_venue_equity covers missing/UNKNOWN/stale activation and threshold that otherwise passes using the excluded100."
+    },
+    {
+      "id": "KR12-R1-PARTIAL-OBSERVATION",
+      "status": "SOURCE_REPAIR_COHERENT_FOR_PRESENT_ACCOUNT_SCOPES",
+      "source": [
+        "src/trader/risk/settlement.py:286",
+        "src/trader_domain/risk_state.py:1011"
+      ],
+      "proof": "Observation retains unrelated held conditions, accounts for actual positions/reconciliation/quality and uses brain_delay=True, which _check_resume explicitly refuses. This narrow driver cannot fabricate unrelated automatic-resume authority.",
+      "regression_oracle": "test_settlement_only_observation_does_not_clear_an_unrelated_held_fault keeps trip condition true and clean timer unset with actual positions and unreconciled account."
+    }
+  ],
+  "default_serialization": {
+    "source": "reference_flow: ExactDecimal|None defaultsNone with exclude_if; NavLedger data fields unchanged.",
+    "legacy_successful_no_kraken_path": "_inputs strips configured FX when no Kraken USD pool; _collect strips irrelevant settlement policy fields before hashing. Regression compares whole original/configured packets, model JSON and policy hashes, rather than only a selected field.",
+    "not_complete_runtime_acceptance": true
+  },
+  "residual_findings": [
+    {
+      "id": "KR12-R2-MISSING-ACCOUNT-TRIP",
+      "severity": "high",
+      "status": "AUTHOR_ACKNOWLEDGED_FIX_PENDING_AFTER_SNAPSHOT",
+      "source": [
+        "src/trader_domain/risk_aggregate.py:310",
+        "src/trader/risk/settlement.py:286",
+        "src/trader/risk/settlement.py:343"
+      ],
+      "cause": "Fresh/stale and estimated_account consider only accounts returned by the collector. A configured/stored venue whose account read is None is absent from both sets, while its capital remains in booked aggregate R.",
+      "concrete_case": "Stored BinanceR500+KrakenR200, aggregateR700. Temporarily absent Binance account plus fresh reconciled Kraken200 gives trip_equity200, estimatedFalse, so total-stop threshold420 falsely fires. The Kraken slot is present so its own missing-account refusal does not prevent publication.",
+      "necessary_repair": "Bind aggregate trip completeness to original configured collector venues and stored venue scopes; missing account must remain estimated/unreconciled with no fabricated fresh account. Preserve exposure uncertainty. Add actual native missing-other-account regression."
+    },
+    {
+      "id": "KR12-R2-IRRELEVANT-FX-DEPENDENCY",
+      "severity": "compatibility/availability",
+      "status": "SENT_TO_AUTHOR_PENDING_DISPOSITION",
+      "source": [
+        "src/trader/risk/inputs.py:1497",
+        "src/trader/risk/inputs.py:1832"
+      ],
+      "cause": "Ordinary _read unconditionally calls and validates the global FX port even on a no-Kraken/no-USD book before _inputs strips its values. A raising/unavailable/malformed irrelevant port can therefore fail legacy collection; old collection never called it.",
+      "necessary_control": "No-USD packet collection with attached raising FX reader must preserve old behavior and not call that port. Explicit settlement_view remains available for no-key FX notices."
+    }
+  ],
+  "property_append_proof_independently_verified": {
+    "tests/unit/risk/test_engine_gate_properties.py": {
+      "original_AST_nodes_unchanged": 94,
+      "appended_nodes": 1,
+      "snapshot_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810"
+    },
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "original_AST_nodes_unchanged": 119,
+      "appended_nodes": 1,
+      "snapshot_sha256": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed"
+    },
+    "tests/unit/risk/test_risk_math_properties.py": {
+      "original_AST_nodes_unchanged": 92,
+      "appended_nodes": 1,
+      "snapshot_sha256": "1984c8ce2400a365f59beb66b3a7857a3f61b6106765ec2b355050d6e7aa29ed"
+    }
+  },
+  "historical_focused_checks_reused_not_rerun": [
+    {
+      "name": "regressions-native-r1",
+      "result_sha256": "873a528f622abe7e805e3afb5fb1085c8d8e97ce7041e265702a2414c8bd6c45",
+      "log_sha256": "9c08ce2531d130e0a81545b5a7763eb6c21d1333ddf421878b125584bf163af7",
+      "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+      "passed": 5,
+      "actual_recorded_module_origins": [
+        {
+          "module": "trader_domain.risk_aggregate",
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_aggregate.py",
+          "sha256": "8238bb2a73968d67e5e15f512c40e7ee5fe3967efc18836b5e74d3defcebbb07"
+        },
+        {
+          "module": "trader_domain.risk_evaluate",
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_evaluate.py",
+          "sha256": "03d90dfeec87443bb73d05eda7124d5a9aae4d999dca4c87d28471adf6900c3a"
+        },
+        {
+          "module": "trader_domain.risk_verify",
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_verify.py",
+          "sha256": "c841f39ed1d069429907276f372707cf6771ce27c62bca833825113f7fd29641"
+        }
+      ],
+      "exact_snapshot_pin_match": false,
+      "limit": "Historical focused Windows evidence; recorded module hashes differ from later formatted r2 snapshot. No exact-r2 native execution credit is inferred."
+    },
+    {
+      "name": "regressions-pure-r1",
+      "result_sha256": "4d84f75250c4c20c93966b965af86307edd21724504dee0aa9684fa69954709c",
+      "log_sha256": "1009fba41157c1abb9a36f9ed0395572a0c71db2bb96bdedaef5d2bf499ac62a",
+      "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+      "passed": 23,
+      "actual_recorded_module_origins": [
+        {
+          "module": "trader_domain.risk_aggregate",
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_aggregate.py",
+          "sha256": "8238bb2a73968d67e5e15f512c40e7ee5fe3967efc18836b5e74d3defcebbb07"
+        },
+        {
+          "module": "trader_domain.risk_evaluate",
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_evaluate.py",
+          "sha256": "03d90dfeec87443bb73d05eda7124d5a9aae4d999dca4c87d28471adf6900c3a"
+        },
+        {
+          "module": "trader_domain.risk_verify",
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_verify.py",
+          "sha256": "c841f39ed1d069429907276f372707cf6771ce27c62bca833825113f7fd29641"
+        }
+      ],
+      "exact_snapshot_pin_match": false,
+      "limit": "Historical focused Windows evidence; recorded module hashes differ from later formatted r2 snapshot. No exact-r2 native execution credit is inferred."
+    }
+  ],
+  "limits": [
+    "Source snapshot is immutable review draft13, not final author tree after typing/completeness changes.",
+    "No tests, project imports, mutants, Docker, source/Git/HANDOFF edits by reviewer.",
+    "No new runtime, mutation, full H4, Linux, ARM or Phase4 acceptance credit.",
+    "Future repaired freeze must bind exact final source/oracles and native causal evidence; old actual logs retained unchanged."
+  ],
+  "acceptance": false
+}

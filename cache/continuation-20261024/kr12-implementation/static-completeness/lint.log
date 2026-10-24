@@ -1,0 +1,20 @@
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\risk\test_kr12_composition.py:588:58
+    |
+586 |     case, scope = settlement_case(price="1", usd="200")
+587 |     driver, repository, collector, mail, _ = native_driver(case, scope)
+588 |     reader = collector._venues[VenueId.BINANCE].account  # noqa: SLF001 - offline native read port
+    |                                                          ^^^^^^^^^^^^^^
+589 |     assert isinstance(reader, FakeAccountReader)
+590 |     reader.accounts = {}
+    |
+help: Remove unused `noqa` directive
+    |
+587 |     driver, repository, collector, mail, _ = native_driver(case, scope)
+    -     reader = collector._venues[VenueId.BINANCE].account  # noqa: SLF001 - offline native read port
+588 +     reader = collector._venues[VenueId.BINANCE].account
+589 |     assert isinstance(reader, FakeAccountReader)
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

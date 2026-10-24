@@ -1,0 +1,40 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\brain_cli.py:813:101
+    |
+812 | _GROK_END_TURN: Final = "end_turn"
+813 | """The one success stopReason seen (O2 grok 02/02b/02c, CAPTURED); anything else is not an answer."""
+    |                                                                                                     ^
+
+unused-import: [*] `trader_domain.brain_specs.GROK_SPEC` imported but unused
+  --> tests\unit\brain\test_cli_parsers_grok.py:24:39
+   |
+22 |     parse_stdout,
+23 | )
+24 | from trader_domain.brain_specs import GROK_SPEC
+   |                                       ^^^^^^^^^
+25 | from trader_domain.brain_wire import MAX_OUTPUT_JSON_BYTES, BrainReason
+26 | from trader_domain.canonical_json import MAX_NESTING
+   |
+help: Remove unused import: `trader_domain.brain_specs.GROK_SPEC`
+   |
+23 | )
+   - from trader_domain.brain_specs import GROK_SPEC
+24 | from trader_domain.brain_wire import MAX_OUTPUT_JSON_BYTES, BrainReason
+   |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\unit\brain\test_cli_parsers_grok.py:192:13
+    |
+190 |           ('{"stopReason":"end_turn","structuredOutput":{"n":-Infinity}}', ParseFault.NOT_JSON),
+191 |           (
+192 | /             '{"stopReason":"end_turn","structuredOutput":{"ok":true},'
+193 | |             '"structuredOutput":{"ok":false}}',
+    | |______________________________________________^
+194 |               ParseFault.NOT_JSON,
+195 |           ),
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.243" timestamp="2026-10-24T09:32:07.618847+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_state" name="test_late_earlier_win_cannot_erase_a_more_recent_loss" time="0.003"><failure message="Failed: DID NOT RAISE StateError">def test_late_earlier_win_cannot_erase_a_more_recent_loss() -&gt; None:
+        loss = outcome(2, "-1")
+        earlier_win = outcome(1, "1")
+        current = evaluate_trips(state(), observation(now_ns=NOW + 2, outcomes=(loss,)), POLICY).state
+        assert current.consecutive_losses == 1
+&gt;       with pytest.raises(StateError, match="chronological"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE StateError
+
+tests/unit/risk/test_state.py:302: Failed</failure></testcase></testsuite></testsuites>

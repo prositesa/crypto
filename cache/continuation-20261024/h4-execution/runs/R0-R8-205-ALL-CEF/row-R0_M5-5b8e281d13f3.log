@@ -1,0 +1,65 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach _____
+
+    def test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach() -> None:
+        """A grant that matches nothing (the code moved, the import went away) must be deleted.
+    
+        The name is kept (the Phase 2 evidence cites it); the table is the Phase 2 and Phase 3 grants.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+        stale = unused_grants(findings, ALL_GRANTS)
+>       assert [f"{grant.path} [{grant.rule}] {grant.detail}" for grant in stale] == []
+E       AssertionError: assert ['src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'] == []
+E         
+E         Left contains one more item: 'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order',
+E         + ]
+
+tests/architecture/test_tripwires.py:176: AssertionError
+______ test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes _______
+
+    def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:
+        """The risk engine decides and never trades (Phase 4 plan section 3).
+    
+        The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
+        are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
+        SCOPE-LATER: no order, credential, process, network, URL or private-stream grant. The
+        table holds exactly those two rows (Phase 4 plan V: exactly two restricted grants).
+        """
+        added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
+        rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
+>       assert rows == sorted(PHASE_4_LATER_ROWS)
+E       AssertionError: assert [('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order'), ('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine'), ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')] == [('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine'), ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')]
+E         
+E         At index 0 diff: ('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order') != ('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine')
+E         Left contains one more item: ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')
+E         
+E         Full diff:
+E           [
+E         +     (
+E         +         'src/trader/risk/__init__.py',
+E         +         'SCOPE-TRADE',
+E         +         'defines place_order',
+E         +     ),
+E               (
+E                   'src/trader/risk/engine.py',
+E                   'SCOPE-LATER',
+E                   'class RiskEngine',
+E               ),
+E               (
+E                   'src/trader/risk/portfolio.py',
+E                   'SCOPE-LATER',
+E                   'class Portfolio',
+E               ),
+E           ]
+
+tests/architecture/test_tripwires.py:317: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+FAILED tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes
+2 failed in 11.63s

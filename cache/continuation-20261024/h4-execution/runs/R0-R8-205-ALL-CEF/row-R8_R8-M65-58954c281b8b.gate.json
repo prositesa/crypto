@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered",
+   "kind": "failed",
+   "fingerprint": "5df2050ab0ebb9b49e6c058c0710516267d8ce8f6f15ff2a2636f6648e2e6875",
+   "lines": [
+    "E       AssertionError: assert None is not None",
+    "E        +  where None = trip(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>)",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'> = TripKind.DATA_OUTAGE"
+   ]
+  }
+ ],
+ "skips": {}
+}

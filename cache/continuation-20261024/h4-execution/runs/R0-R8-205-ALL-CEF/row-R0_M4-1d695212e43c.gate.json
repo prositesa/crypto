@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged",
+   "kind": "failed",
+   "fingerprint": "78d70df5f3f527bcd6273342a3ed9fbb294b0386d1fe8f1dee750f215e71952a",
+   "lines": [
+    "E       AssertionError: assert [Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')] == []",
+    "E",
+    "E         Left contains one more item: Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     Violation(",
+    "E         +         path='src/trader/risk/clean.py',",
+    "E         +         line=7,",
+    "E         +         rule='RSK-1',",
+    "E         +         detail='imports random',",
+    "E         +     ),",
+    "E         + ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

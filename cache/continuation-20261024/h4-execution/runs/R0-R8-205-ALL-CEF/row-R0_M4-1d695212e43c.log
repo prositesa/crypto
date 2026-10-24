@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_the_clean_risk_fixture_is_not_flagged __________________
+
+    def test_the_clean_risk_fixture_is_not_flagged() -> None:
+>       assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, "src/trader/risk/clean.py") == []
+E       AssertionError: assert [Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')] == []
+E         
+E         Left contains one more item: Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     Violation(
+E         +         path='src/trader/risk/clean.py',
+E         +         line=7,
+E         +         rule='RSK-1',
+E         +         detail='imports random',
+E         +     ),
+E         + ]
+
+tests/architecture/test_risk_static.py:526: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged
+1 failed in 0.15s

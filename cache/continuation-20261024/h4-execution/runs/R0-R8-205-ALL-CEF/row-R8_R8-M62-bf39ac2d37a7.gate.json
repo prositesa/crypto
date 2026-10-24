@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore",
+   "kind": "failed",
+   "fingerprint": "1483627340986d9cd3cb126351a4d5d584d5d001d369798e49f33626fb256f90",
+   "lines": [
+    "E       AssertionError: assert <StateStatus.RESTORED: 'RESTORED'> is <StateStatus.UNRESTORED: 'UNRESTORED'>",
+    "E        +  where <StateStatus.RESTORED: 'RESTORED'> = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1)",
+    "E        +  and   <StateStatus.UNRESTORED: 'UNRESTORED'> = StateStatus.UNRESTORED"
+   ]
+  }
+ ],
+ "skips": {}
+}

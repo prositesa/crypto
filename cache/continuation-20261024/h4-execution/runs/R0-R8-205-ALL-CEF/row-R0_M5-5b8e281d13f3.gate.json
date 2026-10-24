@@ -1,0 +1,56 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+   "kind": "failed",
+   "fingerprint": "775a6e5ffaca26b95f17e2556f4565ca79bddca2ee3464fa30b0f58fd1f60e9a",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'] == []",
+    "E",
+    "E         Left contains one more item: 'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+   "kind": "failed",
+   "fingerprint": "12c4f14d3c455ed78713bcadedddfe5e381b19b82b5ec08b49623bd2db25d0ff",
+   "lines": [
+    "E       AssertionError: assert [('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order'), ('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine'), ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')] == [('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine'), ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')]",
+    "E",
+    "E         At index 0 diff: ('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order') != ('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine')",
+    "E         Left contains one more item: ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E         +     (",
+    "E         +         'src/trader/risk/__init__.py',",
+    "E         +         'SCOPE-TRADE',",
+    "E         +         'defines place_order',",
+    "E         +     ),",
+    "E               (",
+    "E                   'src/trader/risk/engine.py',",
+    "E                   'SCOPE-LATER',",
+    "E                   'class RiskEngine',",
+    "E               ),",
+    "E               (",
+    "E                   'src/trader/risk/portfolio.py',",
+    "E                   'SCOPE-LATER',",
+    "E                   'class Portfolio',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

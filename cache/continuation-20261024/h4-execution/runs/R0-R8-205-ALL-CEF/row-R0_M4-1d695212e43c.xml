@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.113" timestamp="2026-10-24T10:14:52.216883+00:00" hostname="16d4b761bf4f"><testcase classname="tests.architecture.test_risk_static" name="test_the_clean_risk_fixture_is_not_flagged" time="0.006"><failure message="AssertionError: assert [Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')] == []&#10;  &#10;  Left contains one more item: Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     Violation(&#10;  +         path='src/trader/risk/clean.py',&#10;  +         line=7,&#10;  +         rule='RSK-1',&#10;  +         detail='imports random',&#10;  +     ),&#10;  + ]">def test_the_clean_risk_fixture_is_not_flagged() -&gt; None:
+&gt;       assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, "src/trader/risk/clean.py") == []
+E       AssertionError: assert [Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')] == []
+E         
+E         Left contains one more item: Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     Violation(
+E         +         path='src/trader/risk/clean.py',
+E         +         line=7,
+E         +         rule='RSK-1',
+E         +         detail='imports random',
+E         +     ),
+E         + ]
+
+tests/architecture/test_risk_static.py:526: AssertionError</failure></testcase></testsuite></testsuites>

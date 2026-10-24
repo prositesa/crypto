@@ -1,0 +1,31 @@
+.....................F                                                   [100%]
+=================================== FAILURES ===================================
+_ test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot] _
+
+rule = 10, smaller = 'data.max_age_ms.depth_snapshot'
+larger = 'exec.risk.max_verdict_age_ms'
+
+    @pytest.mark.parametrize(("rule", "smaller", "larger"), ORDERINGS, ids=ORDERING_IDS)
+    def test_k6_each_ordering_gives_one_contradiction_naming_its_key(
+        rule: int, smaller: str, larger: str
+    ) -> None:
+        bound = PHASE_4_DEFAULTS[larger]
+        issues = check_consistency({smaller: _above(bound), larger: bound})
+>       assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]
+E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')]
+E         
+E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,
+E         -         'data.max_age_ms.depth_snapshot',
+E         -     ),
+E         - ]
+
+tests/unit/config/test_risk_keys.py:617: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot]
+1 failed, 21 passed in 0.36s

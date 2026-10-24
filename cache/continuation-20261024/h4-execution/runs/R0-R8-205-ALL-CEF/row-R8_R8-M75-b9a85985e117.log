@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_fast_guard_latch_resets_fast_working_limit ________________
+
+    def test_fast_guard_latch_resets_fast_working_limit() -> None:
+        live = state(book=RiskBook.LIVE).model_copy(update={"working": WorkingLimits(fast=D(".10"))})
+        facts = guard()
+        active = replace(
+            facts,
+            venues={
+                **facts.venues,
+                VenueId.BINANCE: replace(facts.venues[VenueId.BINANCE], fast_latch=True),
+            },
+        )
+        stopped = mirror_guard(live, active, now_ns=NOW)
+        assert stopped.state.working.fast == D(".02")
+        assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)
+>       assert stopped.fast_step_reset
+E       AssertionError: assert False
+E        +  where False = StateTransition(state=RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=0, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(Trip(trip_id='trip_a1c95d329a40f2e0b4298e86f836c5d4eaafe9695847345613b23f2bd2c8cb1e', kind=<TripKind.FAST_LOSS: 'FAST_LOSS'>, source=<TripSource.GUARD: 'GUARD'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False),), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=10000000000, nav=Rational(numerator=1, denominator=1)),), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=1, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=10000000000, last_guard_seq=1, last_guard_as_of_ns=10000000000, last_guard_sha256='6783ca03b1631c06780805e9938d0950a6f9eeff8858fe783a2213c543f4fcc1', equity_estimated=False, working_reset_pending=False), events=(KillSwitchEngaged(event_kind=<EventKind.KILL_SWITCH_ENGAGED: 'KILL_SWITCH_ENGAGED'>, book=<RiskBook.LIVE: 'LIVE'>, trip_id='trip_a1c95d329a40f2e0b4298e86f836c5d4eaafe9695847345613b23f2bd2c8cb1e', reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), flatten=False, scope='BINANCE', source='GUARD'),), commands=(ScopedCommand(kind=<KillCommand.CANCEL_ENTRIES: 'CANCEL_ENTRIES'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), trip_id='trip_a1c95d329a40f2e0b4298e86f836c5d4eaafe9695847345613b23f2bd2c8cb1e'),), step_resets=(RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), fast_step_reset=False, notices=('FAST_LOSS: BINANCE',)).fast_step_reset
+
+tests/unit/risk/test_kill_switch.py:569: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit
+1 failed in 0.48s

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.213" timestamp="2026-10-24T10:15:02.718058+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_records" name="test_the_ai_view_has_no_money_named_and_no_benchmark_field[AiRiskView]" time="0.001"><failure message="AssertionError: wallet_balance&#10;assert not True&#10; +  where True = is_money_name('wallet_balance')">model = &lt;class 'trader_domain.risk_verdict.AiRiskView'&gt;
+
+    @pytest.mark.parametrize("model", [AiRiskView, LimitHeadroom, FeasibilityAnswer])
+    def test_the_ai_view_has_no_money_named_and_no_benchmark_field(model: type[BaseModel]) -&gt; None:
+        for name in model.model_fields:
+&gt;           assert not is_money_name(name), name
+E           AssertionError: wallet_balance
+E           assert not True
+E            +  where True = is_money_name('wallet_balance')
+
+tests/unit/risk/test_records.py:613: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_the_ai_view_has_no_money_named_and_no_benchmark_field[LimitHeadroom]" time="0.000" /><testcase classname="tests.unit.risk.test_records" name="test_the_ai_view_has_no_money_named_and_no_benchmark_field[FeasibilityAnswer]" time="0.000" /></testsuite></testsuites>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.125" timestamp="2026-10-24T10:15:18.991788+00:00" hostname="16d4b761bf4f"><testcase classname="tests.architecture.test_tripwires" name="test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes" time="0.001"><failure message="AssertionError: assert 3 == 2&#10; +  where 3 = len((Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault'), Grant(path='src/trader/risk/engine.py', rule='SCOPE-LATER', detail='class RiskEngine', document='ARCHITECTURE AR-P-04', reason='R11 risk gate: decides and reserves in its memory store; it never sends an order'), Grant(path='src/trader/risk/portfolio.py', rule='SCOPE-LATER', detail='class Portfolio', document='ARCHITECTURE AR-P-04', reason='R11 read-only book metrics (P4:1139, H5-12); it writes, reserves and sends nothing')))&#10; +  and   2 = len((('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine'), ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')))">def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -&gt; None:
+        """The risk engine decides and never trades (Phase 4 plan section 3).
+    
+        The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
+        are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
+        SCOPE-LATER: no order, credential, process, network, URL or private-stream grant. The
+        table holds exactly those two rows (Phase 4 plan V: exactly two restricted grants).
+        """
+        added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
+        rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
+        assert rows == sorted(PHASE_4_LATER_ROWS)
+&gt;       assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2  # P4:1442-1446
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 3 == 2
+E        +  where 3 = len((Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault'), Grant(path='src/trader/risk/engine.py', rule='SCOPE-LATER', detail='class RiskEngine', document='ARCHITECTURE AR-P-04', reason='R11 risk gate: decides and reserves in its memory store; it never sends an order'), Grant(path='src/trader/risk/portfolio.py', rule='SCOPE-LATER', detail='class Portfolio', document='ARCHITECTURE AR-P-04', reason='R11 read-only book metrics (P4:1139, H5-12); it writes, reserves and sends nothing')))
+E        +  and   2 = len((('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine'), ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')))
+
+tests/architecture/test_tripwires.py:318: AssertionError</failure></testcase><testcase classname="tests.architecture.test_tripwires" name="test_phase_4_grants_name_a_file_that_exists_and_a_document" time="0.001"><failure message="AssertionError: Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault')&#10;assert 'AR-P-04' in 'ARCHITECTURE AR-P-02; AR-D-06'&#10; +  where 'ARCHITECTURE AR-P-02; AR-D-06' = Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault').document">def test_phase_4_grants_name_a_file_that_exists_and_a_document() -&gt; None:
+        """Binds the two rows task R11 appended (RiskEngine, Portfolio) to their files and to
+        ARCHITECTURE AR-P-04."""
+        for grant in PHASE_4_GRANTS:
+            assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+&gt;           assert "AR-P-04" in grant.document, grant
+E           AssertionError: Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault')
+E           assert 'AR-P-04' in 'ARCHITECTURE AR-P-02; AR-D-06'
+E            +  where 'ARCHITECTURE AR-P-02; AR-D-06' = Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault').document
+
+tests/architecture/test_tripwires.py:303: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases _______
+
+    def test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases() -> None:
+        stopped = evaluate_trips(
+            state(), observation(active_conditions=(TripKind.ENGINE_FAULT,)), POLICY
+        ).state
+        trip = stopped.trip(TripKind.ENGINE_FAULT)
+        assert trip is not None
+        good = HumanResume(
+            resume_id="hr", kind=HumanResumeKind.ENGINE_FAULT, scope=tuple(VenueId), at_ns=NOW + 1
+        )
+        for bad in (
+            replace(good, kind=HumanResumeKind.TOTAL_LOSS),
+            replace(good, scope=(VenueId.BINANCE,)),
+            replace(good, at_ns=NOW - 1),
+            replace(good, at_ns=NOW + 2),
+        ):
+            facts = ResumeFacts(
+                now_ns=NOW + 1,
+                condition_holds=False,
+                reconciled=True,
+                guard=guard(human_resumes=(bad,)),
+            )
+>           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:199: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases
+1 failed in 0.48s

@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+   "kind": "failed",
+   "fingerprint": "eb4b02bc4a430587cfb9a6ee9241d09a32b68125788237a4735b6e0d66acd12b",
+   "lines": [
+    "E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]",
+    "E",
+    "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,",
+    "E         -         'risk.limits.max_gross_exposure_fraction',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

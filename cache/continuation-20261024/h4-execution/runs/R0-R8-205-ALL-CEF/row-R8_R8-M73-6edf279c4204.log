@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_late_earlier_win_cannot_erase_a_more_recent_loss _____________
+
+    def test_late_earlier_win_cannot_erase_a_more_recent_loss() -> None:
+        loss = outcome(2, "-1")
+        earlier_win = outcome(1, "1")
+        current = evaluate_trips(state(), observation(now_ns=NOW + 2, outcomes=(loss,)), POLICY).state
+        assert current.consecutive_losses == 1
+>       with pytest.raises(StateError, match="chronological"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE StateError
+
+tests/unit/risk/test_state.py:302: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_late_earlier_win_cannot_erase_a_more_recent_loss
+1 failed in 0.29s

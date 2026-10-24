@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_future_outcomes_and_state_snapshots_are_refused _____________
+
+    def test_future_outcomes_and_state_snapshots_are_refused() -> None:
+>       with pytest.raises(StateError, match="future"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE StateError
+
+tests/unit/risk/test_state.py:258: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_future_outcomes_and_state_snapshots_are_refused
+1 failed in 0.44s

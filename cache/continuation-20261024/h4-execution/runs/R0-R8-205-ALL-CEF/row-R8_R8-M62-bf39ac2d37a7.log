@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_durable_books_fail_closed_until_a_verified_restore ____________
+
+    def test_durable_books_fail_closed_until_a_verified_restore() -> None:
+        durable = state(durable=True)
+        assert durable.status is StateStatus.UNRESTORED
+        assert durable.blocks(IntentEffect.RISK_INCREASING)
+        assert not durable.blocks(IntentEffect.RISK_REDUCING)
+        restored = from_record(to_record(durable, at_utc_ns=NOW))
+>       assert restored.status is StateStatus.UNRESTORED
+E       AssertionError: assert <StateStatus.RESTORED: 'RESTORED'> is <StateStatus.UNRESTORED: 'UNRESTORED'>
+E        +  where <StateStatus.RESTORED: 'RESTORED'> = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=0, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=10000000000, nav=Rational(numerator=1, denominator=1)),), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=0, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=10000000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).status
+E        +  and   <StateStatus.UNRESTORED: 'UNRESTORED'> = StateStatus.UNRESTORED
+
+tests/unit/risk/test_state.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore
+1 failed in 0.44s

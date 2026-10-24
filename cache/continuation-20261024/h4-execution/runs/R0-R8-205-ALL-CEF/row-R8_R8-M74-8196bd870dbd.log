@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_daily_release_refuses_time_before_the_latest_guard_observation ______
+
+    def test_daily_release_refuses_time_before_the_latest_guard_observation() -> None:
+        live = evaluate_trips(state(book=RiskBook.LIVE), observation(equity=D(179)), POLICY).state
+        later = 2 * DAY_NS + 1
+        current = mirror_guard(live, guard(), now_ns=later).state
+>       with pytest.raises(StateError, match="latest corrected observation"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE StateError
+
+tests/unit/risk/test_kill_switch.py:596: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_daily_release_refuses_time_before_the_latest_guard_observation
+1 failed in 1.26s

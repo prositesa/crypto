@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.693" timestamp="2026-10-24T09:31:29.287205+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_kill_switch" name="test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh" time="0.026"><failure message="AssertionError: assert Decimal('0.15') == Decimal('0.25')&#10; +  where Decimal('0.15') = WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None).drawdown&#10; +    where WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None) = RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), durable=False, status=&lt;StateStatus.FRESH: 'FRESH'&gt;, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=True), day=DayLedger(day_key=0, start_nav=Rational(numerator=4, denominator=5), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=1, flow_ids=(), outage_started_ns=None, resume_remaining=5, resume_multiplier=Decimal('0.5'), last_observed_ns=910000000001, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=True, working_reset_pending=True).working&#10; +  and   Decimal('0.25') = D('.25')">def test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh() -&gt; None:
+        ledger = state().ledger.mark(D(160))
+        current = state().model_copy(
+            update={
+                "working": WorkingLimits(daily_loss=D(".20"), drawdown=D(".25"), fast=D(".10")),
+                "ledger": ledger,
+                "day": DayLedger.start(now_ns=NOW, nav=ledger.nav),
+                "equity_points": (),
+            }
+        )
+        stopped = evaluate_trips(
+            current,
+            observation(
+                equity=D(160),
+                estimated=True,
+                exchange_fault=True,
+            ),
+            POLICY,
+        ).state
+        clean = evaluate_trips(
+            stopped,
+            observation(
+                now_ns=NOW + 1,
+                equity=D(200),
+                estimated=True,
+            ),
+            POLICY,
+        ).state
+        resumed_at = NOW + 1 + POLICY.transient_cool_s * NS_PER_S
+        resumed = evaluate_trips(
+            clean,
+            observation(
+                now_ns=resumed_at,
+                equity=D(200),
+                estimated=True,
+            ),
+            POLICY,
+        ).state
+        assert resumed.trip(TripKind.EXCHANGE_FAULT) is None
+&gt;       assert resumed.working.drawdown == D(".25")
+E       AssertionError: assert Decimal('0.15') == Decimal('0.25')
+E        +  where Decimal('0.15') = WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None).drawdown
+E        +    where WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None) = RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;), durable=False, status=&lt;StateStatus.FRESH: 'FRESH'&gt;, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=True), day=DayLedger(day_key=0, start_nav=Rational(numerator=4, denominator=5), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=1, flow_ids=(), outage_started_ns=None, resume_remaining=5, resume_multiplier=Decimal('0.5'), last_observed_ns=910000000001, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=True, working_reset_pending=True).working
+E        +  and   Decimal('0.25') = D('.25')
+
+tests/unit/risk/test_kill_switch.py:523: AssertionError</failure></testcase></testsuite></testsuites>

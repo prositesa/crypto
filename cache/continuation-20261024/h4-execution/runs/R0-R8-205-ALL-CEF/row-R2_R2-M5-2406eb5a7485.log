@@ -1,0 +1,18 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_the_ai_view_has_no_money_named_and_no_benchmark_field[AiRiskView] ____
+
+model = <class 'trader_domain.risk_verdict.AiRiskView'>
+
+    @pytest.mark.parametrize("model", [AiRiskView, LimitHeadroom, FeasibilityAnswer])
+    def test_the_ai_view_has_no_money_named_and_no_benchmark_field(model: type[BaseModel]) -> None:
+        for name in model.model_fields:
+>           assert not is_money_name(name), name
+E           AssertionError: wallet_balance
+E           assert not True
+E            +  where True = is_money_name('wallet_balance')
+
+tests/unit/risk/test_records.py:613: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field[AiRiskView]
+1 failed, 2 passed in 0.26s

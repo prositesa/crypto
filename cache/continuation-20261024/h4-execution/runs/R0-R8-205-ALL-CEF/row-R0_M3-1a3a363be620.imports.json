@@ -1,0 +1,132 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "real_tree_run = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate...core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\\n\\n')\n\n    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:\n>       assert real_tree_run.returncode == 0, real_tree_run.output\nE       AssertionError: \nE         ---------\nE         Contracts\nE         ---------\nE         \nE         Analyzed 363 files, 2988 dependencies.\nE         --------------------------------------\nE         \nE         AR-R-01: satellite processes never import the process core KEPT\nE         AR-R-01: satellite processes do not import each other KEPT\nE         AR-D-01: trader_domain (L0) imports no other project package KEPT\nE         SW-4: shim, harness, lab and the shared domain never import a database library KEPT\nE         AR-B-01: satellite processes and the shared domain hold no credentials KEPT\nE         AR-R-01: engines never import adapters KEPT\nE         AR-R-01: SQL lives in the store package only KEPT\nE         AR-B-01: only the admin package may reach the Credential Manager KEPT\nE         AR-D-01: core sub-packages form no import cycle KEPT\nE         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nE         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nE         AR-D-06: only the transport package speaks WebSocket KEPT\nE         AR-T-03: keyring is not used anywhere (CRED-04) KEPT\nE         AR-P-04: the risk engine imports no other core package and no satellite BROKEN\nE         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nE         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nE         AR-MV: the four venue adapters do not import each other KEPT\nE         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nE         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nE         AR-SB-01: the safe box imports no trader package KEPT\nE         AR-SB-02: no trader package imports the safe box KEPT\nE         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nE         \nE         Contracts: 21 kept, 1 broken.\nE         \nE         \nE         ----------------\nE         Broken contracts\nE         ----------------\nE         \nE         AR-P-04: the risk engine imports no other core package and no satellite\nE         -----------------------------------------------------------------------\nE         \nE         trader.risk is not allowed to import trader.config:\nE         \nE         -   trader.risk -> trader.config (l.8)\nE         \nE         \nE         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\nE         \nE         \nE       assert 1 == 0\nE        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: only the admin package may reach the Credential Manager': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT'}, files=363, edges=2988, output='\\n---------\\nContracts\\n---------\\n\\nAnalyzed 363 files, 2988 dependencies.\\n--------------------------------------\\n\\nAR-R-01: satellite processes never import the process core KEPT\\nAR-R-01: satellite processes do not import each other KEPT\\nAR-D-01: trader_domain (L0) imports no other project package KEPT\\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\\nAR-R-01: engines never import adapters KEPT\\nAR-R-01: SQL lives in the store package only KEPT\\nAR-B-01: only the admin package may reach the Credential Manager KEPT\\nAR-D-01: core sub-packages form no import cycle KEPT\\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\\nAR-D-06: only the transport package speaks WebSocket KEPT\\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\\nAR-MV: the four venue adapters do not import each other KEPT\\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\\nAR-SB-01: the safe box imports no trader package KEPT\\nAR-SB-02: no trader package imports the safe box KEPT\\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\\n\\nContracts: 21 kept, 1 broken.\\n\\n\\n----------------\\nBroken contracts\\n----------------\\n\\nAR-P-04: the risk engine imports no other core package and no satellite\\n-----------------------------------------------------------------------\\n\\ntrader.risk is not allowed to import trader.config:\\n\\n-   trader.risk -> trader.config (l.8)\\n\\n\\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\\n\\n').returncode\n\ntests/architecture/test_import_contracts.py:144: AssertionError",
+      "message": "\n  ---------\n  Contracts\n  ---------\n  \n  Analyzed 363 files, 2988 dependencies.\n  --------------------------------------\n  \n  AR-R-01: satellite processes never import the process core KEPT\n  AR-R-01: satellite processes do not import each other KEPT\n  AR-D-01: trader_domain (L0) imports no other project package KEPT\n  SW-4: shim, harness, lab and the shared domain never import a database library KEPT\n  AR-B-01: satellite processes and the shared domain hold no credentials KEPT\n  AR-R-01: engines never import adapters KEPT\n  AR-R-01: SQL lives in the store package only KEPT\n  AR-B-01: only the admin package may reach the Credential Manager KEPT\n  AR-D-01: core sub-packages form no import cycle KEPT\n  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\n  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\n  AR-D-06: only the transport package speaks WebSocket KEPT\n  AR-T-03: keyring is not used anywhere (CRED-04) KEPT\n  AR-P-04: the risk engine imports no other core package and no satellite BROKEN\n  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\n  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\n  AR-MV: the four venue adapters do not import each other KEPT\n  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\n  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\n  AR-SB-01: the safe box imports no trader package KEPT\n  AR-SB-02: no trader package imports the safe box KEPT\n  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n  \n  Contracts: 21 kept, 1 broken.\n  \n  \n  ----------------\n  Broken contracts\n  ----------------\n  \n  AR-P-04: the risk engine imports no other core package and no satellite\n  -----------------------------------------------------------------------\n  \n  trader.risk is not allowed to import trader.config:\n  \n  -   trader.risk -> trader.config (l.8)\n  \n  \n  AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n  \n  \nassert 1 == 0\n +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: only the admin package may reach the Credential Manager': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT'}, files=363, edges=2988, output='\\n---------\\nContracts\\n---------\\n\\nAnalyzed 363 files, 2988 dependencies.\\n--------------------------------------\\n\\nAR-R-01: satellite processes never import the process core KEPT\\nAR-R-01: satellite processes do not import each other KEPT\\nAR-D-01: trader_domain (L0) imports no other project package KEPT\\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\\nAR-R-01: engines never import adapters KEPT\\nAR-R-01: SQL lives in the store package only KEPT\\nAR-B-01: only the admin package may reach the Credential Manager KEPT\\nAR-D-01: core sub-packages form no import cycle KEPT\\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\\nAR-D-06: only the transport package speaks WebSocket KEPT\\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\\nAR-MV: the four venue adapters do not import each other KEPT\\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\\nAR-SB-01: the safe box imports no trader package KEPT\\nAR-SB-02: no trader package imports the safe box KEPT\\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\\n\\nContracts: 21 kept, 1 broken.\\n\\n\\n----------------\\nBroken contracts\\n----------------\\n\\nAR-P-04: the risk engine imports no other core package and no satellite\\n-----------------------------------------------------------------------\\n\\ntrader.risk is not allowed to import trader.config:\\n\\n-   trader.risk -> trader.config (l.8)\\n\\n\\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\\n\\n').returncode",
+      "nodeid": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.contracts": {
+      "path": "/work/tests/architecture/rules/contracts.py",
+      "sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.linter": {
+      "path": "/work/tests/architecture/rules/linter.py",
+      "sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.test_import_contracts": {
+      "path": "/work/tests/architecture/test_import_contracts.py",
+      "sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.scaffold": {
+      "path": "/work/tests/unit/scaffold/__init__.py",
+      "sha256": "3b96d3fdd8b6739d7d7be067b676120dbaa151e03b5836b6c092b2ffe23574c0"
+    },
+    "tests.unit.scaffold.test_layout": {
+      "path": "/work/tests/unit/scaffold/test_layout.py",
+      "sha256": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 6019,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "source_text",
+    "path": "src/trader/risk/__init__.py",
+    "sha256": "39411dbc08cf82439f2c98fd98f3209a8abb619700d063ec5ca923d30876d014"
+  },
+  "target_after": {
+    "kind": "source_text",
+    "path": "/work/src/trader/risk/__init__.py",
+    "sha256": "39411dbc08cf82439f2c98fd98f3209a8abb619700d063ec5ca923d30876d014"
+  },
+  "target_before": {
+    "kind": "source_text",
+    "path": "/work/src/trader/risk/__init__.py",
+    "sha256": "39411dbc08cf82439f2c98fd98f3209a8abb619700d063ec5ca923d30876d014"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

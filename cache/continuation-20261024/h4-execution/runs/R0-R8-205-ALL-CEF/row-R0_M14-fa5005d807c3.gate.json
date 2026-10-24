@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+   "kind": "failed",
+   "fingerprint": "d920157fec88d7e86d72e1cbbe1e1c5d8c7a17aa016581ab5cf17f6ea04bcf06",
+   "lines": [
+    "E       AssertionError: assert 3 == 2",
+    "E        +  where 3 = len((Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault'), Grant(path='src/trader/risk/engine.py', rule='SCOPE-LATER', detail='class RiskEngine', document='ARCHITECTURE AR-P-04', reason='R11 risk gate: decides and r",
+    "E        +  and   2 = len((('src/trader/risk/engine.py', 'SCOPE-LATER', 'class RiskEngine'), ('src/trader/risk/portfolio.py', 'SCOPE-LATER', 'class Portfolio')))"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+   "kind": "failed",
+   "fingerprint": "38e19259a9212745aea282d842627a6f1d131026068b3c80cc35e6af25b4471f",
+   "lines": [
+    "E           AssertionError: Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault')",
+    "E           assert 'AR-P-04' in 'ARCHITECTURE AR-P-02; AR-D-06'",
+    "E            +  where 'ARCHITECTURE AR-P-02; AR-D-06' = Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault').document"
+   ]
+  }
+ ],
+ "skips": {}
+}

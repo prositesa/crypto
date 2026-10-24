@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 21
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot]",
+   "kind": "failed",
+   "fingerprint": "84264b9e8ad6ca3b3b641cc84d942d4292ad3982617cf0619826afe82504e4cd",
+   "lines": [
+    "E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')]",
+    "E",
+    "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,",
+    "E         -         'data.max_age_ms.depth_snapshot',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

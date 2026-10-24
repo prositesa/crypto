@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.780" timestamp="2026-10-24T10:14:45.814340+00:00" hostname="16d4b761bf4f"><testcase classname="tests.architecture.test_import_contracts" name="test_contracts_are_exactly_the_documented_set" time="0.006"><failure message="AssertionError: assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'AR-P-04-RISK', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-MV-INDEP', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}&#10;  &#10;  Extra items in the left set:&#10;  'AR-P-04-RISK'&#10;  &#10;  Full diff:&#10;    {&#10;        'AR-B-01-NOCRED',&#10;        'AR-B-01-VAULT',&#10;        'AR-D-01-ACYC',&#10;        'AR-D-01-L0',&#10;        'AR-D-06-SEAM',&#10;        'AR-D-06-SEAM-KR',&#10;        'AR-D-06-SEAM-MV',&#10;        'AR-D-06-WS',&#10;        'AR-D-06-WS-KR',&#10;        'AR-D-06-WS-MV',&#10;        'AR-D-08-MD',&#10;        'AR-MV-INDEP',&#10;  +     'AR-P-04-RISK',&#10;        'AR-R-01',&#10;        'AR-R-01-ENG',&#10;        'AR-R-01-IND',&#10;        'AR-R-01-SQL',&#10;        'AR-SB-01',&#10;        'AR-SB-02',&#10;        'AR-SB-03',&#10;        'AR-T-NOKEYRING',&#10;        'SW-4',&#10;    }">def test_contracts_are_exactly_the_documented_set() -&gt; None:
+        configured = _configured_contracts()
+&gt;       assert set(configured) == {spec.contract_id for spec in CONTRACTS}
+E       AssertionError: assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'AR-P-04-RISK', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-MV-INDEP', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}
+E         
+E         Extra items in the left set:
+E         'AR-P-04-RISK'
+E         
+E         Full diff:
+E           {
+E               'AR-B-01-NOCRED',
+E               'AR-B-01-VAULT',
+E               'AR-D-01-ACYC',
+E               'AR-D-01-L0',
+E               'AR-D-06-SEAM',
+E               'AR-D-06-SEAM-KR',
+E               'AR-D-06-SEAM-MV',
+E               'AR-D-06-WS',
+E               'AR-D-06-WS-KR',
+E               'AR-D-06-WS-MV',
+E               'AR-D-08-MD',
+E               'AR-MV-INDEP',
+E         +     'AR-P-04-RISK',
+E               'AR-R-01',
+E               'AR-R-01-ENG',
+E               'AR-R-01-IND',
+E               'AR-R-01-SQL',
+E               'AR-SB-01',
+E               'AR-SB-02',
+E               'AR-SB-03',
+E               'AR-T-NOKEYRING',
+E               'SW-4',
+E           }
+
+tests/architecture/test_import_contracts.py:92: AssertionError</failure></testcase><testcase classname="tests.architecture.test_import_contracts" name="test_the_real_tree_keeps_every_contract" time="0.655"><failure message="AssertionError: &#10;  ---------&#10;  Contracts&#10;  ---------&#10;  &#10;  Analyzed 363 files, 2987 dependencies.&#10;  --------------------------------------&#10;  &#10;  AR-R-01: satellite processes never import the process core KEPT&#10;  AR-R-01: satellite processes do not import each other KEPT&#10;  AR-D-01: trader_domain (L0) imports no other project package KEPT&#10;  SW-4: shim, harness, lab and the shared domain never import a database library KEPT&#10;  AR-B-01: satellite processes and the shared domain hold no credentials KEPT&#10;  AR-R-01: engines never import adapters KEPT&#10;  AR-R-01: SQL lives in the store package only KEPT&#10;  AR-B-01: only the admin package may reach the Credential Manager KEPT&#10;  AR-D-01: core sub-packages form no import cycle KEPT&#10;  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT&#10;  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT&#10;  AR-D-06: only the transport package speaks WebSocket KEPT&#10;  AR-T-03: keyring is not used anywhere (CRED-04) KEPT&#10;  AR-P-04: the risk engine imports no other core package and no satellite KEPT&#10;  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT&#10;  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT&#10;  AR-MV: the four venue adapters do not import each other KEPT&#10;  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT&#10;  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT&#10;  AR-SB-01: the safe box imports no trader package KEPT&#10;  AR-SB-02: no trader package imports the safe box KEPT&#10;  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT&#10;  &#10;  Contracts: 22 kept, 0 broken.&#10;  &#10;assert {'AR-B-01: satellite processes and the shared domain hold no credentials', 'AR-D-08: market data imports L0 ports, never adapters, admin or config', 'AR-R-01: satellite processes never import the process core', 'SW-4: shim, harness, lab and the shared domain never import a database library', 'AR-B-01: only the admin package may reach the Credential Manager', 'AR-SB-01: the safe box imports no trader package', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam', 'AR-D-01: trader_domain (L0) imports no other project package', 'AR-D-06: only the transport package speaks WebSocket', 'AR-SB-02: no trader package imports the safe box', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam', 'AR-R-01: SQL lives in the store package only', 'AR-T-03: keyring is not used anywhere (CRED-04)', 'AR-D-01: core sub-packages form no import cycle', 'AR-R-01: satellite processes do not import each other', 'AR-D-06: the Kraken adapter does not speak WebSocket itself', 'AR-P-04: the risk engine imports no other core package and no satellite', 'AR-SB-03: outside the safe box nothing signs, seals or mails', 'AR-MV: the four venue adapters do not import each other', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves', 'AR-R-01: engines never import adapters'} == {'AR-D-08: market data imports L0 ports, never adapters, admin or config', 'AR-R-01: satellite processes never import the process core', 'SW-4: shim, harness, lab and the shared domain never import a database library', 'AR-D-01: trader_domain (L0) imports no other project package', 'AR-D-06: only the transport package speaks WebSocket', 'AR-SB-02: no trader package imports the safe box', 'AR-D-01: core sub-packages form no import cycle', 'AR-D-06: the Kraken adapter does not speak WebSocket itself', 'AR-R-01: engines never import adapters', 'AR-B-01: satellite processes and the shared domain hold no credentials', 'AR-B-01: only the admin package may reach the Credential Manager', 'AR-SB-01: the safe box imports no trader package', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam', 'AR-R-01: SQL lives in the store package only', 'AR-T-03: keyring is not used anywhere (CRED-04)', 'AR-R-01: satellite processes do not import each other', 'AR-SB-03: outside the safe box nothing signs, seals or mails', 'AR-MV: the four venue adapters do not import each other', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves'}&#10;  &#10;  Extra items in the left set:&#10;  'AR-P-04: the risk engine imports no other core package and no satellite'&#10;  &#10;  Full diff:&#10;    {&#10;        'AR-B-01: only the admin package may reach the Credential Manager',&#10;        'AR-B-01: satellite processes and the shared domain hold no credentials',&#10;        'AR-D-01: core sub-packages form no import cycle',&#10;        'AR-D-01: trader_domain (L0) imports no other project package',&#10;        'AR-D-06: only the transport package speaks WebSocket',&#10;        'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport '&#10;        'seam',&#10;        'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves',&#10;        'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam',&#10;        'AR-D-06: the Kraken adapter does not speak WebSocket itself',&#10;        'AR-D-06: the Kraken adapter reaches HTTP only through the seam',&#10;        'AR-D-08: market data imports L0 ports, never adapters, admin or config',&#10;        'AR-MV: the four venue adapters do not import each other',&#10;  +     'AR-P-04: the risk engine imports no other core package and no satellite',&#10;        'AR-R-01: SQL lives in the store package only',&#10;        'AR-R-01: engines never import adapters',&#10;        'AR-R-01: satellite processes do not import each other',&#10;        'AR-R-01: satellite processes never import the process core',&#10;        'AR-SB-01: the safe box imports no trader package',&#10;        'AR-SB-02: no trader package imports the safe box',&#10;        'AR-SB-03: outside the safe box nothing signs, seals or mails',&#10;        'AR-T-03: keyring is not used anywhere (CRED-04)',&#10;        'SW-4: shim, harness, lab and the shared domain never import a database '&#10;        'library',&#10;    }">real_tree_run = LinterRun(returncode=0, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate...e safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n\nContracts: 22 kept, 0 broken.\n')
+
+    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -&gt; None:
+        assert real_tree_run.returncode == 0, real_tree_run.output
+&gt;       assert set(real_tree_run.verdicts) == {spec.name for spec in CONTRACTS}, real_tree_run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 363 files, 2987 dependencies.
+E         --------------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         
+E         Contracts: 22 kept, 0 broken.
+E         
+E       assert {'AR-B-01: satellite processes and the shared domain hold no credentials', 'AR-D-08: market data imports L0 ports, never adapters, admin or config', 'AR-R-01: satellite processes never import the process core', 'SW-4: shim, harness, lab and the shared domain never import a database library', 'AR-B-01: only the admin package may reach the Credential Manager', 'AR-SB-01: the safe box imports no trader package', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam', 'AR-D-01: trader_domain (L0) imports no other project package', 'AR-D-06: only the transport package speaks WebSocket', 'AR-SB-02: no trader package imports the safe box', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam', 'AR-R-01: SQL lives in the store package only', 'AR-T-03: keyring is not used anywhere (CRED-04)', 'AR-D-01: core sub-packages form no import cycle', 'AR-R-01: satellite processes do not import each other', 'AR-D-06: the Kraken adapter does not speak WebSocket itself', 'AR-P-04: the risk engine imports no other core package and no satellite', 'AR-SB-03: outside the safe box nothing signs, seals or mails', 'AR-MV: the four venue adapters do not import each other', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves', 'AR-R-01: engines never import adapters'} == {'AR-D-08: market data imports L0 ports, never adapters, admin or config', 'AR-R-01: satellite processes never import the process core', 'SW-4: shim, harness, lab and the shared domain never import a database library', 'AR-D-01: trader_domain (L0) imports no other project package', 'AR-D-06: only the transport package speaks WebSocket', 'AR-SB-02: no trader package imports the safe box', 'AR-D-01: core sub-packages form no import cycle', 'AR-D-06: the Kraken adapter does not speak WebSocket itself', 'AR-R-01: engines never import adapters', 'AR-B-01: satellite processes and the shared domain hold no credentials', 'AR-B-01: only the admin package may reach the Credential Manager', 'AR-SB-01: the safe box imports no trader package', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam', 'AR-R-01: SQL lives in the store package only', 'AR-T-03: keyring is not used anywhere (CRED-04)', 'AR-R-01: satellite processes do not import each other', 'AR-SB-03: outside the safe box nothing signs, seals or mails', 'AR-MV: the four venue adapters do not import each other', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves'}
+E         
+E         Extra items in the left set:
+E         'AR-P-04: the risk engine imports no other core package and no satellite'
+E         
+E         Full diff:
+E           {
+E               'AR-B-01: only the admin package may reach the Credential Manager',
+E               'AR-B-01: satellite processes and the shared domain hold no credentials',
+E               'AR-D-01: core sub-packages form no import cycle',
+E               'AR-D-01: trader_domain (L0) imports no other project package',
+E               'AR-D-06: only the transport package speaks WebSocket',
+E               'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport '
+E               'seam',
+E               'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves',
+E               'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam',
+E               'AR-D-06: the Kraken adapter does not speak WebSocket itself',
+E               'AR-D-06: the Kraken adapter reaches HTTP only through the seam',
+E               'AR-D-08: market data imports L0 ports, never adapters, admin or config',
+E               'AR-MV: the four venue adapters do not import each other',
+E         +     'AR-P-04: the risk engine imports no other core package and no satellite',
+E               'AR-R-01: SQL lives in the store package only',
+E               'AR-R-01: engines never import adapters',
+E               'AR-R-01: satellite processes do not import each other',
+E               'AR-R-01: satellite processes never import the process core',
+E               'AR-SB-01: the safe box imports no trader package',
+E               'AR-SB-02: no trader package imports the safe box',
+E               'AR-SB-03: outside the safe box nothing signs, seals or mails',
+E               'AR-T-03: keyring is not used anywhere (CRED-04)',
+E               'SW-4: shim, harness, lab and the shared domain never import a database '
+E               'library',
+E           }
+
+tests/architecture/test_import_contracts.py:145: AssertionError</failure></testcase></testsuite></testsuites>

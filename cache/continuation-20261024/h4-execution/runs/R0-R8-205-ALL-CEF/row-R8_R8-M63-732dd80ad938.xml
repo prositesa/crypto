@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.393" timestamp="2026-10-24T09:31:11.238064+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_kill_switch" name="test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases" time="0.013"><failure message="Failed: DID NOT RAISE ResumeRefusedError">def test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases() -&gt; None:
+        stopped = evaluate_trips(
+            state(), observation(active_conditions=(TripKind.ENGINE_FAULT,)), POLICY
+        ).state
+        trip = stopped.trip(TripKind.ENGINE_FAULT)
+        assert trip is not None
+        good = HumanResume(
+            resume_id="hr", kind=HumanResumeKind.ENGINE_FAULT, scope=tuple(VenueId), at_ns=NOW + 1
+        )
+        for bad in (
+            replace(good, kind=HumanResumeKind.TOTAL_LOSS),
+            replace(good, scope=(VenueId.BINANCE,)),
+            replace(good, at_ns=NOW - 1),
+            replace(good, at_ns=NOW + 2),
+        ):
+            facts = ResumeFacts(
+                now_ns=NOW + 1,
+                condition_holds=False,
+                reconciled=True,
+                guard=guard(human_resumes=(bad,)),
+            )
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:199: Failed</failure></testcase></testsuite></testsuites>

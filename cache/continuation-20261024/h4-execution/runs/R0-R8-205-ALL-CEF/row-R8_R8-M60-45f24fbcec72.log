@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm _______
+
+    def test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm() -> None:
+        ledger = state().ledger.mark(D(160))
+        current = state().model_copy(
+            update={
+                "working": WorkingLimits(daily_loss=D(".20"), drawdown=D(".25")),
+                "ledger": ledger,
+                "day": DayLedger.start(now_ns=NOW, nav=ledger.nav),
+                "equity_points": (),
+            }
+        )
+        stale = evaluate_trips(
+            current,
+            observation(
+                now_ns=NOW + 1,
+                equity=D(240),
+                estimated=True,
+                active_conditions=(TripKind.EXCHANGE_FAULT,),
+            ),
+            POLICY,
+        ).state
+        assert stale.working.drawdown == D(".25")
+        assert stale.working_reset_pending
+>       assert stale.ledger.hwm_nav.fraction == 1
+E       AssertionError: assert Fraction(6, 5) == 1
+E        +  where Fraction(6, 5) = Rational(numerator=6, denominator=5).fraction
+E        +    where Rational(numerator=6, denominator=5) = NavLedger(equity=Decimal('240'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=6, denominator=5), hwm_nav=Rational(numerator=6, denominator=5), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).hwm_nav
+E        +      where NavLedger(equity=Decimal('240'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=6, denominator=5), hwm_nav=Rational(numerator=6, denominator=5), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('240'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=6, denominator=5), hwm_nav=Rational(numerator=6, denominator=5), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=0, start_nav=Rational(numerator=4, denominator=5), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(Trip(trip_id='trip_e8d904c3bb5324c4f8d2fd928b3f7514f5406c2aced7c0a289a9aaf828413eeb', kind=<TripKind.EXCHANGE_FAULT: 'EXCHANGE_FAULT'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000001, clean_since_ns=None, condition_holds=True, flatten=False),), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=1, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=10000000001, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=True, working_reset_pending=True).ledger
+
+tests/unit/risk/test_kill_switch.py:445: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm
+1 failed in 0.54s

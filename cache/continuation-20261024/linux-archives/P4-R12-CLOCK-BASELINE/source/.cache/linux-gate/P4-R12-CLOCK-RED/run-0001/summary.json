@@ -1,0 +1,56 @@
+{
+ "label": "P4-R12-CLOCK-RED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]"
+ ],
+ "started_utc": "2026-10-24T14:05:05.820518+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 137672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.0,
+   "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}",
+   "files": 1278,
+   "directories": 135,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]",
+      "kind": "failed",
+      "fingerprint": "b67cadee0fae59dbeb30f678652e3953ac2f1c9f25f66e4b43fb9890b6054f9a",
+      "lines": [
+       "E           AssertionError: (4, '', 'error: unexpected ValueError; nothing was stored or sent",
+       "E             ')",
+       "E           assert 'error: unexpected ValueError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E             + error: unexpected ValueError; nothing was stored or sent"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

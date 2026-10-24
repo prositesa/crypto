@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_expired_clock_uses_a_0')
+clock_endpoint_fails = False
+
+    @pytest.mark.parametrize(
+        "clock_endpoint_fails", [False, True], ids=["native-refresh", "unavailable"]
+    )
+    def test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time(
+        tmp_path: Path, clock_endpoint_fails: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(
+            expire_clock_after_schedule=True, fail_clock_after_expiry=clock_endpoint_fails
+        )
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert wiring.clock_expired
+        assert wiring.clock_was_unavailable_after_expiry
+        assert wiring.http is not None
+        assert wiring.http.time_requests_after_expiry >= 1
+        if clock_endpoint_fails:
+            assert code == EXIT_NOT_RUN
+            assert wiring.results == []
+            assert stdout == ""
+            assert stderr.startswith("error: unexpected ")
+        else:
+>           assert stderr == "", (code, stdout, stderr)
+E           AssertionError: (4, '', 'error: unexpected ValueError; nothing was stored or sent
+E             ')
+E           assert 'error: unexpected ValueError; nothing was stored or sent\n' == ''
+E             
+E             + error: unexpected ValueError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1781: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]
+1 failed, 1 passed in 9.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T14:05:05.820518+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 137672, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}", "files": 1278, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]", "kind": "failed", "fingerprint": "b67cadee0fae59dbeb30f678652e3953ac2f1c9f25f66e4b43fb9890b6054f9a", "lines": ["E           AssertionError: (4, '', 'error: unexpected ValueError; nothing was stored or sent", "E             ')", "E           assert 'error: unexpected ValueError; nothing was stored or sent\\n' == ''", "E", "E             + error: unexpected ValueError; nothing was stored or sent"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]
+RED P4-R12-CLOCK-RED: pytest-B: 2 finding(s)

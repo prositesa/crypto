@@ -167,6 +167,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / mv14c_review / kr4_review / win-naji: E1 writevocabulary bounded426 CLOSED.
+  ActualnativeLinuxx86_64/Python3.14.8 source2c902aff3/1288immutablepins unchanged:426PASS/0fail/
+  skip/deselect. ONEcombinedfocused run includes bothNEWOP4 actual10000validpassing each/0failing,
+  max_examples10000stop; internalgenerationinvalid335/553 preservedhonestly, not0 andnotpasses.
+  P5-E1-WRITE-V2 ZIPeed458f8abd70b7e9399922cfade6d29586f8584c02bebfb5c2f03d767fb97dc.
+  ROOTindependentv2review issues[]: HTTP418banpreserved, malformedsuccess/ack-codecontradictions
+  uncertain; oldreaddefinitions/tables/oracles ASTexact exceptNOT_SENTliteralappend; CRLF-onlyWT
+  differences qualifiedinreceipt, notrewritten. All92oldcodes/messages retained+24append.
+  No IDs94/old40properties/wholeoldreadcohort replay. Models4separateKR4work; onlyE3actualUserEvent
+  port remainsa concretevocabularydependency, notformalE1acceptance. E0source11pins integrated,
+  PR14gate53913/PR10gate18911 stillrequired; fullPhase5/6OPEN, Phase4CLOSED/MERGED.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: reviewedE0source ordinarily integrated into SAMEPR15.
   Parent1b1de34c all11E0sourcepins exact; all6writevocabulary+Glossary and4pausedmodelWIP bytes
   preserved. Modeldrafts unstaged, no sourceconflict or duplicatedpolicy. Real E0token-owner scanner
@@ -8393,7 +8405,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT; PR9 | Original1031 dispositions CLOSED source-bound7a64518b99;1015causal+14equiv+2supersessions/1005distinct; no proof replay. Final97e pair75901/property94629 and phase acceptance OPEN. |
 | P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR15 | Exact3paths source74c0b891 actual94LinuxPASS/1282unchanged; static and independentpeer closed. E0integration/restE1/fullgate remain OPEN. |
-| P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | Source6+Glossary frozen-v2/staticGREEN/reviewrepairclosed; reviewedE0source integrated with11pins exact. ONEfocused/thorough2x10k NEXT, notnativeGREEN; models4separate. |
+| P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | Boundedcomponent CLOSED: actualnative426PASS,2NEWOP4x10000valid,1288pins unchanged/staticGREEN/ROOTpeerissues[]. Oldread/92codeprefix retained. Models/events/fullE1 gate separateOPEN. |
 | P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | Exact4newpaths CLAIMED, disjointMV6. 18reads/7writes/models; nativeonlyafterfreeze. ActualE3UserEvent/events member deferred explicitly; no formalE1 acceptance. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | Focused repairedsource6d8 native53 GREEN incl typed optionalsettlement operands/import inventories. Final97e whole pair/property acceptance pending. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED actual40x10000passing/0failing;37new97e+3qualifiedR14, seal2cafb852; no replay. |

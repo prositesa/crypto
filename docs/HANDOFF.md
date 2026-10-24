@@ -19,23 +19,12 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-24; owners remain on the work board)
 
-- **Current focused successor claims (Codex01a16a93 ROOT / win-naji).** PR10 kr4_review
-  owns ONLY Stage A test diagnostics after source-bound terminalRED2fc2b6fa; all existing
-  assertions/limits remain. PR15 mv14c_review owns ONLY2pureUserEvent files per133fcb39.
-  Both wait claim commit+successful sync before source. No current owner/file overlap.
-  E1 first native on3be56eda finished143PASS/5FAIL,1292pins unchanged/raw9dfddd79:
-  only the5new dispatch-owner fixture parameters used module names where the unchanged
-  scanner requires file paths. KR4 repairs ONLYowned test_venue_ports.py; retain143passes,
-  next native only5failed cases. Models/metadata/fullE1 are not declared accepted from RED.
-  PR16 policy actually MERGED main0d8f68d6 at21:04:21UTC; same3docs received all4branches
-  by ordinary merge with every non-doc Git entry unchanged. No test replay for doc changes.
-
-- **HANDOFF update is part of finishing each step (user 2026-10-24).** AGENTS section3 requires
-  updating this one current Now, the exact board row and current summary in the same commit
-  as each meaningful repair/result/review/merge. Record source/evidence/status/owner/NEXT,
-  replace superseded current claims, and keep old evidence explicitly historical.
-  No invented CLOSED-versus-complete phase distinction or old proof replay from stale prose.
-
+- **Current source ownership:** PR10 kr4_review diagnostic1path a535939c frozen,
+  ROOTpeer/wholeproduction/oldassertions exact. Six original failed nodes selected NEXT;
+  original whole gateRED preserved, no cause/fix claim. PR15 twoUserEvent files active
+  with mv14c_review aftersync68147. ROOT owns Git/docs and exact frozen-source checkpoints.
+  E1 fixture correction4dc89dddd has one native run73517 selecting only5failed cases;
+  retain143actual successes. PolicyPR16merged/main0d8f68d6 received all4branches.
 - **Phase4 CLOSED / published / merged.** PR9 merged at19:14:34UTC into
   `bcdf167c247d69bc2fe3efba9015a9eb42b021dc`; canonical received it.
   [Published report](evidence/phase-4/report.md) and [merged PR9](https://github.com/prositesa/crypto/pull/9)
@@ -80,7 +69,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | CLAIMED ONLY tests/unit/ctl/test_stage_a_wiring.py. Six actual new failures sourceb3dd/raw02377b77/terminal-review2fc2b6fa; diagnostic-only proposal16c9b699 preserves every assertion condition. No cause/repair success inferred. Source after claim commit+successful sync; focused six nodes only, no whole gate replay. |
+| KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only sourcecheckpoint a535939c/source-ready8f9cd61b/staticGREEN/ROOTpeer. Every original assertion condition and all production blobs exact to failedb3dd. NEXT exact6newfailed nodes once; original whole gate remainsRED, no cause/fix/fullacceptance claim. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | CLAIMED ONLY src/trader_domain/user_events.py and tests/unit/execution/test_user_events.py; ABI proposal133fcb397f1f358acd9c8fae01560cc5c1855c43076dd1648c7945db78c93f47. Eight concrete frozen scoped variants, native nullable timestamps/actual receiver stamp, no Any/RESTsnapshot/normalizer stub. Source after commit+successful sync; ports owner adds events only after actual types freeze. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |
 | B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME PR13 | Bounded source/corpus delivery native145+97 GREEN. S09 explicitly110/111; no fakecapture/waiver. Real attestd/IMAGE/toolobserver/fullacceptance remain OPEN. |

@@ -21,6 +21,7 @@ from trader_domain.brain_specs import (
     BASE_ENV,
     CLAUDE_SPEC,
     CODEX_SPEC,
+    GROK_SPEC,
     MAX_ARG_BYTES,
     SPECS,
     IoMode,
@@ -122,16 +123,22 @@ AGY_TEXTS: Final = (
 )  # fmt: skip
 
 
-def test_the_runner_can_call_claude_gemini_and_chatgpt_now_and_nothing_else() -> None:
-    assert set(SPECS) == {ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI}
+def test_the_runner_can_call_the_delivered_providers_now_and_nothing_else() -> None:
+    assert set(SPECS) == {
+        ProviderId.CLAUDE_CLI,
+        ProviderId.AGY_CLI,
+        ProviderId.CODEX_CLI,
+        ProviderId.GROK_CLI,
+    }
     assert SPECS[ProviderId.CLAUDE_CLI] is CLAUDE_SPEC
     assert SPECS[ProviderId.AGY_CLI] is AGY_SPEC
     assert SPECS[ProviderId.CODEX_CLI] is CODEX_SPEC
+    assert SPECS[ProviderId.GROK_CLI] is GROK_SPEC
     for provider, spec in SPECS.items():
         assert spec.provider is provider
         assert spec_of(provider) is spec
-    with pytest.raises(ValueError, match="no provider spec for grok_cli"):
-        spec_of(ProviderId.GROK_CLI)
+    with pytest.raises(ValueError, match="no provider spec for copilot_cli"):
+        spec_of(ProviderId.COPILOT_CLI)
 
 
 def test_the_specs_are_frozen() -> None:

@@ -1,0 +1,39 @@
+{
+ "label": "P5-E1-IDS-NATIVE2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-24T18:38:38.168083+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 69648,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.5,
+   "tail": "{\"files\": 1282, \"directories\": 136, \"skipped\": 0}",
+   "files": 1282,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 94
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

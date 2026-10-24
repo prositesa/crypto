@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.151" timestamp="2026-10-24T18:47:33.751094+00:00" hostname="3e1fe0275401"><testcase classname="tests.security.test_write_path_confinement" name="test_the_core_write_builder_table_is_empty_before_e8" time="0.015"><failure message="AssertionError: {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}&#10;assert not True&#10; +  where True = any(dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]))&#10; +    where dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]) = &lt;built-in method values of dict object at 0x7b95d875b240&gt;()&#10; +      where &lt;built-in method values of dict object at 0x7b95d875b240&gt; = {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}.values">def test_the_core_write_builder_table_is_empty_before_e8() -&gt; None:
+        paths = python_files("src")
+        assert paths
+        actual = {
+            label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+            for path in paths
+            if "WRITE_TABLE" in path.read_text(encoding="utf-8")
+        }
+&gt;       assert not any(actual.values()), actual
+E       AssertionError: {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}
+E       assert not True
+E        +  where True = any(dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]))
+E        +    where dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]) = &lt;built-in method values of dict object at 0x7b95d875b240&gt;()
+E        +      where &lt;built-in method values of dict object at 0x7b95d875b240&gt; = {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}.values
+
+tests/security/test_write_path_confinement.py:97: AssertionError</failure></testcase></testsuite></testsuites>

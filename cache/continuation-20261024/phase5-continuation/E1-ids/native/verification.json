@@ -1,0 +1,92 @@
+{
+  "status": "NATIVE_FOCUSED_94_PASS_IDS_FOUNDATION_ONLY_NOT_FORMAL_E1_ACCEPTANCE",
+  "head": "74c0b891d8b488776285b65bb4310c09d7ce0b47",
+  "expected_static_cases": 94,
+  "actual_passed": 94,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "deselected": 0,
+  "pytest_reported_seconds": 0.5,
+  "source_files": 1282,
+  "source_unchanged": true,
+  "archive_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-IDS\\manifest.json",
+    "sha256": "78319d414b1d3732e5c80b107f64c29da061eaee3844d0fcb0bebbeffd233211"
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ids\\source-ready.json",
+    "sha256": "4b4a959b441cb5170ccddc482aae91bd71424f298477b566de9563054156d051"
+  },
+  "source_pins": {
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "tests/unit/execution/__init__.py": "2ea7d6c751784e0fe1b03c643100330022fbd2c8340e8122bf83defff6770582",
+    "tests/unit/execution/test_ids.py": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3"
+  },
+  "selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-IDS\\P5-E1-IDS-NATIVE2\\selection.json",
+    "sha256": "26e2314eea785171356f18db4d6cb1d51601f6beca54543cf87e66b0b17cb62f"
+  },
+  "wrapper": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-IDS\\P5-E1-IDS-NATIVE2\\result.json",
+    "sha256": "4d07f5b0865e8506a8d1774f1ba7341753b8cebc846d40e45ba2a99e21d53749"
+  },
+  "log": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-IDS\\P5-E1-IDS-NATIVE2\\run.log",
+    "sha256": "9c895b1f47c7de5336de1d58da5fdbe1b71d76666b5b4b150e6a9746370b51c6"
+  },
+  "full_native_result": {
+    "started_utc": "2026-10-24T18:38:38.168083+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 69648,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.5,
+        "tail": "{\"files\": 1282, \"directories\": 136, \"skipped\": 0}",
+        "files": 1282,
+        "directories": 136,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 94
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "preserved_pretest_INFRA": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-IDS\\P5-E1-IDS-NATIVE\\result.json",
+      "sha256": "8df9339dde0db500b001fd5d974ed2348e13d2ce822530df962c56da3b3da865"
+    },
+    "log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-IDS\\P5-E1-IDS-NATIVE\\run.log",
+      "sha256": "cc31967ac44c861586ecd0552eb3c02268791eb081048d06f4f2847f17c18c63"
+    },
+    "cause": "Sandbox Temp Dockerfile PermissionError before pytest; zero test credit, untouched original result",
+    "rerun_basis": "ROOT released same unchanged helper/module NATIVE2 require_escalated; no source/resource/profile changes"
+  },
+  "remaining": [
+    "E0 corrected guardrails integration and formal E1 gate",
+    "Other E1 vocabulary, property file/OP4 and adapter ownership consumers"
+  ],
+  "git_writes": 0,
+  "extra_test_runs": 0,
+  "formal_E1_acceptance": false
+}

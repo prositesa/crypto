@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_the_core_write_builder_table_is_empty_before_e8 _____________
+
+    def test_the_core_write_builder_table_is_empty_before_e8() -> None:
+        paths = python_files("src")
+        assert paths
+        actual = {
+            label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+            for path in paths
+            if "WRITE_TABLE" in path.read_text(encoding="utf-8")
+        }
+>       assert not any(actual.values()), actual
+E       AssertionError: {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}
+E       assert not True
+E        +  where True = any(dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]))
+E        +    where dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]) = <built-in method values of dict object at 0x7b95d875b240>()
+E        +      where <built-in method values of dict object at 0x7b95d875b240> = {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}.values
+
+tests/security/test_write_path_confinement.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8
+1 failed in 0.20s

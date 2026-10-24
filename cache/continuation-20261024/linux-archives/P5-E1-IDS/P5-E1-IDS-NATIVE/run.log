@@ -1,0 +1,58 @@
+building trader-linux-test:c4c2f8cdce5c (log .cache/linux-gate/image/amd64-c4c2f8cdce5c.log)
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\linux-archives\P5-E1-IDS\source\scripts\linux_gate.py", line 1511, in ensure_image
+    shutil.copyfile(DOCKERFILE, context / "Dockerfile")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\shutil.py", line 315, in copyfile
+    with open(dst, 'wb') as fdst:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\NSDAA\\AppData\\Local\\Packages\\sandbox.{a6330434-c52f-4991-902b-4a31db371ef2}\\AC\\Temp\\linux-runner-gwksh60z\\Dockerfile'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Python314\Lib\shutil.py", line 707, in _rmtree_unsafe
+    os.rmdir(path)
+    ~~~~~~~~^^^^^^
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\NSDAA\\AppData\\Local\\Packages\\sandbox.{a6330434-c52f-4991-902b-4a31db371ef2}\\AC\\Temp\\linux-runner-gwksh60z'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\linux-archives\P5-E1-IDS\source\scripts\linux_gate.py", line 2035, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\linux-archives\P5-E1-IDS\source\scripts\linux_gate.py", line 2025, in main
+    return _dispatch(args)
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\linux-archives\P5-E1-IDS\source\scripts\linux_gate.py", line 1997, in _dispatch
+    return _dispatch_single(args, label)
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\linux-archives\P5-E1-IDS\source\scripts\linux_gate.py", line 2001, in _dispatch_single
+    tag = ensure_image("amd64")
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\linux-archives\P5-E1-IDS\source\scripts\linux_gate.py", line 1509, in ensure_image
+    with tempfile.TemporaryDirectory(prefix="linux-runner-") as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\tempfile.py", line 971, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\tempfile.py", line 975, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\tempfile.py", line 955, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\shutil.py", line 711, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\tempfile.py", line 927, in onexc
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\tempfile.py", line 283, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\tempfile.py", line 272, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\NSDAA\\AppData\\Local\\Packages\\sandbox.{a6330434-c52f-4991-902b-4a31db371ef2}\\AC\\Temp\\linux-runner-gwksh60z'

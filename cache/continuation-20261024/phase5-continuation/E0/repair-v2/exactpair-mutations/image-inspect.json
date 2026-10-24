@@ -1,0 +1,64 @@
+{
+  "image": {
+    "Architecture": "amd64",
+    "Comment": "buildkit.dockerfile.v0",
+    "Config": {
+      "Cmd": [
+        "python3"
+      ],
+      "Env": [
+        "PATH=/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "PYTHON_VERSION=3.14.8",
+        "PYTHON_SHA256=c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73",
+        "HOME=/home/tester"
+      ],
+      "Labels": {
+        "trader.linux-gate.key": "c4c2f8cdce5c"
+      },
+      "User": "1000:1000",
+      "WorkingDir": "/work"
+    },
+    "Created": "2026-10-15T05:48:04.43358191Z",
+    "Descriptor": {
+      "digest": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "size": 856
+    },
+    "Id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "Identity": {
+      "Build": [
+        {
+          "CreatedAt": "2026-10-15T05:48:14.33668025Z",
+          "Ref": "28l1bp4cee9tngac4g5evqxze"
+        }
+      ]
+    },
+    "Metadata": {
+      "LastTagTime": "2026-10-15T05:48:12.411198312Z"
+    },
+    "Os": "linux",
+    "RepoDigests": [
+      "trader-linux-test@sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    ],
+    "RepoTags": [
+      "trader-linux-test:c4c2f8cdce5c"
+    ],
+    "RootFS": {
+      "Layers": [
+        "sha256:15f1c8eb1ab18eae260c7fb6296434cbe1ff0e1e30fd814ae92a80dd54005e62",
+        "sha256:056f347e757e8c8674eded7c59fda4cb4fccf302b5931a8c7f9d34cc69f568a2",
+        "sha256:2eb24f345599672dd6b9beddb4c58b8672dd4e74fed554990dc4ba27569a5dec",
+        "sha256:22a6d2b1cc03cee20656d6a029967ed687bd7f9c328d4461ffa3725d5679fc6c",
+        "sha256:8229c08c876af16214b56b59e53cdbf3ed7ce43f2d101ba7d56188e9cf435765",
+        "sha256:358b393e70910da77f3f40b134616f3aa8bf04852ab42b358c6c1a49a65771de",
+        "sha256:bad885b0c9aa32b8fd55d0af6327287e47d3ba86cd4b5a237b25928ba2473baa",
+        "sha256:655d02e9dc844af5cbcfb4ef0bab57c578f1a3a97419787db16afae5e0337de9",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+      ],
+      "Type": "layers"
+    },
+    "Size": 722176460
+  },
+  "key": "c4c2f8cdce5c",
+  "tag": "trader-linux-test:c4c2f8cdce5c"
+}

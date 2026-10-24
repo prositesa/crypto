@@ -1,0 +1,28 @@
+{
+  "status": "ROOT_CHECKPOINT_AND_NATIVE_RELEASE_REQUIRED",
+  "targets": [
+    "tests/unit/execution/test_ids.py"
+  ],
+  "expected_static_cases": 94,
+  "not_collected_or_executed": true,
+  "static_per_function_counts": {
+    "test_the_original_catalogues_and_amended_role_append_order_are_exact": 1,
+    "test_literal_golden_vectors_match_the_independent_codec_and_wire_form": 3,
+    "test_all_seventeen_core_roles_are_mintable_with_distinct_visible_prefixes": 17,
+    "test_guard_roles_are_recognized_but_core_cannot_mint_them": 3,
+    "test_each_key_field_revision_book_and_segment_is_hash_bound": 1,
+    "test_all_existing_segments_and_books_have_separate_hashes": 1,
+    "test_every_dispatch_purpose_is_part_of_the_hash": 14,
+    "test_rederivation_is_independent_of_call_interleaving_and_key_object_identity": 1,
+    "test_missing_foreign_native_exchange_and_malformed_shapes_are_foreign": 21,
+    "test_dispatch_keys_refuse_invalid_intent_ids": 10,
+    "test_attempt_is_a_plain_nonnegative_two_digit_integer": 7,
+    "test_slice_is_a_plain_nonnegative_integer": 6,
+    "test_revision_is_a_plain_nonnegative_integer": 6,
+    "test_revision_and_slice_have_no_invented_two_digit_policy_bound": 1,
+    "test_typed_boundaries_refuse_same_text_strings_or_unrelated_enums": 1,
+    "test_dispatch_key_is_frozen_and_a_forged_key_is_revalidated_before_hashing": 1
+  },
+  "basis": "Entire new module only; no existing suite replay. Immutable native archive expected after ROOT checkpoint.",
+  "project_imports_or_pytest_executed": 0
+}

@@ -1,0 +1,37 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_phase_5_opens_exactly_its_named_homes_without_a_grant __________
+
+    def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
+        assert {
+            "trader.execution",
+            "trader.recon",
+            "trader.bus",
+            "trader.adapters.sim",
+            "trader.adapters.paper",
+            "trader.admin.api",
+            "trader.admin.audit",
+            "trader.sys.control",
+        } == PHASE_5_PACKAGES
+        assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
+>       assert PHASE_5_GRANTS == ()
+E       AssertionError: assert (Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only'),) == ()
+E         
+E         Left contains one more item: Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only')
+E         
+E         Full diff:
+E         - ()
+E         + (
+E         +     Grant(
+E         +         path='src/trader/execution/dispatch.py',
+E         +         rule='SCOPE-TRADE',
+E         +         detail='calls submit_order',
+E         +         document='ARCHITECTURE AR-P-05',
+E         +         reason='E0 mutation only',
+E         +     ),
+E         + )
+
+tests/architecture/test_tripwires.py:386: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant
+1 failed in 0.23s

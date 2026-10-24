@@ -1155,6 +1155,74 @@
         "raw_text": "\n  - during generate phase (406.22 seconds):\n    - Typical runtimes: ~ 27-54 ms, of which ~ 0-2 ms in data generation\n    - 10000 passing, 0 failing, and 47 invalid test cases\n    - Events:\n      * 13.42%, expired: registry\n      * 12.84%, expired: intent\n      * 12.69%, expired: both\n      * 12.06%, malformed\n      * 10.04%, lab assumed\n      * 9.56%, missing\n      * 9.30%, unregistered: other ids only\n      * 4.24%, unregistered: another id\n      * 1.90%, unregistered: another kind\n      * 1.47%, out of scope: intent symbols wider\n      * 1.41%, out of scope: registered symbols\n      * 1.33%, out of scope: intent cluster wider\n      * 1.24%, out of scope: intent excludes more\n      * 1.08%, out of scope: intent families wider\n      * 0.93%, out of scope: excluded\n      * 0.79%, out of scope: intent sides wider\n      * 0.76%, out of scope: cluster\n      * 0.73%, out of scope: registered excluded\n      * 0.69%, out of scope: registered families\n      * 0.66%, out of scope: family\n      * 0.65%, out of scope: venue\n      * 0.64%, out of scope: symbol\n      * 0.61%, out of scope: registered sides\n      * 0.51%, out of scope: side\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 407.38s (0:06:47)\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 35,
+      "log_sha256": "328ff3d6b1e352a0755dce5850d78bdc9d76d3215570879b7e5d6013543129c2",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P35\\run-0001\\summary.json",
+      "native_summary_sha256": "13bac6361caff3e7bed5b4e98da7f5ffb47fe57cf3523d7689034940048c077a",
+      "node": "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          701
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (520.54 seconds):\n    - Typical runtimes: ~ 4-75 ms, of which ~ 1-6 ms in data generation\n    - 10000 passing, 0 failing, and 701 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 521.96s (0:08:41)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 36,
+      "log_sha256": "c306d7bd88434462bd26ba7bb1c13bcada5a1cd0c2ee9642a687c585ea4efaa1",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P36\\run-0001\\summary.json",
+      "native_summary_sha256": "a9c2bf31a6297b3929307204cccfe5db42fb2efd71ae455c53618a7383b1214f",
+      "node": "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          780
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (289.34 seconds):\n    - Typical runtimes: ~ 1-57 ms, of which ~ 0-1 ms in data generation\n    - 10000 passing, 0 failing, and 780 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 290.69s (0:04:50)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

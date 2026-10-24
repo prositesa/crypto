@@ -1,0 +1,321 @@
+{
+  "deliberate_AMEND6_delta": "Codex excludes exact -o/{last_file} pair; old B5 unchanged.",
+  "profiles": [
+    {
+      "argv": [
+        "-p",
+        "--json-schema",
+        "{schema_json}",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        "{model}",
+        "--system-prompt-file",
+        "{system_file}",
+        "--tools",
+        "",
+        "--disallowedTools",
+        "mcp__*",
+        "--strict-mcp-config",
+        "--settings",
+        "{\"disableAllHooks\":true,\"disableClaudeAiConnectors\":true}",
+        "--permission-mode",
+        "dontAsk",
+        "--permission-prompts",
+        "none",
+        "--no-session-persistence",
+        "--disable-slash-commands",
+        "--max-turns",
+        "2"
+      ],
+      "binary": "/data/bin/claude_cli/2.1.292/bin/claude",
+      "cli_uid": 1101,
+      "env": [
+        [
+          "PATH",
+          "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"
+        ],
+        [
+          "HOME",
+          "{home}"
+        ],
+        [
+          "LANG",
+          "C.UTF-8"
+        ],
+        [
+          "LC_ALL",
+          "C.UTF-8"
+        ],
+        [
+          "TZ",
+          "UTC"
+        ],
+        [
+          "TERM",
+          "dumb"
+        ],
+        [
+          "NO_COLOR",
+          "1"
+        ],
+        [
+          "TMPDIR",
+          "{tmp}"
+        ],
+        [
+          "CLAUDE_CONFIG_DIR",
+          "{home}/.claude"
+        ],
+        [
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+          "1"
+        ],
+        [
+          "DISABLE_AUTOUPDATER",
+          "1"
+        ],
+        [
+          "ENABLE_CLAUDEAI_MCP_SERVERS",
+          "false"
+        ],
+        [
+          "CLAUDE_CODE_MAX_RETRIES",
+          "2"
+        ],
+        [
+          "API_TIMEOUT_MS",
+          "{api_timeout_ms}"
+        ]
+      ],
+      "model_pattern": "sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}",
+      "outer_timeout_ms": 300000,
+      "prompt_via": "STDIN",
+      "provider": "claude_cli",
+      "runner_uid": 1131,
+      "system_via": "FILE",
+      "tree_sha256": "",
+      "version": "2.1.292"
+    },
+    {
+      "argv": [
+        "-p",
+        "{prompt}",
+        "--output-format",
+        "json",
+        "--json-schema",
+        "{schema_file}",
+        "--model",
+        "{model}",
+        "--print-timeout",
+        "{print_timeout}"
+      ],
+      "binary": "/data/bin/agy_cli/1.3.5/bin/agy",
+      "cli_uid": 1102,
+      "env": [
+        [
+          "PATH",
+          "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"
+        ],
+        [
+          "HOME",
+          "{home}"
+        ],
+        [
+          "LANG",
+          "C.UTF-8"
+        ],
+        [
+          "LC_ALL",
+          "C.UTF-8"
+        ],
+        [
+          "TZ",
+          "UTC"
+        ],
+        [
+          "TERM",
+          "dumb"
+        ],
+        [
+          "NO_COLOR",
+          "1"
+        ],
+        [
+          "TMPDIR",
+          "{tmp}"
+        ],
+        [
+          "AGY_CLI_DISABLE_AUTO_UPDATE",
+          "1"
+        ]
+      ],
+      "model_pattern": "gemini-[a-z0-9][a-z0-9.-]{0,62}",
+      "outer_timeout_ms": 300000,
+      "prompt_via": "ARGV",
+      "provider": "agy_cli",
+      "runner_uid": 1132,
+      "system_via": "PROMPT",
+      "tree_sha256": "",
+      "version": "1.3.5"
+    },
+    {
+      "argv": [
+        "exec",
+        "-",
+        "--json",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "read-only",
+        "-c",
+        "features.shell_tool=false",
+        "-c",
+        "features.unified_exec=false",
+        "-c",
+        "web_search=disabled",
+        "-c",
+        "check_for_update_on_startup=false",
+        "-m",
+        "{model}",
+        "--output-schema",
+        "{schema_file}"
+      ],
+      "binary": "/data/bin/codex_cli/0.162.1/bin/codex",
+      "cli_uid": 1103,
+      "env": [
+        [
+          "PATH",
+          "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"
+        ],
+        [
+          "HOME",
+          "{home}"
+        ],
+        [
+          "LANG",
+          "C.UTF-8"
+        ],
+        [
+          "LC_ALL",
+          "C.UTF-8"
+        ],
+        [
+          "TZ",
+          "UTC"
+        ],
+        [
+          "TERM",
+          "dumb"
+        ],
+        [
+          "NO_COLOR",
+          "1"
+        ],
+        [
+          "TMPDIR",
+          "{tmp}"
+        ],
+        [
+          "CODEX_HOME",
+          "{home}/.codex"
+        ]
+      ],
+      "model_pattern": "gpt-[a-z0-9][a-z0-9.-]{0,62}",
+      "outer_timeout_ms": 300000,
+      "prompt_via": "STDIN",
+      "provider": "codex_cli",
+      "runner_uid": 1133,
+      "system_via": "PROMPT",
+      "tree_sha256": "",
+      "version": "0.162.1"
+    },
+    {
+      "argv": [
+        "--no-auto-update",
+        "--cwd",
+        "{cwd}",
+        "-p",
+        "{prompt}",
+        "--output-format",
+        "json",
+        "--json-schema",
+        "{schema_json}",
+        "-m",
+        "{model}",
+        "--max-turns",
+        "1",
+        "--disable-web-search",
+        "--no-subagents",
+        "--no-plan",
+        "--tools",
+        "todo_write",
+        "--disallowed-tools",
+        "run_terminal_cmd,grep,read_file,search_replace,list_dir,web_search,web_fetch,todo_write,task,Agent"
+      ],
+      "binary": "/data/bin/grok_cli/1.0.52/bin/grok",
+      "cli_uid": 1104,
+      "env": [
+        [
+          "PATH",
+          "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"
+        ],
+        [
+          "HOME",
+          "{home}"
+        ],
+        [
+          "LANG",
+          "C.UTF-8"
+        ],
+        [
+          "LC_ALL",
+          "C.UTF-8"
+        ],
+        [
+          "TZ",
+          "UTC"
+        ],
+        [
+          "TERM",
+          "dumb"
+        ],
+        [
+          "NO_COLOR",
+          "1"
+        ],
+        [
+          "TMPDIR",
+          "{tmp}"
+        ],
+        [
+          "GROK_DISABLE_AUTOUPDATER",
+          "1"
+        ],
+        [
+          "GROK_MEMORY",
+          "0"
+        ]
+      ],
+      "model_pattern": "grok-[a-z0-9][a-z0-9.-]{0,62}",
+      "outer_timeout_ms": 300000,
+      "prompt_via": "ARGV",
+      "provider": "grok_cli",
+      "runner_uid": 1134,
+      "system_via": "PROMPT",
+      "tree_sha256": "",
+      "version": "1.0.52"
+    }
+  ],
+  "project_imports": false,
+  "runtime_or_release_proof": false,
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_domain\\brain_specs.py",
+  "source_sha256": "918ae69dc67a3e4912d24ea0776859a6f4e69ba7361e80e1993588f6ee4461ce",
+  "target": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_safebox\\attestd\\data\\deciders.toml",
+  "target_sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+  "timeout_authority": "brain PLAN C9 line116: role150/150/210s, cloud ceiling300s, min(deadline-now-2s). Role-category mapping is explicit, not inferred from absent episode/kind.",
+  "unknown_facts": [
+    "all tree hashes"
+  ]
+}

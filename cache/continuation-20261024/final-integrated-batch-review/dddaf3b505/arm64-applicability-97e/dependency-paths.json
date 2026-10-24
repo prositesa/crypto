@@ -1,0 +1,95 @@
+{
+  "status": "INERT_STATIC_IMPORT_OVERAPPROXIMATION_NOT_EXECUTION_PROOF",
+  "includes_function_local_and_TYPE_CHECKING_imports": true,
+  "does_not_resolve_dynamic_imports_or_subprocess_string_imports": true,
+  "rows": [
+    {
+      "test": "tests/unit/scaffold/test_lock.py",
+      "transitive_module_count": 5,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/unit/store/test_volume.py",
+      "transitive_module_count": 21,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/unit/store/test_database_names.py",
+      "transitive_module_count": 16,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/unit/store/test_database_aliases.py",
+      "transitive_module_count": 16,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/unit/store/test_writer_lock.py",
+      "transitive_module_count": 20,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/unit/store/test_fault_kill.py",
+      "transitive_module_count": 20,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/unit/transport/test_wire_and_tls.py",
+      "transitive_module_count": 67,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/contract/stream/test_ws_transport_live.py",
+      "transitive_module_count": 70,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/unit/risk/test_risk_math_golden.py",
+      "transitive_module_count": 86,
+      "changed_production_import_paths": {
+        "src/trader/adapters/binance/budget.py": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "src/trader/adapters/binance/__init__.py",
+          "src/trader/adapters/binance/settings.py",
+          "src/trader/adapters/binance/budget.py"
+        ]
+      }
+    },
+    {
+      "test": "tests/unit/risk/test_risk_math_properties.py",
+      "transitive_module_count": 72,
+      "changed_production_import_paths": {
+        "src/trader_domain/risk_state.py": [
+          "tests/unit/risk/test_risk_math_properties.py",
+          "src/trader_domain/risk_state.py"
+        ]
+      }
+    },
+    {
+      "test": "tests/unit/risk/test_determinism.py",
+      "transitive_module_count": 68,
+      "changed_production_import_paths": {
+        "src/trader_domain/risk_state.py": [
+          "tests/unit/risk/test_determinism.py",
+          "src/trader_domain/risk_evaluate.py",
+          "src/trader_domain/risk_state.py"
+        ]
+      }
+    },
+    {
+      "test": "tests/safebox/test_guard_rules.py",
+      "transitive_module_count": 16,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/safebox/frozen/test_guard_properties.py",
+      "transitive_module_count": 13,
+      "changed_production_import_paths": {}
+    },
+    {
+      "test": "tests/conftest.py",
+      "transitive_module_count": 1,
+      "changed_production_import_paths": {}
+    }
+  ]
+}

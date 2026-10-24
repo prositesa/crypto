@@ -1,0 +1,52 @@
+{
+  "status": "FROZEN_EXACT_EXPECTED_PAIR_STATIC_PASS",
+  "source_path": "tests/architecture/test_import_contracts.py",
+  "before_sha256": "2d9a1dc26c001b21afad6f49c8dd00500e1b24c19a4bcaa210138f716181f053",
+  "after_sha256": "c07267434a702573c333fd8fa1eef7b6be5331f9d658cc3cfab57e97621991ed",
+  "changed_function_AST": [
+    "test_phase_5_core_parent_initializers_cannot_import_a_private_face"
+  ],
+  "all_other_functions_classes_AST_exact": true,
+  "param_names_and_ids_retained": true,
+  "format": {
+    "exit": 0,
+    "tool_output_chunk": "f4f5e2",
+    "observed_stdout": "1 file already formatted\n"
+  },
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\native-repair2\\exact-pair-ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\native-repair2\\exact-pair-mypy-cache",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\native-repair2\\exact-pair-mypy.log",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "patch_sha256": "3488be588b15cc4eb2764b10e8156bff215b8e7f911f06367d1b1720cd78386d",
+  "only_native_selector_required": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution]",
+  "native_status": "ROOT_CHECKPOINT_REQUIRED_NOT_EXECUTED",
+  "previous28_native_pass_reused": true,
+  "strict_mutant_trials": 0,
+  "no_source_policy_or_financial_change": true
+}

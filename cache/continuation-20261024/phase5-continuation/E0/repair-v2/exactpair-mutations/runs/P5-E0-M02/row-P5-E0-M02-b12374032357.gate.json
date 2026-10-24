@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8",
+   "kind": "failed",
+   "fingerprint": "df04dfdd593ce05a5166dfe2184ba1aa6eb85315536197d82e563b8a7917df46",
+   "lines": [
+    "E       AssertionError: {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}",
+    "E       assert not True",
+    "E        +  where True = any(dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]))",
+    "E        +    where dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]) = <built-in method values of dict object at 0x?>()",
+    "E        +      where <built-in method values of dict object at 0x?> = {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}.values"
+   ]
+  }
+ ],
+ "skips": {}
+}

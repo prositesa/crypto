@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.186" timestamp="2026-10-24T18:44:57.887401+00:00" hostname="e2c29eea47f4"><testcase classname="tests.architecture.test_tripwires" name="test_phase_5_opens_exactly_its_named_homes_without_a_grant" time="0.002"><failure message="AssertionError: assert (Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only'),) == ()&#10;  &#10;  Left contains one more item: Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only')&#10;  &#10;  Full diff:&#10;  - ()&#10;  + (&#10;  +     Grant(&#10;  +         path='src/trader/execution/dispatch.py',&#10;  +         rule='SCOPE-TRADE',&#10;  +         detail='calls submit_order',&#10;  +         document='ARCHITECTURE AR-P-05',&#10;  +         reason='E0 mutation only',&#10;  +     ),&#10;  + )">def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -&gt; None:
+        assert {
+            "trader.execution",
+            "trader.recon",
+            "trader.bus",
+            "trader.adapters.sim",
+            "trader.adapters.paper",
+            "trader.admin.api",
+            "trader.admin.audit",
+            "trader.sys.control",
+        } == PHASE_5_PACKAGES
+        assert not PHASE_5_PACKAGES &amp; BEFORE_PHASE_5_PACKAGES
+&gt;       assert PHASE_5_GRANTS == ()
+E       AssertionError: assert (Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only'),) == ()
+E         
+E         Left contains one more item: Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only')
+E         
+E         Full diff:
+E         - ()
+E         + (
+E         +     Grant(
+E         +         path='src/trader/execution/dispatch.py',
+E         +         rule='SCOPE-TRADE',
+E         +         detail='calls submit_order',
+E         +         document='ARCHITECTURE AR-P-05',
+E         +         reason='E0 mutation only',
+E         +     ),
+E         + )
+
+tests/architecture/test_tripwires.py:386: AssertionError</failure></testcase></testsuite></testsuites>

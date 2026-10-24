@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes
+Timeout (0:02:00)!
+Thread 0x00007b6b82c01380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/data.py", line 931 in _draw
+  <invalid frame>
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes:
+
+  - during generate phase (289.34 seconds):
+    - Typical runtimes: ~ 1-57 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 780 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 290.69s (0:04:50)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T18:34:59.479467+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 187076, "steps": {"snapshot": {"exit": 0, "seconds": 20.7, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 295.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}

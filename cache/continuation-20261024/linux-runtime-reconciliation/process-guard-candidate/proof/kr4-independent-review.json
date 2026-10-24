@@ -1,0 +1,91 @@
+{
+  "actions": {
+    "Git_docs": 0,
+    "project_imports_native_tests_process_setting_mutation_network_credentials": 0,
+    "tracked_source_edits": 0
+  },
+  "actual_test_decorators": {
+    "test_each_native_failure_refuses_without_foreign_error_or_retained_detail": [
+      "pytest.mark.parametrize('mode', ['umask-error', 'umask-no-effect', 'limit-error', 'limit-no-effect', 'library-error', 'prctl-set-error', 'prctl-get-error', 'prctl-set-refused', 'prctl-still-dumpable'])"
+    ],
+    "test_native_kernel_state_is_protected_and_repeated_setup_is_safe": [
+      "pytest.mark.parametrize('mode', ['native', 'native-twice'])"
+    ]
+  },
+  "author": "ROOT",
+  "checks_reused_only": {
+    "author_Ruff_format": "2production checks retained at exact sourcepin +2 finaltest checks, source-read bound only",
+    "mypy": "PENDING actual coherentWT",
+    "native": "PENDING; reviewer ran0tests/imports"
+  },
+  "exact_NEXT": "ROOT coherentcheckpoint and scoped actualWT mypy/native11 once; CLI/package composition separately proves protected import order and publiccoldroutes. No gate or phaseclosure inferred.",
+  "executed_cases_by_reviewer": 0,
+  "files_before_after": {
+    "src/trader/admin/vault/process_guard.py": {
+      "bytes": 1908,
+      "sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7"
+    },
+    "tests/unit/vault/test_process_guard.py": {
+      "bytes": 3999,
+      "sha256": "de8aa832a5bb35e983242dbe47d2f4beeb5c04fd3b1c4dc24cce1a8de789e603"
+    }
+  },
+  "integration_debt": {
+    "fact": "Existing package __init__ eagerly imports commands/console/keypairs before importing its process_guard submodule can execute guard_process. Therefore strict beforeprotectedbackendimports requires coordinated package/CLI lazy composition, not merely placing from vault.process_guard import first in a function.",
+    "module_imports": [
+      "trader.admin.vault.commands",
+      "trader.admin.vault.console",
+      "trader.admin.vault.errors",
+      "trader.admin.vault.keypairs",
+      "trader.admin.vault.memory",
+      "trader.admin.vault.scrub",
+      "trader.admin.vault.secret",
+      "trader.admin.vault.vault"
+    ],
+    "required": "Secret-capable root calls guard before protected backend/keyintake and before credential custody; public market/risk must not enter vault package at all. MV/ROOT CLI claim owns this seam. No future root implementation is preapproved.",
+    "sha256": "d918e41c1b027995b616175c42ccda33967da3e2b7b691e9dd657a24e0dd87f7",
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\vault\\__init__.py",
+    "status": "OPEN_OUTSIDE_TWO_FILES_NOT_A_GUARD_PRODUCER_BUG"
+  },
+  "issues": [],
+  "reviewed_boundaries": [
+    {
+      "area": "native_security_intent",
+      "evidence": "umask077 set then independently observed via second native umask call; both soft/hard RLIMIT_CORE set and readback0; PR_SET_DUMPABLE0 success and PR_GET_DUMPABLE0 required. Failure never weakens/restores settings or proceeds with secret custody.",
+      "result": "SOURCE_CLOSED"
+    },
+    {
+      "area": "minimal_FFI",
+      "evidence": "CDLL(None,use_errno=True) resolves processnative prctl, explicit c_int option +four c_ulong arguments, c_int result. All trailing arguments are zero; no arbitrarylibrarypath/command/memorypointer/callback/rawsecret. Signature matches intended Linux prctl argument widths on x64/ARM Linux.",
+      "result": "SOURCE_CLOSED"
+    },
+    {
+      "area": "resource_and_failure_lifetime",
+      "evidence": "No explicit owned FD/file/socket/thread is created. The libc processhandle/function refs are deleted in finally. Exception handler retains no named foreign exception; fixed ProcessGuardError is raised after except with fromNone. BaseException stops composition and is not relabelled success.",
+      "result": "SOURCE_CLOSED"
+    },
+    {
+      "area": "positive_tests",
+      "evidence": "Two fresh isolated child modes run actual guard once/twice; success is judged by a fresh native CDLL PR_GET_DUMPABLE plus native RLIMIT_CORE and umask readings, not by the function return alone.",
+      "result": "MEANINGFUL_NATIVE_CONTROLS_AUTHORED_NOT_EXECUTED"
+    },
+    {
+      "area": "causal_fault_tests",
+      "evidence": "umask error/noeffect, limit error/noeffect, library error, prctlSET exception/refusal, prctlGET exception/stilldumpable. All faults are confined to child string executed through sys.executable -I -B; no host pytest mutation or claim fake prctl is native evidence.",
+      "result": "NINE_DECLARED_FAULTS_DISTINCT_FROM_NATIVE_PROOF"
+    },
+    {
+      "area": "closed_error_test_oracle",
+      "evidence": "Fault tests require fixed exact message/type, cause/contextNone, actual owned errorframes seen and absence of foreign canary in those frame locals. Silent no-op or unconditional refusal cannot satisfy both actualpositive and failurecontrol families.",
+      "result": "SOURCE_CLOSED"
+    }
+  ],
+  "reviewer": "/root/kr4_review",
+  "scope": "Exact guard producer +ordinary subprocess tests only. No assertion of CLI import-order integration, fullLinux migration, processattestation, phaseacceptance or executednative checks.",
+  "source_expected_cases": 11,
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\process-guard-candidate\\proof\\source-ready.json",
+    "sha256": "11a79ddf4054d0ece02d5f0a7c3c96e2ee89649b5ff6e3ab094cd25fdb56ed1a"
+  },
+  "status": "BOUNDED_INDEPENDENT_PROCESS_GUARD_SOURCE_REVIEW_CLOSED_NO_TWO_FILE_FINDINGS_NATIVE_PENDING"
+}

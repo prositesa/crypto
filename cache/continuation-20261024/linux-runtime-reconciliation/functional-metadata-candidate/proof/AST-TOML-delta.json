@@ -1,0 +1,28 @@
+{
+  "TOML_forbidden_modules_appended": [
+    "cryptography.hazmat.primitives.ciphers",
+    "cryptography.hazmat.primitives.kdf"
+  ],
+  "TOML_other_semantics_names_options_indirect_flags_guidance_exact": true,
+  "all_old_PHASE_tables_Grant_matching_unused_dynamic_restrictions_exact": true,
+  "mirror_only_matching_forbidden_set_and_fixture_changed": true,
+  "new_architecture_functions": [
+    "test_linux_port_grants_are_exactly_the_single_literal_file_vault_import",
+    "test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables"
+  ],
+  "new_unit_definitions": [
+    "_assert_exact_linux_port_rows",
+    "test_linux_port_table_has_only_its_literal_owned_crypto_row",
+    "test_a_second_linux_port_grant_cannot_pass_the_literal_pin",
+    "test_linux_port_grant_matches_the_original_raw_crypto_finding",
+    "test_linux_port_grant_does_not_authorize_crypto_in_another_file",
+    "test_linux_port_crypto_grant_does_not_hide_other_restricted_imports",
+    "test_linux_port_identity_does_not_forgive_a_new_equal_restricted_row"
+  ],
+  "no_SAFEBOX_grants_LOCKED_financial_or_product_changes": true,
+  "raw_scope_whole_module_AST_exact_after_removing_only_new_one_row_table": true,
+  "tripwires_all_other_module_AST_exact_after_declared_reverse": true,
+  "tripwires_exact_assertion_delta": "earlier PHASE_2_GRANTS -> PHASE_2_GRANTS + LINUX_PORT_GRANTS; Phase3 subject unchanged",
+  "tripwires_only_existing_function_changed": "test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding",
+  "unit_all_original_module_AST_exact_after_new_import_suffix_removal": true
+}

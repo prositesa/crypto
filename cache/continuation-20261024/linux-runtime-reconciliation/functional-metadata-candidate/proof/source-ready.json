@@ -1,0 +1,82 @@
+{
+  "AST_TOML_delta_sha256": "ee769311bcae7136bf83242c3768e8e9c1eb03987d129fd0fdc444aa60043896",
+  "actions": {
+    "Git_docs": 0,
+    "project_imports_tests_crypto_native": 0,
+    "tracked_writes": 0
+  },
+  "author": "/root/handoff_audit delegated ROOT metadata scope",
+  "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\functional-metadata-candidate\\source",
+  "causal_proposal_sha256": "b90687239024798b9f57cb52c7eddb1bfd44fbc7a244e7b5b05812ace0487ec3",
+  "checks": {
+    "pyproject.toml": {
+      "TOML": "PARSED; exact two forbidden module semantic additions only"
+    },
+    "tests/architecture/rules/contracts.py": {
+      "Ruff": "PASS",
+      "format": "PASS",
+      "syntax": "AST_COMPILE_NO_EXECUTION"
+    },
+    "tests/architecture/rules/scope.py": {
+      "Ruff": "PASS",
+      "format": "PASS",
+      "syntax": "AST_COMPILE_NO_EXECUTION"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "Ruff": "PASS",
+      "format": "PASS",
+      "syntax": "AST_COMPILE_NO_EXECUTION"
+    },
+    "tests/unit/boundary/test_scope_rule.py": {
+      "Ruff": "PASS",
+      "format": "PASS",
+      "syntax": "AST_COMPILE_NO_EXECUTION"
+    }
+  },
+  "claim": ".cache/continuation-20261024/linux-runtime-reconciliation/functional-metadata-claims-v2/receipt.json",
+  "claimed_head": "f7fbfe4136f34237968bfd9158b011018c0d778b",
+  "exact_new_grant": [
+    "src/trader/admin/vault/fileformat.py",
+    "SCOPE-CRED",
+    "imports cryptography",
+    "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02",
+    "AES-256-GCM sealing of the encrypted local vault"
+  ],
+  "files": {
+    "pyproject.toml": {
+      "bytes": 31684,
+      "sha256": "0023abafaf4e94f1bb5e676c4b6aa2366d2ceb06062aba405fa01447a793472c"
+    },
+    "tests/architecture/rules/contracts.py": {
+      "bytes": 25124,
+      "sha256": "365586528bf506bd029f9e33416ad151b41609dde25c07f9fe830147e73c94f3"
+    },
+    "tests/architecture/rules/scope.py": {
+      "bytes": 63625,
+      "sha256": "2b056cdd995d95f15753e8f9345e2477b4c4d11d33421a01fc2572844e6dc898"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "bytes": 24210,
+      "sha256": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94"
+    },
+    "tests/unit/boundary/test_scope_rule.py": {
+      "bytes": 66170,
+      "sha256": "4e8046f7497f7aaf67407e06a112483fe6b60d58393ed522ac94475812f00680"
+    }
+  },
+  "native_selection_proposal_sha256": "64cae8e1dd457e1d20a174b89d52874e6b2b88e1d803e290d22ce91b9c6a1604",
+  "open": [
+    "No fresh runtime/native/causal execution; raw initial static findings retained",
+    "One row is not full L6 adoption or Linux migration/phase acceptance",
+    "Root reviews then applies exact5 only alongside coherent writer/format code, preserving all other claims"
+  ],
+  "preimages": {
+    "pyproject.toml": "4a8dfab9f6a3168ae3262de377bc47a21c18ce01ef92a0656fccef37dbb5e683",
+    "tests/architecture/rules/contracts.py": "1c3af5f88c74d259678c3dad2e7a63f25d12161c24eaaa0419e1f155d83c864b",
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/test_tripwires.py": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "tests/unit/boundary/test_scope_rule.py": "8e8a6f5f316213113fcffaf434cc8aad92fff8e75b03c4c326fce5da73595c44"
+  },
+  "release": "ROOT manual31337 actualEXIT0/currentcanonicalf3f4a83c/up5/down0/conflicts0; ROOT applies cache only",
+  "status": "CACHE5_FROZEN_STATIC_ONLY_ROOT_APPLY_REVIEW_NATIVE_PENDING"
+}

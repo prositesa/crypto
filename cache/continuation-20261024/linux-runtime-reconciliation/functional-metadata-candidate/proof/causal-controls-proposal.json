@@ -1,0 +1,27 @@
+{
+  "bind_native_source_only_after_ROOT_checkpoint": true,
+  "rows": [
+    {
+      "base_sha256": "2b056cdd995d95f15753e8f9345e2477b4c4d11d33421a01fc2572844e6dc898",
+      "expected_matches": 1,
+      "id": "L6-SECOND-GRANT",
+      "new": "LINUX_PORT_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/admin/vault/fileformat.py\",\n        \"SCOPE-CRED\",\n        \"imports cryptography\",\n        \"readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; \"\n        \"RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02\",\n        \"AES-256-GCM sealing of the encrypted local vault\",\n    ),\n    Grant(\"src/trader/admin/vault/filevault.py\", \"SCOPE-CRED\", \"imports cryptography\", \"UNAPPROVED\", \"UNAPPROVED\"),\n)",
+      "old": "LINUX_PORT_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/admin/vault/fileformat.py\",\n        \"SCOPE-CRED\",\n        \"imports cryptography\",\n        \"readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; \"\n        \"RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02\",\n        \"AES-256-GCM sealing of the encrypted local vault\",\n    ),\n)",
+      "oracle": "Real named literal len/table assertion; second row forbidden even though raw matching semantics remain unchanged.",
+      "path": "tests/architecture/rules/scope.py",
+      "primary": "tests/architecture/test_tripwires.py::test_linux_port_grants_are_exactly_the_single_literal_file_vault_import"
+    },
+    {
+      "base_sha256": "2b056cdd995d95f15753e8f9345e2477b4c4d11d33421a01fc2572844e6dc898",
+      "expected_matches": 1,
+      "id": "L6-RAW-CRYPTO-DENIAL",
+      "new": "\"keyring\", \"jwt\"",
+      "old": "\"keyring\", \"cryptography\", \"jwt\"",
+      "oracle": "Raw scanner must actually emit SCOPE-CRED/imports cryptography for AEAD and HKDF; default deny cannot disappear. Pure scanner fixtures, no actual crypto/product import.",
+      "path": "tests/architecture/rules/scope.py",
+      "primary": "tests/unit/boundary/test_scope_rule.py::test_linux_port_grant_matches_the_original_raw_crypto_finding"
+    }
+  ],
+  "runtime_prerequisites": "Same pinned source baseline GREEN; fresh native child, named call-phase assertions, full exact restoration; import/setup/syntax/collection errors zero credit. No driver or policy changes proposed. Old completed campaigns not rerun or relabeled.",
+  "status": "CACHE_ONLY_UNEXECUTED_SOURCE_PROPOSAL_NO_KILL_CREDIT"
+}

@@ -1,0 +1,50 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[100-101-RISK.STOP_WRONG_SIDE] _
+
+price = '100', mark = '101'
+code = <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>
+
+    @pytest.mark.parametrize(
+        ("price", "mark", "code"),
+        [("101", "100", RiskCode.STOP_ALREADY_CROSSED), ("100", "101", RiskCode.STOP_WRONG_SIDE)],
+    )
+    def test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry(
+        price: str, mark: str, code: RiskCode
+    ) -> None:
+        # Raw S=99.995 remains on the loss side; tightening to the .01 tick
+        # produces S=100.00. Equality is invalid even though the raw price passed.
+        case = _intent(
+            _case(),
+            entry_price=price,
+            protection={
+                "stop": {"trigger_price": "99.995", "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+        intent, inputs, limits, state, derived, policy = case
+        market = inputs.markets[0]
+        assert market.mark is not None
+        market = market.model_copy(
+            update={
+                "mark": market.mark.model_copy(update={"mark_price": D(mark), "index_price": D(mark)})
+            }
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+>       assert answer.verdict.reason_codes == (code,)
+E       AssertionError: assert (<RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>,) == (<RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>,)
+E         
+E         At index 0 diff: <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'> != <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>,
+E         +     <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>,
+E           )
+
+tests/unit/risk/test_engine_boundaries.py:134: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[100-101-RISK.STOP_WRONG_SIDE]
+1 failed, 1 passed in 0.33s

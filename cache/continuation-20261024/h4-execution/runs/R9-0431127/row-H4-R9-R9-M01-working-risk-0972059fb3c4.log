@@ -1,0 +1,59 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_each_current_budget_binds_below_the_other_independent_caps[notional1-working] _
+
+cap = 'working', notional = Decimal('150.1')
+
+    @pytest.mark.parametrize("cap", ["hard", "working", "kelly"])
+    @pytest.mark.parametrize("notional", [D(150), D("150.1"), D(200)])
+    def test_each_current_budget_binds_below_the_other_independent_caps(
+        cap: str,
+        notional: Decimal,
+    ) -> None:
+        # A current Kelly cap of .00015 can legitimately survive a later, higher hard
+        # limit. Conversely a previous .005 Kelly bucket survives a hard tightening.
+        case = _case(saved_kelly_cap=D(".00015") if cap == "kelly" else D(".005"), notional=notional)
+        intent, inputs, limits, state, derived, policy = case
+        if cap == "hard":
+            limits = make_limits(
+                {
+                    "risk.limits.probe_risk_fraction": D(".0001"),
+                    "risk.limits.initial_risk_fraction": D(".00015"),
+                    "risk.limits.max_risk_per_trade_fraction": D(".00015"),
+                }
+            )
+            assert state.working.risk_per_trade == D(".005")
+            assert state.kelly[0].state.cap == D(".005")
+        elif cap == "working":
+            state = state.model_copy(
+                update={
+                    "working": state.working.model_copy(update={"risk_per_trade": D(".00015")}),
+                }
+            )
+            assert limits.max_risk_per_trade_fraction == D(".005")
+            assert state.kelly[0].state.cap == D(".005")
+        else:
+            assert limits.max_risk_per_trade_fraction == state.working.risk_per_trade == D(".005")
+        case = intent, inputs, limits, state, derived, policy
+>       _assert_quantity(case, D("1.5"), clipped=notional > 150, binding=RiskCode.LIMIT_RISK_PER_TRADE)
+
+tests/unit/risk/test_engine_budget_controls.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+quantity = Decimal('1.5'), clipped = True
+binding = <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>
+
+    def _assert_quantity(
+        case: FamilyCase, quantity: Decimal, *, clipped: bool, binding: RiskCode
+    ) -> None:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_budget_controls.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional1-working]
+1 failed in 0.28s

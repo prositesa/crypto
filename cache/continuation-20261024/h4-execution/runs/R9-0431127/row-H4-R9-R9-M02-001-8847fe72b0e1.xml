@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.234" timestamp="2026-10-24T04:32:15.788058+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_budget_controls" name="test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-drawdown-hard]" time="0.046"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">source = 'drawdown-hard', edge = 0
+
+    @pytest.mark.parametrize("source", ["drawdown-hard", "drawdown-working", "day-hard", "day-working"])
+    @pytest.mark.parametrize("edge", [-1, 0, 1])
+    def test_state_loss_limit_rejects_at_equality_with_the_specific_reason(
+        source: str,
+        edge: int,
+    ) -&gt; None:
+        intent, inputs, limits, state, derived, policy = _case()
+        working = state.working
+        if source == "drawdown-working":
+            working = working.model_copy(update={"drawdown": D(".10")})
+        elif source == "day-working":
+            working = working.model_copy(update={"daily_loss": D(".01")})
+        drawdown_test = source.startswith("drawdown")
+        threshold = (
+            min(Fraction(limits.max_drawdown_fraction), Fraction(working.drawdown))
+            if drawdown_test
+            else min(Fraction(limits.daily_loss_fraction), Fraction(working.daily_loss))
+        )
+        depth = threshold + edge * Fraction(1, 1_000_000_000_000)
+        prior_nav = Rational.of(Fraction(1) / (1 - depth))
+        # Current equity/NAV stay at 10,000/1. This is a legitimate higher historical
+        # high water mark; a day-start high also belongs to that historical HWM.
+        ledger = state.ledger.model_copy(update={"hwm_nav": prior_nav, "hwm_closed_nav": prior_nav})
+        day = state.day if drawdown_test else state.day.model_copy(update={"start_nav": prior_nav})
+        state = state.model_copy(update={"ledger": ledger, "day": day, "working": working})
+        measured = state.ledger.drawdown if drawdown_test else state.day.loss(state.ledger.nav)
+        assert measured == depth
+        code = RiskCode.LIMIT_DRAWDOWN if drawdown_test else RiskCode.LIMIT_DAILY_LOSS
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        if edge &lt; 0:
+            assert answer.approval is not None, answer.verdict.reason_codes
+            assert code not in answer.verdict.reason_codes
+        else:
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+            assert answer.approval is None
+            # A verifier's later CALC_FAILURE is not an acceptable replacement for
+            # the exact closed-state reason at this public boundary.
+&gt;           assert answer.verdict.reason_codes == (code,)
+E           AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'&gt;,)
+E             
+E             At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'&gt;
+E             
+E             Full diff:
+E               (
+E             -     &lt;RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'&gt;,
+E             +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E               )
+
+tests/unit/risk/test_engine_budget_controls.py:329: AssertionError</failure></testcase></testsuite></testsuites>

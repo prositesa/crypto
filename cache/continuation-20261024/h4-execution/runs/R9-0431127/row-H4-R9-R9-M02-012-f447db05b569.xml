@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.246" timestamp="2026-10-24T04:32:50.158442+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[101-100-RISK.STOP_ALREADY_CROSSED]" time="0.021"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">price = '101', mark = '100'
+code = &lt;RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'&gt;
+
+    @pytest.mark.parametrize(
+        ("price", "mark", "code"),
+        [("101", "100", RiskCode.STOP_ALREADY_CROSSED), ("100", "101", RiskCode.STOP_WRONG_SIDE)],
+    )
+    def test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry(
+        price: str, mark: str, code: RiskCode
+    ) -&gt; None:
+        # Raw S=99.995 remains on the loss side; tightening to the .01 tick
+        # produces S=100.00. Equality is invalid even though the raw price passed.
+        case = _intent(
+            _case(),
+            entry_price=price,
+            protection={
+                "stop": {"trigger_price": "99.995", "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+        intent, inputs, limits, state, derived, policy = case
+        market = inputs.markets[0]
+        assert market.mark is not None
+        market = market.model_copy(
+            update={
+                "mark": market.mark.model_copy(update={"mark_price": D(mark), "index_price": D(mark)})
+            }
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+&gt;       assert answer.verdict.reason_codes == (code,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_engine_boundaries.py:134: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[100-101-RISK.STOP_WRONG_SIDE]" time="0.007" /></testsuite></testsuites>

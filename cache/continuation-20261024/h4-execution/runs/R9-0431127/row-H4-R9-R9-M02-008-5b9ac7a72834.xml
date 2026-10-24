@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.253" timestamp="2026-10-24T04:32:36.640212+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[1-True]" time="0.006"><failure message="AssertionError: assert (&lt;RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'&gt;,) == ()&#10;  &#10;  Left contains one more item: &lt;RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'&gt;&#10;  &#10;  Full diff:&#10;  - ()&#10;  + (&#10;  +     &lt;RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'&gt;,&#10;  + )">leverage = 1, allowed = True
+
+    @pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (6, False)])
+    def test_flat_setting_leverage_range_includes_one_and_its_exact_maximum(
+        leverage: int, *, allowed: bool
+    ) -&gt; None:
+        intent, inputs, limits, _, _, _ = _case()
+        codes = check_setting_change(
+            inputs,
+            limits,
+            key=intent.instrument_key,
+            leverage=leverage,
+            margin_type=MarginType.ISOLATED,
+        )
+&gt;       assert codes == (() if allowed else (RiskCode.LIMIT_LEVERAGE,))
+E       AssertionError: assert (&lt;RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'&gt;,) == ()
+E         
+E         Left contains one more item: &lt;RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'&gt;
+E         
+E         Full diff:
+E         - ()
+E         + (
+E         +     &lt;RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'&gt;,
+E         + )
+
+tests/unit/risk/test_engine_boundaries.py:150: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[5-True]" time="0.005" /><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[6-False]" time="0.004" /></testsuite></testsuites>

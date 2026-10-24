@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_headroom_discrete_counts_canary_and_fast_budget_are_independent _____
+
+    def test_headroom_discrete_counts_canary_and_fast_budget_are_independent() -> None:
+        case = _headroom()
+        assert fence_headroom(replace(case, open_count=10, candidate_new_position=False)).allowed
+>       assert not fence_headroom(replace(case, open_count=10)).allowed
+E       AssertionError: assert not True
+E        +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=0, canary_positions_remaining=2).allowed
+E        +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=0, canary_positions_remaining=2) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal('20'), total_usd=Decimal('30'), fast_venue_usd=Decimal('10'), fast_total_usd=Decimal('20'), fence_margin=Decimal('0.02'), reserved_risk_usd=Decimal('1'), reserved_fast_usd=Decimal('1'), is_fast=False, open_count=10, open_count_max=10, reserved_new_positions=0, candidate_new_position=True, canary_active=False, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+E        +      where FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal('20'), total_usd=Decimal('30'), fast_venue_usd=Decimal('10'), fast_total_usd=Decimal('20'), fence_margin=Decimal('0.02'), reserved_risk_usd=Decimal('1'), reserved_fast_usd=Decimal('1'), is_fast=False, open_count=10, open_count_max=10, reserved_new_positions=0, candidate_new_position=True, canary_active=False, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')) = replace(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal('20'), total_usd=Decimal('30'), fast_venue_usd=Decimal('10'), fast_total_usd=Decimal('20'), fence_margin=Decimal('0.02'), reserved_risk_usd=Decimal('1'), reserved_fast_usd=Decimal('1'), is_fast=False, open_count=1, open_count_max=10, reserved_new_positions=0, candidate_new_position=True, canary_active=False, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')), open_count=10)
+
+tests/unit/risk/test_ceilings.py:397: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_ceilings.py::test_headroom_discrete_counts_canary_and_fast_budget_are_independent
+1 failed in 0.15s

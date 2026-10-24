@@ -1,0 +1,79 @@
+.....F.........                                                          [100%]
+=================================== FAILURES ===================================
+__________ test_input_freshness_includes_the_exact_age_limit[0-mark] ___________
+
+field = 'mark', offset = 0
+
+    @pytest.mark.parametrize("field", ["mark", "funding", "volume", "depth", "impact"])
+    @pytest.mark.parametrize("offset", [-1, 0, 1])
+    def test_input_freshness_includes_the_exact_age_limit(field: str, offset: int) -> None:
+        intent, inputs, limits, state, derived, policy = _case()
+        market = inputs.markets[0]
+        age_limit = (
+            policy.max_guard_age_ns if field == "funding" else policy.book_terms.max_price_age_ns
+        )
+        if field == "depth":
+            assert policy.gate_policy is not None
+            age_limit = min(age_limit, policy.gate_policy.depth_snapshot_max_age_ns)
+        at = NOW_UTC_NS - age_limit - offset
+        expected_quantity = D(1)
+        if field == "mark":
+            assert market.mark is not None
+            market = market.model_copy(
+                update={"mark": market.mark.model_copy(update={"as_of_utc_ns": at})}
+            )
+        elif field == "funding":
+            policy = replace(
+                policy, funding=(policy.funding[0].model_copy(update={"as_of_utc_ns": at}),)
+            )
+        elif field == "volume":
+            limits = make_limits({"risk.limits.max_notional_share_of_volume_24h": D(".000015")})
+            volume = VolumeSample(quote_volume_24h=D(5000000), as_of_utc_ns=at)
+            market = market.model_copy(
+                update={"liquidity": market.liquidity.model_copy(update={"volume": volume})}
+            )
+            expected_quantity = D(".750")
+        elif field == "depth":
+            assert market.liquidity.depth is not None
+            depth = market.liquidity.depth.model_copy(
+                update={"ask_notional": D(750), "as_of_utc_ns": at}
+            )
+            market = market.model_copy(
+                update={"liquidity": market.liquidity.model_copy(update={"depth": depth})}
+            )
+            expected_quantity = D(".750")
+        else:
+            impact = PriceImpact(fraction_per_million_notional=D(25), window_s=60, as_of_utc_ns=at)
+            market = market.model_copy(
+                update={"liquidity": market.liquidity.model_copy(update={"impact": impact})}
+            )
+            expected_quantity = D(1) if offset > 0 else D(".800")
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        case = intent, inputs, limits, state, derived, policy
+        if offset > 0 and field != "impact":
+            answer = evaluate(*case)
+            expected = (
+                RiskCode.LIQUIDITY_UNKNOWN if field in {"volume", "depth"} else RiskCode.CALC_FAILURE
+            )
+            assert answer.verdict.reason_codes == (expected,)
+            assert answer.approval is None
+        else:
+>           answer = _approved(case)
+                     ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_boundaries.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _approved(case: FamilyCase) -> GateAnswer:
+        answer = evaluate(*case)
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='dc08e0d71b805fd3873e4d5a94259a90386cfae111c7eb9e19146bcfc59e9bc9', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_boundaries.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-mark]
+1 failed, 14 passed in 0.57s

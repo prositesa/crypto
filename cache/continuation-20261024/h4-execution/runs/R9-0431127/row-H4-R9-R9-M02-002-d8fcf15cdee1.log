@@ -1,0 +1,58 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-hard] _
+
+source = 'day-hard', edge = 0
+
+    @pytest.mark.parametrize("source", ["drawdown-hard", "drawdown-working", "day-hard", "day-working"])
+    @pytest.mark.parametrize("edge", [-1, 0, 1])
+    def test_state_loss_limit_rejects_at_equality_with_the_specific_reason(
+        source: str,
+        edge: int,
+    ) -> None:
+        intent, inputs, limits, state, derived, policy = _case()
+        working = state.working
+        if source == "drawdown-working":
+            working = working.model_copy(update={"drawdown": D(".10")})
+        elif source == "day-working":
+            working = working.model_copy(update={"daily_loss": D(".01")})
+        drawdown_test = source.startswith("drawdown")
+        threshold = (
+            min(Fraction(limits.max_drawdown_fraction), Fraction(working.drawdown))
+            if drawdown_test
+            else min(Fraction(limits.daily_loss_fraction), Fraction(working.daily_loss))
+        )
+        depth = threshold + edge * Fraction(1, 1_000_000_000_000)
+        prior_nav = Rational.of(Fraction(1) / (1 - depth))
+        # Current equity/NAV stay at 10,000/1. This is a legitimate higher historical
+        # high water mark; a day-start high also belongs to that historical HWM.
+        ledger = state.ledger.model_copy(update={"hwm_nav": prior_nav, "hwm_closed_nav": prior_nav})
+        day = state.day if drawdown_test else state.day.model_copy(update={"start_nav": prior_nav})
+        state = state.model_copy(update={"ledger": ledger, "day": day, "working": working})
+        measured = state.ledger.drawdown if drawdown_test else state.day.loss(state.ledger.nav)
+        assert measured == depth
+        code = RiskCode.LIMIT_DRAWDOWN if drawdown_test else RiskCode.LIMIT_DAILY_LOSS
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        if edge < 0:
+            assert answer.approval is not None, answer.verdict.reason_codes
+            assert code not in answer.verdict.reason_codes
+        else:
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+            assert answer.approval is None
+            # A verifier's later CALC_FAILURE is not an acceptable replacement for
+            # the exact closed-state reason at this public boundary.
+>           assert answer.verdict.reason_codes == (code,)
+E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,)
+E             
+E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,
+E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               )
+
+tests/unit/risk/test_engine_budget_controls.py:329: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-hard]
+1 failed in 0.27s

@@ -1,0 +1,57 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_stop_and_take_profit_equalities_are_reported_with_other_early_failures[100-100-99-100-RISK.TAKE_PROFIT_WRONG_SIDE] _
+
+price = '100', mark = '100', stop = '99', tp = '100'
+code = <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>
+
+    @pytest.mark.parametrize(
+        ("price", "mark", "stop", "tp", "code"),
+        [
+            ("100", "101", "100", None, RiskCode.STOP_WRONG_SIDE),
+            ("101", "100", "100", None, RiskCode.STOP_ALREADY_CROSSED),
+            ("100", "100", "99", "100", RiskCode.TAKE_PROFIT_WRONG_SIDE),
+        ],
+    )
+    def test_stop_and_take_profit_equalities_are_reported_with_other_early_failures(
+        price: str, mark: str, stop: str, tp: str | None, code: RiskCode
+    ) -> None:
+        # M02-003..005: a stale intent must not hide the independent geometry
+        # violation. A later duplicate stop check cannot restore the omitted code.
+        case = _intent(
+            _case(),
+            entry_price=price,
+            created_utc_ns=0,
+            protection={
+                "stop": {"trigger_price": stop, "working_type": "MARK_PRICE"},
+                "take_profits": []
+                if tp is None
+                else [{"trigger_price": tp, "fraction_of_position": "0.5"}],
+                "trailing": None,
+            },
+        )
+        intent, inputs, limits, state, derived, policy = case
+        market = inputs.markets[0]
+        assert market.mark is not None
+        market = market.model_copy(
+            update={
+                "mark": market.mark.model_copy(update={"mark_price": D(mark), "index_price": D(mark)})
+            }
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+>       assert answer.verdict.reason_codes == catalogue_order((RiskCode.STALE_INTENT, code))
+E       AssertionError: assert (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,) == (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>)
+E         
+E         Right contains one more item: <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>
+E         
+E         Full diff:
+E           (
+E               <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,
+E         -     <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>,
+E           )
+
+tests/unit/risk/test_engine_boundaries.py:84: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures[100-100-99-100-RISK.TAKE_PROFIT_WRONG_SIDE]
+1 failed, 2 passed in 0.30s

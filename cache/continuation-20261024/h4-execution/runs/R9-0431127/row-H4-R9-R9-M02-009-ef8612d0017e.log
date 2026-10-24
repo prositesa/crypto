@@ -1,0 +1,33 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[5-True] __
+
+leverage = 5, allowed = True
+
+    @pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (6, False)])
+    def test_flat_setting_leverage_range_includes_one_and_its_exact_maximum(
+        leverage: int, *, allowed: bool
+    ) -> None:
+        intent, inputs, limits, _, _, _ = _case()
+        codes = check_setting_change(
+            inputs,
+            limits,
+            key=intent.instrument_key,
+            leverage=leverage,
+            margin_type=MarginType.ISOLATED,
+        )
+>       assert codes == (() if allowed else (RiskCode.LIMIT_LEVERAGE,))
+E       AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()
+E         
+E         Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>
+E         
+E         Full diff:
+E         - ()
+E         + (
+E         +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,
+E         + )
+
+tests/unit/risk/test_engine_boundaries.py:150: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[5-True]
+1 failed, 2 passed in 0.32s

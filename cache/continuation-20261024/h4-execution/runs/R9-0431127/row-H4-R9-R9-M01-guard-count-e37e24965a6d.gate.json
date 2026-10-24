@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_headroom_discrete_counts_canary_and_fast_budget_are_independent",
+   "kind": "failed",
+   "fingerprint": "1634c8af53de002eb3d0ba5b17311097c4c14b41505427b51e16a3050e6e5f08",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=0, canary_positions_remaining=2).allowed",
+    "E        +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=0, canary_positions_remaining=2) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal('20'), total_usd=Decimal('30'), fast_venue_usd=Decimal('10'), fast_total_usd",
+    "E        +      where FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal('20'), total_usd=Decimal('30'), fast_venue_usd=Decimal('10'), fast_total_usd=Decimal('20'), fence_margin=Decimal('0.02'), reserved_risk_usd=Decimal('1'), reserved_fast_usd=Decimal('1'), is_fast=False, open_count=10, open_count_max=10, reserved_new_positions=0,"
+   ]
+  }
+ ],
+ "skips": {}
+}

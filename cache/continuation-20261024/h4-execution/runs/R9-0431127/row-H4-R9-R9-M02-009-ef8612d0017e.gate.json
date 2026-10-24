@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[5-True]",
+   "kind": "failed",
+   "fingerprint": "7867f2264d8993e049fb2b050d05423c02a1b6ba0b54d5876f2759deacf6a929",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()",
+    "E",
+    "E         Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>",
+    "E",
+    "E         Full diff:",
+    "E         - ()",
+    "E         + (",
+    "E         +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,",
+    "E         + )"
+   ]
+  }
+ ],
+ "skips": {}
+}

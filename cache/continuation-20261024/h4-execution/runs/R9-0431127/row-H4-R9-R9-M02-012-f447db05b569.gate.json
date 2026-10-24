@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[101-100-RISK.STOP_ALREADY_CROSSED]",
+   "kind": "failed",
+   "fingerprint": "023fb86bc2faa04f66445d808bfcd45074b78fe7f5a6c6bb5d80423036a92669",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>,",
+    "E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

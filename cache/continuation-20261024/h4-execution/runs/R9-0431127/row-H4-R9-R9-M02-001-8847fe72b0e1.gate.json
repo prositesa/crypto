@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-drawdown-hard]",
+   "kind": "failed",
+   "fingerprint": "7425245c834aa1d5390251a69a8d8bcd160705c653278da0a76cc6184ff21c1f",
+   "lines": [
+    "E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,)",
+    "E",
+    "E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             -     <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,",
+    "E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E               )"
+   ]
+  }
+ ],
+ "skips": {}
+}

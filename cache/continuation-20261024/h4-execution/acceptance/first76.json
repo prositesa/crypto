@@ -1,0 +1,1030 @@
+{
+  "status": "ROOT_ACCEPTED_BOUNDED_H4_FIRST76",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_files": 1257,
+  "own20_new_requirement_evidence": "20 distinct new risk-critical actual assertion kills; source novelty review c1dbf507 and independent runtime013d7949 closed",
+  "total_accepted": 76,
+  "packs": [
+    {
+      "label": "OWN20-0431127",
+      "accepted": 20,
+      "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+      "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\own20\\mv14-runtime-review.json",
+      "review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "launcher_log_sha256": "f2c01033f05f59d6070d264fd107b4eb9f1fe8b8c89119e7b288150641f3b28f"
+    },
+    {
+      "label": "R10-0431127",
+      "accepted": 56,
+      "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+      "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r10-reviewed\\handoff-runtime-review.json",
+      "review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "launcher_log_sha256": "196d0cf401784323e1ce9652b5f394b4bb6f514ad91eea094715f2c4d691edf4"
+    }
+  ],
+  "kill_table": [
+    {
+      "id": "H4-OWN-01",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "8317ed45256d9e9baf395d13989c25b7ca753e2f01856d559d9eabb00b00473b",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-01-f8a2834c0d19.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-02",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "5a9dee70cbaff7d31096b32c03cd436998b13d80ad3bbd335c280e5deab504b6",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-02-0a384d52a2b2.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-03",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "42047899f3ddb0de77cf17164c8d2bd80a8be7b75aeba8aedbff12fc7bac8003",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-03-6c298d0260e6.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-04",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "37f710e4a03a028de609f45212224107601453322fc5019e2b2c1f711496e933",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[working]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-04-2556490d7bbc.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-05",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "3a9e7a08ff388f319c10768771cc3c228928ee8c75abacab7973285cdfdc64e4",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-05-ffddd7e8196e.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-06",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "093f395e425d47ffe4746965faf10f5ed73f5bddb84e77beb774c3706675d6bf",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-06-357fd445bfd0.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-07",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "c9f4cddd95dc701db116ca5e61355f188bc4f52320473491d436f45b87f325cb",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-07-f7bb66893bb9.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-09",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "d1146df5df90c666447c8054baf16d30a63103b936347729f4139ee6163de6c9",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-09-e4d43ebf8f4d.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-10",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "faaa4fd10ad24dd01e91578d4c6e24d961e72b302d208ddf433634f358e7ae8f",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-10-0598da0b157a.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-11",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "5b25b86921c583204878ba0153b8e0c932133245692d9a834b392dd3c8cee341",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-11-3a6a5f6a15bc.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-12",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "91fde0750c3d424c2606a3001125d6043f9cd22fd2007de58cf78d564c7e49c0",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-12-ebc5fb09bf50.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-13",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "eb63050ce17cdd1f69a5090692022eaaf0ef2cdfa42e750ccbfb04c44e331450",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-13-f8964b0f5f45.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-14",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "d227aaba32ab784ed524f12a97caa23ffb0d49a316c8681da41676d0e44db51a",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-14-807ed9d93831.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-15",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "750fb95b5f16e6dd1ab5f49c329e1c92f70f87d1194c301059624b1f9e3b278a",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-15-e19b10bb047f.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-16",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "9e8249f14d30dd850ee74a06785027e696b7e8fecdd04bda86baab9eccc6d424",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-16-3f7432d753fc.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-17",
+      "path": "src/trader_domain/risk_book.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "f2efd40181db1a285b4461e81891030737ee8baa3cbda5563e2ddb310c4f1140",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-17-79603a19b55b.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-21",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "48e49c5a9438b68275bce6fc1e083ffd4cf448a790126250e542c5cb417da742",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-21-ce99b4f08cad.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-22",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "68ddd575949c4129c67ccfde9bb48b4670fb4502b45f0e0c73f5a2be6b0d9a88",
+      "primary_nodes": [
+        "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-22-b081b373d3e3.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-23",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "cd4a0a8d1c54c95a83b0eb0f7b10565d707a31f0dcd8801e59fb453f1ae48c5f",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-23-1aaeabc0685c.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-OWN-24",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "a11f0423abd1b59527f40f43b92c1254d3a07ee8bb7aa1ef477f8559f0944d81",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-24-65da64682b93.log",
+      "peer_review_sha256": "013d7949128078123193d5420840b3b7634c7173803c46b33099b318193f4922",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M30-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "adb38bb07c576e934054383b33e3ada183c7706a4bf1f74eeeeda1de37834e8e",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M30-V-7c0036d710f5.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M31-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "e75bbebcb6479cebb0d1471020676dae13829c764da5c51c0e6c6b1bef39585c",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M31-V-04918ff7bbf0.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M32-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "0e0759977be5ade37166008f2a50fd8be4a9d74ea189abe15674114aa182ddc8",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M32-E-a59fe952a71f.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M32-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "43dbb6753ba7e9849d8ab36fad6192dd40664d6913fa7ba1ce913d38cb41c636",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M32-V-fe3a8fa7ee4e.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M33-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "bbeb4fbf4753827b3a6b910c5d7bd95531af81a2f16a60c391a5f7905e537b2d",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M33-E-cc295e064131.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M33-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "abd04f75d68c708f5ef43e4ea43a0b79c6aa84b2e148240d2f722b8fcb472cbb",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample",
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M33-V-5ed238e2ef47.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M34-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "62c0e1bc3ce877c65c9236a980d6953f290eeb738ccdc996f8a384b43e12a89d",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M34-V-1708c68ad916.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M35-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "e018e84450a39aa659874bdb55a57fc2772c21bda439d925dc4c6cea73364896",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M35-E-a9209448f19f.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M35-GLOBAL-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "499c66513d90d567d5ec2926b108aaca2274df0af1cc246f71a97be740f3b11d",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim",
+        "tests/unit/risk/test_engine_gates.py::test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M35-GLOBAL-E-689c67fa395b.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M36-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "c552e500991791286d50ef90c49060b1f94113537c82a1ef21e45204b14907b2",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M36-E-69a2ac201dfb.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M37-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "8b09823487b4fb084dd8c5e61a91f8a7533aa92883fa34a4f2cc7b170a030168",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M37-E-1e4275113f1f.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M43-SCHEMA",
+      "path": "src/trader_domain/risk_inputs.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "mutant_sha256": "6629c634160fa41b40f3f908f4bad02ceeb164dc5a30e351e9ff59cd9a5247d4",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M43-SCHEMA-516f4f9d97b8.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M90-CODES",
+      "path": "src/trader_domain/risk_codes.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+      "mutant_sha256": "263afa59c631c98b4bec922cc0bb882dbf644eb19b22204b614fe621ccc4e0e1",
+      "primary_nodes": [
+        "tests/unit/risk/test_reason_codes.py::test_c5_the_order_is_deterministic"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M90-CODES-8b74be3dbd8b.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M91-CLOCK",
+      "path": "src/trader_domain/risk_verdict.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "mutant_sha256": "915667b46a4edf6253329772e1b924111c35a9f7996b0a03d23f097924984327",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M91-CLOCK-cc30e9c0d7ae.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M91-UUID",
+      "path": "src/trader_domain/risk_verdict.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "mutant_sha256": "40f3c368019d0b350926255fa2f1aa65616110b6a75d0119dee733e09e6d0f1b",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M91-UUID-592a78a1a02c.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M92-RECORD",
+      "path": "src/trader_domain/risk_verdict.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "mutant_sha256": "85e8dc3d174a08eac52ae493d3eaf0c5a4f1ffefa3be11ee589a8c026b637703",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M92-RECORD-7426aaf1a6ea.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-M93-MONEY",
+      "path": "src/trader_domain/risk_records.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "mutant_sha256": "ee58cf5395ff38b41b6c3b710d9ca2333d42f009c67bbbf8285d80a38cc08754",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text",
+        "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M93-MONEY-a2fac54254d5.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-HELD-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "fa5d3b7f00b0869afc76641591bc415d20e1c3ad0f46b8194907ee09d262605d",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-HELD-V-f38c23bae48a.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-HELD-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "ec1a4da44b77667d46d6807438e67141fa606998ca28ab7bb646db751ecce2f8",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-HELD-E-30b916719aea.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-DELIVERY-CLOCK-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "7300a99c6f324abcd9d95dc3d0c511afc7fb39ac829f3a27c5178b2e6eac4273",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-DELIVERY-CLOCK-E-e5f587825e21.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-FUTURE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "c3903de18a803c502dcc085089be8290cea517d825a0d331b5f646fd34f784ab",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-FUTURE-E-35286255ce39.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-FUTURE-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "8e09cef7e0f51c9c3d4357d8fd84bddb8110825f0c6de72f60fcd2351816dcd7",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+        "tests/unit/risk/test_verify_gates.py::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-FUTURE-V-e560f88ba0e3.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-QUALITY-EQUALITY-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "7dc37672e54e7529869b2c3b0b072b9491dddfab2d98f2c91de649ab5f5bf351",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-QUALITY-EQUALITY-E-b70d98d38a54.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-SESSION-EQUALITY-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "8c76f1a0c3d7912f62fecdc793a955d957f2be978fc4d49c3ba25c36ea3c491b",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_family_gates.py::test_preclose_cutoff_has_a_real_open_session_positive_control",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-SESSION-EQUALITY-E-dc4d123b0304.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-SESSION-GAP-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "42424abe0264949f1c5c611fa25472d5698328534f3923b042c92673ee823783",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-SESSION-GAP-E-84f986293bd4.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-SESSION-UNKNOWN-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "347be6ee37022ec362901a104a7d675882a2fe4c4ccd1e4cce738504f2be5266",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_family_gates.py::test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-SESSION-UNKNOWN-E-bee006eb4b8e.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-SESSION-EQUALITY-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "75f203b651eb878c7bedab2b8d939bf7ea8fc986a17bf70ecb21358e6700b9f5",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-SESSION-EQUALITY-V-5a0f7fc9756b.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-VIRTUAL-DAILY-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "616007d014595554cb47d9845317d8646053cabd238d5778ee5e7bdcba7b95be",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-VIRTUAL-DAILY-V-8fd96a949f40.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-VIRTUAL-TOTAL-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "79d59bad26dab65a84ac3d9c32ab6061ce677e0ff1de62afb7b0d49a48dc4b56",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-VIRTUAL-TOTAL-V-e61277898e4a.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-INTEGRITY-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "4627bd88dd56035001f87542b8bd8a76b817de89980bfda9192f7139bd8b5c46",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-INTEGRITY-V-b984af1fce30.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-SOURCE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "6335968cbe0139e89a0f55944eab1a7d0e59001e0488d7f1014a3f5d21e2cef7",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-SOURCE-E-5a1d05a4321e.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-CANARY-UNAVAILABLE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "473b65fdf09ae002f0c84e51379098fe1f37b64a15b17ed8716aea1a6fa29d24",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-CANARY-UNAVAILABLE-E-ab613927f44a.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-CANARY-PAUSE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "fde387c7bd0b9248eed0dc64674c2edf0732c3fc25bca9bfb6552cfb08d1464b",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-CANARY-PAUSE-E-68fe53166124.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-P5-GLOBAL-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "0976248891fe9d55430a078ffaa673756be5b77752d39fb9cbfbeb3848df75e2",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_p5_unknown_permission_is_still_a_local_candidate_veto"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-P5-GLOBAL-E-7f7e1fb0e1ed.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-P5-GLOBAL-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "f66acbb96e478b661f925ec080f9e8a6a848b97fa37a9a055c1b9d22d91ca7f0",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-P5-GLOBAL-V-f09234970eb5.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-POLICY-GATES-HASH",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "62453a323303821fc178762f0507d7e71196a180c362d5a993fde53185da074f",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-POLICY-GATES-HASH-920a0f47e385.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-POLICY-ORIGIN-HASH",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "26db52c1f6c7f971e9075847e8d563cf4b549793ab2e367f0f0b6f99e57e0da7",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-POLICY-ORIGIN-HASH-8708e0005ba5.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-BRAKE-DEDUP",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "cad03d12fae4a71a192c06183d4869f696ad95ca7259fc59a60f89e4c469de32",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-BRAKE-DEDUP-44fed93def7e.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-BRAKE-TIE",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "5301075f3036c625a687da430946dd932784797c8f3c2917d097074c486d4c26",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-BRAKE-TIE-1d06a701aee4.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "normal-form-only"
+    },
+    {
+      "id": "H4-R10-R10-INPUT-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "mutant_sha256": "7140356f332117c1d931c89f9257787d16aa0e4495947fcd58a8dcad5bb20618",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-INPUT-ORDER-f151e18d2c8a.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-POSITION-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "mutant_sha256": "7da1c8ac2cc10ff9c2f835cfcef83204bb8c6772ef52d49ebb0462ceec2eb596",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-POSITION-ORDER-54b977ed8c68.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-ACCOUNT-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "mutant_sha256": "64b968a0dd6473338e8c09fba1b0701a7204e44d45a82eac9e5ea15844701230",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-ACCOUNT-ORDER-728127c0ec64.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-RESERVATION-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "mutant_sha256": "5f0c75c0dc303f6e6f85874ce1db5b70e5bfe0bca77eb24624b17d4a6fdac33e",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-RESERVATION-ORDER-40c3d0202730.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-DERIVED-ORDER",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "d559abc6f88aeb5fac31e08cbe2a55e5de9ea6ae50e8a0aeffecd44deaff8529",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-DERIVED-ORDER-6a75a5c1a8c3.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-EXTERNAL-HASH",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "b73d94bc940249f0d6274a380a6c72715fe63b82ad42b992e7c31810dc814dba",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-EXTERNAL-HASH-86f2f7176729.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-INTERNAL-HASH",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "139f6a9f6fa710669fcdfb506bfc4834946caab541a34940f7acef0bbc5d0dd8",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-INTERNAL-HASH-b1c27aaa10cc.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-CANONICAL-BYTES",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "d8fc5ad40555265a23278c3175b7037e1d3ee0c0b2e12c8d098dbc239561fbbf",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-CANONICAL-BYTES-dbcc35216ec4.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-NESTED-INTEGRITY",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "341240a57f0601f95fb48f3c41ffdb025fd32d8fd82745e1405f1f952cd62e38",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-NESTED-INTEGRITY-ffdf16fd7cd3.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-PRESTATE",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "3ccd72ec34e67f16f33fa0a9b5fb69e0f1dde1a9527d0b3b32fd16c2527394a3",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-PRESTATE-8096b781000b.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-READINGS",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "1ae5e0cf0eefb6b530b14cd6a9f327323a05a52a9ca44e21d341af94f88acf0b",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-READINGS-408c7bf159f2.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-SCENARIO-REFERENCE",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "3fe7507a92062d5e32ea3e6d320edd77c4796767c5a08e1e017191d4eab74a57",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-SCENARIO-REFERENCE-753b41a78830.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D7-METHOD-KEYSET",
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "mutant_sha256": "bf2bffdc8eced74f5984f9cfa5108dece81a33fba23efab2109bbfecc40055e5",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D7-METHOD-KEYSET-59e564f43828.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D4-TP-SHARE-SUM",
+      "path": "src/trader_domain/risk_intent.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "mutant_sha256": "a3dadffebfda79a70781f30cb242e75d456d70d846d7b0b2a3ffc90b57d3555e",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D4-TP-SHARE-SUM-1be4d5c87627.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D4-TP-QUANTITY-SUM",
+      "path": "src/trader_domain/risk_verdict.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "mutant_sha256": "102c358dcd220812773c1c53b12e6fc628f955a0d2f48dcee6edf224253b01a2",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D4-TP-QUANTITY-SUM-36960e7a6bde.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D4-INVERSE-ABS",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "49cea030ab9ac6785921bed10f0141d1920523638003ff687551d308032c5edd",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D4-INVERSE-ABS-b38639f48347.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    },
+    {
+      "id": "H4-R10-R10-D2-CLUSTER-MEMBERS",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "ACCEPTED_CAUSAL_H4_KILL",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "b43c24aca731bb19fbbe04ffaf5d660bb22ca4a025542fd823fde23438f4cb96",
+      "primary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-D2-CLUSTER-MEMBERS-4706c934eb69.log",
+      "peer_review_sha256": "61da845473d19125cd6e5336bc8b1b91ddc4f2d0212cbf974f15e6ddd95588c9",
+      "scope_limit": "actual named assertion contract; no invented unsafe-approval claim"
+    }
+  ],
+  "H4_full_acceptance": false,
+  "phase_acceptance": false,
+  "remaining": "Every other required task list/reapplication, explicit blocked/equivalent decisions, full kill table and H4 gate; then final V/SI1/production facts/user checks/approval."
+}

@@ -1,0 +1,1752 @@
+{
+  "H4_full_acceptance": false,
+  "M0_8_four_spellings": "Four distinct complete payloads, one original M0-8 obligation; retain original catalogue/rowindex lineage on all4. Not4originalobligations.",
+  "acceptance_credit_granted_by_proposal": 0,
+  "actual_physical_trials": 16,
+  "dedup": "Complete normalized sorted (path,mutant_sha256) tuples for all parent956 including targets[] composites, then all16. Zero duplicates; no own20extra or changed metadata credit.",
+  "late_scope_import_ids": [
+    "H4-MV0-M0-5",
+    "H4-MV0-M0-6"
+  ],
+  "late_scope_import_proof": {
+    "path": ".cache\\continuation-20261024\\h4-execution\\packs\\mv01-proposal\\metadata-overlay-v2\\actual-scope-import-proof.json",
+    "qualification": "Actual final sys.modules path/hash plus exact before/afterfile and original frozen test direct import, not configure-time preload. Original source_text metadata retained, cataloguebad3 unchanged. Root per-row qualification required; no rerun.",
+    "sha256": "b0979bb38495a73873681c8cb7bdb4db9e6560ab1bbf951ea18d59fc67981ccb"
+  },
+  "manual_candidates": {
+    "H4-MV1-M1-1": {
+      "actual_API_regression": "Mutation in RiskInputs._one_per_instrument_and_venue at source2051 changes spec.key to spec.symbol. Native RiskInputs constructor raises pydantic ValidationError(an instrument repeats) during test call; a valid coexistence input is rejected.",
+      "not_claimed": "No later equality/hash assertion completion or unsafe-trade approval alleged.",
+      "source_trace_qualification": "Actual native traceback shows test_venue_inputs.py96 -> input_support.py548 RiskInputs constructor -> wrapped pydantic error. It does NOT expose the inner _distinct frame; mapping to exact edited2051/_distinct370-375 comes from sealed source/application and actual mutated-module origins, not an invented trace.",
+      "valid_fixture": "Original native named test constructs USD_M BTCUSDT, BYBIT_LINEAR BTCUSDT and OKX BTC-USDT-SWAP with native per-venue fee/market/bracket builders. Distinct InstrumentKeys legitimately share BTCUSDT text. Baseline/restored same named test GREEN."
+    },
+    "H4-MV1-M1-4": {
+      "actual_API_regression": "Mutation InstrumentRiskSpec._segment_problems replaces get+explicitmissingrule with direct subscript. Native trace test_venue_inputs.py269 -> input_support.py229 -> risk_inputs.py551 _consistent -> mutated559 _SEGMENT_RULES[self.venue] -> KeyError(OKX_SWAP).",
+      "not_claimed": "No import/setup/collection fault, no generic KeyError whitelist, no later segment_families/synthetic/Bybit assertions completed after the exception.",
+      "valid_fixture": "Original native named negative removes only OKX entry from _SEGMENT_RULES with monkeypatch, then make_okx_spec. Declared API must refuse with ValidationError matching no instrument rule, never raw lookup KeyError. Baseline/restored GREEN."
+    }
+  },
+  "manual_required_failure_signatures": {
+    "H4-MV1-M1-1": [
+      {
+        "actual_assertion": false,
+        "exception_type": "ValidationError",
+        "longrepr_sha256": "b7d346df5c6e4552da030727e25d40d55fb0a2c5e07c7574580a57f672598ab1",
+        "message_sha256": "3705308c2622a95c11dfe2b6b2550b9db3d1faf7b475aa931dead01dce101e13",
+        "nodeid": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+        "when": "call"
+      }
+    ],
+    "H4-MV1-M1-4": [
+      {
+        "actual_assertion": false,
+        "exception_type": "KeyError",
+        "longrepr_sha256": "22b5408d17185b63d1e439407efe5a71f201e5e0d39f5d97ae064f3cb4ce8714",
+        "message_sha256": "57fc427d4cf0e62766679efddfae076d97951d7a16071b585b489aeb8a2becf9",
+        "nodeid": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error",
+        "when": "call"
+      }
+    ]
+  },
+  "original_obligations": 13,
+  "original_task_obligation_counts": {
+    "MV0": 8,
+    "MV1": 5
+  },
+  "packs": [
+    {
+      "baseline_groups": 12,
+      "label": "MV01-12-CEF",
+      "launcher_exit": 3,
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "physical_trials": 12,
+      "raw_summary": {
+        "INFRA": 2,
+        "KILLED_CANDIDATE": 10
+      },
+      "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "source_private_full_restore": true
+    },
+    {
+      "baseline_groups": 1,
+      "label": "MV0-M08-FOUR-SPELLINGS-CEF",
+      "launcher_exit": 0,
+      "peer_review_sha256": "bb66d0560920cb54b97bf0ae5dca6364ef503ba0717036788c0376e21d1d3f58",
+      "physical_trials": 4,
+      "raw_summary": {
+        "KILLED_CANDIDATE": 4
+      },
+      "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "source_private_full_restore": true
+    }
+  ],
+  "parent": ".cache\\continuation-20261024\\h4-execution\\acceptance\\first956.json",
+  "parent_sha256": "6f3e01e221de5a999e1d969dc871c5ca76bd5a682a2272fab6f3d2e1c43094a1",
+  "parent_total": 956,
+  "phase_acceptance": false,
+  "pinned_inputs": {
+    ".cache\\continuation-20261024\\h4-execution\\acceptance\\first956.json": "6f3e01e221de5a999e1d969dc871c5ca76bd5a682a2272fab6f3d2e1c43094a1",
+    ".cache\\continuation-20261024\\h4-execution\\launchers\\MV0-M08-FOUR-SPELLINGS-CEF-result.json": "871e4b15a3bfabab6720d886d0164a3ddb1829ee9839d8b80247853c331b5170",
+    ".cache\\continuation-20261024\\h4-execution\\launchers\\MV01-12-CEF-result.json": "59dd3153e696f1be9a6c09f8f0a8794a450d94e712901c46fd84032fcf21eba8",
+    ".cache\\continuation-20261024\\h4-execution\\packs\\mv0-m08-four-spellings-cef\\catalogue.json": "6eedea737b17a046ad6fe1be7d9a6323ce214cb67f2e1e596e332a3439f87bd9",
+    ".cache\\continuation-20261024\\h4-execution\\packs\\mv0-m08-four-spellings-cef\\handoff-runtime-review.json": "bb66d0560920cb54b97bf0ae5dca6364ef503ba0717036788c0376e21d1d3f58",
+    ".cache\\continuation-20261024\\h4-execution\\packs\\mv01-12-cef\\catalogue.json": "9bc7bcc8fc1ff4c5c6d28ef523a22630db2e1e47f58e4ccbbba8113f0ee5a4a9",
+    ".cache\\continuation-20261024\\h4-execution\\packs\\mv01-12-cef\\handoff-runtime-review.json": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+    ".cache\\continuation-20261024\\h4-execution\\packs\\mv01-proposal\\catalogue.json": "bad3cf6b7ef016824e6b25ebc89cabfe9b8971b956b4f310d7daf2f72165ff88",
+    ".cache\\continuation-20261024\\h4-execution\\packs\\mv01-proposal\\metadata-overlay-v2\\actual-scope-import-proof.json": "b0979bb38495a73873681c8cb7bdb4db9e6560ab1bbf951ea18d59fc67981ccb",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\backups\\933bde11fb46350413fb035722c56a0cfe3656aa184ff4658154ffad379a0208.absence.json": "933bde11fb46350413fb035722c56a0cfe3656aa184ff4658154ffad379a0208",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\baseline-9b747242c9ecf4ff6e11825d.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\baseline-9b747242c9ecf4ff6e11825d.imports.json": "aa6937fa0a201d070ac7fe5a2d1c8a3cb39acfc0d45540f986298020eed8437a",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\baseline-9b747242c9ecf4ff6e11825d.log": "338743c28809a8ea1a6b553211dd350d95af4e29c4f6afcb90584a4fabe5ef98",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\baseline-9b747242c9ecf4ff6e11825d.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\baseline-9b747242c9ecf4ff6e11825d.xml": "3fbbb87576bd4a15ecf776b0981ebe722d51551118c9dc59cbcb0da3ea2b3414",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\host-request.json": "30b25c7537a00336a6fa849e1cfeb4fe3430d6b0ac0d9ddeca4f75ea7971edd8",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\host-result.json": "eddabab69fa70c81e0794a07a37278fb037db8f58bd2d8d8280ab818b0821d17",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\results.json": "3825f543cf4083d2c341d027d77394366f973f5a45e494028a1b6032caba3bbc",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.imports.json": "0eea99306dbb5261aa7c0cdf9f186e2c87a3147736b2f310d83013582c2f6bd0",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.log": "d008c937657ca233aa7f8362477e98ebbae7c36b088e698e49730b1c88db0708",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.xml": "e0f46f074a302f860e383e5992149cc9289234c9771d52871c579030471ee763",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f.imports.json": "e7fefc903e431056d9f6d5c535fa2191ae6bbb5061030f560af03baf92a3b50a",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f.log": "94ff23f1b9e6d95cbf4d2e8f8e3f75cfc15c18e9f21210f5129e9dc545f24e02",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f.recovery.json": "efd500f8b07bb07e06e17f3f4ebe53d84a4935fd3f72070cc0598fbaa50c74f8",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f.request.json": "7d98c91a5936d95e57f6594725c002a03257a78936d590d830de8b8f957aea05",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f.xml": "afc644e2da55f89412324c974e647b43ca83b48de3fc6e36e02e566244db6971",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.imports.json": "b218c2753d45cf0e9736146d67875fada76776316281b8eb4f577ec7e1982f7c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.log": "c67fe30f8f8f8ae09ea15e10be47e3e23e52194c8cca774be49fc984c6c2c5d9",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.xml": "9b0d3d63da14be50748b75aa76496210720641ebd590abd55e14ab85e06cfed0",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c.imports.json": "a4c0e71c62e64b9209ec3e69bf5844eed874ce7005c9147a8c7399d433374f9d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c.log": "b3a092953f176ff370d122fb9d7d77dc18d33bf4a50b23c3f16e913fa3c9431d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c.recovery.json": "9e9fbbc20edad5f5b2ec2f3dc9361bbbf1f3b7f6b11117959037f902512a1811",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c.request.json": "2a1a33fb47dc6cffcadc09b5442133e6fd766b168f202ef5dc921dc94c7d8efa",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c.xml": "ef9673ac661f38e9e0087cf9210d96ffd76fe1a7b786a4d15bbcc0140c7784cc",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921-restored.imports.json": "68db73daf2326bc7b8c717f6690a59448a0ca15cd62d0d48468b768a2b1c0e0e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921-restored.log": "c67fe30f8f8f8ae09ea15e10be47e3e23e52194c8cca774be49fc984c6c2c5d9",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921-restored.xml": "70b6f4e846c7e8a3b37de9534b5657a7f51c53981671985d58a29baf91a02e10",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921.imports.json": "356f92b056b57bb20a9cab585bf102f1845722262ef27965ab3a6fc6ed9f9a4a",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921.log": "9fbc917de3570b6324c5b204fd9ec4d85dcfe40da302398e8ad545cb4064ec75",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921.recovery.json": "23cdf0c48ffb61a8f6ac901e5428c3f9c0937f7c85e712cf5782e594c3ff42a1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921.request.json": "31f0f9e7538d20be07f9cc2351d0bf51388837c1da46c097b9b5f5bdda9fe6d6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921.xml": "84b739aa0f2b85a5fdd887a2a326b6619fa3c10454691d9c33033c043faa5c33",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.imports.json": "b291bf9e59fc1c443b5f8793c9dcbf6cfaa56d41eeb196be446066467939c578",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.log": "2d44ec222af3536449ccbad4439ca0e6fb4a22c900af8b2454e70f4a50a6e38b",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.xml": "f7f1d4121082192080825bc8e4bab72669158925076082f88abc9aef1f8a4e3c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e.imports.json": "7cfcd239021c7fd2fb6862980abfc0eece3ed5345615c0b278395ab22ff2bc19",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e.log": "32a9d7032eb30ffbcf49e2ee71befc05714884c8e41a8c7687fd02ecf5b70fb3",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e.recovery.json": "3a4ca9c7fadea75def6d1e082ea1b48c85eda84be6f79d090260938ecb24c496",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e.request.json": "e0790a41dc98cfb691d68fdc998cc2f1da58285c27631f1fc3435c2a7a79f18c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e.xml": "fe094eac0ba5c7a09320a614efbd3d9a0aa854825f28b54819bff848df3368db",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-3316e6ad524eab2a59410e77.gate.json": "71fadf50af4eb604867a08a68bb1610a0bd08032ede092353d50df7b4042dc5e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-3316e6ad524eab2a59410e77.imports.json": "d94729f535d40fa3c23789e6ba0db9818bc2795663157f174c313b742e1c29ad",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-3316e6ad524eab2a59410e77.log": "c77b20d64289b86c995a30c3e8723255b1692bc9b8945d778bfc895876ebff6d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-3316e6ad524eab2a59410e77.request.json": "5df2353890379d6f8e4ea1c19eb7c9bb778f4ce1c1f419b5937d876f8c888bd4",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-3316e6ad524eab2a59410e77.xml": "53cb6093ca0eeb98e653738e6b3239d0784ae73931d34ce2272797fbd144a85d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-368ac754eff9bee51ea50b6f.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-368ac754eff9bee51ea50b6f.imports.json": "44a1582260b0d5a7ae485cb0be29bf85c49550c5f6a26e74a5574f52cd0cb7f8",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-368ac754eff9bee51ea50b6f.log": "ea1e061c27e6d298c1d2880db333e777f6b97cea348da885a5aca09ce6f354a2",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-368ac754eff9bee51ea50b6f.request.json": "b58a9b9c96c45d63a44c522a9ad1410ca63629b83b604c00aa903f4b970f8b92",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-368ac754eff9bee51ea50b6f.xml": "6b610ae94fdec116cb29d92c7af8cba81c7f54cd8b298eebe0b528f16adda290",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-5640f11b76e55dd9b20155f2.gate.json": "4484261d5e3813ae12d6a36a0e5129e625855bc900c10e7a1f92ff6471b83bb7",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-5640f11b76e55dd9b20155f2.imports.json": "281b0651f0ca5e9a6125c11b3001e67951ba32a5f104019af65425565cd07be8",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-5640f11b76e55dd9b20155f2.log": "9b1313cb25793db354216293e19ab0d6dddd3c94213bcd8d91d19fea9e29ad19",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-5640f11b76e55dd9b20155f2.request.json": "316bc022491a5dc388c29c7bafa433b85c1172639f3ad91e5f71a5c374baefdb",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-5640f11b76e55dd9b20155f2.xml": "88d5d3255d4a3118f67a0475054b6e9349dcdd2d5c151fcdf1973023db85bab9",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-7fd77700b97d4a8975858cc3.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-7fd77700b97d4a8975858cc3.imports.json": "fc026582b023065b698df785e9d84779f2f2a879c0f0084edac01a9a86d7a62c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-7fd77700b97d4a8975858cc3.log": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-7fd77700b97d4a8975858cc3.request.json": "6954814de5a9ff811da8191df5d6ee70b667f221619a72e194915bfa40fdf526",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-7fd77700b97d4a8975858cc3.xml": "a60385b83e5c6887705f9104c113e55ac45c92043f500acc3bf7d9369d72d45d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-85941f6c3dcba80301e0e33d.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-85941f6c3dcba80301e0e33d.imports.json": "8d35587f8d025079af8c651fe1b1412b3011f34314e5b3facb9904b723ffee5c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-85941f6c3dcba80301e0e33d.log": "0b7ede8c8682c95da8ee490cf24dab3160596fde2b4a9c8da2658980b3dec7fc",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-85941f6c3dcba80301e0e33d.request.json": "b12738ce0ea03ed07098ba91a2afd590f0e11a8acbe0aca0b6050a593b017e9c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-85941f6c3dcba80301e0e33d.xml": "825b5da6213900c1d2b03770bc7ce0e8253424891e2dce5cb77b89d13a9a8ff1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-985441bbb6caee91280d312b.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-985441bbb6caee91280d312b.imports.json": "8600146aee84bfe4362acb79beddfb679a780d740e0986130d333b71c26f5086",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-985441bbb6caee91280d312b.log": "ac03dc55bdc1ce87ab5a711fdf5a7d72d345e62c471c4cb4e9de283e03475f14",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-985441bbb6caee91280d312b.request.json": "4f5d0d7005cdb90054eb28e6c5dea56d0aa8b65cce97cd748a4997186320f4e9",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-985441bbb6caee91280d312b.xml": "58e67bdff5f566cb9b08f1ab77dcae2b7c8200f1191613cd3bbe6adc60703544",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-99eb3ced6e2dad20de877f95.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-99eb3ced6e2dad20de877f95.imports.json": "0a96f35e6a9a7261914790b9b76ee005517f21d9c79b412224153637044abc2b",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-99eb3ced6e2dad20de877f95.log": "79c6fcdea4341890f7bea4d591ad8c23b64d7c1960aaba80c1d1efc3bd75002d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-99eb3ced6e2dad20de877f95.request.json": "c4762b29e91284ccb5aadd88408f536e5a75f5c27fb467cb6180e8e1a35a6710",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-99eb3ced6e2dad20de877f95.xml": "02dde41f399033538cb2214695accfd79cc862ffc7a9859e29853f1fba390794",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-b642325d1c32a9ede9ecd716.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-b642325d1c32a9ede9ecd716.imports.json": "6948002bf919526b3fca88168d5a478bc0549c51007dd566993517bb9f425531",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-b642325d1c32a9ede9ecd716.log": "c304fbc9cb841a9cacc373cc580b3ad75a8714ecd79505c1e8ec817abb589769",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-b642325d1c32a9ede9ecd716.request.json": "1b511a47c8790eaef8e8c485cc89081434a36bd8a43f88d18a637d0b3092126e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-b642325d1c32a9ede9ecd716.xml": "53744584c6be04d5a6f255e3a375dfd7fdf4590029c14c154cb709d23498fbb1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-bfa5ee37c2b3c3ceba9b8693.gate.json": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-bfa5ee37c2b3c3ceba9b8693.imports.json": "92fa3130c83f7215f55008baf938ba6b2f12736aa46b45948964a0e5ab8c13d8",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-bfa5ee37c2b3c3ceba9b8693.log": "c7331c069370861d5353e74abe2e688eda9273fa03a4b5cb5e9fa85983f926d0",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-bfa5ee37c2b3c3ceba9b8693.request.json": "1a5f77b10acd212edc9995a378f7f2e2cc4e9ee267428ddc28ea37a5fd3b6cff",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-bfa5ee37c2b3c3ceba9b8693.xml": "35265d1fe3a47249b372b68cd0c2f22e276eb80315a977815e776be8b57e2afc",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-c7553d90fedcc9551b1dde37.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-c7553d90fedcc9551b1dde37.imports.json": "d89f1df76e57d47ad75e9d5f2077cb3fff56a196e0f137d495025ed212b33a2c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-c7553d90fedcc9551b1dde37.log": "3a6504404ab639ac8fe2940ac1654603c072a999c0ae65ca7ef9701ab97a0954",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-c7553d90fedcc9551b1dde37.request.json": "37aaa0b23c7d7335df2c5e6c8d7ae4e24a686472bb432dc762ca8e8427185a89",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-c7553d90fedcc9551b1dde37.xml": "0af7c7d93079758c93b040344be0e91a473566e69b5231322156e982c184762e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-ca8f63fd503a78931b118966.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-ca8f63fd503a78931b118966.imports.json": "657305e6bf112e8e3a9be77960cbb26494f70b72a710109967fb54500ea8fdbe",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-ca8f63fd503a78931b118966.log": "fc4efa05ec8ff7ed11c8f5fb2578bb82b5de5a8d34ed02c3e116981f5db95c2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-ca8f63fd503a78931b118966.request.json": "e16cd3cb50d4f8abbac91d44f8ca631c8a0efbc0525f248000d4a83e0a08da79",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-ca8f63fd503a78931b118966.xml": "ae34c37132047b312a3c2650192fe829f0e682b1b1821d06babfde16480d6c7e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-e44c98a778109e309e194604.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-e44c98a778109e309e194604.imports.json": "04b9997aea8c6aeb68662e73e19501a2b972ed15b39c9750e655a9f1405e0ec6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-e44c98a778109e309e194604.log": "3a6504404ab639ac8fe2940ac1654603c072a999c0ae65ca7ef9701ab97a0954",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-e44c98a778109e309e194604.request.json": "a00c9f52cd8205e9fb4f9fe15b93e1ae809910770baf50db214c2e9fd8f94775",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-e44c98a778109e309e194604.xml": "8add02a280c3e94664ba197220e62eed4e1879b12ef1bca09c6d19163a6fe154",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\host-request.json": "a636c17805abb084ed6f84da70fc69054a6b230e48e3a7e3b4d3825f4fa839b0",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\host-result.json": "849c8baa8e2b467553fe4c8fd4ec433c8cd30d3785195d73c50ec2d8eb6228ec",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\results.json": "fe2df615bfcbc3183af5dc6cd1691b261b057f247e81046360f869fbe6654fda",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e-restored.gate.json": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e-restored.imports.json": "21ed0f28db89fd4c094bc2ecafcfbdd96c36c08ecd960fe55e833e51bd7016f7",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e-restored.log": "d391ff9978cac46a1ed4676df3465c050c89911443564a343a57730b95c49dfd",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e-restored.request.json": "1a5f77b10acd212edc9995a378f7f2e2cc4e9ee267428ddc28ea37a5fd3b6cff",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e-restored.xml": "0f9286bad21d2545a6f05ddcb704c8d6f4cc2c43cfabc3b71fa017ddd9f31550",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e.gate.json": "5f22db8a4a4dc9b79ffc6f548f90e1ef8d165842d2b387de72149f1dac0d45e6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e.imports.json": "d5237879a0b08c3e32a8cc8138dc62f5e87332277c47af27a1f0a2edc6e3d0cc",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e.log": "5e12195078dd39c1e0059d9b51495df010e261e8a52ac39d30924297cd23b1b3",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e.request.json": "0512996540836bf858ef5e3f447b00d8e2bfc8f4a16e0e21693e43d9f93bc933",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e.xml": "4fd0f1530e42f432ef0101cb8887a7cb1c4aa126321693992b513d7d9a0ac5cb",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38-restored.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38-restored.imports.json": "eb8a5b858faad2667b25cd39778fe0e3402ace0320856bbbdcf2a34805759435",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38-restored.log": "e3184752be711e1a9894f4e87ac586c9888a5cebd407de809432fd27354b8bcc",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38-restored.request.json": "c4762b29e91284ccb5aadd88408f536e5a75f5c27fb467cb6180e8e1a35a6710",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38-restored.xml": "64aa3fd3faf3e9fa7983c3b48d6659a402c9c8081522dfe884b0c855a93e1e6d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38.gate.json": "ab8af37a92743141b477d5a859a4a21e9edfd4e0426bf673b492836e9b543624",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38.imports.json": "1fa5615242e7af5a20c32865423b08ab0ec7eadc397785ed1f6bd446813ce5c9",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38.log": "547f334621465e97b8aee65bbc4bd3b5e2e0fb474476930102d786d94b053477",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38.request.json": "bd3ab44bed9793f0840c263c26f81b2f94a26393a83c53fcf172160d13064b58",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38.xml": "8b498a1d196efcb33f8863261e5e6a8b41a1b7e1e61628ca231ec52681296247",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3-restored.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3-restored.imports.json": "426713f9ba031bbb143e5102788277855ddefc01f0f491c50cccbade11ce2738",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3-restored.log": "1cce3ba4edbd626a3afe9b79c68de56d985784bdc8b31bee3c1ee66bccaef9b9",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3-restored.request.json": "b58a9b9c96c45d63a44c522a9ad1410ca63629b83b604c00aa903f4b970f8b92",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3-restored.xml": "665b6a6e48414c2b81cfe278eccd73119eb26f0c9badf9790acfdd6cce6861ff",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3.gate.json": "e1f7933fb1fe7d612b6ca5ccb1d38b616a2e1122c96520f5fff3ba02de38cbd3",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3.imports.json": "6f502c2b72de2e24eb819050093768ac1cb121983285059054ce3131aa583881",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3.log": "46dc686505ed36a5fcb48f09e9e36325ca7b9013e8f149a7539dec9f9880ebf8",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3.request.json": "d360ecea544e66445f11e658664b0518a27db5c5f4617832b52ffea75695b32f",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3.xml": "28b4202cc270c76f73ed0d5e5e5464c9095ff11af291fa2c4914e4fe23b5bc07",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe-restored.gate.json": "71fadf50af4eb604867a08a68bb1610a0bd08032ede092353d50df7b4042dc5e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe-restored.imports.json": "ba15787e17da246a20713ee8df950843038a61b3f62175809641623a0f730c86",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe-restored.log": "c77b20d64289b86c995a30c3e8723255b1692bc9b8945d778bfc895876ebff6d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe-restored.request.json": "5df2353890379d6f8e4ea1c19eb7c9bb778f4ce1c1f419b5937d876f8c888bd4",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe-restored.xml": "7236dda75a7f0a3e79d32736a3338ab22cc793617e03171e2d7d7c2d76400170",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe.gate.json": "faa8680b9d6c4a39600e11f5bf4c05659ff849c870aca7b74e36c5e51c53e05d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe.imports.json": "31919e3efed490212440d84cb13d63f17850a18fa75e8b95cb628cf543a5b969",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe.log": "329d0d3957b30f4857d551964aa515780402be0bd18549cbc2340630b021b332",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe.request.json": "b255aae8c3bf9a01c5453f2accfc7fb1e21373cd555e4fba1e1b93d88ba107b5",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe.xml": "fd24d808aa024c0ea48e75f1b8e1daaafd3366f6003b8d4b07a6152e95feea03",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57-restored.gate.json": "47ea9d06d3eeb0cdd62a6ca2fc376a9afe9402af1f428292aabdbad5d932df45",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57-restored.imports.json": "a00f401520e9303d3400226bb9558c5b25eaff106c1a0ea2f2e2cb0c31887945",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57-restored.log": "0b7ede8c8682c95da8ee490cf24dab3160596fde2b4a9c8da2658980b3dec7fc",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57-restored.request.json": "b12738ce0ea03ed07098ba91a2afd590f0e11a8acbe0aca0b6050a593b017e9c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57-restored.xml": "e708032bb16083a236b1fce37a916da38d911cc6176c4fde11dcf525316d74ae",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.gate.json": "b61c34f5acf1fd6f3cdd23e0ed740b74258643032475a0f8b4bee1aa78300e34",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.imports.json": "1e992645cc2f0c39df2b17bd5c9656e631d01067fba1e23d646c7efaf884ff52",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.log": "51e299d27dd3e9d91b15796e3e31ab80c896dcb9a16cd8f94ae80cefd3598d64",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.request.json": "c7678cbdced7df074010f9193782654417d0d663bd64643d8c202ff36ef20f22",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.xml": "de657b2ba0441eb9818fd8dcb9e1c20e653c3045b6742cc28e37263f799b6b6c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec-restored.gate.json": "4484261d5e3813ae12d6a36a0e5129e625855bc900c10e7a1f92ff6471b83bb7",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec-restored.imports.json": "0e05e9aff63fa8f6f62a8480c5986118d80aef55c88962c6811b90edf60ab372",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec-restored.log": "0836c391b4c8fa23a8d83d4771aeda004a74443b96d131a9cff33ac284097715",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec-restored.request.json": "316bc022491a5dc388c29c7bafa433b85c1172639f3ad91e5f71a5c374baefdb",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec-restored.xml": "3ff91866ab57a247884debfb0119240913f6eeab4182ca1e7d9d820574fbed56",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.gate.json": "3bc182e748bf7e4aa808aa000066b8bf819e34a48280698373cc433f31cf2528",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.imports.json": "c50d565c2d17c18e94fe475a51c23230ce7381bf12567ccc4ce87b7f85620341",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.log": "652f02abf95dfb482bb504088447fe3674b0ab77464e1492b1611f46ad21051b",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.request.json": "691ecac1b31a91e00a1825e34358331748faa79bfa87a1bfebc3c9175c448595",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.xml": "dbddbb064d779808e202d335bced9b6692acc4b4e2768cbedc8abaed6ecb543d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b-restored.imports.json": "5e1fdbf9c4c794402c4674187304d4fa8ae9ec13c0fb07fe2d092576ad31a62e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b-restored.log": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b-restored.request.json": "6954814de5a9ff811da8191df5d6ee70b667f221619a72e194915bfa40fdf526",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b-restored.xml": "0c6f3fad9245f4fec6425bb87b3a2cf36563d82961cd0150d94ea308bd0ea363",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b.gate.json": "24dd3fbf82aa673a2efe11d1447eea837ac413d802a1a891caffa89341cfe878",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b.imports.json": "0531520294d2f6470e78c66a47c58bcc2410da97d90e5dbba9e1c1a3b38657f2",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b.log": "bec445d5d79f9467a873637fa1668b4881d5f07958f6a80a44a121c5b8d1528d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b.request.json": "f5ddddc3dfca488884c91a9674ca1f2ab8a19c8b243119c9e355537b082de867",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b.xml": "d5441d447449f865e5973f5fbfce85685fe0e6669486a73553a9241104178d19",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c-restored.imports.json": "25ebd396db6ff16a520a99ae9a2ced6f13d68398c8d3a4bb1b697b944695501a",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c-restored.log": "3be62f393f5921607a873beb897436b1f6af7bf8e959115d728ee0ecc5bd3a34",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c-restored.request.json": "e16cd3cb50d4f8abbac91d44f8ca631c8a0efbc0525f248000d4a83e0a08da79",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c-restored.xml": "1d0be6ab962eba403ec1d899201bb8334c11175d95c1246410996f7c3fa4b0f5",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c.gate.json": "1fbcfc1e0f3e4d2b1e0546e2e01a2b84cdbc2e556b593638d4315d0f0ef79bd1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c.imports.json": "6f8177a5fa48164510ccd2398f8b1902fe72a74ca602002b654c72e06fc2e88d",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c.log": "47d5b21ce62e6a1e73a50363d3f025be01e7633eca306957fcf9bbc05aceb94a",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c.request.json": "20b8978f8328b67213c3ef9b78f00250e93c9c3e17b62b056a6ed7bd73b35975",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c.xml": "16d8b23d523d96c6697f10ae1817b1c2af3efbf587599a4e1ffe83a6ec46679b",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d-restored.imports.json": "1fec644353773ba2feb56b4df0d30c494a0a27f74112dfc615809b6cf0ce8068",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d-restored.log": "59b9466559aeabf218a54ec041fd83cd357cf9bf1d80a17c47aab62ed0c205bf",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d-restored.request.json": "4f5d0d7005cdb90054eb28e6c5dea56d0aa8b65cce97cd748a4997186320f4e9",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d-restored.xml": "fa6ffc79e702e3baf643c0c182e8d2b03faa361e08f4497f2a9390a045841aa6",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d.gate.json": "d94eb2c5269be9d697b66416e71fad5ba8726b1d9e8240029f033ab4d6e2e422",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d.imports.json": "f30e11241bfcb57d7f5365e270db5a0b8899818b0ddb47cee4accdf3dffb69f7",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d.log": "27fcd3563787182e45ddf76408d2c6d0fdee674b1c3edecd1c20f052e9e51bec",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d.request.json": "4b52589060530df408432991f043e72d3e4bae3d54ea497bc1d46f557039722c",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d.xml": "f06c75ee985ab1ea9c23dc43dcbba4e2bd846e45546d17595d7860b5ae91c871",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9-restored.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9-restored.imports.json": "0e13846bc24617d3ea8d3f0aaf315104d8e96fa8bed3adacb47b4da3aadffb07",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9-restored.log": "bab70b6bbd9479a9d94ec8ea0388e7542f0a09cdf670c0f5874e907f024ca6d0",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9-restored.request.json": "1b511a47c8790eaef8e8c485cc89081434a36bd8a43f88d18a637d0b3092126e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9-restored.xml": "a6e04cb37d09c9e8f90e89e6b453ca7e3c55d7c72202d869857e08c57b31b37f",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9.gate.json": "349b594ab0a379bb426b5a45039eb14620b95fd3b11925e8766c4368019e34b2",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9.imports.json": "fe0d88c04f1c96ac11f32b294a860b650e4d4d718ec9fbea2ee5d0ec65f2a715",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9.log": "bba2a1135a5c3eb376fc1ebd0baaf99596b1291826af1d79912309e840f5c416",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9.request.json": "93892d9c966373dfaa334a2699d805a432f141794a84ddf5bb2b5fb3773481b8",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9.xml": "5573fbb40e1582728732ba1e8ae9563ca326f8bdbf36795ce00a733f40cb0248",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268-restored.imports.json": "09d40a876c430dd06494d7db0ecd3dd440612899f05c7192c5f6f88330c38364",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268-restored.log": "7d42ef5504b9f8dea803cd978f146b4a7a910815a154ed9e4e59883957d8862e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268-restored.request.json": "a00c9f52cd8205e9fb4f9fe15b93e1ae809910770baf50db214c2e9fd8f94775",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268-restored.xml": "3d378e66f352d16f592fd78e82b2e9233fe7796ee6b24c8e93c9d8c4e18450d5",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268.gate.json": "381d809918ab35019ac23dd03791dceac4b080b1e199a904d16627c3cd495d54",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268.imports.json": "5622a0988557936e4f9f75e8db3ba3468f0cd816223d0ce5254cf29369c9a811",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268.log": "8d12cd5a8baa38638763044f478ae3445930ede643a93dc50422378592815140",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268.request.json": "dd5a185bf523e970558a8479878e87ae779692c7114c76c1a29035a2f44925d1",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268.xml": "9061c0845636760ed15628af5e88d636640e3b3e50ba221347fe93cda69148df",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de-restored.imports.json": "42ce47571f1f8238652fd5dfac5372020372c1b7b987f2f82f7215e5c2a6f4df",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de-restored.log": "c9bcb144c21494e85f380ae0032b056c0b060b27bbfcfada9bc048d41195af09",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de-restored.request.json": "37aaa0b23c7d7335df2c5e6c8d7ae4e24a686472bb432dc762ca8e8427185a89",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de-restored.xml": "7e55c1c5b097eb6bf3e19403090e01098f2bbdf48e55f04b6c0e77de0ea3bbbf",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de.gate.json": "f2c25445de1570158c75b2f2b446ad5f1269edb89a7766afefc04a1a26dc76f4",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de.imports.json": "e7af14c7caebfbed658da9654718c20b27d583ace0c243878385d006032dfdbd",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de.log": "8afd51e6bf7c243d370a7e863d878d537465338c937f0a6e9473a0ffe8e3b4af",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de.request.json": "c4fbda13ab783307dbe439f51339c6591035e647267c6036a9b91468f0f3b614",
+    ".cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de.xml": "06dcf494d8a12b1b2a72fcf213e91582190de5f5331c89e059e29587be6cac15",
+    ".cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+    ".cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\src\\trader_domain\\risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    ".cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\tests\\unit\\risk\\input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    ".cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\tests\\unit\\risk\\test_venue_inputs.py": "0dc211dab79a2f20b076a6e0c8d022bda29203ed0466ee36ba239deba1f675e2",
+    ".cache\\mv-impl\\MV0\\mutate.py": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba"
+  },
+  "proposed_new_unique_payloads": 16,
+  "proposed_total_if_root_accepts_all": 972,
+  "raw_status_or_driver_changes": false,
+  "remaining_after_candidate": "KR0 retained20, KR12 prerequisite14 and guard/kernel independence/currentrepairs plus remaining H4/V/ARM/thorough/scope/publicexit; no entirePhase4 closure inferred.",
+  "root_approval_schema": {
+    "approved_payload_ids": [
+      "H4-MV0-M0-1",
+      "H4-MV0-M0-2",
+      "H4-MV0-M0-3",
+      "H4-MV0-M0-4",
+      "H4-MV0-M0-5",
+      "H4-MV0-M0-6",
+      "H4-MV0-M0-7",
+      "H4-MV0-M0-8-enum-alias",
+      "H4-MV0-M0-8-enum-member",
+      "H4-MV0-M0-8-match-value",
+      "H4-MV0-M0-8-value-string",
+      "H4-MV1-M1-1",
+      "H4-MV1-M1-2",
+      "H4-MV1-M1-3",
+      "H4-MV1-M1-4",
+      "H4-MV1-M1-5"
+    ],
+    "late_scope_import_ids": [
+      "H4-MV0-M0-5",
+      "H4-MV0-M0-6"
+    ],
+    "phase_acceptance": false,
+    "proposal_sha256": "SET_AFTER_READING_PROPOSAL",
+    "reviewed_exact_fixture_source_trace_and_late_import_proof": true,
+    "reviewer": "root",
+    "schema": "h4-root-mv01-sixteen-qualification-v1",
+    "semantic_failure_signatures": {
+      "H4-MV1-M1-1": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "longrepr_sha256": "b7d346df5c6e4552da030727e25d40d55fb0a2c5e07c7574580a57f672598ab1",
+          "message_sha256": "3705308c2622a95c11dfe2b6b2550b9db3d1faf7b475aa931dead01dce101e13",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+          "when": "call"
+        }
+      ],
+      "H4-MV1-M1-4": [
+        {
+          "actual_assertion": false,
+          "exception_type": "KeyError",
+          "longrepr_sha256": "22b5408d17185b63d1e439407efe5a71f201e5e0d39f5d97ae064f3cb4ce8714",
+          "message_sha256": "57fc427d4cf0e62766679efddfae076d97951d7a16071b585b489aeb8a2becf9",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error",
+          "when": "call"
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm\n",
+        "scope": "_host_of"
+      },
+      "base_sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 98,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Native VEN-1 detects unguarded _host_of; three unsupported venue host calls also DID NOT RAISE ValueError.",
+      "description": "drop the guard at market_endpoints.py _host_of (K1 line 253)",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "e374d31dd85065d1e4dd373218e8afde97e4df3975cb6fdf1e17e3365345aa37",
+          "message_sha256": "35cb53c9716c322d5b360ea6eccad4e8fe36ef36feba65fbaa95db4a9daf2c83",
+          "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "longrepr_sha256": "b847454fad7a904f3d51a724d8acc5f3dd2d490565649f463178ecd2c135b31c",
+          "message_sha256": "e885c48b36384fcd3474608671527146d02dd7a6658ff9aa84942dce0552ec38",
+          "nodeid": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "longrepr_sha256": "a9ef5130a7ed31300e3b56e401c9516ac9ad62b89ed4f23a502eb034cfe8d6d3",
+          "message_sha256": "e885c48b36384fcd3474608671527146d02dd7a6658ff9aa84942dce0552ec38",
+          "nodeid": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "longrepr_sha256": "39982af958d9397f8df558fb7e2d9432bb5b4d8071b7502cfe0d422da4479087",
+          "message_sha256": "e885c48b36384fcd3474608671527146d02dd7a6658ff9aa84942dce0552ec38",
+          "nodeid": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[KRAKEN_PF]",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-1",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 109,
+      "mutant_sha256": "93acff82309ec6f794b4861d3d4176eb7d91cf1f590ea5e0705c8a1cfda4120d",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-1-5ac088359b0e.log",
+      "native_log_sha256": "5e12195078dd39c1e0059d9b51495df010e261e8a52ac39d30924297cd23b1b3",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-1",
+        "row_index": 0,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/unit/venues/test_segment_guards.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment",
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 114,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+          "mutant_sha256": "93acff82309ec6f794b4861d3d4176eb7d91cf1f590ea5e0705c8a1cfda4120d",
+          "path": "src/trader/adapters/binance/market_endpoints.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        ContractVenue.OKX_SWAP: VenueId.BINANCE,\n",
+        "old": "        ContractVenue.OKX_SWAP: VenueId.OKX,\n",
+        "scope": null
+      },
+      "base_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 88,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Native inverse-table and OKX->OKX account identity assertions fail on mutated OKX->BINANCE mapping.",
+      "description": "venue_of(OKX_SWAP) = BINANCE",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "7b9554c44e458e5a456e963fce3a6714ac0c2a740cfca445b9c9cb6340f0c238",
+          "message_sha256": "776a215123a0f639b6bc436c2d3543d2f7cbf863fa0fc1ffeb4dec1b3c8fb4e8",
+          "nodeid": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "bc0974c99a6536394d186b5e480e6b04345a4e345e92dd64d941ab3d768b64ce",
+          "message_sha256": "70cc3bb7869c9cab440499fe004fb18e32a958e79c83871e452d40ac25e76af4",
+          "nodeid": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-2",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 119,
+      "mutant_sha256": "87f726f36997febea504e8ac1ebc8f5435207a139f2ccb05577685dc245c0da5",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-2-5045bfed0f38.log",
+      "native_log_sha256": "547f334621465e97b8aee65bbc4bd3b5e2e0fb474476930102d786d94b053477",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-2",
+        "row_index": 1,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/unit/domain/test_venues.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/venues.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+        "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 126,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+          "mutant_sha256": "87f726f36997febea504e8ac1ebc8f5435207a139f2ccb05577685dc245c0da5",
+          "path": "src/trader_domain/venues.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            return _ARITHMETIC.multiply(price, qty)\n",
+        "old": "            coins = _ARITHMETIC.multiply(qty, self.contract_value)\n            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+        "scope": "ContractRecord.notional"
+      },
+      "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 28,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Five Fraction notional oracles and fixed BTC K6 literal fail when contract value is omitted.",
+      "description": "the notional ignores contract_value (OKX priced like a base quantity)",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "ef990f64cf61a21d2517d23a732352c590bb8ae3a19f2285a562e207d399a9c2",
+          "message_sha256": "3c7741093640e23f433331024a6e6db52e7a82e1791250a961420df75dcb22eb",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.01-81220.95]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "93bbd9a6170ac70e6e2976b5528c52cb67d5db6187bc6fffdbd7155380a23053",
+          "message_sha256": "9be28f4310f3998ea44c3996ccf1a2272402c412bed71b1c9e3e9fa331f01364",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.06-81220.95]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "bce78791fff713977a738a660a5a1255f68983bb0c5d98a25c3eb455787fc540",
+          "message_sha256": "0799eb7c290d02d4fba3c2bd5c4543391bac7a9255d5ef6f6f8ff7251033781f",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[ETH-USDT-SWAP-0.01-4000.37]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "6385cfae37bdc46507b022796f297c81ecc1e913efd21fe9516eea1995a56778",
+          "message_sha256": "de298a2c39cbcf3d43a86dc5d732fde1f4d42d811eb5f20abd4427d3ea1b66c6",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[PEPE-USDT-SWAP-0.1-0.000009871]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "dbd709232d16ce1a1b3584af2a53a1e9c6037f33692fe410e747ec3da9b082b1",
+          "message_sha256": "16a6d9b5518f7de006b0092da12068073fe82c5264ba21e78836184a38895a25",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[YFI-USDT-SWAP-3-5321.5]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "6d8d01fd77fcfe027f1ec9ac3a43fa826ce2913c7a724a642eeb555b51c22bd6",
+          "message_sha256": "9833e36160f33dba1c3daa5c727a74e2970be774d60d1d091835ba95f3981e57",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-3",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 133,
+      "mutant_sha256": "70570fff634bce9ab211b4e807a9f1c8b767a56af0119dc1dfea308e03ac3909",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-3-5f691c5692b3.log",
+      "native_log_sha256": "46dc686505ed36a5fcb48f09e9e36325ca7b9013e8f149a7539dec9f9880ebf8",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-3",
+        "row_index": 2,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/unit/domain/test_contract_segments.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/contract_family.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price",
+        "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 140,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "mutant_sha256": "70570fff634bce9ab211b4e807a9f1c8b767a56af0119dc1dfea308e03ac3909",
+          "path": "src/trader_domain/contract_family.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        (\"contract value\", sizes.contract_value,\n         None if record.venue is ContractVenue.USD_M else record.contract_value),\n",
+        "old": "        (\"contract value\", sizes.contract_value, record.contract_value),\n",
+        "scope": "_size_problem"
+      },
+      "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 17,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Native USD-M with an OKX contract_value incorrectly passes: DID NOT RAISE ValidationError.",
+      "description": "USD_M accepts a contract_value",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "longrepr_sha256": "814870fefb315d701c7c13d0cc2e4bcccce221ac2d2fe5f976de60fb696af69c",
+          "message_sha256": "bea07cd23f7895bd76a9131875b360d4145064f8d7d2f2dc6c1d8656c11133b8",
+          "nodeid": "tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields[make_record-changes0-a USD-M contract has no contract value]",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-4",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 147,
+      "mutant_sha256": "13e7207866a2477fff6dfc129cdd05218bfca8d3059e7f01c04961b251066e85",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-4-1d9ae72e9ffe.log",
+      "native_log_sha256": "329d0d3957b30f4857d551964aa515780402be0bd18549cbc2340630b021b332",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-4",
+        "row_index": 3,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/unit/domain/test_contract_segments.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/contract_family.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 158,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "mutant_sha256": "13e7207866a2477fff6dfc129cdd05218bfca8d3059e7f01c04961b251066e85",
+          "path": "src/trader_domain/contract_family.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    r\"|bytick|okx\"\n",
+        "old": "    r\"|bybit|bytick|okx\"\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 79,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Actual imported native scope helper omits two Bybit URL findings; both named SCOPE-URL assertions fail.",
+      "description": "drop bybit from _PROVIDER_HOST",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "250f680d348db2f37e4e1a746c86d382d9411a6453a0d60ffef89dac08b9f298",
+          "message_sha256": "085a4bf9f8b32b1ce90df02b7cf23b0a78b6a5e39c49c14757a938ec4b9a9e99",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "029ce739cdc6b46e9ccbd497d4f420a1e705ab0846dca72cc05253d472d117e3",
+          "message_sha256": "085a4bf9f8b32b1ce90df02b7cf23b0a78b6a5e39c49c14757a938ec4b9a9e99",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-5",
+      "late_scope_import_qualification_required": true,
+      "mutant_pid": 169,
+      "mutant_sha256": "a60247f3f77f7cc6517b7febe080fc5d2bda3f0927797cb88a4f900b6f16e034",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.log",
+      "native_log_sha256": "51e299d27dd3e9d91b15796e3e31ab80c896dcb9a16cd8f94ae80cefd3598d64",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "source_text",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-5",
+        "row_index": 4,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/unit/boundary/test_scope_mv_rule.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "tests/architecture/rules/scope.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 176,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "mutant_sha256": "a60247f3f77f7cc6517b7febe080fc5d2bda3f0927797cb88a4f900b6f16e034",
+          "path": "tests/architecture/rules/scope.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        \"api/\": frozenset(\n            {\n                \"trade/order\", \"system/status\", \"account/balance\", \"account/positions\", \"account/config\",\n",
+        "old": "        \"api/\": frozenset(\n            {\n                \"system/status\", \"account/balance\", \"account/positions\", \"account/config\",\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 35,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Actual imported native scope helper allows write paths: two SCOPE-STREAM assertions and exact read-table assertion fail.",
+      "description": "drop the OKX trade/order path from the write regex",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "4d868278948c881f83080f47e026434eec38a986d9f4c23acb6135afd1162f47",
+          "message_sha256": "6a70da4d3dab7974dc968a3096c76f76947781ec020a8a54d15615f26fa36dba",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "4d868278948c881f83080f47e026434eec38a986d9f4c23acb6135afd1162f47",
+          "message_sha256": "6a70da4d3dab7974dc968a3096c76f76947781ec020a8a54d15615f26fa36dba",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "dd0f0782287928c83649df9cf5bdc63343aee891770519773c74eef1c68bf6d9",
+          "message_sha256": "a50881d2001a54dde278d73c3bca20b3068916132caed05d9081577b35949683",
+          "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-6",
+      "late_scope_import_qualification_required": true,
+      "mutant_pid": 183,
+      "mutant_sha256": "1808f73c932a1f194118982c7330dde3c11541f79f6ea9e798a1a2227dab0432",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.log",
+      "native_log_sha256": "652f02abf95dfb482bb504088447fe3674b0ab77464e1492b1611f46ad21051b",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "source_text",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-6",
+        "row_index": 5,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/unit/boundary/test_scope_mv_rule.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "tests/architecture/rules/scope.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 225,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "mutant_sha256": "1808f73c932a1f194118982c7330dde3c11541f79f6ea9e798a1a2227dab0432",
+          "path": "tests/architecture/rules/scope.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "[[tool.importlinter.contracts]]\nid = \"AR-MV-INDEP\"\nname = \"AR-MV: the four venue adapters do not import each other\"\ntype = \"independence\"\nmodules = [\n  \"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\",\n  \"trader.adapters.kraken\",\n]\nbroken_contract_guidance = \"Multi-venue plan (task MV0, section 4.2) and Kraken plan (task KR0): each venue adapter stands alone. What two venues share lives in trader.adapters.base (transport, signing, licence) or in trader_domain (the venue vocabulary), never in another venue's adapter, directly or through a third module.\"\n",
+        "scope": null
+      },
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 77,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Native pyproject contract-set oracle reports removed AR-MV-INDEP. No import/compile failure used.",
+      "description": "delete the contract AR-MV-INDEP from pyproject.toml",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "0721423c0f7604a795e6bd4fbd7398cda582b67dc32711bac38751a35ddf65b8",
+          "message_sha256": "778b356e37b1152b877e2ecb3e50e4517ca36e226c1856053cb8e635ee68c271",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-7",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 267,
+      "mutant_sha256": "0a0c0769005bd4d0fd7c0f75ae8c1f444d7991e7a78ad7d4064a51163d124dae",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-7-d34f865e6f2b.log",
+      "native_log_sha256": "bec445d5d79f9467a873637fa1668b4881d5f07958f6a80a44a121c5b8d1528d",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "source_text",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-7",
+        "row_index": 6,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_import_contracts_mv.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "pyproject.toml",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 269,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+          "mutant_sha256": "0a0c0769005bd4d0fd7c0f75ae8c1f444d7991e7a78ad7d4064a51163d124dae",
+          "path": "pyproject.toml"
+        }
+      ]
+    },
+    {
+      "actual_semantic_failure": {
+        "actual_assertion": false,
+        "exception_type": "ValidationError",
+        "longrepr": "def test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key() -> None:\n>       inputs = make_inputs(\n            instruments=(make_spec(), make_bybit_spec(), make_okx_spec()),\n            fees=(make_fees(), make_fees(venue=BYBIT), make_fees(\"BTC-USDT-SWAP\", OKX)),\n            markets=(make_market(), make_market(venue=BYBIT)),\n            brackets=(_table(BTC_USD_M), _table(BTC_BYBIT), _table(BTC_OKX)),\n        )\n\ntests/unit/risk/test_venue_inputs.py:96: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\noverrides = {'instruments': (InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUni...ap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None))}\n\n    def make_inputs(**overrides: Any) -> RiskInputs:\n        \"\"\"``input_fields`` validated.\"\"\"\n>       return RiskInputs(**input_fields(**overrides))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs\nE         Value error, an instrument repeats [type=value_error, input_value={'book': <RiskBook.PAPER:...ve_authorization': None}, input_type=dict]\nE           For further information visit https://errors.pydantic.dev/2.13/v/value_error\n\ntests/unit/risk/input_support.py:548: ValidationError",
+        "message": "1 validation error for RiskInputs\n  Value error, an instrument repeats [type=value_error, input_value={'book': <RiskBook.PAPER:...ve_authorization': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+        "nodeid": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+        "when": "call"
+      },
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        _distinct((spec.symbol for spec in self.instruments), \"an instrument\")\n",
+        "old": "        _distinct((spec.key for spec in self.instruments), \"an instrument\")\n",
+        "scope": "RiskInputs._one_per_instrument_and_venue"
+      },
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "baseline_actual_module": {
+        "path": "/work/src/trader_domain/risk_inputs.py",
+        "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+      },
+      "baseline_and_restored_green": true,
+      "baseline_pid": 105,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Valid same-symbol distinct-venue RiskInputs constructor raises pydantic ValidationError: an instrument repeats. Call phase, not setup/import. Strict INFRA preserved; manual semantic acceptance required.",
+      "description": "_distinct of the instruments by the bare symbol",
+      "failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "longrepr_sha256": "b7d346df5c6e4552da030727e25d40d55fb0a2c5e07c7574580a57f672598ab1",
+          "message_sha256": "3705308c2622a95c11dfe2b6b2550b9db3d1faf7b475aa931dead01dce101e13",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV1-M1-1",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 271,
+      "mutant_sha256": "84708f374c89cbc2d5db7ce49ed899f993a37575e9e35486e9267ad830c17c04",
+      "native_actual_module": {
+        "path": "/work/src/trader_domain/risk_inputs.py",
+        "sha256": "84708f374c89cbc2d5db7ce49ed899f993a37575e9e35486e9267ad830c17c04"
+      },
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-1-bb4537be030c.log",
+      "native_log_sha256": "47d5b21ce62e6a1e73a50363d3f025be01e7633eca306957fcf9bbc05aceb94a",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "id": "M1-1",
+        "row_index": 0,
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "task": "MV1"
+      },
+      "original_tests": [
+        "tests/unit/risk/test_venue_inputs.py",
+        "tests/architecture/test_risk_static.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/risk_inputs.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "EXACT_VALID_FIXTURE_CALL_SEMANTIC_ROOT_REVIEW_REQUIRED",
+      "raw_status": "INFRA",
+      "restored_actual_module": {
+        "path": "/work/src/trader_domain/risk_inputs.py",
+        "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+      },
+      "restored_pid": 273,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+          "mutant_sha256": "84708f374c89cbc2d5db7ce49ed899f993a37575e9e35486e9267ad830c17c04",
+          "path": "src/trader_domain/risk_inputs.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        return scope is not None and scope.covers(self.symbol, family, side)\n",
+        "old": "        return scope is not None and scope.covers(self.reference_symbol, family, side)\n",
+        "scope": "TradeIntent.authority_covers"
+      },
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 86,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Valid OKX intent authority reference-symbol positive assertion becomes False.",
+      "description": "covers() asked with the venue symbol",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "1beb4d7cfe3269225f97843858406dd3391712e253ec3442e70913d127c8209b",
+          "message_sha256": "ec0170aa225f4a5e5725f994c1d1f5934a441f68dca8f9bd4fb7a0b4a5d6efa0",
+          "nodeid": "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV1-M1-2",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 275,
+      "mutant_sha256": "fc30b4bd550da9fb55d8140226176c8dc355e865cd345edfa6564e4a85468537",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-2-72cd9757bf2d.log",
+      "native_log_sha256": "27fcd3563787182e45ddf76408d2c6d0fdee674b1c3edecd1c20f052e9e51bec",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "id": "M1-2",
+        "row_index": 1,
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "task": "MV1"
+      },
+      "original_tests": [
+        "tests/unit/risk/test_intent_schema.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/risk_intent.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 277,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+          "mutant_sha256": "fc30b4bd550da9fb55d8140226176c8dc355e865cd345edfa6564e4a85468537",
+          "path": "src/trader_domain/risk_intent.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "        \"venue\": key.venue.value,\n",
+        "scope": "trade_intent_id"
+      },
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 95,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Fixed golden ID and three-segment ID uniqueness assertions both fail.",
+      "description": "the segment dropped from the intent id",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "e0ff11995580bb40553367e068536b77daec7ac802299df1519d3bc47585ac26",
+          "message_sha256": "43af3db6a3a66ff292c26b70b52858d00711088255fc72e2258a956936600212",
+          "nodeid": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "d659ec9edf37f4b4579f2d0354e1d0d917f541817c8dfb84c3e1bb17eff22228",
+          "message_sha256": "d212a1441bd21abcf453bc1ea170013dbad1cf12a50b00bf813b8740d94bab5f",
+          "nodeid": "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV1-M1-3",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 279,
+      "mutant_sha256": "d17238b3cc81dfdc246191026a66760e5a0a8d45605689b068daeef1d766116a",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-3-cd6dab5fc4e9.log",
+      "native_log_sha256": "bba2a1135a5c3eb376fc1ebd0baaf99596b1291826af1d79912309e840f5c416",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "id": "M1-3",
+        "row_index": 2,
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "task": "MV1"
+      },
+      "original_tests": [
+        "tests/unit/risk/test_intent_schema.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/risk_intent.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 282,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+          "mutant_sha256": "d17238b3cc81dfdc246191026a66760e5a0a8d45605689b068daeef1d766116a",
+          "path": "src/trader_domain/risk_intent.py"
+        }
+      ]
+    },
+    {
+      "actual_semantic_failure": {
+        "actual_assertion": false,
+        "exception_type": "KeyError",
+        "longrepr": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7af3a3cdb230>\n\n    def test_a_segment_without_a_rule_is_refused_not_a_lookup_error(\n        monkeypatch: pytest.MonkeyPatch,\n    ) -> None:\n        \"\"\"Mutation M1-4: a missing row must give a refusal (ValidationError), never a KeyError.\"\"\"\n        partial = MappingProxyType(\n            {\n                segment: rule\n                for segment, rule in risk_inputs._SEGMENT_RULES.items()\n                if segment is not OKX\n            }\n        )\n        monkeypatch.setattr(risk_inputs, \"_SEGMENT_RULES\", partial)\n        with pytest.raises(ValidationError, match=\"no instrument rule\"):\n>           make_okx_spec()\n\ntests/unit/risk/test_venue_inputs.py:269: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/unit/risk/input_support.py:229: in make_okx_spec\n    return InstrumentRiskSpec(**fields)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader_domain/risk_inputs.py:551: in _consistent\n    problems = [*self._segment_problems(), *self._filter_problems()]\n                 ^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = InstrumentRiskSpec(symbol='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, quantity_unit=<QuantityUnit.CON...ery_ms=None, onboard_ms=1573557408000, position_control_side=None, status_raw='live', as_of_utc_ns=1791619140000000000)\n\n    def _segment_problems(self) -> list[str]:\n        \"\"\"The spec against the rule of its segment (``_SEGMENT_RULES``): a segment without a\n        rule is refused here, never a lookup error.\"\"\"\n>       rule = _SEGMENT_RULES[self.venue]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       KeyError: <ContractVenue.OKX_SWAP: 'OKX_SWAP'>\n\nsrc/trader_domain/risk_inputs.py:559: KeyError",
+        "message": "<ContractVenue.OKX_SWAP: 'OKX_SWAP'>",
+        "nodeid": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error",
+        "when": "call"
+      },
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        rule = _SEGMENT_RULES[self.venue]\n",
+        "old": "        rule = _SEGMENT_RULES.get(self.venue)\n        if rule is None:\n            return [\"the listing segment has no instrument rule\"]\n",
+        "scope": "InstrumentRiskSpec._segment_problems"
+      },
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "baseline_actual_module": {
+        "path": "/work/src/trader_domain/risk_inputs.py",
+        "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+      },
+      "baseline_and_restored_green": true,
+      "baseline_pid": 107,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Native missing-rule negative intentionally removes OKX row; mutated direct subscript raises KeyError instead of documented ValidationError/no instrument rule. Call phase only; strict INFRA preserved.",
+      "description": "a missing segment row raises KeyError instead of a refusal",
+      "failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "KeyError",
+          "longrepr_sha256": "22b5408d17185b63d1e439407efe5a71f201e5e0d39f5d97ae064f3cb4ce8714",
+          "message_sha256": "57fc427d4cf0e62766679efddfae076d97951d7a16071b585b489aeb8a2becf9",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV1-M1-4",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 285,
+      "mutant_sha256": "d6065c1dcbceb083fafcffee373bb4bc65915d91f88d4993112853214b850c4c",
+      "native_actual_module": {
+        "path": "/work/src/trader_domain/risk_inputs.py",
+        "sha256": "d6065c1dcbceb083fafcffee373bb4bc65915d91f88d4993112853214b850c4c"
+      },
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-4-816ea296c268.log",
+      "native_log_sha256": "8d12cd5a8baa38638763044f478ae3445930ede643a93dc50422378592815140",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "id": "M1-4",
+        "row_index": 3,
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "task": "MV1"
+      },
+      "original_tests": [
+        "tests/unit/risk/test_venue_inputs.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/risk_inputs.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "EXACT_VALID_FIXTURE_CALL_SEMANTIC_ROOT_REVIEW_REQUIRED",
+      "raw_status": "INFRA",
+      "restored_actual_module": {
+        "path": "/work/src/trader_domain/risk_inputs.py",
+        "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+      },
+      "restored_pid": 287,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+          "mutant_sha256": "d6065c1dcbceb083fafcffee373bb4bc65915d91f88d4993112853214b850c4c",
+          "path": "src/trader_domain/risk_inputs.py"
+        }
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "        _distinct((account.venue_id for account in self.accounts), \"an account venue\")\n",
+        "scope": "RiskInputs._one_per_instrument_and_venue"
+      },
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "baseline_and_restored_green": true,
+      "baseline_pid": 103,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Duplicate account/venue facts are admitted: DID NOT RAISE ValidationError. Trace does not prove later loop iterations reached.",
+      "description": "accounts not distinct by venue",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "longrepr_sha256": "36d06727b134bb1ac4b32feb6b28e13db464c7cb768631d84128e3b39ae487d6",
+          "message_sha256": "bea07cd23f7895bd76a9131875b360d4145064f8d7d2f2dc6c1d8656c11133b8",
+          "nodeid": "tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV1-M1-5",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 289,
+      "mutant_sha256": "a95d5a1bbf31fc0403be764b64b9c99df95450ece8ca5647a7904932a70f2cd5",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV1-M1-5-12ff0f0c33de.log",
+      "native_log_sha256": "8afd51e6bf7c243d370a7e863d878d537465338c937f0a6e9473a0ffe8e3b4af",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "python_module",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "id": "M1-5",
+        "row_index": 4,
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "task": "MV1"
+      },
+      "original_tests": [
+        "tests/unit/risk/test_venue_inputs.py"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/risk_inputs.py",
+      "peer_review_sha256": "8a4e32b32788a632452707adf675cd09393aa5e7fca974e426c4a50e396954fa",
+      "primary_nodes": [
+        "tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 291,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": false,
+          "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+          "mutant_sha256": "a95d5a1bbf31fc0403be764b64b9c99df95450ece8ca5647a7904932a70f2cd5",
+          "path": "src/trader_domain/risk_inputs.py"
+        }
+      ]
+    },
+    {
+      "absence_restored": true,
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue is ContractVenue.USD_M else \"dapi\"\n"
+      },
+      "base_sha256": null,
+      "baseline_and_restored_green": true,
+      "baseline_pid": 17,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Original scanner call AssertionError VEN-1 from actual native SRC_CODE including created scratch file; no scratch-module import claimed.",
+      "created_file_evidence": {
+        "no_module_import_claim": true,
+        "scan_after": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        },
+        "scan_collection": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        }
+      },
+      "description": "Original/amended M0-8 enum-member",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "36284645ea39aa857ba103e7058e54de7849548a0cf2391b6840f05f46aabbfa",
+          "message_sha256": "0564c3440c9d6a01f99b9ad86236914305e26b2e1c33ba2b48131f685d4856ed",
+          "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-8-enum-member",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 19,
+      "mutant_sha256": "b01e5dcf11d7db7da882984a785af052b5c08411ef94f80a7407474acc55f1aa",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-member-f6c10539cf3c.log",
+      "native_log_sha256": "b3a092953f176ff370d122fb9d7d77dc18d33bf4a50b23c3f16e913fa3c9431d",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "new_source_text",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/scratch_mv0.py",
+      "peer_review_sha256": "bb66d0560920cb54b97bf0ae5dca6364ef503ba0717036788c0376e21d1d3f58",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 21,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": true,
+          "base_sha256": null,
+          "mutant_sha256": "b01e5dcf11d7db7da882984a785af052b5c08411ef94f80a7407474acc55f1aa",
+          "path": "src/trader_domain/scratch_mv0.py"
+        }
+      ]
+    },
+    {
+      "absence_restored": true,
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue == \"USD_M\" else \"dapi\"\n"
+      },
+      "base_sha256": null,
+      "baseline_and_restored_green": true,
+      "baseline_pid": 17,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Original scanner call AssertionError VEN-1 from actual native SRC_CODE including created scratch file; no scratch-module import claimed.",
+      "created_file_evidence": {
+        "no_module_import_claim": true,
+        "scan_after": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        },
+        "scan_collection": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        }
+      },
+      "description": "Original/amended M0-8 value-string",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "36284645ea39aa857ba103e7058e54de7849548a0cf2391b6840f05f46aabbfa",
+          "message_sha256": "0564c3440c9d6a01f99b9ad86236914305e26b2e1c33ba2b48131f685d4856ed",
+          "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-8-value-string",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 23,
+      "mutant_sha256": "4186f7454283ee61d7a0f5bd24cb68ba54119b9eaf6b022cc436727ece9925c5",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-value-string-251ef9e28d4e.log",
+      "native_log_sha256": "32a9d7032eb30ffbcf49e2ee71befc05714884c8e41a8c7687fd02ecf5b70fb3",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "new_source_text",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/scratch_mv0.py",
+      "peer_review_sha256": "bb66d0560920cb54b97bf0ae5dca6364ef503ba0717036788c0376e21d1d3f58",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 25,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": true,
+          "base_sha256": null,
+          "mutant_sha256": "4186f7454283ee61d7a0f5bd24cb68ba54119b9eaf6b022cc436727ece9925c5",
+          "path": "src/trader_domain/scratch_mv0.py"
+        }
+      ]
+    },
+    {
+      "absence_restored": true,
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\nsegment = ContractVenue\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue is segment.USD_M else \"dapi\"\n"
+      },
+      "base_sha256": null,
+      "baseline_and_restored_green": true,
+      "baseline_pid": 17,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Original scanner call AssertionError VEN-1 from actual native SRC_CODE including created scratch file; no scratch-module import claimed.",
+      "created_file_evidence": {
+        "no_module_import_claim": true,
+        "scan_after": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        },
+        "scan_collection": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        }
+      },
+      "description": "Original/amended M0-8 enum-alias",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "14932030b1d39698932916ab3f9e43978b3985b12d67caeb214df035b00f99eb",
+          "message_sha256": "f01d2b08248ce73225a6bf05d4ead1d1a82d95581057ccbd0eacd5f122a4f627",
+          "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-8-enum-alias",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 27,
+      "mutant_sha256": "b5b2c55062941ad1ebcab2726f81e60808ebd2d5cbb1cdd160375961626c62f2",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-enum-alias-b5caef43345f.log",
+      "native_log_sha256": "94ff23f1b9e6d95cbf4d2e8f8e3f75cfc15c18e9f21210f5129e9dc545f24e02",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "new_source_text",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/scratch_mv0.py",
+      "peer_review_sha256": "bb66d0560920cb54b97bf0ae5dca6364ef503ba0717036788c0376e21d1d3f58",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 29,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": true,
+          "base_sha256": null,
+          "mutant_sha256": "b5b2c55062941ad1ebcab2726f81e60808ebd2d5cbb1cdd160375961626c62f2",
+          "path": "src/trader_domain/scratch_mv0.py"
+        }
+      ]
+    },
+    {
+      "absence_restored": true,
+      "application": {
+        "expected_absent": true,
+        "kind": "create_sealed_source",
+        "new": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    match venue.value:\n        case \"USD_M\":\n            return \"fapi\"\n        case _:\n            return \"dapi\"\n"
+      },
+      "base_sha256": null,
+      "baseline_and_restored_green": true,
+      "baseline_pid": 17,
+      "byte_exact_full_restore": true,
+      "causal_summary": "Original scanner call AssertionError VEN-1 from actual native SRC_CODE including created scratch file; no scratch-module import claimed.",
+      "created_file_evidence": {
+        "no_module_import_claim": true,
+        "scan_after": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        },
+        "scan_collection": {
+          "created_path_in_native_SRC_CODE": true,
+          "native_SRC_CODE_count": 305,
+          "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+          "native_scanner_primary": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "no_scratch_module_import_claim": true,
+          "sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "test_module": "/work/tests/architecture/test_venue_static.py"
+        }
+      },
+      "description": "Original/amended M0-8 match-value",
+      "failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "longrepr_sha256": "98be6de8db070f620f125fa52e82ec13930957125d8a2baeaca79b81f0138012",
+          "message_sha256": "1b76ca5b04200fc2d196f6be57d5427a8124d84a0823246129acdeba32a2fb0d",
+          "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "when": "call"
+        }
+      ],
+      "id": "H4-MV0-M0-8-match-value",
+      "late_scope_import_qualification_required": false,
+      "mutant_pid": 31,
+      "mutant_sha256": "fe623c6c4342d9a946d331a1c11684bb6e0b79185691d0448ab1bb287aab27b2",
+      "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV0-M08-FOUR-SPELLINGS-CEF\\row-H4-MV0-M0-8-match-value-74eeadb74921.log",
+      "native_log_sha256": "9fbc917de3570b6324c5b204fd9ec4d85dcfe40da302398e8ad545cb4064ec75",
+      "native_profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "native_target_kind": "new_source_text",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      },
+      "original_tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "own20_new_credit": 0,
+      "path": "src/trader_domain/scratch_mv0.py",
+      "peer_review_sha256": "bb66d0560920cb54b97bf0ae5dca6364ef503ba0717036788c0376e21d1d3f58",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "proposed_new_unique_credit": 1,
+      "proposed_status": "PROPOSED_CAUSAL_H4_KILL_NOT_ACCEPTED",
+      "qualification_proposed": "STRICT_ACTUAL_NAMED_ASSERTION",
+      "raw_status": "KILLED_CANDIDATE",
+      "restored_pid": 33,
+      "same_collection": true,
+      "same_complete_payload_as": null,
+      "targets": [
+        {
+          "base_absent": true,
+          "base_sha256": null,
+          "mutant_sha256": "fe623c6c4342d9a946d331a1c11684bb6e0b79185691d0448ab1bb287aab27b2",
+          "path": "src/trader_domain/scratch_mv0.py"
+        }
+      ]
+    }
+  ],
+  "schema": "h4-mv01-sixteen-append-proposal-v1",
+  "status": "PROPOSAL_ONLY_ROOT_REVIEW_REQUIRED_FIRST956_UNCHANGED",
+  "tests_imports_mutants_Docker": 0
+}

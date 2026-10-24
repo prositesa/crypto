@@ -1,0 +1,34 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "eae31ad8c05a86f64166ad3d6d0e63444260c5ee"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "8062de1fc7d79efc69b87dee4ca611ec82edbd93"
+    }
+  ],
+  "kr4_format_key_paths": [
+    "src/trader/admin/vault/vaultkey.py",
+    "src/trader/admin/vault/fileformat.py",
+    "tests/unit/vault/test_vault_key.py",
+    "tests/unit/vault/test_key_intake.py",
+    "tests/unit/vault/test_file_header.py",
+    "tests/unit/vault/test_subkeys.py",
+    "tests/unit/vault/test_authenticated_payload.py",
+    "tests/unit/vault/test_entry_payload.py",
+    "tests/unit/vault/test_index_codec.py",
+    "tests/unit/vault/test_file_composition.py",
+    "tests/unit/vault/test_linux_vault_vectors.py",
+    "tests/fixtures/vault/linux_vault_v1.json"
+  ],
+  "mv_secondary_doc_paths": [
+    "docs/SECURITY.md",
+    "docs/DEPLOYMENT_DESKTOP.md",
+    "docs/GLOSSARY.md"
+  ],
+  "root_exclusive": "Git/shareddocs/pyproject/contracts/scope/CLI/processguard planning; source-specific claims before editing",
+  "source_release": "WAIT_SUCCESSFUL_SYNC",
+  "meaningful_native_replays": 0
+}

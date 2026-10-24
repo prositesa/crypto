@@ -1,0 +1,443 @@
+{
+  "status": "CACHE_ONLY_EXACT_A3_CORE_FORMAT_KEY_OWNERSHIP_AND_ABI_PROPOSAL_ROOT_CLAIM_REQUIRED",
+  "author": "/root/kr4_review",
+  "recovery_receipt": {
+    "path": ".cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\receipt.json",
+    "sha256": "32c84b7017c95400421044a74666c2a20601967a6b7047820504c0ac0deb13bc",
+    "bytes": 25466
+  },
+  "exact_proposed_owned_paths": [
+    "src/trader/admin/vault/vaultkey.py",
+    "src/trader/admin/vault/fileformat.py",
+    "tests/unit/vault/test_vault_key.py",
+    "tests/unit/vault/test_key_intake.py",
+    "tests/unit/vault/test_file_header.py",
+    "tests/unit/vault/test_subkeys.py",
+    "tests/unit/vault/test_authenticated_payload.py",
+    "tests/unit/vault/test_entry_payload.py",
+    "tests/unit/vault/test_index_codec.py",
+    "tests/unit/vault/test_file_composition.py",
+    "tests/unit/vault/test_linux_vault_vectors.py",
+    "tests/fixtures/vault/linux_vault_v1.json"
+  ],
+  "all12_absent_at_proposal": {
+    "src/trader/admin/vault/vaultkey.py": false,
+    "src/trader/admin/vault/fileformat.py": false,
+    "tests/unit/vault/test_vault_key.py": false,
+    "tests/unit/vault/test_key_intake.py": false,
+    "tests/unit/vault/test_file_header.py": false,
+    "tests/unit/vault/test_subkeys.py": false,
+    "tests/unit/vault/test_authenticated_payload.py": false,
+    "tests/unit/vault/test_entry_payload.py": false,
+    "tests/unit/vault/test_index_codec.py": false,
+    "tests/unit/vault/test_file_composition.py": false,
+    "tests/unit/vault/test_linux_vault_vectors.py": false,
+    "tests/fixtures/vault/linux_vault_v1.json": false
+  },
+  "source_reuse_pins": {
+    "vaultkey.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\src\\trader_safebox\\vault\\vaultkey.py",
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "bytes": 11990
+    },
+    "fileformat.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\src\\trader_safebox\\vault\\fileformat.py",
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "bytes": 2259
+    },
+    "subkeys.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\src\\trader_safebox\\vault\\subkeys.py",
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "bytes": 4382
+    },
+    "envelope.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\src\\trader_safebox\\vault\\envelope.py",
+      "sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "bytes": 6385
+    },
+    "entry_payload.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\src\\trader_safebox\\vault\\entry_payload.py",
+      "sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "bytes": 6983
+    },
+    "index_codec.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\src\\trader_safebox\\vault\\index_codec.py",
+      "sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "bytes": 13884
+    },
+    "composition.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\src\\trader_safebox\\vault\\composition.py",
+      "sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "bytes": 8275
+    }
+  },
+  "exact_existing_api_signatures": {
+    "vaultkey.py:VaultKey": {
+      "signature": "class VaultKey",
+      "source_line": 115,
+      "source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "function_ast_sha256": "6b2514c215b7955efff992c49390415221ff5975fa152de048e196782ee2209c"
+    },
+    "vaultkey.py:KeyMalformedReason": {
+      "signature": "class KeyMalformedReason",
+      "source_line": 43,
+      "source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "function_ast_sha256": "ae28fcf516d62730d79cc322820ec3cc9eb0f113b133908d814fb82ba6ef33c0"
+    },
+    "vaultkey.py:VaultKeyMalformedError": {
+      "signature": "class VaultKeyMalformedError",
+      "source_line": 52,
+      "source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "function_ast_sha256": "e9a2f8c0b98f93071e786bcccd3ba223f23c60bdae75484c625178f3841f5850"
+    },
+    "vaultkey.py:VaultKeyWipedError": {
+      "signature": "class VaultKeyWipedError",
+      "source_line": 60,
+      "source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "function_ast_sha256": "a4f44efcc7bb1ba612973da22d3e989ecd95cd3a2bc6d3d67b63350dc1d6a49c"
+    },
+    "vaultkey.py:IntakeProblem": {
+      "signature": "class IntakeProblem",
+      "source_line": 245,
+      "source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "function_ast_sha256": "1a08c32a4fe5c31a7d7f7c2b673cc88a499b5e7695e2228abf5846758654fef2"
+    },
+    "vaultkey.py:KeyIntake": {
+      "signature": "class KeyIntake",
+      "source_line": 258,
+      "source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "function_ast_sha256": "8065bf659a3ff5570b5c5eb3a85b09df0f1399db9a909b62d585f5b43d3fd843"
+    },
+    "vaultkey.py:read_key_intake": {
+      "signature": "read_key_intake(fd: int) -> KeyIntake",
+      "source_line": 305,
+      "source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "function_ast_sha256": "13a7d922345dbcca8f117a52830561a7681b6f0249f6647e6ab72558291b6a35"
+    },
+    "fileformat.py:VaultHeader": {
+      "signature": "class VaultHeader",
+      "source_line": 27,
+      "source_sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "function_ast_sha256": "a6389ea7ae2ed102f0e175132454415d5396e66ba40ef2a05477a45fa5fcb6b3"
+    },
+    "fileformat.py:read_header": {
+      "signature": "read_header(data: bytes) -> VaultHeader",
+      "source_line": 42,
+      "source_sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "function_ast_sha256": "832086132c83991a0ae6c64e31be33290af96742de9c6713e6c0106d3907d9fe"
+    },
+    "subkeys.py:Subkeys": {
+      "signature": "class Subkeys",
+      "source_line": 33,
+      "source_sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "function_ast_sha256": "34cdb9a845360f6275feab4938d4b52a3923618575ba9b0879022d7e825d07ee"
+    },
+    "subkeys.py:derive": {
+      "signature": "derive(key: VaultKey) -> Subkeys",
+      "source_line": 75,
+      "source_sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "function_ast_sha256": "99dab2bab15763f9eedb3a2ddbaccd06e5b812449a9766b9e94615b9a10b4d27"
+    },
+    "envelope.py:seal_payload": {
+      "signature": "seal_payload(subkeys: Subkeys, payload: bytes, generation: int, now_ns: int, nonce_source: Callable[[int], bytes]) -> bytes",
+      "source_line": 78,
+      "source_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "function_ast_sha256": "98ae1af941ecd805bdcc0306772e96983097311c1f90a99db8f57125e3f9e08d"
+    },
+    "envelope.py:open_payload": {
+      "signature": "open_payload(data: bytes, candidates: tuple[Subkeys, ...]) -> tuple[VaultHeader, bytes, Subkeys]",
+      "source_line": 135,
+      "source_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "function_ast_sha256": "6389f782563fe0884a4b35498c5aea13369d841b6ccee78cbebc796bc3eca92b"
+    },
+    "envelope.py:_valid_subkeys": {
+      "signature": "_valid_subkeys(value: object) -> TypeGuard[Subkeys]",
+      "source_line": 47,
+      "source_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "function_ast_sha256": "a3e09370dafafac14e4960676886e868b3b9a8a5c3bbb4686db6b3cf5ce7c4cb"
+    },
+    "entry_payload.py:SealedValue": {
+      "signature": "class SealedValue",
+      "source_line": 41,
+      "source_sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "function_ast_sha256": "ea3ce7837df07e43d5b9c554ff5e5430c42c92c22130aedcdb2130a8f5be79a1"
+    },
+    "entry_payload.py:seal_value": {
+      "signature": "seal_value(subkeys: Subkeys, namespace: str, name: str, value: Secret, nonce_source: Callable[[int], bytes]) -> SealedValue",
+      "source_line": 93,
+      "source_sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "function_ast_sha256": "d4b45256558c5b23e4a839fcf020ceea5aedc553818383c340b0a6dc4ee68173"
+    },
+    "entry_payload.py:open_value": {
+      "signature": "open_value(subkeys: Subkeys, namespace: str, name: str, sealed: SealedValue) -> Secret",
+      "source_line": 141,
+      "source_sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "function_ast_sha256": "ed12c47c71c4f4a2ff4d1ef1a0d47dfdf199c512062a2185f008baad890c0ae4"
+    },
+    "index_codec.py:_EntryRecord": {
+      "signature": "class _EntryRecord",
+      "source_line": 81,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "a7f594a044a943e2e5ccd44ddb9165344ea3bbe3caacceea75a63eb125934421"
+    },
+    "index_codec.py:_VaultIndex": {
+      "signature": "class _VaultIndex",
+      "source_line": 96,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "d6b1d675a1b8749096b42ac901c36717a970b3c921378e387db57fa752fe9a6a"
+    },
+    "index_codec.py:make_record": {
+      "signature": "make_record(name: str, nonce: bytes, sealed: bytes, *, created_utc_ns: int, updated_utc_ns: int) -> _EntryRecord",
+      "source_line": 186,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "4aa2f35692e05cfdd6a5421430be6dd670b511138c131ee0a9234b7d69be5d11"
+    },
+    "index_codec.py:make_index": {
+      "signature": "make_index(namespace: str, entries: tuple[_EntryRecord, ...]) -> _VaultIndex",
+      "source_line": 210,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "89a2e5e385dc0d5ea5489c2aa66df25cdf679ec52a087bdac0df328139d2ca70"
+    },
+    "index_codec.py:encode_index": {
+      "signature": "encode_index(index: _VaultIndex) -> bytes",
+      "source_line": 270,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "a02637b20e45dcb798d683bf68e0e2d18283686a8143a253247fa328bdff1e34"
+    },
+    "index_codec.py:decode_index": {
+      "signature": "decode_index(data: bytes, *, expected_namespace: str) -> _VaultIndex",
+      "source_line": 406,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "55bd2549a00e3ac3e2014d05836b51a84857bfeaed82abbe42eeef199b419a18"
+    },
+    "index_codec.py:_capture_record": {
+      "signature": "_capture_record(value: object) -> _RecordFields | None",
+      "source_line": 147,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "9d8fe6a1f02924f5cff2603d2108d43051f9ee26182edc50c5e12f736d3eb1b8"
+    },
+    "index_codec.py:_capture_index": {
+      "signature": "_capture_index(value: object) -> _IndexFields | None",
+      "source_line": 174,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "7afb5f023bb7ce072ba2cd0ceb2fdc046cae4817768d30a4653965a4a39ac355"
+    },
+    "index_codec.py:_entry_name": {
+      "signature": "_entry_name(value: object) -> TypeGuard[str]",
+      "source_line": 107,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "cb5491dd248dc5d2163b96b9640cd439e36be99a95895ba4fea8b75b57f8f33f"
+    },
+    "index_codec.py:_namespace": {
+      "signature": "_namespace(value: object) -> TypeGuard[str]",
+      "source_line": 117,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "f71fac6bc8d49dec8de7791112248a3e2b0f78534941eaad5c53d50db832500e"
+    },
+    "index_codec.py:_uint64": {
+      "signature": "_uint64(value: object) -> TypeGuard[int]",
+      "source_line": 127,
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "function_ast_sha256": "a4492f5b7c1a87f510b7d181bfa9febf6fae5a7e67a9a2eeb6d07561d9f30430"
+    },
+    "composition.py:_held_keys": {
+      "signature": "_held_keys(value: object) -> Subkeys | None",
+      "source_line": 84,
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "function_ast_sha256": "75791d62b81a2d56de89e8cb3a3364f75de46a32f36cc801e993a1398c0a1cd4"
+    },
+    "composition.py:_held_index": {
+      "signature": "_held_index(value: object) -> _VaultIndex | None",
+      "source_line": 90,
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "function_ast_sha256": "600c3bfe47be7c94767f7664526f88c8ad272cdfbb9496903a75c397d66fef83"
+    },
+    "composition.py:_refuse": {
+      "signature": "_refuse(reason: str) -> NoReturn",
+      "source_line": 62,
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "function_ast_sha256": "7bc83ae6e82402ebf82edd27103c0ef3f0e1b57e9ffbb8e8e9c7e6b3658bec10"
+    },
+    "composition.py:seal_index_file": {
+      "signature": "seal_index_file(subkeys: Subkeys, index: _VaultIndex, generation: int, written_utc_ns: int, nonce_source: Callable[[int], bytes], *, expected_namespace: str) -> bytes",
+      "source_line": 97,
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "function_ast_sha256": "8219ccd865eec6fbd4a507e841dc35ff137a63e967a5c03fa4a7dbb242426b1e"
+    },
+    "composition.py:open_index_file": {
+      "signature": "open_index_file(data: bytes, candidates: tuple[Subkeys, ...], *, expected_namespace: str) -> tuple[VaultHeader, _VaultIndex, Subkeys]",
+      "source_line": 139,
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "function_ast_sha256": "a99ff48eded3138dd0116f753d826410fa3ee1be917818b41ea9146e7fcdb82e"
+    },
+    "composition.py:seal_entry_record": {
+      "signature": "seal_entry_record(subkeys: Subkeys, namespace: str, name: str, value: Secret, nonce_source: Callable[[int], bytes], *, created_utc_ns: int, updated_utc_ns: int) -> _EntryRecord",
+      "source_line": 160,
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "function_ast_sha256": "cf031b428f97d5e9e7850125516265bdfc88c97b241ed9ea24a819beb5583e47"
+    },
+    "composition.py:open_entry_record": {
+      "signature": "open_entry_record(subkeys: Subkeys, namespace: str, record: _EntryRecord) -> Secret",
+      "source_line": 201,
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "function_ast_sha256": "7cc2410adf9e1703e73768d2954e5fe5d8abc95e34f60b3aa6cc2d0710147476"
+    }
+  },
+  "public_API_to_FileVault_owner": {
+    "key_module": "VaultKey / KeyMalformedReason / VaultKeyMalformedError / VaultKeyWipedError / KeyIntake / IntakeProblem / read_key_intake; original bytes/view/parse/render/wipe semantics, native1KiB FIFO intake and close ownership preserved.",
+    "format_types": "VaultHeader, Subkeys, EntryRecord = _EntryRecord, VaultIndex = _VaultIndex, SealedValue; aliases preserve native typed identity, not duplicate class definitions.",
+    "format_operations": [
+      "read_header",
+      "derive",
+      "make_record",
+      "make_index",
+      "encode_index",
+      "decode_index",
+      "seal_index_file",
+      "open_index_file",
+      "seal_entry_record",
+      "open_entry_record"
+    ],
+    "private_owner_compatibility": [
+      "_held_keys",
+      "_held_index",
+      "_capture_record",
+      "_capture_index",
+      "_entry_name",
+      "_namespace",
+      "_uint64",
+      "_refuse"
+    ],
+    "selected_native_returns": {
+      "open_index_file": "tuple[VaultHeader, VaultIndex, Subkeys] with selected genuine original opaque key owner retained",
+      "open_entry_record": "new caller-owned existing CORE Secret, not a displayable raw string"
+    },
+    "proposed_role_preserving_composition_type": {
+      "name": "FileKeys",
+      "fields": {
+        "current": "Subkeys | None",
+        "next": "Subkeys | None",
+        "problems": "tuple[IntakeProblem, ...]"
+      },
+      "factory": "derive_intake(intake: KeyIntake) -> FileKeys",
+      "meaning": "Exact typed parser result is derived once at trusted composition; role/problemtuple preserved, masters remain caller-owned and are wiped by composition after derivation, never held by FileVault. Current-first candidate order preserves OPEN vs OPEN_UNDER_NEXT_KEY. No KEY_MALFORMED->KEY_MISSING or derive-fault->KEY_WRONG collapse; invalid constructed shape/crypto failure yields fixed VaultUnavailableError. Owner validates/captures opaque holders, no record-as-capability claim.",
+      "status": "ROOT/interface-owner approval pending; handoff_audit received this proposed ABI before implementation."
+    }
+  },
+  "single_crypto_importer_placement": {
+    "destination": "src/trader/admin/vault/fileformat.py",
+    "parts": [
+      "fileformat.py",
+      "subkeys.py",
+      "envelope.py",
+      "entry_payload.py",
+      "index_codec.py",
+      "composition.py"
+    ],
+    "reason": "L6 explicitly permits AEAD/HKDF imports only in fileformat.py. Retain original algorithms in one CORE module rather than adding six product modules or broadening crypto grants.",
+    "allowed_source_transformations": [
+      "Retarget trader_safebox.vault dependencies to existing CORE Secret/Masker/errors/vaultkey only; no cross-import or TMP-SB-L6.",
+      "Collision-safe qualification/renaming of each private helper and its original calls; preserve callback-before-read capture, error precedence, wiping and closed-error behavior. Shared helper collapse only with demonstrated AST equivalence and pinned constants.",
+      "Replace original inter-part _codec/_envelope/_entry calls with exact same owned functions in the sole module. No SimpleNamespace/dynamic import/mutable global dispatch table or placeholder modules.",
+      "Expose EntryRecord/VaultIndex aliases only; no dataclass model redesign or format/schema/default/limit change."
+    ],
+    "required_implementation_proof": "Precise per-part inverse AST/symbol mapping and literal/known-answer byte equality; do not claim raw whole-module AST exact after intentional consolidation."
+  },
+  "tests_reuse": {
+    "test_vault_key.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_vault_key.py",
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+      "bytes": 13835,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    },
+    "test_key_intake.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_key_intake.py",
+      "sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "bytes": 12898,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    },
+    "test_file_header.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_file_header.py",
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "bytes": 8527,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    },
+    "test_subkeys.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_subkeys.py",
+      "sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "bytes": 11768,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    },
+    "test_authenticated_payload.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_authenticated_payload.py",
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "bytes": 15225,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    },
+    "test_entry_payload.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_entry_payload.py",
+      "sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+      "bytes": 21977,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    },
+    "test_index_codec.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_index_codec.py",
+      "sha256": "34a1dd2faf0edc9404484b5f4a5b00041af59b3caaef2393bfc9c117243929c1",
+      "bytes": 25296,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    },
+    "test_file_composition.py": {
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_composition.py",
+      "sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+      "bytes": 25247,
+      "port": "Reuse meaningful leaf assertions, param domains and independent stdlib HKDF/manualheader/literalJSON oracles. Retarget namespace/module bindings and explicitly review affected static import/placement pins; no assertion weakened or historical execution donated."
+    }
+  },
+  "shared_KAT": {
+    "path": ".cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-proposal\\linux_vault_v1.json",
+    "sha256": "dd445f21883c95a05dfbaccf79b2dd11e0b73e6174cdac24a9e95571747c675b",
+    "bytes": 3292,
+    "proposed_tracked_path": "tests/fixtures/vault/linux_vault_v1.json",
+    "core_test": "tests/unit/vault/test_linux_vault_vectors.py",
+    "safe_box_parity": "Later actual SI3/SI9 suite reads THIS SAME DATA with its own production module. This proposal does not add an absent-module import, skip or placeholder safebox test; original cached SB literals are byte-mapped now without running them.",
+    "crypto_independence": "Existing independent stdlib HMAC/manual byte layout anchors plus pinned AESGCM library; no second independent AES implementation claimed."
+  },
+  "meaningful_additional_controls": [
+    "New CORE adoption namespace loads no Windows backend or trader_safebox module; only fileformat imports AEAD/HKDF and no key/environment value is read.",
+    "FileKeys preserves current/next/problemtuple and source snapshot/capture semantics; genuine next-only successful authentication remains OPEN_UNDER_NEXT_KEY while equal current+next prefers CURRENT.",
+    "Shared literal KAT exactly matches retained tvk1/header/entry/opaque envelope/full empty-index ciphertext; production expected ciphertext is never regenerated into the fixture during test.",
+    "Retain385 key/43FIFO/125header/39subkey/73envelope/82entry/171codec/133composition original source-epoch oracles as reuse basis; newly adopted program bindings need their own coherent focused/native checks, not additional old credit.",
+    "Read existing unfinished test-strength additions27 and held/filevault controls only in their appropriate owner scope; do not repeat accepted private53/finite10 campaigns or mask survivors with constructors/import errors."
+  ],
+  "interfaces_owned_by_others": {
+    "handoff_audit": [
+      "src/trader/admin/vault/filevault.py",
+      "src/trader/admin/vault/errors.py",
+      "new file IO/states/transaction tests"
+    ],
+    "ROOT": [
+      "process_guard.py",
+      "CLI and lazy composition roots",
+      "vault.py namespace/documentation",
+      "exact scope/static contracts/ARM gate provisioning",
+      "Git/HANDOFF/user-decision normalization"
+    ],
+    "no_concurrent_shared_edits": true
+  },
+  "security_constraints": [
+    "No environmental key read anywhere under src; FIFO fd intake only,1KiB, explicit current/next lines, own close and payload wipe.",
+    "Process protection must precede key intake/crypto in actual root composition; no grant or process-guard claim from these pure modules.",
+    "render_text remains solely the human local vault new-key operation plus its explicit tests; no sign/network/router/account/provider/real-key action.",
+    "Original64byteAAD/header/1MiBfile/512entries/64KiBvalue/HKDFdomains/no-salt/tvk155chars retained. No5s clock policy widening.",
+    "A3 preserves native program KeyManager until SI9; no core import of SAFE_BOX, ignore_imports, frozen INVARIANT edit, or secret-returning newbox socket."
+  ],
+  "acceptance_limits": "12-path foundation is format/key implementation and shared-data parity only; not full FileVault persistence, L6 CLI adoption, SI3 SAFE_BOX acceptance, SI9 migration or completed Windows removal. Root must claim+sync exact paths before source writes and checkpoint coherent dependencies before native.",
+  "actions": {
+    "source_edits": 0,
+    "Git_docs_edits": 0,
+    "project_imports": 0,
+    "tests_native_crypto_network_credentials": 0,
+    "cached_literal_public_fixture_only": true
+  },
+  "exact_NEXT": "ROOT approve ABI/12pathownership and publish+sync claim. handoff_audit consumes stable exactformat signatures and proposes full owner/error paths. Then selectively implement in designated existing worktree with explicit AST/KAT preservation receipts; no bulkcopy or routine replay."
+}

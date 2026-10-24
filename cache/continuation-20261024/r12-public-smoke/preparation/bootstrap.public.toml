@@ -1,0 +1,19 @@
+# Public-only development provisioning for the exact native R12 smoke command.
+# Key names: tracked bootstrap.example.toml (an intentionally invalid skeleton).
+# Nonpath values: tracked tests/unit/config/support.py::bootstrap_text defaults.
+# Only the four directories move to this disposable gate scratch volume.
+# No credentials, limits, financial settings, dashboard listener or real account are supplied.
+[paths]
+data_dir = "/scratch/r12-data"
+backups_dir = "/scratch/r12-backups"
+logs_dir = "/scratch/r12-logs"
+run_dir = "/scratch/r12-run"
+
+[dashboard]
+port = 8765
+
+[ipc]
+kind = "unix_socket"
+
+[release]
+current = "0.0.0.dev0"

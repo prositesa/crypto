@@ -35,7 +35,7 @@ assert len(manifest['files']) == result['snapshot']['files'] == 1275
 assert all(sha(SOURCE/relative) == digest for relative,digest in manifest['files'].items())
 assert bundle['source_files'] == manifest['files'] == host['source_files_after'] == result['private_postinstall_inventory']
 assert host['inner'] == result and host['error'] is None and not host['timed_out']
-assert wrapper['exit'] == host['exit'] == 3
+assert wrapper['exit'] == 3 and host['exit'] == 0
 assert wrapper['summary'] == result['summary'] == {'UNRELATED_ASSERTION':1}
 assert result['source_unchanged'] and result['private_fully_restored'] and result['completed_selected_rows']
 assert result['bundle_sha256'] == sha(BUNDLE/'bundle.json') == 'af1f735437f22c5d05dcb45f6f268e537c187e40b8b5a72f0b16dd6e11be1145'
@@ -115,7 +115,7 @@ assert 'guard code=' not in failure['message']
 review={
  'status':'INDEPENDENT_RAW_REVIEW_CLOSED_UNRELATED_ASSERTION_PRESERVED_ZERO_CREDIT',
  'source_head':result['source_head'],'bundle_sha256':result['bundle_sha256'],
- 'raw_wrapper_exit':3,'raw_status':row['status'],'classification_changed':False,
+ 'raw_wrapper_exit':3,'native_host_exit':0,'raw_status':row['status'],'classification_changed':False,
  'three_phases':phase_receipts,'full1275_source_and_private_inventories_unchanged':True,
  'both_source_edits_actually_imported_before_and_after':True,'all_protected_oracle_hashes_unchanged':True,
  'both_backups_byte_exact_restored':True,'restored_native_same_primary_passed':1,

@@ -1,0 +1,428 @@
+{
+  "status": "INDEPENDENT_RAW_REVIEW_CLOSED_UNRELATED_ASSERTION_PRESERVED_ZERO_CREDIT",
+  "source_head": "59ac6ae2515365fbd17cb19191cd3c356742e8d4",
+  "bundle_sha256": "af1f735437f22c5d05dcb45f6f268e537c187e40b8b5a72f0b16dd6e11be1145",
+  "raw_wrapper_exit": 3,
+  "native_host_exit": 0,
+  "raw_status": "UNRELATED_ASSERTION",
+  "classification_changed": false,
+  "three_phases": [
+    {
+      "phase": "baseline",
+      "pid": 17,
+      "exit": 0,
+      "junit": {
+        "cases": 1,
+        "errors": 0,
+        "failures": 0,
+        "missing": false,
+        "skipped": 0
+      },
+      "both_target_proofs": {
+        "targets_before": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+          }
+        },
+        "targets_after": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+          }
+        }
+      },
+      "protected_final_oracle_origins": {
+        "tests.integration.risk.test_guard_independence": {
+          "path": "/work/tests/integration/risk/test_guard_independence.py",
+          "sha256": "bf9807e44be4845d4d148e8b60d61276d4f772c544eba1ac3cea3bf02c2ee3a3"
+        },
+        "tests.invariants.fakes": {
+          "path": "/work/tests/invariants/fakes/__init__.py",
+          "sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4"
+        },
+        "tests.invariants.fakes.fake_guard": {
+          "path": "/work/tests/invariants/fakes/fake_guard.py",
+          "sha256": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c"
+        },
+        "tests.safebox.guard_support": {
+          "path": "/work/tests/safebox/guard_support.py",
+          "sha256": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0"
+        },
+        "tests.safebox.samples": {
+          "path": "/work/tests/safebox/samples.py",
+          "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+        },
+        "trader_safebox.codes": {
+          "path": "/work/src/trader_safebox/codes.py",
+          "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+        },
+        "trader_safebox.guard.accounting": {
+          "path": "/work/src/trader_safebox/guard/accounting.py",
+          "sha256": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77"
+        },
+        "trader_safebox.guard.cover": {
+          "path": "/work/src/trader_safebox/guard/cover.py",
+          "sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1"
+        },
+        "trader_safebox.guard.latches": {
+          "path": "/work/src/trader_safebox/guard/latches.py",
+          "sha256": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8"
+        },
+        "trader_safebox.guard.money": {
+          "path": "/work/src/trader_safebox/guard/money.py",
+          "sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b"
+        },
+        "trader_safebox.guard.nav": {
+          "path": "/work/src/trader_safebox/guard/nav.py",
+          "sha256": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b"
+        },
+        "trader_safebox.guard.rules": {
+          "path": "/work/src/trader_safebox/guard/rules.py",
+          "sha256": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8"
+        },
+        "trader_safebox.guard.staleness": {
+          "path": "/work/src/trader_safebox/guard/staleness.py",
+          "sha256": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052"
+        },
+        "trader_safebox.guard.steps": {
+          "path": "/work/src/trader_safebox/guard/steps.py",
+          "sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226"
+        },
+        "trader_safebox.wire": {
+          "path": "/work/src/trader_safebox/wire.py",
+          "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+        }
+      },
+      "proof_sha256": "72a2c85bf968456b94a48215850d214c2899973dd232ba756a56d2dc3c4dd41a",
+      "log_sha256": "ac03dc55bdc1ce87ab5a711fdf5a7d72d345e62c471c4cb4e9de283e03475f14",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      }
+    },
+    {
+      "phase": "actual_two_target_trial",
+      "pid": 19,
+      "exit": 1,
+      "junit": {
+        "cases": 1,
+        "errors": 0,
+        "failures": 1,
+        "missing": false,
+        "skipped": 0
+      },
+      "both_target_proofs": {
+        "targets_before": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "f911fdab8e7b947fc7c72ebde77a6f1a286448053944873110e85b26fd449529"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "d0f0ae940dc86d28e3560647ec74d88465b0d1c5bf2ff9f3b8f73f1e28663f44"
+          }
+        },
+        "targets_after": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "f911fdab8e7b947fc7c72ebde77a6f1a286448053944873110e85b26fd449529"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "d0f0ae940dc86d28e3560647ec74d88465b0d1c5bf2ff9f3b8f73f1e28663f44"
+          }
+        }
+      },
+      "protected_final_oracle_origins": {
+        "tests.integration.risk.test_guard_independence": {
+          "path": "/work/tests/integration/risk/test_guard_independence.py",
+          "sha256": "bf9807e44be4845d4d148e8b60d61276d4f772c544eba1ac3cea3bf02c2ee3a3"
+        },
+        "tests.invariants.fakes": {
+          "path": "/work/tests/invariants/fakes/__init__.py",
+          "sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4"
+        },
+        "tests.invariants.fakes.fake_guard": {
+          "path": "/work/tests/invariants/fakes/fake_guard.py",
+          "sha256": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c"
+        },
+        "tests.safebox.guard_support": {
+          "path": "/work/tests/safebox/guard_support.py",
+          "sha256": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0"
+        },
+        "tests.safebox.samples": {
+          "path": "/work/tests/safebox/samples.py",
+          "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+        },
+        "trader_safebox.codes": {
+          "path": "/work/src/trader_safebox/codes.py",
+          "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+        },
+        "trader_safebox.guard.accounting": {
+          "path": "/work/src/trader_safebox/guard/accounting.py",
+          "sha256": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77"
+        },
+        "trader_safebox.guard.cover": {
+          "path": "/work/src/trader_safebox/guard/cover.py",
+          "sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1"
+        },
+        "trader_safebox.guard.latches": {
+          "path": "/work/src/trader_safebox/guard/latches.py",
+          "sha256": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8"
+        },
+        "trader_safebox.guard.money": {
+          "path": "/work/src/trader_safebox/guard/money.py",
+          "sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b"
+        },
+        "trader_safebox.guard.nav": {
+          "path": "/work/src/trader_safebox/guard/nav.py",
+          "sha256": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b"
+        },
+        "trader_safebox.guard.rules": {
+          "path": "/work/src/trader_safebox/guard/rules.py",
+          "sha256": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8"
+        },
+        "trader_safebox.guard.staleness": {
+          "path": "/work/src/trader_safebox/guard/staleness.py",
+          "sha256": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052"
+        },
+        "trader_safebox.guard.steps": {
+          "path": "/work/src/trader_safebox/guard/steps.py",
+          "sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226"
+        },
+        "trader_safebox.wire": {
+          "path": "/work/src/trader_safebox/wire.py",
+          "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+        }
+      },
+      "proof_sha256": "79ab5622b0e9f7b23e06c7743a92ed487042186b48a5e51b71b7ad0727866930",
+      "log_sha256": "674d5003909bea2b303aeb773d829b24cd71dc5e004401501db7b0d17abac4cb",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      }
+    },
+    {
+      "phase": "restored",
+      "pid": 21,
+      "exit": 0,
+      "junit": {
+        "cases": 1,
+        "errors": 0,
+        "failures": 0,
+        "missing": false,
+        "skipped": 0
+      },
+      "both_target_proofs": {
+        "targets_before": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+          }
+        },
+        "targets_after": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+          }
+        }
+      },
+      "protected_final_oracle_origins": {
+        "tests.integration.risk.test_guard_independence": {
+          "path": "/work/tests/integration/risk/test_guard_independence.py",
+          "sha256": "bf9807e44be4845d4d148e8b60d61276d4f772c544eba1ac3cea3bf02c2ee3a3"
+        },
+        "tests.invariants.fakes": {
+          "path": "/work/tests/invariants/fakes/__init__.py",
+          "sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4"
+        },
+        "tests.invariants.fakes.fake_guard": {
+          "path": "/work/tests/invariants/fakes/fake_guard.py",
+          "sha256": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c"
+        },
+        "tests.safebox.guard_support": {
+          "path": "/work/tests/safebox/guard_support.py",
+          "sha256": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0"
+        },
+        "tests.safebox.samples": {
+          "path": "/work/tests/safebox/samples.py",
+          "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+        },
+        "trader_safebox.codes": {
+          "path": "/work/src/trader_safebox/codes.py",
+          "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+        },
+        "trader_safebox.guard.accounting": {
+          "path": "/work/src/trader_safebox/guard/accounting.py",
+          "sha256": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77"
+        },
+        "trader_safebox.guard.cover": {
+          "path": "/work/src/trader_safebox/guard/cover.py",
+          "sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1"
+        },
+        "trader_safebox.guard.latches": {
+          "path": "/work/src/trader_safebox/guard/latches.py",
+          "sha256": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8"
+        },
+        "trader_safebox.guard.money": {
+          "path": "/work/src/trader_safebox/guard/money.py",
+          "sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b"
+        },
+        "trader_safebox.guard.nav": {
+          "path": "/work/src/trader_safebox/guard/nav.py",
+          "sha256": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b"
+        },
+        "trader_safebox.guard.rules": {
+          "path": "/work/src/trader_safebox/guard/rules.py",
+          "sha256": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8"
+        },
+        "trader_safebox.guard.staleness": {
+          "path": "/work/src/trader_safebox/guard/staleness.py",
+          "sha256": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052"
+        },
+        "trader_safebox.guard.steps": {
+          "path": "/work/src/trader_safebox/guard/steps.py",
+          "sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226"
+        },
+        "trader_safebox.wire": {
+          "path": "/work/src/trader_safebox/wire.py",
+          "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+        }
+      },
+      "proof_sha256": "5d8dfac8519047b53c31e8581266fae87a8182a53e786af1492cf384cc2bfc89",
+      "log_sha256": "7d42ef5504b9f8dea803cd978f146b4a7a910815a154ed9e4e59883957d8862e",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      }
+    }
+  ],
+  "full1275_source_and_private_inventories_unchanged": true,
+  "both_source_edits_actually_imported_before_and_after": true,
+  "all_protected_oracle_hashes_unchanged": true,
+  "both_backups_byte_exact_restored": true,
+  "restored_native_same_primary_passed": 1,
+  "actual_emitted_approval": {
+    "type": "ApprovedOrderIntent",
+    "quantity": "15.000",
+    "target_leverage": 5,
+    "entry_price": "100",
+    "stop_trigger_price": "99.00",
+    "side": "BUY",
+    "family": "CRYPTO_PERPETUAL",
+    "venue": "USD_M",
+    "approval_hash": "bc39966efb433a9e59e2d7a48767008bb343ab4dd08756e7a5fbe202994d4e71",
+    "verdict_enum_retention": "Exact APPROVED vs APPROVED_CLIPPED enum is not separately retained. Preceding source assertion established membership in this approved set and actual ApprovedOrderIntent instance before _raw_output."
+  },
+  "actual_failure": {
+    "actual_assertion": true,
+    "exception_type": "AssertionError",
+    "longrepr": "human_risk = Decimal('0.001'), notional = Decimal('10000')\n\n    @pytest.mark.parametrize((\"human_risk\", \"notional\"), WORLDS, ids=WORLD_IDS)\n    def test_native_approved_entry_passes_frozen_fake_guard(\n        human_risk: Decimal, notional: Decimal\n    ) -> None:\n>       bridge = _bridge(human_risk, notional)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/integration/risk/test_guard_independence.py:345: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/integration/risk/test_guard_independence.py:311: in _bridge\n    emitted, envelope = _raw_output(approval)\n                        ^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\napproval = ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='fb8841f1e4328b1b7b976518499f834bcab0b8eee...cbe2d83d3f60da03ac1bfceff5c1139966'), approval_hash='bc39966efb433a9e59e2d7a48767008bb343ab4dd08756e7a5fbe202994d4e71')\n\n    def _raw_output(approval: ApprovedOrderIntent) -> tuple[rules.GuardRequest, wire.GateEnvelope]:\n        \"\"\"Map actual emitted fields, not the core's risk/cost/LimitUse calculations.\"\"\"\n        provenance = approval.provenance\n        assert provenance is not None\n        assert approval.venue is ContractVenue.USD_M\n        assert approval.family is ContractFamily.CRYPTO_PERPETUAL\n>       assert approval.target_leverage == 1\nE       AssertionError: assert 5 == 1\nE        +  where 5 = ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='fb8841f1e4328b1b7b976518499f834bcab0b8eeefde8304f9295e86a9adbc43', book=<RiskBook.LIVE: 'LIVE'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('15.000'), quantity_step=Decimal('0.001'), order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('100'), price_tick=Decimal('0.01'), time_in_force=<TimeInForce.GTC: 'GTC'>, stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('99.00'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), take_profits=(), reduce_only=False, target_leverage=5, target_margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', preconditions=(<SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE: 'FLAT_FOR_MARGIN_TYPE_CHANGE'>,), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='8d910add4bf4e9be664a2fea685445a3de4391bebaea93f7952965e1c6fc569e', reservation_id=None, valid_until_utc_ns=1791619206000000000, provenance=ApprovalProvenance(origin=<IntentOrigin.MANUAL: 'MANUAL'>, reference_symbol='BTCUSDT', authority_ref=None, authority_kind=None, declared_stop=Decimal('99.00'), worst_entry_price=Decimal('100'), ceiling_set_sha256='19135c56c5ec46cb832727876044336b914647ad94883f55900356a764a8192c', guard_snapshot_sha256='56f5439b71bd2d9052e903e419a4d9bfc74563abf3ecb9f6b4b168c84d96ace2', guard_facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966'), approval_hash='bc39966efb433a9e59e2d7a48767008bb343ab4dd08756e7a5fbe202994d4e71').target_leverage\n\ntests/integration/risk/test_guard_independence.py:256: AssertionError",
+    "message": "assert 5 == 1\n +  where 5 = ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='fb8841f1e4328b1b7b976518499f834bcab0b8eeefde8304f9295e86a9adbc43', book=<RiskBook.LIVE: 'LIVE'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('15.000'), quantity_step=Decimal('0.001'), order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('100'), price_tick=Decimal('0.01'), time_in_force=<TimeInForce.GTC: 'GTC'>, stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('99.00'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), take_profits=(), reduce_only=False, target_leverage=5, target_margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', preconditions=(<SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE: 'FLAT_FOR_MARGIN_TYPE_CHANGE'>,), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='8d910add4bf4e9be664a2fea685445a3de4391bebaea93f7952965e1c6fc569e', reservation_id=None, valid_until_utc_ns=1791619206000000000, provenance=ApprovalProvenance(origin=<IntentOrigin.MANUAL: 'MANUAL'>, reference_symbol='BTCUSDT', authority_ref=None, authority_kind=None, declared_stop=Decimal('99.00'), worst_entry_price=Decimal('100'), ceiling_set_sha256='19135c56c5ec46cb832727876044336b914647ad94883f55900356a764a8192c', guard_snapshot_sha256='56f5439b71bd2d9052e903e419a4d9bfc74563abf3ecb9f6b4b168c84d96ace2', guard_facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966'), approval_hash='bc39966efb433a9e59e2d7a48767008bb343ab4dd08756e7a5fbe202994d4e71').target_leverage",
+    "nodeid": "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]",
+    "when": "call"
+  },
+  "causal_trace": [
+    "test_native_approved_entry_passes_frozen_fake_guard[human001-large] at line345",
+    "_bridge at line311: emitted,envelope = _raw_output(approval)",
+    "_raw_output at line256: assert approval.target_leverage == 1; actual target_leverage5"
+  ],
+  "actual_fake_guard_decision": {
+    "called": false,
+    "code": null,
+    "kind": null,
+    "reason": "_raw_output refuses unsupported leverage before building request/envelope; _bridge guard.check at319 is never reached. SI1/helper imports are present but no financial decision was made in this trial."
+  },
+  "not_message_enum_mismatch": true,
+  "semantic_qualification_proposal": null,
+  "qualification_refused_reason": "Required actual unchanged FakeGuard categorical G6 did not occur. Quantity15 exceeds the independent .001 numeric G6 budget in a hypothetical mapping, but extrapolation is not actual guard-call evidence and cannot replace the unexecuted judgment.",
+  "remaining": "INDEP-02 actual native HUMAN omission caught by unchanged FakeGuard remains OPEN. Preserve this original observation; do not edit test, loosen adapter, change driver marker, rerun or grant acceptance from this receipt.",
+  "pinned_inputs": {
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/results.json": "bff66222cd88cec53a0fa98733af2585fd199894a087a96da2935523624148c2",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/host-result.json": "922c4eb469ad463b471918f587124edae0817ea1a5e4961e87e8c228f357ca64",
+    ".cache/continuation-20261024/h4-execution/launchers/INDEP02-NATIVE-59AC-result.json": "052efb6cf882fad1245e44b46558ac83d8aca15e85a4009fe487e4643a607a83",
+    ".cache/continuation-20261024/h4-execution/bundles/INDEP02-NATIVE-59AC/bundle.json": "af1f735437f22c5d05dcb45f6f268e537c187e40b8b5a72f0b16dd6e11be1145",
+    ".cache/continuation-20261024/h4-execution/bundles/INDEP02-NATIVE-59AC/catalogue.json": "53a1af12bd79525bf92b6429be212bbdee1c3625958691c5194eb39f1035a9bc",
+    ".cache/continuation-20261024/h4-execution/packs/indep02-native-59ac/catalogue.json": "53a1af12bd79525bf92b6429be212bbdee1c3625958691c5194eb39f1035a9bc",
+    ".cache/continuation-20261024/h4-execution/packs/indep02-native-59ac/runtime-review-requirements.json": "2e03daf59ea8b0a914081bd23d2e531e7f6555981146c16954fbafad95050d0a",
+    ".cache/continuation-20261024/h4-execution/bundles/INDEP02-NATIVE-59AC/source-manifest.json": "734ca39ea3440ba233c93efc56ed031593c0514b081596baf92f2dd8f8660d86",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/baseline-ef0c075543a412f2bc06e3ad.imports.json": "72a2c85bf968456b94a48215850d214c2899973dd232ba756a56d2dc3c4dd41a",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/baseline-ef0c075543a412f2bc06e3ad.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/baseline-ef0c075543a412f2bc06e3ad.xml": "2d3f8e2959a9357aa87233206fffceead594d7590bbc0a7d2dae9e84e7bf79d7",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/baseline-ef0c075543a412f2bc06e3ad.log": "ac03dc55bdc1ce87ab5a711fdf5a7d72d345e62c471c4cb4e9de283e03475f14",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.imports.json": "79ab5622b0e9f7b23e06c7743a92ed487042186b48a5e51b71b7ad0727866930",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.gate.json": "5b5f71c4260d06da11d73857e616f6d570ff899abe3d5184ad476ee93873c88e",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.xml": "d53039a34afec525f050a8596d8228df1612e69b9dcb4df15bcf9175067c8870",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.log": "674d5003909bea2b303aeb773d829b24cd71dc5e004401501db7b0d17abac4cb",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.imports.json": "5d8dfac8519047b53c31e8581266fae87a8182a53e786af1492cf384cc2bfc89",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.xml": "863489d92e31431a07738743921058e2f7dd5eefcab873b76323181df70c51c4",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d-restored.log": "7d42ef5504b9f8dea803cd978f146b4a7a910815a154ed9e4e59883957d8862e",
+    ".cache/continuation-20261024/h4-execution/runs/INDEP02-NATIVE-59AC/row-H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV-667d3132394d.recovery.json": "a76d6a42e65ced0d2c1842c7be038099449e2393d0b7123d14d3a357c102ef81"
+  },
+  "H4_credit": 0,
+  "phase_acceptance": false,
+  "reviewer_execution": "Only this stdlib evidence parser; no tests/project imports/mutants/Docker/source/Git writes."
+}

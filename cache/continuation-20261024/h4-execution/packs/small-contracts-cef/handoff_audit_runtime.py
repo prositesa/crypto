@@ -151,7 +151,7 @@ def audit():
         expected[item["path"]] = item["mutant_sha256"]
         assert item["base_sha256"] == catrow["base_sha256"] == inv[item["path"]]
         assert item["mutant_sha256"] == expected_mutant_sha(catrow)
-        reqfile = next(RUN.glob("row-" + item["id"] + "-*.request.json"))
+        reqfile = RUN / item["command"][2].split("/")[-1]
         req = load(reqfile)
         assert req["expected_private_inventory"] == expected
         recoveryfile = next(RUN.glob("row-" + item["id"] + "-*.recovery.json"))

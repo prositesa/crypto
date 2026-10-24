@@ -1,0 +1,317 @@
+{
+  "status": "RAW_AUDIT_COMPLETE_MANUAL_CAUSAL_REVIEW_PENDING",
+  "issues": [],
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_files": 1257,
+  "bundle_sha256": "6d45a1f10f20ed4345a48cd07bee7f388beee1328e80bba3f395ce35c12677f8",
+  "catalogue_sha256": "641d2112d8104cf38aa89bd557d4f206c5c496c6436f4a4a43bcc7137bf5e173",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "launcher": {
+    "label": "SMALL-CONTRACTS-CEF",
+    "exit": 0,
+    "log_sha256": "a4f9e152593593b5273a44678aca1ef985ace65fb618f5d76526bd03bfb73fda",
+    "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+    "status": "COMPLETED_NEEDS_PRIMARY_REVIEW",
+    "summary": {
+      "KILLED_CANDIDATE": 3
+    },
+    "source_unchanged": true,
+    "private_fully_restored": true,
+    "completed_selected_rows": true,
+    "trials": [
+      {
+        "id": "H4-R11-C3-M1",
+        "status": "KILLED_CANDIDATE"
+      },
+      {
+        "id": "H4-R11-C3-M22",
+        "status": "KILLED_CANDIDATE"
+      },
+      {
+        "id": "H4-MV14b-COLLECT-VENUES",
+        "status": "KILLED_CANDIDATE"
+      }
+    ]
+  },
+  "eligible_attempted": 3,
+  "blocked_zero_credit": [],
+  "original_equivalent_zero_credit": [],
+  "baselines": {
+    "0403280ede0530c5084627d7": {
+      "pid": 17,
+      "passed": 1,
+      "collected_nodeids": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+      ],
+      "origins": 187
+    },
+    "47da6323dbcce8d2b9947386": {
+      "pid": 19,
+      "passed": 1,
+      "collected_nodeids": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "origins": 193
+    },
+    "a0da40784321dea7e26350c2": {
+      "pid": 21,
+      "passed": 2,
+      "collected_nodeids": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]"
+      ],
+      "origins": 187
+    }
+  },
+  "fresh_pids": [
+    17,
+    19,
+    21,
+    24,
+    30,
+    34,
+    27,
+    32,
+    36
+  ],
+  "rows": [
+    {
+      "id": "H4-R11-C3-M1",
+      "status": "KILLED_CANDIDATE",
+      "exit": 1,
+      "pid": 24,
+      "baseline": "a0da40784321dea7e26350c2",
+      "same_collection": true,
+      "origins": 187,
+      "xml": {
+        "cases": 2,
+        "failures": 2,
+        "errors": 0,
+        "skips": 0,
+        "identities": [
+          "tests.unit.ctl.test_native_guard_policy_binding::test_facts_not_derived_from_the_current_root_are_refused[previous-root]",
+          "tests.unit.ctl.test_native_guard_policy_binding::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]"
+        ]
+      },
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+      ],
+      "causal_primary_failures": [
+        {
+          "nodeid": "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]",
+          "when": "call",
+          "exception_type": "Failed",
+          "actual_assertion": true,
+          "message": "commit refused: configured fees are not this actual source (cause: declared guard differs from this root's derived source)"
+        },
+        {
+          "nodeid": "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+          "when": "call",
+          "exception_type": "Failed",
+          "actual_assertion": true,
+          "message": "commit refused: configured fees are not this actual source (cause: declared guard differs from this root's derived source)"
+        }
+      ],
+      "all_failures": [
+        {
+          "nodeid": "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]",
+          "when": "call",
+          "exception_type": "Failed",
+          "actual_assertion": true,
+          "message": "commit refused: configured fees are not this actual source (cause: declared guard differs from this root's derived source)"
+        },
+        {
+          "nodeid": "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+          "when": "call",
+          "exception_type": "Failed",
+          "actual_assertion": true,
+          "message": "commit refused: configured fees are not this actual source (cause: declared guard differs from this root's derived source)"
+        }
+      ],
+      "integrity_errors": [],
+      "restored": true
+    },
+    {
+      "id": "H4-R11-C3-M22",
+      "status": "KILLED_CANDIDATE",
+      "exit": 1,
+      "pid": 30,
+      "baseline": "0403280ede0530c5084627d7",
+      "same_collection": true,
+      "origins": 187,
+      "xml": {
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "identities": [
+          "tests.unit.ctl.test_native_guard_policy_binding::test_paper_selects_and_binds_the_copied_safe_box_canary"
+        ]
+      },
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+      ],
+      "causal_primary_failures": [
+        {
+          "nodeid": "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary",
+          "when": "call",
+          "exception_type": "Failed",
+          "actual_assertion": true,
+          "message": "commit refused: configured fees are not this actual source (cause: the current virtual state has no guard projection)"
+        }
+      ],
+      "all_failures": [
+        {
+          "nodeid": "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary",
+          "when": "call",
+          "exception_type": "Failed",
+          "actual_assertion": true,
+          "message": "commit refused: configured fees are not this actual source (cause: the current virtual state has no guard projection)"
+        }
+      ],
+      "integrity_errors": [],
+      "restored": true
+    },
+    {
+      "id": "H4-MV14b-COLLECT-VENUES",
+      "status": "KILLED_CANDIDATE",
+      "exit": 1,
+      "pid": 34,
+      "baseline": "47da6323dbcce8d2b9947386",
+      "same_collection": true,
+      "origins": 193,
+      "xml": {
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "identities": [
+          "tests.unit.risk.test_collector::test_the_collector_decides_both_layers_through_the_engine"
+        ]
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "causal_primary_failures": [
+        {
+          "nodeid": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "when": "call",
+          "exception_type": "AssertionError",
+          "actual_assertion": true,
+          "message": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)\n  \n  At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>\n  Left contains one more item: <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>\n  \n  Full diff:\n    (\n  +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,\n        <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,\n    )"
+        }
+      ],
+      "all_failures": [
+        {
+          "nodeid": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "when": "call",
+          "exception_type": "AssertionError",
+          "actual_assertion": true,
+          "message": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)\n  \n  At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>\n  Left contains one more item: <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>\n  \n  Full diff:\n    (\n  +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,\n        <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,\n    )"
+        }
+      ],
+      "integrity_errors": [],
+      "restored": true
+    }
+  ],
+  "summary": {
+    "KILLED_CANDIDATE": 3
+  },
+  "restored_rechecks": [
+    {
+      "id": "H4-R11-C3-M1",
+      "pid": 27,
+      "passed": 2,
+      "original_target_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "origins": 187,
+      "same_nodes_profile_settings": true
+    },
+    {
+      "id": "H4-R11-C3-M22",
+      "pid": 32,
+      "passed": 1,
+      "original_target_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "origins": 187,
+      "same_nodes_profile_settings": true
+    },
+    {
+      "id": "H4-MV14b-COLLECT-VENUES",
+      "pid": 36,
+      "passed": 1,
+      "original_target_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "origins": 193,
+      "same_nodes_profile_settings": true
+    }
+  ],
+  "exact_native_pytest_fail_classifier_bundle_verified": true,
+  "source_unchanged_and_fully_restored": true,
+  "H4_credit": 0,
+  "phase_acceptance": false,
+  "acceptance_limits": "Raw candidates await independent manual named assertion review; normal-form-only and original equivalent dispositions must remain explicit. This receipt does not establish whole H4 or Phase4 acceptance. Old mixed INFRA trials remain zero-credit and unchanged; this is only the three separately selected fresh/restored cases.",
+  "raw_artifact_sha256": {
+    "baseline-0403280ede0530c5084627d7.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    "baseline-0403280ede0530c5084627d7.imports.json": "73d608f96ba1ef5ef2f128380069aaec3e38d55bc2cfb074a49bb6a733e7553b",
+    "baseline-0403280ede0530c5084627d7.log": "5ba3e5b596e011193ba801b71c52b954aa338d6169a4c5581f6a962b23c9f64b",
+    "baseline-0403280ede0530c5084627d7.request.json": "90d450d92a0c6609c45e0ad6338ff23118fa13067f93d567fc33f1d9e191a060",
+    "baseline-0403280ede0530c5084627d7.xml": "7a062ceaf7cb331b83eeeaa95097eab0674305f886dd581ecf480564305e19ee",
+    "baseline-47da6323dbcce8d2b9947386.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    "baseline-47da6323dbcce8d2b9947386.imports.json": "b938cc6c51ad87b21f04c9fad51a73efec923f6d6a95d06b4119ed41223483bf",
+    "baseline-47da6323dbcce8d2b9947386.log": "94f637a11e3ab7e202c311d8457e129b32b19795cbf37167b40e870db11bef0b",
+    "baseline-47da6323dbcce8d2b9947386.request.json": "da14c1458c777483f3ae94f95c57d52a2d534f2a53b8bff76184c0470a8f039c",
+    "baseline-47da6323dbcce8d2b9947386.xml": "acdfb423f414f9f8cd4504540fbe0a44564034c56bab32cdb942f55da877c1ea",
+    "baseline-a0da40784321dea7e26350c2.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+    "baseline-a0da40784321dea7e26350c2.imports.json": "5728c7dea15a9b485c6101ae7123d2aed46a098d054676d1c252021d57391c3d",
+    "baseline-a0da40784321dea7e26350c2.log": "73a58cd2952d62b90a623147959982e8e035323c2c2d41f18e1fb6da1aace639",
+    "baseline-a0da40784321dea7e26350c2.request.json": "13e77b46989f5a70da6cf73eee821b3b39c6b4565942cf48b5a6c0f4ef131833",
+    "baseline-a0da40784321dea7e26350c2.xml": "9d6309d46b19e6b3554bcb534fd80ea8368c72d1be28c059e681c18f7d568e59",
+    "container.log": "be9df78ab3b29a2047e65a7da0a7979386a3291bfcbbaaa13aadd0bbf3e3451f",
+    "host-request.json": "931f26a30030a22dc13a242de7602e8b8cbdab628815105f895b16895ab3cbfe",
+    "host-result.json": "0ee6e758a9d0700a5ba2b17522d7d2ab958d48e5213c611d89a25bcc23949162",
+    "host-validation.json": "e1b0129becf2500d897b504b067ef74030b987677f4237ed5fda6f3e12b8428a",
+    "launch-spec.json": "65cb7b80ebffe07597b160481cdde2435007380c6cc410269b07df49c64cd4b2",
+    "results.json": "9b72755bd0b019a226b556ca24106abf4bf18accfe4fe3b345d890a378f84a8f",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153-restored.imports.json": "0abde460aab74f5737772453b34ffb4356d41d9e6e6b8a2b2881b698fd7e3c18",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153-restored.log": "faa6fbf2c36cbfd5fcd2722fbc0a0bf355b513efd3012ae1c4563fdc4127b14f",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153-restored.request.json": "da14c1458c777483f3ae94f95c57d52a2d534f2a53b8bff76184c0470a8f039c",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153-restored.xml": "bafb7e27ea66dde15b536d1e3d2006ecac8d3dc5343f127d8d6e9879aa05224d",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.gate.json": "6f89c7cc4c566ed3d127ed66184c9d10cc96e20549ec47d8eaccd94aa4177a84",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.imports.json": "4baf27709f75dc695d082827a67e9e5efc95f99d1bf60e715d726f535121c435",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.log": "0a7e79f7462fcd11b0842ad80f924652039a4f838c55e2f8b97cf641d7403a6f",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.recovery.json": "7d3ae8ca19c8fc3d06efa856f572a6e37c4b002b70111089d0ea2c72c9e0adef",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.request.json": "ee7ca9c7ca6624022ccf699a6dffb45835acd322cf1b8f26daa6878a5d8ed80e",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.restored-recheck.json": "bcb402413d0d9bd59ee7f816e189097508fd25aa2d9dbbad2d649b6408e14a1a",
+    "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.xml": "153709446f2b5ae124b3abea10ee21f0e2ac7df744b678450a073eac7cce2771",
+    "row-H4-R11-C3-M1-b0af450b43f6-restored.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+    "row-H4-R11-C3-M1-b0af450b43f6-restored.imports.json": "5b05e1e41f8a8c6b0f7efd8faed48847ef3448a10ddbbb3c39bb9e75e972ac82",
+    "row-H4-R11-C3-M1-b0af450b43f6-restored.log": "78454a9da12a91953d67a1e1ae421f4e86b6d2ae27c6e966f3c652a3bba2e7a3",
+    "row-H4-R11-C3-M1-b0af450b43f6-restored.request.json": "13e77b46989f5a70da6cf73eee821b3b39c6b4565942cf48b5a6c0f4ef131833",
+    "row-H4-R11-C3-M1-b0af450b43f6-restored.xml": "8116a040fcc29e68632f86ae3b6c2f120d493150118552f404458fb021f818a4",
+    "row-H4-R11-C3-M1-b0af450b43f6.gate.json": "23f52893424c8366b987ff58f3018cfd51703e4b515f78f119bf3ed35608a063",
+    "row-H4-R11-C3-M1-b0af450b43f6.imports.json": "eafdb6b9597f9c8191136b131756c8ca619a15a1adc9bf76da1943eaee7dec18",
+    "row-H4-R11-C3-M1-b0af450b43f6.log": "f5244cea734ebc86bbf9e7b470de3dbc46f49dbdb67b9c1a5d79b1d99f50c0c6",
+    "row-H4-R11-C3-M1-b0af450b43f6.recovery.json": "7e78cc1324dc2bde26369fe6237e1b026e7269d75da78839f05b46994f66e9cd",
+    "row-H4-R11-C3-M1-b0af450b43f6.request.json": "22ffd58d71383e7156162c4f0ef305ec5d49050d30af2ae94cfbe3d0d720a499",
+    "row-H4-R11-C3-M1-b0af450b43f6.restored-recheck.json": "f356b021aefdc6cd28f6caa7f43e5abcdfeb8e415e19419b1a32ade4e99819aa",
+    "row-H4-R11-C3-M1-b0af450b43f6.xml": "b9e15c41531ff7d63cb5420bca1c976c23dcb297931ccb60bb92cc39dce87dd4",
+    "row-H4-R11-C3-M22-75ed2440e4b5-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    "row-H4-R11-C3-M22-75ed2440e4b5-restored.imports.json": "b49af6bb969a6dcba5c7a148d5e23f9b67de8d280b55ca5123cc227cb0fd1faf",
+    "row-H4-R11-C3-M22-75ed2440e4b5-restored.log": "eccf82b11741c2124bb3462d149310368086bfa77dbe280a4ad22b5c3bcf5fb4",
+    "row-H4-R11-C3-M22-75ed2440e4b5-restored.request.json": "90d450d92a0c6609c45e0ad6338ff23118fa13067f93d567fc33f1d9e191a060",
+    "row-H4-R11-C3-M22-75ed2440e4b5-restored.xml": "16dabb315cba6599e4a1d1126649440c6566191288a22b123a8c34f8b5772174",
+    "row-H4-R11-C3-M22-75ed2440e4b5.gate.json": "330d4f153d6412c9aa99a976627fb9d64c865852ea7a4095770aaccdb933e52c",
+    "row-H4-R11-C3-M22-75ed2440e4b5.imports.json": "b2b8cba36ccb7950aa25c403f457d233d7c13ade53b8300888af4dc3287bbe2e",
+    "row-H4-R11-C3-M22-75ed2440e4b5.log": "c058da4ba018d4dca773388f2d6021c3e25f4b282cb514224a6c9033b0e4d390",
+    "row-H4-R11-C3-M22-75ed2440e4b5.recovery.json": "861f9baa6ce8a8c3c0d1affe876fbfd0b7bc1f26a5f7e169b5c618761076f751",
+    "row-H4-R11-C3-M22-75ed2440e4b5.request.json": "a8ee2268d8a8caa2182dd138dba46c0a31585a8be916e619cd47e08063378fd2",
+    "row-H4-R11-C3-M22-75ed2440e4b5.restored-recheck.json": "4ed8273322b52623ff39aed36ff7740d05e42b2864d86e01766bf0fb756ec30a",
+    "row-H4-R11-C3-M22-75ed2440e4b5.xml": "dc54f1fe685bda8e3f6d1e44efe7e12cdc38ecc26a86dc75317fa1a5fd6378f8",
+    "setup-install.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "setup-lock-verify.log": "e83e74a560eb0130fd421c9fc08b60c487010ab19f108d44707e93679b4cd874",
+    "setup-packages.log": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1",
+    "setup-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+  },
+  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits."
+}

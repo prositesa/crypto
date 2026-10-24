@@ -16,6 +16,12 @@ small_peer = json.loads((h4 / 'packs/small-contracts-cef/handoff-runtime-review.
 assert small_peer['status'].startswith('CLOSED') and small_peer.get('issues', []) == []
 for label in ['OWN20-0431127', 'R10-0431127', 'R9-0431127', 'REMAINING-0431127', 'R9-041-BOUNDARY', 'SMALL-CONTRACTS-CEF']:
     assert (h4 / 'launchers' / (label + '-result.json')).exists()
+for name, pin in {
+    'catalogue.json': 'aeefb8de5c460037a63f3c58c24d531b49e1aa5d2ece7caace46415fa001b21e',
+    'review.json': '07e42c98dcb35e9e66c007a77a94e376cc4a0a01e31089e02b58e8d6657301e1',
+    'pack-finalization.json': 'b3460a43caa7e5ae7812dd95b675ec03ec6f12b0f649e5dcb348905a42df100d',
+}.items():
+    assert hashlib.sha256((h4 / 'packs/r11-reviewed/extension-v3' / name).read_bytes()).hexdigest() == pin
 
 block = '''
 - 2026-10-24, Codex01a16a93 / win-naji: H4 FIRST302 BOUNDED CAUSAL KILLS ACCEPTED.
@@ -51,9 +57,14 @@ block = '''
 
   NEXT continue only unexecuted obligations: R0-R8 original206 (174 eligible/32 review holds),
   R11 original468 less2 now accepted plus41 historical exclusions0; frozen extension-v2 has
-  37 eligible unexecuted, other rows/semantic exceptions remain explicit. New25 C4 source-only
-  review is in extension-v3 if frozen; inspect it and obligations/current-inventory.json before
-  launching another pack. Neither static READY nor historical468 is fresh H4 acceptance.
+  37 eligible unexecuted. New25 C4 source-only review FROZEN in extension-v3 (catalogueaeefb8de,
+  review07e42c98):20 additional eligible,5 BLOCKED (stale selectors or semantic ValueError/
+  AttributeError); totals57 eligible unexecuted,401 original rows still unreviewed. This is
+  author static eligibility, not root native acceptance. Inspect its exact25 delta and
+  obligations/current-inventory.json before launching another pack. Distinct earlier KR1
+  first-table authority remains UNKNOWN if no original table supports that historical wording;
+  current author CASES20 and independent20 describe the same16K1+4CTX universe, not40mutants.
+  Neither static READY nor historical468 is fresh H4 acceptance.
   H4 full obligation table/remaining native reapplications/gate, final V twice on same tree,
   ARM/thorough/scope, SI1 adoption, three production facts and user public commands remain OPEN.
   PR4..12 stay open/unmerged; user merges main. Canonical checkout/shared Claude memory stay
@@ -87,7 +98,7 @@ for tree, branch in [(root, 'claude/project-status-remaining-dd262f'), (root / '
 memory = Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_pr-workflow.md')
 text = memory.read_text(encoding='utf-8')
 assert 'LATEST H4 first302 independently accepted' not in text
-memory.write_text(text + '\n\n2026-10-24 LATEST H4 first302 independently accepted (all6 native jobs TERMINAL).\n20newOWN+56R10+130R9+94uniqueRemaining+2R11C3 =302 distinct IDs/full-target payloads,\nno report/payload alias credit. acceptance/first302.json is authoritative bounded table.\nR9 old04115PASS remains rawSURVIVED0; CEF sourcecef0f2a9 adds only conservative3case test,\n3PASS/2PASS1equalityAssertionError/restored3PASS, peerdbd2009a/logfb948921;129 unaffected never rerun.\n071/076 equivalence proof4480e0f5 native builder/caller same-uses only, not inconsistent manual DTOs.\nRemaining94run raw mixed COLLECT INFRA0 retained (realCollectorUnavailable+contractAssertionError);\n93actual candidates peer2243c6ea, aliases12 originaloraclesfail0extra,4CTX policy holds.\nSMALL-CONTRACTS-CEF originalCOLLECT secondassertion and2originalC3 nativepytest.fail give3kills,\nvalid fresh baselines/restored rechecks/source1257 exact, independent peer receipt in small-contracts-cef.\nHarness-v2 exact pytest.fail.Exception and opt-in restoredrecheck only; no rawexception widening.\nNo old76/129/93 or completed234/H3/properties replay. H4 full gate/obligations NOT complete.\nNEXT read obligations/current-inventory.json and R11 extension-v3 if frozen; R0-R8 174unexecuted32holds,\nR11 remaining466original+41exclusions0,37v2eligibleunexecuted and new25C4static decisions.\nUnknown authority/semantic-policy debts remain explicit. FinalV twice/ARM/thorough/scope,\nSI1adoption/3productionfacts/usercommands open; PR4..12 unmerged, user merges main.\nCurrent phase4+venue extensions; oldphase2/R2/5percent historical, no fabricated ETA/totalpercent.\n', encoding='utf-8', newline='\n')
+memory.write_text(text + '\n\n2026-10-24 LATEST H4 first302 independently accepted (all6 native jobs TERMINAL).\n20newOWN+56R10+130R9+94uniqueRemaining+2R11C3 =302 distinct IDs/full-target payloads,\nno report/payload alias credit. acceptance/first302.json is authoritative bounded table.\nR9 old04115PASS remains rawSURVIVED0; CEF sourcecef0f2a9 adds only conservative3case test,\n3PASS/2PASS1equalityAssertionError/restored3PASS, peerdbd2009a/logfb948921;129 unaffected never rerun.\n071/076 equivalence proof4480e0f5 native builder/caller same-uses only, not inconsistent manual DTOs.\nRemaining94run raw mixed COLLECT INFRA0 retained (realCollectorUnavailable+contractAssertionError);\n93actual candidates peer2243c6ea, aliases12 originaloraclesfail0extra,4CTX policy holds.\nSMALL-CONTRACTS-CEF originalCOLLECT secondassertion and2originalC3 nativepytest.fail give3kills,\nvalid fresh baselines/restored rechecks/source1257 exact, independent peer receipt in small-contracts-cef.\nHarness-v2 exact pytest.fail.Exception and opt-in restoredrecheck only; no rawexception widening.\nNo old76/129/93 or completed234/H3/properties replay. H4 full gate/obligations NOT complete.\nNEXT read obligations/current-inventory.json and frozen R11 extension-v3 aeefb8de/review07e42c98;\nnew25C4 static20eligible5blocked, total57eligibleunexecuted401originalsunreviewed. R0-R8 174unexecuted32holds.\nR11 remaining466original+41exclusions0. EarlierdistinctKR1first-table authority UNKNOWN unlessoriginalfound;\nknown authorCASES20 andindependent20 are same16K1+4CTX universe, never40distinct.\nUnknown authority/semantic-policy debts remain explicit. FinalV twice/ARM/thorough/scope,\nSI1adoption/3productionfacts/usercommands open; PR4..12 unmerged, user merges main.\nCurrent phase4+venue extensions; oldphase2/R2/5percent historical, no fabricated ETA/totalpercent.\n', encoding='utf-8', newline='\n')
 roadmap = root / '.cache/ROADMAP.md'
 text = roadmap.read_text(encoding='utf-8')
 old = '  أداةH4 تنتظر تحققًا محدودًا بثلاث حالات بلا رصيد قبول، ثم التنفيذ المتبقي بعد مراجعة نتائجه.'

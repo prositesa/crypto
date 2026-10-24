@@ -1,0 +1,417 @@
+{
+  "status": "STATIC_PAYLOAD_DELTA_REVIEW_NO_EXECUTION",
+  "legacy_rows": 982,
+  "legacy_tables": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R0\\mutations.json": {
+      "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+      "rows": 17
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R1\\mutations.json": {
+      "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+      "rows": 16
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R2\\mutations.json": {
+      "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+      "rows": 16
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R3\\mutations.json": {
+      "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+      "rows": 18
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json": {
+      "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+      "rows": 54
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R5\\mutations.json": {
+      "sha256": "e470ef5e19a15f46f316ebdd52f49f98feb4fe095d61e2214e1119c2130a9518",
+      "rows": 24
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R6\\mutations.json": {
+      "sha256": "292e4ca1bc2130ced9415b6cbe0cab54b21c333bd9402c73dabc4b1a08791caf",
+      "rows": 18
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json": {
+      "sha256": "c60820ffad68b7f407c57381435f69394f6454eb56b2ccc4e40fb99de405b6d3",
+      "rows": 16
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutations.json": {
+      "sha256": "70a2aa628db4881138e59f39fddd194d7ae12feb07dfc819d88d079be6e2ea9b",
+      "rows": 18
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutation-final\\mutations.json": {
+      "sha256": "0158cf3669563601c80f27fd75140b3f2c3e5840e30050637359ba728d04f207",
+      "rows": 27
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json": {
+      "sha256": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+      "rows": 142
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json": {
+      "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0",
+      "rows": 58
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json": {
+      "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "rows": 468
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json": {
+      "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+      "rows": 22
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\mv-impl\\MV14\\mutations.json": {
+      "sha256": "cffa80364f47d32e213db930a3bf3e82f4fc78e1ef95d46b4fec3550160bc0c4",
+      "rows": 8
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json": {
+      "sha256": "eab52916055ececb830f5cbfbb9d9782bc797f431addaa6fa414dc2e84e95818",
+      "rows": 52
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14c\\mutations-report.json": {
+      "sha256": "4228c960de9a29ac975667572137286dec2959d7fd4838592b885aacc46c8187",
+      "rows": 8
+    }
+  },
+  "exact_patch_pair_or_scoped_fragment_collisions": [],
+  "closest_related_deltas": [
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json",
+      "row_index": 29,
+      "id": "R4-O13",
+      "path": "src/trader_domain/risk_money.py",
+      "scope": null,
+      "description": "own: inverse maintenance margin rounded down",
+      "delta_hunks": [
+        {
+          "old": "    return _exact_decimal(margin) if cs is None else _up(margin)",
+          "new": "    return _exact_decimal(margin) if cs is None else _snap(margin, MONEY_QUANTUM, ROUND_FLOOR)"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json",
+      "row_index": 30,
+      "id": "R4-O14",
+      "path": "src/trader_domain/risk_money.py",
+      "scope": null,
+      "description": "own: initial margin rounded down",
+      "delta_hunks": [
+        {
+          "old": "    return _up(notional / _leverage(leverage))",
+          "new": "    return _snap(notional / _leverage(leverage), MONEY_QUANTUM, ROUND_FLOOR)"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+      "row_index": 2,
+      "id": "R7-M07",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": null,
+      "description": "reservations ignored",
+      "delta_hunks": [
+        {
+          "old": "        if item.reservation_id not in skip_reservations",
+          "new": "        if False"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+      "row_index": 8,
+      "id": "R7-O2",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": null,
+      "description": "a missing pool treated as plenty of margin",
+      "delta_hunks": [
+        {
+          "old": "            _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available),",
+          "new": "            Fraction(10**9) if candidate.pool_available is None else Fraction(candidate.pool_available),"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+      "row_index": 9,
+      "id": "R7-O3",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": null,
+      "description": "an ADD and a new symbol counted the same (no +1 for a new symbol)",
+      "delta_hunks": [
+        {
+          "old": "    after = count if key in metrics.counted else count + 1",
+          "new": "    after = count"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+      "row_index": 12,
+      "id": "R9-M01-pool",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": null,
+      "description": "Drop every pool headroom row",
+      "delta_hunks": [
+        {
+          "old": "",
+          "new": "            if cap.code is RiskCode.INSUFFICIENT_MARGIN:\n                continue"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+      "row_index": 101,
+      "id": "R9-M02-070",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": null,
+      "description": "_room: change <= to < at source line 1307",
+      "delta_hunks": [
+        {
+          "old": "    if unit_use <= 0:",
+          "new": "    if unit_use < 0:"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+      "row_index": 102,
+      "id": "R9-M02-071",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": null,
+      "description": "_room: change > to >= at source line 1310",
+      "delta_hunks": [
+        {
+          "old": "    count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
+          "new": "    count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room >= 0 else 0"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "row_index": 148,
+      "id": "RV-D-G8-reserved-pairs",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": null,
+      "description": "reviewer double site: reserved new pairs dropped from G8; also in src/trader_domain/risk_verify.py 'self.guard.open_count + len(own_new) + addition' -> 'self.guard.open_count + addition'",
+      "delta_hunks": [
+        {
+          "old": "    remaining = case.open_count_max - case.open_count - case.reserved_new_positions",
+          "new": "    remaining = case.open_count_max - case.open_count"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "row_index": 150,
+      "id": "RV-D-G9-reserved-risk",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "scope": null,
+      "description": "reviewer double site: own undispatched reservations not subtracted from G9; also the matching '- reserved' removed in risk_verify._guard_headrooms",
+      "delta_hunks": [
+        {
+          "old": "        * factor\n        - Fraction(case.reserved_risk_usd),",
+          "new": "        * factor,"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "row_index": 278,
+      "id": "C8-NOT-EXCLUDED",
+      "path": "src/trader/risk/engine.py",
+      "scope": null,
+      "description": "the replacement is judged with the prior's own reservation still counted",
+      "delta_hunks": [
+        {
+          "old": "        kept = tuple(view for view in stored if view.reservation_id != under.superseded)",
+          "new": "        kept = stored"
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+      "row_index": 33,
+      "id": "RV-1",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": null,
+      "description": "another venue's entries and reservations dropped from the one-bet rule (L0)",
+      "delta_hunks": [
+        {
+          "old": "    keys.update(row.key for account in inputs.accounts for row in account.working_entries)\n    keys.update(row.key for row in inputs.reservations)",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "table": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+      "row_index": 34,
+      "id": "RV-2",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": null,
+      "description": "another venue's entries and reservations dropped from the one-bet rule (verifier)",
+      "delta_hunks": [
+        {
+          "old": "            held.update(\n                row.key for account in self.inputs.accounts for row in account.working_entries\n            )\n            held.update(row.key for row in self.inputs.reservations)",
+          "new": ""
+        }
+      ]
+    }
+  ],
+  "KR1_CASES": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+    "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+    "rows": [
+      {
+        "id": "K1-1",
+        "path_expression": "SET",
+        "scope": null,
+        "old": "min(_ONE, inverse)",
+        "new": "max(_ONE, inverse)"
+      },
+      {
+        "id": "K1-2",
+        "path_expression": "SET",
+        "scope": null,
+        "old": "else max(_ONE, inverse)",
+        "new": "else min(_ONE, inverse)"
+      },
+      {
+        "id": "K1-3",
+        "path_expression": "SET",
+        "scope": "quote_is_fresh",
+        "old": "return known is not None and 0 <= now - known.as_of_ms <= maximum",
+        "new": "return known is not None"
+      },
+      {
+        "id": "K1-4",
+        "path_expression": "SET",
+        "scope": "basis_state",
+        "old": "return BasisReading(level, level, None)",
+        "new": "return BasisReading(BasisState.OK, BasisState.OK, None)"
+      },
+      {
+        "id": "K1-5",
+        "path_expression": "'src/trader_domain/venue_liquidation.py'",
+        "scope": "kraken_isolated_line",
+        "old": "Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)",
+        "new": "Fraction(tier.maint_margin_ratio)"
+      },
+      {
+        "id": "K1-6",
+        "path_expression": "MONEY",
+        "scope": null,
+        "old": "MarginModel.KRAKEN_PF: BracketBasis.NOTIONAL",
+        "new": "MarginModel.KRAKEN_PF: BracketBasis.QUANTITY"
+      },
+      {
+        "id": "K1-7",
+        "path_expression": "INPUTS",
+        "scope": null,
+        "old": "{SettlementAsset.USD.value, SettlementAsset.USDT.value}",
+        "new": "{SettlementAsset.USD.value, SettlementAsset.USDT.value, \"BTC\"}"
+      },
+      {
+        "id": "K1-8",
+        "path_expression": "MONEY",
+        "scope": "funding_estimate",
+        "old": "return _up(sign * paid * notional * payments)",
+        "new": "return _up(sign * paid * notional * (payments / 8 if hourly else payments))"
+      },
+      {
+        "id": "K1-9",
+        "path_expression": "ARCH",
+        "scope": null,
+        "old": "if name in self.functions and name not in stack:",
+        "new": "if False:"
+      },
+      {
+        "id": "K1-10",
+        "path_expression": "INPUTS",
+        "scope": "modes_supported",
+        "old": "modes.unified_wallet is False and ",
+        "new": ""
+      },
+      {
+        "id": "K1-11",
+        "path_expression": "MONEY",
+        "scope": "hourly_cost_terms",
+        "old": "_integer(horizon_h, 0, \"the hourly funding horizon\")",
+        "new": "3"
+      },
+      {
+        "id": "K1-12",
+        "path_expression": "INPUTS",
+        "scope": null,
+        "old": "{SettlementAsset.USD.value, SettlementAsset.USDT.value}",
+        "new": "{SettlementAsset.USD.value, SettlementAsset.USDT.value, \"USDC\"}"
+      },
+      {
+        "id": "K1-13",
+        "path_expression": "SET",
+        "scope": "fx_factor",
+        "old": "return worst if last is None else max(worst, _ONE, _ONE / last)",
+        "new": "return worst"
+      },
+      {
+        "id": "K1-14",
+        "path_expression": "SET",
+        "scope": null,
+        "old": "frozenset({FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW})",
+        "new": "frozenset({FxRole.EQUITY, FxRole.REFERENCE})"
+      },
+      {
+        "id": "K1-15",
+        "path_expression": "MONEY",
+        "scope": "adverse_hourly_rate",
+        "old": "rates.append(funding.relative_prediction)",
+        "new": "rates.append(funding.absolute_prediction)"
+      },
+      {
+        "id": "K1-16",
+        "path_expression": "INPUTS",
+        "scope": "modes_supported",
+        "old": " and key.symbol in symbols",
+        "new": ""
+      },
+      {
+        "id": "CTX-1",
+        "path_expression": "MONEY",
+        "scope": null,
+        "old": "self.max_rate.copy_negate()",
+        "new": "-self.max_rate"
+      },
+      {
+        "id": "CTX-2",
+        "path_expression": "MONEY",
+        "scope": "adverse_hourly_rate",
+        "old": "sign * Fraction(capped_hourly_rate(rate, caps))",
+        "new": "sign * capped_hourly_rate(rate, caps)"
+      },
+      {
+        "id": "CTX-3",
+        "path_expression": "MONEY",
+        "scope": "venue_position_cap",
+        "old": "Fraction(caps.max_open_interest_share) * Fraction(caps.open_interest)",
+        "new": "caps.max_open_interest_share * caps.open_interest"
+      },
+      {
+        "id": "CTX-4",
+        "path_expression": "'src/trader/config/consistency.py'",
+        "scope": "ceiling_issues",
+        "old": "Fraction(fee_cap) > Fraction(ceiling) * Fraction(BPS_PER_UNIT)",
+        "new": "fee_cap > ceiling * BPS_PER_UNIT"
+      }
+    ]
+  },
+  "semantic_comparison_unit": "Financial contract stage and executable consumer, not file/function novelty or operator family alone. Different independent evaluator/verifier consumers may legitimately share the mathematical invariant.",
+  "semantic_conclusions": [
+    "No old delta changes the new H1 same-key sole-pending target predicates. Old reservation exposure/canary/bet-count removals change aggregate accounting, not admission.",
+    "R4-O13 is inverse maintenance margin; R4-O14 initial leveraged margin. Neither is full-order opening cash plus separate exact fee under PoolCost or independent approval cash primitive.",
+    "R9-M01-pool drops every cash-cap row; OWN10..17 preserve the cap but corrupt raw whole-order cost, native units, equality or maximum integer grid.",
+    "Old R7-O3 removes new-symbol admission increment; OWN20 changes positive approved-utilization count reporting only and is a conditional integration reserve.",
+    "Old _room boundaries are linear used/unit cap boundaries, not the newly introduced rounded-cash bisection.",
+    "KR1 CASES20 mutate FX/basis/hourly funding/wallet/liquidation/native authority/context contracts; no own24 same semantic-stage duplicate found.",
+    "OWN11/21 and OWN12/22 independently mutate E/V quantity cash implementations; coupled bugs could mask each other, so one-mutation fresh-source execution is mandatory.",
+    "OWN10 and OWN14 share a test but have distinct wrong outcomes and faults (floor vs currency quantum conversion); a shared witness is not itself a semantic duplicate."
+  ],
+  "limits": "This is bounded static semantic assessment, not proof of an actual kill or external independent campaign."
+}

@@ -1,0 +1,11 @@
+{
+  "Docker_calls": 0,
+  "error": "KeyError('NAMESPACE_RULES')",
+  "mutant_executions": 0,
+  "phase_acceptance": false,
+  "project_imports": 0,
+  "schema": "residual-native-independent-review-v1",
+  "status": "INDEPENDENT_REVIEW_NOT_CLOSED",
+  "tests_started": 0,
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\audit_residual_native.py\", line 234, in main\n    audit(report)\n    ~~~~~^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\audit_residual_native.py\", line 148, in audit\n    total, dimensions = function_cases(function, assignments(trees[file]))\n                        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\audit_residual_native.py\", line 84, in function_cases\n    size = sequence_count(decorator.args[1], env)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\audit_residual_native.py\", line 69, in sequence_count\n    return sequence_count(env[node.id], env)\n                          ~~~^^^^^^^^^\nKeyError: 'NAMESPACE_RULES'\n"
+}

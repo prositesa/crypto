@@ -1,0 +1,104 @@
+{
+  "Docker_calls": 0,
+  "acceptance_complete": false,
+  "actual_primary_selectors_read": 12,
+  "baseline_green_claim": false,
+  "catalogue_sha256": "167766cc336e046a61867a7bde10d225496b1f4aba5f32ecb1cc440daf3a1c52",
+  "fresh_kill_credit": 0,
+  "historical41_exclusions_preserved_as_blocked_metadata_witnesses": true,
+  "manual_current_oracle_rows": [
+    "C2-M11",
+    "C2-M12",
+    "C2-M13",
+    "C2-M14",
+    "C2-M15",
+    "C2-M16",
+    "C2-M17",
+    "C2-M18",
+    "C2-M19",
+    "C2-M20",
+    "C2-M21"
+  ],
+  "mutant_executions": 0,
+  "next_steps": [
+    "Manually review the actual current named oracles and semantic applicability for the remaining457 original rows before READY eligibility",
+    "Investigate each retained static anchor/compile problem with explicit evidence; no invented replacement in this pass",
+    "Resolve all41 historical exclusion source payloads/current amendment applicability individually; none are newly accepted or waived",
+    "After root release only, require fresh same-source native baselines, actual primary assertion classification, full source origins and byte-exact restore; preserve every raw result"
+  ],
+  "original468_rows_preserved": true,
+  "original_inputs_and_current_pins_unchanged": true,
+  "original_inputs_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\manifest.json": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\acceptance.json": "ae806473ca054db5967a5ae72db2503fca6f2fe27f94a5d5f6f617dc8120e63d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\excluded.json": "cbdc5e557d4f8044255d3fcae1b5b3bb234aea6e77651d7b90a0d118e18d10bf",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+  },
+  "project_imports": 0,
+  "schema": "h4-r11-bounded-static-review-v1",
+  "selected_source_test_pins": {
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "src/trader/risk/cash.py": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "src/trader/risk/memory_store.py": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+    "src/trader/risk/paper_guard.py": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+    "src/trader/risk/paper_leverage.py": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+    "src/trader/risk/portfolio.py": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+    "src/trader/risk/resume.py": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+    "src/trader/risk/virtual_account.py": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader_domain/risk_reservations.py": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+    "src/trader_domain/risk_state.py": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_domain/virtual_account.py": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+    "tests/unit/risk/test_memory_store.py": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+    "tests/unit/risk/test_reservations.py": "8ffd74b75d7c0636bb77565a43f2b70800fabef998d207369ca6525552ee397a"
+  },
+  "source_files": 1257,
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "static_anchor_or_compile_problems": [
+    {
+      "anchor_count": 2,
+      "id": "H4-R11-H5A-M5",
+      "reason": "Current exact original scoped anchor occurs 2 times; no replacement invented",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_count": 0,
+      "id": "H4-R11-C5-M02",
+      "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_count": 0,
+      "id": "H4-R11-G4-ceiling-slippage",
+      "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_count": 0,
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_count": 0,
+      "id": "H4-R11-C7-M09",
+      "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+      "status": "BLOCKED"
+    }
+  ],
+  "status": "BOUNDED_FIRST_PASS_EXPLICIT_REMAINING_DEBT_NATIVE_PENDING",
+  "statuses": {
+    "BLOCKED": 498,
+    "READY": 11
+  },
+  "tests_started": 0,
+  "total_inventory_rows_not_fresh_mutant_count": 509
+}

@@ -314,3 +314,8 @@ Thread 0x00007062a1983380 [python] (most recent call first):
   File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
   File "<frozen runpy>", line 88 in _run_code
   File "<frozen runpy>", line 203 in _run_module_as_main
+....Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263 in __init__
+  File "/work/src/trader_domain/risk_money.py", line ??? in liquidation_price
+  <invalid frame>

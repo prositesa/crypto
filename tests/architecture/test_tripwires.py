@@ -516,10 +516,10 @@ def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
         text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
         assert BRAIN_PLAN in text, name
         assert not names_phase(text, 1), name
-    # opening the ChatGPT provider package opens no engine of a later phase
+    # The typed B6 core opens supervisor; later agent/execution packages stay closed.
     assert not _may_hold_code("trader.execution")
     assert not _may_hold_code("trader.agent")
-    assert not _may_hold_code("trader_harness.supervisor")
+    assert _may_hold_code("trader_harness.supervisor")
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.741" timestamp="2026-10-24T08:39:35.108765+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_a_failed_collection_is_refused_recorded_and_revokes_the_prior" time="1.659"><failure message="AssertionError: assert (&lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;&#10;  Left contains one more item: &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,&#10;  +     &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;,&#10;    )">def test_a_failed_collection_is_refused_recorded_and_revokes_the_prior() -&gt; None:
+        """It cannot show the prior still holds."""
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        rig.source.fail_once = lambda: None
+        answer = _recheck(rig, intent, prior)
+&gt;       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (&lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;
+E         Left contains one more item: &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,
+E         +     &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;,
+E           )
+
+tests/unit/risk/test_engine_recheck.py:1157: AssertionError</failure></testcase></testsuite></testsuites>

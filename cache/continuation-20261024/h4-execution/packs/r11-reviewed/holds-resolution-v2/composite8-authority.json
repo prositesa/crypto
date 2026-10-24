@@ -1,0 +1,1621 @@
+{
+  "rows": [
+    {
+      "id": "H4-R11-D-ADD-held-leg",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_EntryCase._fences",
+            "old": "            legs.insert(\n                0,\n                FenceLeg(",
+            "new": "            [].insert(\n                0,\n                FenceLeg(",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "f8d10acedf4084cd84e6d402d09d4e5390d655adb5496983a57842a822061760",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._guard_trade",
+            "old": "legs.insert(0, (_f(self.held.quantity), _f(self.held.entry_price)))",
+            "new": "[].insert(0, (_f(self.held.quantity), _f(self.held.entry_price)))",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "675427c5d1c28aae00d5498a9d12b0df1b713c75f632751c9945d4fbc962ac07",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "43f6e1a141774e70a97ce0809dedc27af40435cbe49fde41a0e05081aa718de6",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 142,
+      "full_declared_original_row": {
+        "id": "D-ADD-held-leg",
+        "edit": "double site: same as ADD-held-leg-R9 PLUS in src/trader_domain/risk_verify.py 'legs.insert(0, (_f(self.held.quantity), _f(self.held.entry_price)))' -> '[].insert(0, (_f(self.held.quantity), _f(self.held.entry_price)))'",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "old": "            legs.insert(\n                0,\n                FenceLeg(",
+        "new": "            [].insert(\n                0,\n                FenceLeg(",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "f8bb5ee255b7262986a812b1da8bc5888b96da54419586e4eb25a1f04e359d2d",
+      "secondary_edit_authority": "Literal old/new in original edit declaration",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-D-ADD-held-leg.log",
+        "sha256": "ee118aac5da53c5f1f7c6d3d9f3a80bc2d38eb019dd90defbcbc8167a8be8dc5",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 3,
+          "passed": 14
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "2ac3da3ea95cbfe3b0d9ac8f1e2e9e5467b6381b401f013810cf9e69d10197e5",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+              "E        +    where RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+              "E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=10,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+              "E             daily=Decimal('0.2'),",
+              "E             day_used=0,",
+              "E             drawdown=Decimal('0.25'),",
+              "E             peak_used=0,",
+              "E             reference=50,",
+              "E             fast=Decimal('0.1'),",
+              "E             fast_used=0,",
+              "E             step=Decimal('0.001'),",
+              "E             pending=(),",
+              "E             canary=None),",
+              "E            fence_margin=Decimal('0.02'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=50,",
+              "E            fast=False,",
+              "E            reservation=None,",
+              "E            held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132)),",
+              "E       )"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            [].insert(\n                0,\n                FenceLeg(",
+        "old": "            legs.insert(\n                0,\n                FenceLeg(",
+        "scope": "_EntryCase._fences"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        },
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "line": 1696,
+          "end_line": 1716,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "cb2540fbc47cfaa565ab0c8a73c77906b50f40868117098d3548509df561ecf9",
+          "source": "@pytest.mark.parametrize((\"draw\", \"term\", \"code\"), _P9_BINDING.values(), ids=_P9_BINDING.keys())\ndef test_p9_each_fence_term_binds_an_approval_at_its_edge(\n    draw: FenceDraw, term: str, code: RiskCode\n) -> None:\n    \"\"\"P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that\n    term exactly (one quantity step more leaves it) and names with the term's code. For G7 the\n    gap headroom decides the size at the highest leverage G7 allows.\"\"\"\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    approval = answer.approval\n    assert approval is not None\n    assert answer.verdict.binding_constraint is code\n    _assert_inside_the_guard_fence(answer, case)\n    p, s = _assert_the_form(answer, case)\n    q, step = Fraction(approval.quantity), Fraction(approval.quantity_step)\n    leverage = approval.target_leverage\n    if term == \"G7\":\n        above = _fence_terms(case, quantity=q, leverage=leverage + 1, entry=p, stop=s)\n        assert [name for name, inside in above.items() if not inside] == [\"G7\"]\n        term = \"G9g\"\n    larger = _fence_terms(case, quantity=q + step, leverage=leverage, entry=p, stop=s)\n    assert [name for name, inside in larger.items() if not inside] == [term]\n",
+          "assertions": [
+            {
+              "line": 1705,
+              "source": "assert approval is not None"
+            },
+            {
+              "line": 1706,
+              "source": "assert answer.verdict.binding_constraint is code"
+            },
+            {
+              "line": 1716,
+              "source": "assert [name for name, inside in larger.items() if not inside] == [term]"
+            },
+            {
+              "line": 1713,
+              "source": "assert [name for name, inside in above.items() if not inside] == [\"G7\"]"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "Independent ADD G6/geometry includes the held quantity/entry leg; _fence_terms recomputes held+new Fraction loss and funding.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    },
+    {
+      "id": "H4-R11-D-ADD-credit-twice",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_EntryCase._fences",
+            "old": "            old_loss = max(Fraction(0), -Fraction(old.x_pos_usd))",
+            "new": "            old_loss = 2 * max(Fraction(0), -Fraction(old.x_pos_usd))",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "07e1275bacd7bb30d1c272a27b5548eb0677f986c004dc1c38906ae23fc20243",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._guard_headrooms",
+            "old": "old_loss = max(_ZERO, -_f(existing.x_pos_usd))",
+            "new": "old_loss = 2 * max(_ZERO, -_f(existing.x_pos_usd))",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "d86a298d1d62836e40b301abf7a51cdd6af1be2d1fd070d36f5e67807a0314fe",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "76f17fa290c4e058a5fb692288c52bfcf4c82477ab56ec2a7a0f0188529eb3c1",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 143,
+      "full_declared_original_row": {
+        "id": "D-ADD-credit-twice",
+        "edit": "double site: an ADD credits the published X_pos loss twice in G9; also in src/trader_domain/risk_verify.py 'old_loss = max(_ZERO, -_f(existing.x_pos_usd))' -> 'old_loss = 2 * max(_ZERO, -_f(existing.x_pos_usd))'",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "old": "            old_loss = max(Fraction(0), -Fraction(old.x_pos_usd))",
+        "new": "            old_loss = 2 * max(Fraction(0), -Fraction(old.x_pos_usd))",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "a201b2dd7cfd3caac4a81574dde24b8abc64f3a16e88c48a27b8b6da6e230d84",
+      "secondary_edit_authority": "Literal old/new in original edit declaration",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-D-ADD-credit-twice.log",
+        "sha256": "f4163cf97972610899f8f168b4096682c36f3bc06168c2a7812200c6515f0707",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 15
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "8c1849aaef04db5a3706338226915093e96f32fce72e5a4d8c7f238718c03c58",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_EAJ2QQY8NVQKXA1KP3V5EK52DB', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quanti",
+              "E        +    where RiskVerdict(intent_id='ti_EAJ2QQY8NVQKXA1KP3V5EK52DB', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_no",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.LIVE: 'LIVE'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=10,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=LiveGuardDraw(equity_usd=Decimal('10000'),",
+              "E             step=Decimal('0.1'),",
+              "E             daily_usd=Decimal('2000'),",
+              "E             drawdown_usd=Decimal('2500'),",
+              "E             total_usd=Decimal('5'),",
+              "E             fast_usd=Decimal('1000'),",
+              "E             fast_total_usd=Decimal('1000'),",
+              "E             gap_usd=Decimal('4000'),",
+              "E             gap_budget_on=True,",
+              "E             open_count=1,",
+              "E             open_count_max=10,",
+              "E             pending_entries=0,",
+              "E             canary=None),",
+              "E            fence_margin=Decimal('0.1'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=50,",
+              "E            fast=False,",
+              "E            reservation=None,",
+              "E            held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132)),",
+              "E       )"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            old_loss = 2 * max(Fraction(0), -Fraction(old.x_pos_usd))",
+        "old": "            old_loss = max(Fraction(0), -Fraction(old.x_pos_usd))",
+        "scope": "_EntryCase._fences"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        },
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "line": 1696,
+          "end_line": 1716,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "cb2540fbc47cfaa565ab0c8a73c77906b50f40868117098d3548509df561ecf9",
+          "source": "@pytest.mark.parametrize((\"draw\", \"term\", \"code\"), _P9_BINDING.values(), ids=_P9_BINDING.keys())\ndef test_p9_each_fence_term_binds_an_approval_at_its_edge(\n    draw: FenceDraw, term: str, code: RiskCode\n) -> None:\n    \"\"\"P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that\n    term exactly (one quantity step more leaves it) and names with the term's code. For G7 the\n    gap headroom decides the size at the highest leverage G7 allows.\"\"\"\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    approval = answer.approval\n    assert approval is not None\n    assert answer.verdict.binding_constraint is code\n    _assert_inside_the_guard_fence(answer, case)\n    p, s = _assert_the_form(answer, case)\n    q, step = Fraction(approval.quantity), Fraction(approval.quantity_step)\n    leverage = approval.target_leverage\n    if term == \"G7\":\n        above = _fence_terms(case, quantity=q, leverage=leverage + 1, entry=p, stop=s)\n        assert [name for name, inside in above.items() if not inside] == [\"G7\"]\n        term = \"G9g\"\n    larger = _fence_terms(case, quantity=q + step, leverage=leverage, entry=p, stop=s)\n    assert [name for name, inside in larger.items() if not inside] == [term]\n",
+          "assertions": [
+            {
+              "line": 1705,
+              "source": "assert approval is not None"
+            },
+            {
+              "line": 1706,
+              "source": "assert answer.verdict.binding_constraint is code"
+            },
+            {
+              "line": 1716,
+              "source": "assert [name for name, inside in larger.items() if not inside] == [term]"
+            },
+            {
+              "line": 1713,
+              "source": "assert [name for name, inside in above.items() if not inside] == [\"G7\"]"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "Independent G9 increment subtracts published held loss once; current add-live-increment explicit boundary recomputes max(0,w-oldloss)+incremental funding.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    },
+    {
+      "id": "H4-R11-D-G9-coin-pool",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_EntryCase._fences",
+            "old": "                collateral_increment_usd=_up(\n                    max(\n                        Fraction(0),\n                        Fraction(self._collateral_extra(include_candidate=True))\n                        - Fraction(self.reserved_collateral),\n                    )\n                ),\n",
+            "new": "                collateral_increment_usd=_ZERO,\n",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "7bd2b428565489fe6c7b03be75e21dd75237e34e92282548d44190c5b134cbf6",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._guard_headrooms",
+            "old": "            increment + self._coin_reserve(slip)\n",
+            "new": "            increment\n",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "0a0261fbc7c9ddf9984288a9a7b192736568236dffbc25d9788e03dbeb60c3c1",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "b3cd7584961b3783d05bffb81ed9ef1c544197c8ac8e3ba7e5ac51b4efa0ae60",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 144,
+      "full_declared_original_row": {
+        "id": "D-G9-coin-pool",
+        "edit": "double site: K_p rise left out of G9 (collateral_increment_usd=_ZERO); also in src/trader_domain/risk_verify.py '            increment + self._coin_reserve(slip)\\n' -> '            increment\\n'",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "old": "                collateral_increment_usd=_up(\n                    max(\n                        Fraction(0),\n                        Fraction(self._collateral_extra(include_candidate=True))\n                        - Fraction(self.reserved_collateral),\n                    )\n                ),\n",
+        "new": "                collateral_increment_usd=_ZERO,\n",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "659016d0c62eeec94eb16e518717651ede4006b19321302fa20a681c6951df48",
+      "secondary_edit_authority": "Literal old/new in original edit declaration",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-D-G9-coin-pool.log",
+        "sha256": "aab7cd3c309473eebc674389fdad63814db63d9c6a9d29e6c174eea3c26ff543",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 15
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-long-coin-pool]"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "fea11569351517347296ebe7bc1b9d3f11b5882efbce62e3e8d5f164066fa6f4",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_qu",
+              "E        +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approve",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=10,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+              "E             daily=Decimal('0.002'),",
+              "E             day_used=0,",
+              "E             drawdown=Decimal('0.25'),",
+              "E             peak_used=0,",
+              "E             reference=50,",
+              "E             fast=Decimal('0.1'),",
+              "E             fast_used=0,",
+              "E             step=Decimal('0.1'),",
+              "E             pending=(),",
+              "E             canary=None),",
+              "E            fence_margin=Decimal('0.02'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=50,",
+              "E            fast=False,",
+              "E            reservation=None,",
+              "E            held=None),",
+              "E       )"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-long-coin-pool]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "                collateral_increment_usd=_ZERO,\n",
+        "old": "                collateral_increment_usd=_up(\n                    max(\n                        Fraction(0),\n                        Fraction(self._collateral_extra(include_candidate=True))\n                        - Fraction(self.reserved_collateral),\n                    )\n                ),\n",
+        "scope": "_EntryCase._fences"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        },
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "line": 1696,
+          "end_line": 1716,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "cb2540fbc47cfaa565ab0c8a73c77906b50f40868117098d3548509df561ecf9",
+          "source": "@pytest.mark.parametrize((\"draw\", \"term\", \"code\"), _P9_BINDING.values(), ids=_P9_BINDING.keys())\ndef test_p9_each_fence_term_binds_an_approval_at_its_edge(\n    draw: FenceDraw, term: str, code: RiskCode\n) -> None:\n    \"\"\"P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that\n    term exactly (one quantity step more leaves it) and names with the term's code. For G7 the\n    gap headroom decides the size at the highest leverage G7 allows.\"\"\"\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    approval = answer.approval\n    assert approval is not None\n    assert answer.verdict.binding_constraint is code\n    _assert_inside_the_guard_fence(answer, case)\n    p, s = _assert_the_form(answer, case)\n    q, step = Fraction(approval.quantity), Fraction(approval.quantity_step)\n    leverage = approval.target_leverage\n    if term == \"G7\":\n        above = _fence_terms(case, quantity=q, leverage=leverage + 1, entry=p, stop=s)\n        assert [name for name, inside in above.items() if not inside] == [\"G7\"]\n        term = \"G9g\"\n    larger = _fence_terms(case, quantity=q + step, leverage=leverage, entry=p, stop=s)\n    assert [name for name, inside in larger.items() if not inside] == [term]\n",
+          "assertions": [
+            {
+              "line": 1705,
+              "source": "assert approval is not None"
+            },
+            {
+              "line": 1706,
+              "source": "assert answer.verdict.binding_constraint is code"
+            },
+            {
+              "line": 1716,
+              "source": "assert [name for name, inside in larger.items() if not inside] == [term]"
+            },
+            {
+              "line": 1713,
+              "source": "assert [name for name, inside in above.items() if not inside] == [\"G7\"]"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "Independent G9 includes native collateral Kp rise; current inverse-long-coin-pool example and Fraction _coin_rise oracle remain unchanged.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    },
+    {
+      "id": "H4-R11-D-G16-pause",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_GateRun.guard",
+            "old": "                and (mode.value != \"PAUSE\" or facts.canary.evidence_venue is self.venue),",
+            "new": "                and True,",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "fde387c7bd0b9248eed0dc64674c2edf0732c3fc25bca9bfb6552cfb08d1464b",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_RawGates._guard",
+            "old": "_require(all(not row.active or row.evidence_venue is self.venue for row in canaries))",
+            "new": "_require(True)",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "fe331946d8889f1eb9e4568ca4c26ea66a594fe025c232d7c78db00175d9b1e8",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "4147a168b5a2b59bd0a3267355a46f859be6d760b978c17e4944a2a7a84a0182",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 145,
+      "full_declared_original_row": {
+        "id": "D-G16-pause",
+        "edit": "double site: canary PAUSE ignored in R9's gate; also in src/trader_domain/risk_verify.py '_require(all(not row.active or row.evidence_venue is self.venue for row in canaries))' -> '_require(True)'",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "old": "                and (mode.value != \"PAUSE\" or facts.canary.evidence_venue is self.venue),",
+        "new": "                and True,",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "c8ac00326c06ea11f0939e3b479169ed79cd477640f848ae79642738b12af44b",
+      "secondary_edit_authority": "Literal old/new in original edit declaration",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-D-G16-pause.log",
+        "sha256": "fa078f363cf570bcf73f5d100262fe7b1567dd25fb409692c4efdff0a3a66cc4",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "cfc83c455d2cce0ef00ac7e576dbe7e85b4ba764fe43b743a87f7dbd8d7aac26",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+              "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=10,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+              "E             daily=Decimal('0.2'),",
+              "E             day_used=0,",
+              "E             drawdown=Decimal('0.25'),",
+              "E             peak_used=0,",
+              "E             reference=50,",
+              "E             fast=Decimal('0.1'),",
+              "E             fast_used=0,",
+              "E             step=Decimal('0.1'),",
+              "E             pending=(),",
+              "E             canary=CanaryDraw(risk_cap=Decimal('0.1'),",
+              "E              max_positions=1,",
+              "E              evidence_venue=<VenueId.BYBIT: 'BYBIT'>,",
+              "E              other_venues=<CanaryOtherVenues.PAUSE: 'PAUSE'>)),",
+              "E            fence_margin=Decimal('0.02'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=50,",
+              "E            fast=False,",
+              "E            reservation=None,",
+              "E            held=None),",
+              "E       )"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "                and True,",
+        "old": "                and (mode.value != \"PAUSE\" or facts.canary.evidence_venue is self.venue),",
+        "scope": "_GateRun.guard"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "Current explicit paused canary example and independent G16p predicate require only evidence venue to open under PAUSE.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    },
+    {
+      "id": "H4-R11-D-M98",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_EntryCase.answer",
+            "old": "                worst_entry_price=self.price,\n                ceiling_set_sha256=self.ceiling.sha256,\n",
+            "new": "                worst_entry_price=self.price,\n                ceiling_set_sha256=\"0\" * 64,\n",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "0916ff7062ec70587ab5beda56c6e099f59d72bec0e4e8ac1d8522ece23bf593",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._guard_snapshot",
+            "old": "_require(provenance.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256)",
+            "new": "_require(ceiling.sha256 == guard.ceiling_set_sha256)",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "331bcf7ed46e712ab5b94e87db4c6b13042d017eb5d4f619b2abd3d6597eb8d3",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "d86ece2bd1b10f4809623b7e2380701c69ea3244cb3e32fd345c18a5595a23a9",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 147,
+      "full_declared_original_row": {
+        "id": "D-M98",
+        "edit": "double site: ceiling_set_sha256 a constant in R9's entry approval; also in src/trader_domain/risk_verify.py '_require(provenance.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256)' -> '_require(ceiling.sha256 == guard.ceiling_set_sha256)'",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "old": "                worst_entry_price=self.price,\n                ceiling_set_sha256=self.ceiling.sha256,\n",
+        "new": "                worst_entry_price=self.price,\n                ceiling_set_sha256=\"0\" * 64,\n",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "d2ad15ded3b8262ffc3638d20a90d1bdd1f5f2584f238f4fd1954341a671d638",
+      "secondary_edit_authority": "Literal old/new in original edit declaration",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-D-M98.log",
+        "sha256": "fa755c0132da6507e483c668d375ab229316985d374f0a31671105e202f4e97c",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 17
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-funding]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g7-gap]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-daily]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-reserved]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-margin]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g10-fast]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g16-canary]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[live-step]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[live-total]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-reserved]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-dispatched]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-reserved]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-short]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-long-coin-pool]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg]",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "3632041cc365d4df9ff8219e75227a670e5b2e3df8b29c833fbec97a13a7b2f5",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+              "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+              "E       (note: 16 other explicit examples also failed with this error; use Verbosity.verbose to view)",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=10,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+              "E             daily=Decimal('0.2'),",
+              "E             day_used=0,",
+              "E             drawdown=Decimal('0.25'),",
+              "E             peak_used=0,",
+              "E             reference=165,",
+              "E             fast=Decimal('0.1'),",
+              "E             fast_used=0,",
+              "E             step=Decimal('0.1'),",
+              "E             pending=(),",
+              "E             canary=None),",
+              "E            fence_margin=Decimal('0.1'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=3,",
+              "E            fast=False,",
+              "E            reservation=None,",
+              "E            held=None),",
+              "E       )"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-funding]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g7-gap]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-daily]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-reserved]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-margin]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g10-fast]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g16-canary]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[live-step]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[live-total]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-reserved]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-dispatched]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-reserved]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-short]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-long-coin-pool]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "                worst_entry_price=self.price,\n                ceiling_set_sha256=\"0\" * 64,\n",
+        "old": "                worst_entry_price=self.price,\n                ceiling_set_sha256=self.ceiling.sha256,\n",
+        "scope": "_EntryCase.answer"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        },
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "line": 1696,
+          "end_line": 1716,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "cb2540fbc47cfaa565ab0c8a73c77906b50f40868117098d3548509df561ecf9",
+          "source": "@pytest.mark.parametrize((\"draw\", \"term\", \"code\"), _P9_BINDING.values(), ids=_P9_BINDING.keys())\ndef test_p9_each_fence_term_binds_an_approval_at_its_edge(\n    draw: FenceDraw, term: str, code: RiskCode\n) -> None:\n    \"\"\"P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that\n    term exactly (one quantity step more leaves it) and names with the term's code. For G7 the\n    gap headroom decides the size at the highest leverage G7 allows.\"\"\"\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    approval = answer.approval\n    assert approval is not None\n    assert answer.verdict.binding_constraint is code\n    _assert_inside_the_guard_fence(answer, case)\n    p, s = _assert_the_form(answer, case)\n    q, step = Fraction(approval.quantity), Fraction(approval.quantity_step)\n    leverage = approval.target_leverage\n    if term == \"G7\":\n        above = _fence_terms(case, quantity=q, leverage=leverage + 1, entry=p, stop=s)\n        assert [name for name, inside in above.items() if not inside] == [\"G7\"]\n        term = \"G9g\"\n    larger = _fence_terms(case, quantity=q + step, leverage=leverage, entry=p, stop=s)\n    assert [name for name, inside in larger.items() if not inside] == [term]\n",
+          "assertions": [
+            {
+              "line": 1705,
+              "source": "assert approval is not None"
+            },
+            {
+              "line": 1706,
+              "source": "assert answer.verdict.binding_constraint is code"
+            },
+            {
+              "line": 1716,
+              "source": "assert [name for name, inside in larger.items() if not inside] == [term]"
+            },
+            {
+              "line": 1713,
+              "source": "assert [name for name, inside in above.items() if not inside] == [\"G7\"]"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "P9 _assert_the_form directly pins approval's actual ceiling hash as well as current native snapshot/provenance; changing both consumers cannot donate a matching fabricated ceiling.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    },
+    {
+      "id": "H4-R11-RV-D-G8-reserved-pairs",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "fence_headroom",
+            "old": "    remaining = case.open_count_max - case.open_count - case.reserved_new_positions\n",
+            "new": "    remaining = case.open_count_max - case.open_count\n",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "6af1c20886d80e41426cdc2b852dfdda474a50251e63b81d95e3c86d4c369b63",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._guard_counts",
+            "old": "self.guard.open_count + len(own_new) + addition",
+            "new": "self.guard.open_count + addition",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "cd64febc227cf6e24cb32954723f6932cafa9f4c76170be126c356c73a73537b",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "407acc0eab9b2fed3342021d39acb50180edf21d75775776d1ac48c9c3389a7f",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 148,
+      "full_declared_original_row": {
+        "id": "RV-D-G8-reserved-pairs",
+        "edit": "reviewer double site: reserved new pairs dropped from G8; also in src/trader_domain/risk_verify.py 'self.guard.open_count + len(own_new) + addition' -> 'self.guard.open_count + addition'",
+        "path": "src/trader_domain/risk_ceilings.py",
+        "old": "    remaining = case.open_count_max - case.open_count - case.reserved_new_positions\n",
+        "new": "    remaining = case.open_count_max - case.open_count\n",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "1d5bec2b4bed1ad045266e8dc11a3fb1941a4fdb2ce3c3fd83b56bc74940721c",
+      "secondary_edit_authority": "Literal old/new in original edit declaration",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-RV-D-G8-reserved-pairs.log",
+        "sha256": "32f7a8fa5971a980ede4472790e6ceda476cea1c5e123171d1da0ecd7ce75046",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "68cf433ba3ae579dc9cc3028a9c2430061fcdd2a8e2831012555ab42bc3e0d95",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+              "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=1,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+              "E             daily=Decimal('0.2'),",
+              "E             day_used=0,",
+              "E             drawdown=Decimal('0.25'),",
+              "E             peak_used=0,",
+              "E             reference=50,",
+              "E             fast=Decimal('0.1'),",
+              "E             fast_used=0,",
+              "E             step=Decimal('0.1'),",
+              "E             pending=(),",
+              "E             canary=None),",
+              "E            fence_margin=Decimal('0.02'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=50,",
+              "E            fast=False,",
+              "E            reservation=ReservationDraw(quantity=Decimal('2'),",
+              "E             stop=Decimal('0.01'),",
+              "E             margin_pct=25,",
+              "E             dispatched=False),",
+              "E            held=None),",
+              "E       )"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    remaining = case.open_count_max - case.open_count\n",
+        "old": "    remaining = case.open_count_max - case.open_count - case.reserved_new_positions\n",
+        "scope": "fence_headroom"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "Independent G8 computes undispatched pairs minus actually held keys; explicit reserved-pair-full example binds open count with real reservation sources.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    },
+    {
+      "id": "H4-R11-RV-D-G16-count",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "fence_headroom",
+            "old": "        and (not case.canary_active or count <= canary)\n",
+            "new": "        and True\n",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "c0e7ad9d3e5cfbaaa606365f012f4440fb3f57cd86e123c7a82886135567fca7",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._guard_counts",
+            "old": "_require(lower + pending + addition <= facts.canary.max_positions_per_venue)",
+            "new": "_require(True)",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "aae44399a3464d7754c8bdd5c2d908b0e7901e3f6f4d89652f66d9f303393671",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "da2c6ac5c15907a6e64e894e87c40547856fb5c4c4ca9daad2022a7585071fbe",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 149,
+      "full_declared_original_row": {
+        "id": "RV-D-G16-count",
+        "edit": "reviewer double site: canary count skipped; also in src/trader_domain/risk_verify.py '_require(lower + pending + addition <= facts.canary.max_positions_per_venue)' -> '_require(True)'",
+        "path": "src/trader_domain/risk_ceilings.py",
+        "old": "        and (not case.canary_active or count <= canary)\n",
+        "new": "        and True\n",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "34587d067c21b64f87628bc8d57e135f8a2511940477f96e4bd2ff68e294b536",
+      "secondary_edit_authority": "Literal old/new in original edit declaration",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-RV-D-G16-count.log",
+        "sha256": "db61be3d645ad573ce8b5db072210a92b47401493a1df3bc0935f42671a29615",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "224b22fbce38dbdd39bbf4e264a3264bbf661adae01b4228f3fdca7b328b1f6b",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+              "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=10,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+              "E             daily=Decimal('0.2'),",
+              "E             day_used=0,",
+              "E             drawdown=Decimal('0.25'),",
+              "E             peak_used=0,",
+              "E             reference=50,",
+              "E             fast=Decimal('0.1'),",
+              "E             fast_used=0,",
+              "E             step=Decimal('0.1'),",
+              "E             pending=(PendingDraw(quantity=Decimal('1'), leverage=2),),",
+              "E             canary=CanaryDraw(risk_cap=Decimal('0.1'),",
+              "E              max_positions=1,",
+              "E              evidence_venue=<VenueId.BINANCE: 'BINANCE'>,",
+              "E              other_venues=<CanaryOtherVenues.PAUSE: 'PAUSE'>)),",
+              "E            fence_margin=Decimal('0.02'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=50,",
+              "E            fast=False,",
+              "E            reservation=None,",
+              "E            held=None),",
+              "E       )"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        and True\n",
+        "old": "        and (not case.canary_active or count <= canary)\n",
+        "scope": "fence_headroom"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "Independent G16 includes native held/pending/reserved plus opening; current canary-full example and g16 edge literal remain actual named assertions.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    },
+    {
+      "id": "H4-R11-RV-D-G9-reserved-risk",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "fence_headroom",
+            "old": "        * factor\n        - Fraction(case.reserved_risk_usd),\n        up=False,\n    )\n    fast",
+            "new": "        * factor,\n        up=False,\n    )\n    fast",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "210e9ddf15198c65e2184bea4fb8646c70a4bf2da8affe3d6d2764596d34ee51",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._guard_headrooms",
+            "old": "                * factor\n                - reserved\n            )",
+            "new": "                * factor\n            )",
+            "expected_matches": 1
+          },
+          "mutant_sha256": "0536cde934af90c715ef56a63b47a4ee3b110f07c4fb87fc29fc6c21845a1d4e",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        }
+      ],
+      "complete_target_sha256": "9ea6ee06a4b45370f7cf8fde4cf937f0cf20413c9c7c343d1d146586c666b587",
+      "original_table_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+      "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+      "original_row_index": 150,
+      "full_declared_original_row": {
+        "id": "RV-D-G9-reserved-risk",
+        "edit": "reviewer double site: own undispatched reservations not subtracted from G9; also the matching '- reserved' removed in risk_verify._guard_headrooms",
+        "path": "src/trader_domain/risk_ceilings.py",
+        "old": "        * factor\n        - Fraction(case.reserved_risk_usd),\n        up=False,\n    )\n    fast",
+        "new": "        * factor,\n        up=False,\n    )\n    fast",
+        "tests": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+        ]
+      },
+      "legacy_second_target_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\src\\trader_domain\\risk_verify.py",
+      "legacy_second_target_sha256": "ffc5104f6f55bc283732e3ac6fe3d909019a775e15ce01bd34fa7889efae548e",
+      "second_fragment_identical_historical_and_current_sha256": "73582b97df12d869248393205bb6bd70b179ec7fd6408be6e427722c950c8922",
+      "secondary_edit_authority": "Original names matching -reserved in G9 _guard_headrooms; exact current/historical middle G9 fragment disambiguated from G6/G10",
+      "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it",
+      "retained_old_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-RV-D-G9-reserved-risk.log",
+        "sha256": "2773a77d965c9fc8e38c931ecfef5f74e8192f443bddcb1be36156c7eadc15c7",
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 15
+        },
+        "actual_failed_nodes": [
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-reserved]"
+        ],
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "kind": "failed",
+            "fingerprint": "e8b66f5850ef357d471fb4a38f49b5baac8ba33a84a4ac5c03e52deb590413e1",
+            "lines": [
+              "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+              "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+              "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+              "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+              "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+              "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+              "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+              "E             side=<PositionDirection.LONG: 'LONG'>,",
+              "E             price=Decimal('100'),",
+              "E             offset_bp=0,",
+              "E             stop=Decimal('0.01'),",
+              "E             notional=Decimal('0.09'),",
+              "E             predicted_rate=Decimal('0'),",
+              "E             last_rate=Decimal('0')),",
+              "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+              "E             leverage=50,",
+              "E             buffer=Decimal('3'),",
+              "E             open_positions=10,",
+              "E             fee=Decimal('0.0006'),",
+              "E             slippage=Decimal('0.002'),",
+              "E             m_min=Decimal('0.005'),",
+              "E             gap_budget_on=True,",
+              "E             max_slippage_bps=Decimal('20')),",
+              "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+              "E             daily=Decimal('0.001'),",
+              "E             day_used=0,",
+              "E             drawdown=Decimal('0.25'),",
+              "E             peak_used=0,",
+              "E             reference=50,",
+              "E             fast=Decimal('0.1'),",
+              "E             fast_used=0,",
+              "E             step=Decimal('0.1'),",
+              "E             pending=(),",
+              "E             canary=None),",
+              "E            fence_margin=Decimal('0.1'),",
+              "E            m_eff_over_floor=Decimal('0'),",
+              "E            guard_l_max=50,",
+              "E            leverage_cap=50,",
+              "E            fast=False,",
+              "E            reservation=ReservationDraw(quantity=Decimal('2'),",
+              "E             stop=Decimal('0.01'),",
+              "E             margin_pct=25,",
+              "E             dispatched=False),",
+              "E            held=None),",
+              "E       )"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-reserved]",
+            "kind": "failed",
+            "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+            "lines": [
+              "E       assert None is not None"
+            ]
+          }
+        ],
+        "historical_kills_donated_as_current_credit": false
+      },
+      "original_single_target_wrapper_preserved_in_frozen_overlay": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        * factor,\n        up=False,\n    )\n    fast",
+        "old": "        * factor\n        - Fraction(case.reserved_risk_usd),\n        up=False,\n    )\n    fast",
+        "scope": "fence_headroom"
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+          "line": 1683,
+          "end_line": 1692,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+          "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+          "assertions": [
+            {
+              "line": 1686,
+              "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+            },
+            {
+              "line": 1688,
+              "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+            },
+            {
+              "line": 1689,
+              "source": "assert answer.verdict.reason_codes"
+            },
+            {
+              "line": 1690,
+              "source": "assert answer.verdict.approved_quantity is None"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        },
+        {
+          "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "scope": "test_p9_each_fence_term_binds_an_approval_at_its_edge",
+          "line": 1696,
+          "end_line": 1716,
+          "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+          "ast_sha256": "cb2540fbc47cfaa565ab0c8a73c77906b50f40868117098d3548509df561ecf9",
+          "source": "@pytest.mark.parametrize((\"draw\", \"term\", \"code\"), _P9_BINDING.values(), ids=_P9_BINDING.keys())\ndef test_p9_each_fence_term_binds_an_approval_at_its_edge(\n    draw: FenceDraw, term: str, code: RiskCode\n) -> None:\n    \"\"\"P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that\n    term exactly (one quantity step more leaves it) and names with the term's code. For G7 the\n    gap headroom decides the size at the highest leverage G7 allows.\"\"\"\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    approval = answer.approval\n    assert approval is not None\n    assert answer.verdict.binding_constraint is code\n    _assert_inside_the_guard_fence(answer, case)\n    p, s = _assert_the_form(answer, case)\n    q, step = Fraction(approval.quantity), Fraction(approval.quantity_step)\n    leverage = approval.target_leverage\n    if term == \"G7\":\n        above = _fence_terms(case, quantity=q, leverage=leverage + 1, entry=p, stop=s)\n        assert [name for name, inside in above.items() if not inside] == [\"G7\"]\n        term = \"G9g\"\n    larger = _fence_terms(case, quantity=q + step, leverage=leverage, entry=p, stop=s)\n    assert [name for name, inside in larger.items() if not inside] == [term]\n",
+          "assertions": [
+            {
+              "line": 1705,
+              "source": "assert approval is not None"
+            },
+            {
+              "line": 1706,
+              "source": "assert answer.verdict.binding_constraint is code"
+            },
+            {
+              "line": 1716,
+              "source": "assert [name for name, inside in larger.items() if not inside] == [term]"
+            },
+            {
+              "line": 1713,
+              "source": "assert [name for name, inside in above.items() if not inside] == [\"G7\"]"
+            }
+          ],
+          "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+        }
+      ],
+      "independent_current_oracle": "Original prose specifies matching reserved deduction in G9, so remove only the daily/drawdown/total headroom deduction, retaining G6 pertrade and G10 FAST deductions. Current g9-reserved example and Fraction predicate require it.",
+      "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": true
+    }
+  ],
+  "all8_span_two_different_files": true,
+  "secondary_actual_legacy_application_claimed": false
+}

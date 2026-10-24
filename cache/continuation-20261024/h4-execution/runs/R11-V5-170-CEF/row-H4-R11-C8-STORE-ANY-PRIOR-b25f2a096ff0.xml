@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="6.749" timestamp="2026-10-24T08:40:12.231077+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request" time="5.445"><failure message="Failed: DID NOT RAISE InvalidCommit">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x735ea8a83230&gt;
+
+    def test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        twin, intent, unit = _captured(monkeypatch)
+        assert type(unit.request) is RecheckRequest
+        evaluation = _evaluation(twin, intent)
+        assert unit.request.prior_record_hash == _final_hash(evaluation)
+        assert unit.reservation_spec is not None
+        both = reserve(_ledger(twin), unit.reservation_spec).ledger  # replaced, prior not revoked
+&gt;       with pytest.raises(InvalidCommit, match="names a committed answer of its own intent"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/risk/test_engine_recheck.py:1546: Failed</failure></testcase></testsuite></testsuites>

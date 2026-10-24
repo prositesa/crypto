@@ -12,7 +12,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import FILES, check_manifest, changed_bytes, inventory, read, save, sha, validate_pack
+from common import FILES, check_manifest, changed_bytes, complete_identity, inventory, read, save, sha, validate_pack
 
 IMAGE = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
@@ -62,13 +62,20 @@ def prepare(args) -> int:
     for row in rows:
         if row["status"] != "READY":
             continue
-        path = source / row["path"]
-        original_bytes = path.read_bytes()
-        changed = changed_bytes(original_bytes, row)
-        if path.suffix == ".py":
-            # A syntax error is not an executable semantic mutant or a kill.
-            compile(changed, row["path"], "exec", dont_inherit=True)
-        prepared[row["id"]] = {"original_sha256": sha(original_bytes), "mutant_sha256": sha(changed)}
+        targets = []
+        for target in row["targets"]:
+            path = source / target["path"]
+            original_bytes = path.read_bytes()
+            changed = changed_bytes(original_bytes, {**target, "id": row["id"] + ":" + target["path"]})
+            compile(changed, target["path"], "exec", dont_inherit=True)
+            observed = {"path": target["path"], "base_sha256": sha(original_bytes), "mutant_sha256": sha(changed), "target_kind": target["target_kind"]}
+            if observed["base_sha256"] != target["base_sha256"] or observed["mutant_sha256"] != target["candidate_mutant_sha256"]:
+                raise ValueError("Complete target pin differs: " + target["path"])
+            targets.append(observed)
+        payload = complete_identity(targets)
+        if payload != row["complete_payload_sha256"]:
+            raise ValueError("Complete two-file aggregate payload identity differs")
+        prepared[row["id"]] = {"targets": targets, "complete_payload_sha256": payload}
     if not prepared:
         raise ValueError("No READY semantic mutation rows")
     if inventory(source, gate.PRUNED_DIRECTORIES) != original:
@@ -82,7 +89,7 @@ def prepare(args) -> int:
         with (output / name).open("xb") as handle:
             handle.write(raw)
     bundle = {
-        "schema": "h4-bundle-v1", "purpose": args.purpose, "pack_id": pack["pack_id"],
+        "schema": "h4-composite-bundle-v1", "purpose": args.purpose, "pack_id": pack["pack_id"],
         "source": str(source), "source_head": manifest["head"], "source_archive": str(archive),
         "source_archive_sha256": manifest["archive_sha256"], "source_manifest_sha256": sha(manifest_raw),
         "catalogue_sha256": sha(catalogue_raw), "image_id": args.image_id,
@@ -104,7 +111,7 @@ def execute(args) -> int:
     if sha(raw) != args.bundle_sha256:
         raise ValueError("Explicit bundle hash differs")
     bundle = json.loads(raw)
-    if bundle.get("schema") != "h4-bundle-v1":
+    if bundle.get("schema") != "h4-composite-bundle-v1":
         raise ValueError("Wrong bundle schema")
     for name, expected in bundle["harness_sha256"].items():
         if Path(name).name != name or sha((bundle_dir / name).read_bytes()) != expected:
@@ -140,7 +147,7 @@ def execute(args) -> int:
     if original != bundle["source_files"]:
         raise ValueError("Source differs before native launch")
     request = {
-        "schema": "h4-host-request-v1", "bundle_sha256": args.bundle_sha256,
+        "schema": "h4-composite-host-request-v1", "bundle_sha256": args.bundle_sha256,
         "catalogue_sha256": bundle["catalogue_sha256"], "pack_id": bundle["pack_id"],
         "purpose": bundle["purpose"], "source_head": bundle["source_head"],
         "selected_ids": selected, "ready_unselected": sorted(ready - set(selected)),
@@ -167,20 +174,28 @@ def execute(args) -> int:
         error = repr(failure)
     finally:
         after = inventory(source, gate.PRUNED_DIRECTORIES)
-        result = {"schema": "h4-host-result-v1", "source_head": bundle["source_head"], "source_unchanged": original == after, "source_files_after": after, "error": error, "acceptance_complete": False}
+        result = {"schema": "h4-composite-host-result-v1", "source_head": bundle["source_head"], "source_unchanged": original == after, "source_files_after": after, "error": error, "acceptance_complete": False}
         if outcome is not None:
             result.update(container=outcome.name, exit=outcome.exit_code, timed_out=outcome.timed_out, inner=outcome.result)
         save(output / "host-result.json", result, exclusive=True)
     if outcome is None or error or original != after or outcome.timed_out or outcome.exit_code != 0:
         return 3
     inner = outcome.result
-    if not isinstance(inner, dict) or inner.get("schema") != "h4-result-v1" or inner.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or not inner.get("private_fully_restored") or not inner.get("source_unchanged") or not inner.get("completed_selected_rows"):
+    if not isinstance(inner, dict) or inner.get("schema") != "h4-composite-result-v1" or inner.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or not inner.get("private_fully_restored") or not inner.get("source_unchanged") or not inner.get("completed_selected_rows"):
         return 3
     if inner.get("source_head") != bundle["source_head"] or inner.get("bundle_sha256") != args.bundle_sha256 or inner.get("catalogue_sha256") != bundle["catalogue_sha256"] or inner.get("selected_ids") != selected:
         return 3
     observed_ids = [row["id"] for row in inner.get("results", [])]
     if len(observed_ids) != len(selected) or set(observed_ids) != set(selected) or any(not row.get("byte_exact_restored") or not row.get("whole_private_inventory_restored") for row in inner["results"]):
         return 3
+    for row in inner["results"]:
+        prepared = bundle["prepared_ready_rows"][row["id"]]
+        restores = row.get("target_restores", [])
+        if row.get("complete_payload_sha256") != prepared["complete_payload_sha256"] or row.get("targets") != prepared["targets"] or row.get("application_complete") is not True or len(restores) != 2:
+            return 3
+        by_path = {item["path"]: item for item in restores}
+        if set(by_path) != {item["path"] for item in prepared["targets"]} or any(by_path[item["path"]].get("byte_exact_restored") is not True or by_path[item["path"]].get("restored_sha256") != item["base_sha256"] for item in prepared["targets"]):
+            return 3
     statuses = {row["status"] for row in inner["results"]}
     if not statuses <= {"KILLED_CANDIDATE", "SURVIVED", "INFRA", "UNRELATED_ASSERTION"}:
         return 3

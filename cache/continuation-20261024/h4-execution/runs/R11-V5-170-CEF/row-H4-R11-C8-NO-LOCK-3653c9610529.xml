@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.908" timestamp="2026-10-24T08:39:21.331928+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_gathered_rechecks_of_one_prior_commit_one_replacement" time="2.825"><failure message="assert 4 == 2">def test_gathered_rechecks_of_one_prior_commit_one_replacement() -&gt; None:
+        """Both find no successor before the lock; the second meets the first's under it."""
+        rig, intent, prior = _approved()
+        _other_limit_set(rig, intent, prior)
+        records = len(rig.tap.records)
+    
+        async def run() -&gt; tuple[GateAnswer, GateAnswer]:
+            return await asyncio.gather(
+                rig.engine.recheck(intent, prior), rig.engine.recheck(intent, prior)
+            )
+    
+        first, second = asyncio.run(run())
+        assert first == second
+        assert first.approval is not None
+        assert len(rig.tap.records) == records + 1
+        assert _live(rig, intent) == (_held(first),)
+&gt;       assert rig.source.calls[intent.intent_id] == 2  # the evaluation, then one recheck
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 4 == 2
+
+tests/unit/risk/test_engine_recheck.py:1041: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior",
+   "kind": "failed",
+   "fingerprint": "c8e623e7335a1c8ccb95483f241da1c90d3d1fdda1ebf61c093353f8459fb714",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>",
+    "E         Left contains one more item: <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E         +     <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>,",
+    "E         +     <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

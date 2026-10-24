@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it _
+
+    def test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it() -> None:
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        clock = rig.repository.clock_source()
+    
+        def publish() -> None:
+            clock.invalidate()  # a new root; the book itself is unchanged
+    
+        rig.source.during = [publish] * engine_module._ATTEMPTS
+        named = len(rig.ids.calls)
+        answer = _recheck(rig, intent, prior)
+>       assert rig.source.during == []
+E       assert [<function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x78abec727d70>, <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x78abec727d70>, <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x78abec727d70>] == []
+E         
+E         Left contains 3 more items, first extra item: <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x78abec727d70>
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x78abec727d70>,
+E         +     <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x78abec727d70>,
+E         +     <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x78abec727d70>,
+E         + ]
+
+tests/unit/risk/test_engine_recheck.py:1177: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it
+1 failed in 2.94s

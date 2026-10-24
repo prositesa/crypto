@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.855" timestamp="2026-10-24T08:39:13.965111+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_the_same_recheck_retried_answers_its_original_and_writes_nothing" time="2.786"><failure message="AssertionError: assert [('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=1, audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=2, audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f'))] == [('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=1, audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6'))]&#10;  &#10;  Left contains one more item: ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=2, audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f'))&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',&#10;            AdmissionStamp(&#10;                book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;                revision=0,&#10;                audit_head='0000000000000000000000000000000000000000000000000000000000000000',&#10;            ),&#10;        ),&#10;        (&#10;            'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',&#10;            AdmissionStamp(&#10;                book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;                revision=1,&#10;                audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6',&#10;            ),&#10;        ),&#10;  +     (&#10;  +         'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',&#10;  +         AdmissionStamp(&#10;  +             book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;  +             revision=2,&#10;  +             audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f',&#10;  +         ),&#10;  +     ),&#10;    ]">def test_the_same_recheck_retried_answers_its_original_and_writes_nothing() -&gt; None:
+        rig, intent, prior = _approved()
+        _other_limit_set(rig, intent, prior)
+        first = _recheck(rig, intent, prior)
+        root, named, calls = (
+            rig.repository._capture_root(),
+            list(rig.ids.calls),
+            Counter(rig.source.calls),
+        )
+        _gate_code(rig, intent, prior)  # even a later move never renews it
+        again = _recheck(rig, intent, prior)
+        assert again == first
+        assert rig.repository._capture_root() is root
+&gt;       assert rig.ids.calls == named
+E       AssertionError: assert [('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=1, audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=2, audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f'))] == [('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=1, audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6'))]
+E         
+E         Left contains one more item: ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, revision=2, audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f'))
+E         
+E         Full diff:
+E           [
+E               (
+E                   'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',
+E                   AdmissionStamp(
+E                       book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E                       revision=0,
+E                       audit_head='0000000000000000000000000000000000000000000000000000000000000000',
+E                   ),
+E               ),
+E               (
+E                   'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',
+E                   AdmissionStamp(
+E                       book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E                       revision=1,
+E                       audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6',
+E                   ),
+E               ),
+E         +     (
+E         +         'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',
+E         +         AdmissionStamp(
+E         +             book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E         +             revision=2,
+E         +             audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f',
+E         +         ),
+E         +     ),
+E           ]
+
+tests/unit/risk/test_engine_recheck.py:1020: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_a_failed_collection_is_refused_recorded_and_revokes_the_prior ______
+
+    def test_a_failed_collection_is_refused_recorded_and_revokes_the_prior() -> None:
+        """It cannot show the prior still holds."""
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        rig.source.fail_once = lambda: None
+        answer = _recheck(rig, intent, prior)
+>       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E         
+E         At index 0 diff: <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>
+E         Left contains one more item: <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         +     <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>,
+E         +     <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,
+E           )
+
+tests/unit/risk/test_engine_recheck.py:1157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior
+1 failed in 2.81s

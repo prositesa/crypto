@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.703" timestamp="2026-10-24T08:39:47.742777+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_a_lost_publication_race_is_decided_again_within_its_bound[4]" time="2.625"><failure message="AssertionError: assert (&lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;&#10;  Left contains one more item: &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,&#10;  +     &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;,&#10;    )">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7cbd030236f0&gt;
+lost = 4
+
+    @pytest.mark.parametrize("lost", [1, 4])
+    def test_a_lost_publication_race_is_decided_again_within_its_bound(
+        monkeypatch: pytest.MonkeyPatch, lost: int
+    ) -&gt; None:
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        _other_limit_set(rig, intent, prior)
+        commit = rig.repository.commit
+        attempts: list[PreparedDecision] = []
+    
+        def racing(unit: PreparedDecision) -&gt; Committed | Stale | CashBudgetRejected:
+            if type(unit.request) is RecheckRequest and unit.reservation_spec is not None:
+                attempts.append(unit)
+                if len(attempts) &lt;= lost:
+                    return Stale(unit.expected)
+            return commit(unit)
+    
+        monkeypatch.setattr(rig.repository, "commit", racing)
+        answer = _recheck(rig, intent, prior)
+        assert rig.source.calls[intent.intent_id] == 1 + min(lost + 1, engine_module._ATTEMPTS)
+        if lost &lt; engine_module._ATTEMPTS:
+            assert answer.approval is not None
+            assert len(attempts) == lost + 1
+        else:
+&gt;           assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E           AssertionError: assert (&lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E             
+E             At index 0 diff: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;
+E             Left contains one more item: &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;
+E             
+E             Full diff:
+E               (
+E             -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E             +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,
+E             +     &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;,
+E               )
+
+tests/unit/risk/test_engine_recheck.py:1313: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x735ea8a83230>
+
+    def test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        twin, intent, unit = _captured(monkeypatch)
+        assert type(unit.request) is RecheckRequest
+        evaluation = _evaluation(twin, intent)
+        assert unit.request.prior_record_hash == _final_hash(evaluation)
+        assert unit.reservation_spec is not None
+        both = reserve(_ledger(twin), unit.reservation_spec).ledger  # replaced, prior not revoked
+>       with pytest.raises(InvalidCommit, match="names a committed answer of its own intent"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/risk/test_engine_recheck.py:1546: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request
+1 failed in 6.81s

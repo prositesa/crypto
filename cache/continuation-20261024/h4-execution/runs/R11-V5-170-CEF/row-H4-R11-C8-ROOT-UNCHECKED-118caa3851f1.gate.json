@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it",
+   "kind": "failed",
+   "fingerprint": "583a75dc1ac52b83992122d7798cabe94f02177f35bbd00a2033cf19c54c5a1f",
+   "lines": [
+    "E       assert [<function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x?>, <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x?>, <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x?>] == []",
+    "E",
+    "E         Left contains 3 more items, first extra item: <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x?>",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x?>,",
+    "E         +     <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x?>,",
+    "E         +     <function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.<locals>.publish at 0x?>,",
+    "E         + ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

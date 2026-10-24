@@ -1,0 +1,54 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_the_same_recheck_retried_answers_its_original_and_writes_nothing _____
+
+    def test_the_same_recheck_retried_answers_its_original_and_writes_nothing() -> None:
+        rig, intent, prior = _approved()
+        _other_limit_set(rig, intent, prior)
+        first = _recheck(rig, intent, prior)
+        root, named, calls = (
+            rig.repository._capture_root(),
+            list(rig.ids.calls),
+            Counter(rig.source.calls),
+        )
+        _gate_code(rig, intent, prior)  # even a later move never renews it
+        again = _recheck(rig, intent, prior)
+        assert again == first
+        assert rig.repository._capture_root() is root
+>       assert rig.ids.calls == named
+E       AssertionError: assert [('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=1, audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=2, audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f'))] == [('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=1, audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6'))]
+E         
+E         Left contains one more item: ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=2, audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f'))
+E         
+E         Full diff:
+E           [
+E               (
+E                   'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',
+E                   AdmissionStamp(
+E                       book=<RiskBook.SIMULATION: 'SIMULATION'>,
+E                       revision=0,
+E                       audit_head='0000000000000000000000000000000000000000000000000000000000000000',
+E                   ),
+E               ),
+E               (
+E                   'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',
+E                   AdmissionStamp(
+E                       book=<RiskBook.SIMULATION: 'SIMULATION'>,
+E                       revision=1,
+E                       audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6',
+E                   ),
+E               ),
+E         +     (
+E         +         'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',
+E         +         AdmissionStamp(
+E         +             book=<RiskBook.SIMULATION: 'SIMULATION'>,
+E         +             revision=2,
+E         +             audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f',
+E         +         ),
+E         +     ),
+E           ]
+
+tests/unit/risk/test_engine_recheck.py:1020: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing
+1 failed in 3.91s

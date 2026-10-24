@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.873" timestamp="2026-10-24T08:39:28.795504+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it" time="1.657"><failure message="assert [&lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;, &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;, &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;] == []&#10;  &#10;  Left contains 3 more items, first extra item: &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;,&#10;  +     &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;,&#10;  +     &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;,&#10;  + ]">def test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it() -&gt; None:
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        clock = rig.repository.clock_source()
+    
+        def publish() -&gt; None:
+            clock.invalidate()  # a new root; the book itself is unchanged
+    
+        rig.source.during = [publish] * engine_module._ATTEMPTS
+        named = len(rig.ids.calls)
+        answer = _recheck(rig, intent, prior)
+&gt;       assert rig.source.during == []
+E       assert [&lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;, &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;, &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;] == []
+E         
+E         Left contains 3 more items, first extra item: &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;,
+E         +     &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;,
+E         +     &lt;function test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it.&lt;locals&gt;.publish at 0x78abec727d70&gt;,
+E         + ]
+
+tests/unit/risk/test_engine_recheck.py:1177: AssertionError</failure></testcase></testsuite></testsuites>

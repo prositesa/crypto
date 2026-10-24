@@ -1,0 +1,65 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[daily-latch]",
+   "kind": "failed",
+   "fingerprint": "24f29fade9b492884eca833d61afcaf97dc325c884d0c042c88bc7b11d723c10",
+   "lines": [
+    "E       AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) != (False, (<RiskBook.SIMULATION: 'SIMULATIO",
+    "E        +  where (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) = <function _guard_kill at 0x?>(EvaluationPolicy(method=R",
+    "E        +    where <function _guard_kill at 0x?> = engine_module._guard_kill",
+    "E        +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[entry-blocked]",
+   "kind": "failed",
+   "fingerprint": "e13d05435d63a130964487bb14130245c0d1401b9f85b7ece3ef842e54d29aa4",
+   "lines": [
+    "E       AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) != (False, (<RiskBook.SIMULATION: 'SIMULATIO",
+    "E        +  where (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) = <function _guard_kill at 0x?>(EvaluationPolicy(method=R",
+    "E        +    where <function _guard_kill at 0x?> = engine_module._guard_kill",
+    "E        +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch]",
+   "kind": "failed",
+   "fingerprint": "63179efba530a048582931f36026ea4b2948e619b2e160ed070649beb352ec3e",
+   "lines": [
+    "E       AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) != (False, (<RiskBook.SIMULATION: 'SIMULATIO",
+    "E        +  where (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) = <function _guard_kill at 0x?>(EvaluationPolicy(method=R",
+    "E        +    where <function _guard_kill at 0x?> = engine_module._guard_kill",
+    "E        +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[stale]",
+   "kind": "failed",
+   "fingerprint": "d8fbc753d4346ea14dbdf90eb3aa99bb0d9067a13fc3b43f3c54cd41b7212f74",
+   "lines": [
+    "E       AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) != (False, (<RiskBook.SIMULATION: 'SIMULATIO",
+    "E        +  where (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) = <function _guard_kill at 0x?>(EvaluationPolicy(method=R",
+    "E        +    where <function _guard_kill at 0x?> = engine_module._guard_kill",
+    "E        +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[unrestored]",
+   "kind": "failed",
+   "fingerprint": "e0eccc7a686593bf001b7e359ec4815907ce52da93194c265f453609616bebe1",
+   "lines": [
+    "E       AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) != (False, (<RiskBook.SIMULATION: 'SIMULATIO",
+    "E        +  where (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) = <function _guard_kill at 0x?>(EvaluationPolicy(method=R",
+    "E        +    where <function _guard_kill at 0x?> = engine_module._guard_kill",
+    "E        +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  }
+ ],
+ "skips": {}
+}

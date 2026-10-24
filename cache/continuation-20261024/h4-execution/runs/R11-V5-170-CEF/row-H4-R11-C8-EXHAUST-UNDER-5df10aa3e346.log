@@ -1,0 +1,48 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_a_lost_publication_race_is_decided_again_within_its_bound[4] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cbd030236f0>
+lost = 4
+
+    @pytest.mark.parametrize("lost", [1, 4])
+    def test_a_lost_publication_race_is_decided_again_within_its_bound(
+        monkeypatch: pytest.MonkeyPatch, lost: int
+    ) -> None:
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        _other_limit_set(rig, intent, prior)
+        commit = rig.repository.commit
+        attempts: list[PreparedDecision] = []
+    
+        def racing(unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+            if type(unit.request) is RecheckRequest and unit.reservation_spec is not None:
+                attempts.append(unit)
+                if len(attempts) <= lost:
+                    return Stale(unit.expected)
+            return commit(unit)
+    
+        monkeypatch.setattr(rig.repository, "commit", racing)
+        answer = _recheck(rig, intent, prior)
+        assert rig.source.calls[intent.intent_id] == 1 + min(lost + 1, engine_module._ATTEMPTS)
+        if lost < engine_module._ATTEMPTS:
+            assert answer.approval is not None
+            assert len(attempts) == lost + 1
+        else:
+>           assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E           AssertionError: assert (<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E             
+E             At index 0 diff: <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>
+E             Left contains one more item: <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E             +     <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>,
+E             +     <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,
+E               )
+
+tests/unit/risk/test_engine_recheck.py:1313: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]
+1 failed in 3.77s

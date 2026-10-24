@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_gathered_rechecks_of_one_prior_commit_one_replacement __________
+
+    def test_gathered_rechecks_of_one_prior_commit_one_replacement() -> None:
+        """Both find no successor before the lock; the second meets the first's under it."""
+        rig, intent, prior = _approved()
+        _other_limit_set(rig, intent, prior)
+        records = len(rig.tap.records)
+    
+        async def run() -> tuple[GateAnswer, GateAnswer]:
+            return await asyncio.gather(
+                rig.engine.recheck(intent, prior), rig.engine.recheck(intent, prior)
+            )
+    
+        first, second = asyncio.run(run())
+        assert first == second
+        assert first.approval is not None
+        assert len(rig.tap.records) == records + 1
+        assert _live(rig, intent) == (_held(first),)
+>       assert rig.source.calls[intent.intent_id] == 2  # the evaluation, then one recheck
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 4 == 2
+
+tests/unit/risk/test_engine_recheck.py:1041: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_gathered_rechecks_of_one_prior_commit_one_replacement
+1 failed in 3.97s

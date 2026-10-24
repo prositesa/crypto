@@ -1,0 +1,48 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing",
+   "kind": "failed",
+   "fingerprint": "cda3d62f39f8788e579314075f1e4d4a030292b6b43a6a0417830152c6dbdc29",
+   "lines": [
+    "E       AssertionError: assert [('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')), ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=1, audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6')), ",
+    "E",
+    "E         Left contains one more item: ('ti_M53VPQC1ZM52MYYQ5VV3D46XVK', AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=2, audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f'))",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',",
+    "E                   AdmissionStamp(",
+    "E                       book=<RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E                       revision=0,",
+    "E                       audit_head='0000000000000000000000000000000000000000000000000000000000000000',",
+    "E                   ),",
+    "E               ),",
+    "E               (",
+    "E                   'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',",
+    "E                   AdmissionStamp(",
+    "E                       book=<RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E                       revision=1,",
+    "E                       audit_head='78666849fcd846f3efe59dc80a17af50c57a566b3b80609a9faddce14425dfc6',",
+    "E                   ),",
+    "E               ),",
+    "E         +     (",
+    "E         +         'ti_M53VPQC1ZM52MYYQ5VV3D46XVK',",
+    "E         +         AdmissionStamp(",
+    "E         +             book=<RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E         +             revision=2,",
+    "E         +             audit_head='0c139fc5df180f78a6ef1a5e48b3867c181eb964e7cb8d07aa01d36e1c97284f',",
+    "E         +         ),",
+    "E         +     ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

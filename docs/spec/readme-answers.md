@@ -855,3 +855,11 @@ still merges into main. Never present focused passes or missing evidence as 100%
   guardrail preparation, then concentrate parallel work on the remaining Phase4 obligations.
 - This does not mark partial mutation evidence or draft PRs as phase acceptance, waive a gate,
   request another routine permission pause, or change the existing user-merge rule for main.
+
+## 2026-10-24 — Complete Phase 4 and publish its verified result
+
+User: «كمل الى ان تقفلها رسميا وتنشرها».
+Continue the existing Phase4 work through its required acceptance gates, formal closure evidence
+and GitHub publication. Reuse completed evidence; finish remaining original obligations and
+independent reviews in parallel. Do not declare acceptance from mutation counts or waive a failed
+gate. Existing main-merge ownership and router deployment rules remain in force.

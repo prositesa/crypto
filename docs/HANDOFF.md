@@ -161,6 +161,32 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: FIRST583 BOUNDED H4 CAUSAL PROOFS CLOSED.
+  first583904ea9a7 extends361 with223 actual trials (single11+semantic42+V5-170),
+  one globally identical payload adds only a new original witness,0extra uniquecredit.
+  Peer raw receipts db951f9c/e40602f2/a5c56b4b independently pin actual named causes,
+  full1257source/private restoration and fresh/reused provenance. Root5170af2f narrowly
+  qualifies43 exact mixed/semantic call contracts; all rawINFRA/actualassertionfalse kept.
+  No arbitrary exception-class rule, test rewrite, completed assertion invention or oldkill replay.
+  Two original configured portfolio cases recovered and accepted under peer3c26c225;
+  first36182139ae0 and every parent acceptance snapshot preserved.
+  Scratch-only driver and v3baseline reuse native good/bad controls CLOSED (17336ae7/f9a941b9).
+  R11-165-SCRATCH uses107 priorGREEN+20fresh groups; all165 trials recorded, finalrestore
+  stillpending at checkpoint. Original old165/169 baselineINFRA receipts remain unmodified.
+  R0-R8-205-ALL-CEF PID20416/exec54389 executes ALL206original obligations in205physical
+  trials (canonical_json alias union0extra),33priorGREEN+137fresh groups; rawaudit ongoing.
+  Old175 was prepared-only superseded before ANYexecution, NEVERlaunch175/169 again.
+  Complete two-target driver controls CLOSED6b87a8c4: both actualimports/backups/aggregate/
+  fullrestore; wrongsecondpin actually refused before output/native; controls0H4credit.
+  Genuine R11-COMPOSITE-8-CEF PID26100/exec81644 launched from311d8562, bothsites mandatory.
+  Last4KR1 CTX original CASE20 rows root/source reviewed023119ea, current-source observation
+  KR1-CTX4-CEF PID12880/exec66359 launched65f7b3bb; no accepted16 replay or donated old20.
+  User explicitly requests continue through formal Phase4 closure and GitHub publication.
+  NEXT finish native165/205/composite8/CTX4 and exact rawcausereviews; reconcile EVERYoriginal
+  obligation and scope boundary, then authoritative H4gate, finalVtwice/sametree/ARM/thorough/
+  scope/report/exit handoffs.583counts are NOT phaseacceptance. PR9/canonical pointers published;
+  main remains usermerge, router/LIVE not changed. Phase5 draft preserved/deferred.
+
 - 2026-10-24, Codex01a16a93 / win-naji: ALL468 R11 ORIGINAL SOURCE DECISIONS FROZEN; EXECUTION CONTINUES.
   Disjoint v5a100=89READY/11held (67bbdb2e/db07a8db), v5b101=91READY/10held
   (5bb83499/e1689e94). Together with prior overlays:402 source-eligible+2acceptedC3+64held,
@@ -7402,7 +7428,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first359 CLOSED bounded causal proofs; all468 R11 source decisions frozen. Scratch-only validation CLOSED114PASS0credit. New170 launched50500; old169/165 zero mutants after baselineINFRA,140GREEN groups reuse repair in review. Two recovered originals native2candidates pending peer. FullH4/V OPEN. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first583 CLOSED bounded proofs, duplicate0extra; v3reuse and complete2target controls CLOSED. Native165/205/composite8/CTX4 underway or finishing, read terminal before relaunch. Exact original scope reconciliation, H4gate/finalV OPEN. User requests formal closure/publication. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |

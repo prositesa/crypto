@@ -1,0 +1,55 @@
+{
+  "status": "AUTHORIZED_TEST_ONLY_FILEPATH_API_CORRECTION_APPLIED_AWAITING_SCOPED_STATIC",
+  "native_red": {
+    "head": "3be56eda54c62cc3a90812a30c26febeeb8900ca",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-MODELS-SCOPE-V2\\P5-E1-MODELS-SCOPE-NATIVE\\result.json",
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-MODELS-SCOPE-V2\\P5-E1-MODELS-SCOPE-NATIVE\\run.log",
+    "log_sha256": "9dfddd79a9d78a37ddc9af3c13568cfc253b963222ac54d94709411abd2a2d75",
+    "passed": 143,
+    "failed": 5,
+    "source_unchanged": true
+  },
+  "diagnosis": "scan_exec_boundaries consumes repository-relative .py filepath labels. Test used Python module names and a nonnative expected message. Actual five failures exactly match this input/message mismatch.",
+  "scanner_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+  "source_before": {
+    "src/trader_domain/venue_models.py": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+    "tests/unit/execution/test_venue_models.py": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+    "tests/unit/execution/test_venue_ports.py": "2a8725d41d5835b34561e3eea3d2ed561107b731ea3a253dfd024a5760be1384"
+  },
+  "source_after": {
+    "src/trader_domain/venue_models.py": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+    "tests/unit/execution/test_venue_models.py": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+    "tests/unit/execution/test_venue_ports.py": "b2c5c985b450ae0ec167e4b32a2533c171798b74870dcbc0af002477daf20833"
+  },
+  "changed_existing_definitions": [
+    "test_only_the_real_dispatcher_home_may_construct_a_dispatch_token"
+  ],
+  "all_assertion_conditions_ast_exact": true,
+  "label_mapping": {
+    "trader.execution.dispatch": "src/trader/execution/dispatch.py",
+    "trader.execution.engine": "src/trader/execution/engine.py",
+    "trader_domain.venue_models": "src/trader_domain/venue_models.py",
+    "trader.adapters.binance.trade_face": "src/trader/adapters/binance/trade_face.py",
+    "trader.sys.service": "src/trader/sys/service/__init__.py"
+  },
+  "expected_native_message": "DispatchToken belongs to src/trader/execution/dispatch.py",
+  "positive_home": "src/trader/execution/dispatch.py",
+  "forbidden_homes": [
+    "src/trader/execution/engine.py",
+    "src/trader_domain/venue_models.py",
+    "src/trader/adapters/binance/trade_face.py",
+    "src/trader/sys/service/__init__.py"
+  ],
+  "patch_sha256": "feb0f72e99db17a7539887930a0fb9652537eeb01b0a8d8cdb4ffb0d616c389b",
+  "scope": "Only owned test_venue_ports.py changed; other three owned files byte-exact. No production, scanner, scope, grant, policy, Git or docs changes.",
+  "native_selection_for_root": [
+    "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token"
+  ],
+  "reuse": "Retain original143 successful native cases; no rerun by author. Full five failed parametrizations require root's new immutable native checkpoint.",
+  "project_imports": 0,
+  "tests": 0,
+  "native_runs": 0,
+  "prior_v2_source_ready_loaded": true
+}

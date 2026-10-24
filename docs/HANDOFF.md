@@ -165,6 +165,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / kr4_review / win-naji: CLAIM R12 whole-run meter.
+  Exact2newclaimedpaths inPR9: src/trader/adapters/binance/budget.py and
+  tests/unit/binance_read/test_budget.py (handoff_audit); coordinated one-line consumption in
+  risk_wiring stayskr4_review. ActualA70public119.4s exposes real metric gap: rolling own_in_window
+  expires charges after60s and cannot recover whole-run use. Add native read-only lifetime
+  charged-weight with original admit/refund semantics incl expired-ticket/idempotent refund;
+  preserve effective quotas/BudgetSnapshot, no new knob/clock/limit change. Private receipt
+  extension may preserve Ticket4positional/repr/equality. No trackededit beforePR9claim+sync.
+  Currentdelivery76751cdae reportOPEN; first1005accepted08504c29, KR12native84+14mutants done.
+  Publicdiagnostic79ac09ce pins unavailable correctedclock beforehistoryread; actualexit4,
+  noverdict/weight. kr4reproducesexpiry andusesONE realnative refresh_once, nohosttimefallback.
+  A70V1/ARM/thorough running ontheirimmutable1278source; theirresults remain sourcebounded.
+  Latestuserreadme895 cancels per-slice peer blocking; ONE finalbatch stillrequired before
+  verifiedagentmerge. Preserve completedchecks, originals and all pending exactnextsteps.
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: P6-CHATGPT focused Linux leg B GREEN: 2311
   PASS/0 fail/0 skip on native Linux Python 3.14.8 x86_64 (the router's environment), branch
   snapshot 1191 files, report exit_status 0 (linux-gate run of 13:53Z, one slot beside Codex's
@@ -7313,6 +7328,7 @@ also answers U-KR-4 and half of U-KR-1).
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Integrateda70bb5ec: KR12native84GREEN; R12native13GREEN; newKR1214terminalpeerpending. first991bounded. V1running; currentpublic/impact/V2/ARM/thorough/scope/report OPEN. |
+| P4 R12 whole-run weight meter | win-naji; Codex01a16a93 ROOT / handoff_audit; PR9 | CLAIMED budget.py + tests/unit/binance_read/test_budget.py; lifetime own chargedweight, genuine refunds/expiry, quota/Snapshot unchanged. Syncbeforeedit. |
 | P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md; current source/evidence update aftersync, no acceptance before actual exits. |
 | P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | CLAIMED risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py only. PubliccheckEXIT4; concrete declared-read/nontrading-depth boundaries. Real native verdict required; no generic catch/exit relaxation. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |

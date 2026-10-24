@@ -1,0 +1,38 @@
+{
+  "versions": {
+    "grimp": "3.17",
+    "import-linter": "2.15"
+  },
+  "nodes": [
+    "trader",
+    "trader.execution",
+    "trader.execution.dispatch",
+    "trader.execution.guard",
+    "trader.execution.nested",
+    "trader.execution.nested.dispatch",
+    "trader.execution.oms",
+    "trader.sys",
+    "trader.sys.control",
+    "trader.sys.control.emergency_mode"
+  ],
+  "matching": {
+    "trader.execution.**.dispatch": [
+      "trader.execution.nested.dispatch"
+    ],
+    "*.execution.dispatch": [
+      "trader.execution.dispatch"
+    ],
+    "trader.*.dispatch": [
+      "trader.execution.dispatch"
+    ],
+    "trader.execution.**.guard": [],
+    "*.execution.guard": [
+      "trader.execution.guard"
+    ],
+    "trader.sys.control.**.emergency_mode": [],
+    "*.sys.control.emergency_mode": [
+      "trader.sys.control.emergency_mode"
+    ]
+  },
+  "meaning": "Native dependency matcher; artificial in-memory graph, no source/project import or behavioral test result."
+}

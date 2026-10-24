@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.341" timestamp="2026-10-24T15:59:01.993201+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_non_kraken_rows_cannot_borrow_usd_parity_from_another_venue[isolated_position]" time="0.007"><failure message="Failed: DID NOT RAISE BookError">kind = 'isolated_position'
+
+    @pytest.mark.parametrize('kind',['isolated_position','reservation'])
+    def test_non_kraken_rows_cannot_borrow_usd_parity_from_another_venue(kind: str) -&gt; None:
+        case=entry_case()
+        original=case[1]
+        if kind=='isolated_position':
+            account=original.accounts[0].model_copy(update={'positions':(make_position(margin_asset='USD'),)})
+            original=original.model_copy(update={'accounts':(account,)})
+        else:
+            original=original.model_copy(update={'reservations':(make_reservation(margin_asset='USD'),)})
+        original=RiskInputs.model_validate(original.model_dump())
+        # Existing no-index refusal is the native control; a separate Kraken account must not
+        # donate USD settlement semantics to this validated but inconsistent foreign row.
+        with pytest.raises(BookError):
+            book_exposures(original,case[5].book_terms)
+        inputs=with_settlement(original,component_pool(quantity='0',usd='200'))
+&gt;       with pytest.raises(BookError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BookError
+
+tests\unit\risk\test_kr12_aggregate.py:346: Failed</failure></testcase><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_non_kraken_rows_cannot_borrow_usd_parity_from_another_venue[reservation]" time="0.005"><failure message="Failed: DID NOT RAISE BookError">kind = 'reservation'
+
+    @pytest.mark.parametrize('kind',['isolated_position','reservation'])
+    def test_non_kraken_rows_cannot_borrow_usd_parity_from_another_venue(kind: str) -&gt; None:
+        case=entry_case()
+        original=case[1]
+        if kind=='isolated_position':
+            account=original.accounts[0].model_copy(update={'positions':(make_position(margin_asset='USD'),)})
+            original=original.model_copy(update={'accounts':(account,)})
+        else:
+            original=original.model_copy(update={'reservations':(make_reservation(margin_asset='USD'),)})
+        original=RiskInputs.model_validate(original.model_dump())
+        # Existing no-index refusal is the native control; a separate Kraken account must not
+        # donate USD settlement semantics to this validated but inconsistent foreign row.
+        with pytest.raises(BookError):
+            book_exposures(original,case[5].book_terms)
+        inputs=with_settlement(original,component_pool(quantity='0',usd='200'))
+&gt;       with pytest.raises(BookError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BookError
+
+tests\unit\risk\test_kr12_aggregate.py:346: Failed</failure></testcase></testsuite></testsuites>

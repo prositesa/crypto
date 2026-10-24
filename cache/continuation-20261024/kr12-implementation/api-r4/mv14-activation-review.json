@@ -1,0 +1,144 @@
+{
+  "status": "SOURCE_ONLY_ACTIVATION_DELTA_REVIEW_CLOSED_NO_ISSUES",
+  "receipt_sha256": "f0a31f7f0b3e4300132128ea3801664d2a6768a1fcd0dbebcd015a121053b77a",
+  "all_13_snapshot_pins_verified": {
+    "src/trader/risk/inputs.py": {
+      "expected": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+      "actual": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50"
+    },
+    "src/trader/risk/settlement.py": {
+      "expected": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "actual": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992"
+    },
+    "src/trader_domain/risk_aggregate.py": {
+      "expected": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "actual": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262"
+    },
+    "src/trader_domain/risk_book.py": {
+      "expected": "ea5c529bb6ea365f45770867248c9715a37d8ef353c8de8a3548bbf5f66645b3",
+      "actual": "ea5c529bb6ea365f45770867248c9715a37d8ef353c8de8a3548bbf5f66645b3"
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "expected": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+      "actual": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "expected": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "actual": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    "src/trader_domain/risk_state.py": {
+      "expected": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+      "actual": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4"
+    },
+    "src/trader_domain/risk_verify.py": {
+      "expected": "0286b2b237dbfc5d9ede62399fb7d6dd0fb3b4ab5a80fc5cee2d5afcea40b303",
+      "actual": "0286b2b237dbfc5d9ede62399fb7d6dd0fb3b4ab5a80fc5cee2d5afcea40b303"
+    },
+    "tests/unit/risk/test_engine_gate_properties.py": {
+      "expected": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+      "actual": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810"
+    },
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "expected": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+      "actual": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed"
+    },
+    "tests/unit/risk/test_kr12_aggregate.py": {
+      "expected": "f6b0a680765b9e8acfc62f7200451d1519852c70ea321f986e898485a4283b2f",
+      "actual": "f6b0a680765b9e8acfc62f7200451d1519852c70ea321f986e898485a4283b2f"
+    },
+    "tests/unit/risk/test_kr12_composition.py": {
+      "expected": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+      "actual": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b"
+    },
+    "tests/unit/risk/test_risk_math_properties.py": {
+      "expected": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa",
+      "actual": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa"
+    }
+  },
+  "aggregate_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+  "comparison_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR12-REVIEW-68e37884d\\source",
+  "existing_top_level_function_class_ASTs_unchanged": [
+    "AggregateCandidate",
+    "AggregateEquity",
+    "AggregateError",
+    "AggregatePolicy",
+    "AggregateRefusal",
+    "AggregateRule",
+    "CoinHolding",
+    "FastBudget",
+    "FastUse",
+    "SettlementValuation",
+    "VenueLedgers",
+    "VenueStanding",
+    "_account_fresh",
+    "_amount",
+    "_count",
+    "_flag",
+    "_held_elsewhere",
+    "_holdings",
+    "_in_venue_order",
+    "_ledger",
+    "_manual_lock",
+    "_money_away",
+    "_money_down",
+    "_state_unknown",
+    "_total",
+    "_venue",
+    "activate_venue",
+    "aggregate_equity",
+    "aggregate_exposures",
+    "aggregate_refusals",
+    "aggregate_valuation",
+    "candidate_of",
+    "coin_holdings",
+    "pool_equity_agg",
+    "pool_equity_last",
+    "refusal_codes",
+    "remove_venue",
+    "settlement_last_price",
+    "settlement_reading",
+    "venue_flow",
+    "venue_standings"
+  ],
+  "existing_declarations_changed": [],
+  "new_declarations": [
+    "activate_settlement_venue"
+  ],
+  "old_three_helpers_exact_AST": {
+    "activate_venue": true,
+    "remove_venue": true,
+    "venue_flow": true
+  },
+  "reviewed_semantics": [
+    "The new pure helper revalidates SettlementPool, derives native USD capital from min(collateral_value, margin_equity), and starts the venue ledger at NAV1.",
+    "Reference capital uses existing pool_equity_agg adverse component projection; aggregate equity/units use pool_equity_last at a fresh original quote, otherwise retained p_last/par. It never revalues pre-existing reference capital.",
+    "For an existing aggregate the native dual-flow operation receives units as unit flow and reference as reference_delta. It preserves NAV/drawdown/HWM while retaining the expressly documented UNKNOWN reference-minus-unit difference.",
+    "For the first aggregate its equity and units use the trip projection, its reference capital uses the adverse projection, and NAV/HWMs begin at1.",
+    "Nonpositive native/reference/unit activation capital is refused. Existing conversion helpers retain their original input validation and directed rounding.",
+    "No source repository, CAS, configuration admission, activation slot creation/removal, or execution authorization is added by this financial helper."
+  ],
+  "authority": [
+    ".cache/kr-design/PLAN.md:403-418 component equity, fixed booked reference, fresh/stale projections",
+    ".cache/kr-design/PLAN.md:1553-1558 KR12 reference flow and activation",
+    ".cache/kr-design/PLAN.md:1570-1580 property and activation golden"
+  ],
+  "oracle_read": [
+    "test_activation_golden_has_distinct_usd_venue_and_aggregate_capital",
+    "test_unknown_activation_preserves_the_declared_reference_and_nav_projections[False/True]",
+    "test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws"
+  ],
+  "oracle_scope": "Literal fresh198.72936USD/199aggregate golden plus independent Fraction reference/unit deltas, retained existing NAV/drawdown/HWM, first/existing UNKNOWN and explicit stored R-E difference. Source/oracle review only, not fresh native execution.",
+  "separate_open_findings": [
+    "Global USD parity helpers require actual source venue context. Root/author handling narrow book/evaluator/verifier delta; this does not invalidate the isolated activation helper review.",
+    "A structurally valid empty Kraken account requires consistent actual-USD-pool branching; no nonempty Kraken USDT pool or non-Kraken USD pool is schema-valid.",
+    "Native configuration/state-slot activation authority remains owned outside this pure helper; no closure claimed."
+  ],
+  "execution": {
+    "tests": 0,
+    "project_imports": 0,
+    "mutants": 0,
+    "docker": 0,
+    "source_writes": 0
+  },
+  "acceptance": "No gate, phase, or mutation acceptance claimed. Existing saved checks were not rerun."
+}

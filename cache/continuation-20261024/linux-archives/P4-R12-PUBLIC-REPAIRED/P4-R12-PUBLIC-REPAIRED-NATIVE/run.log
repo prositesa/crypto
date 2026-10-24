@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]
+.............                                                            [100%]
+13 passed in 58.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T13:19:28.004553+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152100, "steps": {"snapshot": {"exit": 0, "seconds": 25.1, "tail": "{\"files\": 1275, \"directories\": 135, \"skipped\": 0}", "files": 1275, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 60.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 13}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P4-R12-PUBLIC-REPAIRED-NATIVE: pytest-B

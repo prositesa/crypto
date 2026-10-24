@@ -1,0 +1,514 @@
+{
+  "status": "INDEPENDENT_SOURCE_ORACLE_REVIEW_CLOSED_14_ELIGIBLE_NO_NATIVE_CREDIT",
+  "catalogue_sha256": "377683c15b006de2d47cf250881028c12be3cd2fc2634e707fbf3c6898fbebd3",
+  "parent_v3_sha256": "943eff0c9bfde8965cc38a62fefb4e9202e46df643ed26c36c9561c97d1a13dc",
+  "sealed_bundle_sha256": "7cd7ea4b1179dbb4c86318db5e581127488ae3d3054b3665c686850cbb8069ad",
+  "source_head": "0691ca07073a2114187176a2ccfba76153e4f2e1",
+  "archive_sha256": "4a3a1e16275b05d146758d6ebaefcaa5cedbc0be29bdda65882bd6e8fd45c9d0",
+  "manifest_sha256": "893e78783e0eb8b38d4098ad1f227bd6fcf5399697dd8dd6a2afc0b05a54d40a",
+  "source_file_count_declared": 1260,
+  "first991_sha256": "67e66c4f469155bb7fdd697e2c022158ce4f64b65369344da7c13a294cd8bfce",
+  "first991_count": 991,
+  "full_complete_target_payload_duplicates_first991": 0,
+  "all14_unique_scoped_anchors_current_files_and_oracle_AST_hashes_verified": true,
+  "all14_recheck_restored": true,
+  "unchanged_bundle_harness_pins_verified": {
+    "catalogue.json": "377683c15b006de2d47cf250881028c12be3cd2fc2634e707fbf3c6898fbebd3",
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "inner.py": "23b12e2af35e3a62b986f5107574a2e121a304e59a088b1a48ac9c211a99f4b0",
+    "source-manifest.json": "893e78783e0eb8b38d4098ad1f227bd6fcf5399697dd8dd6a2afc0b05a54d40a"
+  },
+  "K12_9_validity_trace": {
+    "current_fault_scope": "SettlementDriver._transitions changes only aggregate reference_capital on quote observation; native E/units/NAV/HWMs/flow IDs remain original.",
+    "ledger_validation": "NavLedger.reference_capital is risk_records.ExactDecimal: finite Decimal/text only; no40-digit input-ABI limit here. _consistent checks E/units/NAV/HWM, never equality between R and E. Current finite positive wrongR passes those predicates.",
+    "subsequent_native_path": "_observe calls NavLedger.mark -> model_validate full fields with same finite-only R. to_record uses plain_object and contract_family.decimal_text, which formats finite Decimals with f and strips trailingzeros without ambient rounding or a digit bound. Restoring the native record uses the same exact_decimal validator.",
+    "proof_pins": {
+      "src/trader_domain/risk_state.py": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+      "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "remaining_runtime_requirement": "Actual named assertion must still be observed, with native module origins, GREEN baseline/restored run and exact source restore. Source eligibility is not a claimed kill."
+  },
+  "old_v1_v2": "Preserved unexecuted bad K12-6 alias proposals,0credit. Current v3 maps the actual hysteresis fault; no stale kill is donated.",
+  "rows": [
+    {
+      "id": "H4-KR12-K12-1",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/risk_aggregate.py",
+      "source_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "scope": "pool_equity_agg",
+      "scope_AST_sha256": "347de6780794910018589f3607bafa1caf773125e8eba952d5c744f5f1564d90",
+      "candidate_mutant_sha256": "42814adbe2a95b40c8005d97781d6ffb2f7b0072975880e0578f75592307c0d3",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "The signed USD residual is incorrectly marked USDT, so adverse FX conversion disappears. The independent Fraction bound covers both residual signs and prices .95/1.05 under an adverse ambient context; a wrong numeric value reaches its assertion.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_aggregate.py::test_both_residual_signs_follow_the_adverse_fraction_oracle",
+          "path": "tests/unit/risk/test_kr12_aggregate.py",
+          "file_sha256": "31d790e47ab413ba3d848b66eeb88fb9e556e959ddf08c6e4934df320b366336",
+          "qualified_name": "test_both_residual_signs_follow_the_adverse_fraction_oracle",
+          "AST_sha256": "abe29d28dbc5d7746b34e08cc8f93477cd9fcc4cdb5517e118f9f2a5067d508b",
+          "source_lines": [
+            153,
+            167
+          ],
+          "assertion_sources": [
+            "Fraction(actual) <= expected < Fraction(actual) + Fraction(2, 100000000)"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-2",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/risk_aggregate.py",
+      "source_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "scope": "activate_settlement_venue",
+      "scope_AST_sha256": "ffd76659b91906c6591d45f4842eecb4f18ec3d7222b024e283ece3a46bdc108",
+      "candidate_mutant_sha256": "3781544d97903744965de3ec1bb92ebcd7cd222b0a4082958599bdad81030929",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Activation reference is replaced by native USD capital198.72936 while aggregate equity/units remain799. The literal native golden requires aggregate reference799 rather than798.72936.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_aggregate.py::test_activation_golden_has_distinct_usd_venue_and_aggregate_capital",
+          "path": "tests/unit/risk/test_kr12_aggregate.py",
+          "file_sha256": "31d790e47ab413ba3d848b66eeb88fb9e556e959ddf08c6e4934df320b366336",
+          "qualified_name": "test_activation_golden_has_distinct_usd_venue_and_aggregate_capital",
+          "AST_sha256": "f2849b7871a833db0c3d1de9b4bcb05392cc69207ee34665df4a62df33fe2bb0",
+          "source_lines": [
+            297,
+            307
+          ],
+          "assertion_sources": [
+            "joined.venue.equity == joined.venue.reference_capital == D('198.72936')",
+            "joined.venue.nav.fraction == 1",
+            "joined.aggregate.equity == joined.aggregate.reference_capital == D(799)",
+            "joined.aggregate.units.fraction == 799",
+            "joined.aggregate.nav.fraction == 1"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-3",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "source_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "scope": "_GateRun.settlement",
+      "scope_AST_sha256": "cc6b01aac6741b08ed45fd1938f40dd25d594c1224c0b29d7618f78e19f0e223",
+      "candidate_mutant_sha256": "3b03bee4cf62b5c4f2ee7462d3d64e56611b41a6e8e618817cf27f67c50eecfc",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "The entry-only EXTREME test is broadened from candidate Kraken to any Kraken presence. Four originally valid Binance USDT entries at extreme prices must still approve with the unchanged venue quantity; the direct approval assertion detects the false block.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry",
+          "AST_sha256": "484278c68762bf065ab0a43a925e82bb1c431531eaa8b16afe830e8717221922",
+          "source_lines": [
+            102,
+            110
+          ],
+          "assertion_sources": [
+            "plain.approval is not None",
+            "answer.approval is not None",
+            "answer.approval.quantity == plain.approval.quantity",
+            "verify_approval(*case, answer, aggregate=scope)",
+            "RiskCode.SETTLEMENT_BASIS_EXTREME not in answer.verdict.reason_codes"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-4",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "source_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "scope": "_GateRun.settlement",
+      "scope_AST_sha256": "cc6b01aac6741b08ed45fd1938f40dd25d594c1224c0b29d7618f78e19f0e223",
+      "candidate_mutant_sha256": "afb6c3390e23e2234a447d35016e983461a50b5aa5ca625d93cdc36b32dc3a12",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Only the UNKNOWN basis entry code is discarded. The named direct evaluate_gates test isolates settlement codes and expects FX_UNKNOWN for valid original UNKNOWN facts, even when unrelated ordinary gates also reject.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_actual_kraken_entry_gate_consumes_the_native_basis",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_actual_kraken_entry_gate_consumes_the_native_basis",
+          "AST_sha256": "882f3b7395eb3992a8602553e401064189170cf8f5e89331a0bbf5d4c769544e",
+          "source_lines": [
+            257,
+            269
+          ],
+          "assertion_sources": [
+            "basis_codes == (set() if code is None else {code})"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-5",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "source_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "scope": "evaluate",
+      "scope_AST_sha256": "51cda6c1906287aabe7122cba596eeb77d8cf1bb9c5d755e464180dfd1b44fcb",
+      "candidate_mutant_sha256": "781824e54f13bf861a3ee1273b7402be9cc0dc2310bac0e1b496916ac6f65b62",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "The native risk-reduction branch is made to reject EXTREME. The valid REDUCE fixture requires no entry dependencies and asserts APPROVED/RISK_REDUCING. UNKNOWN parameter remains unchanged; at least EXTREME is causally affected.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction",
+          "AST_sha256": "01d3e2cf6c3ea033fb2b20e4b16eef6bb4c99ca58b1925d7a1922cf5a4aaaffe",
+          "source_lines": [
+            273,
+            281
+          ],
+          "assertion_sources": [
+            "answer.verdict.decision is VerdictDecision.APPROVED",
+            "answer.verdict.effect is IntentEffect.RISK_REDUCING"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-6",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/settlement.py",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "scope": "basis_state",
+      "scope_AST_sha256": "d44cd758932d3052a86e30f6bfd8db5f695930ac4ff51132393f6c38a8498d66",
+      "candidate_mutant_sha256": "c035d08734ded4d22c4a5a1e1ebcb5845b70f322e05d9a8fdffa4d2adcfaa048",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Replacing rank(level)>=rank(previous) byTrue drops the actual below-held hysteresis and immediately clears a retained block. The literal retained-history table includes half boundaries,3599/3600 and one-level EXTREME clearing. This is not accepted K1-4 entering-level mutation.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens",
+          "path": "tests/unit/risk/test_kr12_aggregate.py",
+          "file_sha256": "31d790e47ab413ba3d848b66eeb88fb9e556e959ddf08c6e4934df320b366336",
+          "qualified_name": "test_retained_basis_history_has_the_exact_mirrored_kr12_goldens",
+          "AST_sha256": "2b4dcfca4505fd52c36d561b22cce8f9e283b56adf1dd4881c2be2ca207582f9",
+          "source_lines": [
+            265,
+            279
+          ],
+          "assertion_sources": [
+            "settlement_reading(inputs, LIMITS).state is expected"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-7",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader/risk/settlement.py",
+      "source_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "scope": "flow_amounts",
+      "scope_AST_sha256": "ed63a888c53aa6e4ab5ee01e1f51769a06c163119aac5898af3879a960fae6b1",
+      "candidate_mutant_sha256": "aa60c0fbf0ea4569e38f634427766604d6b25581d1d4f23b63ff4e585d720bd7",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Fresh USD flow is wrongly divided by raw p. The local Context(prec400) has no Inexact trap, so100/.95 becomes a finite wrong Decimal, not a precision exception. The Fraction oracle requires100 at.95 and downward converted delta at1.05; native venue collateral delta remains separately100.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_usd_flow_uses_equity_conversion_without_borrowing_the_inverse_upside",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_usd_flow_uses_equity_conversion_without_borrowing_the_inverse_upside",
+          "AST_sha256": "8008ffc9af4f3facc71c1a66759f1ad19293339487630c0b9c80a784776aa9e9",
+          "source_lines": [
+            695,
+            709
+          ],
+          "assertion_sources": [
+            "after is not None",
+            "Fraction(amounts.reference_flow) == expected",
+            "amounts.venue_usd == D(100)",
+            "Fraction(amounts.unit_flow) == expected"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-8",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader/risk/settlement.py",
+      "source_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "scope": "flow_amounts",
+      "scope_AST_sha256": "ed63a888c53aa6e4ab5ee01e1f51769a06c163119aac5898af3879a960fae6b1",
+      "candidate_mutant_sha256": "dd8a078a7885e8f01afef7c44fe5a4ef6db36848b346013f12e4cde16c185b34",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Native venue flow is changed from haircut collateral USD delta198.72936 to deposited face quantity200. The actual flow_amounts result is asserted before native driver composition, and the subsequent real ledgers have separate reference/NAV assertions.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity",
+          "AST_sha256": "1abddbb0d0f6c487ede9d7ec71510427c0a94429c67e6ab3bebefad17e9c0b23",
+          "source_lines": [
+            646,
+            680
+          ],
+          "assertion_sources": [
+            "after_pool is not None",
+            "amounts.venue_usd == D('198.72936')",
+            "amounts.reference_flow == amounts.unit_flow == D(199)",
+            "amounts.venue_usd != D(200)",
+            "aggregate_after.ledger.reference_capital == D(10398)",
+            "aggregate_after.ledger.nav.fraction == 1",
+            "kraken_after.ledger.reference_capital == D('397.45872')",
+            "kraken_after.ledger.nav.fraction == 1"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-9",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader/risk/settlement.py",
+      "source_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "scope": "SettlementDriver._transitions",
+      "scope_AST_sha256": "fdb93ea71bff4d02f6ff3cb8b2803467c154038a762db41fb28765b613845933",
+      "candidate_mutant_sha256": "0565d4497096f600ace376227f0fb93b4aeb720cfd8771c824098856112312ba",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Previously booked aggregate R alone is revalued by current p on each observation, while E/units/NAV stay unchanged. The native no-flow quote-move test requires exact R10200 and empty flow IDs. Finite repeating R remains a valid ledger/record value; this is not a forged approval or precondition import fault.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_quote_move_never_revalues_previously_booked_reference_capital",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_quote_move_never_revalues_previously_booked_reference_capital",
+          "AST_sha256": "355b264d854632bf3f4b09375ba65e3761e9af6da2711eeff3e4e0969a1b485f",
+          "source_lines": [
+            684,
+            691
+          ],
+          "assertion_sources": [
+            "aggregate.ledger.reference_capital == original.ledger.reference_capital == D(10200)",
+            "aggregate.flow_ids == original.flow_ids == ()"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-10",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader/risk/settlement.py",
+      "source_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "scope": "SettlementDriver._transitions",
+      "scope_AST_sha256": "fdb93ea71bff4d02f6ff3cb8b2803467c154038a762db41fb28765b613845933",
+      "candidate_mutant_sha256": "a219264ad024a76b0ae96b4132cc6cb24c9b7849750b5cdb7045bab806b74ccc",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "The actual trip observation incorrectly uses stale adverse approval equity instead of p_last trip equity. Native repository CAS/collector/driver test requires actual aggregate equity292+usd, no total-loss trip and the fixed notice only after commit.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice",
+          "AST_sha256": "3cd52dc80316f58e4697b35baf4582f168d2ac3d69f2202710d54eb21ffc89c7",
+          "source_lines": [
+            335,
+            370
+          ],
+          "assertion_sources": [
+            "before is not None",
+            "after is not None",
+            "after.stamp.revision == before.stamp.revision + 1",
+            "aggregate.ledger.equity == D(292) + D(usd)",
+            "aggregate.trip(TripKind.TOTAL_LOSS) is None",
+            "bool(mail.notices) is email",
+            "publication.notices == tuple(mail.notices)",
+            "mail.notices[0].template == 'KR_FX_UNKNOWN_BLOCK'",
+            "mail.notices[0].fields['p_last'] == D('.99864')"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-11",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/settlement.py",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "scope": "basis_state",
+      "scope_AST_sha256": "d44cd758932d3052a86e30f6bfd8db5f695930ac4ff51132393f6c38a8498d66",
+      "candidate_mutant_sha256": "a9e6b3507286b62e73ae3d7449d6a9acff555989189116c2a4a362acbf1dc11b",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "The half-basis clear condition is inverted. The mirrored literal retained-history table distinguishes near/at/outside half and3599/3600; this is a real clear-condition fault, distinct from removed hysteresis and retained timer.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens",
+          "path": "tests/unit/risk/test_kr12_aggregate.py",
+          "file_sha256": "31d790e47ab413ba3d848b66eeb88fb9e556e959ddf08c6e4934df320b366336",
+          "qualified_name": "test_retained_basis_history_has_the_exact_mirrored_kr12_goldens",
+          "AST_sha256": "2b4dcfca4505fd52c36d561b22cce8f9e283b56adf1dd4881c2be2ca207582f9",
+          "source_lines": [
+            265,
+            279
+          ],
+          "assertion_sources": [
+            "settlement_reading(inputs, LIMITS).state is expected"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-12",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/settlement.py",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "scope": "basis_state",
+      "scope_AST_sha256": "d44cd758932d3052a86e30f6bfd8db5f695930ac4ff51132393f6c38a8498d66",
+      "candidate_mutant_sha256": "37694f339955581e822cdee5f9872458931e1a49f47be08301a32925929eb30c",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "The clear timer is retained when distance returns to half. Native history reset is directly asserted None; restarting and waiting3599seconds must still leave TWO_LEG_BLOCKED.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_aggregate.py::test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear",
+          "path": "tests/unit/risk/test_kr12_aggregate.py",
+          "file_sha256": "31d790e47ab413ba3d848b66eeb88fb9e556e959ddf08c6e4934df320b366336",
+          "qualified_name": "test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear",
+          "AST_sha256": "5d7ecba44ab90edcf664148ea12f461c7a7aef8292da64362d341e03380675bc",
+          "source_lines": [
+            282,
+            294
+          ],
+          "assertion_sources": [
+            "reset.since_ms is None",
+            "basis_state(late, 6600000, LIMITS, started.held, started.since_ms).state is BasisState.TWO_LEG_BLOCKED"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-13",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/risk_aggregate.py",
+      "source_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "scope": "pool_equity_agg",
+      "scope_AST_sha256": "347de6780794910018589f3607bafa1caf773125e8eba952d5c744f5f1564d90",
+      "candidate_mutant_sha256": "b5e3d7321b898e8591d75bb8e5bd46461964977e07583579d503a5f57be392b5",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Whole nativeUSD equity replaces USDT component quantity*live haircut plus converted residual. The literal190.244USDT and independent T1.844 assertions cover fresh/stale and both sides of basis, so conversion of the collateral component cannot borrow p.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_aggregate.py::test_usdt_components_never_borrow_an_fx_factor",
+          "path": "tests/unit/risk/test_kr12_aggregate.py",
+          "file_sha256": "31d790e47ab413ba3d848b66eeb88fb9e556e959ddf08c6e4934df320b366336",
+          "qualified_name": "test_usdt_components_never_borrow_an_fx_factor",
+          "AST_sha256": "29b163804b3db3cb9e790d249e2a313a69e99bc0f02282c945d9c89ab0cd13aa",
+          "source_lines": [
+            138,
+            147
+          ],
+          "assertion_sources": [
+            "pool_equity_agg(pool, quote, D(price), 0, LIMITS) == D('190.244')",
+            "pool_equity_agg(pool, None, D(price), 999999, LIMITS) == D('190.244')",
+            "pool_equity_last(pool, D(price)) == D('190.244')",
+            "Fraction(291) + Fraction(pool_equity_last(pool, D(price))) - Fraction('.6') * 799 == Fraction('1.844')"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    },
+    {
+      "id": "H4-KR12-K12-14",
+      "status": "SOURCE_ORACLE_ELIGIBLE_NATIVE_CAUSE_REQUIRED",
+      "path": "src/trader_domain/risk_aggregate.py",
+      "source_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "scope": "aggregate_valuation",
+      "scope_AST_sha256": "6271c4f3867e444ed70addc75b6f93b7f8aeb744c1df3eb46f0ca1df5df70286",
+      "candidate_mutant_sha256": "8d1b06a161aa00556bebcf0af711b6c73e733b4e743b53103621fa6f33d36703",
+      "anchor_count": 1,
+      "hypothetical_text_AST_parses": true,
+      "first991_complete_target_duplicates": [],
+      "source_and_oracle_semantics": "Stale p incorrectly marks a fresh-account valuation estimated. The signed negative-account test has actual p_last equity599 below R1000 total threshold, and requires native TOTAL_LOSS/FLATTEN; stale quote alone must not suppress this real trip.",
+      "primary_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+          "path": "tests/unit/risk/test_kr12_composition.py",
+          "file_sha256": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+          "qualified_name": "test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+          "AST_sha256": "8da88013308fdd1e6356851f6f94d639b7192b55994c82203403a7f9a86f51b5",
+          "source_lines": [
+            438,
+            462
+          ],
+          "assertion_sources": [
+            "aggregate.ledger.equity == D(599)",
+            "aggregate.trip(TripKind.TOTAL_LOSS) is not None",
+            "any((command.kind is KillCommand.FLATTEN and command.scope == RiskScope.aggregate() for transition in published.transitions for command in transition.commands))",
+            "repository.read(inputs.book) is not None"
+          ]
+        }
+      ],
+      "restored_recheck_required": true,
+      "exception_import_setup_collection_credit": 0
+    }
+  ],
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "native_mutants": 0,
+    "docker": 0,
+    "source_writes": 0
+  },
+  "limits": "Review covers source/oracle eligibility and sealed assembly only. Root owns release and actual baseline/causal/final-restore acceptance. Existing84 native functional cases were not rerun and are not mutation credit."
+}

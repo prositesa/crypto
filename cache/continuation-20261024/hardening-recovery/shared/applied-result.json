@@ -1,0 +1,59 @@
+{
+  "before": {
+    "risk_evaluate.py": "240e32d136c75089b1cf0d696a539deed5d6a603453a09f294d5bd4e7ea4d16e",
+    "risk_verify.py": "449fe86a1e16d046b7f7394d9a54c8aeb1ff99f74504cc72582a04a71a514cb6"
+  },
+  "patches": [
+    {
+      "label": "H1",
+      "sha256": "9204081195b42a15dde993de59ea541e33f9f68b13bae7f05d0ed019fbd929d9"
+    },
+    {
+      "label": "H2",
+      "sha256": "b10fc1a87867442d5ea928767b0b1b53c590813414b7d82ea377242b2ecaaaeb"
+    }
+  ],
+  "after": {
+    "src/trader_domain/risk_evaluate.py": "a5a19f64d852b5ebe330d1506a34fb7cda14203ec600ad6179ea28489f60e981",
+    "src/trader_domain/risk_verify.py": "4b1a23f8d16dd63a57a1a1555d0f2a0f2ca9837eb015c7dfeb399f6561257794"
+  },
+  "preserved_public_provenance_rank": true,
+  "migration_fixes": [
+    "Effective LIMIT native cap builder for non-management MARKET with original MARKET step.",
+    "Management clears entry exact uses after substituting held unit row."
+  ],
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader_domain/risk_verify.py"
+      ],
+      "exit_code": 1,
+      "output": "too-many-branches: Too many branches (14 > 12)\n    --> src\\trader_domain\\risk_evaluate.py:2865:9\n     |\n2863 |         return _up(result)\n2864 |\n2865 |     def _caps(self, leverage: int, *, point_quantity: Decimal | None = None) -> _Capped:\n     |         ^^^^^\n2866 |         market_limit = self.intent.order_kind is OrderKind.MARKET and not self.management\n2867 |         candidate = cap_candidate(\n     |\n\ncomplex-structure: `_caps` is too complex (15 > 12)\n    --> src\\trader_domain\\risk_evaluate.py:2865:9\n     |\n2863 |         return _up(result)\n2864 |\n2865 |     def _caps(self, leverage: int, *, point_quantity: Decimal | None = None) -> _Capped:\n     |         ^^^^^\n2866 |         market_limit = self.intent.order_kind is OrderKind.MARKET and not self.management\n2867 |         candidate = cap_candidate(\n     |\n\nline-too-long: Line too long (102 > 100)\n    --> src\\trader_domain\\risk_evaluate.py:2872:101\n     |\n2870 |             self.policy.book_terms,\n2871 |             side=self.side,\n2872 |             order_kind=OrderKind.LIMIT if market_limit else self.intent.order_kind or OrderKind.LIMIT,\n     |                                                                                                     ^^\n2873 |             entry_price=self.price,\n2874 |             unit_loss=self.loss_unit,\n     |\n\nFound 3 errors.\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader_domain/risk_verify.py"
+      ],
+      "exit_code": 1,
+      "output": "unformatted: File would be reformatted\n    --> src\\trader_domain\\risk_evaluate.py:2872:39\n     |\n2871 |             side=self.side,\n     -             order_kind=OrderKind.LIMIT if market_limit else self.intent.order_kind or OrderKind.LIMIT,\n2872 +             order_kind=OrderKind.LIMIT\n2873 +             if market_limit\n2874 +             else self.intent.order_kind or OrderKind.LIMIT,\n2875 |             entry_price=self.price,\n--------------------------------------------------------------------------------\n3203 |         )\n     -         slippage = _exact(\n     -             Fraction(self.raw_stop) * Fraction(self.policy.stop_slippage_bps) / 10000\n     -         )\n3204 +         slippage = _exact(Fraction(self.raw_stop) * Fraction(self.policy.stop_slippage_bps) / 10000)\n3205 |         if self.sign * (Fraction(reference) - Fraction(self.raw_stop)) > 0:\n     |\n\n1 file would be reformatted, 1 file already formatted\n"
+    },
+    {
+      "command": "ruff format (AST-preserving)",
+      "exit_code": 0,
+      "output": "1 file reformatted, 1 file left unchanged\n"
+    },
+    {
+      "command": "ruff format --check after formatting",
+      "exit_code": 0,
+      "output": "2 files already formatted\n"
+    }
+  ],
+  "note": "Both patches applied once. Initial receipt-only assertion used GuardOrigin instead of BracketSource; corrected offline without reapplying patches or rerunning tests."
+}

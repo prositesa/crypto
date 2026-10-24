@@ -1,0 +1,44 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_a_segment_without_a_rule_is_refused_not_a_lookup_error __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7af3a3cdb230>
+
+    def test_a_segment_without_a_rule_is_refused_not_a_lookup_error(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Mutation M1-4: a missing row must give a refusal (ValidationError), never a KeyError."""
+        partial = MappingProxyType(
+            {
+                segment: rule
+                for segment, rule in risk_inputs._SEGMENT_RULES.items()
+                if segment is not OKX
+            }
+        )
+        monkeypatch.setattr(risk_inputs, "_SEGMENT_RULES", partial)
+        with pytest.raises(ValidationError, match="no instrument rule"):
+>           make_okx_spec()
+
+tests/unit/risk/test_venue_inputs.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:229: in make_okx_spec
+    return InstrumentRiskSpec(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_inputs.py:551: in _consistent
+    problems = [*self._segment_problems(), *self._filter_problems()]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = InstrumentRiskSpec(symbol='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, quantity_unit=<QuantityUnit.CON...ery_ms=None, onboard_ms=1573557408000, position_control_side=None, status_raw='live', as_of_utc_ns=1791619140000000000)
+
+    def _segment_problems(self) -> list[str]:
+        """The spec against the rule of its segment (``_SEGMENT_RULES``): a segment without a
+        rule is refused here, never a lookup error."""
+>       rule = _SEGMENT_RULES[self.venue]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+src/trader_domain/risk_inputs.py:559: KeyError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error
+1 failed in 0.37s

@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+   "kind": "failed",
+   "fingerprint": "9de48c1ba278bff56a7bed71394428a406950460629bc76f0b2819edcb533bab",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs",
+    "E         Value error, an instrument repeats [type=value_error, input_value={'book': <RiskBook.PAPER:...ve_authorization': None}, input_type=dict]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  }
+ ],
+ "skips": {}
+}

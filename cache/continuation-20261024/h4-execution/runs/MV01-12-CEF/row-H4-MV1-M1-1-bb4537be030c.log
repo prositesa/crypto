@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key ____
+
+    def test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key() -> None:
+>       inputs = make_inputs(
+            instruments=(make_spec(), make_bybit_spec(), make_okx_spec()),
+            fees=(make_fees(), make_fees(venue=BYBIT), make_fees("BTC-USDT-SWAP", OKX)),
+            markets=(make_market(), make_market(venue=BYBIT)),
+            brackets=(_table(BTC_USD_M), _table(BTC_BYBIT), _table(BTC_OKX)),
+        )
+
+tests/unit/risk/test_venue_inputs.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overrides = {'instruments': (InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUni...ap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None))}
+
+    def make_inputs(**overrides: Any) -> RiskInputs:
+        """``input_fields`` validated."""
+>       return RiskInputs(**input_fields(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs
+E         Value error, an instrument repeats [type=value_error, input_value={'book': <RiskBook.PAPER:...ve_authorization': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/input_support.py:548: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key
+1 failed in 0.37s

@@ -1,0 +1,132 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "def test_contracts_are_exactly_the_documented_set() -> None:\n        configured = _configured_contracts()\n>       assert set(configured) == {spec.contract_id for spec in CONTRACTS}\nE       AssertionError: assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'AR-P-04-RISK', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-P-04-RISK', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}\nE         \nE         Extra items in the right set:\nE         'AR-MV-INDEP'\nE         \nE         Full diff:\nE           {\nE               'AR-B-01-NOCRED',\nE               'AR-B-01-VAULT',\nE               'AR-D-01-ACYC',\nE               'AR-D-01-L0',\nE               'AR-D-06-SEAM',\nE               'AR-D-06-SEAM-KR',\nE               'AR-D-06-SEAM-MV',\nE               'AR-D-06-WS',\nE               'AR-D-06-WS-KR',\nE               'AR-D-06-WS-MV',\nE               'AR-D-08-MD',\nE         -     'AR-MV-INDEP',\nE               'AR-P-04-RISK',\nE               'AR-R-01',\nE               'AR-R-01-ENG',\nE               'AR-R-01-IND',\nE               'AR-R-01-SQL',\nE               'AR-SB-01',\nE               'AR-SB-02',\nE               'AR-SB-03',\nE               'AR-T-NOKEYRING',\nE               'SW-4',\nE           }\n\ntests/architecture/test_import_contracts.py:92: AssertionError",
+      "message": "assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'AR-P-04-RISK', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-P-04-RISK', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}\n  \n  Extra items in the right set:\n  'AR-MV-INDEP'\n  \n  Full diff:\n    {\n        'AR-B-01-NOCRED',\n        'AR-B-01-VAULT',\n        'AR-D-01-ACYC',\n        'AR-D-01-L0',\n        'AR-D-06-SEAM',\n        'AR-D-06-SEAM-KR',\n        'AR-D-06-SEAM-MV',\n        'AR-D-06-WS',\n        'AR-D-06-WS-KR',\n        'AR-D-06-WS-MV',\n        'AR-D-08-MD',\n  -     'AR-MV-INDEP',\n        'AR-P-04-RISK',\n        'AR-R-01',\n        'AR-R-01-ENG',\n        'AR-R-01-IND',\n        'AR-R-01-SQL',\n        'AR-SB-01',\n        'AR-SB-02',\n        'AR-SB-03',\n        'AR-T-NOKEYRING',\n        'SW-4',\n    }",
+      "nodeid": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.contracts": {
+      "path": "/work/tests/architecture/rules/contracts.py",
+      "sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.linter": {
+      "path": "/work/tests/architecture/rules/linter.py",
+      "sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.test_import_contracts": {
+      "path": "/work/tests/architecture/test_import_contracts.py",
+      "sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.scaffold": {
+      "path": "/work/tests/unit/scaffold/__init__.py",
+      "sha256": "3b96d3fdd8b6739d7d7be067b676120dbaa151e03b5836b6c092b2ffe23574c0"
+    },
+    "tests.unit.scaffold.test_layout": {
+      "path": "/work/tests/unit/scaffold/test_layout.py",
+      "sha256": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 267,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "source_text",
+    "path": "pyproject.toml",
+    "sha256": "0a0c0769005bd4d0fd7c0f75ae8c1f444d7991e7a78ad7d4064a51163d124dae"
+  },
+  "target_after": {
+    "kind": "source_text",
+    "path": "/work/pyproject.toml",
+    "sha256": "0a0c0769005bd4d0fd7c0f75ae8c1f444d7991e7a78ad7d4064a51163d124dae"
+  },
+  "target_before": {
+    "kind": "source_text",
+    "path": "/work/pyproject.toml",
+    "sha256": "0a0c0769005bd4d0fd7c0f75ae8c1f444d7991e7a78ad7d4064a51163d124dae"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

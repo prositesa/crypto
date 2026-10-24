@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+   "kind": "failed",
+   "fingerprint": "1bd0bc80e9fa5157f98e6230b402e12b7a1e83c023a884946160010ce11fa159",
+   "lines": [
+    "E       AssertionError: assert 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A' == 'ti_J02WC314PP7HE3S7PNVZS58E0F'",
+    "E",
+    "E         - ti_J02WC314PP7HE3S7PNVZS58E0F",
+    "E         + ti_1DBZ1M0E1D7RFGRNE1YP84DX1A"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents",
+   "kind": "failed",
+   "fingerprint": "0fb0241f9952e1d0f67b55e87b880ec85feb0d4c4ed246c787890a7e65cd940b",
+   "lines": [
+    "E       AssertionError: assert 2 == 3",
+    "E        +  where 2 = len({'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A', 'ti_1BWD3KW8VMWDRNG3HBPX21RWFK'})"
+   ]
+  }
+ ],
+ "skips": {}
+}

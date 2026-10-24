@@ -1,0 +1,48 @@
+{
+  "H4_credit": 0,
+  "artifacts": {
+    "catalogue": {
+      "proposed_overlay_sha256": "de33662360f1e8ebd9296a8006825dd4651578e053bceb1bfe26b14eeaf82648",
+      "root_launched_original_sha256": "bad3cf6b7ef016824e6b25ebc89cabfe9b8971b956b4f310d7daf2f72165ff88"
+    },
+    "create-variants": {
+      "proposed_overlay_sha256": "82b0f4d048d0146ce17f3cc4f14b31522d3c3007d19e4cf2f12c31c596336055",
+      "root_launched_original_sha256": "82b0f4d048d0146ce17f3cc4f14b31522d3c3007d19e4cf2f12c31c596336055"
+    },
+    "review": {
+      "proposed_overlay_sha256": "cd2f9b3993794f9974bce0bd58f8affa19c5ce4034f5e7001a47fba82bab924f",
+      "root_launched_original_sha256": "78eb03e255311a323f9fc728d4c9489c9596f305968e74eeec94adfe79bf193b"
+    },
+    "source-and-oracles": {
+      "proposed_overlay_sha256": "6b56c921d5c4ab31c85f8676fc7b57d0ce6b798d188f84f4befda8695e59ef7e",
+      "root_launched_original_sha256": "6b56c921d5c4ab31c85f8676fc7b57d0ce6b798d188f84f4befda8695e59ef7e"
+    }
+  },
+  "changes": [
+    {
+      "after": "python_module",
+      "before": "source_text",
+      "id": "H4-MV0-M0-5",
+      "only_field": "target_kind"
+    },
+    {
+      "after": "python_module",
+      "before": "source_text",
+      "id": "H4-MV0-M0-6",
+      "only_field": "target_kind"
+    },
+    {
+      "after": "metadata",
+      "before": "source_text",
+      "id": "H4-MV0-M0-7",
+      "only_field": "target_kind"
+    }
+  ],
+  "native_runs": 0,
+  "overlay_generator_note": "Evidence-only former generator, not executable from its new nested path; no imports/tests/source reads are rerun.",
+  "provenance": "Original proposal pointers restored to pre-kind metadata SHA; stronger interpretation is a separate overlay. Current bundle1fb6224a/raw remain untouched.",
+  "recovery_of_actual_proof": "After terminal, read existing module_origins_before/module_origins entries for tests.architecture.rules.scope and target hashes in native trial proofs. Root may qualify actual complete proof without repetition if exact same module and current/mutant hash are already proven. No claim before that audit.",
+  "reruns_proposed": 0,
+  "root_frozen_bundle_or_raw_touched": false,
+  "status": "METADATA_OVERLAY_ONLY_ROOT_LAUNCHED_CATALOGUE_RESTORED_BYTE_EXACT"
+}

@@ -1,0 +1,44 @@
+F.F...                                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_every_venue_host_is_a_url_finding[api.bybit.com] _____________
+
+host = 'api.bybit.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_venue_host_is_a_url_finding(host: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n")) == {"SCOPE-URL"}
+E       AssertionError: assert set() == {'SCOPE-URL'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-URL'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-URL',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:146: AssertionError
+___________ test_every_venue_host_is_a_url_finding[stream.bybit.com] ___________
+
+host = 'stream.bybit.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_venue_host_is_a_url_finding(host: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n")) == {"SCOPE-URL"}
+E       AssertionError: assert set() == {'SCOPE-URL'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-URL'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-URL',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:146: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]
+2 failed, 4 passed in 0.15s

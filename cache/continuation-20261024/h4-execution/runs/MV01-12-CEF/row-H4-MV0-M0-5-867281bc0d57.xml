@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="0.096" timestamp="2026-10-24T10:31:34.771042+00:00" hostname="4144cc113d7e"><testcase classname="tests.unit.boundary.test_scope_mv_rule" name="test_every_venue_host_is_a_url_finding[api.bybit.com]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-URL'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-URL'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-URL',&#10;  - }">host = 'api.bybit.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_venue_host_is_a_url_finding(host: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n")) == {"SCOPE-URL"}
+E       AssertionError: assert set() == {'SCOPE-URL'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-URL'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-URL',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:146: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_mv_rule" name="test_every_venue_host_is_a_url_finding[api.bytick.com]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_mv_rule" name="test_every_venue_host_is_a_url_finding[stream.bybit.com]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-URL'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-URL'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-URL',&#10;  - }">host = 'stream.bybit.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_venue_host_is_a_url_finding(host: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n")) == {"SCOPE-URL"}
+E       AssertionError: assert set() == {'SCOPE-URL'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-URL'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-URL',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:146: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_mv_rule" name="test_every_venue_host_is_a_url_finding[openapi.okx.com]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_mv_rule" name="test_every_venue_host_is_a_url_finding[www.okx.com]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_mv_rule" name="test_every_venue_host_is_a_url_finding[ws.okx.com]" time="0.000" /></testsuite></testsuites>

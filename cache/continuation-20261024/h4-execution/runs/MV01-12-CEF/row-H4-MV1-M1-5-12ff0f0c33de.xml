@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.318" timestamp="2026-10-24T10:32:07.005997+00:00" hostname="4144cc113d7e"><testcase classname="tests.unit.risk.test_venue_inputs" name="test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue" time="0.002"><failure message="Failed: DID NOT RAISE ValidationError">def test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue() -&gt; None:
+        bybit = make_account(venue_id=VenueId.BYBIT, pools=(_bybit_pool(),))
+        inputs = make_inputs(
+            accounts=(make_account(), bybit),
+            venue_operating=(make_venue_operating(), make_venue_operating(venue_id=VenueId.BYBIT)),
+            venue_authorizations=(make_vau(),),
+        )
+        assert inputs.account(VenueId.BYBIT) == bybit
+        assert inputs.account(VenueId.BINANCE) == make_account()
+        assert inputs.account(VenueId.OKX) is None
+        assert inputs.operating_of(VenueId.BYBIT) == make_venue_operating(venue_id=VenueId.BYBIT)
+        assert inputs.venue_authorization(VenueId.BINANCE) == make_vau()
+        assert inputs.venue_authorization(VenueId.BYBIT) is None
+        for change in (
+            {"accounts": (make_account(), make_account())},
+            {"accounts": (bybit, bybit)},
+            {"venue_operating": (make_venue_operating(), make_venue_operating())},
+            {"venue_authorizations": (make_vau(), make_vau(vau_id="vau_01JF0000000000000000000000"))},
+        ):
+&gt;           with pytest.raises(ValidationError, match="repeats"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_venue_inputs.py:329: Failed</failure></testcase></testsuite></testsuites>

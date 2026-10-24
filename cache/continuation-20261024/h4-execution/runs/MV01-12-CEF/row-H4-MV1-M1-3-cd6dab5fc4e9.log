@@ -1,0 +1,32 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________________________ test_the_golden_intent_id ___________________________
+
+    def test_the_golden_intent_id() -> None:
+        key = _key_fields(make_intent())
+        text = json.dumps({"v": 2, **key}, sort_keys=True, separators=(",", ":"))
+        assert text == GOLDEN_KEY_TEXT
+        assert _oracle_id(key) == GOLDEN_ID
+>       assert make_intent().intent_id == GOLDEN_ID
+E       AssertionError: assert 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A' == 'ti_J02WC314PP7HE3S7PNVZS58E0F'
+E         
+E         - ti_J02WC314PP7HE3S7PNVZS58E0F
+E         + ti_1DBZ1M0E1D7RFGRNE1YP84DX1A
+
+tests/unit/risk/test_intent_schema.py:486: AssertionError
+____________ test_the_same_decision_on_two_segments_is_two_intents _____________
+
+    def test_the_same_decision_on_two_segments_is_two_intents() -> None:
+        """BTCUSDT on USD-M and on Bybit linear (multi-venue task MV1): two ids, two instruments."""
+        usd_m = make_intent()
+        bybit = make_intent(venue="BYBIT_LINEAR")
+        okx = make_intent(venue="OKX_SWAP", symbol="BTC-USDT-SWAP")
+>       assert len({usd_m.intent_id, bybit.intent_id, okx.intent_id}) == 3
+E       AssertionError: assert 2 == 3
+E        +  where 2 = len({'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A', 'ti_1BWD3KW8VMWDRNG3HBPX21RWFK'})
+
+tests/unit/risk/test_intent_schema.py:549: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id - Ass...
+FAILED tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents
+2 failed in 0.47s

@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue _
+
+    def test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue() -> None:
+        bybit = make_account(venue_id=VenueId.BYBIT, pools=(_bybit_pool(),))
+        inputs = make_inputs(
+            accounts=(make_account(), bybit),
+            venue_operating=(make_venue_operating(), make_venue_operating(venue_id=VenueId.BYBIT)),
+            venue_authorizations=(make_vau(),),
+        )
+        assert inputs.account(VenueId.BYBIT) == bybit
+        assert inputs.account(VenueId.BINANCE) == make_account()
+        assert inputs.account(VenueId.OKX) is None
+        assert inputs.operating_of(VenueId.BYBIT) == make_venue_operating(venue_id=VenueId.BYBIT)
+        assert inputs.venue_authorization(VenueId.BINANCE) == make_vau()
+        assert inputs.venue_authorization(VenueId.BYBIT) is None
+        for change in (
+            {"accounts": (make_account(), make_account())},
+            {"accounts": (bybit, bybit)},
+            {"venue_operating": (make_venue_operating(), make_venue_operating())},
+            {"venue_authorizations": (make_vau(), make_vau(vau_id="vau_01JF0000000000000000000000"))},
+        ):
+>           with pytest.raises(ValidationError, match="repeats"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_venue_inputs.py:329: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue
+1 failed in 0.36s

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.325" timestamp="2026-10-24T10:32:01.786338+00:00" hostname="4144cc113d7e"><testcase classname="tests.unit.risk.test_venue_inputs" name="test_a_segment_without_a_rule_is_refused_not_a_lookup_error" time="0.001"><failure message="KeyError: &lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7af3a3cdb230&gt;
+
+    def test_a_segment_without_a_rule_is_refused_not_a_lookup_error(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        """Mutation M1-4: a missing row must give a refusal (ValidationError), never a KeyError."""
+        partial = MappingProxyType(
+            {
+                segment: rule
+                for segment, rule in risk_inputs._SEGMENT_RULES.items()
+                if segment is not OKX
+            }
+        )
+        monkeypatch.setattr(risk_inputs, "_SEGMENT_RULES", partial)
+        with pytest.raises(ValidationError, match="no instrument rule"):
+&gt;           make_okx_spec()
+
+tests/unit/risk/test_venue_inputs.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:229: in make_okx_spec
+    return InstrumentRiskSpec(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_inputs.py:551: in _consistent
+    problems = [*self._segment_problems(), *self._filter_problems()]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = InstrumentRiskSpec(symbol='BTC-USDT-SWAP', venue=&lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;, quantity_unit=&lt;QuantityUnit.CON...ery_ms=None, onboard_ms=1573557408000, position_control_side=None, status_raw='live', as_of_utc_ns=1791619140000000000)
+
+    def _segment_problems(self) -&gt; list[str]:
+        """The spec against the rule of its segment (``_SEGMENT_RULES``): a segment without a
+        rule is refused here, never a lookup error."""
+&gt;       rule = _SEGMENT_RULES[self.venue]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: &lt;ContractVenue.OKX_SWAP: 'OKX_SWAP'&gt;
+
+src/trader_domain/risk_inputs.py:559: KeyError</failure></testcase></testsuite></testsuites>

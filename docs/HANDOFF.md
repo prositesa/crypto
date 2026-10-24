@@ -9,8 +9,6 @@ commit. History stays in git; this file says only what is true now.
 
 - 2026-10-25، آخر نتائج المتابعة: مكوّن الخادم فيPR13 نجح في65اختبار Linux (53جديدة و12متأثرة). بوابةPR10 انتهت RED بست حالات جديدة قيد التشخيص؛ PR14 جارٍ بلا إعادة. الخامسة والسادسة غير مكتملتين.
 
-- 2026-10-25، PR15: حُفظت نماذج المنصات وواجهاتها وقاعدة تعريفاتها الستة مع مراجعتها؛ التالي فحص Linux المركز للنطاق الجديد والمتأثر فقط. قبول E1 والمرحلة الخامسة لم يكتمل.
-
 دليل الإغلاق: [تقرير المرحلة الرابعة](evidence/phase-4/report.md)، [PR9 المدموج](https://github.com/prositesa/crypto/pull/9). KR12:84اختبار Linux و14طفرة؛ بوابتا الإغلاق GREEN؛ نتيجة phase-exit الفعلية passed=true. نتيجة CHECK الحية REJECTED بسبب البيانات/الزمن محفوظة في التقرير، ولا تمنح تشغيلًا حيًا.
 
 الحالة الحالية الوحيدة في Now ولوحة العمل أدناه؛ الملخصات الأقدم في قسم التاريخ بعدهما.
@@ -44,12 +42,12 @@ commit. History stays in git; this file says only what is true now.
   raw7d379cc0, independent ROOTpeer39d5c4c8. Exactly4FILE rows+2localNET grants verified.
   Synthetic positives stay synthetic; actual kernel uid1000 is a refusal proof only.
   S09/realtoolwatcher/backend/IMAGE/custody/attestation/release/ledger/fullPhase6 remain OPEN.
-- **PR15 / Phase5 active:** IDs94/write vocabulary426 (2NEW OP4x10000) retained.
-  Coherent6path models/scope checkpoint:4models/ports v2frozen9c14832e plus ROOT2metadata.
- 18reads/7token-first writes, exact5Protocol-definition grants/literalpin/AST guard; no calls.
-  Typed-copy repair preserves native InstrumentKey and all132assertions; peerbe7daf5a and
-  metadata peer3d065af4 CLOSED/staticGREEN. Native132+affected controls NEXT on one archive.
-  UserEvent/events member/finalE1/fullPhase5 remain OPEN; no runtime write authority.
+- **PR15 / Phase5 active:** currentcommittedhead`7a163`; IDs94 and write vocabulary426,
+  with2NEW OP4x10000, CLOSED bounded components. Four model/port paths frozenv2/9c14832e;
+  typed-copy concern repaired before first native, exact132 assertions retained.
+  ROOT2scope metadata implemented/staticGREEN/peer3d065af4; copy peerbe7daf5a CLOSED.
+  Coherent model/scope checkpoint and native132+affected controls NEXT. UserEvent/events
+  member/finalE1/fullPhase5 remain OPEN; Protocols grant no network/signing/write authority.
 - **Other ownership preserved.** Kimi's existing FV verification, router/recorder and unknown
   SI/provider claims below are not taken over or silently completed. Accounts/subscriptions are
   user-deferred; no sign-in/paid call/capture/deploy is required or authorized by this checkpoint.
@@ -71,8 +69,8 @@ commit. History stays in git; this file says only what is true now.
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). 1031 original obligations resolved:1015causal+14equiv+2supersessions,1005distinct complete payloads; source binding7a64518b99. Required final97e pair and phase API already passed; no mutation replay/new credit. |
 | P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR15 | CLOSED bounded IDs foundation: actual94LinuxPASS/source74c0b891/static/independentpeer retained. Reviewed E0 source integrated into SAME PR15; IDs not replayed. Remaining E1 models/events/full gate OPEN. |
 | P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | CLOSED bounded vocabulary: native426PASS,2NEW OP4 each10000valid,1288pins unchanged/static/ROOTpeer clean. SAME PR15 currenthead7a163 (ROOT current checkpoint); old read/92codeprefix retained. No sum/replay; models/events/fullE1 gate OPEN. |
-| P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | SOURCE CHECKPOINT6paths in SAME PR15; source-ready9c14832e,4models/ports exact, peer0737+be7daf5a/staticGREEN.18reads/7token-first writes; native132+affected controls NEXT once on immutable archive. UserEvent/events/finalE1 remain OPEN. |
-| P5 E1 pure-protocol scope metadata | win-naji; Codex01a16a93 ROOT; SAME PR15 | SOURCE CHECKPOINT ROOT2metadata, independentpeer3d065af4/staticRuff/format/strictmypy GREEN. Exactly5Protocol-definition grants and independentliteralpins/7method AST guard plus5negative controls; old READ/identity/scanner AST exact. Nativeaffected controls NEXT; no runtime/network/call grant. |
+| P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | ACTIVE SAME PR15 head7a163; exact4source v2 frozen9c14832e (strict typed-copy repair before first native),18reads/7token-first write Protocols. ROOT2scope metadata implemented. Native132+affected controls pending coherent checkpoint; actual UserEvent/events/fullE1 remain OPEN. |
+| P5 E1 pure-protocol scope metadata | win-naji; Codex01a16a93 ROOT; SAME PR15 | ACTIVE ROOT ONLY exact2metadata paths: actual5L0abstract declaration findings, independent type/body/pin controls. No NET/CRED/PROC/URL/STREAM/call grants or runtime authority. Coordinate coherent models repair checkpoint/native; do not reopen E0 stage-bound empty-table proof. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Focused native53 on6d8 retained; V2 typed optional settlement operands and exact legacy None bytes covered. Final97e pair/property/API no longer pending. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Actual40unique properties each10000passing/0failing:37new97e+3qualifiedR14, seal2cafb852. Worker94629 terminal, no replay. |
 | P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Focused4native controls retained; pure SettlementPool type/inert package/MANIFEST exact allowlist. Final phase verification passed. |
@@ -258,10 +256,6 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Historical checkpoints (superseded; not current claims or instructions)
-
-- PR15 models/scope checkpoint: parent7a163 branch HANDOFF retained byte-exact in
-  E1-models-scope-checkpoint/HANDOFF.branch-before.md and Git parent. Canonical current
-  HANDOFF adopted without losing task ownership/history; no stale source branch status reused.
 
 The complete earlier checkpoint bytes are retained below for provenance. Only the single Now
 section and current work board above describe active work; later authoritative evidence wins.

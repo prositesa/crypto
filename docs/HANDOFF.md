@@ -165,6 +165,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 nine native boundary regressions frozen.
+  Original risk_wiring9799ca8b unchanged. New2testfiles864f1d7d/851d34c4 cover6 optional
+  declared public-read faults,1 nontrading-depth precondition,2 clock/internal-fault controls.
+  Windows collection hit native fcntl platform dependency: zero actualcases, INFRA only,
+  originald3e9ab90 receipt retained plus corrected derivative; no fabricated assertionRED.
+  NEXT one nativeLinux9 baseline on this test-only checkpoint, classify actual causes, then
+  minimal3path repair and affected native checks. No new public network run before review.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 public boundary repair CLAIM BEFORE EDIT.
   Exclusive PR9 paths: src/trader/admin/ctl/risk_wiring.py,
   tests/unit/ctl/test_risk_command.py, tests/unit/ctl/risk_support.py. Original public

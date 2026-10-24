@@ -1658,6 +1658,103 @@ def test_r12_check_production_projection_keeps_missing_public_observations_unkno
     assert "public input gap" in stdout
 
 
+@pytest.mark.parametrize(
+    ("operation", "status"),
+    [
+        ("risk_listing", 503),
+        ("schedule", 503),
+        ("klines", 503),
+        ("depth", 503),
+        ("depth", 429),
+        ("schedule", 200),
+    ],
+)
+def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+    tmp_path: Path, operation: str, status: int
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+    code, stdout, stderr = run_risk_check(
+        wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+    )
+    assert wiring.http is not None
+    assert operation in wiring.http.failed_operations
+    assert stderr == "", (code, stdout, stderr)
+    assert len(wiring.results) == 1
+    result = wiring.results[0]
+    assert code == exit_code_for_verdict(result.verdict)
+    assert result.verdict.dry_run
+    assert result.verdict.reservation_id is None
+    assert result.used_request_weight > 0
+    assert any(operation in gap for gap in result.public_data_gaps)
+    assert "request weight used:" in stdout
+    assert "CANARY-R12-PUBLIC-FAILURE" not in stdout + stderr
+    assert stdout.isascii()
+    assert wiring.runtime is not None
+    repository = wiring.runtime.clock_bundle.repository
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    assert snapshot.ledger.items == ()
+    assert repository._capture_root().records == ()
+    assert wiring.http.closed
+    assert wiring.streams is not None and wiring.streams.closed
+
+
+def test_r12_nontrading_symbol_is_refused_without_requesting_its_depth(tmp_path: Path) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(nontrading_symbol=True)
+    code, stdout, stderr = run_risk_check(
+        wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+    )
+    assert stderr == "", (code, stdout, stderr)
+    assert len(wiring.results) == 1
+    verdict = wiring.results[0].verdict
+    assert verdict.decision is VerdictDecision.REJECTED
+    assert code == exit_code_for_verdict(verdict)
+    assert code != EXIT_OK
+    assert wiring.http is not None
+    assert not any(symbol == "BTCUSDT" for symbol, _ in wiring.http.depth_snapshots)
+
+
+@pytest.mark.parametrize("operation", ["clock", "unexpected"])
+def test_r12_required_clock_and_unexpected_errors_remain_not_run(
+    tmp_path: Path, operation: str
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(optional_failure=operation)
+    code, stdout, stderr = run_risk_check(
+        wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+    )
+    assert code == EXIT_NOT_RUN
+    assert wiring.results == []
+    assert stdout == ""
+    assert stderr.startswith("error: unexpected ")
+    assert "CANARY-R12-PUBLIC-FAILURE" not in stderr
+    if operation == "unexpected":
+        assert "unexpected ValueError;" in stderr
+
+
 def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
     tmp_path: Path,
 ) -> None:

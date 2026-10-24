@@ -71,7 +71,19 @@ class PublicScenarioHttp:
     catalog_boundary: Callable[[], Awaitable[None]] | None = None
     catalog_reads: int = 0
     missing_risk_symbol: bool = False
+    optional_failure: str | None = None
+    failure_status: int = 503
+    nontrading_symbol: bool = False
+    failed_operations: list[str] = field(default_factory=list)
     closed: bool = False
+
+    def optional_response(self, operation: str) -> HttpResponse | None:
+        if self.optional_failure == "unexpected" and operation == "risk_listing":
+            raise ValueError("unexpected public fixture implementation")
+        if self.optional_failure != operation:
+            return None
+        self.failed_operations.append(operation)
+        return response(b"CANARY-R12-PUBLIC-FAILURE", status=self.failure_status)
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
         del deadlines
@@ -82,10 +94,16 @@ class PublicScenarioHttp:
         path = request.path
         now_ms = self.clock.now_utc_ns() // NS_PER_MS
         if path == "/fapi/v1/time":
+            if (failed := self.optional_response("clock")) is not None:
+                return failed
             return response({"serverTime": now_ms})
         label = "dapi" if path.startswith("/dapi/") else "fapi"
         if path.endswith("/exchangeInfo"):
             self.catalog_reads += 1
+            if self.catalog_reads > 2 and (
+                failed := self.optional_response("risk_listing")
+            ) is not None:
+                return failed
             if self.catalog_boundary is not None:
                 await self.catalog_boundary()
             document = json.loads(_raw_body(f"exchange_info_{label}.json"))
@@ -93,12 +111,18 @@ class PublicScenarioHttp:
                 {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
             )
             document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+            if self.nontrading_symbol:
+                for row in document["symbols"]:
+                    if row["symbol"] == "BTCUSDT":
+                        row["status"] = "PENDING_TRADING"
             if self.missing_risk_symbol and self.catalog_reads > 2:
                 document["symbols"] = [
                     row for row in document["symbols"] if row["symbol"] != "BTCUSDT"
                 ]
             return response(document)
         if path.endswith("/tradingSchedule"):
+            if (failed := self.optional_response("schedule")) is not None:
+                return failed
             return response(_raw_body("trading_schedule.json"))
         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
         if path.endswith("/premiumIndex"):
@@ -133,6 +157,8 @@ class PublicScenarioHttp:
                 ]
             )
         if path.endswith("/depth"):
+            if (failed := self.optional_response("depth")) is not None:
+                return failed
             symbol = query_of(request)["symbol"]
             update_id = self.depth_ids.get(symbol, 1)
             self.depth_snapshots.append((symbol, update_id))
@@ -152,6 +178,8 @@ class PublicScenarioHttp:
                 }
             )
         assert path.endswith("/klines"), path
+        if (failed := self.optional_response("klines")) is not None:
+            return failed
         # History pages yield so the real stream readers can publish while bootstrap runs.
         # Small captured catalog answers complete atomically in this zero-latency scenario:
         # a forced yield there can correctly invalidate the native read's captured root when
@@ -262,6 +290,9 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     measured: bool = True
     catalog_conflicts: int = 0
     missing_risk_symbol: bool = False
+    optional_failure: str | None = None
+    failure_status: int = 503
+    nontrading_symbol: bool = False
     opened: int = 0
     http: PublicScenarioHttp | None = None
     streams: FakeStreamTransport | None = None
@@ -347,7 +378,13 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     async def resources(self) -> AsyncIterator[CheckResources]:
         self.opened += 1
         clock = SystemClock()
-        self.http = PublicScenarioHttp(clock, missing_risk_symbol=self.missing_risk_symbol)
+        self.http = PublicScenarioHttp(
+            clock,
+            missing_risk_symbol=self.missing_risk_symbol,
+            optional_failure=self.optional_failure,
+            failure_status=self.failure_status,
+            nontrading_symbol=self.nontrading_symbol,
+        )
         catalog_open: asyncio.Queue[asyncio.Event] = asyncio.Queue()
 
         async def catalog_boundary() -> None:

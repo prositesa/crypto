@@ -167,6 +167,12 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: reviewedE0source ordinarily integrated into SAMEPR15.
+  Parent1b1de34c all11E0sourcepins exact; all6writevocabulary+Glossary and4pausedmodelWIP bytes
+  preserved. Modeldrafts unstaged, no sourceconflict or duplicatedpolicy. Real E0token-owner scanner
+  nowavailable; KR4 mayresume onlyits4paths and scopedstatic. E0officialgate53913 unchanged/running,
+  not claimedGREEN; thisworkbranch merge is notmainacceptance. ONEnewE1focused/thorough next.
+
 - 2026-10-24, Codex01a16a93 ROOT / mv14c_review / kr4_review / win-naji: E1 outcomes6 checkpoint.
   Writeclassifier/NOT_SENTlast/24codes/OP4+ROOTGlossary sourcefrozen-v2 e8ed89f0de1768d156429aac75ece730a31ff927bd12fe3eebf117d7a009ad1d;
   ROOTreview caught HTTP418 banmetadata loss and malformed success; narrowrepair preservesvalidated
@@ -203,6 +209,15 @@ commit. History stays in git; this file says only what is true now.
   inventory22484 retained with correction. HTTP200+negativeREJECTED unverified => INDETERMINATE.
   Pure vocabulary/classification only; no transport/send/signing/journal/retry implementation.
   Source release only after claimcommit+sync. ROOT Git/shared docs; E1/fullPhase5 still OPEN.
+
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 accepted-main integration.
+  Phase4 CLOSED/MERGED PR9 mainbcdf167c2. ONE ordinarymerge brings acceptedPhase4 into SAMEPR14,
+  preserving all11guardrail/Paperdoc sourcepins from actuale1b4 nativeproofs. Focusedrepair29,
+  fiveactualcausalmutants andrestoredunion8 CLOSED; independentrawreviewee1ec82335d3223481d091d3b232f371485bc5c16809e43a60c68561f3ff4cde clean.
+  Original321/7RED and exactoracles retained honestly; no321/29/8/campaign replay. NEXT freeze
+  coherentmergedsource and ONEunchangedofficial P5-E0-FINAL gate. Guardrailpreparation scope
+  only; formalE0 LX-V/B12 prerequisites/fullPhase5 acceptance not inventedGREEN. No financial
+  executionimplementation or grantrows; E1-E19/latehandoffs remain withtheirplannedowners.
 
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: Phase4 FORMAL EXIT PASSED on tested97e.
   Independent final evidence5f1a624c and report/source eligibility7e77004b CLOSED findings[].
@@ -8373,12 +8388,12 @@ also answers U-KR-4 and half of U-KR-1).
 |---|---|---|
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | Grok native145 + corpus97 + B6component70 PASS; priorCodex2327 retained. SI6A protocol/profile prep active; S09/realbackend/remainingproviders/fullPhase6 OPEN, accounts deferred. |
 | B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME PR13 | Bounded source/corpus delivery native145+97 GREEN. S09 explicitly110/111; no fakecapture/waiver. Real attestd/IMAGE/toolobserver/fullacceptance remain OPEN. |
-| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; PR14 | Corrected focused native28+1 GREEN, original321/7RED retained and7 repaired. Strict5actualmutants running; no E0/fullPhase5 acceptance. |
+| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; PR14 | Acceptedmain9 integrated;11sourcepins/29focused/fivecausalmutants/union8/independentrawpeer preserved. ONEfinalguardrailgate next; no Phase5 acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | Focused delivery CLOSED: exact3 nativebaseline/041causal kill/restored3, current source applicability qualified. No new cases or proof replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT; PR9 | Original1031 dispositions CLOSED source-bound7a64518b99;1015causal+14equiv+2supersessions/1005distinct; no proof replay. Final97e pair75901/property94629 and phase acceptance OPEN. |
 | P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR15 | Exact3paths source74c0b891 actual94LinuxPASS/1282unchanged; static and independentpeer closed. E0integration/restE1/fullgate remain OPEN. |
-| P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | Exact6paths CLAIMED; ROOT Glossary separate. IDs94 retained; source aftersync; models/ports/E2-E19/fullPhase5 OPEN. |
+| P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | Source6+Glossary frozen-v2/staticGREEN/reviewrepairclosed; reviewedE0source integrated with11pins exact. ONEfocused/thorough2x10k NEXT, notnativeGREEN; models4separate. |
 | P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | Exact4newpaths CLAIMED, disjointMV6. 18reads/7writes/models; nativeonlyafterfreeze. ActualE3UserEvent/events member deferred explicitly; no formalE1 acceptance. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | Focused repairedsource6d8 native53 GREEN incl typed optionalsettlement operands/import inventories. Final97e whole pair/property acceptance pending. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED actual40x10000passing/0failing;37new97e+3qualifiedR14, seal2cafb852; no replay. |

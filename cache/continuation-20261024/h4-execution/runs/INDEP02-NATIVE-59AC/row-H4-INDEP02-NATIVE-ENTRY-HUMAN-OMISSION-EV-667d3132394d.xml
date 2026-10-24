@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.302" timestamp="2026-10-24T12:08:12.386576+00:00" hostname="835d96b4b824"><testcase classname="tests.integration.risk.test_guard_independence" name="test_native_approved_entry_passes_frozen_fake_guard[human001-large]" time="0.028"><failure message="AssertionError: assert 5 == 1&#10; +  where 5 = ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='fb8841f1e4328b1b7b976518499f834bcab0b8eeefde8304f9295e86a9adbc43', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, side=&lt;Side.BUY: 'BUY'&gt;, quantity=Decimal('15.000'), quantity_step=Decimal('0.001'), order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('100'), price_tick=Decimal('0.01'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('99.00'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;, close_position=True, quantity=None), take_profits=(), reduce_only=False, target_leverage=5, target_margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', preconditions=(&lt;SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE: 'FLAT_FOR_MARGIN_TYPE_CHANGE'&gt;,), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='8d910add4bf4e9be664a2fea685445a3de4391bebaea93f7952965e1c6fc569e', reservation_id=None, valid_until_utc_ns=1791619206000000000, provenance=ApprovalProvenance(origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, reference_symbol='BTCUSDT', authority_ref=None, authority_kind=None, declared_stop=Decimal('99.00'), worst_entry_price=Decimal('100'), ceiling_set_sha256='19135c56c5ec46cb832727876044336b914647ad94883f55900356a764a8192c', guard_snapshot_sha256='56f5439b71bd2d9052e903e419a4d9bfc74563abf3ecb9f6b4b168c84d96ace2', guard_facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966'), approval_hash='bc39966efb433a9e59e2d7a48767008bb343ab4dd08756e7a5fbe202994d4e71').target_leverage">human_risk = Decimal('0.001'), notional = Decimal('10000')
+
+    @pytest.mark.parametrize(("human_risk", "notional"), WORLDS, ids=WORLD_IDS)
+    def test_native_approved_entry_passes_frozen_fake_guard(
+        human_risk: Decimal, notional: Decimal
+    ) -&gt; None:
+&gt;       bridge = _bridge(human_risk, notional)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/risk/test_guard_independence.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/risk/test_guard_independence.py:311: in _bridge
+    emitted, envelope = _raw_output(approval)
+                        ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+approval = ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='fb8841f1e4328b1b7b976518499f834bcab0b8eee...cbe2d83d3f60da03ac1bfceff5c1139966'), approval_hash='bc39966efb433a9e59e2d7a48767008bb343ab4dd08756e7a5fbe202994d4e71')
+
+    def _raw_output(approval: ApprovedOrderIntent) -&gt; tuple[rules.GuardRequest, wire.GateEnvelope]:
+        """Map actual emitted fields, not the core's risk/cost/LimitUse calculations."""
+        provenance = approval.provenance
+        assert provenance is not None
+        assert approval.venue is ContractVenue.USD_M
+        assert approval.family is ContractFamily.CRYPTO_PERPETUAL
+&gt;       assert approval.target_leverage == 1
+E       AssertionError: assert 5 == 1
+E        +  where 5 = ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='fb8841f1e4328b1b7b976518499f834bcab0b8eeefde8304f9295e86a9adbc43', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, side=&lt;Side.BUY: 'BUY'&gt;, quantity=Decimal('15.000'), quantity_step=Decimal('0.001'), order_kind=&lt;OrderKind.LIMIT: 'LIMIT'&gt;, entry_price=Decimal('100'), price_tick=Decimal('0.01'), time_in_force=&lt;TimeInForce.GTC: 'GTC'&gt;, stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('99.00'), working_type=&lt;WorkingType.MARK_PRICE: 'MARK_PRICE'&gt;, close_position=True, quantity=None), take_profits=(), reduce_only=False, target_leverage=5, target_margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', preconditions=(&lt;SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE: 'FLAT_FOR_MARGIN_TYPE_CHANGE'&gt;,), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='8d910add4bf4e9be664a2fea685445a3de4391bebaea93f7952965e1c6fc569e', reservation_id=None, valid_until_utc_ns=1791619206000000000, provenance=ApprovalProvenance(origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, reference_symbol='BTCUSDT', authority_ref=None, authority_kind=None, declared_stop=Decimal('99.00'), worst_entry_price=Decimal('100'), ceiling_set_sha256='19135c56c5ec46cb832727876044336b914647ad94883f55900356a764a8192c', guard_snapshot_sha256='56f5439b71bd2d9052e903e419a4d9bfc74563abf3ecb9f6b4b168c84d96ace2', guard_facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966'), approval_hash='bc39966efb433a9e59e2d7a48767008bb343ab4dd08756e7a5fbe202994d4e71').target_leverage
+
+tests/integration/risk/test_guard_independence.py:256: AssertionError</failure></testcase></testsuite></testsuites>

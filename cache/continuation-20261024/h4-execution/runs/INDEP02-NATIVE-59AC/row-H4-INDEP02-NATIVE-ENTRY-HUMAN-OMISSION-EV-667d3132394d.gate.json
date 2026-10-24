@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]",
+   "kind": "failed",
+   "fingerprint": "1dcc39a1f140b88564abf5d91a515da0e913d699bca3a4a63ab0d0721deafbb8",
+   "lines": [
+    "E       AssertionError: assert 5 == 1",
+    "E        +  where 5 = ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='fb8841f1e4328b1b7b976518499f834bcab0b8eeefde8304f9295e86a9adbc43', book=<RiskBook.LIVE: 'LIVE'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('15.000'), quantity_step=Decimal('0.001'), or"
+   ]
+  }
+ ],
+ "skips": {}
+}

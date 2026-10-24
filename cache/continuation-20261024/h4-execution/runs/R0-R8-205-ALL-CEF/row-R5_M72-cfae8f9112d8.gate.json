@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_rp3_premium_index_klines_are_refused_as_prices",
+   "kind": "failed",
+   "fingerprint": "dd0c61a43e6a5fc15698f26f8c9cd9dd187a7ea71d4285423307cd6754d01e1e",
+   "lines": [
+    "E       AssertionError: assert <VolQuality.OK: 'OK'> is <VolQuality.UNRELIABLE: 'UNRELIABLE'>",
+    "E        +  where <VolQuality.OK: 'OK'> = AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('0.0004797983496763556692701039018059758'), bars=100).quality",
+    "E        +  and   <VolQuality.UNRELIABLE: 'UNRELIABLE'> = VolQuality.UNRELIABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vt05_m72_premium_and_mark_bars_are_not_prices",
+   "kind": "failed",
+   "fingerprint": "87a22b775b88965eb8d3a8e0b21162c1a1c03474cba37e58d8f0860afc70d1f9",
+   "lines": [
+    "E           AssertionError: assert <VolQuality.OK: 'OK'> is <VolQuality.UNRELIABLE: 'UNRELIABLE'>",
+    "E            +  where <VolQuality.OK: 'OK'> = _quality((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, close_time_ms=1790251199999, open=Decimal('83473.50'), high=Decimal('83577.70'), low=Decimal('83350.50'), close=Decimal('83451.10'), volume=Decimal('0'), quote_volume=Decimal('0'), trades=0",
+    "E            +  and   <VolQuality.UNRELIABLE: 'UNRELIABLE'> = VolQuality.UNRELIABLE"
+   ]
+  }
+ ],
+ "skips": {}
+}

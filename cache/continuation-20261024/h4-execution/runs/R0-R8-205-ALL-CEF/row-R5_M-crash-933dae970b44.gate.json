@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cv04_the_crash_constant_is_present_even_on_a_calm_window",
+   "kind": "failed",
+   "fingerprint": "81960bedcdfeababf8c317f2a0aad0e224d102429e56f64fb2ecbf755d314125",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.30') == Decimal('0.452')",
+    "E            +  where Decimal('0.30') = stress_move(CoinSeries(coin='BTC', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, underlying=<UnderlyingKind.COIN: 'COIN'>, bars_1h=(Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_tim",
+    "E            +  and   Decimal('0.452') = Decimal('0.452')"
+   ]
+  }
+ ],
+ "skips": {}
+}

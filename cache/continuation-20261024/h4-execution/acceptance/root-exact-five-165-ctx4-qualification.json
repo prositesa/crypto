@@ -1,0 +1,121 @@
+{
+  "schema": "h4-root-exact-five-semantic-qualification-v1",
+  "root_review": "Root read original current functions/inputs/context and complete actual5 native trace sets. Exact per-row scoped fault, original named CALL, class/message/trace and restored baseline bound below; no blanket exception acceptance, rerun, test rewriting or raw status change. H4 requires original named detection, not necessarily completed AssertionError.",
+  "rows": {
+    "H4-R11-RV-M03": {
+      "label": "R11-165-SCRATCH",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "08fe31f0aa10bf1adf0ca701acb2aa1418b769144fd200a5aaced7bd1f02ee5f",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[operating-another venue]",
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[activation-another venue]",
+        "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[authorization-another venue]"
+      ],
+      "reason": "Removing exact venue association filtering admits foreign operating and activation rows: two original DID NOT RAISE CollectorUnavailable assertions1298 actually fail. Foreign authorization reaches native RiskInputs and raises ValidationError1315 with exact signing-algorithm venue invariant, instead of CollectorUnavailable. Root read complete actual three traces; qualifies exact mixed venue-boundary row, no general ValidationError rule.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[activation-another venue]",
+          "Failed",
+          "DID NOT RAISE CollectorUnavailable",
+          "495ed3748816b1634c14c0a69ba456ed14a4c44a2769574b420068f4787d9c51"
+        ],
+        [
+          "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[authorization-another venue]",
+          "ValidationError",
+          "1 validation error for RiskInputs\nvenue_authorizations.0\n  Value error, the signing algorithm is not one the program uses on the venue [type=value_error, input_value=VenueAuthorization(vau_id..._ns=1791619201000000000), input_type=VenueAuthorization]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+          "25535abf56aca76fcc4e39d456b4035b7eebb041499534bd37dd2dc0e47a7253"
+        ],
+        [
+          "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[operating-another venue]",
+          "Failed",
+          "DID NOT RAISE CollectorUnavailable",
+          "783be818871e99149b9a46a68f69ca31dc1063c61992bda34f5c069131f07a66"
+        ]
+      ],
+      "peer_sha256": "11ba41e75b0b31dbec34bab58fe61caa5ed6a28cba731f7f465ebd39eda14673",
+      "raw_status": "INFRA"
+    },
+    "H4-KR1-second-CTX-1": {
+      "label": "KR1-CTX4-CEF",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "mutant_sha256": "bd521967a62a590f96d95913e8aa339e07d9cdaa3f8212dabb95b37c7c25064f",
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "reason": "Valid short funding/cap original test280 reaches native FundingCaps.lower1071. Replacing exact copy_negate with unary negation raises decimal.Inexact under the ORIGINAL precision2/trap context. First original adverse rate check succeeds. Exact numerical context-independence contract, no completed second equality claimed.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "Inexact",
+          "[<class 'decimal.Inexact'>]",
+          "c00dc7afbd53809c5f13d3135b771e328bdfff0ccd68bc078e1e44084a34d250"
+        ]
+      ],
+      "peer_sha256": "9fd737244bfae8a5b3951c49d0683eeda09cbe4ba94cdba89661d0085913d6c9",
+      "raw_status": "INFRA"
+    },
+    "H4-KR1-second-CTX-2": {
+      "label": "KR1-CTX4-CEF",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "mutant_sha256": "14bb2b4bed3bab9326cafd4a6ba689ce6aa8166bec42f78521f5431b20a82a21",
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "reason": "Original valid adverse short rate at test279 enters native adverse_hourly_rate1121. Replacing Fraction multiplication with ambient Decimal multiplication raises decimal.Inexact at sign*rate. Original precise literal comparison operand raises, not a completed assertion.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "Inexact",
+          "[<class 'decimal.Inexact'>]",
+          "1e4aea117d8339b05d451911f84dbf9d86a7649313692372ede02b3927cffb04"
+        ]
+      ],
+      "peer_sha256": "9fd737244bfae8a5b3951c49d0683eeda09cbe4ba94cdba89661d0085913d6c9",
+      "raw_status": "INFRA"
+    },
+    "H4-KR1-second-CTX-3": {
+      "label": "KR1-CTX4-CEF",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "mutant_sha256": "d0e2f1dec7487f1723bb5f30e4b03fb989d46e9ce9adc29cdd06ce17a94973eb",
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "reason": "After original first two precise rate comparisons succeed, native venue_position_cap1417 now multiplies Decimal open-interest share and size in ambient precision2 and raises decimal.Inexact at the deliberately mutated operation; valid original financial inputs and step bound retained. No returned quantity asserted past call failure.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "Inexact",
+          "[<class 'decimal.Inexact'>]",
+          "57e141882c83e5f6ac36b639fd9c3984d096927ac3b878fee3be533050dcf264"
+        ]
+      ],
+      "peer_sha256": "9fd737244bfae8a5b3951c49d0683eeda09cbe4ba94cdba89661d0085913d6c9",
+      "raw_status": "INFRA"
+    },
+    "H4-KR1-second-CTX-4": {
+      "label": "KR1-CTX4-CEF",
+      "path": "src/trader/config/consistency.py",
+      "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "mutant_sha256": "bace7c0bfed13d02649bc3f6e67a06a251ede5ab9a41b8d53f5c15854229e05d",
+      "primary_nodes": [
+        "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+      ],
+      "reason": "Original valid fee-cap/ceiling fixture enters native ceiling_issues165. Replacing Fraction ceiling*bps with ambient Decimal multiplication raises decimal.Inexact under original precision2/trap instead of returning the single contradiction. Exact original numerical context-independence contract; len/equality not completed.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context",
+          "Inexact",
+          "[<class 'decimal.Inexact'>]",
+          "9e4f33df1100e14c40bbf999ecaadfff7fd38838ce3d3236d4c0c1ede3fb57ef"
+        ]
+      ],
+      "peer_sha256": "9fd737244bfae8a5b3951c49d0683eeda09cbe4ba94cdba89661d0085913d6c9",
+      "raw_status": "INFRA"
+    }
+  },
+  "phase_acceptance": false
+}

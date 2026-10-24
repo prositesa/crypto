@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="6" time="7.690" timestamp="2026-10-24T09:25:43.911103+00:00" hostname="16d4b761bf4f"><properties><property name="hypothesis-statistics-tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up" value="dGVzdHMvdW5pdC9yaXNrL3Rlc3Rfcmlza19tYXRoX3Byb3BlcnRpZXMucHk6OnRlc3RfdGhlX3N0cmVzc19sb3NzX2lzX3RoZV9zdW1fb2ZfdGhlX3BsYW5fdGVybXNfcm91bmRlZF91cDoKCiAgLSBkdXJpbmcgZ2VuZXJhdGUgcGhhc2UgKDAuNDEgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gMC0xMDQgbXMsIG9mIHdoaWNoIH4gMC01IG1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSA2IHBhc3NpbmcsIDUgZmFpbGluZywgYW5kIDMgaW52YWxpZCB0ZXN0IGNhc2VzCiAgICAtIEZvdW5kIDEgZGlzdGluY3QgZXJyb3IgaW4gdGhpcyBwaGFzZQoKICAtIGR1cmluZyBzaHJpbmsgcGhhc2UgKDEuOTAgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gMS00NCBtcywgb2Ygd2hpY2ggPCAxbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDc5IHBhc3NpbmcsIDQxIGZhaWxpbmcsIGFuZCA5IGludmFsaWQgdGVzdCBjYXNlcwogICAgLSBUcmllZCAxMjkgc2hyaW5rcyBvZiB3aGljaCA0MCB3ZXJlIHN1Y2Nlc3NmdWwKCiAgLSBkdXJpbmcgZXhwbGFpbiBwaGFzZSAoMy44MCBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAzMi01NiBtcywgb2Ygd2hpY2ggfiAwLTEgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDEgcGFzc2luZywgOTQgZmFpbGluZywgYW5kIDAgaW52YWxpZCB0ZXN0IGNhc2VzCgogIC0gU3RvcHBlZCBiZWNhdXNlIG5vdGhpbmcgbGVmdCB0byBkbw==" /></properties><testcase classname="tests.unit.risk.test_risk_math_properties" name="test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up" time="6.158"><failure message="AssertionError: assert Fraction(9, 100000) == Fraction(8929, 100000000)&#10; +  where Fraction(9, 100000) = Fraction(Decimal('0.00009000'))&#10; +    where Decimal('0.00009000') = stress_loss([StressPosition(notional=Decimal('0.01'), move=Decimal('0.009'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=112, fees=Decimal('0'))])&#10;Failing test case: test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up(&#10;    positions=[(&#10;         1,&#10;         9,&#10;         &lt;MarginType.ISOLATED: 'ISOLATED'&gt;,&#10;         112,&#10;         0,  # or any other generated value&#10;     )],&#10;)&#10;&#10;You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AAFBAUEJQQBBcEEAAA==') as a decorator on your test function">@given(
+&gt;       positions=st.lists(
+                   ^^^
+            st.tuples(
+                st.integers(0, 10**8),
+                st.integers(0, 1000),
+                st.sampled_from([MarginType.ISOLATED, MarginType.CROSSED]),
+                st.integers(1, 125),
+                st.integers(0, 10**6),
+            ),
+            max_size=6,
+        )
+    )
+
+tests/unit/risk/test_risk_math_properties.py:854: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+positions = [(1, 9, &lt;MarginType.ISOLATED: 'ISOLATED'&gt;, 112, 0)]
+
+    @given(
+        positions=st.lists(
+            st.tuples(
+                st.integers(0, 10**8),
+                st.integers(0, 1000),
+                st.sampled_from([MarginType.ISOLATED, MarginType.CROSSED]),
+                st.integers(1, 125),
+                st.integers(0, 10**6),
+            ),
+            max_size=6,
+        )
+    )
+    def test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up(
+        positions: list[tuple[int, int, MarginType, int, int]],
+    ) -&gt; None:
+        built = [
+            StressPosition(
+                notional=Decimal(notional) / 100,
+                move=Decimal(move) / 1000,
+                margin_type=margin,
+                leverage=leverage,
+                fees=Decimal(fees) / 10**8,
+            )
+            for notional, move, margin, leverage, fees in positions
+        ]
+        expected = Fraction(0)
+        for notional, move, margin, leverage, fees in positions:
+            n, s, f = Fraction(notional, 100), Fraction(move, 1000), Fraction(fees, 10**8)
+            loss = min(n * s, n / leverage) if margin is MarginType.ISOLATED else n * s
+            expected += ceil_quantum(loss + f, MONEY_QUANTUM)
+&gt;       assert Fraction(stress_loss(built)) == expected
+E       AssertionError: assert Fraction(9, 100000) == Fraction(8929, 100000000)
+E        +  where Fraction(9, 100000) = Fraction(Decimal('0.00009000'))
+E        +    where Decimal('0.00009000') = stress_loss([StressPosition(notional=Decimal('0.01'), move=Decimal('0.009'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=112, fees=Decimal('0'))])
+E       Failing test case: test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up(
+E           positions=[(
+E                1,
+E                9,
+E                &lt;MarginType.ISOLATED: 'ISOLATED'&gt;,
+E                112,
+E                0,  # or any other generated value
+E            )],
+E       )
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AAFBAUEJQQBBcEEAAA==') as a decorator on your test function
+
+tests/unit/risk/test_risk_math_properties.py:883: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_position_stress_loss_goldens[changes0-2005]" time="0.002"><failure message="AssertionError: assert Decimal('4525.00000000') == Decimal('2005')&#10; +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=5, fees=Decimal('5')))&#10; +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=5, fees=Decimal('5')) = _position(**{})&#10; +  and   Decimal('2005') = Decimal('2005')">changes = {}, expected = '2005'
+
+    @pytest.mark.parametrize(
+        ("changes", "expected"),
+        [
+            ({}, "2005"),  # min(4520, 10000 / 5) + 5: the posted margin bounds the loss
+            ({"leverage": 1}, "4525"),
+            ({"leverage": 3}, "3338.33333334"),  # 10000 / 3 rounded up, plus 5
+            ({"margin_type": MarginType.CROSSED}, "4525"),
+            ({"move": Decimal("0.1"), "fees": Decimal("0.123456789")}, "1000.12345679"),
+        ],
+    )
+    def test_position_stress_loss_goldens(changes: dict[str, object], expected: str) -&gt; None:
+&gt;       assert position_stress_loss(_position(**changes)) == Decimal(expected)
+E       AssertionError: assert Decimal('4525.00000000') == Decimal('2005')
+E        +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=5, fees=Decimal('5')))
+E        +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=5, fees=Decimal('5')) = _position(**{})
+E        +  and   Decimal('2005') = Decimal('2005')
+
+tests/unit/risk/test_stats.py:1212: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_position_stress_loss_goldens[changes1-4525]" time="0.001" /><testcase classname="tests.unit.risk.test_stats" name="test_position_stress_loss_goldens[changes2-3338.33333334]" time="0.001"><failure message="AssertionError: assert Decimal('4525.00000000') == Decimal('3338.33333334')&#10; +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=3, fees=Decimal('5')))&#10; +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=3, fees=Decimal('5')) = _position(**{'leverage': 3})&#10; +  and   Decimal('3338.33333334') = Decimal('3338.33333334')">changes = {'leverage': 3}, expected = '3338.33333334'
+
+    @pytest.mark.parametrize(
+        ("changes", "expected"),
+        [
+            ({}, "2005"),  # min(4520, 10000 / 5) + 5: the posted margin bounds the loss
+            ({"leverage": 1}, "4525"),
+            ({"leverage": 3}, "3338.33333334"),  # 10000 / 3 rounded up, plus 5
+            ({"margin_type": MarginType.CROSSED}, "4525"),
+            ({"move": Decimal("0.1"), "fees": Decimal("0.123456789")}, "1000.12345679"),
+        ],
+    )
+    def test_position_stress_loss_goldens(changes: dict[str, object], expected: str) -&gt; None:
+&gt;       assert position_stress_loss(_position(**changes)) == Decimal(expected)
+E       AssertionError: assert Decimal('4525.00000000') == Decimal('3338.33333334')
+E        +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=3, fees=Decimal('5')))
+E        +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=3, fees=Decimal('5')) = _position(**{'leverage': 3})
+E        +  and   Decimal('3338.33333334') = Decimal('3338.33333334')
+
+tests/unit/risk/test_stats.py:1212: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_position_stress_loss_goldens[changes3-4525]" time="0.001" /><testcase classname="tests.unit.risk.test_stats" name="test_position_stress_loss_goldens[changes4-1000.12345679]" time="0.001" /></testsuite></testsuites>

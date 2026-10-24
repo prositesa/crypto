@@ -1,0 +1,92 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9[BTCUSDT]",
+   "kind": "failed",
+   "fingerprint": "7a450f34176c3ff90d20c8eb67407542371a841db10dc848e62ca789440c59de",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.001252849490') <= Decimal('1E-9')",
+    "E            +  where Decimal('0.001252849490') = abs((Decimal('0.017993190533') - Decimal('0.016740341043')))",
+    "E            +    where Decimal('0.016740341043') = Decimal('0.016740341043')"
+   ]
+  },
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9[ETHUSDT]",
+   "kind": "failed",
+   "fingerprint": "bfc9a54d10f5be467e1b197613f6c1be5b8b857bb3b0e72b1fec8a73537e5b7d",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.002946435356') <= Decimal('1E-9')",
+    "E            +  where Decimal('0.002946435356') = abs((Decimal('0.029502739116') - Decimal('0.026556303760')))",
+    "E            +    where Decimal('0.026556303760') = Decimal('0.026556303760')"
+   ]
+  },
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9[SOLUSDT]",
+   "kind": "failed",
+   "fingerprint": "979491afe1011ea198e6ff93319362dafd489a0671533f121b8d32742d847ffd",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.000399801035') <= Decimal('1E-9')",
+    "E            +  where Decimal('0.000399801035') = abs((Decimal('0.031069245201') - Decimal('0.030669444166')))",
+    "E            +    where Decimal('0.030669444166') = Decimal('0.030669444166')"
+   ]
+  },
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9[AVAXUSDT]",
+   "kind": "failed",
+   "fingerprint": "f82673839e49a792161db0e165d277f3e10732d8fdf11f59aac26c57ff39ac75",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.001626462306') <= Decimal('1E-9')",
+    "E            +  where Decimal('0.001626462306') = abs((Decimal('0.045050356260') - Decimal('0.043423893954')))",
+    "E            +    where Decimal('0.043423893954') = Decimal('0.043423893954')"
+   ]
+  },
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9[XAUUSDT]",
+   "kind": "failed",
+   "fingerprint": "7440cbdd27e2b32aa3cf0160f04558c6585ffeb8fff88889aeea3699f1ce29c5",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.001672269658') <= Decimal('1E-9')",
+    "E            +  where Decimal('0.001672269658') = abs((Decimal('0.011975450828') - Decimal('0.010303181170')))",
+    "E            +    where Decimal('0.010303181170') = Decimal('0.010303181170')"
+   ]
+  },
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9[TSLAUSDT]",
+   "kind": "failed",
+   "fingerprint": "4f34bdfc27b7d3a817b5a3e492298e8473035a5b1ceeab3bf7be73137545a242",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.002530293853') <= Decimal('1E-9')",
+    "E            +  where Decimal('0.002530293853') = abs((Decimal('0.020311259641') - Decimal('0.017780965788')))",
+    "E            +    where Decimal('0.017780965788') = Decimal('0.017780965788')"
+   ]
+  },
+  {
+   "id": "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9[BTCUSD_PERP]",
+   "kind": "failed",
+   "fingerprint": "7e8007a2a43064740081b33d1235f65afddd36a4f3aa53f415038deec89c9e32",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.001232226416') <= Decimal('1E-9')",
+    "E            +  where Decimal('0.001232226416') = abs((Decimal('0.018129394611') - Decimal('0.016897168195')))",
+    "E            +    where Decimal('0.016897168195') = Decimal('0.016897168195')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vol_estimate_agrees_with_the_plan_oracle_on_a_synthetic_series",
+   "kind": "failed",
+   "fingerprint": "1f616613ad30b1bb3a27eb57b717a25c941bd7fc3ee29f86297de96cccc5de09",
+   "lines": [
+    "E       AssertionError: assert 0.00016918524302477617 < 1e-12",
+    "E        +  where 0.00016918524302477617 = abs((0.019341256913 - 0.019510442156024776))",
+    "E        +    where 0.019341256913 = float(Decimal('0.019341256913'))",
+    "E        +      where Decimal('0.019341256913') = VolEstimate(coin='XYZ', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.030196913959'), sigma_ref=Decimal('0.030709416518'), sigma_1h=Decimal('0.019341256913'), sigma_1d=Decimal('0.030196913959'), sigma_floor=Decimal('0.005'), floored=False, readings=13).sigma_1h",
+    "E        +    and   0.019510442156024776 = OracleVol(sigma_1h=0.019510442156024776, sigma_1d=0.030196913958505805, sigma_ref=0.03070941651780634, readings=13).sigma_1h"
+   ]
+  }
+ ],
+ "skips": {}
+}

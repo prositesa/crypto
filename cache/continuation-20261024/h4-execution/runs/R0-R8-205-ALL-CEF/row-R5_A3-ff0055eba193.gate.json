@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cr05_a_missing_rho_is_one_within_a_group_and_a_half_across",
+   "kind": "failed",
+   "fingerprint": "c537285c4d602051a2989ad874bc04429af84941e7ce6dc0040911140b48c16a",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.4') == Decimal('0.5')",
+    "E        +  where Decimal('0.4') = rho_used(CoinSeries(coin='SOL', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, underlying=<UnderlyingKind.COIN: 'COIN'>, bars_1h=(Candle(symbol='SOLUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=179",
+    "E        +    where CoinSeries(coin='XAU', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT'), family=<ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>, underlying=<UnderlyingKind.COMMODITY: 'COMMODITY'>, bars_1h=(Candle(symbol='XAUUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, ",
+    "E        +  and   Decimal('0.5') = Decimal('0.5')"
+   ]
+  }
+ ],
+ "skips": {}
+}

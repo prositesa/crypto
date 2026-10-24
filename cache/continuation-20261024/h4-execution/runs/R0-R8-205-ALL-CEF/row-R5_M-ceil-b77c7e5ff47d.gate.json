@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil",
+   "kind": "failed",
+   "fingerprint": "31cb99dc9ff3fb4444465c697908843b44387c4e49e821fa34a8656a273078e5",
+   "lines": [
+    "E       AssertionError: assert 7 == 8",
+    "E        +  where 7 = CvarResult(cvar=Decimal('352.95265369'), k=7, window=287, tail_days=(1770249600000, 1780272000000, 1769644800000, 1780358400000, 1769817600000, 1785456000000, 1783900800000), components=mappingproxy({'BTC': Decimal('548.36112802'), 'ETH': Decimal('-227.29961792'), 'XAU': Decimal('31.89114359')})).k"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four[0.95-5-1]",
+   "kind": "failed",
+   "fingerprint": "1455328a90b8004a81ed888d3c540a9ef040a09bc96951edc0886065bbd69f39",
+   "lines": [
+    "E           ZeroDivisionError: Fraction(1, 0)"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="8" time="1.373" timestamp="2026-10-24T09:25:25.717741+00:00" hostname="16d4b761bf4f"><testcase classname="tests.integration.risk.test_replay_volatility" name="test_vt09_the_captured_sigmas_replay_at_1e_9[BTCUSDT]" time="0.029"><failure message="AssertionError: assert Decimal('0.001252849490') &lt;= Decimal('1E-9')&#10; +  where Decimal('0.001252849490') = abs((Decimal('0.017993190533') - Decimal('0.016740341043')))&#10; +    where Decimal('0.016740341043') = Decimal('0.016740341043')">symbol = 'BTCUSDT'
+
+    @pytest.mark.parametrize("symbol", SYMBOLS)
+    def test_vt09_the_captured_sigmas_replay_at_1e_9(symbol: str) -&gt; None:
+        series = series_of(symbol)
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        assert estimate.quality is VolQuality.OK
+        got = (estimate.sigma_now, estimate.sigma_ref, estimate.sigma_1h, estimate.sigma_1d)
+        for value, pinned in zip(got, CAPTURED_SIGMAS[symbol], strict=True):
+            assert value is not None
+&gt;           assert abs(value - Decimal(pinned)) &lt;= TOLERANCE
+E           AssertionError: assert Decimal('0.001252849490') &lt;= Decimal('1E-9')
+E            +  where Decimal('0.001252849490') = abs((Decimal('0.017993190533') - Decimal('0.016740341043')))
+E            +    where Decimal('0.016740341043') = Decimal('0.016740341043')
+
+tests/integration/risk/test_replay_volatility.py:82: AssertionError</failure></testcase><testcase classname="tests.integration.risk.test_replay_volatility" name="test_vt09_the_captured_sigmas_replay_at_1e_9[ETHUSDT]" time="0.026"><failure message="AssertionError: assert Decimal('0.002946435356') &lt;= Decimal('1E-9')&#10; +  where Decimal('0.002946435356') = abs((Decimal('0.029502739116') - Decimal('0.026556303760')))&#10; +    where Decimal('0.026556303760') = Decimal('0.026556303760')">symbol = 'ETHUSDT'
+
+    @pytest.mark.parametrize("symbol", SYMBOLS)
+    def test_vt09_the_captured_sigmas_replay_at_1e_9(symbol: str) -&gt; None:
+        series = series_of(symbol)
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        assert estimate.quality is VolQuality.OK
+        got = (estimate.sigma_now, estimate.sigma_ref, estimate.sigma_1h, estimate.sigma_1d)
+        for value, pinned in zip(got, CAPTURED_SIGMAS[symbol], strict=True):
+            assert value is not None
+&gt;           assert abs(value - Decimal(pinned)) &lt;= TOLERANCE
+E           AssertionError: assert Decimal('0.002946435356') &lt;= Decimal('1E-9')
+E            +  where Decimal('0.002946435356') = abs((Decimal('0.029502739116') - Decimal('0.026556303760')))
+E            +    where Decimal('0.026556303760') = Decimal('0.026556303760')
+
+tests/integration/risk/test_replay_volatility.py:82: AssertionError</failure></testcase><testcase classname="tests.integration.risk.test_replay_volatility" name="test_vt09_the_captured_sigmas_replay_at_1e_9[SOLUSDT]" time="0.026"><failure message="AssertionError: assert Decimal('0.000399801035') &lt;= Decimal('1E-9')&#10; +  where Decimal('0.000399801035') = abs((Decimal('0.031069245201') - Decimal('0.030669444166')))&#10; +    where Decimal('0.030669444166') = Decimal('0.030669444166')">symbol = 'SOLUSDT'
+
+    @pytest.mark.parametrize("symbol", SYMBOLS)
+    def test_vt09_the_captured_sigmas_replay_at_1e_9(symbol: str) -&gt; None:
+        series = series_of(symbol)
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        assert estimate.quality is VolQuality.OK
+        got = (estimate.sigma_now, estimate.sigma_ref, estimate.sigma_1h, estimate.sigma_1d)
+        for value, pinned in zip(got, CAPTURED_SIGMAS[symbol], strict=True):
+            assert value is not None
+&gt;           assert abs(value - Decimal(pinned)) &lt;= TOLERANCE
+E           AssertionError: assert Decimal('0.000399801035') &lt;= Decimal('1E-9')
+E            +  where Decimal('0.000399801035') = abs((Decimal('0.031069245201') - Decimal('0.030669444166')))
+E            +    where Decimal('0.030669444166') = Decimal('0.030669444166')
+
+tests/integration/risk/test_replay_volatility.py:82: AssertionError</failure></testcase><testcase classname="tests.integration.risk.test_replay_volatility" name="test_vt09_the_captured_sigmas_replay_at_1e_9[AVAXUSDT]" time="0.029"><failure message="AssertionError: assert Decimal('0.001626462306') &lt;= Decimal('1E-9')&#10; +  where Decimal('0.001626462306') = abs((Decimal('0.045050356260') - Decimal('0.043423893954')))&#10; +    where Decimal('0.043423893954') = Decimal('0.043423893954')">symbol = 'AVAXUSDT'
+
+    @pytest.mark.parametrize("symbol", SYMBOLS)
+    def test_vt09_the_captured_sigmas_replay_at_1e_9(symbol: str) -&gt; None:
+        series = series_of(symbol)
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        assert estimate.quality is VolQuality.OK
+        got = (estimate.sigma_now, estimate.sigma_ref, estimate.sigma_1h, estimate.sigma_1d)
+        for value, pinned in zip(got, CAPTURED_SIGMAS[symbol], strict=True):
+            assert value is not None
+&gt;           assert abs(value - Decimal(pinned)) &lt;= TOLERANCE
+E           AssertionError: assert Decimal('0.001626462306') &lt;= Decimal('1E-9')
+E            +  where Decimal('0.001626462306') = abs((Decimal('0.045050356260') - Decimal('0.043423893954')))
+E            +    where Decimal('0.043423893954') = Decimal('0.043423893954')
+
+tests/integration/risk/test_replay_volatility.py:82: AssertionError</failure></testcase><testcase classname="tests.integration.risk.test_replay_volatility" name="test_vt09_the_captured_sigmas_replay_at_1e_9[XAUUSDT]" time="0.027"><failure message="AssertionError: assert Decimal('0.001672269658') &lt;= Decimal('1E-9')&#10; +  where Decimal('0.001672269658') = abs((Decimal('0.011975450828') - Decimal('0.010303181170')))&#10; +    where Decimal('0.010303181170') = Decimal('0.010303181170')">symbol = 'XAUUSDT'
+
+    @pytest.mark.parametrize("symbol", SYMBOLS)
+    def test_vt09_the_captured_sigmas_replay_at_1e_9(symbol: str) -&gt; None:
+        series = series_of(symbol)
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        assert estimate.quality is VolQuality.OK
+        got = (estimate.sigma_now, estimate.sigma_ref, estimate.sigma_1h, estimate.sigma_1d)
+        for value, pinned in zip(got, CAPTURED_SIGMAS[symbol], strict=True):
+            assert value is not None
+&gt;           assert abs(value - Decimal(pinned)) &lt;= TOLERANCE
+E           AssertionError: assert Decimal('0.001672269658') &lt;= Decimal('1E-9')
+E            +  where Decimal('0.001672269658') = abs((Decimal('0.011975450828') - Decimal('0.010303181170')))
+E            +    where Decimal('0.010303181170') = Decimal('0.010303181170')
+
+tests/integration/risk/test_replay_volatility.py:82: AssertionError</failure></testcase><testcase classname="tests.integration.risk.test_replay_volatility" name="test_vt09_the_captured_sigmas_replay_at_1e_9[TSLAUSDT]" time="0.031"><failure message="AssertionError: assert Decimal('0.002530293853') &lt;= Decimal('1E-9')&#10; +  where Decimal('0.002530293853') = abs((Decimal('0.020311259641') - Decimal('0.017780965788')))&#10; +    where Decimal('0.017780965788') = Decimal('0.017780965788')">symbol = 'TSLAUSDT'
+
+    @pytest.mark.parametrize("symbol", SYMBOLS)
+    def test_vt09_the_captured_sigmas_replay_at_1e_9(symbol: str) -&gt; None:
+        series = series_of(symbol)
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        assert estimate.quality is VolQuality.OK
+        got = (estimate.sigma_now, estimate.sigma_ref, estimate.sigma_1h, estimate.sigma_1d)
+        for value, pinned in zip(got, CAPTURED_SIGMAS[symbol], strict=True):
+            assert value is not None
+&gt;           assert abs(value - Decimal(pinned)) &lt;= TOLERANCE
+E           AssertionError: assert Decimal('0.002530293853') &lt;= Decimal('1E-9')
+E            +  where Decimal('0.002530293853') = abs((Decimal('0.020311259641') - Decimal('0.017780965788')))
+E            +    where Decimal('0.017780965788') = Decimal('0.017780965788')
+
+tests/integration/risk/test_replay_volatility.py:82: AssertionError</failure></testcase><testcase classname="tests.integration.risk.test_replay_volatility" name="test_vt09_the_captured_sigmas_replay_at_1e_9[BTCUSD_PERP]" time="0.036"><failure message="AssertionError: assert Decimal('0.001232226416') &lt;= Decimal('1E-9')&#10; +  where Decimal('0.001232226416') = abs((Decimal('0.018129394611') - Decimal('0.016897168195')))&#10; +    where Decimal('0.016897168195') = Decimal('0.016897168195')">symbol = 'BTCUSD_PERP'
+
+    @pytest.mark.parametrize("symbol", SYMBOLS)
+    def test_vt09_the_captured_sigmas_replay_at_1e_9(symbol: str) -&gt; None:
+        series = series_of(symbol)
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        assert estimate.quality is VolQuality.OK
+        got = (estimate.sigma_now, estimate.sigma_ref, estimate.sigma_1h, estimate.sigma_1d)
+        for value, pinned in zip(got, CAPTURED_SIGMAS[symbol], strict=True):
+            assert value is not None
+&gt;           assert abs(value - Decimal(pinned)) &lt;= TOLERANCE
+E           AssertionError: assert Decimal('0.001232226416') &lt;= Decimal('1E-9')
+E            +  where Decimal('0.001232226416') = abs((Decimal('0.018129394611') - Decimal('0.016897168195')))
+E            +    where Decimal('0.016897168195') = Decimal('0.016897168195')
+
+tests/integration/risk/test_replay_volatility.py:82: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_vol_estimate_agrees_with_the_plan_oracle_on_a_synthetic_series" time="0.025"><failure message="AssertionError: assert 0.00016918524302477617 &lt; 1e-12&#10; +  where 0.00016918524302477617 = abs((0.019341256913 - 0.019510442156024776))&#10; +    where 0.019341256913 = float(Decimal('0.019341256913'))&#10; +      where Decimal('0.019341256913') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.030196913959'), sigma_ref=Decimal('0.030709416518'), sigma_1h=Decimal('0.019341256913'), sigma_1d=Decimal('0.030196913959'), sigma_floor=Decimal('0.005'), floored=False, readings=13).sigma_1h&#10; +    and   0.019510442156024776 = OracleVol(sigma_1h=0.019510442156024776, sigma_1d=0.030196913958505805, sigma_ref=0.03070941651780634, readings=13).sigma_1h">def test_vol_estimate_agrees_with_the_plan_oracle_on_a_synthetic_series() -&gt; None:
+        series = _synthetic_series("0.2", "1.5")
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        oracle = oracle_vol(
+            series.bars_1h,
+            series.bars_1d,
+            lam_h=0.5 ** (1 / 24),
+            lam_d=0.94,
+            floor=0.005,
+            reference_days=30,
+        )
+        assert estimate.quality is VolQuality.OK
+        assert estimate.sigma_1h is not None
+        assert estimate.sigma_1d is not None
+        assert estimate.sigma_now is not None
+        assert estimate.sigma_ref is not None
+&gt;       assert abs(float(estimate.sigma_1h) - oracle.sigma_1h) &lt; 1e-12
+E       AssertionError: assert 0.00016918524302477617 &lt; 1e-12
+E        +  where 0.00016918524302477617 = abs((0.019341256913 - 0.019510442156024776))
+E        +    where 0.019341256913 = float(Decimal('0.019341256913'))
+E        +      where Decimal('0.019341256913') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.030196913959'), sigma_ref=Decimal('0.030709416518'), sigma_1h=Decimal('0.019341256913'), sigma_1d=Decimal('0.030196913959'), sigma_floor=Decimal('0.005'), floored=False, readings=13).sigma_1h
+E        +    and   0.019510442156024776 = OracleVol(sigma_1h=0.019510442156024776, sigma_1d=0.030196913958505805, sigma_ref=0.03070941651780634, readings=13).sigma_1h
+
+tests/unit/risk/test_stats.py:498: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="1.015" timestamp="2026-10-24T09:24:41.532929+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_stats" name="test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]" time="0.013"><failure message="AssertionError: assert Decimal('0.000009726248') == Decimal('0.005')&#10; +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.005000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.005'), floored=True, readings=13).sigma_now">family = &lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;
+floor = Decimal('0.005')
+
+    @pytest.mark.parametrize(
+        ("family", "floor"),
+        [
+            (ContractFamily.CRYPTO_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.COIN_M_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.TRADIFI_PERPETUAL, Decimal("0.003")),
+        ],
+    )
+    def test_m71_a_quiet_series_gets_the_family_floor(family: ContractFamily, floor: Decimal) -&gt; None:
+        estimate = vol_estimate(
+            _synthetic_series("0.0001", "0.0001", family), clock=CLOCK, method=METHOD
+        )
+        assert estimate.quality is VolQuality.OK
+        assert estimate.sigma_1h is not None
+        assert estimate.sigma_1h &lt; floor
+&gt;       assert estimate.sigma_now == floor
+E       AssertionError: assert Decimal('0.000009726248') == Decimal('0.005')
+E        +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.005000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.005'), floored=True, readings=13).sigma_now
+
+tests/unit/risk/test_stats.py:521: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_m71_a_quiet_series_gets_the_family_floor[COIN_M_PERPETUAL-floor1]" time="0.017"><failure message="AssertionError: assert Decimal('0.000009726248') == Decimal('0.005')&#10; +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.005000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.005'), floored=True, readings=13).sigma_now">family = &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;
+floor = Decimal('0.005')
+
+    @pytest.mark.parametrize(
+        ("family", "floor"),
+        [
+            (ContractFamily.CRYPTO_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.COIN_M_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.TRADIFI_PERPETUAL, Decimal("0.003")),
+        ],
+    )
+    def test_m71_a_quiet_series_gets_the_family_floor(family: ContractFamily, floor: Decimal) -&gt; None:
+        estimate = vol_estimate(
+            _synthetic_series("0.0001", "0.0001", family), clock=CLOCK, method=METHOD
+        )
+        assert estimate.quality is VolQuality.OK
+        assert estimate.sigma_1h is not None
+        assert estimate.sigma_1h &lt; floor
+&gt;       assert estimate.sigma_now == floor
+E       AssertionError: assert Decimal('0.000009726248') == Decimal('0.005')
+E        +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.005000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.005'), floored=True, readings=13).sigma_now
+
+tests/unit/risk/test_stats.py:521: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_m71_a_quiet_series_gets_the_family_floor[TRADIFI_PERPETUAL-floor2]" time="0.014"><failure message="AssertionError: assert Decimal('0.000009726248') == Decimal('0.003')&#10; +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.003000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.003'), floored=True, readings=13).sigma_now">family = &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;
+floor = Decimal('0.003')
+
+    @pytest.mark.parametrize(
+        ("family", "floor"),
+        [
+            (ContractFamily.CRYPTO_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.COIN_M_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.TRADIFI_PERPETUAL, Decimal("0.003")),
+        ],
+    )
+    def test_m71_a_quiet_series_gets_the_family_floor(family: ContractFamily, floor: Decimal) -&gt; None:
+        estimate = vol_estimate(
+            _synthetic_series("0.0001", "0.0001", family), clock=CLOCK, method=METHOD
+        )
+        assert estimate.quality is VolQuality.OK
+        assert estimate.sigma_1h is not None
+        assert estimate.sigma_1h &lt; floor
+&gt;       assert estimate.sigma_now == floor
+E       AssertionError: assert Decimal('0.000009726248') == Decimal('0.003')
+E        +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=&lt;VolQuality.OK: 'OK'&gt;, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.003000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.003'), floored=True, readings=13).sigma_now
+
+tests/unit/risk/test_stats.py:521: AssertionError</failure></testcase></testsuite></testsuites>

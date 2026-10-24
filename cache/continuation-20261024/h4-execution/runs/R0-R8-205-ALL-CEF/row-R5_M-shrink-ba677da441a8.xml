@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.829" timestamp="2026-10-24T09:25:13.854831+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_stats" name="test_vt01_seasonal_profile_shrinks_each_hour_toward_one_with_n0_30" time="0.003"><failure message="assert 2.395833333333333 &lt; 1e-12&#10; +  where 2.395833333333333 = abs((3.5555555555555554 - (167 / 144)))">def test_vt01_seasonal_profile_shrinks_each_hour_toward_one_with_n0_30() -&gt; None:
+        # Two returns per hour; hour 0 moves 2 %, every other hour 1 %. By hand: m = 54e-4 / 48,
+        # ratio 32/9 and 8/9, shrunk (2 x ratio + 30) / 32: 167/144 and 143/144, which average 1.
+        hours = [hour for hour in range(24) for _ in range(2)]
+        returns = [0.02 if hour == 0 else 0.01 for hour in hours]
+        profile = seasonal_profile(returns, hours)
+        assert len(profile) == 24
+&gt;       assert abs(profile[0] - 167 / 144) &lt; 1e-12
+E       assert 2.395833333333333 &lt; 1e-12
+E        +  where 2.395833333333333 = abs((3.5555555555555554 - (167 / 144)))
+
+tests/unit/risk/test_stats.py:225: AssertionError</failure></testcase></testsuite></testsuites>

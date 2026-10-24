@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation ______
+
+    def test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation() -> None:
+        up = _mirrored("UPUSDT", 1, ContractFamily.CRYPTO_PERPETUAL, UnderlyingKind.COIN)
+        down = _mirrored("DNUSDT", -1, ContractFamily.TRADIFI_PERPETUAL, UnderlyingKind.EQUITY)
+        xs, ys = (simple_returns([float(bar.close) for bar in series.bars_1d]) for series in (up, down))
+        assert pair_correlation(xs, ys) is not None
+        assert pair_correlation(xs, ys) < -0.99  # type: ignore[operator]
+        value = rho_used(up, down, clock=CLOCK, method=METHOD)
+>       assert value > Decimal("0.99")  # |rho|, never rho (which would fall to the 0.5 across groups)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('-0.999999986325') > Decimal('0.99')
+E        +  where Decimal('0.99') = Decimal('0.99')
+
+tests/unit/risk/test_stats.py:625: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation
+1 failed in 1.19s

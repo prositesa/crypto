@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation",
+   "kind": "failed",
+   "fingerprint": "a9e56916dbbf95a596c2a386a71415e127ecb1d95ed6b0267921a6ffd1ed4f51",
+   "lines": [
+    "E       AssertionError: assert Decimal('-0.999999986325') > Decimal('0.99')",
+    "E        +  where Decimal('0.99') = Decimal('0.99')"
+   ]
+  }
+ ],
+ "skips": {}
+}

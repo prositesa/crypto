@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one",
+   "kind": "failed",
+   "fingerprint": "d986c6032528cf618e7bc72d8d78276681efa3d9ba2cd1773417ef9c87b33c24",
+   "lines": [
+    "E       AssertionError: assert Fraction(0, 1) == Fraction(1163913571, 10000000)",
+    "E        +  where Fraction(0, 1) = Fraction(Decimal('0E-8'))",
+    "E        +    where Decimal('0E-8') = CvarUsed(fhs=CvarResult(cvar=Decimal('557.36755199'), k=8, window=287, tail_days=(1770249600000, 1780358400000, 1769817600000, 1769644800000, 1768867200000, 1780272000000, 1780617600000, 1785456000000), components=mappingproxy({'BTC': Decimal('557.36755198')})), normal_floor=Decimal('591.76133537'), addon=Decimal('0E-8'), used=Decimal('591.76133537')).addon",
+    "E        +  and   Fraction(1163913571, 10000000) = ceil_quantum(((Fraction(81823, 25000) * 2000) * Fraction(4445241447, 250000000000)), Decimal('1E-8'))"
+   ]
+  }
+ ],
+ "skips": {}
+}

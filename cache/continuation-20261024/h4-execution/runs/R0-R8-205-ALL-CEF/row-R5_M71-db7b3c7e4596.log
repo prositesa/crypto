@@ -1,0 +1,82 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0] ____
+
+family = <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>
+floor = Decimal('0.005')
+
+    @pytest.mark.parametrize(
+        ("family", "floor"),
+        [
+            (ContractFamily.CRYPTO_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.COIN_M_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.TRADIFI_PERPETUAL, Decimal("0.003")),
+        ],
+    )
+    def test_m71_a_quiet_series_gets_the_family_floor(family: ContractFamily, floor: Decimal) -> None:
+        estimate = vol_estimate(
+            _synthetic_series("0.0001", "0.0001", family), clock=CLOCK, method=METHOD
+        )
+        assert estimate.quality is VolQuality.OK
+        assert estimate.sigma_1h is not None
+        assert estimate.sigma_1h < floor
+>       assert estimate.sigma_now == floor
+E       AssertionError: assert Decimal('0.000009726248') == Decimal('0.005')
+E        +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.005000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.005'), floored=True, readings=13).sigma_now
+
+tests/unit/risk/test_stats.py:521: AssertionError
+____ test_m71_a_quiet_series_gets_the_family_floor[COIN_M_PERPETUAL-floor1] ____
+
+family = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>
+floor = Decimal('0.005')
+
+    @pytest.mark.parametrize(
+        ("family", "floor"),
+        [
+            (ContractFamily.CRYPTO_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.COIN_M_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.TRADIFI_PERPETUAL, Decimal("0.003")),
+        ],
+    )
+    def test_m71_a_quiet_series_gets_the_family_floor(family: ContractFamily, floor: Decimal) -> None:
+        estimate = vol_estimate(
+            _synthetic_series("0.0001", "0.0001", family), clock=CLOCK, method=METHOD
+        )
+        assert estimate.quality is VolQuality.OK
+        assert estimate.sigma_1h is not None
+        assert estimate.sigma_1h < floor
+>       assert estimate.sigma_now == floor
+E       AssertionError: assert Decimal('0.000009726248') == Decimal('0.005')
+E        +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.005000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.005'), floored=True, readings=13).sigma_now
+
+tests/unit/risk/test_stats.py:521: AssertionError
+___ test_m71_a_quiet_series_gets_the_family_floor[TRADIFI_PERPETUAL-floor2] ____
+
+family = <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>
+floor = Decimal('0.003')
+
+    @pytest.mark.parametrize(
+        ("family", "floor"),
+        [
+            (ContractFamily.CRYPTO_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.COIN_M_PERPETUAL, Decimal("0.005")),
+            (ContractFamily.TRADIFI_PERPETUAL, Decimal("0.003")),
+        ],
+    )
+    def test_m71_a_quiet_series_gets_the_family_floor(family: ContractFamily, floor: Decimal) -> None:
+        estimate = vol_estimate(
+            _synthetic_series("0.0001", "0.0001", family), clock=CLOCK, method=METHOD
+        )
+        assert estimate.quality is VolQuality.OK
+        assert estimate.sigma_1h is not None
+        assert estimate.sigma_1h < floor
+>       assert estimate.sigma_now == floor
+E       AssertionError: assert Decimal('0.000009726248') == Decimal('0.003')
+E        +  where Decimal('0.000009726248') = VolEstimate(coin='XYZ', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.000009726248'), sigma_ref=Decimal('0.003000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.003'), floored=True, readings=13).sigma_now
+
+tests/unit/risk/test_stats.py:521: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]
+FAILED tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[COIN_M_PERPETUAL-floor1]
+FAILED tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[TRADIFI_PERPETUAL-floor2]
+3 failed in 1.12s

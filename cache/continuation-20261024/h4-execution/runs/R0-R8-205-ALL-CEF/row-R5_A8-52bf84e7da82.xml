@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.892" timestamp="2026-10-24T09:26:16.182492+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_stats" name="test_fhs_scenario_uses_the_sigma_known_the_day_before" time="0.010"><failure message="assert False&#10; +  where False = all(&lt;generator object test_fhs_scenario_uses_the_sigma_known_the_day_before.&lt;locals&gt;.&lt;genexpr&gt; at 0x786c5091e6b0&gt;)">def test_fhs_scenario_uses_the_sigma_known_the_day_before() -&gt; None:
+        closes = [Decimal(100)] * 0 + _wave(40, "0.5")
+        closes[-1] = closes[-2] / 2  # a -50 % day
+        bars = synthetic_bars("XYZUSDT", D1, closes, last_open_ms=LAST_1D_OPEN)
+        hourly = synthetic_bars("XYZUSDT", H1, _wave(500, "0.2"), last_open_ms=LAST_1H_OPEN)
+        series = CoinSeries(
+            coin="XYZ",
+            key=InstrumentKey(ContractVenue.USD_M, "XYZUSDT"),
+            family=ContractFamily.CRYPTO_PERPETUAL,
+            underlying=UnderlyingKind.COIN,
+            bars_1h=hourly,
+            bars_1d=bars,
+            completeness_1h=completeness_of(hourly),
+        )
+        method = stats_method({"risk.inv.cvar_min_days": 1})
+        scenarios = fhs_scenarios([series], {"XYZ": Decimal("0.02")}, clock=CLOCK, method=method)
+        returns = [float(b.close) / float(a.close) - 1 for a, b in pairwise(bars)]
+        level = math.fsum(r * r for r in returns[:20]) / 20
+        expected = []
+        for value in returns[20:]:
+            z = value / math.sqrt(level)  # plan R5: sigma_(t-1) as it is, no floor
+            expected.append(max(-0.99, z * 0.02))
+            level = 0.94 * level + 0.06 * value * value
+        got = [float(row[0]) for row in scenarios.moves]
+        assert len(got) == len(expected) == 19
+&gt;       assert all(abs(a - b) &lt; 1e-12 for a, b in zip(got, expected, strict=True))
+E       assert False
+E        +  where False = all(&lt;generator object test_fhs_scenario_uses_the_sigma_known_the_day_before.&lt;locals&gt;.&lt;genexpr&gt; at 0x786c5091e6b0&gt;)
+
+tests/unit/risk/test_stats.py:832: AssertionError</failure></testcase></testsuite></testsuites>

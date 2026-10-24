@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vt01_seasonal_profile_shrinks_each_hour_toward_one_with_n0_30",
+   "kind": "failed",
+   "fingerprint": "722afbebe6f3074489f6250886af7ba626b8ca9b8c09a1ff0fbf7915d553423a",
+   "lines": [
+    "E       assert 2.395833333333333 < 1e-12",
+    "E        +  where 2.395833333333333 = abs((3.5555555555555554 - (167 / 144)))"
+   ]
+  }
+ ],
+ "skips": {}
+}

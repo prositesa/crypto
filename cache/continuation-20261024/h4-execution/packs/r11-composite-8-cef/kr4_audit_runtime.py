@@ -52,9 +52,17 @@ def xml_report(path):
     return {"missing": False, "cases": len(cases), "failures": sum(len(c.findall("failure")) for c in cases), "errors": max(sum(len(c.findall("error")) for c in cases), sum(int(s.get("errors", 0)) for s in root.iter("testsuite"))), "skipped": sum(len(c.findall("skipped")) for c in cases)}, {c.attrib["classname"] + "::" + c.attrib["name"]: {"failure": c.find("failure") is not None, "error": c.find("error") is not None} for c in cases}
 
 
-# Actual terminal failures must be read independently before filling this table.
-# Empty MANUAL explicitly prevents a premature final review receipt.
-MANUAL = {}
+# Actual native failures read after the parent's explicit terminal notification.
+MANUAL = {
+    "H4-R11-D-ADD-held-leg": {"required_actual_marker": "'G6': False", "cause": "Both native evaluator and verifier omit the held ADD leg. Original add-held-leg edge and generated/explicit P9 native approval actually escape the separate Fraction G6 predicate; add-live-increment also escapes G9. Raw approval is present and binding checks pass before independent all(terms) fails, not a CALC_FAILURE surrogate."},
+    "H4-R11-D-ADD-credit-twice": {"required_actual_marker": "'G9': False", "cause": "Both consumers credit existing loss twice. Native LIVE ADD approval survives its mutated verifier but fails original add-live-increment G9 edge and independent P9 Fraction headroom calculation. The real independent predicate deducts only one published held loss; both original primary functions actually fail."},
+    "H4-R11-D-G9-coin-pool": {"required_actual_marker": "'G9': False", "cause": "Both consumers omit the collateral coin-pool reserve. Native inverse-long-coin-pool approval has no expected CEILING_HEADROOM binding (edge asserts None vs that code), while the P9 independent Fraction calculation directly finds G9False. Approval/quantity are genuinely computed; no absent-market or import failure explains it."},
+    "H4-R11-D-G16-pause": {"required_actual_marker": "'G16p': False", "cause": "Both consumers bypass the canary PAUSE other-venue restriction. Original P9 produces an actual approval whose independent G16p predicate alone isFalse. The real test-side evidence-venue rule detects it even though both altered production checks agree."},
+    "H4-R11-D-M98": {"required_actual_marker": "0000000000000000000000000000000000000000000000000000000000000000", "cause": "Evaluator cites a zero ceiling hash and verifier no longer compares the cited hash. Fifteen original edge cases plus P9 produce actual approvals; independent _assert_the_form immediately compares cited zero hash against captured ceiling/guard aaaa hash and fails. This is actual snapshot/provenance mismatch, not an inferred later gate or a CALC_FAILURE refusal."},
+    "H4-R11-RV-D-G8-reserved-pairs": {"required_actual_marker": "'G8': False", "cause": "Ceiling sizing and independent production verifier both drop own undispatched reserved pairs. The original P9 reserved-pair-full case gets an actual approval beyond native open-position limit and the separate literal/Fraction G8 predicate alone fails. The reservation fixture is original and real; no donor count or rewritten test is used."},
+    "H4-R11-RV-D-G16-count": {"required_actual_marker": "'G16': False", "cause": "Both sizing and verifier omit the canary position-count constraint. Original P9 with a pending position and max_positions1 gets an actual extra approval; independent G16False is observed while all other terms remainTrue. Actual pending and canary facts come from the unchanged original fixture."},
+    "H4-R11-RV-D-G9-reserved-risk": {"required_actual_marker": "'G9': False", "cause": "Both consumers omit only the matching G9 reserved-risk deduction. Original g9-reserved edge and P9 each show an actual approval outside independent Fraction daily/headroom G9; the original reservation is undispatched and the other G6/G10 deductions remain native. Both original primary functions actually fail their independent term assertion."},
+}
 
 
 def audit():
@@ -208,6 +216,7 @@ def audit():
         markers = row["expected_assertion"]["any_message_contains"]
         strict = bool(trial["exit"] == 1 and causal and all(f["when"] == "call" and f["actual_assertion"] for f in proof["failures"]) and (not markers or any(m in f["longrepr"] for f in causal for m in markers)))
         check((trial["status"] == "KILLED_CANDIDATE") == strict, "strict actual named primary assertion candidate classification", trial["id"])
+        check(any(MANUAL[trial["id"]]["required_actual_marker"] in f["message"] for f in causal), "actual independent original financial/provenance predicate detects this complete fault", trial["id"])
         recname = trial["import_proof"].removesuffix(".imports.json") + ".recovery.json"
         recovery = read(RUN / recname)
         check(recovery["schema"] == "h4-composite-journal-v1" and recovery["id"] == trial["id"] and recovery["bundle_sha256"] == PAYLOAD and recovery["complete_payload_sha256"] == row["complete_payload_sha256"], "complete original journal/recovery identity", trial["id"])

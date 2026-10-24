@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vt05_m70_a_forming_bar_makes_the_series_incomplete",
+   "kind": "failed",
+   "fingerprint": "bb1a9ce3f00348f4cb842924b56dc3d9782f8a5ca897d6fcdfb3ae137f0b5422",
+   "lines": [
+    "E       AssertionError: assert <VolQuality.STALE: 'STALE'> is <VolQuality.INCOMPLETE: 'INCOMPLETE'>",
+    "E        +  where <VolQuality.STALE: 'STALE'> = _quality((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, close_time_ms=1790251199999, open=Decimal('83473.50'), high=Decimal('83577.70'), low=Decimal('83350.50'), close=Decimal('83451.10'), volume=Decimal('0'), quote_volume=Decimal('0'), trades",
+    "E        +    where SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=498, first_open_ms=1790247600000, last_open_ms=1792036800000, gap_count=0, incomplete=False, as_of_utc_ns=1792040430000000000) = completeness_of((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, ",
+    "E        +  and   <VolQuality.INCOMPLETE: 'INCOMPLETE'> = VolQuality.INCOMPLETE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vt07_the_forming_bar_never_reaches_a_number",
+   "kind": "failed",
+   "fingerprint": "aa1fc97e5a69bf052015eec632a1e2516f926b283e065fc36a62c8be35f90419",
+   "lines": [
+    "E       AssertionError: assert {(<VolQuality.STALE: 'STALE'>, None)} == {(<VolQuality.INCOMPLETE: 'INCOMPLETE'>, None)}",
+    "E",
+    "E         Extra items in the left set:",
+    "E         (<VolQuality.STALE: 'STALE'>, None)",
+    "E         Extra items in the right set:",
+    "E         (<VolQuality.INCOMPLETE: 'INCOMPLETE'>, None)",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               (",
+    "E         -         <VolQuality.INCOMPLETE: 'INCOMPLETE'>,",
+    "E         +         <VolQuality.STALE: 'STALE'>,",
+    "E                   None,",
+    "E               ),",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

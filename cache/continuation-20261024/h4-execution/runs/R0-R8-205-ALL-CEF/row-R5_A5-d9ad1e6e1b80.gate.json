@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vt05_a_series_that_stopped_before_the_last_closed_bar_is_stale",
+   "kind": "failed",
+   "fingerprint": "18bacdaf01483d12f25b0c7913c90e1adf9946005455fa8a9d13b5c6daaee0c4",
+   "lines": [
+    "E       AssertionError: assert <VolQuality.OK: 'OK'> is <VolQuality.STALE: 'STALE'>",
+    "E        +  where <VolQuality.OK: 'OK'> = _quality((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, close_time_ms=1790251199999, open=Decimal('83473.50'), high=Decimal('83577.70'), low=Decimal('83350.50'), close=Decimal('83451.10'), volume=Decimal('0'), quote_volume=Decimal('0'), trades=0, ta",
+    "E        +  and   <VolQuality.STALE: 'STALE'> = VolQuality.STALE"
+   ]
+  }
+ ],
+ "skips": {}
+}

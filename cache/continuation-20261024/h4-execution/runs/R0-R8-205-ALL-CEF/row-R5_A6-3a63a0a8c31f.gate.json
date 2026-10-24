@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cr02_the_same_coin_is_one_bet_with_rho_one",
+   "kind": "failed",
+   "fingerprint": "e031ae261a0aa29d99b2c196aa5f9697249c9c63441da3e84977f520371ba83c",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.999941705791') == Decimal('1')",
+    "E        +  where Decimal('0.999941705791') = rho_used(CoinSeries(coin='BTC', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, underlying=<UnderlyingKind.COIN: 'COIN'>, bars_1h=(Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_",
+    "E        +  and   Decimal('1') = Decimal(1)"
+   ]
+  }
+ ],
+ "skips": {}
+}

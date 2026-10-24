@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vt05_m73_no_daily_reading_is_insufficient_never_a_default_sigma",
+   "kind": "failed",
+   "fingerprint": "65a9b33c3406457abda7494b7f83292fb9395e732e07bb5ef6fec8db8948f59e",
+   "lines": [
+    "E       AssertionError: assert <VolQuality.OK: 'OK'> is <VolQuality.INSUFFICIENT: 'INSUFFICIENT'>",
+    "E        +  where <VolQuality.OK: 'OK'> = VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.018080531616'), sigma_ref=Decimal('0.005000000000'), sigma_1h=Decimal('0.016871898385'), sigma_1d=Decimal('0.018080531616'), sigma_floor=Decimal('0.005'), floored=False, readings=1).quality",
+    "E        +  and   <VolQuality.INSUFFICIENT: 'INSUFFICIENT'> = VolQuality.INSUFFICIENT"
+   ]
+  }
+ ],
+ "skips": {}
+}

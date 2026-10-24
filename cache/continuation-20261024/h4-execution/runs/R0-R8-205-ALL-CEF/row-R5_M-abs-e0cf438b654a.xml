@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.100" timestamp="2026-10-24T09:25:00.955456+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_stats" name="test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation" time="0.044"><failure message="AssertionError: assert Decimal('-0.999999986325') &gt; Decimal('0.99')&#10; +  where Decimal('0.99') = Decimal('0.99')">def test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation() -&gt; None:
+        up = _mirrored("UPUSDT", 1, ContractFamily.CRYPTO_PERPETUAL, UnderlyingKind.COIN)
+        down = _mirrored("DNUSDT", -1, ContractFamily.TRADIFI_PERPETUAL, UnderlyingKind.EQUITY)
+        xs, ys = (simple_returns([float(bar.close) for bar in series.bars_1d]) for series in (up, down))
+        assert pair_correlation(xs, ys) is not None
+        assert pair_correlation(xs, ys) &lt; -0.99  # type: ignore[operator]
+        value = rho_used(up, down, clock=CLOCK, method=METHOD)
+&gt;       assert value &gt; Decimal("0.99")  # |rho|, never rho (which would fall to the 0.5 across groups)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('-0.999999986325') &gt; Decimal('0.99')
+E        +  where Decimal('0.99') = Decimal('0.99')
+
+tests/unit/risk/test_stats.py:625: AssertionError</failure></testcase></testsuite></testsuites>

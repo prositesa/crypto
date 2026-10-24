@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.797" timestamp="2026-10-24T09:26:28.497636+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_stats" name="test_clusters_join_at_the_threshold_and_not_below" time="0.002"><failure message="AssertionError: assert (('A',), ('B',), ('C',)) == (('A', 'B'), ('C',))&#10;  &#10;  At index 0 diff: ('A',) != ('A', 'B')&#10;  Left contains one more item: ('C',)&#10;  &#10;  Full diff:&#10;    (&#10;        (&#10;            'A',&#10;  +     ),&#10;  +     (&#10;            'B',&#10;        ),&#10;        (&#10;            'C',&#10;        ),&#10;    )">def test_clusters_join_at_the_threshold_and_not_below() -&gt; None:
+        values = {
+            ("A", "B"): Decimal("0.60"),
+            ("A", "C"): Decimal("0.599999999999"),
+            ("B", "C"): Decimal(0),
+        }
+        matrix = CorrelationMatrix(
+            coins=("A", "B", "C"), groups={"A": "G", "B": "G", "C": "G"}, values=values
+        )
+&gt;       assert clusters(matrix, threshold=Decimal("0.60")) == (("A", "B"), ("C",))
+E       AssertionError: assert (('A',), ('B',), ('C',)) == (('A', 'B'), ('C',))
+E         
+E         At index 0 diff: ('A',) != ('A', 'B')
+E         Left contains one more item: ('C',)
+E         
+E         Full diff:
+E           (
+E               (
+E                   'A',
+E         +     ),
+E         +     (
+E                   'B',
+E               ),
+E               (
+E                   'C',
+E               ),
+E           )
+
+tests/unit/risk/test_stats.py:734: AssertionError</failure></testcase></testsuite></testsuites>

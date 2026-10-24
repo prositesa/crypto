@@ -8,7 +8,7 @@ from fractions import Fraction
 import pytest
 
 from tests.unit.risk.engine_support import EngineCase, entry_case, management_case
-from tests.unit.risk.fakes import FakeOperatingReader, FixedClock, venue_sources_of
+from tests.unit.risk.fakes import FakeAccountReader, FakeOperatingReader, FixedClock, venue_sources_of
 from tests.unit.risk.input_support import (
     make_account,
     make_pool,
@@ -575,3 +575,18 @@ def test_independent_stale_threshold_excludes_unknown_other_venue_equity(activat
     )
     with pytest.raises(ValueError, match="independent approval constraint"):
         _RawGates(case[0], inputs, case[2], case[5], scope)._settlement()
+
+
+def test_missing_other_connected_account_is_estimated_and_never_proves_total_loss() -> None:
+    case, scope = settlement_case(price="1", usd="200")
+    driver, repository, collector, mail, _ = native_driver(case, scope)
+    reader = collector._venues[VenueId.BINANCE].account  # noqa: SLF001 - offline native read port
+    assert isinstance(reader, FakeAccountReader)
+    reader.accounts = {}
+    publication = asyncio.run(driver.observe(case[1].book))
+    aggregate = next(s for s in publication.committed.states_after if s.scope.venue is None)
+    assert aggregate.ledger.estimated is True
+    assert aggregate.trip(TripKind.TOTAL_LOSS) is None
+    assert not any(command.kind is KillCommand.FLATTEN for transition in publication.transitions for command in transition.commands)
+    assert not mail.notices
+    assert repository.read(case[1].book) is not None

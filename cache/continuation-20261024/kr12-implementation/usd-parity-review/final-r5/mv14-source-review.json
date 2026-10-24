@@ -1,0 +1,210 @@
+{
+  "status": "SOURCE_ONLY_FINAL_R5_VENUE_CONTEXT_AND_EMPTY_ACCOUNT_REPAIRS_CLOSED_NO_ISSUES",
+  "before_callsite_map": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr12-implementation\\usd-parity-before\\callsite-map.json",
+  "before_callsite_map_sha256": "42e46fd5a270abc212e58dc8f2ec85ee9f386ed51236f94ac8b913ae3c9affea",
+  "modules": [
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "before_sha256": "669a102d69e30a0ed9f48e53727c0ddb4b4e15163606192be1e07031f459c373",
+      "reviewed_sha256": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1",
+      "entire_AST_exact_after_reversing_only_declared_venue_delta": true,
+      "required_helpers": [
+        {
+          "name": "_asset_usd",
+          "line": 439,
+          "venue_required_keyword_only": true
+        }
+      ],
+      "all_conversion_calls": [
+        {
+          "line": 1512,
+          "call": "_asset_usd(inputs, spec.margin_asset, Decimal(1), terms, venue=spec.venue)",
+          "native_owner": "spec.venue"
+        },
+        {
+          "line": 815,
+          "call": "_asset_usd(inputs, position.margin_asset, wallet, terms, venue=position.venue)",
+          "native_owner": "position.venue"
+        },
+        {
+          "line": 1067,
+          "call": "_asset_usd(inputs, pool.asset, pool.available_balance, terms, venue=pool.venue)",
+          "native_owner": "pool.venue"
+        },
+        {
+          "line": 857,
+          "call": "_asset_usd(inputs, item.margin_asset, item.margin, terms, venue=item.venue)",
+          "native_owner": "item.venue"
+        },
+        {
+          "line": 1468,
+          "call": "_asset_usd(inputs, spec.margin_asset, cost, terms, venue=spec.venue)",
+          "native_owner": "spec.venue"
+        },
+        {
+          "line": 492,
+          "call": "_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue)",
+          "native_owner": "pool.venue"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "before_sha256": "ef84d8422a05d029003b418322b66a6d5ade36e7bc2ec4bfe57f92d497b5a870",
+      "reviewed_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "entire_AST_exact_after_reversing_only_declared_venue_delta": true,
+      "required_helpers": [
+        {
+          "name": "_usd",
+          "line": 2824,
+          "venue_required_keyword_only": true
+        },
+        {
+          "name": "_usd_fraction",
+          "line": 2829,
+          "venue_required_keyword_only": true
+        }
+      ],
+      "all_conversion_calls": [
+        {
+          "line": 2827,
+          "call": "self._usd_fraction(asset, amount, venue=venue)",
+          "native_owner": "venue"
+        },
+        {
+          "line": 2909,
+          "call": "self._usd(row.margin_asset, row.margin, venue=row.venue)",
+          "native_owner": "row.venue"
+        },
+        {
+          "line": 2974,
+          "call": "self._usd(pool.asset, _ONE, venue=pool.venue)",
+          "native_owner": "pool.venue"
+        },
+        {
+          "line": 3009,
+          "call": "self._usd_fraction(row.margin_asset, row.margin, venue=row.venue)",
+          "native_owner": "row.venue"
+        },
+        {
+          "line": 2445,
+          "call": "self._usd(row_spec.margin_asset, _ONE, venue=row_spec.venue)",
+          "native_owner": "row_spec.venue"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "before_sha256": "1f42686428acdc6a58e3301110f11fc9e97fd4f56fb48b2807907002f1704c47",
+      "reviewed_sha256": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741",
+      "entire_AST_exact_after_reversing_only_declared_venue_delta": true,
+      "required_helpers": [
+        {
+          "name": "_usd",
+          "line": 1099,
+          "venue_required_keyword_only": true
+        }
+      ],
+      "all_conversion_calls": [
+        {
+          "line": 1879,
+          "call": "self._usd(pool.asset, _f(pool.available_balance), venue=pool.venue)",
+          "native_owner": "pool.venue"
+        },
+        {
+          "line": 1662,
+          "call": "self._usd(held.margin_asset, _f(held.isolated_wallet), venue=held.venue)",
+          "native_owner": "held.venue"
+        },
+        {
+          "line": 1209,
+          "call": "self._usd(pool.asset, coin, venue=pool.venue)",
+          "native_owner": "pool.venue"
+        },
+        {
+          "line": 1653,
+          "call": "self._usd(self.spec.margin_asset, Fraction(1), venue=self.spec.venue)",
+          "native_owner": "self.spec.venue"
+        },
+        {
+          "line": 1886,
+          "call": "self._usd(pool.asset, _f(reserve.margin), venue=pool.venue)",
+          "native_owner": "pool.venue"
+        },
+        {
+          "line": 1906,
+          "call": "self._usd(pool.asset, Fraction(1), venue=pool.venue)",
+          "native_owner": "pool.venue"
+        },
+        {
+          "line": 2315,
+          "call": "self._usd(pool.asset, Fraction(1), venue=pool.venue)",
+          "native_owner": "pool.venue"
+        },
+        {
+          "line": 2514,
+          "call": "self._usd(item.margin_asset, _f(item.margin), venue=item.venue)",
+          "native_owner": "item.venue"
+        },
+        {
+          "line": 955,
+          "call": "self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue)",
+          "native_owner": "p.venue"
+        },
+        {
+          "line": 1145,
+          "call": "self._usd(spec.margin_asset, Fraction(1), venue=spec.venue)",
+          "native_owner": "spec.venue"
+        },
+        {
+          "line": 1230,
+          "call": "self._usd(position.margin_asset, _f(position.isolated_wallet), venue=position.venue)",
+          "native_owner": "position.venue"
+        },
+        {
+          "line": 944,
+          "call": "self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue)",
+          "native_owner": "p.venue"
+        },
+        {
+          "line": 1286,
+          "call": "self._usd(item.margin_asset, _f(item.margin), venue=item.venue)",
+          "native_owner": "item.venue"
+        },
+        {
+          "line": 1825,
+          "call": "self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue)",
+          "native_owner": "p.venue"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "book": 6,
+    "evaluate_including_wrapper_forwarding": 5,
+    "verify": 14,
+    "total": 25
+  },
+  "semantic_review": [
+    "Every conversion now receives required keyword-only original ContractVenue; there is no current-candidate default that could misclassify a foreign reservation or isolated wallet.",
+    "USD1:1 additionally requires the owner to map to Kraken and the original native Kraken SettlementPool. Existing stable asset/index conversion stays unchanged for every other venue.",
+    "Each caller passes the actual pool, position, reservation, or instrument owner. In the verifier pool reservation subtraction already requires reservation.key.segment == pool.venue, so passing pool.venue there is exact.",
+    "This closes the new global Kraken-presence grant on validated foreign USD-denominated positions/reservations without expanding the pre-existing margin schema or introducing non-Kraken USD pools.",
+    "All three complete module ASTs are identical to the sealed immediate pre-repair sources after reversing only the explicit venue keyword/helper parameter/Kraken-owner predicate, its ContractVenue typing import in verifier, and the separately reviewed four actualUSD-pool predicates. No other financial expression changes in this delta."
+  ],
+  "root_validated_domain_finding": {
+    "impossible_pools": "AccountState rejects non-Kraken USD pools and nonempty Kraken USDT pools via _SEGMENT_RULES.usd_settled.",
+    "actual_validated_path": "HeldPosition and ReservationView have independent Asset margin_asset; AccountState enforces segment ownership but not equality to InstrumentRiskSpec.margin_asset, and RiskInputs does not bind it. Foreign USD isolated wallet/reservation can therefore reach these converters without an impossible USD PoolBalance.",
+    "scope": "Fail-closed input compatibility; no claim that a native exchange actually emitted such a mismatched row."
+  },
+  "empty_account_boundary_closed": "Kraken pools=() is structurally permitted and old valuation sums to0. Producer gate and aggregate context plus independent raw gate and aggregate book now all require an actualUSD pool before FX-only logic, agreeing with the collector. This does not infer nonemptyKrUSDT support or synthesize an account; actualUSD pools with missing component/quote facts still enter the existing fail-closed path.",
+  "saved_controls_reported_by_author_not_rerun": "Original valid foreign isolated/reservation controls2 DID NOT RAISE BookError -> repaired4PASS including realKrUSD and actualUSDT approval. Empty-account positive baseline1 FX_UNKNOWN AssertionError ->5PASS including four missing/forged originalUSD facts. Named current oracles independently read; no re-execution or final gate acceptance.",
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "docker": 0,
+    "tracked_source_writes": 0
+  },
+  "final_archive_action": "Bind these exact reviewed3 pins to final13 archive; review any subsequent AST delta before adoption."
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.406" timestamp="2026-10-24T07:31:44.122283+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_reservations" name="test_revoke_rejects_bool_or_out_of_range_time[-1-True]" time="0.002"><failure message="Failed: DID NOT RAISE ReservationInputError">bad = -1, tombstoned = True
+
+    @pytest.mark.parametrize("tombstoned", [False, True])
+    @pytest.mark.parametrize("bad", [True, False, -1, 1 &lt;&lt; 64])
+    def test_revoke_rejects_bool_or_out_of_range_time(bad: int, *, tombstoned: bool) -&gt; None:
+        spec = _spec()
+        identity = spec.original.reservation_id
+        ledger = _reserved(spec)
+        if tombstoned:  # the retry path answers before any item revalidation of the time
+            ledger = revoke(ledger, identity, spec.original.valid_until_utc_ns - 1).ledger
+        phase = ledger.items[0].phase
+&gt;       with pytest.raises(ReservationInputError, match=r"strict integer|outside its bounds"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ReservationInputError
+
+tests/unit/risk/test_reservations.py:690: Failed</failure></testcase><testcase classname="tests.unit.risk.test_reservations" name="test_revoke_rejects_bool_or_out_of_range_time[True-True]" time="0.001"><failure message="Failed: DID NOT RAISE ReservationInputError">bad = True, tombstoned = True
+
+    @pytest.mark.parametrize("tombstoned", [False, True])
+    @pytest.mark.parametrize("bad", [True, False, -1, 1 &lt;&lt; 64])
+    def test_revoke_rejects_bool_or_out_of_range_time(bad: int, *, tombstoned: bool) -&gt; None:
+        spec = _spec()
+        identity = spec.original.reservation_id
+        ledger = _reserved(spec)
+        if tombstoned:  # the retry path answers before any item revalidation of the time
+            ledger = revoke(ledger, identity, spec.original.valid_until_utc_ns - 1).ledger
+        phase = ledger.items[0].phase
+&gt;       with pytest.raises(ReservationInputError, match=r"strict integer|outside its bounds"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ReservationInputError
+
+tests/unit/risk/test_reservations.py:690: Failed</failure></testcase></testsuite></testsuites>

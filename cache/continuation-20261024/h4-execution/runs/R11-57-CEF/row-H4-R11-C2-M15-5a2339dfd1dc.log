@@ -1,0 +1,47 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_lifecycle_cas_reports_the_root_that_won_the_race _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dc74a4ea8b0>
+
+    def test_lifecycle_cas_reports_the_root_that_won_the_race(monkeypatch: pytest.MonkeyPatch) -> None:
+        case, backtest = _case(), _close_case(RiskBook.BACKTEST)
+        repo = MemoryRiskRepository(
+            states=(case[3], backtest[3]),
+            ledgers=(empty_ledger(RiskBook.PAPER), empty_ledger(RiskBook.BACKTEST)),
+            clock_config=_clock_config(),
+        )
+        assert isinstance(repo.commit(_unit(repo, case)), Committed)
+        start = _snapshot(repo)
+        original = start.ledger.items[0].spec.original
+        prepare = memory_store._transition
+    
+        def racing(ledger: ReservationLedger, event: LifecycleEvent) -> Any:
+            result = prepare(ledger, event)
+            # Another book wins meanwhile and moves the shared audit head.
+            assert isinstance(repo.commit(_close(repo, backtest)), Committed)
+            return result
+    
+        monkeypatch.setattr(memory_store, "_transition", racing)
+        event = Dispatch(original.reservation_id, _fact(original, DISPATCH, "send"))
+        result = repo.apply_lifecycle(RiskBook.PAPER, start.stamp, event)
+        assert isinstance(result, Stale)
+        current = _snapshot(repo)
+>       assert result.current == current.stamp != start.stamp  # the winner, never the old stamp
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2') == AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='1f199a70d7669a93a5c87ccf635e00e6d63cc4b25eb341f84b5248fc5f033c1b')
+E         
+E         Matching attributes:
+E         ['book', 'revision']
+E         Differing attributes:
+E         ['audit_head']
+E         
+E         Drill down into differing attribute audit_head:
+E           audit_head: 'a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2' != '1f199a70d7669a93a5c87ccf635e00e6d63cc4b25eb341f84b5248fc5f033c1b'
+E           - 1f199a70d7669a93a5c87ccf635e00e6d63cc4b25eb341f84b5248fc5f033c1b
+E           + a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2
+
+tests/unit/risk/test_memory_store.py:1309: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_memory_store.py::test_lifecycle_cas_reports_the_root_that_won_the_race
+1 failed in 1.24s

@@ -1,0 +1,62 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER] _
+
+book = <RiskBook.PAPER: 'PAPER'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x732788dff950>
+
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+    def test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root(
+        book: RiskBook, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """R11 C3 replaces FINANCIAL_PREDECESSOR_CHANGED: facts are re-derived from each root."""
+        runtime = native_risk._runtime(book=book)
+        unit, owner = _approved(runtime), _owner(runtime)
+        repository = runtime.clock_bundle.repository
+        original = owner.capture().activation
+        assert original is not None
+        # No safe-box facts are copied: the canary is inactive and the verdict says so (P4:1766).
+        gates = unit.answer.verdict.gates
+        assert gates is not None
+        assert f"guard facts: {book.value} (sbox unavailable)" in gates.notes
+        with prior._no_new_loader_or_clock_reads():
+            first = _bound(repository, unit)
+            view = owner.capture()
+        assert view.activation == original
+        assert view.availability is guard.PaperGuardAvailability.ACTIVE
+        assert view.reason is None
+        earliest = runtime.account.account(book, VenueId.BINANCE)
+        facts, origin = owner.snapshot()
+        latest = runtime.account.account(book, VenueId.BINANCE)
+        assert earliest is not None
+        assert latest is not None
+        # Stamped by the same owned exchange-corrected clock as the account read.
+>       assert earliest.as_of_utc_ns <= facts.as_of_ns <= latest.as_of_utc_ns
+E       AssertionError: assert 1792827147888815281 <= 1792827141348345008
+E        +  where 1792827147888815281 = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.10'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca', consent_id=None, facts_seq=1, as_of_ns=1792827147888815281).as_of_ns
+E        +  and   1792827141348345008 = AccountState(as_of_utc_ns=1792827141348345008, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)).as_of_utc_ns
+
+tests/unit/ctl/test_native_guard_policy_binding.py:786: AssertionError
+_ test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book _
+
+    def test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book() -> None:
+        world = pending_world(static=(_usd_row(), _coin_row()))
+        owner = world.owner
+        assert owner.account(RiskBook.PAPER, VenueId.BINANCE) is None
+        receipt = world.initialize().receipt
+        created = receipt.genesis.as_of_utc_ns
+        first = owner.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert first is not None
+        assert first.as_of_utc_ns == created
+        world.clock.advance_ns(2 * SECOND)
+        later = owner.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert later is not None
+>       assert later.as_of_utc_ns == created + 2 * SECOND
+E       AssertionError: assert 1791619200020500000 == (1791619200020500000 + (2 * 1000000000))
+E        +  where 1791619200020500000 = AccountState(as_of_utc_ns=1791619200020500000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('9250.0000'), available_balance=Decimal('8008.6000')), PoolBalance(venue=<ContractVenue.COIN_M: 'COIN_M'>, asset='BTC', wallet_balance=Decimal('0.0125'), margin_balance=Decimal('0.0125'), available_balance=Decimal('0'))), positions=(HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000'), HeldPosition(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('3'), entry_price=Decimal('60000'), liquidation_price=Decimal('40000'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=4, isolated_wallet=Decimal('0.0125'), margin_asset='BTC', stop_price=Decimal('57000'), trade_ref='trd_01JA0000000000000000000000')), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)).as_of_utc_ns
+
+tests/unit/risk/test_virtual_account.py:743: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]
+FAILED tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book
+2 failed in 8.30s

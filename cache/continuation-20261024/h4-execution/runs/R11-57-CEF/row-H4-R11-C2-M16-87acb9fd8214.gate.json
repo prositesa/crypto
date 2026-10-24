@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[-1-True]",
+   "kind": "failed",
+   "fingerprint": "6ae959ee4ecbe0af9e00822de4ced60db311c048313b67750a58a4fec6bf0728",
+   "lines": [
+    "E       Failed: DID NOT RAISE ReservationInputError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[True-True]",
+   "kind": "failed",
+   "fingerprint": "6ae959ee4ecbe0af9e00822de4ced60db311c048313b67750a58a4fec6bf0728",
+   "lines": [
+    "E       Failed: DID NOT RAISE ReservationInputError"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.188" timestamp="2026-10-24T07:32:11.576175+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one" time="0.010"><failure message="assert (0, 0) == (1, 0)&#10;  &#10;  At index 0 diff: 0 != 1&#10;  &#10;  Full diff:&#10;    (&#10;  -     1,&#10;  ?     ^&#10;  +     0,&#10;  ?     ^&#10;        0,&#10;    )">def test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one() -&gt; None:
+        root, profile = _owned_root()
+        current = root.books[RiskBook.PAPER]
+        created = current.virtual.receipt.genesis.as_of_utc_ns
+        view = make_reservation()
+        reserved = reserve(
+            current.ledger, ReservationSpec(view, RiskScope.of_venue(VenueId.BINANCE))
+        ).ledger
+        moved = replace(
+            root, books=MappingProxyType({RiskBook.PAPER: replace(current, ledger=reserved)})
+        )
+        facts, origin = _derive(moved, profile, created)
+        original, original_origin = _derive(root, profile, created)
+&gt;       assert (facts.facts_seq, original.facts_seq) == (1, 0)
+E       assert (0, 0) == (1, 0)
+E         
+E         At index 0 diff: 0 != 1
+E         
+E         Full diff:
+E           (
+E         -     1,
+E         ?     ^
+E         +     0,
+E         ?     ^
+E               0,
+E           )
+
+tests/unit/risk/test_paper_guard_source.py:472: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_virtual_account" name="test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9" time="0.002"><failure message="AssertionError: assert 0 == 1&#10; +  where 0 = PaperAccount(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venues=(PaperVenueAccount(venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, pools=(PaperPool(pool_id='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), usd_price=Decimal('1'), coin_collateral=False),), positions=(), pending_entries=(), day_start_equity_usd=Decimal('10000'), hwm_nav=Decimal('1'), nav_units=Decimal('10000'), reference_capital_usd=Decimal('10000'), fast_realized_pnl_usd=Decimal('0'), daily_latch=False, fast_latch=False, drawdown_rest_until_ns=None),), as_of_ns=86400000000000, facts_seq=0, registered_authorities=mappingproxy({}), total_latch=False, fast_latch_total=False).facts_seq&#10; +  and   1 = ReservationLedger(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv-1', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, trade_ref='trd_01JA0000000000000000000000', direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), stop_price=Decimal('81518.60'), margin_asset='USDT', margin=Decimal('1241.4'), valid_until_utc_ns=1791619206000000000, dispatched=False), scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)), binding=None, events=(), expired_at_ns=None, conflicts=()),)).revision">def test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9() -&gt; None:
+        genesis = _genesis()
+        flat = paper_account_of(genesis, (), empty_ledger(RiskBook.PAPER), DAY)
+        ledger = _reserved()
+        assert ledger.revision == 1
+        held = paper_account_of(genesis, (), ledger, DAY)
+&gt;       assert held.facts_seq == ledger.revision == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = PaperAccount(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venues=(PaperVenueAccount(venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, pools=(PaperPool(pool_id='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), usd_price=Decimal('1'), coin_collateral=False),), positions=(), pending_entries=(), day_start_equity_usd=Decimal('10000'), hwm_nav=Decimal('1'), nav_units=Decimal('10000'), reference_capital_usd=Decimal('10000'), fast_realized_pnl_usd=Decimal('0'), daily_latch=False, fast_latch=False, drawdown_rest_until_ns=None),), as_of_ns=86400000000000, facts_seq=0, registered_authorities=mappingproxy({}), total_latch=False, fast_latch_total=False).facts_seq
+E        +  and   1 = ReservationLedger(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv-1', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, trade_ref='trd_01JA0000000000000000000000', direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), stop_price=Decimal('81518.60'), margin_asset='USDT', margin=Decimal('1241.4'), valid_until_utc_ns=1791619206000000000, dispatched=False), scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)), binding=None, events=(), expired_at_ns=None, conflicts=()),)).revision
+
+tests/unit/risk/test_virtual_account.py:389: AssertionError</failure></testcase></testsuite></testsuites>

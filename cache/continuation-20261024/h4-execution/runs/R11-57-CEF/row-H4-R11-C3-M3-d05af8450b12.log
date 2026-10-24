@@ -1,0 +1,44 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one ___
+
+    def test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one() -> None:
+        root, profile = _owned_root()
+        current = root.books[RiskBook.PAPER]
+        created = current.virtual.receipt.genesis.as_of_utc_ns
+        view = make_reservation()
+        reserved = reserve(
+            current.ledger, ReservationSpec(view, RiskScope.of_venue(VenueId.BINANCE))
+        ).ledger
+        moved = replace(
+            root, books=MappingProxyType({RiskBook.PAPER: replace(current, ledger=reserved)})
+        )
+        facts, origin = _derive(moved, profile, created)
+        original, original_origin = _derive(root, profile, created)
+        assert (facts.facts_seq, original.facts_seq) == (1, 0)
+        assert origin.virtual_account_hash != original_origin.virtual_account_hash
+        binding = OrderBinding(view.book, view.key, view.trade_ref, "guard-client")
+        sent = ReservationEvent(ReservationEventKind.DISPATCH, "send", binding, None, "a" * 64)
+        dispatched = mark_dispatched(reserved, view.reservation_id, sent).ledger
+        unprojectable = replace(
+            root, books=MappingProxyType({RiskBook.PAPER: replace(current, ledger=dispatched)})
+        )
+>       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/risk/test_paper_guard_source.py:480: Failed
+_____ test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends _____
+
+    def test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends() -> None:
+        genesis = _genesis()
+        dispatched = _dispatched()
+>       with pytest.raises(ValueError, match="dispatched"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_virtual_account.py:409: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one
+FAILED tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends
+2 failed in 1.19s

@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one",
+   "kind": "failed",
+   "fingerprint": "13bf5f32126d2dca0c30dbbc7dd77dfa1d5a99a009258367ea49c233eef6f640",
+   "lines": [
+    "E       assert (0, 0) == (1, 0)",
+    "E",
+    "E         At index 0 diff: 0 != 1",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     1,",
+    "E         ?     ^",
+    "E         +     0,",
+    "E         ?     ^",
+    "E               0,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+   "kind": "failed",
+   "fingerprint": "58880927d6cdb8a39de1b9546afe2c36fd3bdb5b0296165291ac0136da55a2a4",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = PaperAccount(book=<RiskBook.PAPER: 'PAPER'>, venues=(PaperVenueAccount(venue=<VenueId.BINANCE: 'BINANCE'>, pools=(PaperPool(pool_id='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), usd_price=Decimal('1'), coin_collateral=False),), positions=(), pending_entries=(), day_start_equity_usd=Decimal('10000'), hwm_nav=Decimal('1'), nav_units=Decimal('10000'),",
+    "E        +  and   1 = ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv-1', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref='trd_01JA0000000000000000000000', direction=<PositionDirection.LONG: 'LONG'>, quan"
+   ]
+  }
+ ],
+ "skips": {}
+}

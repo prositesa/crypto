@@ -1,0 +1,103 @@
+{
+  "status": "INDEPENDENT_POLICY_PROPOSAL_ONLY_NO_DRIVER_CHANGE_NO_NATIVE_CREDIT",
+  "authority": {
+    "PLAN.md339-347": "Exact scoped patch, named failingtest, restore/hash, interrupted recovery. It does not restrict failures to AssertionError.",
+    "PLAN.md1432-1436": "Reapply all task tables, >=20new, killing tests for survivors, full table.",
+    "scope": "Current strict assertion-only default is a cache harness implementation policy, not a new product acceptance rule."
+  },
+  "principle": "A valid-original financial call that becomes the exact intended semantic exception under the exact reviewed mutation can be a causal kill under PLAN after explicit per-row approval and native proof. Do not force source/test rewrites merely to produce AssertionError; do not blanket-accept exceptions.",
+  "default_strict_unchanged": true,
+  "driver_edits_by_reviewer": 0,
+  "proposed_exact_opt_in_contract": [
+    "Root approves immutable tuple: rowID, original+mutant full fileSHA, sourcehead/manifest/archive, actual named selector/parameter, exact runtime exception module+qualname/type identity, intended source function/expression and bounded cause/message/location. Every other row keeps existing strict classifier.",
+    "Pristine fresh native baseline must pass exact same selectors with same collected nodes/settings/profile/source imports and valid original fixture; exact mutation must be the only changed target.",
+    "Failure must occur during actual named test call at intended native financial/state/parser operation. A model validation exception caused by that real public operation is eligible only when its exact field/reason is intended; missing fixtures, invalid unrelated constructor, donors, unrelated validators or private unsupported objects do not qualify.",
+    "Record exact exception type identity/qualified module, native module origin+SHA, complete bounded cause chain/trace, call phase and actual function/case. Class-name substring or nonzero exit alone never qualifies; a fake same-named class cannot qualify.",
+    "Require zero setup/teardown/collection/import/SyntaxError/INTERNALERROR/timeouts/leaks/foreign-origin/inventory errors. Pytest call exceptions are XML failures, not setup XML errors; do not conflate an approved semantic call failure with infrastructure.",
+    "When a selector group has several failures, every nonassertion failure must satisfy its own approved exact row/case rule; an intended assertion cannot launder unrelated errors. Other failure types/locations or missing expected cause yield unaccepted review/infra as appropriate, zero credit.",
+    "Finally restore exact target+full private inventory, then opted-in fresh original recheck must pass same nodes/profile/settings/import/original hashes. Preserve all raw artifacts; independent manual reviewer confirms causal contract, not merely exception matches.",
+    "Append a new result for only previously unexecuted held semantic cases after bounded classifier validation. Preserve old strict INFRA/zero-credit recordings and all302 accepted results; no retroactive relabeling, recounting or broad replay."
+  ],
+  "concrete_rows_pending_native_review": [
+    {
+      "id": "R2.R2-M6",
+      "kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "trader_domain.risk_intent.IntentSchemaError",
+      "native_operation": "parse_intent_json(valid original recorded-only numeric JSON)",
+      "cause": "Removing parse_float=Decimal feeds floats into _recorded_number; it raises float_refused, TradeIntent validation is caught/rethrown as IntentSchemaError before the sole named value assertions.",
+      "expected_trace": "test_a_json_number_in_a_recorded_field_is_read_exactly -> parse_intent_json -> IntentSchemaError(_summary(error)); message identifies recorded risk_reward/raw_confidence/expected_value_r float rejection.",
+      "not_private_or_setup": "Real public JSON intent parser on unchanged valid JSON; no private constructor or missing/import fixture.",
+      "currently_strict_qualified": false,
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "mutant_sha256": "24d5579047ddae9aee050efbe259e3223b40c68aa2338b36d5ef52f3fef504ff",
+      "selectors": [
+        "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly"
+      ]
+    },
+    {
+      "id": "R4.R4-M18",
+      "kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "builtins.ZeroDivisionError",
+      "native_operation": "liquidation_price -> _root on native inverse1x short golden",
+      "cause": "Changing inverse denominator>0 to>=0 executes Fraction division at exactzero. G13: Q100*CS100/EP50000 - WB0.2=0; C5:Q10*CS100/EP100000 -WB0.01=0. Both original positive inputs have defined NONE status. No caller catches arithmetic exceptions.",
+      "expected_trace": "Selected liquidation golden/plug-back test -> _estimate -> liquidation_price -> _root -> numerator/denominator -> fractions division atzero. Must pin the exact inverse1x case; other failures/types are not automatically approved.",
+      "not_private_or_setup": "Native public liquidation_price goldens; denominatorzero is intentional valid1x short condition, not fabricated invalid arguments.",
+      "currently_strict_qualified": false,
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "mutant_sha256": "73b1c4451d91fc7a258b77ac2adf03b33fa578ad79edc926cfadc54445a4422b",
+      "selectors": [
+        "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples",
+        "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin"
+      ]
+    },
+    {
+      "id": "R7.R7-O9",
+      "kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "trader_domain.risk_book.BookError",
+      "native_operation": "book_exposures position with valid crossed stop -> Exposure construction",
+      "cause": "Changing move<=0 to==0 makes stop101 at reference100 count negative long loss; one_row taker default0 leaves negative risk. Native Exposure.__post_init__ rejects negative risk before named row.risk assertions. None/stop100 cases are unchanged.",
+      "expected_trace": "test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed] -> one_row -> book_exposures -> native position exposure -> Exposure.__post_init__ -> _not_negative(risk) BookError CALC_FAILURE.",
+      "not_private_or_setup": "Public book valuation on actual held position fixture with nonloss-side stop; expected fallback stress risk150, not a manually malformed Exposure.",
+      "currently_strict_qualified": false,
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "mutant_sha256": "5c157717d8964c8b33e76c6e20ca35bd54daea134726c8b7605c9feabe116946",
+      "selectors": [
+        "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move"
+      ]
+    },
+    {
+      "id": "R8.R8-M71",
+      "kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "trader_domain.risk_state.StateError",
+      "native_operation": "evaluate_trips at zero-equity corrected midnight",
+      "cause": "Original zero day-start NAV returns Fraction1 to keep exhaustedbookblocked. Mutant directly raises StateError(zero day-start NAV); evaluate_trips does not catch it, so named midnight assertions are not reached.",
+      "expected_trace": "test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero -> evaluate_trips -> DayLedger.loss -> exact zero day-start NAV StateError.",
+      "not_private_or_setup": "Real zero-equity state transition admitted by native model; no altered caller/fixture or invalid division domain manufactured.",
+      "currently_strict_qualified": false,
+      "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "mutant_sha256": "08e1e6206f0f764daf44424bc85a6e2e287aa9b62b3efcc8c3fe2a6b265b14ad",
+      "selectors": [
+        "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero"
+      ]
+    },
+    {
+      "id": "R8.R8-M72",
+      "kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "pydantic_core._pydantic_core.ValidationError (exact runtime-qualified identity to verify)",
+      "native_operation": "NavLedger.flow on allowed withdrawal preserving NAV",
+      "cause": "Adding reference_capital gt0 rejects zero/negative reference capital produced by a valid withdrawal of prior profits. flow calls self.model_validate before returning, so named NAV/reference equality assertions are not reached.",
+      "expected_trace": "test_withdrawn_profits_may_make_reference_capital_nonpositive -> NavLedger.flow -> self.model_validate; exact validation location reference_capital and greater_than0. No other validation failure qualifies.",
+      "not_private_or_setup": "Public NAV cashflow contract with valid remainingequity; not an arbitrary inconsistent dataclass constructor.",
+      "currently_strict_qualified": false,
+      "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "mutant_sha256": "9064580d78c14fc81d50d5bbbfbe36edfdaffa2100bb5c78206ab65ead098c23",
+      "selectors": [
+        "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive"
+      ]
+    }
+  ],
+  "CTX4_note": "Existing CTX1..4 decimal.Inexact call witnesses are separate explicit per-row candidates for root review using their real exact numeric trap oracle. This proposal does not grant them credit, execute them, alter tests or treat arbitrary decimal exceptions as kills.",
+  "native_validation": "Not performed; source-only proposal must be approved and small exact native controls validated before operational use.",
+  "new_kill_credit": 0,
+  "phase_acceptance": false
+}

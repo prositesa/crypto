@@ -1,0 +1,42 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+   "kind": "failed",
+   "fingerprint": "3810e9c25cc8045e15cb61533d80040c1d1da50fc13832896c3ea47801dc6347",
+   "lines": [
+    "E       Failed: DID NOT RAISE InvalidCommit"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]",
+   "kind": "failed",
+   "fingerprint": "3810e9c25cc8045e15cb61533d80040c1d1da50fc13832896c3ea47801dc6347",
+   "lines": [
+    "E       Failed: DID NOT RAISE InvalidCommit"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[DISPATCH]",
+   "kind": "failed",
+   "fingerprint": "6ae959ee4ecbe0af9e00822de4ced60db311c048313b67750a58a4fec6bf0728",
+   "lines": [
+    "E       Failed: DID NOT RAISE ReservationInputError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[FILL]",
+   "kind": "failed",
+   "fingerprint": "6ae959ee4ecbe0af9e00822de4ced60db311c048313b67750a58a4fec6bf0728",
+   "lines": [
+    "E       Failed: DID NOT RAISE ReservationInputError"
+   ]
+  }
+ ],
+ "skips": {}
+}

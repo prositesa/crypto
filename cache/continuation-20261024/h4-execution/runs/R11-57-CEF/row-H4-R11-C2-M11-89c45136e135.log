@@ -1,0 +1,101 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger ________
+
+value = ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=3, items=(ReservationItem(spec=ReservationSpec(original=Res...dence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')), expired_at_ns=None, conflicts=()),))
+
+    def _ledger(value: ReservationLedger) -> ReservationLedger:
+        if type(value) is not ReservationLedger:
+            raise InvalidCommit("exact book ledger required")
+        try:
+            # Revalidate every original event/witness, including H1's arithmetic
+            # bound, before any constructor could normalize its native quantity.
+>           ReservationLedger(value.book, value.revision, value.items)
+
+src/trader/risk/memory_store.py:530: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_reservations.py:208: in __post_init__
+    _validate_ledger(self)
+src/trader_domain/risk_reservations.py:536: in _validate_ledger
+    _validate_item(item)
+src/trader_domain/risk_reservations.py:480: in _validate_item
+    _validate_item_events(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='memory-1', intent_id='ti_4KQBMG7VSVV557K...evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')), expired_at_ns=None, conflicts=())
+
+    def _validate_item_events(value: ReservationItem) -> None:
+        keys: set[tuple[ReservationEventKind, str]] = set()
+        terminal = None
+        for index, event in enumerate(value.events):
+            _validate_event(event)
+            if event.binding != value.binding or (
+                index == 0 and event.kind is not ReservationEventKind.DISPATCH
+            ):
+>               raise ReservationInputError("accepted event has no matching prior dispatch")
+E               trader_domain.risk_reservations.ReservationInputError: accepted event has no matching prior dispatch
+
+src/trader_domain/risk_reservations.py:509: ReservationInputError
+
+The above exception was the direct cause of the following exception:
+
+    def test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger() -> None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+        part = Fill(identity, _fact(original, FILL, "part", Fraction(1, 4)))
+        _apply(repo, part)
+        stored = _snapshot(repo)
+        retry = _apply(repo, part)
+        assert retry.duplicate
+        assert retry.ledger == stored.ledger
+        answer = retry.ledger.items[0]
+        returned = answer.events[-1].units
+        assert returned is not None
+        assert answer.binding is not None
+        object.__setattr__(returned, "_denominator", 8)
+        object.__setattr__(answer.binding, "client_order_id", "answer-mutated")
+>       assert _snapshot(repo) == stored
+               ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_memory_store.py:1408: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_memory_store.py:120: in _snapshot
+    result = repo.read(book)
+             ^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1624: in read
+    _ledger(current.ledger),
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=3, items=(ReservationItem(spec=ReservationSpec(original=Res...dence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')), expired_at_ns=None, conflicts=()),))
+
+    def _ledger(value: ReservationLedger) -> ReservationLedger:
+        if type(value) is not ReservationLedger:
+            raise InvalidCommit("exact book ledger required")
+        try:
+            # Revalidate every original event/witness, including H1's arithmetic
+            # bound, before any constructor could normalize its native quantity.
+            ReservationLedger(value.book, value.revision, value.items)
+            return ReservationLedger(
+                value.book,
+                value.revision,
+                tuple(
+                    ReservationItem(
+                        _spec(item.spec),
+                        None if item.binding is None else _binding(item.binding),
+                        tuple(_event(event) for event in item.events),
+                        item.expired_at_ns,
+                        tuple(_conflict(conflict) for conflict in item.conflicts),
+                    )
+                    for item in value.items
+                ),
+            )
+        except (ValueError, TypeError, AttributeError) as exc:
+>           raise InvalidCommit("invalid original H1 ledger") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid original H1 ledger
+
+src/trader/risk/memory_store.py:546: InvalidCommit
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger
+1 failed in 1.25s

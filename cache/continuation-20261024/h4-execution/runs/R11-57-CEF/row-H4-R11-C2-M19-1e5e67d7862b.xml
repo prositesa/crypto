@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="3.000" timestamp="2026-10-24T07:31:56.363308+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_memory_store" name="test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking" time="0.928"><failure message="AssertionError: assert () == (ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.QUANTITY_CONFLICT: 'QUANTITY_CONFLICT'&gt;, event=ReservationEvent(kind=&lt;ReservationEventKind.FILL: 'FILL'&gt;, event_id='too-much', binding=OrderBinding(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), trade_ref=None, client_order_id='memory-order'), units=Fraction(2, 1), evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=1),)&#10;  &#10;  Right contains one more item: ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.QUANTITY_CONFLICT: 'QUANTITY_CONFLICT'&gt;, eve...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=1)&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ReservationConflict(&#10;  -         reservation_id='memory-1',&#10;  -         code=&lt;ReservationFaultCode.QUANTITY_CONFLICT: 'QUANTITY_CONFLICT'&gt;,&#10;  -         event=ReservationEvent(&#10;  -                   kind=&lt;ReservationEventKind.FILL: 'FILL'&gt;,&#10;  -                   event_id='too-much',&#10;  -                   binding=OrderBinding(&#10;  -                               book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -                               key=InstrumentKey(&#10;  -                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -                                       symbol='BTCUSDT',&#10;  -                                   ),&#10;  -                               trade_ref=None,&#10;  -                               client_order_id='memory-order',&#10;  -                           ),&#10;  -                   units=Fraction(2, 1),&#10;  -                   evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',&#10;  -               ),&#10;  -         proposed_spec=None,&#10;  -         witnessed_lower_bound=None,&#10;  -         accepted_prefix_count=1,&#10;  -     ),&#10;  - )">def test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking() -&gt; None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+        too_much = Fill(identity, _fact(original, FILL, "too-much", Fraction(2)))
+        faulted = _apply(repo, too_much)
+        assert not faulted.duplicate
+        assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.QUANTITY_CONFLICT]
+        assert faulted.after.revision == faulted.before.revision + 1
+        stored = _snapshot(repo)
+        projection = reservation_views(stored.ledger)
+        assert projection.views[0].quantity == original.quantity
+        assert projection.conflict_ids == (identity,)
+        assert projection.blocks_new_increases
+        retry = _apply(repo, too_much)
+        assert retry.duplicate
+        assert retry.before == retry.after == faulted.after
+&gt;       assert retry.faults == faulted.faults  # a retried contradiction still says: never send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert () == (ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.QUANTITY_CONFLICT: 'QUANTITY_CONFLICT'&gt;, event=ReservationEvent(kind=&lt;ReservationEventKind.FILL: 'FILL'&gt;, event_id='too-much', binding=OrderBinding(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), trade_ref=None, client_order_id='memory-order'), units=Fraction(2, 1), evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=1),)
+E         
+E         Right contains one more item: ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.QUANTITY_CONFLICT: 'QUANTITY_CONFLICT'&gt;, eve...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=1)
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     ReservationConflict(
+E         -         reservation_id='memory-1',
+E         -         code=&lt;ReservationFaultCode.QUANTITY_CONFLICT: 'QUANTITY_CONFLICT'&gt;,
+E         -         event=ReservationEvent(
+E         -                   kind=&lt;ReservationEventKind.FILL: 'FILL'&gt;,
+E         -                   event_id='too-much',
+E         -                   binding=OrderBinding(
+E         -                               book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -                               key=InstrumentKey(
+E         -                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E         -                                       symbol='BTCUSDT',
+E         -                                   ),
+E         -                               trade_ref=None,
+E         -                               client_order_id='memory-order',
+E         -                           ),
+E         -                   units=Fraction(2, 1),
+E         -                   evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+E         -               ),
+E         -         proposed_spec=None,
+E         -         witnessed_lower_bound=None,
+E         -         accepted_prefix_count=1,
+E         -     ),
+E         - )
+
+tests/unit/risk/test_memory_store.py:1208: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]" time="0.836"><failure message="AssertionError: assert () == (ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, event=ReservationEvent(kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;, event_id='late', binding=OrderBinding(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), trade_ref=None, client_order_id='memory-order'), units=None, evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0),)&#10;  &#10;  Right contains one more item: ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, e...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0)&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ReservationConflict(&#10;  -         reservation_id='memory-1',&#10;  -         code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;,&#10;  -         event=ReservationEvent(&#10;  -                   kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;,&#10;  -                   event_id='late',&#10;  -                   binding=OrderBinding(&#10;  -                               book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -                               key=InstrumentKey(&#10;  -                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -                                       symbol='BTCUSDT',&#10;  -                                   ),&#10;  -                               trade_ref=None,&#10;  -                               client_order_id='memory-order',&#10;  -                           ),&#10;  -                   units=None,&#10;  -                   evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',&#10;  -               ),&#10;  -         proposed_spec=None,&#10;  -         witnessed_lower_bound=None,&#10;  -         accepted_prefix_count=0,&#10;  -     ),&#10;  - )">tombstone = 'expired'
+
+    @pytest.mark.parametrize("tombstone", ["expired", "revoked"])
+    def test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault(
+        tombstone: str,
+    ) -&gt; None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        start = _snapshot(repo)
+        if tombstone == "expired":
+            expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+            assert isinstance(expired, LifecycleApplied)
+        else:
+            _apply(repo, Revoke(identity, original.valid_until_utc_ns - 1))
+        released = _snapshot(repo)
+        assert released.cash_holds == ()
+        late = Dispatch(identity, _fact(original, DISPATCH, "late"))  # it may have been sent
+        faulted = _apply(repo, late)
+        assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.LIFECYCLE_CONFLICT]
+        revived = _snapshot(repo)
+        assert revived.ledger.items[0].phase is ReservationPhase.UNKNOWN
+        assert revived.cash_holds == start.cash_holds != ()  # the released hold is charged again
+        projection = reservation_views(revived.ledger)
+        assert projection.views[0].quantity == original.quantity
+        assert projection.views[0].margin == original.margin
+        assert projection.conflict_ids == (identity,)
+        assert projection.blocks_new_increases
+        for stamp in (revived.stamp, released.stamp):  # an exact retry, also with its old stamp
+            retry = repo.apply_lifecycle(RiskBook.PAPER, stamp, late)
+            assert isinstance(retry, LifecycleApplied)
+            assert retry.duplicate
+            assert retry.before == retry.after == revived.stamp
+&gt;           assert retry.faults == faulted.faults  # never a fault-free answer to send on
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert () == (ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, event=ReservationEvent(kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;, event_id='late', binding=OrderBinding(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), trade_ref=None, client_order_id='memory-order'), units=None, evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0),)
+E             
+E             Right contains one more item: ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, e...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0)
+E             
+E             Full diff:
+E             + ()
+E             - (
+E             -     ReservationConflict(
+E             -         reservation_id='memory-1',
+E             -         code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;,
+E             -         event=ReservationEvent(
+E             -                   kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;,
+E             -                   event_id='late',
+E             -                   binding=OrderBinding(
+E             -                               book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E             -                               key=InstrumentKey(
+E             -                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E             -                                       symbol='BTCUSDT',
+E             -                                   ),
+E             -                               trade_ref=None,
+E             -                               client_order_id='memory-order',
+E             -                           ),
+E             -                   units=None,
+E             -                   evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+E             -               ),
+E             -         proposed_spec=None,
+E             -         witnessed_lower_bound=None,
+E             -         accepted_prefix_count=0,
+E             -     ),
+E             - )
+
+tests/unit/risk/test_memory_store.py:1256: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]" time="0.814"><failure message="AssertionError: assert () == (ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, event=ReservationEvent(kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;, event_id='late', binding=OrderBinding(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), trade_ref=None, client_order_id='memory-order'), units=None, evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0),)&#10;  &#10;  Right contains one more item: ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, e...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0)&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     ReservationConflict(&#10;  -         reservation_id='memory-1',&#10;  -         code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;,&#10;  -         event=ReservationEvent(&#10;  -                   kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;,&#10;  -                   event_id='late',&#10;  -                   binding=OrderBinding(&#10;  -                               book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -                               key=InstrumentKey(&#10;  -                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -                                       symbol='BTCUSDT',&#10;  -                                   ),&#10;  -                               trade_ref=None,&#10;  -                               client_order_id='memory-order',&#10;  -                           ),&#10;  -                   units=None,&#10;  -                   evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',&#10;  -               ),&#10;  -         proposed_spec=None,&#10;  -         witnessed_lower_bound=None,&#10;  -         accepted_prefix_count=0,&#10;  -     ),&#10;  - )">tombstone = 'revoked'
+
+    @pytest.mark.parametrize("tombstone", ["expired", "revoked"])
+    def test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault(
+        tombstone: str,
+    ) -&gt; None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        start = _snapshot(repo)
+        if tombstone == "expired":
+            expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+            assert isinstance(expired, LifecycleApplied)
+        else:
+            _apply(repo, Revoke(identity, original.valid_until_utc_ns - 1))
+        released = _snapshot(repo)
+        assert released.cash_holds == ()
+        late = Dispatch(identity, _fact(original, DISPATCH, "late"))  # it may have been sent
+        faulted = _apply(repo, late)
+        assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.LIFECYCLE_CONFLICT]
+        revived = _snapshot(repo)
+        assert revived.ledger.items[0].phase is ReservationPhase.UNKNOWN
+        assert revived.cash_holds == start.cash_holds != ()  # the released hold is charged again
+        projection = reservation_views(revived.ledger)
+        assert projection.views[0].quantity == original.quantity
+        assert projection.views[0].margin == original.margin
+        assert projection.conflict_ids == (identity,)
+        assert projection.blocks_new_increases
+        for stamp in (revived.stamp, released.stamp):  # an exact retry, also with its old stamp
+            retry = repo.apply_lifecycle(RiskBook.PAPER, stamp, late)
+            assert isinstance(retry, LifecycleApplied)
+            assert retry.duplicate
+            assert retry.before == retry.after == revived.stamp
+&gt;           assert retry.faults == faulted.faults  # never a fault-free answer to send on
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert () == (ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, event=ReservationEvent(kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;, event_id='late', binding=OrderBinding(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), trade_ref=None, client_order_id='memory-order'), units=None, evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0),)
+E             
+E             Right contains one more item: ReservationConflict(reservation_id='memory-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, e...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=0)
+E             
+E             Full diff:
+E             + ()
+E             - (
+E             -     ReservationConflict(
+E             -         reservation_id='memory-1',
+E             -         code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;,
+E             -         event=ReservationEvent(
+E             -                   kind=&lt;ReservationEventKind.DISPATCH: 'DISPATCH'&gt;,
+E             -                   event_id='late',
+E             -                   binding=OrderBinding(
+E             -                               book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E             -                               key=InstrumentKey(
+E             -                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E             -                                       symbol='BTCUSDT',
+E             -                                   ),
+E             -                               trade_ref=None,
+E             -                               client_order_id='memory-order',
+E             -                           ),
+E             -                   units=None,
+E             -                   evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+E             -               ),
+E             -         proposed_spec=None,
+E             -         witnessed_lower_bound=None,
+E             -         accepted_prefix_count=0,
+E             -     ),
+E             - )
+
+tests/unit/risk/test_memory_store.py:1256: AssertionError</failure></testcase></testsuite></testsuites>

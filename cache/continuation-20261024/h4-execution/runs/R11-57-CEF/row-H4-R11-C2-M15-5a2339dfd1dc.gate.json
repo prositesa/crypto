@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_memory_store.py::test_lifecycle_cas_reports_the_root_that_won_the_race",
+   "kind": "failed",
+   "fingerprint": "62a8b5d5f75b8481280cd522ac792cd76b691a06d7735ec43cf3b6c72ef74df8",
+   "lines": [
+    "E       AssertionError: assert AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2') == AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='1f199a70d7669a93a5c87ccf635e00e6d63cc4b25eb341f84b5248fc5f033c1b')",
+    "E",
+    "E         Matching attributes:",
+    "E         ['book', 'revision']",
+    "E         Differing attributes:",
+    "E         ['audit_head']",
+    "E",
+    "E         Drill down into differing attribute audit_head:",
+    "E           audit_head: 'a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2' != '1f199a70d7669a93a5c87ccf635e00e6d63cc4b25eb341f84b5248fc5f033c1b'",
+    "E           - 1f199a70d7669a93a5c87ccf635e00e6d63cc4b25eb341f84b5248fc5f033c1b",
+    "E           + a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2"
+   ]
+  }
+ ],
+ "skips": {}
+}

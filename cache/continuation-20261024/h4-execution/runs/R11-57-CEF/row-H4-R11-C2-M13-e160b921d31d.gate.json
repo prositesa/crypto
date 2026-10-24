@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]",
+   "kind": "failed",
+   "fingerprint": "1df5f0505c77694ee6dd01706429509ed20fc0a56e7d7679fb9d0a41aa6e4d0f",
+   "lines": [
+    "E               trader_domain.risk_reservations.ReservationInputError: accepted event has no matching prior dispatch",
+    "E           trader.risk.memory_store.InvalidCommit: invalid original H1 ledger"
+   ]
+  }
+ ],
+ "skips": {}
+}

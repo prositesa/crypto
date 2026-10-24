@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.209" timestamp="2026-10-24T07:31:32.241544+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_memory_store" name="test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]" time="0.808"><failure message="trader.risk.memory_store.InvalidCommit: invalid original H1 ledger">value = ReservationLedger(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=3, items=(ReservationItem(spec=ReservationSpec(original=Res...dence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')), expired_at_ns=None, conflicts=()),))
+
+    def _ledger(value: ReservationLedger) -&gt; ReservationLedger:
+        if type(value) is not ReservationLedger:
+            raise InvalidCommit("exact book ledger required")
+        try:
+            # Revalidate every original event/witness, including H1's arithmetic
+            # bound, before any constructor could normalize its native quantity.
+&gt;           ReservationLedger(value.book, value.revision, value.items)
+
+src/trader/risk/memory_store.py:530: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_reservations.py:208: in __post_init__
+    _validate_ledger(self)
+src/trader_domain/risk_reservations.py:536: in _validate_ledger
+    _validate_item(item)
+src/trader_domain/risk_reservations.py:480: in _validate_item
+    _validate_item_events(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='memory-1', intent_id='ti_4KQBMG7VSVV557K...evidence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')), expired_at_ns=None, conflicts=())
+
+    def _validate_item_events(value: ReservationItem) -&gt; None:
+        keys: set[tuple[ReservationEventKind, str]] = set()
+        terminal = None
+        for index, event in enumerate(value.events):
+            _validate_event(event)
+            if event.binding != value.binding or (
+                index == 0 and event.kind is not ReservationEventKind.DISPATCH
+            ):
+&gt;               raise ReservationInputError("accepted event has no matching prior dispatch")
+E               trader_domain.risk_reservations.ReservationInputError: accepted event has no matching prior dispatch
+
+src/trader_domain/risk_reservations.py:509: ReservationInputError
+
+The above exception was the direct cause of the following exception:
+
+kind = 'terminal'
+
+    @pytest.mark.parametrize("kind", ["dispatch", "fill", "unknown", "terminal"])
+    def test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger(kind: str) -&gt; None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        units = Fraction(1, 4)
+        if kind == "dispatch":
+            event = _fact(original, DISPATCH, "send")
+            supplied: LifecycleEvent = Dispatch(identity, event)
+        else:
+            _apply(repo, Dispatch(identity, _fact(original, DISPATCH, "send")))
+            if kind == "fill":
+                event = _fact(original, FILL, "fact", units)
+                supplied = Fill(identity, event)
+            elif kind == "unknown":
+                event = _fact(original, UNKNOWN, "fact")
+                supplied = Unknown(identity, event)
+            else:
+                event = _fact(original, TERMINAL, "fact", units)
+                supplied = Terminal(identity, event)
+        applied = _apply(repo, supplied)
+        stored = _snapshot(repo)
+        for graph in (event, applied.ledger.items[0].events[-1]):  # the caller's, then the answer's
+            object.__setattr__(graph, "event_id", "graph-mutated")
+            object.__setattr__(graph.binding, "client_order_id", "graph-mutated")
+            if graph.units is not None:
+                object.__setattr__(graph.units, "_numerator", 3)
+&gt;       assert _snapshot(repo) == stored
+               ^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_memory_store.py:1384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_memory_store.py:120: in _snapshot
+    result = repo.read(book)
+             ^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1624: in read
+    _ledger(current.ledger),
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = ReservationLedger(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=3, items=(ReservationItem(spec=ReservationSpec(original=Res...dence_sha256='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')), expired_at_ns=None, conflicts=()),))
+
+    def _ledger(value: ReservationLedger) -&gt; ReservationLedger:
+        if type(value) is not ReservationLedger:
+            raise InvalidCommit("exact book ledger required")
+        try:
+            # Revalidate every original event/witness, including H1's arithmetic
+            # bound, before any constructor could normalize its native quantity.
+            ReservationLedger(value.book, value.revision, value.items)
+            return ReservationLedger(
+                value.book,
+                value.revision,
+                tuple(
+                    ReservationItem(
+                        _spec(item.spec),
+                        None if item.binding is None else _binding(item.binding),
+                        tuple(_event(event) for event in item.events),
+                        item.expired_at_ns,
+                        tuple(_conflict(conflict) for conflict in item.conflicts),
+                    )
+                    for item in value.items
+                ),
+            )
+        except (ValueError, TypeError, AttributeError) as exc:
+&gt;           raise InvalidCommit("invalid original H1 ledger") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid original H1 ledger
+
+src/trader/risk/memory_store.py:546: InvalidCommit</failure></testcase></testsuite></testsuites>

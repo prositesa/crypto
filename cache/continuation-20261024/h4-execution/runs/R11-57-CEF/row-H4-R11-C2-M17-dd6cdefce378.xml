@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.129" timestamp="2026-10-24T07:31:47.390128+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_memory_store" name="test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]" time="0.907"><failure message="AssertionError: assert () == (CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2')),)&#10;  &#10;  Right contains one more item: CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2'...nue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2'))&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     CashHoldView(&#10;  -         reservation_id='memory-1',&#10;  -         record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2',&#10;  -         context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21',&#10;  -         release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',&#10;  -         paying_pool=PayingPool(&#10;  -                         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -                         venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -                         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -                         asset='USDT',&#10;  -                     ),&#10;  -         native_amount=Decimal('1E+2'),&#10;  -     ),&#10;  - )">tombstone = 'expired'
+
+    @pytest.mark.parametrize("tombstone", ["expired", "revoked"])
+    def test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault(
+        tombstone: str,
+    ) -&gt; None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        start = _snapshot(repo)
+        if tombstone == "expired":
+            expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+            assert isinstance(expired, LifecycleApplied)
+        else:
+            _apply(repo, Revoke(identity, original.valid_until_utc_ns - 1))
+        released = _snapshot(repo)
+        assert released.cash_holds == ()
+        late = Dispatch(identity, _fact(original, DISPATCH, "late"))  # it may have been sent
+        faulted = _apply(repo, late)
+        assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.LIFECYCLE_CONFLICT]
+        revived = _snapshot(repo)
+        assert revived.ledger.items[0].phase is ReservationPhase.UNKNOWN
+&gt;       assert revived.cash_holds == start.cash_holds != ()  # the released hold is charged again
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert () == (CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2')),)
+E         
+E         Right contains one more item: CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2'...nue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2'))
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     CashHoldView(
+E         -         reservation_id='memory-1',
+E         -         record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2',
+E         -         context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21',
+E         -         release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+E         -         paying_pool=PayingPool(
+E         -                         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -                         venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -                         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E         -                         asset='USDT',
+E         -                     ),
+E         -         native_amount=Decimal('1E+2'),
+E         -     ),
+E         - )
+
+tests/unit/risk/test_memory_store.py:1245: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]" time="0.880"><failure message="AssertionError: assert () == (CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2')),)&#10;  &#10;  Right contains one more item: CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2'...nue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2'))&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     CashHoldView(&#10;  -         reservation_id='memory-1',&#10;  -         record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2',&#10;  -         context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21',&#10;  -         release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',&#10;  -         paying_pool=PayingPool(&#10;  -                         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  -                         venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -                         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -                         asset='USDT',&#10;  -                     ),&#10;  -         native_amount=Decimal('1E+2'),&#10;  -     ),&#10;  - )">tombstone = 'revoked'
+
+    @pytest.mark.parametrize("tombstone", ["expired", "revoked"])
+    def test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault(
+        tombstone: str,
+    ) -&gt; None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        start = _snapshot(repo)
+        if tombstone == "expired":
+            expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+            assert isinstance(expired, LifecycleApplied)
+        else:
+            _apply(repo, Revoke(identity, original.valid_until_utc_ns - 1))
+        released = _snapshot(repo)
+        assert released.cash_holds == ()
+        late = Dispatch(identity, _fact(original, DISPATCH, "late"))  # it may have been sent
+        faulted = _apply(repo, late)
+        assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.LIFECYCLE_CONFLICT]
+        revived = _snapshot(repo)
+        assert revived.ledger.items[0].phase is ReservationPhase.UNKNOWN
+&gt;       assert revived.cash_holds == start.cash_holds != ()  # the released hold is charged again
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert () == (CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2')),)
+E         
+E         Right contains one more item: CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2'...nue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('1E+2'))
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     CashHoldView(
+E         -         reservation_id='memory-1',
+E         -         record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2',
+E         -         context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21',
+E         -         release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+E         -         paying_pool=PayingPool(
+E         -                         book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         -                         venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -                         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E         -                         asset='USDT',
+E         -                     ),
+E         -         native_amount=Decimal('1E+2'),
+E         -     ),
+E         - )
+
+tests/unit/risk/test_memory_store.py:1245: AssertionError</failure></testcase></testsuite></testsuites>

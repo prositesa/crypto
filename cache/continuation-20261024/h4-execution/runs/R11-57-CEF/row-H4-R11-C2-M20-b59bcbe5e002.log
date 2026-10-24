@@ -1,0 +1,146 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired] _
+
+tombstone = 'expired'
+
+    @pytest.mark.parametrize("tombstone", ["expired", "revoked"])
+    def test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault(
+        tombstone: str,
+    ) -> None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        start = _snapshot(repo)
+        if tombstone == "expired":
+            expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+            assert isinstance(expired, LifecycleApplied)
+        else:
+            _apply(repo, Revoke(identity, original.valid_until_utc_ns - 1))
+        released = _snapshot(repo)
+        assert released.cash_holds == ()
+        late = Dispatch(identity, _fact(original, DISPATCH, "late"))  # it may have been sent
+        faulted = _apply(repo, late)
+        assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.LIFECYCLE_CONFLICT]
+        revived = _snapshot(repo)
+        assert revived.ledger.items[0].phase is ReservationPhase.UNKNOWN
+        assert revived.cash_holds == start.cash_holds != ()  # the released hold is charged again
+        projection = reservation_views(revived.ledger)
+        assert projection.views[0].quantity == original.quantity
+        assert projection.views[0].margin == original.margin
+        assert projection.conflict_ids == (identity,)
+        assert projection.blocks_new_increases
+        for stamp in (revived.stamp, released.stamp):  # an exact retry, also with its old stamp
+            retry = repo.apply_lifecycle(RiskBook.PAPER, stamp, late)
+            assert isinstance(retry, LifecycleApplied)
+            assert retry.duplicate
+            assert retry.before == retry.after == revived.stamp
+            assert retry.faults == faulted.faults  # never a fault-free answer to send on
+>       with pytest.raises(InvalidCommit, match="never-dispatched RESERVED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/risk/test_memory_store.py:1257: Failed
+_ test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked] _
+
+tombstone = 'revoked'
+
+    @pytest.mark.parametrize("tombstone", ["expired", "revoked"])
+    def test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault(
+        tombstone: str,
+    ) -> None:
+        repo, original = _committed()
+        identity = original.reservation_id
+        start = _snapshot(repo)
+        if tombstone == "expired":
+            expired = repo.expire_due(RiskBook.PAPER, original.valid_until_utc_ns)
+            assert isinstance(expired, LifecycleApplied)
+        else:
+            _apply(repo, Revoke(identity, original.valid_until_utc_ns - 1))
+        released = _snapshot(repo)
+        assert released.cash_holds == ()
+        late = Dispatch(identity, _fact(original, DISPATCH, "late"))  # it may have been sent
+        faulted = _apply(repo, late)
+        assert [fault.code for fault in faulted.faults] == [ReservationFaultCode.LIFECYCLE_CONFLICT]
+        revived = _snapshot(repo)
+        assert revived.ledger.items[0].phase is ReservationPhase.UNKNOWN
+        assert revived.cash_holds == start.cash_holds != ()  # the released hold is charged again
+        projection = reservation_views(revived.ledger)
+        assert projection.views[0].quantity == original.quantity
+        assert projection.views[0].margin == original.margin
+        assert projection.conflict_ids == (identity,)
+        assert projection.blocks_new_increases
+        for stamp in (revived.stamp, released.stamp):  # an exact retry, also with its old stamp
+            retry = repo.apply_lifecycle(RiskBook.PAPER, stamp, late)
+            assert isinstance(retry, LifecycleApplied)
+            assert retry.duplicate
+            assert retry.before == retry.after == revived.stamp
+            assert retry.faults == faulted.faults  # never a fault-free answer to send on
+>       with pytest.raises(InvalidCommit, match="never-dispatched RESERVED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/risk/test_memory_store.py:1257: Failed
+____ test_late_fact_after_revoke_holds_the_whole_commitment_again[DISPATCH] ____
+
+kind = <ReservationEventKind.DISPATCH: 'DISPATCH'>
+
+    @pytest.mark.parametrize("kind", [ReservationEventKind.DISPATCH, ReservationEventKind.FILL])
+    def test_late_fact_after_revoke_holds_the_whole_commitment_again(
+        kind: ReservationEventKind,
+    ) -> None:
+        spec = _spec()
+        revoked = revoke(
+            _reserved(spec), spec.original.reservation_id, spec.original.valid_until_utc_ns - 1
+        ).ledger
+        units = Fraction(1, 4) if kind is ReservationEventKind.FILL else None
+        operation = mark_dispatched if kind is ReservationEventKind.DISPATCH else apply_fill
+        late = operation(revoked, spec.original.reservation_id, _event(spec, kind, "late", units))
+        assert late.faults[0].code is ReservationFaultCode.LIFECYCLE_CONFLICT
+        assert late.ledger.items[0].phase is ReservationPhase.UNKNOWN
+        projection = reservation_views(late.ledger)
+        assert projection.views[0].quantity == D("1.25")
+        assert projection.views[0].margin == D("100.25")
+        assert projection.blocks_new_increases
+        assert projection.conflict_ids == (spec.original.reservation_id,)
+        # A revived tombstone may have been sent: a recheck retry is refused, never
+        # told that its revoke succeeded.
+>       with pytest.raises(ReservationInputError, match="never-dispatched RESERVED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ReservationInputError
+
+tests/unit/risk/test_reservations.py:629: Failed
+______ test_late_fact_after_revoke_holds_the_whole_commitment_again[FILL] ______
+
+kind = <ReservationEventKind.FILL: 'FILL'>
+
+    @pytest.mark.parametrize("kind", [ReservationEventKind.DISPATCH, ReservationEventKind.FILL])
+    def test_late_fact_after_revoke_holds_the_whole_commitment_again(
+        kind: ReservationEventKind,
+    ) -> None:
+        spec = _spec()
+        revoked = revoke(
+            _reserved(spec), spec.original.reservation_id, spec.original.valid_until_utc_ns - 1
+        ).ledger
+        units = Fraction(1, 4) if kind is ReservationEventKind.FILL else None
+        operation = mark_dispatched if kind is ReservationEventKind.DISPATCH else apply_fill
+        late = operation(revoked, spec.original.reservation_id, _event(spec, kind, "late", units))
+        assert late.faults[0].code is ReservationFaultCode.LIFECYCLE_CONFLICT
+        assert late.ledger.items[0].phase is ReservationPhase.UNKNOWN
+        projection = reservation_views(late.ledger)
+        assert projection.views[0].quantity == D("1.25")
+        assert projection.views[0].margin == D("100.25")
+        assert projection.blocks_new_increases
+        assert projection.conflict_ids == (spec.original.reservation_id,)
+        # A revived tombstone may have been sent: a recheck retry is refused, never
+        # told that its revoke succeeded.
+>       with pytest.raises(ReservationInputError, match="never-dispatched RESERVED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ReservationInputError
+
+tests/unit/risk/test_reservations.py:629: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]
+FAILED tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]
+FAILED tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[DISPATCH]
+FAILED tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[FILL]
+4 failed in 2.58s

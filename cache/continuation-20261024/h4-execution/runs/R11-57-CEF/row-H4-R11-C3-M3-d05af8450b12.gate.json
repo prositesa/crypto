@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one",
+   "kind": "failed",
+   "fingerprint": "3e666de12c1d8e950be6390f672572331bc6d3dc3bf2631b297ed10805650c8d",
+   "lines": [
+    "E       Failed: DID NOT RAISE PaperGuardUnavailable"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

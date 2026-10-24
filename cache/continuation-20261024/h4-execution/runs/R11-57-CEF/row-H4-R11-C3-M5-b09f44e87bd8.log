@@ -1,0 +1,49 @@
+F.F..                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book _
+
+    def test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book() -> None:
+        world = pending_world(static=(_usd_row(), _coin_row()))
+        owner = world.owner
+        assert owner.account(RiskBook.PAPER, VenueId.BINANCE) is None
+        receipt = world.initialize().receipt
+        created = receipt.genesis.as_of_utc_ns
+        first = owner.account(RiskBook.PAPER, VenueId.BINANCE)
+>       assert first is not None
+E       assert None is not None
+
+tests/unit/risk/test_virtual_account.py:738: AssertionError
+_______ test_unusable_owned_clock_makes_the_account_unavailable[expired] _______
+
+failure = 'expired'
+
+    @pytest.mark.parametrize(
+        "failure", ["invalidated", "expired", "stepped-back", "stepped-back-within-tolerance"]
+    )
+    def test_unusable_owned_clock_makes_the_account_unavailable(failure: str) -> None:
+        world = pending_world()
+        world.initialize()
+        if failure == "invalidated":
+            world.repo.clock_source().invalidate()
+        elif failure == "expired":
+            policy = world.repo.clock_source().capture().snapshot.policy
+            world.clock.advance_ns((policy.max_sample_age_s + 1) * SECOND)
+        elif failure == "stepped-back":
+            world.clock.step_utc_ns(-SECOND)
+        else:
+            # The offset still projects, but to a moment before the genesis: never a past read.
+            world.clock.step_utc_ns(-MS)
+        root = world.repo._capture_root()
+>       assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None
+E       AssertionError: assert AccountState(as_of_utc_ns=1791620101020000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)) is None
+E        +  where AccountState(as_of_utc_ns=1791620101020000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)) = account(<RiskBook.PAPER: 'PAPER'>, <VenueId.BINANCE: 'BINANCE'>)
+E        +    where account = <trader.risk.virtual_account.VirtualAccount object at 0x798d86e78cd0>.account
+E        +      where <trader.risk.virtual_account.VirtualAccount object at 0x798d86e78cd0> = GenesisWorld(clock=<tests.unit.ctl.virtual_account_support.GenesisClock object at 0x798d86f1b750>, http=ScriptedTransport(clock=<tests.unit.ctl.virtual_account_support.GenesisClock object at 0x798d86f1b750>, uplink_ns=10000000, downlink_ns=10000000, server_offset_ns=0, latency_script=[], handlers={'/fapi/v1/time': <function ScriptedTransport.respond_time.<locals>.answer at 0x798d879e3e20>}, requests=[HttpRequest(GET https://genesis.example.invalid/fapi/v1/time params=[] headers=[])], sent_at_utc_ns=[1791619200000000000], deadlines_seen=[Deadlines(connect_ms=5000, write_ms=10000, read_ms=10000, total_ms=30000)], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x798d86f1bc50 [set]>), bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x798d86e78190>, config=VirtualAccountConfig(book=<RiskBook.PAPER: 'PAPER'>, starting_equity_usd=Decimal('10000'), origin=VirtualSeedOrigin(key='paper.starting_equity_usd', version=0, source='REGISTRY_DEFAULT', row_timestamp_utc_ns=None, actor_kind=None), static_positions=()), other=None).owner
+E        +    and   <RiskBook.PAPER: 'PAPER'> = RiskBook.PAPER
+E        +    and   <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE
+
+tests/unit/risk/test_virtual_account.py:774: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book
+FAILED tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[expired]
+2 failed, 3 passed in 0.80s

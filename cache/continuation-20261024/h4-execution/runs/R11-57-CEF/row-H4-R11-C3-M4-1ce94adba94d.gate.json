@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]",
+   "kind": "failed",
+   "fingerprint": "8103357169f1225f68dc3e310ba5dbacf1f5ca1fa1545b9464263bffde18284a",
+   "lines": [
+    "E       AssertionError: assert 1792827147888815281 <= 1792827141348345008",
+    "E        +  where 1792827147888815281 = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom",
+    "E        +  and   1792827141348345008 = AccountState(as_of_utc_ns=1792827141348345008, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True,"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+   "kind": "failed",
+   "fingerprint": "e138cbf8140d3a684fb1f9b285b980e83523091bb9bf2dc13979710ce10b64da",
+   "lines": [
+    "E       AssertionError: assert 1791619200020500000 == (1791619200020500000 + (2 * 1000000000))",
+    "E        +  where 1791619200020500000 = AccountState(as_of_utc_ns=1791619200020500000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('9250.0000'), available_balance=Decimal('8008.6000')), PoolBalance(venue=<ContractVenue.COIN_M: 'COIN_M'>, asse"
+   ]
+  }
+ ],
+ "skips": {}
+}

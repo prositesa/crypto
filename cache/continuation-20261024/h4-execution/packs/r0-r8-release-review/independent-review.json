@@ -1,0 +1,118 @@
+{
+  "status": "CLOSED_INDEPENDENT_SOURCE_RELEASE_169_STRICT_READY_5_SEMANTIC_EXCEPTION_REVIEW_32_ORIGINAL_HOLDS",
+  "issues_for_native_release": [
+    {
+      "id": "R2.R2-M6",
+      "classification": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "trader_domain.risk_intent.IntentSchemaError",
+      "reason": "Removing parse_float=Decimal feeds floats into _recorded_number; it raises float_refused, TradeIntent validation is caught/rethrown as IntentSchemaError before the sole named value assertions."
+    },
+    {
+      "id": "R4.R4-M18",
+      "classification": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "builtins.ZeroDivisionError",
+      "reason": "Changing inverse denominator>0 to>=0 executes Fraction division at exactzero. G13: Q100*CS100/EP50000 - WB0.2=0; C5:Q10*CS100/EP100000 -WB0.01=0. Both original positive inputs have defined NONE status. No caller catches arithmetic exceptions."
+    },
+    {
+      "id": "R7.R7-O9",
+      "classification": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "trader_domain.risk_book.BookError",
+      "reason": "Changing move<=0 to==0 makes stop101 at reference100 count negative long loss; one_row taker default0 leaves negative risk. Native Exposure.__post_init__ rejects negative risk before named row.risk assertions. None/stop100 cases are unchanged."
+    },
+    {
+      "id": "R8.R8-M71",
+      "classification": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "trader_domain.risk_state.StateError",
+      "reason": "Original zero day-start NAV returns Fraction1 to keep exhaustedbookblocked. Mutant directly raises StateError(zero day-start NAV); evaluate_trips does not catch it, so named midnight assertions are not reached."
+    },
+    {
+      "id": "R8.R8-M72",
+      "classification": "SEMANTIC_EXCEPTION_REVIEW",
+      "expected_exception": "pydantic_core._pydantic_core.ValidationError (exact runtime-qualified identity to verify)",
+      "reason": "Adding reference_capital gt0 rejects zero/negative reference capital produced by a valid withdrawal of prior profits. flow calls self.model_validate before returning, so named NAV/reference equality assertions are not reached."
+    }
+  ],
+  "authority": [
+    "docs/HANDOFF.md Now2026-10-24 first302 accepted and existing ROOT H4 claim",
+    "docs/spec/RULES-PRECEDENCE.md current amendments",
+    "P4PLAN339-347 named-failure mutation protocol",
+    "P4PLAN1432-1436 full H4 reapplication obligation"
+  ],
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_files": 1257,
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "input_catalogue_sha256": "122289a517b0ecb5415b914f72ae709aeda67e15922ff37c74412959c78c4ace",
+  "author_review_sha256": "e599dfe7012d302330cb3c5e4790f99a3bf680869ce30ad60820718e3281537a",
+  "all174_original_payloads_independently_verified": {
+    "tables": 9,
+    "actual_original_rows": 174,
+    "method": "Read actual original pinned9JSONtables; each origin.row_index row exactly equals preserved preparation.original_row and path/old/new literal payload. Not just author embedded metadata. R8 uses final27, not old18."
+  },
+  "current_anchor_and_oracle_review": {
+    "all206_scoped_unique_anchors": 206,
+    "eligible_original174": 174,
+    "ready_strict169": 169,
+    "semantic_call_review5": 5,
+    "original_holds32": 32,
+    "source_test_pins_unchanged043toCEF": 45,
+    "named_function_oracles_independently_ast_pinned": 206,
+    "byte_matching_original_function_transplants": 0,
+    "syntax": "Hypothetical changed strings parsed in memory with ast/tomllib only; no project imports/compiled modules/mutants/execution.",
+    "original_ast_scope_changes": "169released variants retain exact original old/new payload;24new semantic/scoped proposals among original32 remain held. No old function body overwrites currentnew native logic."
+  },
+  "manual_oracle_review_by_group": {
+    "R0": "Planted architecture/scanner/table/doc/config assertions; targetimport-sensitive8 original holds not auto-approved. Static text/metadata rows require actual scanner call assertion, never a project startup/import failure.",
+    "R1": "Native registry class/tool/range/default consistency witnesses; valid module defaults retained, bad setting values wrapped in exact expected loader exceptions/DIDNOTRAISE. No private invalid object is fabricated as a witness.",
+    "R2": "Pinned code/order/direction/record-chain/authority/schema/hash assertions; parser numeric float semantic failure M6 held for exact public-call exception policy.",
+    "R3": "Actual retained exchange listing/book fixtures, admissibility/control/freshness/field matrices. Parser row rejection itself is observed through named equality/golden/count assertions rather than an import failure. Held old semantic remaps remain separate.",
+    "R4": "Literal/documented monetary outputs, independent Fraction residual/tier/rounding comparisons, expected validation contexts and property oracles. M18 exact inverse1x denominator0 is valid-financial call exception; held under current default, not called fake/infrastructure. A17 selected fixture is mmr.6+fee.5=1.1, notzero, so its negative-denominator PRICE-vsCALC_FAILURE assertion is a valid strict candidate.",
+    "R5": "Volatility/history/closedbar/correlation/floor/CVaR/stress literal+Fraction/Hypothesis assertions. M64 quantize_ratio NaN can return quietNaN after finite guard removal and must trigger DIDNOTRAISE; numeric errors elsewhere retain native _finite_result/StatsError handling. Crash None is intentionally filtered, so crash-removal witness is wrong stress floor assertion, not TypeError.",
+    "R6": "Brakes/Kelly/timing/loss-side/leverage/inverse/held-boundary numerical oracles. R6O3 selector rename follows amended1.5ATR boundary while exact <\u2192<= payload remains original.",
+    "R7": "Signed exposure/reservation/collateral/count/net/base-equity/valuation actual book helpers and literals. O9 public wrong-side stop valuation produces exact negative native risk and BookError; held as semantic-call exception, not an invalid handcrafted Exposure.",
+    "R8": "State-machine day/latch/resume/guard/root/rebase/estimated-equity/future/time/count controls, using final27table. M71zeroNAV StateError and M72legitimate reference-capital validation are semantic call holds; all other rows static strict eligible pending actual native results."
+  },
+  "approved_selector_renames": [
+    {
+      "rows": [
+        "R5.A7",
+        "R5.A8"
+      ],
+      "reason": "Current renamed FHS test retains prior-variance fulloracle and explicit -0.99 floor assertion."
+    },
+    {
+      "rows": [
+        "R6.R6-O3"
+      ],
+      "reason": "Current renamed stop test pins legitimate later amendment1.5ATR and same strict/inclusive mutant boundary."
+    }
+  ],
+  "unapproved_variants": {
+    "original24scoped_semantic_proposals": "Preserved BLOCKED; this review does not auto-release those proposals.",
+    "original8compile_import_sensitive": "Preserved BLOCKED; no compile/import error can be counted as an assertion kill.",
+    "new5semantic_call_rows": [
+      "R2.R2-M6",
+      "R4.R4-M18",
+      "R7.R7-O9",
+      "R8.R8-M71",
+      "R8.R8-M72"
+    ]
+  },
+  "reuse_and_uniqueness": {
+    "closed302": "Read complete target edit keys only; no302 oracle/test replay. All169 proposed strict edits have distinct full(path,baseSHA,mutantSHA) and none match accepted302 exact target edits.",
+    "169distinct_complete_target_edits": 169,
+    "intersections_with_accepted302": 0,
+    "historical_kill_credit": 0,
+    "no_runtime_or_survivor_claim": "Source eligibility does not guarantee a kill. Root must run fresh exact current baselines and original edits, preserve survivors/errors honestly and obtain independent raw review. Source-only numerical inferences are not runtime evidence."
+  },
+  "artifacts_sha256": {
+    "catalogue-cef-strict.json": "1938efe1246d380857f91d940993a32d0333dc58ff1e7d92b9927458c1383861",
+    "source-oracle-review.json": "927449ccb432b9885cc720a086ad2c4bdfdcfea17e2d2091d0f5b5fd87872f5b",
+    "semantic-exception-policy-note.json": "091a2397493cfde638d06110f1d6c5b3e7e05f1941d9cdffda226ab9c9f410bc"
+  },
+  "original_inputs_unchanged": true,
+  "release_overlay": "catalogue-cef-strict.json is a new proposal only; root owns exact bundle preparation/release and execution.",
+  "actual_baselines_tests_mutants_Docker_project_imports_Git_source_edits": 0,
+  "new_kill_credit": 0,
+  "phase_acceptance": false
+}

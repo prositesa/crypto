@@ -1,0 +1,1635 @@
+{
+  "manual_read_means_current_body_and_relevant_call_order_not_execution": true,
+  "module_assignment_fixtures_read": [
+    {
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "names": [
+        "_UNSOUND_ROWS",
+        "_FORGED_GENESES"
+      ],
+      "path": "tests/unit/risk/test_virtual_account.py"
+    }
+  ],
+  "primaries": [
+    {
+      "assertions": [
+        {
+          "line": 918,
+          "source": "assert owner.snapshot()[0].facts_seq == count"
+        },
+        {
+          "line": 893,
+          "source": "assert source[0].facts_seq == index"
+        },
+        {
+          "line": 896,
+          "source": "assert source[0].open_count == flat.open_count == 0"
+        },
+        {
+          "line": 897,
+          "source": "assert source[0].headroom_gap_usd == flat.headroom_gap_usd"
+        },
+        {
+          "line": 898,
+          "source": "assert not source[0].venues[VenueId.BINANCE].canary.active"
+        },
+        {
+          "line": 900,
+          "source": "assert len(chosen[1].reservations) == index"
+        },
+        {
+          "line": 909,
+          "source": "assert counts == {Decimal(index + 1)}"
+        },
+        {
+          "line": 912,
+          "source": "assert gates is not None"
+        },
+        {
+          "line": 913,
+          "source": "assert \"guard facts: SIMULATION (sbox unavailable)\" in gates.notes"
+        },
+        {
+          "line": 915,
+          "source": "assert not result.duplicate"
+        },
+        {
+          "line": 916,
+          "source": "assert len(result.receipt.ledger_after.items) == index + 1"
+        },
+        {
+          "line": 917,
+          "source": "assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE"
+        }
+      ],
+      "definition_ast_sha256": "6f7b6839cec712dc2a45e697190af5d0ce24510aa9323a0b2e4af7bcfbaed854",
+      "definition_source_sha256": "c76b3acae93b76b12a84ffb3268fb8b17adfd2991c460f7f7d7f54ee9bcfffff",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 884,
+      "last_line": 918,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 840,
+          "source": "assert not second.duplicate"
+        },
+        {
+          "line": 841,
+          "source": "assert len(second.receipt.ledger_after.items) == 2"
+        }
+      ],
+      "definition_ast_sha256": "65ba193f03ee33ecf6ceff4cd58524758bbcf8195e450324f44094b6481030ee",
+      "definition_source_sha256": "b0ae8083637a3b87a70d1c224b3bb283d056800459cf9c90f325bddf98c2e1b2",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 809,
+      "last_line": 841,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_facts_not_derived_from_the_current_root_are_refused",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 387,
+          "source": "assert ledger.revision == 1"
+        },
+        {
+          "line": 389,
+          "source": "assert held.facts_seq == ledger.revision == 1"
+        },
+        {
+          "line": 390,
+          "source": "assert held.venues[0].pending_entries == ()"
+        },
+        {
+          "line": 391,
+          "source": "assert replace(held, facts_seq=0) == flat"
+        },
+        {
+          "line": 396,
+          "source": "assert facts.open_count == original.open_count == 0"
+        },
+        {
+          "line": 397,
+          "source": "assert facts.gap_exposure_usd == original.gap_exposure_usd == 0"
+        },
+        {
+          "line": 398,
+          "source": "assert facts.headroom_gap_usd == original.headroom_gap_usd"
+        },
+        {
+          "line": 399,
+          "source": "assert facts.facts_seq == 1"
+        },
+        {
+          "line": 400,
+          "source": "assert original.facts_seq == 0"
+        },
+        {
+          "line": 402,
+          "source": "assert facts != original"
+        },
+        {
+          "line": 403,
+          "source": "assert origin.virtual_account_hash != original_origin.virtual_account_hash"
+        }
+      ],
+      "definition_ast_sha256": "d04a890756b20805717b24f2a0eb6a46a253d941340df76c1724d86cb01d0346",
+      "definition_source_sha256": "99f2d5de038f261c6f7647851ca9a09c0a4578bef5192e59d05653e999c71624",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 383,
+      "last_line": 403,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9"
+    },
+    {
+      "assertions": [
+        {
+          "line": 472,
+          "source": "assert (facts.facts_seq, original.facts_seq) == (1, 0)"
+        },
+        {
+          "line": 473,
+          "source": "assert origin.virtual_account_hash != original_origin.virtual_account_hash"
+        }
+      ],
+      "definition_ast_sha256": "701fde3605d8206b6b91f77d6cce482c88b4ca17bf6cac74385b13986d9bfa67",
+      "definition_source_sha256": "7b8bea69d7bb90066018699872457250318d2174cd38ef7a3941f22e5247ca81",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 459,
+      "last_line": 481,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 480,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        }
+      ],
+      "qualified_name": "test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+    },
+    {
+      "assertions": [
+        {
+          "line": 416,
+          "source": "assert ended.facts_seq == released.revision"
+        },
+        {
+          "line": 417,
+          "source": "assert replace(ended, facts_seq=0) == genesis.paper_account"
+        }
+      ],
+      "definition_ast_sha256": "83ef3761330a753bed3d20b52bd16eaf17d06662e0b3700d8893677a1be4ef45",
+      "definition_source_sha256": "3e7abfe5c78d69fe2819c148caf19273d990d99685e0364db71863b4d49d17eb",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 406,
+      "last_line": 417,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 409,
+          "source": "pytest.raises(ValueError, match=\"dispatched\")"
+        }
+      ],
+      "qualified_name": "test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends"
+    },
+    {
+      "assertions": [
+        {
+          "line": 734,
+          "source": "assert owner.account(RiskBook.PAPER, VenueId.BINANCE) is None"
+        },
+        {
+          "line": 738,
+          "source": "assert first is not None"
+        },
+        {
+          "line": 739,
+          "source": "assert first.as_of_utc_ns == created"
+        },
+        {
+          "line": 742,
+          "source": "assert later is not None"
+        },
+        {
+          "line": 743,
+          "source": "assert later.as_of_utc_ns == created + 2 * SECOND"
+        },
+        {
+          "line": 744,
+          "source": "assert later == virtual_account_state(\n        receipt.genesis, world.config.static_positions, created + 2 * SECOND\n    )"
+        },
+        {
+          "line": 747,
+          "source": "assert {row.symbol for row in later.positions} == {\"BTCUSDT\", \"BTCUSD_PERP\"}"
+        },
+        {
+          "line": 748,
+          "source": "assert owner.static_positions() == world.config.static_positions"
+        },
+        {
+          "line": 750,
+          "source": "assert guard_owner._static_positions == owner.static_positions()"
+        },
+        {
+          "line": 752,
+          "source": "assert owner.capture() == receipt"
+        },
+        {
+          "line": 753,
+          "source": "assert owner.account(RiskBook.SIMULATION, VenueId.BINANCE) is None"
+        },
+        {
+          "line": 754,
+          "source": "assert owner.account(RiskBook.PAPER, VenueId.OKX) is None"
+        }
+      ],
+      "definition_ast_sha256": "d3d509caf57897813472f7cfb920e8b24eeef36431fc281f24456c67e58719ce",
+      "definition_source_sha256": "0740df93e52c6a8cec4a0f682a85e4bef721c607b57385f8c72d98d86e9796b9",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 731,
+      "last_line": 754,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+    },
+    {
+      "assertions": [
+        {
+          "line": 769,
+          "source": "assert original is not None"
+        },
+        {
+          "line": 772,
+          "source": "assert gates is not None"
+        },
+        {
+          "line": 773,
+          "source": "assert f\"guard facts: {book.value} (sbox unavailable)\" in gates.notes"
+        },
+        {
+          "line": 777,
+          "source": "assert view.activation == original"
+        },
+        {
+          "line": 778,
+          "source": "assert view.availability is guard.PaperGuardAvailability.ACTIVE"
+        },
+        {
+          "line": 779,
+          "source": "assert view.reason is None"
+        },
+        {
+          "line": 783,
+          "source": "assert earliest is not None"
+        },
+        {
+          "line": 784,
+          "source": "assert latest is not None"
+        },
+        {
+          "line": 786,
+          "source": "assert earliest.as_of_utc_ns <= facts.as_of_ns <= latest.as_of_utc_ns"
+        },
+        {
+          "line": 787,
+          "source": "assert facts.facts_seq == first.receipt.ledger_after.revision == 1"
+        },
+        {
+          "line": 788,
+          "source": "assert (facts, origin) == _derived(runtime, facts.as_of_ns)"
+        },
+        {
+          "line": 789,
+          "source": "assert facts != original.payload.facts"
+        },
+        {
+          "line": 790,
+          "source": "assert origin.virtual_account_hash != original.payload.origin.virtual_account_hash"
+        },
+        {
+          "line": 791,
+          "source": "assert owner.facts().facts_seq == 1"
+        },
+        {
+          "line": 802,
+          "source": "assert isinstance(duplicate, Committed)"
+        },
+        {
+          "line": 803,
+          "source": "assert duplicate.duplicate"
+        },
+        {
+          "line": 804,
+          "source": "assert duplicate.receipt == first.receipt"
+        },
+        {
+          "line": 805,
+          "source": "assert repository._capture_root() is before"
+        },
+        {
+          "line": 806,
+          "source": "assert calls == []"
+        }
+      ],
+      "definition_ast_sha256": "8564b92e9cfeb066baf1056e7ce51bda0b65820952c65ce9dfaa63117cb5c0c0",
+      "definition_source_sha256": "14e04f73ecf2a6de305db4ac2ab1367edca1014bee004d98adb374e3072a2f36",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 760,
+      "last_line": 806,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 774,
+          "source": "assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None"
+        },
+        {
+          "line": 775,
+          "source": "assert world.repo._capture_root() is root"
+        }
+      ],
+      "definition_ast_sha256": "5bf1ef3a6e483744550d5fd2330d153b12a28a18093e2704de681f62b8dd5e6c",
+      "definition_source_sha256": "c535e6ae99d84ca1ad2afbd53c41fce4ded72ee4eefa64a1b8947a6a4cc86e5f",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 757,
+      "last_line": 775,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_unusable_owned_clock_makes_the_account_unavailable",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1188,
+          "source": "assert activation is not None"
+        },
+        {
+          "line": 1189,
+          "source": "assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE"
+        },
+        {
+          "line": 1192,
+          "source": "assert original.open_count == 1"
+        },
+        {
+          "line": 1193,
+          "source": "assert (original, activation.payload.origin) == _derived(\n        runtime, original.as_of_ns, static=static\n    )"
+        },
+        {
+          "line": 1197,
+          "source": "assert facts.open_count == 1"
+        },
+        {
+          "line": 1198,
+          "source": "assert (facts, origin) == _derived(runtime, facts.as_of_ns, static=static)"
+        },
+        {
+          "line": 1200,
+          "source": "assert Fraction(facts.gap_exposure_usd) == 50 + 2 * fee * 100"
+        },
+        {
+          "line": 1202,
+          "source": "assert account is not None"
+        },
+        {
+          "line": 1203,
+          "source": "assert [row.symbol for row in account.positions] == [\"ETHUSDT\"]"
+        },
+        {
+          "line": 1210,
+          "source": "assert not result.duplicate"
+        },
+        {
+          "line": 1211,
+          "source": "assert len(result.receipt.ledger_after.items) == 1"
+        },
+        {
+          "line": 1212,
+          "source": "assert owner.snapshot()[0].open_count == 1"
+        }
+      ],
+      "definition_ast_sha256": "0f7cd761d477773b959552fbfb805d2d2aabc10c30f3122891637ab00aa154a5",
+      "definition_source_sha256": "e0d6692bbc419a395e85f4f15ccca9060409dd527069eca078e09f47240438e8",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 1181,
+      "last_line": 1212,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_static_book_guard_facts_carry_the_static_rows_and_bind",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+    },
+    {
+      "assertions": [
+        {
+          "line": 498,
+          "source": "assert type(virtual) is _OwnedVirtual"
+        },
+        {
+          "line": 502,
+          "source": "assert static == (row,)"
+        },
+        {
+          "line": 507,
+          "source": "assert (facts.open_count, flat.open_count) == (1, 0)"
+        },
+        {
+          "line": 508,
+          "source": "assert Fraction(facts.gap_exposure_usd) == loss"
+        },
+        {
+          "line": 509,
+          "source": "assert flat.gap_exposure_usd == 0"
+        },
+        {
+          "line": 510,
+          "source": "assert Fraction(flat.headroom_gap_usd) - Fraction(facts.headroom_gap_usd) == loss"
+        },
+        {
+          "line": 511,
+          "source": "assert origin.virtual_account_hash != flat_origin.virtual_account_hash"
+        }
+      ],
+      "definition_ast_sha256": "cea06373c89508000c85fdaabe98fd240011f1e5cecd4eec8015f2590066d648",
+      "definition_source_sha256": "4a48fbc0c2497aba9bc252693d7ecbb9304c17b64f0159fa4fe917b1e6c91f3a",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 484,
+      "last_line": 511,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_the_owner_static_book_reaches_the_derived_facts",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1228,
+          "source": "assert owner.capture().availability is expected"
+        },
+        {
+          "line": 1233,
+          "source": "assert repository._capture_root() is root"
+        },
+        {
+          "line": 1224,
+          "source": "assert configuration is not None"
+        }
+      ],
+      "definition_ast_sha256": "0d0f6dde503e13d35c1e3d500a888cbe86acd0cf5d1f465a4505c2bcd3a5de4a",
+      "definition_source_sha256": "87f4ba87da952df309340843d26339b14b06652c533e88ba3b233a844d1985a9",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 1215,
+      "last_line": 1233,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 1229,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        },
+        {
+          "line": 1231,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        }
+      ],
+      "qualified_name": "test_current_facts_need_a_usable_owned_clock_and_active_configuration",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration[invalidated]"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "6a501385452b6d7c8024acc63f0458ef5921146d0f3b18a76cb1856892b2da3c",
+      "definition_source_sha256": "0a8833a202f45d5955c8086d6233f167c5e6af890db379e6ae79f8b5341b8378",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 666,
+      "last_line": 683,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 680,
+          "source": "pytest.raises((TypeError, ValueError))"
+        },
+        {
+          "line": 682,
+          "source": "pytest.raises((TypeError, ValueError))"
+        }
+      ],
+      "qualified_name": "test_the_static_book_is_one_funded_exact_tuple",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_the_static_book_is_one_funded_exact_tuple[overspend]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 467,
+          "source": "assert (pool.wallet_balance, pool.margin_balance) == (CAPITAL, CAPITAL)"
+        },
+        {
+          "line": 468,
+          "source": "assert Fraction(pool.available_balance) == 10_000 - Fraction(\"1241.4\")"
+        },
+        {
+          "line": 469,
+          "source": "assert account.positions == (make_position(),)"
+        },
+        {
+          "line": 477,
+          "source": "assert venue.equity_guard_usd == CAPITAL"
+        },
+        {
+          "line": 478,
+          "source": "assert Fraction(venue.positions[0].x_pos_usd) == -loss"
+        },
+        {
+          "line": 480,
+          "source": "assert venue.positions[0].s_star == make_position().stop_price == D(\"81518.60\")"
+        },
+        {
+          "line": 481,
+          "source": "assert venue.positions[0].whole_cover is False"
+        },
+        {
+          "line": 482,
+          "source": "assert Fraction(venue.open_at_risk_usd) == loss + funding"
+        },
+        {
+          "line": 483,
+          "source": "assert Fraction(facts.gap_exposure_usd) == loss"
+        },
+        {
+          "line": 484,
+          "source": "assert Fraction(facts.headroom_gap_usd) == 4_000 - loss"
+        },
+        {
+          "line": 485,
+          "source": "assert Fraction(facts.headroom_total_usd) == 4_000 - loss - funding"
+        },
+        {
+          "line": 486,
+          "source": "assert facts.open_count == 1"
+        },
+        {
+          "line": 487,
+          "source": "assert dict(venue.leverage_in_force) == {\"BTCUSDT\": 2}"
+        },
+        {
+          "line": 492,
+          "source": "assert [(item.segment, item.symbol) for item in rows] == [(BTC_USD_M.segment, BTC_USD_M.symbol)]"
+        },
+        {
+          "line": 493,
+          "source": "assert rows[0].side is PositionDirection.LONG"
+        }
+      ],
+      "definition_ast_sha256": "837aa1ce5409b69967cc2c7ac5da4cebbdd22de0995de72643459f94128d0fa5",
+      "definition_source_sha256": "ccea901a5265aedfc09ed37ac3a6f910c388432d9db4d5a871db50a79d557918",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 462,
+      "last_line": 493,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures"
+    },
+    {
+      "assertions": [
+        {
+          "line": 509,
+          "source": "assert Fraction(usdt.wallet_balance) == Fraction(usdt.available_balance) == 10_000 - bought"
+        },
+        {
+          "line": 511,
+          "source": "assert Fraction(usdt.margin_balance) == 10_000 - bought"
+        },
+        {
+          "line": 515,
+          "source": "assert equity_marked(inputs, RiskScope.of_venue(VenueId.BINANCE), terms).value == CAPITAL"
+        },
+        {
+          "line": 517,
+          "source": "assert [(item.segment, item.symbol, item.side) for item in rows] == [\n        (ContractVenue.COIN_M, \"BTCUSD_PERP\", PositionDirection.LONG)\n    ]"
+        },
+        {
+          "line": 520,
+          "source": "assert (coin.venue, coin.asset) == (ContractVenue.COIN_M, \"BTC\")"
+        },
+        {
+          "line": 521,
+          "source": "assert (coin.wallet_balance, coin.margin_balance, coin.available_balance) == (\n        D(\"0.0125\"),\n        D(\"0.0125\"),\n        D(0),\n    )"
+        },
+        {
+          "line": 528,
+          "source": "assert Fraction(pools[\"USDT\"].margin_balance) == 10_000 - bought"
+        },
+        {
+          "line": 529,
+          "source": "assert pools[\"BTC\"].coin_collateral"
+        },
+        {
+          "line": 530,
+          "source": "assert pools[\"BTC\"].usd_price == D(60_000)"
+        },
+        {
+          "line": 532,
+          "source": "assert position.inverse"
+        },
+        {
+          "line": 533,
+          "source": "assert Fraction(position.notional_usd) == 3 * 100"
+        },
+        {
+          "line": 539,
+          "source": "assert venue.equity_guard_usd == CAPITAL"
+        },
+        {
+          "line": 540,
+          "source": "assert Fraction(venue.open_at_risk_usd) == loss + coin_k"
+        },
+        {
+          "line": 541,
+          "source": "assert Fraction(facts.gap_exposure_usd) == loss"
+        },
+        {
+          "line": 542,
+          "source": "assert facts.open_count == 1"
+        }
+      ],
+      "definition_ast_sha256": "31f64450b7198c1c85c44ff4543cf61ddca0f9912dabec0448c1bed327043fc5",
+      "definition_source_sha256": "bf3aa10b51c30bcbb7556fcfb9abbbb7af00a29a755a5f213d6e836d10c9b995",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 503,
+      "last_line": 542,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar"
+    },
+    {
+      "assertions": [
+        {
+          "line": 774,
+          "source": "assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None"
+        },
+        {
+          "line": 775,
+          "source": "assert world.repo._capture_root() is root"
+        }
+      ],
+      "definition_ast_sha256": "5bf1ef3a6e483744550d5fd2330d153b12a28a18093e2704de681f62b8dd5e6c",
+      "definition_source_sha256": "c535e6ae99d84ca1ad2afbd53c41fce4ded72ee4eefa64a1b8947a6a4cc86e5f",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 757,
+      "last_line": 775,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_unusable_owned_clock_makes_the_account_unavailable",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 548,
+          "source": "assert usdt is not None"
+        },
+        {
+          "line": 549,
+          "source": "assert Fraction(usdt.wallet_balance) == Fraction(usdt.margin_balance) == 10_000 - 750"
+        },
+        {
+          "line": 550,
+          "source": "assert Fraction(usdt.available_balance) == 10_000 - 750 - Fraction(\"1241.4\")"
+        },
+        {
+          "line": 551,
+          "source": "assert {row.symbol for row in account.positions} == {\"BTCUSDT\", \"BTCUSD_PERP\"}"
+        },
+        {
+          "line": 554,
+          "source": "assert delivery.held.margin_asset == \"BTC\""
+        }
+      ],
+      "definition_ast_sha256": "d3db483dd732d4d780692717a14954744f1005631c7e7ae5b0d1330318d99456",
+      "definition_source_sha256": "84d228e327851645f44c2584951fd7457704d17566e8090b9107a0cc554bbcf3",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 545,
+      "last_line": 554,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_one_scalar_funds_a_mixed_static_book_exactly",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly"
+    },
+    {
+      "assertions": [
+        {
+          "line": 578,
+          "source": "assert reserve == {\n        \"BTCUSDT\": long_notional * Fraction(3, 10_000),\n        \"ETHUSDT\": short_notional * Fraction(3, 10_000),\n    }"
+        },
+        {
+          "line": 584,
+          "source": "assert Fraction(venue.open_at_risk_usd) == loss + funding"
+        },
+        {
+          "line": 585,
+          "source": "assert Fraction(facts.headroom_total_usd) == 4_000 - loss - funding"
+        }
+      ],
+      "definition_ast_sha256": "8b3faacf505022a595d0338ae8c28a05a202fa9f46fc7e4d6c2aa6fcbc09fc43",
+      "definition_source_sha256": "72901df4c1b1c64ecb1a5596fe31eccbe8d3aa3edb6b40b5d3e8b75b603bd059",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 557,
+      "last_line": 585,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_static_row_funding_reserve_takes_the_larger_signed_rate",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate"
+    },
+    {
+      "assertions": [
+        {
+          "line": 616,
+          "source": "assert [(item.symbol, item.direction) for item in account.positions] == [\n        (\"ETHUSDT\", PositionDirection.SHORT)\n    ]"
+        },
+        {
+          "line": 619,
+          "source": "assert Fraction(account.pools[0].available_balance) == 10_000 - 1_250"
+        },
+        {
+          "line": 622,
+          "source": "assert position.side is PositionDirection.SHORT"
+        },
+        {
+          "line": 625,
+          "source": "assert fact.s_star == D(2_600)"
+        },
+        {
+          "line": 626,
+          "source": "assert Fraction(fact.x_pos_usd) == -(1_250 + 2 * FEE * 2_500)"
+        },
+        {
+          "line": 627,
+          "source": "assert facts.open_count == 1"
+        }
+      ],
+      "definition_ast_sha256": "4d0cb64d621f049381f776351a69acdc40718bb14ecca1c0e23f6497f9668a42",
+      "definition_source_sha256": "e728502d3256fbd985fa513bdd3067a0fa0593042f6e8db5d6379cc5457f6480",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 607,
+      "last_line": 636,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 629,
+          "source": "pytest.raises(ValueError, match=\"loss side\")"
+        }
+      ],
+      "qualified_name": "test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "5a5baf62941e8abc7682c3a9fa0852d9e834215e3bef8dcd41bb8cdbb7ac9e9c",
+      "definition_source_sha256": "a77fc528e8f92f254e3512f1d3e51874d86b75388e8025cdc97cf27dec9fbb37",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 659,
+      "last_line": 663,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 662,
+          "source": "pytest.raises((TypeError, ValueError))"
+        }
+      ],
+      "qualified_name": "test_static_rows_refuse_unsound_declarations",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-zero]"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "5a5baf62941e8abc7682c3a9fa0852d9e834215e3bef8dcd41bb8cdbb7ac9e9c",
+      "definition_source_sha256": "a77fc528e8f92f254e3512f1d3e51874d86b75388e8025cdc97cf27dec9fbb37",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 659,
+      "last_line": 663,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 662,
+          "source": "pytest.raises((TypeError, ValueError))"
+        }
+      ],
+      "qualified_name": "test_static_rows_refuse_unsound_declarations",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-negative]"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "5a5baf62941e8abc7682c3a9fa0852d9e834215e3bef8dcd41bb8cdbb7ac9e9c",
+      "definition_source_sha256": "a77fc528e8f92f254e3512f1d3e51874d86b75388e8025cdc97cf27dec9fbb37",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 659,
+      "last_line": 663,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 662,
+          "source": "pytest.raises((TypeError, ValueError))"
+        }
+      ],
+      "qualified_name": "test_static_rows_refuse_unsound_declarations",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[coin-m-foreign-margin]"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "4e4c3028ed4ee49feb1690ff4503d33e7fa63c053e7f167507ab9d04a036010b",
+      "definition_source_sha256": "b42a4d8d4debd213d73fe52d546fd5fb28fcea3e5d87aa60ccd4267fb52397d3",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 452,
+      "last_line": 459,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 456,
+          "source": "pytest.raises((TypeError, ValueError))"
+        },
+        {
+          "line": 458,
+          "source": "pytest.raises((TypeError, ValueError))"
+        }
+      ],
+      "qualified_name": "test_projections_refuse_a_forged_or_live_genesis",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[live]"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "4e4c3028ed4ee49feb1690ff4503d33e7fa63c053e7f167507ab9d04a036010b",
+      "definition_source_sha256": "b42a4d8d4debd213d73fe52d546fd5fb28fcea3e5d87aa60ccd4267fb52397d3",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 452,
+      "last_line": 459,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 456,
+          "source": "pytest.raises((TypeError, ValueError))"
+        },
+        {
+          "line": 458,
+          "source": "pytest.raises((TypeError, ValueError))"
+        }
+      ],
+      "qualified_name": "test_projections_refuse_a_forged_or_live_genesis",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[negative-capital]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1046,
+          "source": "assert isinstance(owner, VirtualGuardSource)"
+        },
+        {
+          "line": 1048,
+          "source": "assert configuration is not None"
+        },
+        {
+          "line": 1050,
+          "source": "assert selected is not None"
+        },
+        {
+          "line": 1063,
+          "source": "assert account is not None"
+        },
+        {
+          "line": 1078,
+          "source": "assert copied.note == \"guard facts: PAPER\""
+        },
+        {
+          "line": 1079,
+          "source": "assert absent.note == \"guard facts: PAPER (sbox unavailable)\""
+        },
+        {
+          "line": 1080,
+          "source": "assert copied.guard is not None"
+        },
+        {
+          "line": 1081,
+          "source": "assert copied.origin is not None"
+        },
+        {
+          "line": 1082,
+          "source": "assert copied.guard.venues[VenueId.BINANCE].canary == _CANARY"
+        },
+        {
+          "line": 1083,
+          "source": "assert copied.origin.canary_source is CanarySource.SBOX_LAST"
+        },
+        {
+          "line": 1084,
+          "source": "assert copied.origin.canary_other_venues is CanaryOtherVenues.PAUSE"
+        },
+        {
+          "line": 1086,
+          "source": "assert (copied.guard.halt, copied.guard.total_latch) == (False, False)"
+        },
+        {
+          "line": 1087,
+          "source": "assert (copied.guard.open_count, copied.guard.headroom_total_usd) == (\n        flat.open_count,\n        flat.headroom_total_usd,\n    )"
+        },
+        {
+          "line": 1091,
+          "source": "assert (copied.guard, copied.origin) == _derived(\n        runtime,\n        copied.guard.as_of_ns,\n        canary=MappingProxyType({VenueId.BINANCE: _CANARY}),\n        scope=CanaryOtherVenues.PAUSE,\n    )"
+        },
+        {
+          "line": 1097,
+          "source": "assert absent.origin is not None"
+        },
+        {
+          "line": 1098,
+          "source": "assert absent.origin.canary_source is CanarySource.UNAVAILABLE"
+        },
+        {
+          "line": 1106,
+          "source": "assert gates is not None"
+        },
+        {
+          "line": 1107,
+          "source": "assert \"guard facts: PAPER\" in gates.notes"
+        },
+        {
+          "line": 1108,
+          "source": "assert \"guard facts: PAPER (sbox unavailable)\" not in gates.notes"
+        },
+        {
+          "line": 1118,
+          "source": "assert not result.duplicate"
+        }
+      ],
+      "definition_ast_sha256": "0c85ad24498c9551eed8e8adc328c21ed0a9a00844db4e408292feed8efe71f6",
+      "definition_source_sha256": "da008e0927c7bcccd314bf7051591edc6651c436ef016ba3e7f87129ca4fd910",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 1042,
+      "last_line": 1118,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "test_paper_selects_and_binds_the_copied_safe_box_canary",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "9fc32b07b626e05745fb7c8bad1d5ded84f72b3f944de7d48c63c08b914c76c5",
+      "definition_source_sha256": "654f5c249914adbfca91891c10fc8cf8ef4b08fecc93c191efee7968638b3bc1",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 1121,
+      "last_line": 1143,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 1125,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        },
+        {
+          "line": 1127,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        }
+      ],
+      "qualified_name": "test_simulation_takes_no_safe_box_canary",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+    },
+    {
+      "assertions": [
+        {
+          "line": 592,
+          "source": "assert guard._copied_canary(book, profile, None, None) == (\n        None,\n        CanarySource.UNAVAILABLE,\n        None,\n    )"
+        }
+      ],
+      "definition_ast_sha256": "0562e78933c371557be8718bf8facf3474ea98c22c65bdbe58d2d414a05c550d",
+      "definition_source_sha256": "3915cdb9c0822f425218761bc0126234a222280ea3620763addf3b293da0401a",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 586,
+      "last_line": 596,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 590,
+          "source": "pytest.raises(ValueError, match=\"only PAPER\")"
+        }
+      ],
+      "qualified_name": "test_only_paper_copies_the_safe_box_canary",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "4b77683ff254200d819de408700d0ec66357a7160c768df0a736636d604e9f36",
+      "definition_source_sha256": "51be99d583e39f8bb0514fda7377408e0492e85cdb718f508a4ca64f345c83ff",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 599,
+      "last_line": 605,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 604,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        }
+      ],
+      "qualified_name": "test_a_declared_canary_source_other_than_the_safe_box_is_refused",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_a_declared_canary_source_other_than_the_safe_box_is_refused"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "7c2d258668e3c9dc8956a3ca462e56e26c8fda8b7d0fc47394dba84b61f026fc",
+      "definition_source_sha256": "be00a4906ac93fdb34a2672365eca437d10aa4e25c8fb9068766285494fb241a",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 577,
+      "last_line": 583,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 582,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        }
+      ],
+      "qualified_name": "test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary]"
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "3398f87796359b26ca548a9f96d34cca3ca500d9080b581d0d2b5ce33f7505de",
+      "definition_source_sha256": "dcb2cca1bd998b8c41111f63d288a4a048ab9734c7b7bcf44b41eb1394941363",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 514,
+      "last_line": 520,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 516,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        },
+        {
+          "line": 519,
+          "source": "pytest.raises(guard.PaperGuardUnavailable)"
+        }
+      ],
+      "qualified_name": "test_current_guard_time_comes_only_from_the_original_supported_clock",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_current_guard_time_comes_only_from_the_original_supported_clock"
+    },
+    {
+      "assertions": [
+        {
+          "line": 371,
+          "source": "assert later.as_of_utc_ns == DAY + 7"
+        },
+        {
+          "line": 372,
+          "source": "assert later.model_copy(update={\"as_of_utc_ns\": DAY}) == genesis.account"
+        },
+        {
+          "line": 374,
+          "source": "assert paper == replace(genesis.paper_account, as_of_ns=DAY + 7)"
+        },
+        {
+          "line": 375,
+          "source": "assert _facts(paper)[0].as_of_ns == DAY + 7"
+        }
+      ],
+      "definition_ast_sha256": "5a188e2bbe68c53d12bb22185015d3a5afc55ac21d83ad5be739eee4c2873462",
+      "definition_source_sha256": "32a737184b5abc38a2b611d6fba1cee9fb773e485c0453a082a35ec5a713e9e9",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 368,
+      "last_line": 380,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 377,
+          "source": "pytest.raises((TypeError, ValueError))"
+        },
+        {
+          "line": 379,
+          "source": "pytest.raises((TypeError, ValueError))"
+        }
+      ],
+      "qualified_name": "test_a_read_is_stamped_at_its_own_time_and_never_before_genesis",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_a_read_is_stamped_at_its_own_time_and_never_before_genesis"
+    }
+  ],
+  "schema": "h4-static-oracle-function-index-v1",
+  "shared_helpers_and_data_models": [
+    {
+      "assertions": [],
+      "definition_ast_sha256": "84e4f88d826056c18a4a0817d23fae21bfafd8135a62b85aecada94ae196be61",
+      "definition_source_sha256": "b7241b4f231ae3c30b63759066b22ad2f4e66f956194b748a8747ba728592e77",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 144,
+      "last_line": 153,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [
+        {
+          "line": 152,
+          "source": "pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)"
+        },
+        {
+          "line": 150,
+          "source": "pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)"
+        }
+      ],
+      "pytest_raises": [],
+      "qualified_name": "_bound",
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 186,
+          "source": "assert changed == [True]"
+        },
+        {
+          "line": 187,
+          "source": "assert repository._capture_root() is before"
+        },
+        {
+          "line": 188,
+          "source": "assert repository.lookup(unit.request) is None"
+        },
+        {
+          "line": 181,
+          "source": "assert isinstance(result, Stale)"
+        }
+      ],
+      "definition_ast_sha256": "84fa5053cf5777e9a8cb14b875a43ad2ae24b0cebf86ba7288c3190e0adf4c6b",
+      "definition_source_sha256": "ec5d915d4199312b97d45a6f091a29938375e41b921adcaef0d030acc44cf5a0",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 161,
+      "last_line": 188,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [
+        {
+          "line": 184,
+          "source": "pytest.raises(InvalidCommit)"
+        }
+      ],
+      "qualified_name": "_refused",
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 566,
+          "source": "assert activation is not None"
+        },
+        {
+          "line": 568,
+          "source": "assert snapshot is not None"
+        }
+      ],
+      "definition_ast_sha256": "83115aecd1831ceb6dbf20c033e93176b4a9c280d3f81b7f544763a7293249d2",
+      "definition_source_sha256": "c343ccfca54ff32fdc89b82fcec815a002713ffb1a1068a5966569552be3b75a",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 552,
+      "last_line": 580,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_derived",
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 139,
+          "source": "assert unit.answer.approval is not None"
+        },
+        {
+          "line": 140,
+          "source": "assert verify_approval(*chosen, unit.answer)"
+        }
+      ],
+      "definition_ast_sha256": "f5c95426ed0ea3471b73673c3fe4ca2b62f46259f7a73a233d1bc4d638a5c5af",
+      "definition_source_sha256": "0a54d825243578b0c1fb5d184c37edf8a87db1215fa3097629daebd70e44715f",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 136,
+      "last_line": 141,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_approved",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "25fe9d040e23685235b56b698250aedf2ad809a6b6a922f72fea951b5a6f85c9",
+      "definition_source_sha256": "0f8829585b17d1015d88602eb147d57e5ae32c9c0c0909372379c178affe270f",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 289,
+      "last_line": 297,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_usd_row",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "adf6af0311dd988ba50a19a490f089be76dae499d9ecc43215fe6ed9b3744293",
+      "definition_source_sha256": "b00d974a0cb8c2fc383b867336d010bcca7e4c3ef2cee01f9e2f010aeeb0406b",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 300,
+      "last_line": 320,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_coin_row",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "9280edbf9df7298c36809bc5375a62493f7ee96b6af049a07a99438a4c29bbe8",
+      "definition_source_sha256": "fe308b4805c40a5fbea020eafc9ba7b81f7ad6f65972734e9aec9e7443300d9c",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 588,
+      "last_line": 589,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_coin_held",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "e2fb15887d4b657057f2249518737ed3ea1bd6488b9eb7e740ce2218c63544d8",
+      "definition_source_sha256": "1d4c5640fd7523240b48253b4930bf5e1e6e59ae639cd2a41c9ac615bc265cc1",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 592,
+      "last_line": 604,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_short_held",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "87dc8ba8508fd8a5f3e5dd314266bafc6d093364a390b840e648d922abfb0f8b",
+      "definition_source_sha256": "8843e59b5c040f57445cbe3aa2b9f86e4a4f762ec65d3642ebd69bd5e79c9b65",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "first_line": 329,
+      "last_line": 337,
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_facts",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "a3ef64c02ceb28ca61a74f2500772573deeddb69a36af7f8a15732268886827b",
+      "definition_source_sha256": "8a660b6df1b30a7210f7810f4ffb22d3ce21aaf4d8ed14939270bce3a461f15d",
+      "file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "first_line": 245,
+      "last_line": 262,
+      "path": "tests/unit/risk/input_support.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "make_position",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "6844867e9c5bd7a9c400ecf24864b4ba91cd5c0e6590b208506f2d31e0db1778",
+      "definition_source_sha256": "b98c8aed91910510e9cc2c7651da0229d89d44bf0324ee3c187b70573fb69824",
+      "file_sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+      "first_line": 238,
+      "last_line": 260,
+      "path": "src/trader/risk/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "VirtualAccount.account",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "c2cc806733596529a72fc16cca97d86693b54baa10e7adb8fdfe87e42706a527",
+      "definition_source_sha256": "92827483a18e74e85c7ba9b873ca24937fdefc5e7a88f15ef836f544255a7545",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 2040,
+      "last_line": 2156,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "PaperGuardOwner._check_guard_model",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "db9b50255866445fbd34b28d6b903761b85dce3a79470162985a0378c95969cb",
+      "definition_source_sha256": "25aec5a368008d9f8452a0f9a4f254771943b09785e90a8d21a556a6abf79158",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 1901,
+      "last_line": 1938,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "PaperGuardOwner.guard_snapshot",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "6bf59bc4ff2598d5db6f6b781c598f58b30ba05cbea333b02fd2e40f457144e8",
+      "definition_source_sha256": "12d1a95ba00cdbd75acf17b105ab243c5e41811bd68233d894d7ddb6649d24f4",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 2186,
+      "last_line": 2255,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "PaperGuardOwner._prepare",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "8ae0530cd145b3ed267489558675d0b046c8e3e44183539bba3fb33f9e58de4e",
+      "definition_source_sha256": "da302e90465cb9268c5fe1622dd9721d855abd08da4b00638134ba0a02e01eaf",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 1766,
+      "last_line": 1808,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "PaperGuardOwner.__init__",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "725f14925486c162008ea67dff495ea809b39bbb8643ca40300634a5132012c4",
+      "definition_source_sha256": "2730a361904fecedef57eb28d1abb921775a1e6feac158f4d7cff06f00daca21",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 1184,
+      "last_line": 1191,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_guard_now",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "7c08b952b6af13a3518a013463fa91fa1b6f8bba67a58d67733716bf77161383",
+      "definition_source_sha256": "cc6ce66401867e9c00d0fa876832c1022da984517dc52df36e1dcf4ac2c1ae7f",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 1108,
+      "last_line": 1135,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_copied_canary",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "72438a3dbdb69062563fb1c34954c7c6bfd461b8d905bd489b5426c020e2399b",
+      "definition_source_sha256": "545af180ffa1e62853467c32090123953a3a89ac5ee042c395c503efb63d0d4b",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 1138,
+      "last_line": 1151,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_declared_canary",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "d0fbbb5fc16e59951a54c377c7d6129286fd984961c0a52b6b53f3f69ce40c33",
+      "definition_source_sha256": "7dfe0402cae340ee503fc39a6155e1e9544491872a85a8c0f01e9ea5af3690e3",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 211,
+      "last_line": 245,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "VirtualStaticPosition.__post_init__",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "abdb413a5c1c95c43aa8ffbd6a10fd26600b16b59f5fbf18d96fe1abb1b65063",
+      "definition_source_sha256": "21a61d31bc3e1251c5dab2de43aa0d974ad064aa08f95cc4f6e080e3875c01c8",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 180,
+      "last_line": 188,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_held",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "89754901a749e94fcb335b2c7e961baa624a6924533359c8a2b94a1a9a5d2d34",
+      "definition_source_sha256": "88bc00330ecd079a32ff4536436fc98fa5ff41218b9f43f7b245c4cd10b74f08",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 499,
+      "last_line": 507,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_genesis_scalars",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "da27f347bcfb46b86255b6eabe4430a79ac6fddbe20e0efccbe8d7e40eee98aa",
+      "definition_source_sha256": "c372d033bb4fdfd7dbfa52cee525d6d77c9b10d85212ad7a50bd54328bf71230",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 510,
+      "last_line": 514,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_read_time",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "49da391f33cabff5c158d4decd54962404e92ddc068d531aaa67ff9623a4664b",
+      "definition_source_sha256": "f07cb9a11506bb1cb2978bd353e2de11429dca40ce42a0a5bf5b4a20f8c0ad49",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 277,
+      "last_line": 303,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_static_pools",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "f3fa10d6820c85a9bcad5a8cef039cbc8446b2573352dbf0bc6c7193ee4d39b4",
+      "definition_source_sha256": "c6eb795216d7a4731d553917d94ac38acf0f26163db2c19996ad4042101af6e0",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 306,
+      "last_line": 314,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_static_book",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "ae2ca2d90eca719c08869c4c9d6e3bf8bcef9882b42083ccabfe13f1805cb4de",
+      "definition_source_sha256": "4ba7ce9136a5aa28404a08e68d06423ca9a8e0079511e00bf57e4c8e8fc452e4",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 368,
+      "last_line": 399,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_account_state",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "1bafabf8af90308f7d04da2c0c539a1568a5cbb48f2e819c3d0847c52362b322",
+      "definition_source_sha256": "7ff6dcf7df789c53e1530b015b850788c42d417748730265bfd3c8e2094eeb8e",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 402,
+      "last_line": 423,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_paper_position",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "885ca6969fa647eab1bbd626a3bc52a7767c358d8e17618547ba3838e7bbc9e7",
+      "definition_source_sha256": "69035de30e271608de7aa89b586d51082f25337451aa4c10bdd81850ff041741",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 426,
+      "last_line": 475,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_paper_account",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "ab294e9d88c10bab170f33c0558768d221d9dd5b3e63689aa209d69c0f628483",
+      "definition_source_sha256": "3cf3cf43800d8e319d7fcb3eb638485c69f0cbc75506fe1d08ff144dc261bfe4",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 517,
+      "last_line": 530,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "virtual_account_state",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "f0040a14f3fb6266db4671a8d183427baaf7d5beb21c4d583399f0a3efeff84a",
+      "definition_source_sha256": "492bf6ca3462fa6f1f7304f1f6edb339f083be098d2e3debc47283493688d9a8",
+      "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "first_line": 533,
+      "last_line": 555,
+      "path": "src/trader_domain/virtual_account.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "paper_account_of",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "5baad76d2fd02207fa5f69348e2ff2120c577676ab28c33bb745eab9b0ea10f6",
+      "definition_source_sha256": "a80daadc857c9e56da2523e33ba5823503c1177b6151271ffe74d8024a22a99c",
+      "file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "first_line": 922,
+      "last_line": 956,
+      "path": "src/trader_domain/risk_inputs.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "HeldPosition",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "3733d594b830a9ca60bc3767f6811796758557b1c6a68e70edff784665c5b812",
+      "definition_source_sha256": "48193d80cc2a52e738a4ec15e619c9987ff43dcae00670d1fa9201645491510b",
+      "file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "first_line": 193,
+      "last_line": 198,
+      "path": "src/trader_domain/risk_inputs.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_in_range",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "3a3a4a0ee37f80c71968dbbc2b3ed5414d9e2d2af28c36d9c2cf23130ea92668",
+      "definition_source_sha256": "75b2430f62cfb23589cec5b271a0b5b6d155bc00b6bb0b0ba9541a73d132af7d",
+      "file_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "first_line": 557,
+      "last_line": 605,
+      "path": "src/trader_domain/risk_ceilings.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "PaperPosition",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "e0ab8cb065609842012866473278f19abe9e8adfd63aa58cb4f8a117aac1c284",
+      "definition_source_sha256": "e54600aded0a1adcf7f62f86f8766592f59ee11cb94c945ac50aeaa43aea3c87",
+      "file_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "first_line": 855,
+      "last_line": 919,
+      "path": "src/trader_domain/risk_ceilings.py",
+      "pytest_fail": [],
+      "pytest_raises": [],
+      "qualified_name": "_paper_amounts",
+      "selector": null
+    }
+  ],
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a"
+}

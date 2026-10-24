@@ -1,0 +1,486 @@
+{
+  "C3_original_anchors_tests_and_provenance_exactly_preserved": true,
+  "Docker_calls": 0,
+  "acceptance_complete": false,
+  "baseline_green_claim": false,
+  "batch": [
+    {
+      "anchor_first_line": 2146,
+      "conclusion": "The second valid sequential simulation commit needs facts freshly derived from its new root. Comparing the declared current facts with activation payload.facts can refuse that commit; _bound catches InvalidCommit and calls pytest.fail. The previous-root negative still has an independent origin.virtual_account_hash rejection, so this review does not invent a DID NOT RAISE witness.",
+      "id": "H4-R11-C3-M1",
+      "oracle_kind": "SEMANTIC_PYTEST_FAIL_POLICY_REVIEW",
+      "origin_id": "C3-M1",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+      ],
+      "scope": "PaperGuardOwner._check_guard_model",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_first_line": 555,
+      "conclusion": "A reserved but undispatched root advances ledger.revision to1 without double-counting R9 reserves. Current tests independently assert facts_seq1, changed virtual hash, and the root-derived facts; returning revision0 changes those values.",
+      "id": "H4-R11-C3-M2",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M2",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+        "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+      ],
+      "scope": "paper_account_of",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 553,
+      "conclusion": "A real dispatched reservation is not projectable until terminal release. The first virtual projection is inside pytest.raises(ValueError, match='dispatched'); after release the same projection succeeds. Removing the dispatched guard removes that expected refusal.",
+      "id": "H4-R11-C3-M3",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M3",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+        "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one"
+      ],
+      "scope": "paper_account_of",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 260,
+      "conclusion": "The genuine owned account is first read at creation and then after advancing the owned clock by2seconds. Its exact timestamp must advance while the historical capture stays fixed. Reusing genesis time fails the direct later timestamp equality before later work.",
+      "id": "H4-R11-C3-M4",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M4",
+      "path": "src/trader/risk/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]"
+      ],
+      "scope": "VirtualAccount.account",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 255,
+      "conclusion": "The genuine owned corrected clock is invalidated, expired, or stepped back, and the unchanged test directly asserts the account API returns None and preserves the owned root. Reading raw clock.now_utc_ns bypasses the owned-reading validity checks; a normal-clock positive checks the available projection too.",
+      "id": "H4-R11-C3-M5",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M5",
+      "path": "src/trader/risk/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable",
+        "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+      ],
+      "scope": "VirtualAccount.account",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 260,
+      "conclusion": "A real owned configuration has both USD-M BTCUSDT and COIN-M BTCUSD_PERP static rows. The direct exact later account projection and symbol-set assertions require both; projecting () loses them.",
+      "id": "H4-R11-C3-M6",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M6",
+      "path": "src/trader/risk/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book"
+      ],
+      "scope": "VirtualAccount.account",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 1808,
+      "conclusion": "Owner construction must retain its actual static book. The native activation's first open_count equals1, and the source test checks the retained tuple plus independently derived exact guard risk. Slicing the owned rows to empty changes those values before any later commit.",
+      "id": "H4-R11-C3-M7",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M7",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+        "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts"
+      ],
+      "scope": "PaperGuardOwner.__init__",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 1933,
+      "conclusion": "Current guard facts after a new root must have a current bounded time, and invalidating the owned clock must make facts unavailable. Reusing activation time is observed through these current-time/refusal controls, with the actual root unchanged.",
+      "id": "H4-R11-C3-M8",
+      "oracle_kind": "DIRECT_ASSERTION_OR_DID_NOT_RAISE",
+      "origin_id": "C3-M8",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration[invalidated]"
+      ],
+      "scope": "PaperGuardOwner.guard_snapshot",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 297,
+      "conclusion": "The overspend fixture posts10001USDT from a10000USDT scalar, with all row fields otherwise valid. config(static=book) is the first call inside pytest.raises; it reaches _static_pools without later AccountState validation. Removing available<0 therefore removes the isolated expected funding refusal.",
+      "id": "H4-R11-C3-M9",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M9",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_the_static_book_is_one_funded_exact_tuple[overspend]"
+      ],
+      "scope": "_static_pools",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 416,
+      "conclusion": "The declared static positions are uncovered. Independent Fraction GR1 assertions require full posted margin plus2feeN risk, and metadata requires whole_cover False. PaperPosition validates type/positivity but does not reject True as inconsistent, so this is an observed risk/metadata assertion rather than an invented constructor-error kill.",
+      "id": "H4-R11-C3-M10",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M10",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+        "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar"
+      ],
+      "scope": "_paper_position",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 1932,
+      "conclusion": "The native static-book snapshot must retain open_count1 and equal the facts derived with the real owned static rows. Passing () only at guard_snapshot changes that direct snapshot assertion.",
+      "id": "H4-R11-C3-M11",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M11",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+      ],
+      "scope": "PaperGuardOwner.guard_snapshot",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 2137,
+      "conclusion": "The native static-book test deliberately approves a flat no-static derivation and calls _refused(...,late=False) before binding its correct static derivation. Re-deriving () in _check_guard_model aligns both the flat facts and flat origin hash, so the earlier repository.commit pytest.raises(InvalidCommit) boundary is the intended primary witness; this is not based on the later _bound pytest.fail path.",
+      "id": "H4-R11-C3-M12",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M12",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+      ],
+      "scope": "PaperGuardOwner._check_guard_model",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 258,
+      "conclusion": "For a valid initialized owned world, a1ms UTC step back within tolerance remains a usable owned reading but lies before genesis. The API contract is None. Removing account's pre-genesis check reaches virtual_account_state outside its reading-only try/except, then _read_time raises raw ValueError before the None assertion compares. This is a semantic valid-call regression, not an import or infrastructure fault.",
+      "id": "H4-R11-C3-M13",
+      "oracle_kind": "SEMANTIC_CALL_EXCEPTION_POLICY_REVIEW",
+      "origin_id": "C3-M13",
+      "path": "src/trader/risk/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]"
+      ],
+      "scope": "VirtualAccount.account",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_first_line": 382,
+      "conclusion": "One scalar buys the COIN-M margin pool once. Independent Fraction wallet/margin/equity expectations for coin-only and mixed books require USDT margin_balance equal the remaining wallet; returning original capital double-counts the purchase.",
+      "id": "H4-R11-C3-M14",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M14",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+        "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly"
+      ],
+      "scope": "_account_state",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 418,
+      "conclusion": "Long and short static fixtures make the predicted signed funding payment larger than the last payment. Independent Fraction max-signed-rate reserve, open risk and total headroom assertions distinguish predicted from last; reusing last undercounts those actual measured values.",
+      "id": "H4-R11-C3-M15",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M15",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate"
+      ],
+      "scope": "_paper_position",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 221,
+      "conclusion": "The first fixture is a valid isolated ETHUSDT SHORT at2500 with its loss-side stop2600. It is constructed before the later pytest.raises profit-side checks. Forcing long=True makes VirtualStaticPosition.__post_init__ raise raw loss-side ValueError on this valid constructor call before the positive account/metadata assertions. Preserve this valid-call refusal witness for explicit semantic exception policy review.",
+      "id": "H4-R11-C3-M16",
+      "oracle_kind": "SEMANTIC_CALL_EXCEPTION_POLICY_REVIEW",
+      "origin_id": "C3-M16",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+      ],
+      "scope": "VirtualStaticPosition.__post_init__",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_first_line": 217,
+      "conclusion": "The isolated-zero and isolated-negative fixtures construct make_position then VirtualStaticPosition inside pytest.raises. HeldPosition.isolated_wallet is Number (finite supported range, not Positive); its model validator only couples presence to ISOLATED. Thus removing margin<=0 specifically permits those declarations through the actual row guard, losing the expected refusal.",
+      "id": "H4-R11-C3-M17",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M17",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-zero]",
+        "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-negative]"
+      ],
+      "scope": "VirtualStaticPosition.__post_init__",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 415,
+      "conclusion": "The valid long and short static rows keep declared loss-side stops81518.60 and2600 in derived guard PositionFacts. PaperPosition accepts a positive entry-valued s_star and imposes no loss-side relation, so replacing the declared stop by entry is observed through the unchanged direct s_star metadata assertions.",
+      "id": "H4-R11-C3-M18",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M18",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+        "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+      ],
+      "scope": "_paper_position",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 231,
+      "conclusion": "The foreign-coin fixture copies the otherwise valid BTCUSD_PERP held row with margin_asset ETH. Its positive margin, face, price and stop still satisfy other row guards. Removing the contract's-own-coin prefix check loses the exact pytest.raises(TypeError,ValueError) boundary on _coin_row.",
+      "id": "H4-R11-C3-M19",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M19",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[coin-m-foreign-margin]"
+      ],
+      "scope": "VirtualStaticPosition.__post_init__",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 507,
+      "conclusion": "The live forged genesis retains an otherwise valid graph. virtual_account_state ignores the returned book after _genesis_scalars, making _book the actual LIVE rejection. Removing scalar validation admits that projection and loses its first pytest.raises boundary; the separate negative-capital case is preserved without claiming it is the sole witness.",
+      "id": "H4-R11-C3-M20",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M20",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[live]",
+        "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[negative-capital]"
+      ],
+      "scope": "_genesis_scalars",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 2218,
+      "conclusion": "The native activation itself must contain the real static position before later snapshots or commits. Passing () only in _prepare makes its first original.activation facts open_count1 assertion fail.",
+      "id": "H4-R11-C3-M21",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M21",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind"
+      ],
+      "scope": "PaperGuardOwner._prepare",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 2139,
+      "conclusion": "The copied SBOX_LAST canary has direct select/copy positives, but replacing _declared_canary only during commit can still refuse the earlier forged CIJ case through an independent origin-source mismatch. It then wrongly refuses the valid SBOX commit; _bound reports this real API regression with pytest.fail rather than DID NOT RAISE. Preserve the original unchanged selectors and classify only under a later explicit semantic assertion policy.",
+      "id": "H4-R11-C3-M22",
+      "oracle_kind": "SEMANTIC_PYTEST_FAIL_POLICY_REVIEW",
+      "origin_id": "C3-M22",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+      ],
+      "scope": "PaperGuardOwner._check_guard_model",
+      "status": "BLOCKED"
+    },
+    {
+      "anchor_first_line": 1934,
+      "conclusion": "The genuine PAPER snapshot must preserve the copied canary values, SBOX_LAST origin, venue scope and PAUSE data. Direct assertions precede its bind. Passing None,None at snapshot derivation removes these observable facts; SIMULATION's no-copy refusal/positive controls remain as originally written.",
+      "id": "H4-R11-C3-M23",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M23",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+      ],
+      "scope": "PaperGuardOwner.guard_snapshot",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 1126,
+      "conclusion": "The source test explicitly calls _copied_canary with a valid copied map for SIMULATION, BACKTEST and LIVE inside pytest.raises(ValueError,match='only PAPER'); absent-copy positives follow. Deleting only the book guard removes this actual book-isolation refusal.",
+      "id": "H4-R11-C3-M24",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M24",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+      ],
+      "scope": "_copied_canary",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 1149,
+      "conclusion": "A valid derived canary is paired with a CIJ source twin and passed directly to _declared_canary inside pytest.raises(PaperGuardUnavailable). Removing the SBOX_LAST-only check loses the exact provenance refusal without relying on commit wrappers.",
+      "id": "H4-R11-C3-M25",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M25",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_a_declared_canary_source_other_than_the_safe_box_is_refused"
+      ],
+      "scope": "_declared_canary",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 1123,
+      "conclusion": "The scope-without-canary fixture calls actual derivation with None canary and PAUSE scope inside pytest.raises; the simulation snapshot checks the same forbidden pair. Removing this exact _copied_canary branch loses the expected structural refusal.",
+      "id": "H4-R11-C3-M26",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M26",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary"
+      ],
+      "scope": "_copied_canary",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 1189,
+      "conclusion": "The direct current-time source test calls _guard_now using unsupported ManualClock and an uninitialized SystemClock inside pytest.raises(PaperGuardUnavailable). Returning raw now_utc_ns admits a time where the original supported owned corrected bracket is required, losing the actual refusal.",
+      "id": "H4-R11-C3-M27",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M27",
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_current_guard_time_comes_only_from_the_original_supported_clock"
+      ],
+      "scope": "_guard_now",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 512,
+      "conclusion": "Both account and paper positive reads at DAY+7 are stamped with their own time. The first negative DAY-1 is itself a valid timestamp and is wrapped in pytest.raises, isolating the before-genesis guard rather than type/range rejection of later-1 orTrue cases.",
+      "id": "H4-R11-C3-M28",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C3-M28",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_a_read_is_stamped_at_its_own_time_and_never_before_genesis"
+      ],
+      "scope": "_read_time",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 295,
+      "conclusion": "Coin and mixed-book fixtures independently compute USDT wallet/margin/equity after the one scalar's coin purchase. Returning capital as wallet skips exactly that deduction and fails the direct numerical assertions.",
+      "id": "H4-R11-C3-M29",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M29",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+        "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly"
+      ],
+      "scope": "_static_pools",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 396,
+      "conclusion": "The USD static AccountState positions equality and the short account's symbol/direction list assertions occur before paper projection or later position unpacking. Returning positions=() therefore has an existing actual assertion witness, not merely a later indexing/unpacking exception.",
+      "id": "H4-R11-C3-M30",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C3-M30",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+        "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+      ],
+      "scope": "_account_state",
+      "status": "READY"
+    },
+    {
+      "anchor_first_line": 458,
+      "conclusion": "AccountState's static position assertion still passes, but an empty PaperAccount loses its derived guard positions. In the USD primary, evaluating venue.positions[0] inside the existing x_pos assertion raises IndexError before an AssertionError. The other primary directly compares open_count1. Keep all original selectors: this mixed semantic expression-exception/assertion outcome needs explicit policy review, not selector removal or an infrastructure label.",
+      "id": "H4-R11-C3-M31",
+      "oracle_kind": "SEMANTIC_EXPRESSION_EXCEPTION_POLICY_REVIEW",
+      "origin_id": "C3-M31",
+      "path": "src/trader_domain/virtual_account.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+        "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts"
+      ],
+      "scope": "_paper_account",
+      "status": "BLOCKED"
+    }
+  ],
+  "catalogue_sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+  "first_pass_compile_and_candidate_hash_proofs_reused_not_repeated": true,
+  "fresh_kill_credit": 0,
+  "inventory_rows_not_fresh_mutant_count": 509,
+  "mutant_executions": 0,
+  "new_READY_eligibility_only": 26,
+  "new_original_rows_reviewed": 31,
+  "new_reviewed_policy_holds": 5,
+  "next_steps": [
+    "Root reviews the five explicit semantic call/expression/pytest.fail policy holds without conflating them with import/infrastructure faults; no automatic credit or test rewrite.",
+    "Review the426 genuinely unreviewed original rows in later coherent bounded groups; preserve the five anchor, six selector and41 historical-exclusion blockers.",
+    "Only after native release: same-source/settings green baselines, actual named-call causal outcomes, imported origin pins and exact restoration. This static review grants no fresh kill or H4 completion credit."
+  ],
+  "non_C3_rows_exactly_preserved": true,
+  "original_inputs_and_relevant_current_pins_unchanged": true,
+  "original_inputs_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\catalogue.json": "167766cc336e046a61867a7bde10d225496b1f4aba5f32ecb1cc440daf3a1c52",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\mapping-blockers.json": "3f94f508f724079e7490673884a93cecafeac8c0525c144db0650bb296b5a1a3",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\pack-finalization.json": "1d862950180c67e2c7541ad7303762d6956ad9e1ffdb9248cac042875c585f49",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\review.json": "8fbbb8adc1bb72558366a49ebcff85e47d9635d2e8cfa73dd7cf29a10751a449",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\manifest.json": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\excluded.json": "cbdc5e557d4f8044255d3fcae1b5b3bb234aea6e77651d7b90a0d118e18d10bf",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+  },
+  "original_rows": 468,
+  "original_rows_manually_reviewed_total": 42,
+  "preserved_historical_exclusion_metadata_witnesses": 41,
+  "preserved_mapping_blockers": {
+    "anchor_problems": 5,
+    "selector_problems": 6
+  },
+  "preserved_prior_C2_ready_without_re_review": 11,
+  "project_imports": 0,
+  "schema": "h4-r11-bounded-static-extension-v2",
+  "source_and_test_pins": {
+    "src/trader/risk/paper_guard.py": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+    "src/trader/risk/virtual_account.py": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/virtual_account.py": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+    "tests/unit/ctl/test_native_guard_policy_binding.py": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "tests/unit/risk/test_paper_guard_source.py": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+    "tests/unit/risk/test_virtual_account.py": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec"
+  },
+  "source_archive_sha256_reused": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "source_files": 1257,
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "status": "FROZEN_BOUNDED_C3_REVIEW_26_ELIGIBLE_FIVE_SEMANTIC_POLICY_HOLDS",
+  "statuses": {
+    "BLOCKED": 472,
+    "READY": 37
+  },
+  "tests_started": 0,
+  "unreviewed_original_rows_remaining": 426
+}

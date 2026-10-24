@@ -1,0 +1,135 @@
+{
+  "status": "BOUNDED_STATIC_DEDUP_NO_EXECUTION_NO_CREDIT",
+  "proposal_sha256": "f1923ef74946528237f97f7294e1f91e539c5d021a0c945a4330b2815e0d7e00",
+  "inventory_sha256": "6244d23d3a810c610cccdd8f97c193c43fb9b21ddf7b85be7c3996a0d6f46b13",
+  "legacy_payload_rows_compared": 982,
+  "legacy_catalogue_bytepins_rechecked": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R0\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R1\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R2\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R3\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R5\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R6\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutation-final\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\mv-impl\\MV14\\mutations.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json": true,
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14c\\mutations-report.json": true
+  },
+  "KR1_AST_comparison": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+    "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+    "CASES_lines": [
+      25,
+      46
+    ],
+    "ids": [
+      "K1-1",
+      "K1-2",
+      "K1-3",
+      "K1-4",
+      "K1-5",
+      "K1-6",
+      "K1-7",
+      "K1-8",
+      "K1-9",
+      "K1-10",
+      "K1-11",
+      "K1-12",
+      "K1-13",
+      "K1-14",
+      "K1-15",
+      "K1-16",
+      "CTX-1",
+      "CTX-2",
+      "CTX-3",
+      "CTX-4"
+    ],
+    "execution": false,
+    "own_payload_pair_collisions": [],
+    "semantic_disposition": "All20are existingFX/basis/collateral/funding/nativecap/context taskcases. None mutates newH1 _target_codes/_sole_pending orH2 PoolCost/_pool_room/quantitycashprimitive; no newcredit."
+  },
+  "new_recovery_target_scope": [
+    "PoolCost.use",
+    "_Check._sole_pending",
+    "_EntryCase._cap_candidate",
+    "_cap_use",
+    "_pool_cost_exact",
+    "_pool_room",
+    "_target_codes",
+    "approval_pool_requirement_usd"
+  ],
+  "peer_bounded_semantic_review": {
+    "reviewer": "/root/mv14c_review",
+    "result": "No obvious old semantic duplicate in sole-pending or new whole-cash kernels; E/V consumers independently executable.",
+    "caveats": "All candidates unexecuted; OWN08 blocked; exact POSITION_CONFLICT/refusal assertions required, not unsafe-approval inference."
+  },
+  "excluded_or_not_own_credit": [
+    {
+      "idea": "Ignore all reservation exposures",
+      "classification": "LEGACY_SEMANTIC_DUPLICATE",
+      "refs": [
+        "R7-M07",
+        "R9-M100",
+        "RV-D-G9-reserved-risk"
+      ],
+      "reason": "H1 sole-pending conflict is new; generic exposure/guard subtraction removal is old."
+    },
+    {
+      "idea": "Disable recheck or stop excluding current intent",
+      "classification": "LEGACY_SEMANTIC_DUPLICATE",
+      "refs": [
+        "C8-NOT-EXCLUDED",
+        "C8-NOT-DUE",
+        "C8-ALWAYS",
+        "MV14-RECHECK"
+      ],
+      "reason": "No new owncredit for inherited recheck source operations. OWN02 uses interleaved recheck only as affected contract control."
+    },
+    {
+      "idea": "Ignore count limit/newinstrument +1/canary reserved count",
+      "classification": "LEGACY_SEMANTIC_DUPLICATE",
+      "refs": [
+        "R7-O3",
+        "R9-M01-guard-count",
+        "RV-D-G8-reserved-pairs"
+      ],
+      "reason": "OWN20 concerns newly repaired utilization use(quantity), not removing existing count/fence caps."
+    },
+    {
+      "idea": "SevenH3guard/brake reverse controls",
+      "classification": "ALREADY_EXECUTED_H3_CONTROL_NO_NEW_H4_OWN_CREDIT",
+      "refs": [
+        "h3-recovery/mutations/campaign-r2/result.json"
+      ]
+    },
+    {
+      "idea": "KR1 16K1+4CTXsecond20",
+      "classification": "EXISTING_TASK_PAYLOAD_NOT_H4_OWN",
+      "refs": [
+        "kr1/mutate.py CASES"
+      ]
+    },
+    {
+      "idea": "Change binary midpoint or enlarge raw upper bound only",
+      "classification": "POTENTIAL_EQUIVALENT_OR_TIMEOUT_NOT_SELECTED",
+      "reason": "Monotone search may produce same final cap or hang; no assumed assertionkill."
+    },
+    {
+      "idea": "Use LIMITstep instead of MARKETstep in candidate before final joint-grid snap",
+      "classification": "POTENTIAL_EQUIVALENT_NOT_SELECTED",
+      "reason": "Joint step is multipleofboth, so sequential floor may preserve exact final approval; not own20 until disproven."
+    },
+    {
+      "idea": "Return raw upper cash count without rounded-cost bisection",
+      "classification": "NEW_POTENTIAL_COVERAGE_GAP_RESERVE_NOT_COUNTED",
+      "reason": "Current300USD/3contracts may not kill it. Needs nativeavailable66.66666667BTC atindex3 and tinyfee: raw2 fits but wholemargin+fee exceeds200.00000001USD. Do not claim oldtests kill it."
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "evidence": [
+    {
+      "fact": "Dataclass core schema explicitly documents strict as requiring an exact instance of cls; dataclass_exact_type is a declared native validation error.",
+      "lines": "3449-3506",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic_core\\core_schema.py"
+    },
+    {
+      "fact": "Vanilla dataclass without custom config inherits parent strict config and uses native dataclass schema/default field serialization, including its post_init and frozen/slot semantics.",
+      "lines": "1865-1868,1940-1955",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\_internal\\_generate_schema.py"
+    },
+    {
+      "fact": "model_dump is dictionary serialization through SchemaSerializer.to_python, not a raw-field identity-preserving clone; default polymorphic/serialization settings apply.",
+      "lines": "427-498",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py"
+    },
+    {
+      "fact": "InstrumentKey is an ordinary frozen slotted dataclass with no custom Pydantic schema/serializer.",
+      "lines": "180-202",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venues.py"
+    },
+    {
+      "fact": "Scoped snapshot is serialized then model_validate(strict=True) is called. Its native key therefore crosses serialization into a mapping before the strict dataclass field validator; the after _detach_key cannot repair rejected input.",
+      "function": "_copy_snapshot",
+      "line": 674,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venue_models.py"
+    }
+  ],
+  "executed": {
+    "native": 0,
+    "project_or_pydantic_imports": 0,
+    "pytest": 0,
+    "source_edits": 0
+  },
+  "expected_existing_new_oracles": [
+    {
+      "kind": "valid native record -> actual wrapper copy; expected product call failure before assertion",
+      "node": "tests/unit/execution/test_venue_models.py::test_result_keeps_legacy_read_outcome_and_readonly_stable_write_reason_separate"
+    },
+    {
+      "kind": "same product copy contract",
+      "node": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[ACCEPTED]"
+    },
+    {
+      "kind": "same product tuple-copy contract",
+      "node": "tests/unit/execution/test_venue_models.py::test_result_copies_snapshots_and_refuses_mutable_or_cross_book_collections"
+    },
+    {
+      "kind": "separate negative fixture also uses normal.model_dump(); expected quantity failure can be masked by invalid serialized key, so its raw-input construction must preserve native key too if confirmed",
+      "node": "tests/unit/execution/test_venue_models.py::test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+    }
+  ],
+  "inputs": {
+    "core_schema": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic_core\\core_schema.py",
+      "sha256": "44207c46053d31e17b9a93bc0b6dff1ecdd427e14f49788f63da39d0bd15e562"
+    },
+    "generator": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\_internal\\_generate_schema.py",
+      "sha256": "3e3a2051ac085e67fc2ee2cd7bdb1e26987b58b5b8309efe181b17c02b100bd4"
+    },
+    "instrument": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "lock": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\requirements-dev.lock",
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "model_dump": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py",
+      "sha256": "35b842cfe92ef300e060b40c062ef93afee1cb075cf0b7b0037a1434867c2554"
+    },
+    "producer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venue_models.py",
+      "sha256": "01281b3639d163cb3018f97938862babd2a8f8486466c2836087e10e217ce7c7"
+    },
+    "tests": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\unit\\execution\\test_venue_models.py",
+      "sha256": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f"
+    },
+    "version": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\version.py",
+      "sha256": "b8a3b18742e3899919d0a7cb9a5a4f611018fbf369217f228f138b0cd856f26f"
+    }
+  },
+  "installed_and_locked_versions": {
+    "pydantic": "2.13.5",
+    "pydantic_core": "2.46.5"
+  },
+  "limitations": "The native validator/serializer implementation is compiled; no claim of an observed Rust exception, exact actual message, failed-node count or completed RED is made from static analysis.",
+  "minimal_proposed_repair_if_actual_trace_confirms": "Copy/revalidate declared raw field values ({name:getattr(value,name) for name in type(value).model_fields}) with existing strict validators, so native InstrumentKey/Scope retain their typed input form and detach normally. Do not relax strict, coerce key dictionaries, remove validation, or change financial/venue policies. Correct only the affected negative fixture raw-field reconstruction separately; keep its quantity assertion unchanged.",
+  "result": "The installed schema contracts support the predicted dataclass_exact_type mismatch on a normal native InstrumentKey snapshot clone. No runtime call has been executed here: native132 remains the authority for the actual trace/count.",
+  "source_frozen_unchanged": true,
+  "status": "STATIC_SERIALIZATION_STRICT_DATACLASS_CONTRACT_MISMATCH_NATIVE_CONFIRMATION_PENDING"
+}

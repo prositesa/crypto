@@ -1,0 +1,418 @@
+{
+  "schema": "e1-protocol-scope-metadata-proposal-v1",
+  "status": "READ_ONLY_SOURCE_PROPOSAL_NOT_IMPLEMENTED_NOT_TESTED",
+  "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "source_pins": {
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30"
+  },
+  "exact_five_grants": [
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "rule": "SCOPE-TRADE",
+      "detail": "defines amend_order",
+      "document": "ARCHITECTURE AR-P-05; C-19; P5 E1 (PLAN 1041-1062); AMEND5",
+      "reason": "E1 pure VenueWrites Protocol declaration only; exact seven token-first signatures and ellipsis-only bodies are guarded; no runtime call or implementation"
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "rule": "SCOPE-TRADE",
+      "detail": "defines cancel_order",
+      "document": "ARCHITECTURE AR-P-05; C-19; P5 E1 (PLAN 1041-1062); AMEND5",
+      "reason": "E1 pure VenueWrites Protocol declaration only; exact seven token-first signatures and ellipsis-only bodies are guarded; no runtime call or implementation"
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "rule": "SCOPE-TRADE",
+      "detail": "defines set_leverage",
+      "document": "ARCHITECTURE AR-P-05; C-19; P5 E1 (PLAN 1041-1062); AMEND5",
+      "reason": "E1 pure VenueWrites Protocol declaration only; exact seven token-first signatures and ellipsis-only bodies are guarded; no runtime call or implementation"
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "rule": "SCOPE-TRADE",
+      "detail": "defines set_margin_type",
+      "document": "ARCHITECTURE AR-P-05; C-19; P5 E1 (PLAN 1041-1062); AMEND5",
+      "reason": "E1 pure VenueWrites Protocol declaration only; exact seven token-first signatures and ellipsis-only bodies are guarded; no runtime call or implementation"
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "rule": "SCOPE-TRADE",
+      "detail": "defines submit_order",
+      "document": "ARCHITECTURE AR-P-05; C-19; P5 E1 (PLAN 1041-1062); AMEND5",
+      "reason": "E1 pure VenueWrites Protocol declaration only; exact seven token-first signatures and ellipsis-only bodies are guarded; no runtime call or implementation"
+    }
+  ],
+  "exact_sorted_restricted_pin": [
+    [
+      "src/trader_domain/venue_ports.py",
+      "SCOPE-TRADE",
+      "defines amend_order"
+    ],
+    [
+      "src/trader_domain/venue_ports.py",
+      "SCOPE-TRADE",
+      "defines cancel_order"
+    ],
+    [
+      "src/trader_domain/venue_ports.py",
+      "SCOPE-TRADE",
+      "defines set_leverage"
+    ],
+    [
+      "src/trader_domain/venue_ports.py",
+      "SCOPE-TRADE",
+      "defines set_margin_type"
+    ],
+    [
+      "src/trader_domain/venue_ports.py",
+      "SCOPE-TRADE",
+      "defines submit_order"
+    ]
+  ],
+  "why_five_not_seven": "Raw trade-name scanner currently flags only these five definitions. submit_algo and cancel_algo receive no invented grant, but the structural guard covers all seven.",
+  "existing_metadata_assertions_to_change_only": [
+    {
+      "name": "PHASE_5_GRANTS",
+      "change": "Append exactly these five Grant objects; package set stays exact."
+    },
+    {
+      "name": "PINNED_PHASE_5_RESTRICTED",
+      "change": "Exact literal sorted five triples above, independent of production grant iteration."
+    },
+    {
+      "name": "test_nothing_that_trades_is_granted",
+      "change": "Retain old Phase2 READ literals/assertion exactly. Replace only empty Phase5 set with exact five full path/detail pairs; clarify declarations-only wording."
+    },
+    {
+      "name": "test_phase_5_opens_exactly_its_named_homes_without_a_grant",
+      "change": "Retain eight package/disjoint/home assertions. Replace obsolete PHASE_5_GRANTS==() with exact five identity-restricted triples and rule-only assertion. Clarify E0 historical/no runtime capability wording."
+    },
+    {
+      "name": "test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "change": "Retain identity-based added check, literal-pin equality, all owner/path/reason checks and later-home check; update only literal empty pin to exact five."
+    }
+  ],
+  "new_guard": {
+    "proposed_test_name": "test_e1_write_name_grants_cover_only_exact_abstract_token_first_ports",
+    "input": "Read the actual src/trader_domain/venue_ports.py as AST; do not import the producer.",
+    "class": "Exactly one top-level VenueWrites class, sole literal Protocol base, no decorators/type parameters/keywords. Exactly docstring + abstract scope property + seven direct async methods; no class-level executable statements.",
+    "binding": "Require canonical unaliased from typing import Protocol and canonical imports of DispatchToken/request/result types; reject rebinding of those names or VenueWrites in this module.",
+    "granted_occurrences": "For each of five granted definition names, require exactly one definition/class occurrence in ast.walk(module) and that same node must be the direct expected VenueWrites method. This prevents one path/detail grant from hiding a second concrete definition elsewhere in the file.",
+    "all_seven_method_shapes": {
+      "submit_order": {
+        "kind": "AsyncFunctionDef",
+        "decorators": [],
+        "type_params": [],
+        "posonlyargs": [],
+        "args": [
+          "self",
+          "token: DispatchToken",
+          "request: OrderRequest"
+        ],
+        "defaults": [],
+        "vararg": null,
+        "kwonlyargs": [
+          "deadline_ns: int"
+        ],
+        "kw_defaults": [
+          null
+        ],
+        "kwarg": null,
+        "returns": "VenueResult[VenueOrder]",
+        "body": "Exactly one Expr(Constant(Ellipsis)); no pass/return/raise/call/await/assignment or hidden nested definitions."
+      },
+      "submit_algo": {
+        "kind": "AsyncFunctionDef",
+        "decorators": [],
+        "type_params": [],
+        "posonlyargs": [],
+        "args": [
+          "self",
+          "token: DispatchToken",
+          "request: AlgoRequest"
+        ],
+        "defaults": [],
+        "vararg": null,
+        "kwonlyargs": [
+          "deadline_ns: int"
+        ],
+        "kw_defaults": [
+          null
+        ],
+        "kwarg": null,
+        "returns": "VenueResult[VenueAlgo]",
+        "body": "Exactly one Expr(Constant(Ellipsis)); no pass/return/raise/call/await/assignment or hidden nested definitions."
+      },
+      "cancel_order": {
+        "kind": "AsyncFunctionDef",
+        "decorators": [],
+        "type_params": [],
+        "posonlyargs": [],
+        "args": [
+          "self",
+          "token: DispatchToken",
+          "request: CancelRequest"
+        ],
+        "defaults": [],
+        "vararg": null,
+        "kwonlyargs": [
+          "deadline_ns: int"
+        ],
+        "kw_defaults": [
+          null
+        ],
+        "kwarg": null,
+        "returns": "VenueResult[VenueOrder]",
+        "body": "Exactly one Expr(Constant(Ellipsis)); no pass/return/raise/call/await/assignment or hidden nested definitions."
+      },
+      "cancel_algo": {
+        "kind": "AsyncFunctionDef",
+        "decorators": [],
+        "type_params": [],
+        "posonlyargs": [],
+        "args": [
+          "self",
+          "token: DispatchToken",
+          "request: CancelRequest"
+        ],
+        "defaults": [],
+        "vararg": null,
+        "kwonlyargs": [
+          "deadline_ns: int"
+        ],
+        "kw_defaults": [
+          null
+        ],
+        "kwarg": null,
+        "returns": "VenueResult[VenueAlgo]",
+        "body": "Exactly one Expr(Constant(Ellipsis)); no pass/return/raise/call/await/assignment or hidden nested definitions."
+      },
+      "amend_order": {
+        "kind": "AsyncFunctionDef",
+        "decorators": [],
+        "type_params": [],
+        "posonlyargs": [],
+        "args": [
+          "self",
+          "token: DispatchToken",
+          "request: AmendRequest"
+        ],
+        "defaults": [],
+        "vararg": null,
+        "kwonlyargs": [
+          "deadline_ns: int"
+        ],
+        "kw_defaults": [
+          null
+        ],
+        "kwarg": null,
+        "returns": "VenueResult[VenueOrder]",
+        "body": "Exactly one Expr(Constant(Ellipsis)); no pass/return/raise/call/await/assignment or hidden nested definitions."
+      },
+      "set_leverage": {
+        "kind": "AsyncFunctionDef",
+        "decorators": [],
+        "type_params": [],
+        "posonlyargs": [],
+        "args": [
+          "self",
+          "token: DispatchToken",
+          "request: SettingRequest"
+        ],
+        "defaults": [],
+        "vararg": null,
+        "kwonlyargs": [
+          "deadline_ns: int"
+        ],
+        "kw_defaults": [
+          null
+        ],
+        "kwarg": null,
+        "returns": "VenueResult[VenueConfig]",
+        "body": "Exactly one Expr(Constant(Ellipsis)); no pass/return/raise/call/await/assignment or hidden nested definitions."
+      },
+      "set_margin_type": {
+        "kind": "AsyncFunctionDef",
+        "decorators": [],
+        "type_params": [],
+        "posonlyargs": [],
+        "args": [
+          "self",
+          "token: DispatchToken",
+          "request: SettingRequest"
+        ],
+        "defaults": [],
+        "vararg": null,
+        "kwonlyargs": [
+          "deadline_ns: int"
+        ],
+        "kw_defaults": [
+          null
+        ],
+        "kwarg": null,
+        "returns": "VenueResult[VenueConfig]",
+        "body": "Exactly one Expr(Constant(Ellipsis)); no pass/return/raise/call/await/assignment or hidden nested definitions."
+      }
+    },
+    "scope_property": "Exactly @property def scope(self) -> VenueScope: ...; no setter or additional decorators/body.",
+    "implementation_choice": "A small AST helper with named structural diagnostics is sufficient. A literal expected AST declaration skeleton (strip only class docstring) is also precise. Neither requires changing the generic raw scanner."
+  },
+  "seeded_controls_proposed_not_executed": [
+    "Positive: actual current seven-port declaration passes the structural helper.",
+    "Positive: formatting/comments only do not alter its AST.",
+    "Negative: replace any granted method ellipsis with pass, return, a local call, or assignment; all must fail independently of trade-name scanning.",
+    "Negative: append a second same-name definition outside VenueWrites; grant still matches its raw name but the AST helper must reject the duplicate.",
+    "Negative: remove/replace Protocol base or shadow Protocol; fail the declaration provenance check.",
+    "Negative: reorder request before token, change token annotation/default, or make deadline optional/missing; fail exact signature.",
+    "Negative: alter each of submit_algo and cancel_algo bodies to concrete execution; fail despite their names having no current SCOPE-TRADE finding.",
+    "Negative: use exact five grants against a calls submit_order finding, a different path or a credential/network finding; nothing is suppressed.",
+    "Retain original Phase2 copied-fields identity negative and seeded execution/dispatch.py calls submit_order negative byte/AST exact."
+  ],
+  "protected_before_ast_sha256": {
+    "tests/architecture/rules/scope.py::Grant": "0a48ec210fe30bc769a9153d43ad3432d024a9542443b006cd8986d961b274aa",
+    "tests/architecture/rules/scope.py::PHASE_2_GRANTS": "559f78d80b03484341b296c2bbbfdd65a75b135cb86527b143c158e68b0a4cd6",
+    "tests/architecture/rules/scope.py::PHASE_3_GRANTS": "056d571074ac3342294f3fb497d4c268aa756444dde51a828c32ec79808e99c5",
+    "tests/architecture/rules/scope.py::PHASE_4_GRANTS": "6fd54ed6360b9d829fb48367520d89c7aeb408655f6fbdcc97cb9e4e5d701746",
+    "tests/architecture/rules/scope.py::apply_grants": "9389d0c2a2d3a96d6b538793c632affbba3e8d81f2dc7ab7b50f210842c1c79e",
+    "tests/architecture/rules/scope.py::unused_grants": "292fca5fc9c87178b6df4eea31db1b5a9aca9d8d39f6c0fa6b8924c52eb1f298",
+    "tests/architecture/rules/scope.py::RESTRICTED_GRANT_RULES": "ec3145d38155609ac7bdbbf3d2899adb451ead3bf2d3f562d0fcbf88428a46aa",
+    "tests/architecture/rules/scope.py::new_restricted_grants": "ff0d7c5c89d7e6a82c36bf949a65ffd865c826b3902c73e65dd753deacb6b341",
+    "tests/architecture/rules/scope.py::_name_findings": "38beaf4a45ab1adbc5886cfdb6ffe8138ff8d5c6e49a04aa37d56eb2723722f1",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src": "b5c9ff9c0da081c2e1438d98ebcf19ee8f5429eb7ebb269025985f857eb5511a",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+    "tests/architecture/test_tripwires.py::test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields": "3aeb9fa1c9b10e966cfb8d5c3f67f7eb9fe243e33fa5aced1298bc0cb06a3327"
+  },
+  "current_facts_from_stdlib_ast_only": {
+    "ports_class": [
+      {
+        "name": "VenueWrites",
+        "line": 148,
+        "bases": [
+          "Protocol"
+        ]
+      }
+    ],
+    "granted_definition_sites": {
+      "amend_order": [
+        {
+          "line": 170,
+          "kind": "AsyncFunctionDef"
+        }
+      ],
+      "cancel_order": [
+        {
+          "line": 162,
+          "kind": "AsyncFunctionDef"
+        }
+      ],
+      "set_leverage": [
+        {
+          "line": 174,
+          "kind": "AsyncFunctionDef"
+        }
+      ],
+      "set_margin_type": [
+        {
+          "line": 178,
+          "kind": "AsyncFunctionDef"
+        }
+      ],
+      "submit_order": [
+        {
+          "line": 154,
+          "kind": "AsyncFunctionDef"
+        }
+      ]
+    },
+    "methods": [
+      {
+        "name": "scope",
+        "line": 152,
+        "signature": "self",
+        "returns": "VenueScope",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      },
+      {
+        "name": "submit_order",
+        "line": 154,
+        "signature": "self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int",
+        "returns": "VenueResult[VenueOrder]",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      },
+      {
+        "name": "submit_algo",
+        "line": 158,
+        "signature": "self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int",
+        "returns": "VenueResult[VenueAlgo]",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      },
+      {
+        "name": "cancel_order",
+        "line": 162,
+        "signature": "self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int",
+        "returns": "VenueResult[VenueOrder]",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      },
+      {
+        "name": "cancel_algo",
+        "line": 166,
+        "signature": "self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int",
+        "returns": "VenueResult[VenueAlgo]",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      },
+      {
+        "name": "amend_order",
+        "line": 170,
+        "signature": "self, token: DispatchToken, request: AmendRequest, *, deadline_ns: int",
+        "returns": "VenueResult[VenueOrder]",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      },
+      {
+        "name": "set_leverage",
+        "line": 174,
+        "signature": "self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int",
+        "returns": "VenueResult[VenueConfig]",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      },
+      {
+        "name": "set_margin_type",
+        "line": 178,
+        "signature": "self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int",
+        "returns": "VenueResult[VenueConfig]",
+        "body": [
+          "Expr(value=Constant(value=Ellipsis))"
+        ]
+      }
+    ]
+  },
+  "no_changes": [
+    "No source/docs/Git changes",
+    "No project imports/tests/native/scanner execution",
+    "No runtime trading/network/signing/credential grant",
+    "No Phase2 READ row or identity-negative relaxation",
+    "No reopened Phase4 obligation"
+  ],
+  "findings": [
+    {
+      "severity": "PROPOSAL_REQUIREMENT",
+      "detail": "Grant.matches deliberately omits line and suppresses every identical path/rule/detail occurrence. Guard uniqueness over the full module, not just the one class body."
+    }
+  ],
+  "acceptance": "Source proposal only; ROOT implements/checkpoints and records actual affected checks. No gate or E1 completion credit."
+}

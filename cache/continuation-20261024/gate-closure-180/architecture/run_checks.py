@@ -24,6 +24,8 @@ VENUE_NODES = [
     "test_the_typed_model_lineage_must_precede_the_branch",
     "test_a_real_segment_branch_in_the_typed_model_function_is_not_exempt",
     "test_duplicate_typed_model_discriminators_are_not_exempt",
+    "test_a_real_segment_comparison_on_the_registered_line_is_not_exempt",
+    "test_the_typed_model_identity_cannot_be_shadowed",
 ]
 MARKET_NODES = [
     "test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
@@ -48,7 +50,8 @@ def pins():
 
 if sys.argv[1] == "_pytest":
     run_name = sys.argv[2]
-    selected = [selector for selector in SELECTORS if selector.startswith(OWNED[0] + "::")]
+    names = VENUE_NODES[-2:] if run_name == "precision-red" else VENUE_NODES[4:] if run_name == "typed" else VENUE_NODES
+    selected = [OWNED[0] + "::" + name for name in names]
     os.chdir(WORKTREE)
     sys.path[:0] = [str(WORKTREE / "src"), str(WORKTREE)]
     import pytest
@@ -84,8 +87,8 @@ env = os.environ.copy()
 env["PYTHONPATH"] = os.pathsep.join([str(WORKTREE / "src"), str(WORKTREE)])
 env["PYTHONDONTWRITEBYTECODE"] = "1"
 commands = (
-    [("venue", [sys.executable, str(Path(__file__).resolve()), "_pytest", mode])]
-    if mode == "venue" else [
+    [(mode, [sys.executable, str(Path(__file__).resolve()), "_pytest", mode])]
+    if mode in {"venue", "precision-red", "typed"} else [
         ("ruff", [sys.executable, "-m", "ruff", "check", "--cache-dir", str(EVIDENCE / "ruff"), *OWNED]),
         ("format", [sys.executable, "-m", "ruff", "format", "--check", *OWNED]),
         ("mypy", [sys.executable, "-m", "mypy", "--cache-dir", str(EVIDENCE / "mypy"), *OWNED]),
@@ -98,6 +101,6 @@ for name, command in commands:
         result = subprocess.run(command, cwd=WORKTREE, env=env, stdout=output, stderr=subprocess.STDOUT)
     results.append({"name": name, "command": command, "exit_code": result.returncode, "elapsed_seconds": time.perf_counter() - started})
 after = pins()
-save(mode + "-result.json", {"python": sys.executable, "worktree": str(WORKTREE), "before_pins": before, "after_pins": after, "pins_unchanged": before == after, "results": results, "selection": [selector for selector in SELECTORS if selector.startswith(OWNED[0] + "::")] if mode == "venue" else OWNED})
+save(mode + "-result.json", {"python": sys.executable, "worktree": str(WORKTREE), "before_pins": before, "after_pins": after, "pins_unchanged": before == after, "results": results, "selection": SELECTORS if mode in {"venue", "precision-red", "typed"} else OWNED})
 print(json.dumps({"mode": mode, "pins_unchanged": before == after, "results": results}))
 sys.exit(0 if before == after and all(row["exit_code"] == 0 for row in results) else 1)

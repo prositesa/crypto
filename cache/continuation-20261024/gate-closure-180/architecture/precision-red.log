@@ -1,0 +1,311 @@
+FFFFFFFFFF                                                               [100%]
+================================== FAILURES ===================================
+_ test_a_real_segment_comparison_on_the_registered_line_is_not_exempt[spec.venue] _
+
+operand = 'spec.venue'
+
+    @pytest.mark.parametrize("operand", ["spec.venue", "model"])
+    def test_a_real_segment_comparison_on_the_registered_line_is_not_exempt(operand: str) -> None:
+        branch = "    if model in {'BYBIT_LINEAR', 'OKX_SWAP'}:\n        return 1\n"
+        replacement = (
+            "    if model in {'BYBIT_LINEAR', 'OKX_SWAP'}: "
+            f"return {operand} is ContractVenue.USD_M\n"
+        )
+        source = _MODELED_CASH_SOURCE.replace(branch, replacement)
+        found = scan_branches(ast.parse(source), _RISK_VERIFY)
+>       assert len(found) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\architecture\test_venue_static.py:1105: AssertionError
+_ test_a_real_segment_comparison_on_the_registered_line_is_not_exempt[model] __
+
+operand = 'model'
+
+    @pytest.mark.parametrize("operand", ["spec.venue", "model"])
+    def test_a_real_segment_comparison_on_the_registered_line_is_not_exempt(operand: str) -> None:
+        branch = "    if model in {'BYBIT_LINEAR', 'OKX_SWAP'}:\n        return 1\n"
+        replacement = (
+            "    if model in {'BYBIT_LINEAR', 'OKX_SWAP'}: "
+            f"return {operand} is ContractVenue.USD_M\n"
+        )
+        source = _MODELED_CASH_SOURCE.replace(branch, replacement)
+        found = scan_branches(ast.parse(source), _RISK_VERIFY)
+>       assert len(found) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\architecture\test_venue_static.py:1105: AssertionError
+_____ test_the_typed_model_identity_cannot_be_shadowed[local-model-alias] _____
+
+old = '    if type(spec.margin_model)'
+new = '    MarginModel = ContractVenue\n    if type(spec.margin_model)'
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+______ test_the_typed_model_identity_cannot_be_shadowed[model-parameter] ______
+
+old = '(spec):', new = '(spec, MarginModel):'
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+____ test_the_typed_model_identity_cannot_be_shadowed[module-model-rebind] ____
+
+old = 'def approval_pool_requirement_usd'
+new = 'MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd'
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+_______ test_the_typed_model_identity_cannot_be_shadowed[wrong-import] ________
+
+old = 'from trader_domain.venues import MarginModel'
+new = 'from elsewhere import MarginModel'
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+______ test_the_typed_model_identity_cannot_be_shadowed[missing-import] _______
+
+old = 'from trader_domain.venues import MarginModel\n', new = ''
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+______ test_the_typed_model_identity_cannot_be_shadowed[renamed-import] _______
+
+old = 'from trader_domain.venues import MarginModel'
+new = 'from trader_domain.venues import MarginModel as Other'
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+_____ test_the_typed_model_identity_cannot_be_shadowed[local-type-alias] ______
+
+old = '    if type(spec.margin_model)'
+new = '    type = fake_type\n    if type(spec.margin_model)'
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+______ test_the_typed_model_identity_cannot_be_shadowed[type-parameter] _______
+
+old = '(spec):', new = '(spec, type):'
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            (
+                "    if type(spec.margin_model)",
+                "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+            ),
+            ("(spec):", "(spec, MarginModel):"),
+            ("def approval_pool_requirement_usd", "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd"),
+            ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+            ("from trader_domain.venues import MarginModel\n", ""),
+            ("from trader_domain.venues import MarginModel", "from trader_domain.venues import MarginModel as Other"),
+            ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+            ("(spec):", "(spec, type):"),
+        ],
+        ids=["local-model-alias", "model-parameter", "module-model-rebind", "wrong-import", "missing-import", "renamed-import", "local-type-alias", "type-parameter"],
+    )
+    def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+        source = _MODELED_CASH_SOURCE.replace(old, new)
+        assert source != _MODELED_CASH_SOURCE
+>       assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+E       AssertionError: assert set() == {'VEN-1'}
+E         
+E         Extra items in the right set:
+E         'VEN-1'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:1129: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_venue_static.py::test_a_real_segment_comparison_on_the_registered_line_is_not_exempt[spec.venue]
+FAILED tests/architecture/test_venue_static.py::test_a_real_segment_comparison_on_the_registered_line_is_not_exempt[model]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[local-model-alias]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[model-parameter]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[module-model-rebind]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[wrong-import]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[missing-import]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[renamed-import]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[local-type-alias]
+FAILED tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed[type-parameter]
+10 failed in 0.69s

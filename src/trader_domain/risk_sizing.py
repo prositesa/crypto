@@ -756,12 +756,14 @@ def liquidation_requirement(
     ``B = risk.limits.min_liq_buffer_ratio`` (the liquidation lies B stop distances BEYOND the
     stop, plan amendments 6 and 7), ``k_sigma = risk.limits.min_liq_sigma_multiple`` and the
     minimum ``risk.limits.min_liq_distance_fraction``. ``open_move`` is the move a TradFi
-    contract may gap at the session reopen (None for every other family).
+    contract may gap at the session reopen (None for every other family). A stop distance of zero
+    is an ADD whose declared stop locks a profit at or beyond the combined entry: its first term
+    asks for nothing and the other terms decide.
 
     Raises:
-        ValueError: a distance or a sigma not above zero, a negative open move.
+        ValueError: a negative distance, a sigma not above zero, a negative open move.
     """
-    distance = _positive(stop_distance, "the stop distance")
+    distance = _not_negative(stop_distance, "the stop distance")
     sigma = _positive(sigma_d, "sigma_d")
     terms = [
         (Fraction(limits.min_liq_buffer_ratio) + 1) * distance,

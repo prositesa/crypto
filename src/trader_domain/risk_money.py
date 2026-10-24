@@ -913,6 +913,39 @@ def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the le
         ValueError: a model with no cost row; a contract size the model does not take, or a missing
             one; otherwise as ``assumed_price`` and ``initial_margin``.
     """
+    return _up(
+        opening_cost(
+            kind,
+            side,
+            model=model,
+            quantity=quantity,
+            order_price=order_price,
+            last_price=last_price,
+            mark_price=mark_price,
+            leverage=leverage,
+            contract_size=contract_size,
+        )
+    )
+
+
+def opening_cost(  # noqa: PLR0913 - the model, the order, the market and the leverage
+    kind: OrderKind,
+    side: PositionDirection,
+    *,
+    model: MarginModel,
+    quantity: Decimal,
+    order_price: Decimal | None,
+    last_price: Decimal,
+    mark_price: Decimal,
+    leverage: int,
+    contract_size: Decimal | None,
+) -> Fraction:
+    """``cost_to_open`` before its one rounding up to ``MONEY_QUANTUM``, exactly (linear in the
+    quantity: what one unit of a cap takes, plan task R7).
+
+    Raises:
+        ValueError: as ``cost_to_open``.
+    """
     sign = _sign(side)
     margin_model = _margin_model(model)
     if margin_model in VENUE_ROWS:
@@ -937,7 +970,7 @@ def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the le
     else:
         margin = size * cs / (lever * min(assumed, mark))
         open_loss = size * cs * max(_ZERO, -sign * (_ONE / filled - _ONE / mark))
-    return _up(margin + open_loss)
+    return margin + open_loss
 
 
 def fee_estimate(

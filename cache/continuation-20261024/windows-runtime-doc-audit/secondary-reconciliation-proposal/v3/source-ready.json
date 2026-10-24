@@ -1,0 +1,40 @@
+{
+  "status": "FROZEN_V3_ONLY_TWO_CURRENT_HEADER_MARKERS_REMOVED_ROOT_APPLY_PENDING",
+  "v2_receipt_sha256": "3aed42eec6cff59b087f81b13b7a9cb183142f8508717087ad1875f72b40d0c7",
+  "source_pins": [
+    {
+      "path": "docs/SECURITY.md",
+      "original_sha256": "8d9b0e69eb59e1d376bd201198a151f84793bb969cabb6d27f5e39ccf68412b9",
+      "v2_sha256": "f3a899a5f386ce2e5fade9da5f05bf24c09fe551ee50ef96ee3a82d3524abe79",
+      "candidate_sha256": "f3a899a5f386ce2e5fade9da5f05bf24c09fe551ee50ef96ee3a82d3524abe79",
+      "changed_from_v2": false
+    },
+    {
+      "path": "docs/DEPLOYMENT_DESKTOP.md",
+      "original_sha256": "9d44986fc85310394058a81f5323a518a430a2300ebcfa914ae7753b85b08f26",
+      "v2_sha256": "9f6dba4ce9e0633c0b815fafe302d76f858464e0ce3813226a785b3929b36385",
+      "candidate_sha256": "b387bc202ab04771ff5dda9df35c17cf6069370050dadbd5d48fece4834ddc85",
+      "changed_from_v2": true
+    },
+    {
+      "path": "docs/GLOSSARY.md",
+      "original_sha256": "1a7e75acebd49be1786a0d7e0e694e41bdf5fa4ed749772fc62f62725dba40e8",
+      "v2_sha256": "f23e33fd911ffbe22246d18f8dfcc28b126582f2e6299489f5567f8f33f1f4d8",
+      "candidate_sha256": "f23e33fd911ffbe22246d18f8dfcc28b126582f2e6299489f5567f8f33f1f4d8",
+      "changed_from_v2": false
+    }
+  ],
+  "only_delta_from_v2": [
+    "docs/DEPLOYMENT_DESKTOP.md: remove only the two historical markers before original header lines 12 and 15; original first 17 lines byte exact"
+  ],
+  "DEPLOYMENT_original_header_first_17_lines_byte_exact": true,
+  "SECURITY_and_GLOSSARY_exact_v2": true,
+  "all_v2_policy_corrections_and_protected_sections_preserved": true,
+  "originals_v1_v2_retained": true,
+  "patches": {
+    "header-correction-only.patch": "b53fb62cf59d126683cd2b82f2a84b63e966a1bc1037964736071425a3e4d13e",
+    "secondary-runtime-v3.patch": "3a02af22124316ad3a2c871b373f3fb8ba136c334070882f4056920b3a3af923"
+  },
+  "tracked_edits_tests_imports_native_Git": 0,
+  "NEXT": "ROOT applies only the three sealed v3 candidates in the claimed worktree, records publication state; backend and native implementation readiness remain OPEN."
+}

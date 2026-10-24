@@ -423,7 +423,7 @@ def test_preallocation_value_refusals(monkeypatch: pytest.MonkeyPatch, state: st
     assert_private(caught.value)
 
 
-@pytest.mark.parametrize("bad", [None, 7, b"public", "Aname", "a", "a" * 42, "a\0b", "a-أ©"])
+@pytest.mark.parametrize("bad", [None, 7, b"public", "Aname", "a", "a" * 42, "a\0b", "a-é"])
 def test_invalid_name_never_echoed(bad: object) -> None:
     keys = bundle()
     with pytest.raises(InvalidNameError) as caught:
@@ -434,7 +434,7 @@ def test_invalid_name_never_echoed(bad: object) -> None:
         open_value(keys, NAMESPACE, cast("str", bad), SealedValue(NONCE, GOLDEN))
 
 
-@pytest.mark.parametrize("bad", [None, 7, b"public", "aa", "Aspace", "a" * 65, "a\0b", "a-أ©"])
+@pytest.mark.parametrize("bad", [None, 7, b"public", "aa", "Aspace", "a" * 65, "a\0b", "a-é"])
 def test_invalid_namespace_never_echoed(bad: object) -> None:
     keys = bundle()
     with pytest.raises(InvalidNameError) as caught:

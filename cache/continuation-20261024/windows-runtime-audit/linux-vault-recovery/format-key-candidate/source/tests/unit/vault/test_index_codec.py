@@ -201,7 +201,7 @@ def test_entry_native_object_only(bad: object) -> None:
 
 
 @pytest.mark.parametrize("field", ["name", "namespace"])
-@pytest.mark.parametrize("bad", [None, False, 13, "a", "Aname", "a\0b", "a-أ©", PUBLIC_CANARY])
+@pytest.mark.parametrize("bad", [None, False, 13, "a", "Aname", "a\0b", "a-é", PUBLIC_CANARY])
 def test_existing_ascii_patterns_and_no_echo(field: str, bad: object) -> None:
     item = plain_record()
     value = plain_index([item])
@@ -246,7 +246,7 @@ def test_expected_namespace_mismatch_is_corrupt_and_not_key_routing() -> None:
 
 @pytest.mark.parametrize("field", ["nonce", "sealed"])
 @pytest.mark.parametrize(
-    "bad", [None, False, 5, [], "=", "+///", "/w", "_w=", "_x", "A", "AA A", "أ©"]
+    "bad", [None, False, 5, [], "=", "+///", "/w", "_w=", "_x", "A", "AA A", "é"]
 )
 def test_binary_tokens_strict_url_unpadded_and_padbits(field: str, bad: object) -> None:
     item = plain_record()

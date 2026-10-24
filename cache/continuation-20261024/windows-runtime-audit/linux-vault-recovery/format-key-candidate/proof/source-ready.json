@@ -1,0 +1,2230 @@
+{
+  "actions": {
+    "Git_docs": 0,
+    "cache_static_context_run_once_preserved": true,
+    "product_imports": 0,
+    "tests_native_crypto_network_credentials": 0,
+    "tracked_writes": 0
+  },
+  "author": "/root/kr4_review",
+  "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\source",
+  "canonical_claim": "8062de1",
+  "checks": {
+    "Ruff": "11 logical owned paths GREEN; exact config/per-file rules, JSON logs under proof/static",
+    "format": "11 formatted; AST proof afterward",
+    "functional_native": "0; no old1429 replay, no crypto invocation",
+    "mypy": "ONE initial cache context run RED11:2 existingconsole +9 new ASTtest annotation issues;9 corrected, not rerun. ROOT instructed actualWT check after apply; historical mirror not acceptance.",
+    "syntax": "11 Python files compile via stdlib only"
+  },
+  "claimed_WT": "C:/Users/NSDAA/.codex/worktrees/linux-runtime-reconciliation/CRYPTO",
+  "claimed_task_head": "eae31ad8",
+  "declared_imports": [
+    "import base64",
+    "import binascii",
+    "import json",
+    "from collections.abc import Callable",
+    "from dataclasses import dataclass",
+    "from struct import Struct",
+    "from typing import NoReturn, TypeGuard",
+    "from cryptography.exceptions import InvalidTag",
+    "from cryptography.hazmat.primitives import hashes",
+    "from cryptography.hazmat.primitives.ciphers.aead import AESGCM",
+    "from cryptography.hazmat.primitives.kdf.hkdf import HKDF",
+    "from trader.admin.vault.errors import InvalidNameError, SecretTooLargeError, SecretWipedError, VaultFileCorruptError, VaultFormatError, VaultKeyMissingError, VaultKeyWrongError, VaultUnavailableError",
+    "from trader.admin.vault.secret import Secret",
+    "from trader.admin.vault.vault import validate_entry_name, validate_namespace",
+    "from trader.admin.vault.vaultkey import KEY_BYTES, IntakeProblem, KeyIntake, VaultKey, VaultKeyWipedError"
+  ],
+  "dependency_errors": {
+    "no_edits_by_this_author": true,
+    "owner": "/root/handoff_audit",
+    "path": "transaction-owner-candidate/src/trader/admin/vault/errors.py",
+    "sha256": "dcdb5bae4ba24c8660d57b6f4e01871ad022d9b289a6519165140369b7a2992d"
+  },
+  "error_API": [
+    "InvalidNameError",
+    "SecretTooLargeError",
+    "SecretWipedError",
+    "VaultFileCorruptError",
+    "VaultFormatError",
+    "VaultKeyMissingError",
+    "VaultKeyWrongError",
+    "VaultUnavailableError"
+  ],
+  "exact_NEXT": "ROOT apply reviewed exact12+frozen errors dependency to claimed WT, run actual scoped mypy11 (known console baseline handled separately) then coherent checkpoint/native necessary adopted namespace controls; no old SI3 campaign replay.",
+  "files": {
+    "src/trader/admin/vault/fileformat.py": {
+      "bytes": 39964,
+      "sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7"
+    },
+    "src/trader/admin/vault/vaultkey.py": {
+      "bytes": 11983,
+      "sha256": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde"
+    },
+    "tests/fixtures/vault/linux_vault_v1.json": {
+      "bytes": 3292,
+      "sha256": "dd445f21883c95a05dfbaccf79b2dd11e0b73e6174cdac24a9e95571747c675b"
+    },
+    "tests/unit/vault/test_authenticated_payload.py": {
+      "bytes": 15477,
+      "sha256": "02b23198c9bc6e02459d7ab62f4d0c3043d26bd96bf0075e7e6ac943a3a956e7"
+    },
+    "tests/unit/vault/test_entry_payload.py": {
+      "bytes": 22054,
+      "sha256": "4c7e8b380b64e28fd80cc4ffb240f75bbf67e7eb0f1d6a2c6f2ff4e6797de6ee"
+    },
+    "tests/unit/vault/test_file_composition.py": {
+      "bytes": 25340,
+      "sha256": "2ec62a41c5c979689b37b609d91e649d8c67850f1f389a6bb39a11cb0dbda014"
+    },
+    "tests/unit/vault/test_file_header.py": {
+      "bytes": 8743,
+      "sha256": "c9e1d4581f09919f2de7dafff8e79137eda19812aaa57e7173cea4f3d93ef6f5"
+    },
+    "tests/unit/vault/test_index_codec.py": {
+      "bytes": 25924,
+      "sha256": "1184d147234f7651fe2da38e506cfd3cca54e2ff10cd93f72175c7c81f697cf9"
+    },
+    "tests/unit/vault/test_key_intake.py": {
+      "bytes": 14146,
+      "sha256": "f9686422cc68651cdb97389e7483ee3ab0e12d871915b89e1fc6a86dd99b29ab"
+    },
+    "tests/unit/vault/test_linux_vault_vectors.py": {
+      "bytes": 12047,
+      "sha256": "41e33986c5b7250b9ffc6be68e03199cd205263c6c4ca9bb503c84320f6da325"
+    },
+    "tests/unit/vault/test_subkeys.py": {
+      "bytes": 11935,
+      "sha256": "4a49e232e1126ae91f9795c157ef37a6db24f70894a43b21b5e7259cfaf17faa"
+    },
+    "tests/unit/vault/test_vault_key.py": {
+      "bytes": 13823,
+      "sha256": "0012552f49e00b583194676a133b15688b61717cffcf0ef0f0d52a6845a2cd6a"
+    }
+  },
+  "intentional_static_layout_changes": [
+    {
+      "function": "test_header_reader_has_only_struct_dataclass_and_owned_error_dependencies",
+      "path": "tests/unit/vault/test_file_header.py",
+      "reason": "Intentional single-file placement: exact original function-group closure replaces obsolete split-module import assertion; new whole-module sole-importer check additionally pins all allowed imports."
+    },
+    {
+      "function": "test_new_module_has_only_the_closed_derivation_dependencies_and_no_io",
+      "path": "tests/unit/vault/test_subkeys.py",
+      "reason": "Intentional single-file placement: exact original function-group closure replaces obsolete split-module import assertion; new whole-module sole-importer check additionally pins all allowed imports."
+    },
+    {
+      "function": "test_no_clock_io_json_environment_export_or_other_project_imports",
+      "path": "tests/unit/vault/test_authenticated_payload.py",
+      "reason": "Intentional single-file placement: exact original function-group closure replaces obsolete split-module import assertion; new whole-module sole-importer check additionally pins all allowed imports."
+    },
+    {
+      "function": "test_module_has_closed_imports_and_no_io_json_clock_reveal",
+      "path": "tests/unit/vault/test_entry_payload.py",
+      "reason": "Intentional single-file placement: exact original function-group closure replaces obsolete split-module import assertion; new whole-module sole-importer check additionally pins all allowed imports."
+    },
+    {
+      "function": "test_only_four_functions_and_no_crypto_secret_io_clock_wire_registry",
+      "path": "tests/unit/vault/test_index_codec.py",
+      "reason": "Intentional single-file placement: exact original function-group closure replaces obsolete split-module import assertion; new whole-module sole-importer check additionally pins all allowed imports."
+    },
+    {
+      "function": "test_only_four_wrappers_no_crypto_io_clock_plaintext_copy_or_consume",
+      "path": "tests/unit/vault/test_file_composition.py",
+      "reason": "Intentional single-file placement: exact original function-group closure replaces obsolete split-module import assertion; new whole-module sole-importer check additionally pins all allowed imports."
+    }
+  ],
+  "inverse_AST": {
+    "parts": [
+      {
+        "adapted_ast_sha256": "553c3eb5048d860cd53f16214a2ab4d45be84de5053fafbe737472f900049263",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "553c3eb5048d860cd53f16214a2ab4d45be84de5053fafbe737472f900049263",
+        "original_name": "MAGIC",
+        "part": "fileformat",
+        "target_name": "MAGIC"
+      },
+      {
+        "adapted_ast_sha256": "48b09e37ba228dfaf1b3cb6006a82075edc1e5bf4d0bcd816fa7fbf78cd02262",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "48b09e37ba228dfaf1b3cb6006a82075edc1e5bf4d0bcd816fa7fbf78cd02262",
+        "original_name": "FORMAT_VERSION",
+        "part": "fileformat",
+        "target_name": "FORMAT_VERSION"
+      },
+      {
+        "adapted_ast_sha256": "5666c04ec2446c71789ca658b8de6db2449ccbb724f2baa9589539876b1d4542",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "5666c04ec2446c71789ca658b8de6db2449ccbb724f2baa9589539876b1d4542",
+        "original_name": "AEAD_AES_256_GCM",
+        "part": "fileformat",
+        "target_name": "AEAD_AES_256_GCM"
+      },
+      {
+        "adapted_ast_sha256": "e33f7c9064763bb47ffdc533f27245e5e87a7d7b13dcb66ca2bbef1de4c649a4",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "e33f7c9064763bb47ffdc533f27245e5e87a7d7b13dcb66ca2bbef1de4c649a4",
+        "original_name": "KDF_HKDF_SHA256",
+        "part": "fileformat",
+        "target_name": "KDF_HKDF_SHA256"
+      },
+      {
+        "adapted_ast_sha256": "a8c91965d2fc3c3ebd0c97a6902725b9c52118d5f0aaa3135f4dc49778a74e63",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a8c91965d2fc3c3ebd0c97a6902725b9c52118d5f0aaa3135f4dc49778a74e63",
+        "original_name": "HEADER_BYTES",
+        "part": "fileformat",
+        "target_name": "HEADER_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "a47a6ac2670bcb7b44a9b19b5dd2892a7c7cc15ad12a098ae0b804907b7fc4b4",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a47a6ac2670bcb7b44a9b19b5dd2892a7c7cc15ad12a098ae0b804907b7fc4b4",
+        "original_name": "MAX_FILE_BYTES",
+        "part": "fileformat",
+        "target_name": "MAX_FILE_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "7218c1d6b184f37b902cd2b6d4a605077067286209212a3321bade87f143b40c",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "7218c1d6b184f37b902cd2b6d4a605077067286209212a3321bade87f143b40c",
+        "original_name": "_HEADER",
+        "part": "fileformat",
+        "target_name": "_HEADER"
+      },
+      {
+        "adapted_ast_sha256": "a6389ea7ae2ed102f0e175132454415d5396e66ba40ef2a05477a45fa5fcb6b3",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a6389ea7ae2ed102f0e175132454415d5396e66ba40ef2a05477a45fa5fcb6b3",
+        "original_name": "VaultHeader",
+        "part": "fileformat",
+        "target_name": "VaultHeader"
+      },
+      {
+        "adapted_ast_sha256": "832086132c83991a0ae6c64e31be33290af96742de9c6713e6c0106d3907d9fe",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "832086132c83991a0ae6c64e31be33290af96742de9c6713e6c0106d3907d9fe",
+        "original_name": "read_header",
+        "part": "fileformat",
+        "target_name": "read_header"
+      },
+      {
+        "adapted_ast_sha256": "100974010cad75507b022a61dbdf59d3971b7f906c718c25aa4b3ead93483e9a",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "100974010cad75507b022a61dbdf59d3971b7f906c718c25aa4b3ead93483e9a",
+        "original_name": "_INDEX_INFO",
+        "part": "subkeys",
+        "target_name": "_INDEX_INFO"
+      },
+      {
+        "adapted_ast_sha256": "ec632ffee117d6d52c6af60c9a3fbcbccc9d8f00118c5b2ccd836379d54d953c",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "ec632ffee117d6d52c6af60c9a3fbcbccc9d8f00118c5b2ccd836379d54d953c",
+        "original_name": "_ENTRY_INFO",
+        "part": "subkeys",
+        "target_name": "_ENTRY_INFO"
+      },
+      {
+        "adapted_ast_sha256": "317d5de4b8b343117bf96b2de731821c91b1a1a766dccad3c5520e3082075ef1",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "317d5de4b8b343117bf96b2de731821c91b1a1a766dccad3c5520e3082075ef1",
+        "original_name": "_KEY_ID_INFO",
+        "part": "subkeys",
+        "target_name": "_KEY_ID_INFO"
+      },
+      {
+        "adapted_ast_sha256": "33020ef267057f4d5373d623632cb20813f4719b660ceee135e10f85bf14ea34",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "955db9f99050c2fa2e212c3d600aa6a6e4631cfcad435c9fef30015a420afe84",
+        "original_name": "_KEY_ID_BYTES",
+        "part": "subkeys",
+        "target_name": "_SUBKEY_ID_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "308595e7665b03c61c3e5fce7822a21aa567882ed297f09d646aeee0b06ebe25",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "308595e7665b03c61c3e5fce7822a21aa567882ed297f09d646aeee0b06ebe25",
+        "original_name": "_REDACTED",
+        "part": "subkeys",
+        "target_name": "_REDACTED"
+      },
+      {
+        "adapted_ast_sha256": "47fdc9004ecca842ad407c2adb2182c10d8555f18f8334526908694e21ad945c",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "47fdc9004ecca842ad407c2adb2182c10d8555f18f8334526908694e21ad945c",
+        "original_name": "_NOT_COPYABLE",
+        "part": "subkeys",
+        "target_name": "_NOT_COPYABLE"
+      },
+      {
+        "adapted_ast_sha256": "02a6d8b154fdf2e3c92bbc09d56a85fef6e24c4773f1c73d263e33c8db7ff948",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "34cdb9a845360f6275feab4938d4b52a3923618575ba9b0879022d7e825d07ee",
+        "original_name": "Subkeys",
+        "part": "subkeys",
+        "target_name": "Subkeys"
+      },
+      {
+        "adapted_ast_sha256": "513ac6dc26b1ea256cd7c053542422345783f4b037514c4f547e3281ae401e10",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "99dab2bab15763f9eedb3a2ddbaccd06e5b812449a9766b9e94615b9a10b4d27",
+        "original_name": "derive",
+        "part": "subkeys",
+        "target_name": "derive"
+      },
+      {
+        "adapted_ast_sha256": "04c2cd3937ff88ceb1a93f9224086f06c0cd1b94c6a9e7bac9f8739c5b93cb95",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "2ebb24329c5d08e77fa11df1bac37bebb04fcfce5d94d87015238df0260fba37",
+        "original_name": "_NONCE_BYTES",
+        "part": "envelope",
+        "target_name": "_PAYLOAD_NONCE_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "72d3cf9e29c47b995c591e4cdddf693bda63fa29bbca4da93253b79af1636933",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "58a46ed5934fb9c4e2803faeb8de25199c8f324697d6adcd5c1763cf5fbf7ff3",
+        "original_name": "_TAG_BYTES",
+        "part": "envelope",
+        "target_name": "_PAYLOAD_TAG_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "43820819ad198aaa6ec82ef06cae3790959d8b075a5589a0af6b13abc414f97f",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "955db9f99050c2fa2e212c3d600aa6a6e4631cfcad435c9fef30015a420afe84",
+        "original_name": "_KEY_ID_BYTES",
+        "part": "envelope",
+        "target_name": "_PAYLOAD_KEY_ID_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "38cd3bf2acedf8813f6f3981aada5bc15fb8684f198e19c329d6448fe7f44eea",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "56f84671ebb31241eed3cc9b92f37a889e847507e639fb4c479b756433b5f58e",
+        "original_name": "_UINT64_MAX",
+        "part": "envelope",
+        "target_name": "_PAYLOAD_UINT64_MAX"
+      },
+      {
+        "adapted_ast_sha256": "8eb280e69d9c895694f9677a9e27308cf86dde68dda8591ebf376400dd0b6bcd",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a3e09370dafafac14e4960676886e868b3b9a8a5c3bbb4686db6b3cf5ce7c4cb",
+        "original_name": "_valid_subkeys",
+        "part": "envelope",
+        "target_name": "_valid_subkeys"
+      },
+      {
+        "adapted_ast_sha256": "2c6ea31915303a1a1adc9408de2050ff68ae4133b03f73acb1b4278b9765c99f",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a4492f5b7c1a87f510b7d181bfa9febf6fae5a7e67a9a2eeb6d07561d9f30430",
+        "original_name": "_uint64",
+        "part": "envelope",
+        "target_name": "_payload_uint64"
+      },
+      {
+        "adapted_ast_sha256": "ce4618bbda500d39ea0bce51f438ffa72222430942914bfaaeee9e8591199f17",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "ce4618bbda500d39ea0bce51f438ffa72222430942914bfaaeee9e8591199f17",
+        "original_name": "_callable",
+        "part": "envelope",
+        "target_name": "_callable"
+      },
+      {
+        "adapted_ast_sha256": "20797687fe3d1c293623f6c18b92b825c37d51d1af302ce6ca690157d502f7d7",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "20797687fe3d1c293623f6c18b92b825c37d51d1af302ce6ca690157d502f7d7",
+        "original_name": "_refuse_open",
+        "part": "envelope",
+        "target_name": "_refuse_open"
+      },
+      {
+        "adapted_ast_sha256": "249a22879e839b796841c069144940f7cee31d194b563e0291183746bdde3226",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "98ae1af941ecd805bdcc0306772e96983097311c1f90a99db8f57125e3f9e08d",
+        "original_name": "seal_payload",
+        "part": "envelope",
+        "target_name": "seal_payload"
+      },
+      {
+        "adapted_ast_sha256": "6389f782563fe0884a4b35498c5aea13369d841b6ccee78cbebc796bc3eca92b",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "6389f782563fe0884a4b35498c5aea13369d841b6ccee78cbebc796bc3eca92b",
+        "original_name": "open_payload",
+        "part": "envelope",
+        "target_name": "open_payload"
+      },
+      {
+        "adapted_ast_sha256": "e63bbd94c084f42d431cdb158067c6a1932b287e42b6b6990b0b3612430f0a8a",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "e63bbd94c084f42d431cdb158067c6a1932b287e42b6b6990b0b3612430f0a8a",
+        "original_name": "_AAD_PREFIX",
+        "part": "entry_payload",
+        "target_name": "_AAD_PREFIX"
+      },
+      {
+        "adapted_ast_sha256": "1b46e29c2eb0911210724df29f8f1476c187ce8fcab28b9beb508441d39f269d",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "2ebb24329c5d08e77fa11df1bac37bebb04fcfce5d94d87015238df0260fba37",
+        "original_name": "_NONCE_BYTES",
+        "part": "entry_payload",
+        "target_name": "_VALUE_NONCE_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "011d24890511e945ce11e8631781e226364bc55dbc4e07b95d48ec1e7f4177d9",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "58a46ed5934fb9c4e2803faeb8de25199c8f324697d6adcd5c1763cf5fbf7ff3",
+        "original_name": "_TAG_BYTES",
+        "part": "entry_payload",
+        "target_name": "_VALUE_TAG_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "11900dcd7b747d38a3a20b30b4c27197cf578b3410f0f80c7527c3654c2abde5",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "11900dcd7b747d38a3a20b30b4c27197cf578b3410f0f80c7527c3654c2abde5",
+        "original_name": "_MAX_VALUE_BYTES",
+        "part": "entry_payload",
+        "target_name": "_MAX_VALUE_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "ff69073a24b4a068180130cf5819c6a2b6243859b67a5688575304feee98cb8c",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "3cdcccf04223b88828d72aaa6d3eac9c164001510ae41110e8c4adb70b29fd95",
+        "original_name": "_MAX_SEALED_BYTES",
+        "part": "entry_payload",
+        "target_name": "_VALUE_MAX_SEALED_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "ea3ce7837df07e43d5b9c554ff5e5430c42c92c22130aedcdb2130a8f5be79a1",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "ea3ce7837df07e43d5b9c554ff5e5430c42c92c22130aedcdb2130a8f5be79a1",
+        "original_name": "SealedValue",
+        "part": "entry_payload",
+        "target_name": "SealedValue"
+      },
+      {
+        "adapted_ast_sha256": "08586def63b9df86f43e5359ab06efb3f6d25aee303b8414398eda5c87694842",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "08586def63b9df86f43e5359ab06efb3f6d25aee303b8414398eda5c87694842",
+        "original_name": "_names",
+        "part": "entry_payload",
+        "target_name": "_names"
+      },
+      {
+        "adapted_ast_sha256": "69124ee284e63f07038133af97024a5cf2d4167da607536a86019415dc81c772",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "69124ee284e63f07038133af97024a5cf2d4167da607536a86019415dc81c772",
+        "original_name": "_snapshot",
+        "part": "entry_payload",
+        "target_name": "_snapshot"
+      },
+      {
+        "adapted_ast_sha256": "e691fbd76f554304a4b6a8ef11769615541e5731aa7236296325b698e4807c5a",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "ce4618bbda500d39ea0bce51f438ffa72222430942914bfaaeee9e8591199f17",
+        "original_name": "_callable",
+        "part": "entry_payload",
+        "target_name": "_value_callable"
+      },
+      {
+        "adapted_ast_sha256": "1978f5fd2e5e0c1a0d4467b7efc1d5c5d9a180831a71e6072a9a5737a02f8f18",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "53d4dbb22af39d5e6665a8376fb07481fa7e6dc80d70f9d0ed016d232e13c570",
+        "original_name": "_refuse",
+        "part": "entry_payload",
+        "target_name": "_value_refuse"
+      },
+      {
+        "adapted_ast_sha256": "c566d5c4ba4788ba740d675eb21b81cd65e54d62c37c97674fc86a85254924b6",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "d4b45256558c5b23e4a839fcf020ceea5aedc553818383c340b0a6dc4ee68173",
+        "original_name": "seal_value",
+        "part": "entry_payload",
+        "target_name": "seal_value"
+      },
+      {
+        "adapted_ast_sha256": "925b674f20d9c9b82e2021074e0241644581449bc466fbb4d754e3777257fcb8",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "ed12c47c71c4f4a2ff4d1ef1a0d47dfdf199c512062a2185f008baad890c0ae4",
+        "original_name": "open_value",
+        "part": "entry_payload",
+        "target_name": "open_value"
+      },
+      {
+        "adapted_ast_sha256": "076f75c694096cae1b41c913fa43665f1be306666849b93934228c074d4b99b6",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "076f75c694096cae1b41c913fa43665f1be306666849b93934228c074d4b99b6",
+        "original_name": "_SCHEMA",
+        "part": "index_codec",
+        "target_name": "_SCHEMA"
+      },
+      {
+        "adapted_ast_sha256": "90c6c5ff0206f419a70ee310ea0187435fcb813b2a8529f4b8951263079ac64b",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "90c6c5ff0206f419a70ee310ea0187435fcb813b2a8529f4b8951263079ac64b",
+        "original_name": "_MAX_ENTRIES",
+        "part": "index_codec",
+        "target_name": "_MAX_ENTRIES"
+      },
+      {
+        "adapted_ast_sha256": "2ebb24329c5d08e77fa11df1bac37bebb04fcfce5d94d87015238df0260fba37",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "2ebb24329c5d08e77fa11df1bac37bebb04fcfce5d94d87015238df0260fba37",
+        "original_name": "_NONCE_BYTES",
+        "part": "index_codec",
+        "target_name": "_NONCE_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "58a46ed5934fb9c4e2803faeb8de25199c8f324697d6adcd5c1763cf5fbf7ff3",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "58a46ed5934fb9c4e2803faeb8de25199c8f324697d6adcd5c1763cf5fbf7ff3",
+        "original_name": "_TAG_BYTES",
+        "part": "index_codec",
+        "target_name": "_TAG_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "9cc7fdd6ff59cddbd331bc712eeed73ddb605642b8542bd6010c04b0f7840dd1",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "9cc7fdd6ff59cddbd331bc712eeed73ddb605642b8542bd6010c04b0f7840dd1",
+        "original_name": "_MAX_SEALED_BYTES",
+        "part": "index_codec",
+        "target_name": "_MAX_SEALED_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "9e5383a7e2facdc789a9ee03308842c994854d2fe370298a23c8eeb99603d397",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "9e5383a7e2facdc789a9ee03308842c994854d2fe370298a23c8eeb99603d397",
+        "original_name": "_MAX_JSON_BYTES",
+        "part": "index_codec",
+        "target_name": "_MAX_JSON_BYTES"
+      },
+      {
+        "adapted_ast_sha256": "25ecf9abc3872f27f09d5d6313a0e18addeb07107f4899a92760288efc9484da",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "25ecf9abc3872f27f09d5d6313a0e18addeb07107f4899a92760288efc9484da",
+        "original_name": "_MAX_DEPTH",
+        "part": "index_codec",
+        "target_name": "_MAX_DEPTH"
+      },
+      {
+        "adapted_ast_sha256": "56f84671ebb31241eed3cc9b92f37a889e847507e639fb4c479b756433b5f58e",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "56f84671ebb31241eed3cc9b92f37a889e847507e639fb4c479b756433b5f58e",
+        "original_name": "_UINT64_MAX",
+        "part": "index_codec",
+        "target_name": "_UINT64_MAX"
+      },
+      {
+        "adapted_ast_sha256": "4132ac44ded9305db3ebeb8adeebb667b24a4ea32d0656d4a8a2e8738836bc77",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "4132ac44ded9305db3ebeb8adeebb667b24a4ea32d0656d4a8a2e8738836bc77",
+        "original_name": "_UINT64_TEXT",
+        "part": "index_codec",
+        "target_name": "_UINT64_TEXT"
+      },
+      {
+        "adapted_ast_sha256": "276ea91d7dfa7d1157a67fe7a3e0a44c6f6223e50e86390cb7e3ff09286ed731",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "276ea91d7dfa7d1157a67fe7a3e0a44c6f6223e50e86390cb7e3ff09286ed731",
+        "original_name": "_B64_ALPHABET",
+        "part": "index_codec",
+        "target_name": "_B64_ALPHABET"
+      },
+      {
+        "adapted_ast_sha256": "98ec0b29373c43ce04ca72220bf8a37c0e0da2fe2a7fc0a7ce9bdf9422182b12",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "98ec0b29373c43ce04ca72220bf8a37c0e0da2fe2a7fc0a7ce9bdf9422182b12",
+        "original_name": "_TOP_FIELDS",
+        "part": "index_codec",
+        "target_name": "_TOP_FIELDS"
+      },
+      {
+        "adapted_ast_sha256": "5a6aa2b99fdc9cae69b6385a9c16ea4732e90d989bbd9457349a0089cc3435e7",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "5a6aa2b99fdc9cae69b6385a9c16ea4732e90d989bbd9457349a0089cc3435e7",
+        "original_name": "_ENTRY_FIELDS",
+        "part": "index_codec",
+        "target_name": "_ENTRY_FIELDS"
+      },
+      {
+        "adapted_ast_sha256": "98f4c62350947cbdece307d06e405326e48a5a01e9b58dc1a582492f15382e7f",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "98f4c62350947cbdece307d06e405326e48a5a01e9b58dc1a582492f15382e7f",
+        "original_name": "_INDEX_FRAME",
+        "part": "index_codec",
+        "target_name": "_INDEX_FRAME"
+      },
+      {
+        "adapted_ast_sha256": "82449ac46766e7b7a66a7dfbd60cc008fb15320a0b5ad10159033b088077bb8d",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "82449ac46766e7b7a66a7dfbd60cc008fb15320a0b5ad10159033b088077bb8d",
+        "original_name": "_RECORD_FRAME",
+        "part": "index_codec",
+        "target_name": "_RECORD_FRAME"
+      },
+      {
+        "adapted_ast_sha256": "45c991ce30e93d1d30f1fc064d0dbfd4aa6ccadf6f53ce8918cdcde59ed1dbaa",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "45c991ce30e93d1d30f1fc064d0dbfd4aa6ccadf6f53ce8918cdcde59ed1dbaa",
+        "original_name": "_RecordFields",
+        "part": "index_codec",
+        "target_name": "_RecordFields"
+      },
+      {
+        "adapted_ast_sha256": "5a45dbc0f008be6fdacfe7036576cd265c7396ee9af96c99f7430e779d04a374",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "5a45dbc0f008be6fdacfe7036576cd265c7396ee9af96c99f7430e779d04a374",
+        "original_name": "_IndexFields",
+        "part": "index_codec",
+        "target_name": "_IndexFields"
+      },
+      {
+        "adapted_ast_sha256": "e4e312e072c92fd905af973deddb9270379c2c5f9c12292a10734fb4b1d3fb86",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "e4e312e072c92fd905af973deddb9270379c2c5f9c12292a10734fb4b1d3fb86",
+        "original_name": "_CodecRefusalError",
+        "part": "index_codec",
+        "target_name": "_CodecRefusalError"
+      },
+      {
+        "adapted_ast_sha256": "72889c7af8e27d451dec53b1e839b4456377507a9e941bc2de6f72429fa9a3c9",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "72889c7af8e27d451dec53b1e839b4456377507a9e941bc2de6f72429fa9a3c9",
+        "original_name": "_operation_refusal",
+        "part": "index_codec",
+        "target_name": "_operation_refusal"
+      },
+      {
+        "adapted_ast_sha256": "c0311d613457df53db7bb777143274b9593f272ac1ecd5c62c1501ec6fa67ffc",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "c0311d613457df53db7bb777143274b9593f272ac1ecd5c62c1501ec6fa67ffc",
+        "original_name": "_corrupt",
+        "part": "index_codec",
+        "target_name": "_corrupt"
+      },
+      {
+        "adapted_ast_sha256": "936d8def8e0b6dd8fa6757f2dbd4e3683e7386c2ed3bd2147a7750f9eb84fccd",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "936d8def8e0b6dd8fa6757f2dbd4e3683e7386c2ed3bd2147a7750f9eb84fccd",
+        "original_name": "_bad_namespace",
+        "part": "index_codec",
+        "target_name": "_bad_namespace"
+      },
+      {
+        "adapted_ast_sha256": "de08249fed99ebcf96a691acac82727c9c2cca464247b72c7961ccd6ac957888",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "de08249fed99ebcf96a691acac82727c9c2cca464247b72c7961ccd6ac957888",
+        "original_name": "_Redacted",
+        "part": "index_codec",
+        "target_name": "_Redacted"
+      },
+      {
+        "adapted_ast_sha256": "a7f594a044a943e2e5ccd44ddb9165344ea3bbe3caacceea75a63eb125934421",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a7f594a044a943e2e5ccd44ddb9165344ea3bbe3caacceea75a63eb125934421",
+        "original_name": "_EntryRecord",
+        "part": "index_codec",
+        "target_name": "_EntryRecord"
+      },
+      {
+        "adapted_ast_sha256": "d6b1d675a1b8749096b42ac901c36717a970b3c921378e387db57fa752fe9a6a",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "d6b1d675a1b8749096b42ac901c36717a970b3c921378e387db57fa752fe9a6a",
+        "original_name": "_VaultIndex",
+        "part": "index_codec",
+        "target_name": "_VaultIndex"
+      },
+      {
+        "adapted_ast_sha256": "cb5491dd248dc5d2163b96b9640cd439e36be99a95895ba4fea8b75b57f8f33f",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "cb5491dd248dc5d2163b96b9640cd439e36be99a95895ba4fea8b75b57f8f33f",
+        "original_name": "_entry_name",
+        "part": "index_codec",
+        "target_name": "_entry_name"
+      },
+      {
+        "adapted_ast_sha256": "f71fac6bc8d49dec8de7791112248a3e2b0f78534941eaad5c53d50db832500e",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "f71fac6bc8d49dec8de7791112248a3e2b0f78534941eaad5c53d50db832500e",
+        "original_name": "_namespace",
+        "part": "index_codec",
+        "target_name": "_namespace"
+      },
+      {
+        "adapted_ast_sha256": "a4492f5b7c1a87f510b7d181bfa9febf6fae5a7e67a9a2eeb6d07561d9f30430",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a4492f5b7c1a87f510b7d181bfa9febf6fae5a7e67a9a2eeb6d07561d9f30430",
+        "original_name": "_uint64",
+        "part": "index_codec",
+        "target_name": "_uint64"
+      },
+      {
+        "adapted_ast_sha256": "e88436f85c51676d779c0ed397f1badb930ab0385bb527f13ec5807d0aa7fe6a",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "e88436f85c51676d779c0ed397f1badb930ab0385bb527f13ec5807d0aa7fe6a",
+        "original_name": "_record_fields",
+        "part": "index_codec",
+        "target_name": "_record_fields"
+      },
+      {
+        "adapted_ast_sha256": "9d8fe6a1f02924f5cff2603d2108d43051f9ee26182edc50c5e12f736d3eb1b8",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "9d8fe6a1f02924f5cff2603d2108d43051f9ee26182edc50c5e12f736d3eb1b8",
+        "original_name": "_capture_record",
+        "part": "index_codec",
+        "target_name": "_capture_record"
+      },
+      {
+        "adapted_ast_sha256": "105d66087032837a90164348cb3fe98181176a3c53138f7ac1395a4b515ad1ed",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "105d66087032837a90164348cb3fe98181176a3c53138f7ac1395a4b515ad1ed",
+        "original_name": "_records",
+        "part": "index_codec",
+        "target_name": "_records"
+      },
+      {
+        "adapted_ast_sha256": "7afb5f023bb7ce072ba2cd0ceb2fdc046cae4817768d30a4653965a4a39ac355",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "7afb5f023bb7ce072ba2cd0ceb2fdc046cae4817768d30a4653965a4a39ac355",
+        "original_name": "_capture_index",
+        "part": "index_codec",
+        "target_name": "_capture_index"
+      },
+      {
+        "adapted_ast_sha256": "4aa2f35692e05cfdd6a5421430be6dd670b511138c131ee0a9234b7d69be5d11",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "4aa2f35692e05cfdd6a5421430be6dd670b511138c131ee0a9234b7d69be5d11",
+        "original_name": "make_record",
+        "part": "index_codec",
+        "target_name": "make_record"
+      },
+      {
+        "adapted_ast_sha256": "89a2e5e385dc0d5ea5489c2aa66df25cdf679ec52a087bdac0df328139d2ca70",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "89a2e5e385dc0d5ea5489c2aa66df25cdf679ec52a087bdac0df328139d2ca70",
+        "original_name": "make_index",
+        "part": "index_codec",
+        "target_name": "make_index"
+      },
+      {
+        "adapted_ast_sha256": "a67eb9d18a3ca77c230412af32fad22aee6934855340d30d686042fe8a8ff385",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a67eb9d18a3ca77c230412af32fad22aee6934855340d30d686042fe8a8ff385",
+        "original_name": "_b64_size",
+        "part": "index_codec",
+        "target_name": "_b64_size"
+      },
+      {
+        "adapted_ast_sha256": "02b3f877c27b95636e13b7189b67a37b5540c8a496e4121c31fbc3774986bb79",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "02b3f877c27b95636e13b7189b67a37b5540c8a496e4121c31fbc3774986bb79",
+        "original_name": "_canonical_size",
+        "part": "index_codec",
+        "target_name": "_canonical_size"
+      },
+      {
+        "adapted_ast_sha256": "8027492ad03a390d3fe6f73f8d0d66b076afafb4f7b5cce5097d532ce10698c5",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "8027492ad03a390d3fe6f73f8d0d66b076afafb4f7b5cce5097d532ce10698c5",
+        "original_name": "_b64_encode",
+        "part": "index_codec",
+        "target_name": "_b64_encode"
+      },
+      {
+        "adapted_ast_sha256": "0c7802badc188013e54903292147eb2baecfa9001e04de4a260a12b880c86a79",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "0c7802badc188013e54903292147eb2baecfa9001e04de4a260a12b880c86a79",
+        "original_name": "_plain_index",
+        "part": "index_codec",
+        "target_name": "_plain_index"
+      },
+      {
+        "adapted_ast_sha256": "a02637b20e45dcb798d683bf68e0e2d18283686a8143a253247fa328bdff1e34",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a02637b20e45dcb798d683bf68e0e2d18283686a8143a253247fa328bdff1e34",
+        "original_name": "encode_index",
+        "part": "index_codec",
+        "target_name": "encode_index"
+      },
+      {
+        "adapted_ast_sha256": "7f0d1c36cbb33043caf91796885b075bba70d265a2a4ab9c7f63af3cc050872d",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "7f0d1c36cbb33043caf91796885b075bba70d265a2a4ab9c7f63af3cc050872d",
+        "original_name": "_depth_ok",
+        "part": "index_codec",
+        "target_name": "_depth_ok"
+      },
+      {
+        "adapted_ast_sha256": "75749165168356083ad152a63a7fb5b317b9beb6311ed20ac4a9f36ecda2e172",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "75749165168356083ad152a63a7fb5b317b9beb6311ed20ac4a9f36ecda2e172",
+        "original_name": "_json_integer",
+        "part": "index_codec",
+        "target_name": "_json_integer"
+      },
+      {
+        "adapted_ast_sha256": "a3eb2cd65409149fb262ee31de9aac353bb99e85e1a49b80588548af76c0a1b8",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a3eb2cd65409149fb262ee31de9aac353bb99e85e1a49b80588548af76c0a1b8",
+        "original_name": "_no_number",
+        "part": "index_codec",
+        "target_name": "_no_number"
+      },
+      {
+        "adapted_ast_sha256": "d475210fbd85c1866ec0b4405644ef82979628b3204803ae762c3a660afa67db",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "d475210fbd85c1866ec0b4405644ef82979628b3204803ae762c3a660afa67db",
+        "original_name": "_unique_pairs",
+        "part": "index_codec",
+        "target_name": "_unique_pairs"
+      },
+      {
+        "adapted_ast_sha256": "22661b8d231c9bd2ff8b9979cd0bf0800cd15a7e37aa4419874e8a0ef5ccac47",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "22661b8d231c9bd2ff8b9979cd0bf0800cd15a7e37aa4419874e8a0ef5ccac47",
+        "original_name": "_binary",
+        "part": "index_codec",
+        "target_name": "_binary"
+      },
+      {
+        "adapted_ast_sha256": "4fc2e762d4314596c550707c623265d0e2ff7f558c557d718c07cdf6bbeaac50",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "4fc2e762d4314596c550707c623265d0e2ff7f558c557d718c07cdf6bbeaac50",
+        "original_name": "_entry_from_plain",
+        "part": "index_codec",
+        "target_name": "_entry_from_plain"
+      },
+      {
+        "adapted_ast_sha256": "0731f1361fbe592cf2c94ec97f5cd3af4ab1561c440eabad743d579ab7fda6fb",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "0731f1361fbe592cf2c94ec97f5cd3af4ab1561c440eabad743d579ab7fda6fb",
+        "original_name": "_from_plain",
+        "part": "index_codec",
+        "target_name": "_from_plain"
+      },
+      {
+        "adapted_ast_sha256": "55bd2549a00e3ac3e2014d05836b51a84857bfeaed82abbe42eeef199b419a18",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "55bd2549a00e3ac3e2014d05836b51a84857bfeaed82abbe42eeef199b419a18",
+        "original_name": "decode_index",
+        "part": "index_codec",
+        "target_name": "decode_index"
+      },
+      {
+        "adapted_ast_sha256": "4f0356379a5fc44115ee0801209a12cc95b30dca0d446d19e85fa0798eb9e5f2",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "4f0356379a5fc44115ee0801209a12cc95b30dca0d446d19e85fa0798eb9e5f2",
+        "original_name": "_REASONS",
+        "part": "composition",
+        "target_name": "_REASONS"
+      },
+      {
+        "adapted_ast_sha256": "ed874bf052ea7ee3e670846cc161f01b8f3096445e5de80adea07847cc7ac880",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "ed874bf052ea7ee3e670846cc161f01b8f3096445e5de80adea07847cc7ac880",
+        "original_name": "_failure",
+        "part": "composition",
+        "target_name": "_failure"
+      },
+      {
+        "adapted_ast_sha256": "7bc83ae6e82402ebf82edd27103c0ef3f0e1b57e9ffbb8e8e9c7e6b3658bec10",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "7bc83ae6e82402ebf82edd27103c0ef3f0e1b57e9ffbb8e8e9c7e6b3658bec10",
+        "original_name": "_refuse",
+        "part": "composition",
+        "target_name": "_refuse"
+      },
+      {
+        "adapted_ast_sha256": "ee2663cc909d069c68d7235bae3649c1c8175da99495e25314efb62364ca7632",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "ee2663cc909d069c68d7235bae3649c1c8175da99495e25314efb62364ca7632",
+        "original_name": "_name_refusal",
+        "part": "composition",
+        "target_name": "_name_refusal"
+      },
+      {
+        "adapted_ast_sha256": "75791d62b81a2d56de89e8cb3a3364f75de46a32f36cc801e993a1398c0a1cd4",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "75791d62b81a2d56de89e8cb3a3364f75de46a32f36cc801e993a1398c0a1cd4",
+        "original_name": "_held_keys",
+        "part": "composition",
+        "target_name": "_held_keys"
+      },
+      {
+        "adapted_ast_sha256": "600c3bfe47be7c94767f7664526f88c8ad272cdfbb9496903a75c397d66fef83",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "600c3bfe47be7c94767f7664526f88c8ad272cdfbb9496903a75c397d66fef83",
+        "original_name": "_held_index",
+        "part": "composition",
+        "target_name": "_held_index"
+      },
+      {
+        "adapted_ast_sha256": "73745be2bb413cf3545a78a32a11949f68c936062ab4c15240737d8b221585bb",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "8219ccd865eec6fbd4a507e841dc35ff137a63e967a5c03fa4a7dbb242426b1e",
+        "original_name": "seal_index_file",
+        "part": "composition",
+        "target_name": "seal_index_file"
+      },
+      {
+        "adapted_ast_sha256": "f1bdaf5141caa028723d9faedf61be68952c5fe606c5d054ecd5ffc286b19731",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "a99ff48eded3138dd0116f753d826410fa3ee1be917818b41ea9146e7fcdb82e",
+        "original_name": "open_index_file",
+        "part": "composition",
+        "target_name": "open_index_file"
+      },
+      {
+        "adapted_ast_sha256": "e0bfe664002c73c208915905e6a66c7740f7296eb58116ca163c6ad29a16574b",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "cf031b428f97d5e9e7850125516265bdfc88c97b241ed9ea24a819beb5583e47",
+        "original_name": "seal_entry_record",
+        "part": "composition",
+        "target_name": "seal_entry_record"
+      },
+      {
+        "adapted_ast_sha256": "324e571b242cf611286de229befbf17a8452e21d75a43b0a64b50740b0c66440",
+        "normalized_ast_exact": true,
+        "original_ast_sha256": "7cc2410adf9e1703e73768d2954e5fe5d8abc95e34f60b3aa6cc2d0710147476",
+        "original_name": "open_entry_record",
+        "part": "composition",
+        "target_name": "open_entry_record"
+      }
+    ],
+    "reused_nodes": 94,
+    "sha256": "60cfad1dea5aa44ff24ad1d7faccd5ba66f0247bcd09363622fb540ab3e060d9",
+    "source_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\proof\\source-ready-prestatic.json",
+    "vaultkey_all_bodies_except_namespace_module_doc_exact": true
+  },
+  "key_API_imports": [
+    "KEY_BYTES",
+    "IntakeProblem",
+    "KeyIntake",
+    "VaultKey",
+    "VaultKeyWipedError"
+  ],
+  "known_limits": [
+    "This component is not public FileVault/CRUD/init/rotate/backup/restore/processprotection or completedL6.",
+    "SAFE_BOX frozen runtime/ARM/manifest debts unchanged; A3 core copy has no crossimports.",
+    "No test/source helper import is evidence of actual program CLI adoption.",
+    "Mypy and native namespace/adoption acceptance remain pending coherent ROOT checkpoint."
+  ],
+  "mapped_exact_functions": 215,
+  "only_new_production_bindings": {
+    "EntryRecord": "alias to original _EntryRecord",
+    "FileKeys": "class FileKeys:\n    \"\"\"Derived roles and closed intake diagnostics; never retained master keys.\n\n    The record is not a capability. Consumers capture and validate its native\n    opaque holders before use. Current precedes next, including equal key IDs.\n    \"\"\"\n\n    current: Subkeys | None\n    next: Subkeys | None\n    problems: tuple[IntakeProblem, ...]\n\n    def __post_init__(self) -> None:\n        valid = (\n            (self.current is None or _valid_subkeys(self.current))\n            and (self.next is None or _valid_subkeys(self.next))\n            and type(self.problems) is tuple\n            and all(type(problem) is IntakeProblem for problem in self.problems)\n            and (\n                (not self.problems and (self.current is not None or self.next is not None))\n                or (bool(self.problems) and self.current is None and self.next is None)\n            )\n        )\n        del self\n        if not valid:\n            raise VaultUnavailableError(\"vault key intake derivation refused\")\n\n    def __repr__(self) -> str:\n        return \"***\"\n\n    def __str__(self) -> str:\n        return \"***\"\n\n    def __format__(self, format_spec: str) -> str:\n        del format_spec\n        return \"***\"",
+    "VaultIndex": "alias to original _VaultIndex",
+    "derive_intake": "def derive_intake(intake: KeyIntake) -> FileKeys:\n    \"\"\"Capture native parser roles, derive once, and leave masters caller-owned.\n\n    Parser problems retain their exact distinction. Invalid constructed shape\n    and foreign derivation failures produce a fixed unavailable error, never a\n    fabricated missing/wrong-key state or arbitrary exception text.\n    \"\"\"\n    result = current = next_key = problems = current_derived = next_derived = None\n    try:\n        if type(intake) is KeyIntake:\n            current, next_key, problems = intake.current, intake.next, intake.problems\n            if (\n                (current is None or type(current) is VaultKey)\n                and (next_key is None or type(next_key) is VaultKey)\n                and type(problems) is tuple\n                and all(type(problem) is IntakeProblem for problem in problems)\n                and (\n                    (not problems and (current is not None or next_key is not None))\n                    or (bool(problems) and current is None and next_key is None)\n                )\n            ):\n                current_derived = None if current is None else derive(current)\n                next_derived = None if next_key is None else derive(next_key)\n                result = FileKeys(current_derived, next_derived, problems)\n    except Exception:  # noqa: BLE001 -- No master or foreign exception context escapes.\n        result = None\n    finally:\n        del intake\n        current = next_key = problems = current_derived = next_derived = None\n    if result is None:\n        raise VaultUnavailableError(\"vault key intake derivation refused\")\n    return result"
+  },
+  "other_new_test_logic": "25 source-enumerated expected cases:5 sharedKAT,3roles,1equal-role identity,7closed problems,6invalidintakes,1capture-before-derive,1safe foreignfailure,1soleimporter. Not actual pytest collection or acceptance.",
+  "paths_absent_before_application": {
+    "src/trader/admin/vault/fileformat.py": false,
+    "src/trader/admin/vault/vaultkey.py": false,
+    "tests/fixtures/vault/linux_vault_v1.json": false,
+    "tests/unit/vault/test_authenticated_payload.py": false,
+    "tests/unit/vault/test_entry_payload.py": false,
+    "tests/unit/vault/test_file_composition.py": false,
+    "tests/unit/vault/test_file_header.py": false,
+    "tests/unit/vault/test_index_codec.py": false,
+    "tests/unit/vault/test_key_intake.py": false,
+    "tests/unit/vault/test_linux_vault_vectors.py": false,
+    "tests/unit/vault/test_subkeys.py": false,
+    "tests/unit/vault/test_vault_key.py": false
+  },
+  "preserved_assertions_in_exact_functions": 399,
+  "proposal_sha256": "ec2701f6cdeba87f52928c0ff4f041681c2bb206a3b2188564369e9f5c4c22e9",
+  "root_apply_only_to_claimed_WT": true,
+  "shared_KAT_byte_exact": "dd445f21883c95a05dfbaccf79b2dd11e0b73e6174cdac24a9e95571747c675b",
+  "status": "EXACT12_CACHE_SOURCE_FROZEN_RUFF_GREEN_ACTUAL_WT_MYPY_AND_NATIVE_PENDING",
+  "sync_release": "18172 EXIT0 up4/down0/conflicts0",
+  "test_function_inverse_proof": [
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_text",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_oracle",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_the_documented_independent_known_answer_vector",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_every_byte_value_roundtrips_in_synthetic_patterns",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_generate_uses_the_documented_csprng_exact_byte_count",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_malformed_text_has_closed_safe_reasons",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_a_single_character_change_anywhere_is_refused",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_noncanonical_key_padding_bits_do_not_name_the_same_key",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_noncanonical_checksum_padding_bits_are_refused",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_raw_constructor_refuses_other_byte_counts",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_memoryview_length_counts_bytes_instead_of_elements",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_raw_constructor_refuses_implicit_conversion",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_parse_refuses_nontext_without_echo",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_parse_refuses_string_subclasses_without_calling_their_methods",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_the_constructor_copies_mutable_input_without_consuming_it",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_every_printable_form_is_redacted_and_has_no_instance_dictionary",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_logging_an_object_does_not_export_the_key",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_all_pickle_protocols_refuse_keys",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_shallow_and_deep_copy_are_refused",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_a_borrowed_view_is_released_when_its_context_exits",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_key_context_exit_wipes_on_success_and_failure",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_destructor_and_partial_construction_can_be_wiped",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_equality_matches_bytes_and_wiped_keys_equal_nothing",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_malformed_parser_owned_traceback_locals_do_not_retain_the_input",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_foundation_and_fifo_intake_keep_closed_imports_and_never_open_paths",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_MisreportedBytes",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_MisreportedBytearray",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_constructor_refuses_64_buffer_bytes_when_a_subclass_reports_32",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_constructor_still_accepts_subclasses_with_exactly_32_buffer_bytes",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_constructor_releases_its_temporary_buffer_view_on_every_path",
+      "path": "tests/unit/vault/test_vault_key.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_text",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_payload",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "_pipe",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "_closed",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_wipe",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 8,
+      "mapped_ast_exact": true,
+      "name": "test_real_pipe_accepts_documented_optional_current_and_next",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_regular_fd_is_refused_and_closed_without_reading",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_socket_fd_is_refused_and_closed",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_already_closed_fd_and_negative_fd_give_key_missing",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_noninteger_inputs_are_not_coerced_or_echoed",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 5,
+      "mapped_ast_exact": true,
+      "name": "test_bad_content_returns_closed_problems_with_no_partial_keys",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 5,
+      "mapped_ast_exact": true,
+      "name": "test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_multiple_short_os_reads_are_assembled_without_changing_the_frame",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_read_errors_close_the_fd_and_never_carry_foreign_exception_text",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_payload_bytearray_is_wiped_after_success_and_refusal",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 9,
+      "mapped_ast_exact": true,
+      "name": "test_a_valid_current_key_is_wiped_when_next_key_parse_fails",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_intake_is_frozen_and_implicit_secret_serialization_is_refused",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_registration_masks_raw_and_complete_tvk1_renderings",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_registration_uses_no_public_text_export",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_registration_of_a_wiped_key_refuses_without_additions",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_registered_keys_and_closed_refusals_do_not_reach_output_or_debug_log",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_no_environment_fallback_is_used",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_intake_os_access_is_fd_only_without_paths_environment_or_network",
+      "path": "tests/unit/vault/test_key_intake.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_frame",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "_changed",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_independent_literal_golden_header_has_every_documented_field",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_unsigned_big_endian_offsets_are_independent",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_every_truncation_of_the_golden_file_is_corrupt",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_extra_byte_is_corrupt_even_with_a_complete_declared_body",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_declared_body_length_must_equal_physical_remaining_bytes",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_each_wrong_magic_byte_is_unsupported",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_unknown_version_aead_kdf_and_nonzero_flags_are_unsupported",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_structural_parser_adds_no_gcm_tag_minimum",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_unsigned_generation_and_time_have_no_invented_minimum",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_exact_documented_mib_file_limit_includes_the_header",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_one_byte_above_documented_mib_limit_is_corrupt",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_non_native_bytes_are_closed_refusals_without_coercion",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_bytes_subclasses_are_rejected_before_any_override",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_header_is_frozen_metadata_and_never_retains_or_renders_the_body",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_same_shape_body_changes_are_not_claimed_to_be_authenticated",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_key_id_and_nonce_bytes_are_untrusted_metadata_not_verified_identity",
+      "path": "tests/unit/vault/test_file_header.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "oracle",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 12,
+      "mapped_ast_exact": true,
+      "name": "test_domains_lengths_and_stability_match_independent_hmac_oracle",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_rfc5869_test_case_one_checks_the_independent_oracle",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_master_wipe_after_derive_leaves_independent_aeads_usable",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_wrong_type_is_closed_and_not_coerced",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_vaultkey_subclass_cannot_donate_a_view",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_actual_buffer_size_is_rechecked_and_master_remains_caller_owned",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_wiped_key_is_refused_without_entering_its_view",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 15,
+      "mapped_ast_exact": true,
+      "name": "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 5,
+      "mapped_ast_exact": true,
+      "name": "test_aead_constructor_failure_wipes_buffers_and_drops_foreign_text",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_subkeys_frozen_slots_redacted_and_contains_no_raw_key_fields",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_subkeys_cannot_be_copied_or_serialized",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_every_pickle_protocol_refuses",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_different_masters_have_different_ids_and_domains",
+      "path": "tests/unit/vault/test_subkeys.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "bundle",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "nonce",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "seal",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 9,
+      "mapped_ast_exact": true,
+      "name": "closed",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 7,
+      "mapped_ast_exact": true,
+      "name": "test_independent_fixed_offset_header_and_ciphertext_golden",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_opaque_payload_roundtrips_without_json_or_entry_claim",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_current_next_candidate_selection_returns_the_authenticated_owner",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_matching_failure_is_corrupt_and_later_match_may_authenticate",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_original_parser_runs_before_candidate_validation",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_unsupported_ids_precede_invalid_candidates",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_candidate_container_and_elements_must_have_exact_closed_shape",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_invalid_bundle_fields_refuse_both_directions_before_nonce",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_shared_aead_owner_and_bundle_subclass_are_refused",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_seal_native_input_refusals_are_fixed_and_drop_owned_locals",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_u64_endpoints_add_no_clock_policy",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_nonce_source_called_once_for_twelve_and_bad_native_shape_is_closed",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_success_calls_nonce_once_and_callback_error_loses_text_and_context",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_hostile_bytes_lengths_are_rejected_without_dispatch",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_documented_physical_mib_limit_includes_header_and_tag_before_nonce",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_every_truncation_extra_and_wrong_body_length_is_corrupt",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_all_bits_of_generation_time_nonce_body_authenticate",
+      "path": "tests/unit/vault/test_authenticated_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "bundle",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "nonce",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "contents",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "aad",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "held_snapshot",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "assert_zeroed",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "assert_private",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_literal_golden_and_entry_domain",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 5,
+      "mapped_ast_exact": true,
+      "name": "test_roundtrip_byte_bounds",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_existing_ascii_validator_boundaries",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_wrong_context_is_corrupt",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_truncated_ciphertexts_are_corrupt",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_untrusted_nonce_shape",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_untrusted_ciphertext_type",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_authenticated_empty_plaintext_is_corrupt",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "InstrumentedAEAD",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "fake_entry",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_ciphertext_limit_precedes_decrypt",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_successful_decrypt_must_produce_bounded_native_nonempty_bytes",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_foreign_decrypt_exception_is_fixed",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_snapshot_zeroed_on_every_crypto_refusal",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_snapshot_zeroed_for_each_nonce_shape_refusal",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_callback_exception_cannot_impersonate_input_refusal",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 9,
+      "mapped_ast_exact": true,
+      "name": "test_callback_cannot_donate_fields_or_change_selected_plaintext",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "HostileLength",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_real_byte_limit_precedes_nonce_even_with_hostile_owner_length",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_preallocation_value_refusals",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_invalid_name_never_echoed",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_invalid_namespace_never_echoed",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_native_input_types_prevent_override_donation",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_invalid_native_shapes_do_not_call_foreign_protocol",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_no_secret_reveal_api_used",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_refusal_traceback_own_frames_clear_sensitive_locals",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_opaque_output_frozen_slots_and_redaction",
+      "path": "tests/unit/vault/test_entry_payload.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "record",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "plain_record",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "plain_index",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "raw",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "decode",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "assert_private",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 9,
+      "mapped_ast_exact": true,
+      "name": "test_independent_literal_empty_and_binary_goldens",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_name_sorted_tuple_and_entry_count_boundary",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_513_entries_refuse_without_binary_encoding",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_duplicate_name_refuses_even_identical_record",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_explicit_timestamp_endpoints_and_utc_backstep",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_timestamp_native_domain",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_schema_is_native_one_and_unknown_is_file_corrupt",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_closed_fields",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_duplicate_keys_cannot_collapse_in_parser",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_top_level_native_object_only",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_entries_native_array_only",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_entry_native_object_only",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_existing_ascii_patterns_and_no_echo",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_existing_name_namespace_boundaries",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_existing_name_namespace_one_over",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_expected_namespace_is_mandatory_and_validated",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_expected_namespace_mismatch_is_corrupt_and_not_key_routing",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_binary_tokens_strict_url_unpadded_and_padbits",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_url_alphabet_and_all_small_sealed_remainders",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_sealed_structural_bounds_without_private_tag_claim",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_one_over_sealed_decoded_size_and_encoded_length_before_allocation",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_nonce_decoded_size",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "boundary_records",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_exact_physical_budget_matches_independent_serialization",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_exact_overbudget_rejected_before_any_base64_or_json_output",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_input_byte_and_graph_depth_caps_precede_json_parser",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_depth_scan_quotes_backslashes_and_graph",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_bad_json_encoding_safely_refuses",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_forbidden_numeric_spellings_and_bounded_integer_hook",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_noncanonical_bytes_never_silently_normalized",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_unsorted_entry_array_is_not_canonical",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_native_guards_before_any_overridden_protocol",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_encode_revalidates_tampered_frozen_record",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_encode_revalidates_tampered_frozen_index",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_make_index_snapshots_original_records",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 4,
+      "mapped_ast_exact": true,
+      "name": "test_private_models_strict_frozen_slots_redacted_no_copy_or_pickle",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_fixed_refusal_own_frames_drop_sensitive_locals",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_closed_parser_hook_refusal_drops_own_payloads",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_foreign_errors_never_escape_text_context_or_own_raw_refs",
+      "path": "tests/unit/vault/test_index_codec.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "keys",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "nonce",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "empty",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "seal_file",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "seal_record",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "contents",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 8,
+      "mapped_ast_exact": true,
+      "name": "assert_private",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 7,
+      "mapped_ast_exact": true,
+      "name": "test_independent_literal_file_golden_and_selected_key_identity",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_full_index_and_explicit_entry_record_roundtrip",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 7,
+      "mapped_ast_exact": true,
+      "name": "test_file_seal_order_snapshot_then_single_envelope_nonce",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 6,
+      "mapped_ast_exact": true,
+      "name": "test_file_nonce_cannot_donate_keys_or_mutate_selected_index",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 8,
+      "mapped_ast_exact": true,
+      "name": "test_entry_callback_wipes_caller_without_donating_or_extra_snapshot",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 3,
+      "mapped_ast_exact": true,
+      "name": "test_index_open_calls_auth_before_decode_and_never_opens_private_value",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_parser_key_auth_precede_even_invalid_namespace",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_expected_namespace_only_after_successful_auth",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_authenticated_bad_index_is_corrupt_without_entry_open",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_invalid_explicit_time_never_reaches_nonce_or_value_seal",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_file_u64_endpoints_without_clock_order",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_file_validation_and_budget_refuse_before_nonce",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_entry_input_refusal_classes_and_no_nonce",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_tampered_stored_record_corrupt_before_private_open",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 0,
+      "mapped_ast_exact": true,
+      "name": "test_private_auth_context_refusal_is_not_key_routing",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_stage_closed_error_table_and_wrapper_own_local_privacy",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 2,
+      "mapped_ast_exact": true,
+      "name": "test_callback_foreign_reason_cannot_impersonate_header_failure",
+      "path": "tests/unit/vault/test_file_composition.py"
+    },
+    {
+      "assertions": 1,
+      "mapped_ast_exact": true,
+      "name": "test_native_inputs_refuse_donated_protocols_before_nonce",
+      "path": "tests/unit/vault/test_file_composition.py"
+    }
+  ]
+}

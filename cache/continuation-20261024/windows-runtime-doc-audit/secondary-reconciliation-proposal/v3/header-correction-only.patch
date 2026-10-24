@@ -1,0 +1,15 @@
+--- v2/docs/DEPLOYMENT_DESKTOP.md
++++ v3/docs/DEPLOYMENT_DESKTOP.md
+@@ -9,10 +9,10 @@
+ tools, not a second production server.
+ 
+ Phase20 delivers Linux service deployment, updates and the same ten-step first-run
+-**Historical platform record (Windows-specific mechanism/evidence only; non-platform requirements remain subject to RULES-PRECEDENCE and later amendments)** wizard. It does not build a Windows installer, tray shell, Windows service or logon task.
++wizard. It does not build a Windows installer, tray shell, Windows service or logon task.
+ RULES-PRECEDENCE.md's amendments of M§1, M§56, M§61, M§62 and M§79 override the historical
+ Windows mechanisms below wherever they conflict. The filename and DP identifiers stay
+-**Historical platform record (Windows-specific mechanism/evidence only; non-platform requirements remain subject to RULES-PRECEDENCE and later amendments)** unchanged so existing cross-references remain valid; old Windows paragraphs record the
++unchanged so existing cross-references remain valid; old Windows paragraphs record the
+ earlier design and do not authorize implementation.
+ 
+ Current container and custody scope (2026-10-25): All product runtime (core, risk, execution, storage, portal and brain coordination) belongs on the CCR2116's Linux containers. Preserve the separate trader-vps, trader-brain, trader-sbox and trader-workshop boundaries; this is not an instruction to merge them. The laptop is only a development/build/test/sync/browser client; runtime continuity must not depend on Windows or laptop uptime.

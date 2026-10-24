@@ -88,6 +88,20 @@ _MARKET_ENDPOINTS = "src/trader/adapters/binance/market_endpoints.py"
 _RESTMETER = "src/trader/marketdata/restmeter.py"
 _FACTS = "src/trader/sys/marketcheck/facts.py"
 _RISK_INPUTS = "src/trader_domain/risk_inputs.py"
+_RISK_VERIFY = "src/trader_domain/risk_verify.py"
+
+# H2's independent cash primitive compares validated MarginModel.value, not ContractVenue.
+# Those two modeled values happen to share the enum's spelling. This exact row is not a
+# segment-branch grant: its operand, preceding typed lineage and one occurrence are checked.
+TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
+    {
+        (_RISK_VERIFY, "approval_pool_requirement_usd"): (
+            "model",
+            "spec",
+            frozenset({"BYBIT_LINEAR", "OKX_SWAP"}),
+        )
+    }
+)
 
 # VEN-1: original14 plan K1 sites plus funding-history's explicit COIN-M restriction, guarded first.
 GUARDED_BRANCHES: Final = frozenset(
@@ -308,17 +322,25 @@ def _scoped_nodes(tree: ast.Module) -> list[tuple[str, ast.AST]]:
     return scopes.found
 
 
-def _branches(tree: ast.Module) -> Iterator[tuple[str, int, ast.expr | None]]:
-    """(qualified scope, line, compared value) of every binary branch over the enum."""
+def _branch_nodes(
+    tree: ast.Module,
+) -> Iterator[tuple[str, ast.Compare | ast.MatchValue, ast.expr | None]]:
+    """Keep the exact comparison identity, including two comparisons on one source line."""
     names = enum_names(tree)
     for scope, node in _scoped_nodes(tree):
         if isinstance(node, ast.Compare):
             operands = [node.left, *node.comparators]
             if any(_members_of(operand, names) for operand in operands):
                 other = next((item for item in operands if not _members_of(item, names)), None)
-                yield scope, node.lineno, _compared(other)
+                yield scope, node, _compared(other)
         elif isinstance(node, ast.MatchValue) and _is_member(node.value, names):
-            yield scope, node.lineno, None
+            yield scope, node, None
+
+
+def _branches(tree: ast.Module) -> Iterator[tuple[str, int, ast.expr | None]]:
+    """Preserve the existing (qualified scope, line, compared value) scanner API."""
+    for scope, node, value in _branch_nodes(tree):
+        yield scope, node.lineno, value
 
 
 def _guards(tree: ast.Module) -> dict[str, list[tuple[int, str]]]:
@@ -340,11 +362,162 @@ def _guarded(guards: list[tuple[int, str]], line: int, value: ast.expr | None) -
     return any(guard_line < line and argument == wanted for guard_line, argument in guards)
 
 
+def _same_expression(node: ast.AST, source: str) -> bool:
+    return ast.dump(node) == ast.dump(ast.parse(source, mode="eval").body)
+
+
+def _margin_type_guard(node: ast.stmt, subject: str) -> bool:
+    if not isinstance(node, ast.If) or node.orelse or len(node.body) != 1:
+        return False
+    failure = node.body[0]
+    return (
+        _same_expression(node.test, f"type({subject}.margin_model) is not MarginModel")
+        and isinstance(failure, ast.Raise)
+        and isinstance(failure.exc, ast.Call)
+        and isinstance(failure.exc.func, ast.Name)
+        and failure.exc.func.id == "TypeError"
+    )
+
+
+def _margin_comparison(node: ast.AST, operand: str, members: frozenset[str]) -> bool:
+    if not isinstance(node, ast.Compare) or len(node.ops) != 1:
+        return False
+    if not isinstance(node.ops[0], ast.In) or not _same_expression(node.left, operand):
+        return False
+    values = node.comparators[0]
+    if not isinstance(values, ast.Set) or len(values.elts) != len(members):
+        return False
+    return (
+        all(isinstance(item, ast.Constant) and type(item.value) is str for item in values.elts)
+        and {item.value for item in values.elts if isinstance(item, ast.Constant)} == members
+    )
+
+
+def _margin_lineage(
+    function: ast.FunctionDef, comparison: ast.AST, operand: str, subject: str
+) -> bool:
+    branches = [
+        index
+        for index, statement in enumerate(function.body)
+        if isinstance(statement, ast.If) and statement.test is comparison
+    ]
+    if len(branches) != 1:
+        return False
+    before = function.body[: branches[0]]
+    guards = [
+        index for index, statement in enumerate(before) if _margin_type_guard(statement, subject)
+    ]
+    bindings = [
+        index
+        for index, statement in enumerate(before)
+        if isinstance(statement, ast.Assign)
+        and len(statement.targets) == 1
+        and isinstance(statement.targets[0], ast.Name)
+        and statement.targets[0].id == operand
+        and _same_expression(statement.value, f"{subject}.margin_model.value")
+    ]
+    writes = [
+        node.id
+        for statement in before
+        for node in ast.walk(statement)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store | ast.Del)
+    ]
+    return (
+        len(guards) == len(bindings) == 1
+        and guards[0] < bindings[0]
+        and writes.count(operand) == 1
+        and subject not in writes
+        and not any(
+            isinstance(node, ast.Attribute)
+            and isinstance(node.ctx, ast.Store | ast.Del)
+            and ast.unparse(node).startswith(subject + ".")
+            for statement in before
+            for node in ast.walk(statement)
+        )
+    )
+
+
+def _binding_names(nodes: Iterator[ast.AST]) -> list[str]:
+    found: list[str] = []
+    for node in nodes:
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store | ast.Del):
+            found.append(node.id)
+        elif isinstance(node, ast.arg):
+            found.append(node.arg)
+        elif isinstance(node, ast.Import | ast.ImportFrom):
+            found.extend(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif (
+            isinstance(
+                node,
+                ast.FunctionDef
+                | ast.AsyncFunctionDef
+                | ast.ClassDef
+                | ast.ExceptHandler
+                | ast.MatchAs
+                | ast.MatchStar,
+            )
+            and node.name
+        ):
+            found.append(node.name)
+    return found
+
+
+def _margin_model_identity(tree: ast.Module, function: ast.FunctionDef) -> bool:
+    imported = [
+        alias
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        and node.level == 0
+        and node.module == "trader_domain.venues"
+        for alias in node.names
+        if alias.name == "MarginModel" and alias.asname is None
+    ]
+    module_names = _binding_names(
+        node
+        for scope, node in _scoped_nodes(tree)
+        if not scope
+        or (
+            isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+            and scope == node.name
+        )
+    )
+    local_names = _binding_names(ast.walk(function))
+    return (
+        len(imported) == 1
+        and module_names.count("MarginModel") == 1
+        and not {"type", "*"}.intersection(module_names)
+        and not {"MarginModel", "type"}.intersection(local_names)
+    )
+
+
+def _typed_margin_branches(tree: ast.Module, label: str) -> set[ast.Compare]:
+    found: set[ast.Compare] = set()
+    for scope, function in _scoped_nodes(tree):
+        registration = TYPED_MARGIN_MODEL_BRANCHES.get((label, scope))
+        if registration is None or not isinstance(function, ast.FunctionDef):
+            continue
+        if not _margin_model_identity(tree, function):
+            continue
+        operand, subject, members = registration
+        comparisons = [
+            node
+            for node in ast.walk(function)
+            if isinstance(node, ast.Compare) and _margin_comparison(node, operand, members)
+        ]
+        if len(comparisons) == 1 and _margin_lineage(function, comparisons[0], operand, subject):
+            found.add(comparisons[0])
+    return found
+
+
 def scan_branches(tree: ast.Module, label: str) -> list[Violation]:
     """VEN-1 over one module."""
     guards = _guards(tree)
+    typed_models = _typed_margin_branches(tree, label)
     findings: list[Violation] = []
-    for scope, line, value in _branches(tree):
+    for scope, node, value in _branch_nodes(tree):
+        if node in typed_models:
+            continue
+        line = node.lineno
         site = (label, scope)
         if site not in GUARDED_BRANCHES:
             findings.append(Violation(label, line, "VEN-1", f"unlisted branch in {scope or '-'}"))
@@ -871,6 +1044,167 @@ def test_the_scans_look_at_real_files() -> None:
 
 def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
     assert _render(scan_files(scan_branches, SRC_CODE)) == []
+
+
+_MODELED_CASH_GUARD = (
+    "    if type(spec.margin_model) is not MarginModel:\n"
+    "        raise TypeError('exact margin model required')\n"
+)
+_MODELED_CASH_BINDING = "    model = spec.margin_model.value\n"
+_MODELED_CASH_SOURCE = (
+    "from trader_domain.venues import MarginModel\n\n"
+    "def approval_pool_requirement_usd(spec):\n"
+    + _MODELED_CASH_GUARD
+    + _MODELED_CASH_BINDING
+    + (
+        "    if model in {'BYBIT_LINEAR', 'OKX_SWAP'}:\n"
+        "        return 1\n"
+        "    raise ValueError('unsupported model')\n"
+    )
+)
+
+
+def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() -> None:
+    assert dict(TYPED_MARGIN_MODEL_BRANCHES) == {
+        (_RISK_VERIFY, "approval_pool_requirement_usd"): (
+            "model",
+            "spec",
+            frozenset({"BYBIT_LINEAR", "OKX_SWAP"}),
+        )
+    }
+    tree = ast.parse((PROJECT_ROOT / _RISK_VERIFY).read_bytes())
+    found = _typed_margin_branches(tree, _RISK_VERIFY)
+    assert len(found) == 1
+    assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
+    assert len(GUARDED_BRANCHES) == 15
+
+
+def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
+    assert scan_branches(ast.parse(_MODELED_CASH_SOURCE), _RISK_VERIFY) == []
+
+
+@pytest.mark.parametrize(
+    ("label", "source"),
+    [
+        ("src/trader_domain/other.py", _MODELED_CASH_SOURCE),
+        (
+            _RISK_VERIFY,
+            _MODELED_CASH_SOURCE.replace("def approval_pool_requirement_usd", "def other"),
+        ),
+    ],
+    ids=["wrong-file", "wrong-function"],
+)
+def test_a_copied_typed_margin_model_branch_is_still_unlisted(label: str, source: str) -> None:
+    assert rules_of(scan_branches(ast.parse(source), label)) == {"VEN-1"}
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("spec.margin_model.value", "spec.venue.value"),
+        ("spec.margin_model.value", "raw_input"),
+        (_MODELED_CASH_GUARD, ""),
+        ("raise TypeError('exact margin model required')", "pass"),
+        ("type(spec.margin_model)", "type(other.margin_model)"),
+        (_MODELED_CASH_BINDING, ""),
+        (_MODELED_CASH_BINDING, _MODELED_CASH_BINDING + "    model = raw_input\n"),
+        (_MODELED_CASH_BINDING, "    spec = other\n" + _MODELED_CASH_BINDING),
+        (_MODELED_CASH_BINDING, "    spec.margin_model = other\n" + _MODELED_CASH_BINDING),
+        ("{'BYBIT_LINEAR', 'OKX_SWAP'}", "{'BYBIT_LINEAR', 'KRAKEN_PF'}"),
+        ("{'BYBIT_LINEAR', 'OKX_SWAP'}", "{'BYBIT_LINEAR', 'OKX_SWAP', 'USD_M'}"),
+        ("if model in", "if other in"),
+    ],
+    ids=[
+        "venue-lineage",
+        "raw-input",
+        "missing-type-guard",
+        "nonrefusing-guard",
+        "wrong-guard-subject",
+        "missing-binding",
+        "overwritten-model",
+        "overwritten-subject",
+        "overwritten-model-field",
+        "changed-model",
+        "extra-segment",
+        "wrong-operand",
+    ],
+)
+def test_the_typed_model_registration_does_not_cover_broken_lineage(old: str, new: str) -> None:
+    source = _MODELED_CASH_SOURCE.replace(old, new)
+    assert source != _MODELED_CASH_SOURCE
+    assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+
+
+@pytest.mark.parametrize("late", ["guard", "binding"])
+def test_the_typed_model_lineage_must_precede_the_branch(late: str) -> None:
+    moved = _MODELED_CASH_GUARD if late == "guard" else _MODELED_CASH_BINDING
+    source = _MODELED_CASH_SOURCE.replace(moved, "") + moved
+    assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
+
+
+def test_a_real_segment_branch_in_the_typed_model_function_is_not_exempt() -> None:
+    source = _MODELED_CASH_SOURCE + "    return spec.venue is ContractVenue.USD_M\n"
+    found = scan_branches(ast.parse(source), _RISK_VERIFY)
+    assert len(found) == 1
+    assert found[0].rule == "VEN-1"
+
+
+def test_duplicate_typed_model_discriminators_are_not_exempt() -> None:
+    branch = "    if model in {'BYBIT_LINEAR', 'OKX_SWAP'}:\n        return 1\n"
+    source = _MODELED_CASH_SOURCE.replace(branch, branch * 2)
+    found = scan_branches(ast.parse(source), _RISK_VERIFY)
+    assert len(found) == 2
+    assert {finding.rule for finding in found} == {"VEN-1"}
+
+
+@pytest.mark.parametrize("operand", ["spec.venue", "model"])
+def test_a_real_segment_comparison_on_the_registered_line_is_not_exempt(operand: str) -> None:
+    branch = "    if model in {'BYBIT_LINEAR', 'OKX_SWAP'}:\n        return 1\n"
+    replacement = (
+        f"    if model in {{'BYBIT_LINEAR', 'OKX_SWAP'}}: return {operand} is ContractVenue.USD_M\n"
+    )
+    source = _MODELED_CASH_SOURCE.replace(branch, replacement)
+    found = scan_branches(ast.parse(source), _RISK_VERIFY)
+    assert len(found) == 1
+    assert found[0].rule == "VEN-1"
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (
+            "    if type(spec.margin_model)",
+            "    MarginModel = ContractVenue\n    if type(spec.margin_model)",
+        ),
+        ("(spec):", "(spec, MarginModel):"),
+        (
+            "def approval_pool_requirement_usd",
+            "MarginModel = ContractVenue\n\ndef approval_pool_requirement_usd",
+        ),
+        ("from trader_domain.venues import MarginModel", "from elsewhere import MarginModel"),
+        ("from trader_domain.venues import MarginModel\n", ""),
+        (
+            "from trader_domain.venues import MarginModel",
+            "from trader_domain.venues import MarginModel as Other",
+        ),
+        ("    if type(spec.margin_model)", "    type = fake_type\n    if type(spec.margin_model)"),
+        ("(spec):", "(spec, type):"),
+    ],
+    ids=[
+        "local-model-alias",
+        "model-parameter",
+        "module-model-rebind",
+        "wrong-import",
+        "missing-import",
+        "renamed-import",
+        "local-type-alias",
+        "type-parameter",
+    ],
+)
+def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None:
+    source = _MODELED_CASH_SOURCE.replace(old, new)
+    assert source != _MODELED_CASH_SOURCE
+    assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
 
 
 def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() -> None:

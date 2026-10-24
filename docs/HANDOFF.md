@@ -151,6 +151,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: residual architecture source review CLOSED.
+  VEN-1's exact typed MarginModel discriminator is recognized only with the native import,
+  earlier refusing type guard and same-subject binding. Root/peer found real shadowing and
+  same-line masking escapes in the first proposal; ten actual assertion failures were shown
+  before the final repair. Exemption now uses exact AST node identity. Ordinary15-site table
+  and original detector semantics retained. Windows84 distinct causal union, not104 or a
+  full final run; exact final30 controls PASS. Native ctl is still pending (Windows fcntl
+  collection is INFRA and earns0). Existing OKX exact origin grant is accounted for, with
+  twelve new copied/wrong/private-origin negatives; no scope/grant/settings/runtime edits.
+  Independent final review b002834d and root review closed; all316 production files unchanged.
+  NEXT archive committed corrected source; run only122 old glossary cases, venue84, ctl23
+  and record5 once (234 distinct). Preserve whole180 RED and all H4/V acceptance debt.
+
 - 2026-10-24, Codex01a16a93 / win-naji: residual source checkpoints on PR9:
   GLOSSARY recovery published49bd550a: full0525 and fullKR1 are both verbatim ordered
   subsequences of the253289-byte union; independent review closed. Original guard states,

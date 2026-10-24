@@ -1,10 +1,9 @@
 {
-  "status": "SOURCE_FROZEN_WINDOWS_VENUE74_GREEN_STATIC2_GREEN_NATIVE_CTL_PENDING",
-  "claim_integration_head": "5398aa46b",
-  "root_synchronization": "Parent confirmed exit0/up0/down0/conflicts0 before source edits",
+  "status": "FINAL_SOURCE_FROZEN_WINDOWS_VENUE84_UNIQUE_GREEN_STATIC2_GREEN_CTL_LINUX_PENDING",
+  "claimed_integration_head": "5398aa46b",
   "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
-  "owned_source_sha256": {
-    "tests/architecture/test_venue_static.py": "6442f2d579fa8c01e9a373303c3872e0f0ea0009e35092fc8ab703235b427e91",
+  "source_sha256": {
+    "tests/architecture/test_venue_static.py": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
     "tests/unit/ctl/test_market_scope.py": "319edeb6b1a7305268bc2b2f4f86cc8683f50cd7e43dae7617069b51e9c7f00e"
   },
   "financial_and_grant_source_unchanged_sha256": {
@@ -12,78 +11,90 @@
     "src/trader/adapters/okx/settings.py": "97f3603925db24750fca5ab14cdad0248826d5db6d262d6593efe215a5a9af23",
     "tests/architecture/rules/scope_mv.py": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
   },
-  "baseline": {
-    "reuse": "Actual full1803unique failures \u00d7two legs from retained-failures.json; exact same test source before edits, helper financial AST unchanged180 to currentb909",
-    "new_identical_baseline_run": false
+  "raw_before_baseline": "retained-failures.json preserves original full180 three unique native failures, A/B6findings; no identical rerun",
+  "review_precision_repairs": {
+    "original74_pass": "pre-review-74-pass/",
+    "concrete_findings": [
+      "Nominal MarginModel/type bindings could be shadowed",
+      "A (scope,line) exclusion suppressed other real comparisons sharing the line"
+    ],
+    "before_precision_fix": "precision-red10 genuine call-phase AssertionError FAIL/0error/0skip, no import/constructor credit",
+    "after_precision_fix": "typed30PASS; typed-final30PASS after routine Ruff/mypy name-union cleanup, same30 recheck not new credit",
+    "no_product_safety_finding": "Both escapes were in newly introduced test-scanner exception; native financial source correctly typed and unchanged."
   },
-  "windows_venue": {
-    "result": "PASS",
-    "distinct_collected": 74,
-    "xml_cases": 74,
-    "failed": 0,
-    "errors": 0,
-    "skipped": 0,
-    "new_typed_controls": 20,
-    "affected_existing_scanner_controls": 54,
-    "module_origins": 21,
+  "windows_results": {
+    "distinct_green_union": 84,
+    "source": "windows-distinct-green-nodeids.json",
+    "reused_unaffected_old_scanner_controls": 54,
+    "final_affected_typed_controls": 30,
+    "raw_tests": [
+      "pre-review-74-pass/venue.xml",
+      "typed-final.xml"
+    ],
+    "no_extra_unique_credit_for_rechecks": true,
+    "module_origins_final": 21,
     "wrong_origins": 0,
-    "source_pins_unchanged": true,
-    "raw_log": "venue.log",
-    "raw_xml": "venue.xml",
-    "exact_nodes": "venue-collected-nodeids.json"
+    "final_source_pins_unchanged_during_checks": true
   },
   "windows_ctl_scope": {
     "result": "INFRA_COLLECTION_UNAVAILABLE_FCNTL",
-    "actual_functional_cases": 0,
+    "functional_cases": 0,
     "exit_code": 4,
-    "preserved_log": "initial-checks/pytest.log",
-    "no_shadow_or_stub_execution": true,
-    "native_Linux_REQUIRED": true
+    "raw": "initial-checks/pytest.log",
+    "no_stubs_or_shadow_execution": true
   },
-  "scoped_tools": {
-    "ruff": "PASS",
-    "format": "PASS",
-    "strict_mypy": "PASS checked2 source files",
-    "raw": "static-result.json",
-    "initial_failed_checks_preserved": "initial-checks plus initial-tool-checks-summary.json"
+  "scoped_static": {
+    "Ruff": "PASS2files",
+    "format": "PASS2files",
+    "strict_mypy": "PASS2files",
+    "receipt": "static-result.json",
+    "prior_failures_preserved": [
+      "initial-checks/",
+      "post-precision30-before-style/",
+      "style-mypy-failure/"
+    ]
   },
-  "scope": {
-    "production_edits": 0,
-    "grant_edits": 0,
-    "ordinary15_guarded_sites_AST_unchanged": true,
-    "original_VIOLATING_and_CLEAN_cases_AST_unchanged": true,
-    "original_Bybit_negative_controls_AST_unchanged": true,
-    "Phase3_original_table_test_AST_unchanged": true,
-    "Binance2hosts_and_exact_location_counts_retained": true,
-    "exact_existing_OKX_origin_occurrence_checked": true
+  "scope_proof": {
+    "source_or_runtime_edits": 0,
+    "scope_grant_edits": 0,
+    "original15_guarded_sites_AST_exact": true,
+    "original_VIOLATING_and_CLEAN_arrays_AST_exact": true,
+    "existing_branch_detector_AST_exact_after_identity_line_projection": true,
+    "old_3tuple_API_preserved": true,
+    "original_Bybit_negative_test_AST_exact": true,
+    "Binance2literal_counts_locations_retained": true,
+    "exact_OKX_only_already_granted_path_literal_match": true,
+    "test_binding_import_origin_pinned": true,
+    "typed_skip_is_exact_AST_object_identity": true
   },
-  "linux_required": {
+  "linux_REQUIRED": {
     "selectors": "linux-required-selectors.json",
-    "windows_passes_not_native_acceptance": true,
-    "expected_group_counts": {
-      "venue": 74,
+    "expected_groups": {
+      "venue": 84,
       "ctl": 23
     },
-    "expected_unique_total": 97,
-    "ctl_new_negative_cases": 12,
-    "ctl_prior_Bybit_negative_cases": 9,
-    "ctl_original_failed_cases": 2,
-    "native_test_claim": "PENDING; root commits/archives and runs actual source selectors, de-duplicated with its failure122+golden union"
-  },
-  "artifacts_sha256": {
-    "production-free.patch": "0a3fc849639ec398376bc5437e51824aa79c57edf167d41f03f135469e325dbb",
-    "AST-scope-proof.json": "7933bcc14f1bfda186588c22620ac0503afd2cfdd24e382af8b024e65985478c",
-    "linux-required-selectors.json": "b311a8d94fab1b34717b95d8e6994c31002a84b1d8efdc2347a696b703d52bd8",
-    "venue.xml": "546dad9ef7dada5b3e64a3a1fc53bcfb0d6605c31a57391eac71b899709600c0",
-    "venue-collected-nodeids.json": "be134d4734fe896b3698483cc9f3a1719b34fcda737d19f537ab20e85c8b3625",
-    "venue-module-origins.json": "5f5109eb082d05d798264bc458a9461b6bbd87e52b83fd192ecc9895bbc1a065",
-    "static-result.json": "2b682a2996cd7eccafb5152ec4c8fe04bebe7cbeddbb1adff4c6b136c598822f",
-    "retained-failures.json": "ddb54cb777aad1704baf04011a00c7e2287cee1d9242ef447869c2d93c857f57"
+    "expected_distinct_union": 107,
+    "native_result": "PENDING; actual native import/collection/control execution owned by root after commit/archive; Windows ctl is not green",
+    "ctl_cases": {
+      "original_failed": 2,
+      "preserved_Bybit_negatives": 9,
+      "new_OKX_negatives": 12
+    }
   },
   "H4": {
-    "mutant_execution": 0,
-    "own24_pack_preserved": true,
+    "executions": 0,
+    "own24_catalogue_preserved": true,
     "OWN08": "BLOCKED"
   },
-  "next_step": "Independent read-only review; parent sole commit/archive and native Linux required selectors. No further owned source edits until actionable review finding."
+  "artifacts_sha256": {
+    "production-free.patch": "180de75bb90985f20643e9d908b9017b2749d433d214f2a2a81b49f6ad528199",
+    "AST-scope-proof.json": "fe9c789eb1702de49d63961e4b8112b27750d7f6991c1569af7087fa85595947",
+    "linux-required-selectors.json": "773346de7f3a5348c9c38c1981a114e6675d32bbd1198f9308bee90894d625f6",
+    "windows-distinct-green-nodeids.json": "25c26f0813b4b5589d2d575b9b569cea9861aa22509e553712bfe2e171690d18",
+    "typed-final.xml": "1c4f54a5923e45f7c8189476127a9a329553b13b31eca6c3a6da6b0e7aefbba6",
+    "typed-final-module-origins.json": "f73c3dcd0e32539a47d15d7b3b3abb224967be0c5ab56be0da441588cc2ee80b",
+    "static-result.json": "104d190c1574cacb34e5da04354e589e2d492e70bac7f4022f89881a0411e304",
+    "precision-red.xml": "80673d59629340f2cc916554174daa1904db769bb8e33db85192bdc6e9a0f783"
+  },
+  "next_step": "Independent read-only reviewer closes these final pins; root sole commit/archive then actual native Linux union. No further source edits."
 }

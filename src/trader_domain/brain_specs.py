@@ -635,10 +635,20 @@ CODEX_ERROR_TEXTS: Final[tuple[ErrorText, ...]] = (
         _O2_CODEX + "/case4-exec-invalid-flag.txt (stderr; exit 2, empty stdout; the leading "
         "'error:' prefix is stripped before matching)",
     ),
+    ErrorText(
+        r"workspace routing discovery unauthorized \(401\)",
+        BrainReason.NOT_SIGNED_IN,
+        Provenance.CAPTURED,
+        _O2_CODEX + "/case2-exec-success.txt (2026-10-24: the stored token was revoked; the"
+        " turn.failed message and the error events, while stderr logged token_revoked and 'Your"
+        " session has ended. Please log in again.'). The same day's `login status` still printed"
+        " signed-in: the probe alone cannot see a revoked token, so this row is what stops a"
+        " dead-token call being misread",
+    ),
 )
-"""Only the captured usage error is anchored. No codex quota or signed-out text is captured (O2
-cases 1b/2/3 are BLOCKED on router writes), so any of them is CLI_ERROR, never a guessed QUOTA
-or sign-in (the plan's evidence order)."""
+"""The captured usage error (case4) and the captured dead-token text (case2 of 2026-10-24). No
+codex quota or throttle text is captured, so any of them is CLI_ERROR, never a guessed QUOTA
+(the plan's evidence order)."""
 
 _NEVER_MATCH: Final = r"(?!)"
 """A pattern that matches nothing: the fail-closed value of a field whose shape no capture shows."""
@@ -677,9 +687,10 @@ CODEX_SPEC: Final = ProviderSpec(
     error_texts=CODEX_ERROR_TEXTS,
     unverified=(
         (
-            "the JSONL event and item shapes of a call: never captured end to end (O2 codex"
-            " cases 2/3 are BLOCKED on router writes, the kit is ready); the parser fails closed"
-            " on anything outside the kit's documented item model (B13)"
+            "the JSONL event and item shapes of a SUCCESSFUL call: not captured (O2 case 2 of"
+            " 2026-10-24 reached only the dead-token failure shape, which IS captured; the"
+            " success and schema shapes wait for the user's re-login, then cases 2/3 rerun)."
+            " The parser fails closed on anything outside the kit's documented item model (B13)"
         ),
         (
             "login_url_hosts: the device-auth screen and its URL host (the plan names the"
@@ -692,8 +703,8 @@ CODEX_SPEC: Final = ProviderSpec(
         ),
         "the sign-out command (logout_argv, logout_menu_key): not captured (B13)",
         (
-            "quota, throttle and signed-out texts: not captured; they classify as CLI_ERROR"
-            " until O2 sees them (O2 cases 1b/2/3)"
+            "quota and throttle texts: not captured; they classify as CLI_ERROR until O2 sees"
+            " them (the account's token was revoked before any quota could show, O2 2026-10-24)"
         ),
         (
             "the schema enforcement of --output-schema: not captured (O2 case 3 settles it);"
@@ -701,14 +712,17 @@ CODEX_SPEC: Final = ProviderSpec(
         ),
         (
             "the read-only sandbox start and the musl segfault of issue #14474 in the container:"
-            " unsettled (O2 case 2; brain plan C14; SANDBOX_UNAVAILABLE keeps the provider"
-            " disabled if it cannot start)"
+            " the binary starts and streams under the wrapper (O2 case 2, 2026-10-24), but no"
+            " tool execution under the sandbox is captured yet (brain plan C14;"
+            " SANDBOX_UNAVAILABLE keeps the provider disabled if it cannot start)"
         ),
         "tree_sha256: pinned by the release channel (B10)",
     ),
 )
-"""ChatGPT via the Codex CLI 0.162.1 (brain plan wave 2.1, task B13; O2 CAPTURED of 2026-10-15:
-version, ``login status`` signed in, invalid-flag rejection; the prompt is piped on stdin)."""
+"""ChatGPT via the Codex CLI 0.162.1 (brain plan wave 2.1, task B13; O2 CAPTURED 2026-10-15:
+version, ``login status`` signed in, invalid-flag rejection; O2 CAPTURED 2026-10-24: signed-out
+status ``Not logged in``/exit 1, and a call dying on the revoked token). The prompt is piped on
+stdin."""
 
 
 SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(

@@ -1,10 +1,12 @@
 """The codex_cli stream and status parsers (brain plan wave 2.1, task B13, Codex slice).
 
-No codex CALL is captured end to end: O2 cases 2/3 (a success call and an unsatisfiable schema)
-are BLOCKED on router writes, so every stream here is SYNTHETIC, built from the item model the O2
-kit documents (only agent_message, reasoning and error items may appear; anything else is a tool
-action) and fails closed by construction. The two CAPTURED behaviors of 2026-10-15 are replayed
-from their transcripts: the case4 invalid-flag rejection and the case1 signed-in status line.
+The SUCCESS call's JSONL stream is not captured: O2 case2 of 2026-10-24 met the account's revoked
+token before the model, and cases 2/3 rerun after the user's re-login. The success streams here
+are SYNTHETIC, built from the item model the O2 kit documents (only agent_message, reasoning and
+error items may appear; anything else is a tool action) and fail closed by construction. The
+CAPTURED behaviors are replayed verbatim from their transcripts: case4's invalid-flag rejection
+(2026-10-15), case1's signed-in status line (2026-10-15), case1b's signed-out status
+(2026-10-24) and case2's dead-token failure stream (2026-10-24).
 """
 
 import json
@@ -139,9 +141,11 @@ def test_an_item_event_without_a_type_is_a_breach() -> None:
 
 
 def test_an_error_event_and_a_failed_turn_feed_the_failure_text() -> None:
+    # O2 case2 (2026-10-24, CAPTURED): turn.failed carries ``error`` as an object with a
+    # ``message`` text; a bare text is tolerated but has never been seen
     stream = _stream(
         {"type": "error", "message": "stream broke"},
-        {"type": "turn.failed", "error": "the model exploded"},
+        {"type": "turn.failed", "error": {"message": "the model exploded"}},
     )
     parse = parse_stdout(CODEX, stream)
     assert (parse.finals, parse.final_ok, parse.final_subtype) == (1, False, "failed")
@@ -149,6 +153,58 @@ def test_an_error_event_and_a_failed_turn_feed_the_failure_text() -> None:
     assert parse.failure_text == "stream broke\nthe model exploded"
     result = classify(CODEX, 1, None, "", "", parse, now_utc=NOW)
     assert (result.reason, result.detail_code) == (BrainReason.CLI_ERROR, "exit:1")
+
+
+# O2 case2, 2026-10-24 (CAPTURED, verbatim after the on-router redaction): the account's stored
+# token was revoked, so the production flag set streamed this and exited 1 without a model call.
+CASE2_DEAD_TOKEN_STREAM: Final = (
+    '{"type":"thread.started","thread_id":"01a16e1c-d79c-7dd2-b163-0c3e96530feb"}\n'
+    '{"type":"item.completed","item":{"id":"item_0","type":"error","message":"Code Mode is'
+    " unavailable because failed to spawn code-mode host"
+    " /home/trader/.local/opt/codex-0.162.1/codex-code-mode-host: host executable was not found."
+    " Code mode will fail closed; enable `features.code_mode_host` and install"
+    ' `codex-code-mode-host`."}}\n'
+    '{"type":"turn.started"}\n'
+    '{"type":"error","message":"Reconnecting... 2/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"Reconnecting... 3/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"Reconnecting... 4/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"Reconnecting... 5/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"item.completed","item":{"id":"item_1","type":"error","message":"Falling back from'
+    ' WebSockets to HTTPS transport. workspace routing discovery unauthorized (401)"}}\n'
+    '{"type":"error","message":"Reconnecting... 1/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"Reconnecting... 2/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"Reconnecting... 3/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"Reconnecting... 4/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"Reconnecting... 5/5 (workspace routing discovery unauthorized'
+    ' (401))"}\n'
+    '{"type":"error","message":"workspace routing discovery unauthorized (401)"}\n'
+    '{"type":"turn.failed","error":{"message":"workspace routing discovery unauthorized (401)"}}'
+)
+
+
+def test_the_captured_dead_token_stream_classifies_not_signed_in() -> None:
+    """The replayed case2 stream: no lockdown breach (error items are allowed), the captured
+    anchored 401 text gives NOT_SIGNED_IN — a dead-token call is never retried as a CLI error."""
+    parse = parse_stdout(CODEX, CASE2_DEAD_TOKEN_STREAM)
+    assert parse.fault is None
+    assert (parse.finals, parse.final_ok) == (1, False)
+    assert parse.structured_output_json is None
+    assert parse.tool_uses == ()
+    assert "workspace routing discovery unauthorized (401)" in (parse.failure_text or "")
+    result = classify(CODEX, 1, None, "", "", parse, now_utc=NOW)
+    assert (result.reason, result.detail_code) == (
+        BrainReason.NOT_SIGNED_IN,
+        "codex_cli.text1",
+    )
+    assert result.quota_until_utc_ns is None
 
 
 def test_two_finals_are_ambiguous() -> None:

@@ -1,0 +1,1034 @@
+{
+  "status": "QUALIFIED_DDD_TO_6D8_SOURCE_APPLICABILITY_REVIEW_NOT_PHASE_OR_WHOLE_GATE_ACCEPTANCE",
+  "scope": "Only the coherent DDD-to-6d8 delta13 plus two documentation paths; old reviews and native causes are preserved, never relabeled as fresh executions.",
+  "old_source": {
+    "head": "dddaf3b50576d68acd9c160b73c90c92e42835b2",
+    "files": 1278,
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\manifest.json",
+      "sha256": "3a0e759ca4216fdabd94b5f36f4d25c686b3275f38448981c6934e0450e0f783"
+    }
+  },
+  "new_source": {
+    "head": "6d8ed76a85e13ef929e2555a122c38b305b0094e",
+    "files": 1279,
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-REPAIR13-6D8\\manifest.json",
+      "sha256": "5440f9167b3ce75b13ac85083644b10e5968eb8c03502c185e4c9c16a1481e72"
+    }
+  },
+  "inputs": {
+    "accepted_first1005": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\first1005.json",
+      "sha256": "08504c291856909b146217f0ed161202fc059021c637bf12c1deb097aebaad7f"
+    },
+    "prior991_metadata": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr12-implementation\\h4-impact-inventory\\integrated-a70-rows.json",
+      "sha256": "6fd597e2c51f7b6c29afcf090c898205680ade0382bd19310eca857be93ab607"
+    },
+    "KR12_14_catalogue": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\kr12-14-0691\\catalogue.json",
+      "sha256": "377683c15b006de2d47cf250881028c12be3cd2fc2634e707fbf3c6898fbebd3"
+    }
+  },
+  "accounting_preserved": {
+    "original_obligations": 1031,
+    "causally_covered_original_obligations": 1015,
+    "documented_equivalences_zero_credit": 14,
+    "approved_supersessions_zero_credit": 2,
+    "unique_accepted_payloads": 1005,
+    "original_task_payloads": 984,
+    "own20": 20,
+    "literal_INDEP02": 1,
+    "new_mutant_executions": 0,
+    "new_mutation_credit": 0,
+    "aliases_extra_credit": 0
+  },
+  "computed": {
+    "changed_paths": 15,
+    "substantive_paths": 13,
+    "added_paths": [
+      "src/trader_safebox/data/allowlist/__init__.py"
+    ],
+    "removed_paths": [],
+    "payload_rows": 1005,
+    "target_edits": 1014,
+    "changed_module_target_edits": 44,
+    "target_qualifications": {
+      "UNCHANGED_TARGET_MODULE": 970,
+      "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE": 38,
+      "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE": 4,
+      "TWO_KR12_TARGETS_REQUIRE_EXACT_PRE_FLOW_CONSTRUCTION_EQUIVALENCE_BINDING": 2
+    },
+    "unique_primary_selectors": 838,
+    "changed_module_primary_selectors": 32,
+    "changed_actual_primary_function_ASTs": [],
+    "changed_module_target_rows": [
+      {
+        "id": "H4-R10-R10-D7-EXTERNAL-HASH",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "DecisionContext.from_bytes",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R10-R10-D7-INTERNAL-HASH",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "DecisionContext._hash_matches",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R10-R10-D7-CANONICAL-BYTES",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "DecisionContext.from_bytes",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R10-R10-D7-NESTED-INTEGRITY",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "DecisionContext.to_bytes",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R10-R10-D7-PRESTATE",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "DecisionContext.replay",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R10-R10-D7-READINGS",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "_Instrument.of",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R10-R10-D7-SCENARIO-REFERENCE",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "_Derived.restore",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R10-R10-D7-METHOD-KEYSET",
+        "path": "src/trader_domain/risk_replay.py",
+        "application_kind": "scoped_replace",
+        "scope": "_Method.restore",
+        "whole_file_exact": false,
+        "before_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+        "after_sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-MV14-M14-5",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": "evaluate_trips",
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R11-R8-M51",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": "_check_resume",
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-R11-R8-M54",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": "_check_resume",
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M50",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_day_key",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M52",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_consume_outcomes",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M53",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "RiskState.blocks",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M55",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "record_guard_refusal",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M56",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "resume",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M57",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_engage",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M57b",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_floor_step",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M58",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "from_record",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M59",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "mirror_guard",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M60",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_observe",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M61",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_consume_outcomes",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M62",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "from_record",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M63",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_human_evidence",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M64",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "NavLedger.rebase",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M65",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_outage_condition",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M66",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "resume",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M67",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_clear_guard",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M68",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_clear_guard",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M69",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_engage",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M70",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "resume",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M73",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_consume_outcomes",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M74",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "release_daily_latch",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M75",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "_engage",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M71",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "DayLedger.loss",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "R8.R8-M72",
+        "path": "src/trader_domain/risk_state.py",
+        "application_kind": "scoped_replace",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+        "after_sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "resolved_anchor_owner": "NavLedger",
+        "resolved_owner_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-MV0-M0-8-enum-member",
+        "path": "src/trader_domain/scratch_mv0.py",
+        "application_kind": "create_sealed_source",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": null,
+        "after_sha256": null,
+        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
+        "transient_target_absent_before_after": true
+      },
+      {
+        "id": "H4-MV0-M0-8-value-string",
+        "path": "src/trader_domain/scratch_mv0.py",
+        "application_kind": "create_sealed_source",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": null,
+        "after_sha256": null,
+        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
+        "transient_target_absent_before_after": true
+      },
+      {
+        "id": "H4-MV0-M0-8-enum-alias",
+        "path": "src/trader_domain/scratch_mv0.py",
+        "application_kind": "create_sealed_source",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": null,
+        "after_sha256": null,
+        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
+        "transient_target_absent_before_after": true
+      },
+      {
+        "id": "H4-MV0-M0-8-match-value",
+        "path": "src/trader_domain/scratch_mv0.py",
+        "application_kind": "create_sealed_source",
+        "scope": null,
+        "whole_file_exact": false,
+        "before_sha256": null,
+        "after_sha256": null,
+        "qualification": "UNCHANGED_ABSENCE_OF_DECLARED_TRANSIENT_MUTANT_FILE",
+        "transient_target_absent_before_after": true
+      },
+      {
+        "id": "H4-KR12-K12-7",
+        "path": "src/trader/risk/settlement.py",
+        "application_kind": "scoped_replace",
+        "scope": "flow_amounts",
+        "whole_file_exact": false,
+        "before_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+        "after_sha256": "3c199f920277fb6be9e4ed63527040d9150f60c894f0ba1eddec76c750afb41e",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-KR12-K12-8",
+        "path": "src/trader/risk/settlement.py",
+        "application_kind": "scoped_replace",
+        "scope": "flow_amounts",
+        "whole_file_exact": false,
+        "before_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+        "after_sha256": "3c199f920277fb6be9e4ed63527040d9150f60c894f0ba1eddec76c750afb41e",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": true,
+        "qualification": "UNCHANGED_ACTUAL_TARGET_AST_IN_CHANGED_MODULE"
+      },
+      {
+        "id": "H4-KR12-K12-9",
+        "path": "src/trader/risk/settlement.py",
+        "application_kind": "scoped_replace",
+        "scope": "SettlementDriver._transitions",
+        "whole_file_exact": false,
+        "before_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+        "after_sha256": "3c199f920277fb6be9e4ed63527040d9150f60c894f0ba1eddec76c750afb41e",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": false,
+        "qualification": "TWO_KR12_TARGETS_REQUIRE_EXACT_PRE_FLOW_CONSTRUCTION_EQUIVALENCE_BINDING"
+      },
+      {
+        "id": "H4-KR12-K12-10",
+        "path": "src/trader/risk/settlement.py",
+        "application_kind": "scoped_replace",
+        "scope": "SettlementDriver._transitions",
+        "whole_file_exact": false,
+        "before_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+        "after_sha256": "3c199f920277fb6be9e4ed63527040d9150f60c894f0ba1eddec76c750afb41e",
+        "anchor_matches_before": 1,
+        "anchor_matches_after": 1,
+        "anchor_match_count_exact": true,
+        "scoped_AST_exact": false,
+        "qualification": "TWO_KR12_TARGETS_REQUIRE_EXACT_PRE_FLOW_CONSTRUCTION_EQUIVALENCE_BINDING"
+      }
+    ],
+    "changed_module_primary_rows": [
+      {
+        "node": "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+        "path": "tests/unit/risk/test_r10_replay_context.py",
+        "scope": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity",
+        "path": "tests/unit/risk/test_r10_replay_context.py",
+        "scope": "test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+        "path": "tests/unit/risk/test_r10_replay_context.py",
+        "scope": "test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them",
+        "path": "tests/unit/risk/test_r10_replay_context.py",
+        "scope": "test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed",
+        "path": "tests/unit/risk/test_r10_replay_context.py",
+        "scope": "test_even_rehashed_structurally_invalid_contexts_fail_closed",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_every_entry_action_under_the_lab_kind_is_gated_by_its_book",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_the_lab_assumed_arming_is_approved_and_verified_on_backtest_and_simulation",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_the_lab_assumed_arming_is_covered_only_by_a_registered_arming",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming",
+        "path": "tests/unit/risk/test_verify_independence.py",
+        "scope": "test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_the_bracket_admissibility_matrix",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_the_liquidity_source_admissibility_matrix",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_the_position_control_side_blocks_entries_on_its_side",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_a_side_reaching_past_the_band_is_complete_without_being_whole",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_a_side_reaching_past_the_band_is_complete_without_being_whole",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_a_dry_run_a_rejection_never_carry_an_approval",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_a_coin_m_spec_refuses_what_belongs_to_usd_m",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_a_coin_m_spec_refuses_what_belongs_to_usd_m",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value",
+        "path": "tests/unit/risk/test_inputs.py",
+        "scope": "test_a_spec_refuses_a_contradiction_or_a_bad_value",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_actual_kraken_entry_gate_consumes_the_native_basis",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_actual_kraken_entry_gate_consumes_the_native_basis",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_usd_flow_uses_equity_conversion_without_borrowing_the_inverse_upside",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_usd_flow_uses_equity_conversion_without_borrowing_the_inverse_upside",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_quote_move_never_revalues_previously_booked_reference_capital",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_quote_move_never_revalues_previously_booked_reference_capital",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      },
+      {
+        "node": "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+        "path": "tests/unit/risk/test_kr12_composition.py",
+        "scope": "test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+        "whole_file_exact": false,
+        "function_found_before_after": true,
+        "function_AST_exact": true
+      }
+    ]
+  },
+  "artifacts": {
+    "source_delta": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\source-delta.json",
+      "sha256": "3332dcc1b3046395cea93816801bb3bc86a99a1f6cd38828047b3a07bca8f61d"
+    },
+    "mutation_applicability": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\mutation-applicability.json",
+      "sha256": "d6fe177607c8d368a0d0f6513ab9eef4b9067a769f7e314992ce678f23dd7845"
+    },
+    "primary_oracles": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\primary-oracle-applicability.json",
+      "sha256": "7b41b281d2405e44f1b0bb9ae809b76748a22e9714f32193069d45526bd3c62f"
+    },
+    "focused_native": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\focused-native-bindings.json",
+      "sha256": "6c335cd9e09aa8273236462e504da2fdb37fba8bf9ad41c73eeba5c39b9456c6"
+    },
+    "resource_concern": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\whole-gate-resource-concern.json",
+      "sha256": "a6c3a9c6181e817593e5ee849be9cdedfdb72f67be8b1aadaf9d17ed9834b89f"
+    }
+  },
+  "qualified_changes": [
+    {
+      "area": "R8 native pre-flow mark",
+      "conclusion": "State construction moves to R8, not a changed financial operation. mark_pre_flow_equity(state,before,estimated) delegates the unchanged _updated(state,ledger=state.ledger.mark(before,estimated)); _updated is exactly the removed RiskState.model_validate construction. All61 old state definitions remain AST exact. K12-9/10 fault anchors remain outside the moved expression; no fault bypass is introduced. Existing native causal proofs are rebound by this expression equality, with18 current-source functional/writer controls, not donated as new mutant kills."
+    },
+    {
+      "area": "Replay V1/V2",
+      "conclusion": "Eight accepted replay target methods remain AST exact. V1 capture adds only the explicit configured-settlement refusal; native literal legacy bytes/hash and all19 other V1 definitions remain exact. V2 restores both independent optional metadata fields before native evaluation and independent verification.53 current-source controls cover genuine mixed USD aggregate, omission/change/reseal tampering, external anchors and independent optional values. Old default-policy mutant fixture domains remain guarded-off; no old accepted fault target is the new V2 metadata branch."
+    },
+    {
+      "area": "Input/import oracles",
+      "conclusion": "Two exact LEGACY-BYTES None-field exceptions and narrow typed/pure import grants repair stale schema/import assumptions. No floats, arbitrary defaults, whole-module calculation imports, aliases, wildcard or masked bad imports are granted. Existing financial primary assertions remain; new negative controls and native53+4 prove the narrowed guards."
+    },
+    {
+      "area": "Safe-box package",
+      "conclusion": "One docstring-only package marker and one append-only manifest FILE row. Existing37 rows/four lock pins and frozen guard75f67054 are exact. Native4 validates original source-package and protected manifest oracles."
+    },
+    {
+      "area": "R12 catalog observation",
+      "conclusion": "Only delegating test observers and richer assertion diagnostics; native bootstrap inputs/deadline, source publication and production wiring are unchanged. The originally failing parameter has current native1PASS. This does not establish the cause of its earlier full-suite scheduling failure, or prove future whole-suite timing stability."
+    }
+  ],
+  "preserved_file_pins": {
+    "scripts/linux_gate.py": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24",
+    "src/trader/adapters/binance/budget.py": "fa6773b0d5305a6834f6ec080871bcb4fffac68e4983ccd4fc8f9c369478c864",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "tests/safebox/frozen/__init__.py": "faf9d09a48ff8acba3f178510fc111cf66ca756e29a916888c9a6df23a99f2c4",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+    "tests/unit/risk/test_engine_gate_properties.py": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+    "tests/unit/risk/test_engine_limit_properties.py": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+    "tests/unit/risk/test_risk_math_properties.py": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa"
+  },
+  "prior_runtime_qualification": {
+    "ARM1102": "Retained actual A70 arm64 1102PASS is historical source evidence, not a new6d8 ARM run. DDD-to-6d8 leaves math kernels, three property files, frozen guard and old61 state definitions exact; newly touched boundaries have current native53+18+4. Rebind only within these explicit delta and fixture-domain limits; final batch remains open.",
+    "public_CHECK56": "Retained actual DDD public CLI1 REJECTED,147.2s,ASCII,measured cumulative weight56 remains truthful. budget and production risk_wiring bytes are exact on6d8; test-only catalog observers are absent from the actual public factory. The moved settlement mark is irrelevant to its Binance/no-Kraken-USD domain; V1/V2 replay is not its dry-run path. No fresh public run or below40 claim is made.",
+    "thorough": "All three40-property source files are exact DDD-to-6d8. Retained actual per-property statistics remain tied to their original source; this receipt makes no pending campaign terminal and creates no10k evidence.",
+    "full_gates": "A70 whole gates remain RED. OldDDD pair resource termination is OPEN and cannot be accepted. Focused passes do not substitute for required final same-coherent-source authoritative gate pair."
+  },
+  "open_concerns": [
+    "OldDDD legs -9/no report at41% with maxRSS4204948/4204900KiB under unchanged4g; causal source/OOM diagnosis is not established.",
+    "R12 catalog targeted PASS is bounded evidence; original full-suite10s scheduling cause remains unproven. No deadline/product limit was changed.",
+    "Final coherent-source required gate pair, actual complete thorough statistics, final report and one integrated batch remain formal closure prerequisites."
+  ],
+  "H4_full_gate_acceptance": false,
+  "phase4_acceptance": false,
+  "actions_this_review": {
+    "project_imports": 0,
+    "tests": 0,
+    "test_collection": 0,
+    "mutants": 0,
+    "Docker": 0,
+    "Git": 0,
+    "source_writes": 0,
+    "raw_evidence_overwrites": 0
+  }
+}

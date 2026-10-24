@@ -1,0 +1,25 @@
+{
+  "case_breakdown": {
+    "explicit_native_helper_contract": 3,
+    "retained_full_command_negative_controls": 2,
+    "unchanged_full_PAPER_SIM_positive_controls": 2
+  },
+  "expected_cases": 7,
+  "not_included": [
+    "just-accepted unchanged instrumented1 replay",
+    "old13cohort",
+    "whole299cohort",
+    "clock2 or budget16 alreadyaccepted"
+  ],
+  "product_source_sha256": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+  "selectors": [
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph"
+  ],
+  "source_pins": {
+    "tests/unit/ctl/risk_support.py": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+    "tests/unit/ctl/test_risk_command.py": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad"
+  },
+  "status": "NATIVE_PENDING_ROOT_COMMITTED_ARCHIVE_REQUIRED"
+}

@@ -1,0 +1,779 @@
+{
+  "status": "OPEN_MEASURED_TERMINATION_CONCERN_NO_CAUSAL_OOM_VERDICT",
+  "failed_legs": [
+    {
+      "label": "P4-V1-FINAL",
+      "leg": "B",
+      "last_progress_percent": "41",
+      "last_named_test_or_stack": null,
+      "reason_last_named_test_unknown": "Quiet dot progress only; no native pytest report or traceback was written.",
+      "log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V1-FINAL\\run-0001\\pytest-B.log",
+        "sha256": "06d79687da928135e23742846073b34de72b4d364459ab56864e6aa0b73dcd42"
+      },
+      "native_result": {
+        "started_utc": "2026-10-24T14:43:31.808750+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 4204948,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 14.7,
+            "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}",
+            "files": 1278,
+            "directories": 135,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 4.8,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": -9,
+            "seconds": 1551.0,
+            "tail": "no report was written",
+            "report": null
+          }
+        }
+      }
+    },
+    {
+      "label": "P4-V2-FINAL",
+      "leg": "A",
+      "last_progress_percent": "41",
+      "last_named_test_or_stack": null,
+      "reason_last_named_test_unknown": "Quiet dot progress only; no native pytest report or traceback was written.",
+      "log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V2-FINAL\\run-0001\\pytest-A.log",
+        "sha256": "33ade8cd245cfe6589a235a57ce4345b5b2f405f7c15001794ab8893309359b8"
+      },
+      "native_result": {
+        "started_utc": "2026-10-24T14:43:05.971380+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 4204900,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 10.9,
+            "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}",
+            "files": 1278,
+            "directories": 135,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 4.5,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": -9,
+            "seconds": 1560.3,
+            "tail": "no report was written",
+            "report": null
+          }
+        }
+      }
+    }
+  ],
+  "prior_A70_completed_leg": {
+    "log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\pytest-B.log",
+      "sha256": "98a826e8f1f8e89d144f735f3d4bb1d51927f899e4941456c0fd40219624a6c0"
+    },
+    "native_result": {
+      "started_utc": "2026-10-24T13:32:23.087976+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 986524,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 13.6,
+          "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}",
+          "files": 1278,
+          "directories": 135,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 3.3,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 5607.2,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "collect": 3,
+              "failed": 22,
+              "passed": 33429,
+              "skipped": 115
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/ctl/test_entry.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/ctl/test_key_model_wiring.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/ctl/test_market_entry.py",
+                "kind": "collect",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+                "kind": "failed",
+                "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+                "lines": [
+                  "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+                  "E",
+                  "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+                  "E",
+                  "E         Full diff:",
+                  "E         - []",
+                  "E         + [",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+                  "E         +     'distribution provides it',",
+                  "E         + ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]",
+                "kind": "failed",
+                "fingerprint": "31bad57b29884897afa48cc60b60c5c793fe0272353290ba8be709cd842ea53b",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate'), Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', detail='set_risk_per_tra",
+                  "E",
+                  "E         At index 0 diff: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate') != Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+                  "E         Left contains one more item: Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/tools/gateway.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/tools/gateway.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/tools/gateway.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]",
+                "kind": "failed",
+                "fingerprint": "4c5463eff0da92fa336e080c840406bd53b1681693cbc4c29d037f5a2174f9a4",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade:",
+                  "E",
+                  "E         Left contains one more item: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E               Violation(",
+                  "E                   path='src/trader/agent/scheduler.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/agent/scheduler.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/agent/scheduler.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]",
+                "kind": "failed",
+                "fingerprint": "6b5d3d9a9646bd3c1e5eaf1e6135ec8f6e37e33f5dee38ac00167ff3333f78d4",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate'), Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tools.py', line=10, rule",
+                  "E",
+                  "E         At index 0 diff: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate') != Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+                  "E         Left contains one more item: Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_harness/providers/claude/tools.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_harness/providers/claude/tools.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_harness/providers/claude/tools.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]",
+                "kind": "failed",
+                "fingerprint": "254e54fa5715be0b836b05f375d5fdd0965b8d44092044dc1a6f8bc9ddb1448a",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate'), Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='set_risk_per_trade: ",
+                  "E",
+                  "E         At index 0 diff: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate') != Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+                  "E         Left contains one more item: Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_shim/server.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_shim/server.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_shim/server.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]",
+                "kind": "failed",
+                "fingerprint": "bf5579e54ceaf6078beda8b61ed2d0c48401958f000e61e5bdb9b1764aa4ce16",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names",
+                  "E",
+                  "E         Left contains one more item: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E               Violation(",
+                  "E                   path='src/trader/config/loader.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/config/loader.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/config/loader.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]",
+                "kind": "failed",
+                "fingerprint": "f2f9b01b23610e252ce3af2f44ff2f28a75421a82cac2918ad7673b2fb942b48",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate'), Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='set_risk_per_trade: re",
+                  "E",
+                  "E         At index 0 diff: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate') != Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+                  "E         Left contains one more item: Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_ctl/limits.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_ctl/limits.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_ctl/limits.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]",
+                "kind": "failed",
+                "fingerprint": "b418d35d37cd7f66163be7f72972cf3f295e422350bd6f80726456e04af559e7",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names worki",
+                  "E",
+                  "E         Left contains one more item: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E               Violation(",
+                  "E                   path='src/trader/risk/engine.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/risk/engine.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/risk/engine.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]",
+                "kind": "failed",
+                "fingerprint": "f363487639db39599043c864afc4925c89ae2f212a23289839edafcbc9d0a7a7",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_tra",
+                  "E",
+                  "E         Left contains one more item: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E               Violation(",
+                  "E                   path='src/trader/learn/governance.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/learn/governance.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader/learn/governance.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]",
+                "kind": "failed",
+                "fingerprint": "4cb3ef5e6f9f7cf0f207cd46ff11d361d93aee1dcaab76a4bed0feda85febe15",
+                "lines": [
+                  "E       AssertionError: assert [Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate'), Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule='WLW-3', detail='se",
+                  "E",
+                  "E         At index 0 diff: Violation(path='src/trader/risk/settlement.py', line=367, rule='WLW-3', detail='SettlementDriver._transitions: reaches RiskState.model_validate') != Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')",
+                  "E         Left contains one more item: Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')",
+                  "E",
+                  "E         Full diff:",
+                  "E           [",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/risk/settlement.py',",
+                  "E         +         line=367,",
+                  "E         +         rule='WLW-3',",
+                  "E         +         detail='SettlementDriver._transitions: reaches '",
+                  "E         +                'RiskState.model_validate',",
+                  "E         +     ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_domain/risk_evaluate.py',",
+                  "E                   line=9,",
+                  "E                   rule='WLW-1',",
+                  "E                   detail='set_risk_per_trade: copies working by model_copy',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_domain/risk_evaluate.py',",
+                  "E                   line=10,",
+                  "E                   rule='WLW-3',",
+                  "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',",
+                  "E               ),",
+                  "E               Violation(",
+                  "E                   path='src/trader_domain/risk_evaluate.py',",
+                  "E                   line=11,",
+                  "E                   rule='WLW-2',",
+                  "E                   detail='set_risk_per_trade: names working as a string',",
+                  "E               ),",
+                  "E           ]"
+                ]
+              },
+              {
+                "id": "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits",
+                "kind": "failed",
+                "fingerprint": "c8781d07e9c6721843bfbf73cd5423a4d96e3737daea1a68efe0a949be4707e0",
+                "lines": [
+                  "E       AssertionError: assert ['src/trader/risk/settlement.py:N [WLW-3] SettlementDriver._transitions: reaches RiskState.model_validate'] == []",
+                  "E",
+                  "E         Left contains one more item: 'src/trader/risk/settlement.py:N [WLW-3] SettlementDriver._transitions: reaches RiskState.model_validate'",
+                  "E",
+                  "E         Full diff:",
+                  "E         - []",
+                  "E         + [",
+                  "E         +     'src/trader/risk/settlement.py:N [WLW-3] SettlementDriver._transitions: '",
+                  "E         +     'reaches RiskState.model_validate',",
+                  "E         + ]"
+                ]
+              },
+              {
+                "id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+                "kind": "failed",
+                "fingerprint": "939eace74a9d8c2d85a32692b432eefe203f2bc5b51b609cf335feefd4b54794",
+                "lines": [
+                  "E           AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)",
+                  "E             guard facts: OFFLINE (dry run)",
+                  "E             book: PAPER",
+                  "E             decision: REJECTED",
+                  "E             codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN, RISK.INSTRUMENT_UNMAPPED",
+                  "E             binding constraint: none",
+                  "E               quantity                    unknown",
+                  "E               notional USD                unknown",
+                  "E               effective leverage          unknown",
+                  "E               margin                      unknown",
+                  "E               liquidation price estimate  unknown",
+                  "E               liquidation distance        unknown",
+                  "E               required liquidation distance unknown",
+                  "E             request weight used: 185",
+                  "E             ', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.",
+                  "E           assert 1 == 0"
+                ]
+              },
+              {
+                "id": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+                "kind": "failed",
+                "fingerprint": "7749e4db11677d7741decf8ddfe4550917391e8d24f1b8d55ebb39833a3c1e16",
+                "lines": [
+                  "E                   AssertionError: AccountState.settlement_pool",
+                  "E                   assert False",
+                  "E                    +  where False = is_required()",
+                  "E                    +    where is_required = FieldInfo(annotation=Union[SettlementPool, NoneType], required=False, default=None, exclude_if=<function _absent at 0x?>).is_required"
+                ]
+              },
+              {
+                "id": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+                "kind": "failed",
+                "fingerprint": "a6b88999c54273e48ebe98bc208828ad4a1b4072bbdc607ff957e25b7690da7c",
+                "lines": [
+                  "E       AssertionError: assert {'fees', 'operating', 'venue_operating', 'outcomes', 'instruments', 'markets', 'live_authorization', 'now_utc_ns', 'brackets', 'venue_authorizations', 'coin_mappings', 'book', 'accounts', 'venue_activations', 'global_quality', 'reservations'} == {'fees', 'operating', 'venue_operating', 'outcomes', 'instruments', 'markets', 'live_authorization', 'now_utc_ns', 'bracket",
+                  "E",
+                  "E         Extra items in the right set:",
+                  "E         'settlement_history'",
+                  "E",
+                  "E         Full diff:",
+                  "E           {",
+                  "E               'accounts',",
+                  "E               'book',",
+                  "E               'brackets',",
+                  "E               'coin_mappings',",
+                  "E               'fees',",
+                  "E               'global_quality',",
+                  "E               'instruments',",
+                  "E               'live_authorization',",
+                  "E               'markets',",
+                  "E               'now_utc_ns',",
+                  "E               'operating',",
+                  "E               'outcomes',",
+                  "E               'reservations',",
+                  "E         -     'settlement_history',",
+                  "E               'venue_activations',",
+                  "E               'venue_authorizations',",
+                  "E               'venue_operating',",
+                  "E           }"
+                ]
+              },
+              {
+                "id": "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+                "kind": "failed",
+                "fingerprint": "978d609b708fe07f5669c270bb1aa0c89fbadbd33abcfd702e5166c721c4e83a",
+                "lines": [
+                  "E       AssertionError: assert {'fast', 'downward_multipliers', 'method', 'authority_margin_ns', 'guard', 'paper_fee_effective_at_utc_ns', 'intent_ttl_ns', 'gate_policy', 'reference_equity', 'entry_slippage_bps', 'gate_codes', 'funding', 'funding_intervals', 'open_move', 'reservation_id', 'live_stage', 'stop_slippage_bps', 'ceiling', 'guard_leverage', 'venue_terms', 'engine_version', 'paper_fee_se",
+                  "E",
+                  "E         Extra items in the right set:",
+                  "E         'settlement_total_loss_fraction'",
+                  "E         'settlement_limits'",
+                  "E",
+                  "E         Full diff:",
+                  "E           {",
+                  "E               'authority_margin_ns',",
+                  "E               'book_terms',",
+                  "E               'ceiling',",
+                  "E               'downward_multipliers',",
+                  "E               'dry_run',",
+                  "E               'engine_version',",
+                  "E               'entry_slippage_bps',",
+                  "E               'fast',",
+                  "E               'fence_margin',",
+                  "E               'funding',",
+                  "E               'funding_intervals',",
+                  "E               'gate_codes',",
+                  "E               'gate_policy',",
+                  "E               'guard',",
+                  "E               'guard_leverage',",
+                  "E               'guard_origin',",
+                  "E               'intent_ttl_ns',",
+                  "E               'live_stage',",
+                  "E               'max_guard_age_ns',",
+                  "E               'method',",
+                  "E               'open_move',",
+                  "E               'paper_fee_effective_at_utc_ns',",
+                  "E               'paper_fee_selection',",
+                  "E               'reference_equity',",
+                  "E               'reservation_id',",
+                  "E         -     'settlement_limits',",
+                  "E         -     'settlement_total_loss_fraction',",
+                  "E               'stop_slippage_bps',",
+                  "E               'swing_price',",
+                  "E               'venue_terms',",
+                  "E               'verdict_max_age_ns',",
+                  "E           }"
+                ]
+              },
+              {
+                "id": "tests/unit/risk/test_risk_aggregate.py::test_the_layer_never_sizes_on_the_aggregate_equity",
+                "kind": "failed",
+                "fingerprint": "f3c683b05e7df55490f0a24e41828245f12406e9bcab2faffc39351171df0e10",
+                "lines": [
+                  "E       AssertionError: assert {'trader_domain.settlement.FxRole', 'trader_domain.settlement.basis_state', 'trader_domain.settlement.to_aggregate_unit', 'trader_domain.settlement.fx_factor', 'trader_domain.settlement.quote_is_fresh', 'trader_domain.settlement.BasisReading', 'trader_domain.risk_money', 'trader_domain.risk_money.MONEY_QUANTUM', 'trader_domain.settlement.SettlementLimits', 'trader_do",
+                  "E",
+                  "E         Extra items in the left set:",
+                  "E         'trader_domain.settlement.FxRole'",
+                  "E         'trader_domain.settlement.basis_state'",
+                  "E         'trader_domain.settlement.to_aggregate_unit'",
+                  "E         'trader_domain.settlement.fx_factor'",
+                  "E         'trader_domain.settlement.quote_is_fresh'",
+                  "E         'trader_domain.settlement.BasisReading'",
+                  "E         'trader_domain.risk_money'",
+                  "E         'trader_domain.risk_money.MONEY_QUANTUM'",
+                  "E         'trader_domain.settlement.SettlementLimits'",
+                  "E         'trader_domain.settlement.SettlementAsset'",
+                  "E         'trader_domain.settlement'",
+                  "E         'trader_domain.settlement.SettlementQuote'",
+                  "E",
+                  "E         Full diff:",
+                  "E         - set()",
+                  "E         + {",
+                  "E         +     'trader_domain.risk_money',",
+                  "E         +     'trader_domain.risk_money.MONEY_QUANTUM',",
+                  "E         +     'trader_domain.settlement',",
+                  "E         +     'trader_domain.settlement.BasisReading',",
+                  "E         +     'trader_domain.settlement.FxRole',",
+                  "E         +     'trader_domain.settlement.SettlementAsset',",
+                  "E         +     'trader_domain.settlement.SettlementLimits',",
+                  "E         +     'trader_domain.settlement.SettlementQuote',",
+                  "E         +     'trader_domain.settlement.basis_state',",
+                  "E         +     'trader_domain.settlement.fx_factor',",
+                  "E         +     'trader_domain.settlement.quote_is_fresh',",
+                  "E         +     'trader_domain.settlement.to_aggregate_unit',",
+                  "E         + }"
+                ]
+              },
+              {
+                "id": "tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports",
+                "kind": "failed",
+                "fingerprint": "4b16c35dbe918bed88fddfe45cd2cbd4b73b6bd7c1abb20790b517a54be2b7ff",
+                "lines": [
+                  "E           AssertionError: assert {'BracketTier', 'CanaryOtherVenues', 'VenueStateName', 'BracketBasis', 'PoolBalance', 'BracketSource', 'BracketTable', 'AccountState', 'CanarySource', 'RiskInputs', 'ReconciliationStatus', 'InstrumentRiskSpec', 'SettlementPool', 'TradeOutcome', 'GuardSource', 'CoinMatch'} <= {'CanaryOtherVenues', 'BracketBasis', 'BracketTable', 'AccountState', 'MarketFacts', 'Ris",
+                  "E",
+                  "E             Extra items in the left set:",
+                  "E             'SettlementPool'"
+                ]
+              },
+              {
+                "id": "tests/unit/scaffold/test_layout.py::test_every_source_directory_is_a_regular_package",
+                "kind": "failed",
+                "fingerprint": "e68dea1fd8697cec1c69b4a6a6271b35b0effb08c91ebd38803521b6f4fabe82",
+                "lines": [
+                  "E       AssertionError: assert ['trader_safebox/data/allowlist'] == []",
+                  "E",
+                  "E         Left contains one more item: 'trader_safebox/data/allowlist'",
+                  "E",
+                  "E         Full diff:",
+                  "E         - []",
+                  "E         + [",
+                  "E         +     'trader_safebox/data/allowlist',",
+                  "E         + ]"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+                "kind": "failed",
+                "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+                "lines": [
+                  "E       assert 1 == 2",
+                  "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+                "kind": "failed",
+                "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+                "lines": [
+                  "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+                  "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+                "kind": "failed",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              },
+              {
+                "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+                "kind": "failed",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+                "lines": [
+                  "E   ModuleNotFoundError: No module named 'pywintypes'"
+                ]
+              }
+            ],
+            "skips": {
+              "needs the Windows APIs": 113,
+              "the Windows Credential Manager exists on Windows only": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  "A70_to_DDD_exact_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-4/report.md",
+    "src/trader/adapters/binance/budget.py",
+    "src/trader/admin/ctl/risk_wiring.py",
+    "tests/unit/binance_read/test_budget.py",
+    "tests/unit/ctl/risk_support.py",
+    "tests/unit/ctl/test_risk_command.py"
+  ],
+  "unchanged_gate_memory_limit": "4g",
+  "unchanged_gate_timeout_seconds": 7200,
+  "bounds": [
+    "Exit -9 and RSS close to 4GiB are observations, not kernel/container OOM evidence.",
+    "Retained quiet logs cannot identify the last executing node or exact full collection order without inventing a report.",
+    "A70-to-DDD adds no changes to the three risk property source files, gate script, lock files, financial kernels or settlement code.",
+    "WeightBudget lifetime counter is scalar and its old quota queue expires; new ticket once-refund metadata is per ticket, not a new append-only meter history.",
+    "No retained traceback/profiler/allocation evidence binds the resource jump to any DDD source delta.",
+    "This audit starts no tests, collection, process queries, Docker operations or reruns."
+  ]
+}

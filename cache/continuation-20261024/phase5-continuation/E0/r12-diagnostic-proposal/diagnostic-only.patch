@@ -1,0 +1,239 @@
+--- a/tests/unit/ctl/test_risk_command.py
++++ b/tests/unit/ctl/test_risk_command.py
+@@ -16,11 +16,12 @@
+ import json
+ import subprocess
+ import sys
+-from collections.abc import Callable, Mapping, Sequence
++from collections.abc import Callable, Iterator, Mapping, Sequence
++from contextlib import contextmanager
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+ from pathlib import Path
+-from types import MappingProxyType
++from types import FrameType, MappingProxyType
+ from typing import Any, Final, cast
+ 
+ import pytest
+@@ -1523,21 +1524,22 @@
+     path = tmp_path / "intent.json"
+     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+     wiring = ScenarioRiskWiring()
+-    code, stdout, stderr = run_risk_check(
+-        wiring,
+-        [
+-            "check",
+-            "--intent",
+-            str(path),
+-            "--mode",
+-            book.value,
+-            "--wait-s",
+-            "10",
+-            "--equity",
+-            "10000",
+-        ],
+-    )
+-    assert code == EXIT_OK, (stdout, stderr, wiring.results)
++    with _r12_failure_evidence() as evidence:
++        code, stdout, stderr = run_risk_check(
++            wiring,
++            [
++                "check",
++                "--intent",
++                str(path),
++                "--mode",
++                book.value,
++                "--wait-s",
++                "10",
++                "--equity",
++                "10000",
++            ],
++        )
++    assert code == EXIT_OK, (stdout, stderr, wiring.results, evidence.payload())
+     assert stderr == ""
+     assert risk_inputs.OFFLINE_GUARD_NOTE in stdout
+     for label in (
+@@ -1879,24 +1881,25 @@
+     path = tmp_path / "intent.json"
+     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+     wiring = ScenarioRiskWiring()
+-    code, _stdout, stderr = run_risk_check(
+-        wiring,
+-        [
+-            "check",
+-            "--intent",
+-            str(path),
+-            "--book",
+-            str(DATA / "book_four_longs.json"),
+-            "--wait-s",
+-            "1",
+-        ],
+-    )
+-    assert stderr == ""
+-    assert wiring.results
+-    assert code == exit_code_for_verdict(wiring.results[0].verdict)
+-    assert wiring.runtime is not None
+-    account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+-    assert account is not None
++    with _r12_failure_evidence() as evidence:
++        code, _stdout, stderr = run_risk_check(
++            wiring,
++            [
++                "check",
++                "--intent",
++                str(path),
++                "--book",
++                str(DATA / "book_four_longs.json"),
++                "--wait-s",
++                "1",
++            ],
++        )
++        assert stderr == ""
++        assert wiring.results
++        assert code == exit_code_for_verdict(wiring.results[0].verdict)
++        assert wiring.runtime is not None
++        account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
++    assert account is not None, evidence.payload()
+     expected = {row.held.key for row in risk.read_book_file(str(DATA / "book_four_longs.json"))}
+     assert len(expected) == 4
+     assert {row.key for row in account.positions} == expected
+@@ -1962,3 +1965,139 @@
+     intent = parse_intent_json((DATA / filename).read_text(encoding="utf-8"))
+     assert intent.book is RiskBook.PAPER
+     assert intent.entry_price == Decimal(1000)
++
++
++@dataclass
++class _R12FailureEvidence:
++    """Bounded native observations, rendered only by an existing failed assertion."""
++
++    gate: Any = None
++    failed_requires: list[dict[str, object]] = field(default_factory=list)
++    account_none: list[dict[str, object]] = field(default_factory=list)
++
++    def payload(self) -> dict[str, object]:
++        result: dict[str, object] = {
++            "failed_requires": self.failed_requires,
++            "account_none": self.account_none,
++            "timing_qualification": "Profile observer may affect timing; no original cause inferred.",
++        }
++        if self.gate is None:
++            return result
++        gate = self.gate
++        inputs, policy = gate.inputs, gate.policy
++        market = gate.market
++        liquidity = None if market is None else market.liquidity
++        volume = None if liquidity is None else liquidity.volume
++        top = None if liquidity is None else liquidity.top
++        depth = None if liquidity is None else liquidity.depth
++        result["actual_gate_operands"] = {
++            "book": inputs.book.value,
++            "now_utc_ns": inputs.now_utc_ns,
++            "codes": tuple(code.value for code in gate.codes),
++            "policy_gate_codes": tuple(code.value for code in policy.gate_codes),
++            "spec_present": gate.spec is not None,
++            "onboard_ms": None if gate.spec is None else gate.spec.onboard_ms,
++            "market_present": market is not None,
++            "source": None if liquidity is None else liquidity.source.value,
++            "volume_at": None if volume is None else volume.as_of_utc_ns,
++            "volume_value": None if volume is None else str(volume.quote_volume_24h),
++            "min_volume": str(gate.limits.min_quote_volume_24h),
++            "top_at": None if top is None else top.as_of_utc_ns,
++            "depth_at": None if depth is None else depth.as_of_utc_ns,
++            "depth_band": None if depth is None else str(depth.band_fraction),
++            "max_price_age_ns": policy.book_terms.max_price_age_ns,
++            "max_depth_age_ns": gate.settings.depth_snapshot_max_age_ns,
++            "max_account_age_ns": policy.book_terms.max_account_age_ns,
++            "operating_at": inputs.operating.as_of_utc_ns,
++            "max_operating_age_ns": gate.settings.operating_max_age_ns,
++            "accounts": tuple(
++                (row.venue_id.value, row.as_of_utc_ns, row.reconciled, len(row.positions))
++                for row in inputs.accounts
++            ),
++        }
++        return result
++
++
++@contextmanager
++def _r12_failure_evidence() -> Iterator[_R12FailureEvidence]:
++    """Observe original code returns; no method replacement, clock read or reprojection.
++
++    Same held-code profile pattern as test_paper_guard_wiring._on_return. Only the two
++    diagnostic test contexts install it; finally restores the caller's original profiler.
++    """
++    from trader.risk import virtual_account as virtual  # noqa: PLC0415
++    from trader_domain import risk_evaluate as evaluated  # noqa: PLC0415
++
++    evidence = _R12FailureEvidence()
++    gate_run = evaluated._GateRun.run.__code__
++    gate_require = evaluated._GateRun.require.__code__
++    account_code = virtual.VirtualAccount.account.__code__
++    project_code = virtual._project.__code__
++    projects: dict[int, Any] = {}
++    previous = sys.getprofile()
++
++    def observe(frame: FrameType, event: str, argument: Any) -> None:
++        if event == "return":
++            local = frame.f_locals
++            if frame.f_code is gate_run:
++                evidence.gate = local["self"]
++            elif frame.f_code is gate_require and (
++                local.get("condition") is False or local.get("condition") is None
++            ):
++                caller = frame.f_back
++                evidence.failed_requires.append({
++                    "function": None if caller is None else caller.f_code.co_name,
++                    "line": None if caller is None else caller.f_lineno,
++                    "code": local["code"].value,
++                })
++                del evidence.failed_requires[:-64]
++            elif frame.f_code is project_code:
++                caller = frame.f_back
++                for _ in range(8):
++                    if caller is None or caller.f_code is account_code:
++                        break
++                    caller = caller.f_back
++                if caller is not None and caller.f_code is account_code:
++                    projects[id(caller)] = local.get("observed")
++            elif frame.f_code is account_code:
++                observed = projects.pop(id(frame), None)
++                if argument is None:
++                    owner = local["self"]
++                    caught = sys.exception()
++                    caught_label = None
++                    if type(caught) is virtual.VirtualGenesisUnavailable:
++                        # Native messages are fixed literals, not arbitrary exception payloads.
++                        allowed = {
++                            "creation clock bracket is reversed",
++                            "no stable original corrected observation",
++                            "virtual time needs its actual Binance clock",
++                            "no selected original offset",
++                        }
++                        caught_label = str(caught) if str(caught) in allowed else "UNLISTED_NATIVE_MESSAGE"
++                    evidence.account_none.append({
++                        "function": frame.f_code.co_name,
++                        "line": frame.f_lineno,
++                        "configured_book": owner._book.value,
++                        "requested_book": local["book"].value,
++                        "requested_venue": local["venue"].value,
++                        "virtual_type": type(local.get("virtual")).__name__,
++                        "now_local": local.get("now"),
++                        "genesis_at": None if "genesis" not in local else local["genesis"].as_of_utc_ns,
++                        "native_exception": caught_label,
++                        "project": None if observed is None else {
++                            "selected": observed.selected_sample_index,
++                            "selection_stable": observed.selection_stable,
++                            "state_reasons_stable": observed.state_reasons_stable,
++                            "before_usable": observed.before.estimate.usable_for_signing,
++                            "after_usable": observed.after.estimate.usable_for_signing,
++                        },
++                    })
++                    del evidence.account_none[:-16]
++        if previous is not None:
++            previous(frame, event, argument)
++
++    sys.setprofile(observe)
++    try:
++        yield evidence
++    finally:
++        sys.setprofile(previous)

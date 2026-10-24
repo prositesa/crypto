@@ -1,0 +1,62 @@
+{
+  "status": "ACTUAL_EXISTING_RULE_RAW_AST_SCAN_ONLY",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\user_events.py",
+    "sha256_before": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "sha256_after": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3"
+  },
+  "raw_findings": [
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 53,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'ListenKeyExpired'"
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 257,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier ListenKeyExpired"
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 260,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'listenKeyExpired'"
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 307,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier ListenKeyExpired"
+    }
+  ],
+  "total_occurrences": 4,
+  "unique_detail_counts": {
+    "SCOPE-STREAM: literal 'ListenKeyExpired'": 1,
+    "SCOPE-STREAM: identifier ListenKeyExpired": 2,
+    "SCOPE-STREAM: literal 'listenKeyExpired'": 1
+  },
+  "checker_module_origins": {
+    "tests.architecture.rules.scope": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\rules\\scope.py",
+    "tests.architecture.rules.sources": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\rules\\sources.py",
+    "tests.architecture.rules.imports": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\rules\\imports.py",
+    "tests.conftest": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\conftest.py"
+  },
+  "checker_source_pins": {
+    "tests.architecture.rules.scope": "400c6d92c79e048ffeac975738bbaebc4a6f1d2c7c835522ecf1966d3d43242d",
+    "tests.architecture.rules.sources": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests.architecture.rules.imports": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests.conftest": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+  },
+  "production_modules_loaded": {},
+  "execution_boundaries": {
+    "production_imports": 0,
+    "pytest_execution": 0,
+    "native": 0,
+    "scanner_calls": 1,
+    "source_edits": 0,
+    "Git": 0
+  },
+  "note": "The checker imports its original tests.conftest to locate PROJECT_ROOT/register test profiles; no pytest collection, test function, or producer import was invoked."
+}

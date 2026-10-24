@@ -1,0 +1,34 @@
+--- a/src/trader_safebox/guard/rules.py
++++ b/src/trader_safebox/guard/rules.py
+@@ -67,6 +67,8 @@
+     PoolTerms,
+     TierTable,
+     adverse_rate_exact,
++    tier_at,
++    tier_size,
+     at_risk,
+     coin_pool_k,
+     coin_pool_low,
+@@ -1542,7 +1544,21 @@
+     instrument = ctx.venue.instruments.get(ctx.request.symbol)
+     if instrument is None or instrument.tiers is None or instrument.kraken_im_multiplier is None:
+         return GuardCode.VIEW_STALE
+-    initial = instrument.tiers.tiers[0].initial_rate
++    table = instrument.tiers
++    applicable = table.tiers[0]
++    if ctx.effect is GateEffect.RISK_INCREASING:
++        legs = _legs(ctx)
++        size = tier_size(
++            table,
++            qty=sum((Fraction(leg.size) for leg in legs), ZERO),
++            price=_average_entry(legs),
++            contract_size=(
++                None if legs[0].contract_size is None else Fraction(legs[0].contract_size)
++            ),
++            leverage=leverage,
++        )
++        applicable = tier_at(table, size)
++    initial = applicable.initial_rate
+     if initial is None:
+         return GuardCode.VIEW_STALE
+     maximum = kraken_venue_max(

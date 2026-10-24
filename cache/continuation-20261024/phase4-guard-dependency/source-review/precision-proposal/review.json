@@ -1,0 +1,22 @@
+{
+  "basis": "wire.py50-53 accepts40digits/adjusted exponent30; no new precision rejection. PLAN569/596/SI1:1722 losses outward, equity inward; preserve exact stop input before risk expression.",
+  "source_pins": {
+    "src/trader_safebox/guard/accounting.py": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+    "src/trader_safebox/guard/rules.py": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20"
+  },
+  "native_cases_proposed": 8,
+  "exact_witness": "digits35: stop1+10^-34,index1+2*10^-34. Old ceil34 low=1+10^-33>index, Ksource0 vs exact501/(500*10^34). Short Wsource.0032 at down(stop)1 vs exact .0032+1.0026e-34; cap.005*.64=.0032. For40digits preserve accepted ABI; enough-room halfsize must PASS.",
+  "repair_functions": [
+    "accounting.coin_pool_low",
+    "rules._w_position",
+    "rules._w_order"
+  ],
+  "scope_note": "Kernel result money remains outward34; prices preserve accepted input precision. Other intermediate rounding sites still under independent review; these exact two issues are not a blanket precision closure.",
+  "files": {
+    "tests-additive.py": "db8f0e2298b0df957fab8ad37b6fb3799288f8f9495363fedce7e8c4795423bb",
+    "accounting.patch": "6b9ab630187548d97debe833f24b1524b7409221b232cd5f6009bb8961915a69",
+    "rules.patch": "aa9a453d58dd1cd70dc286bee39d621718170e0d6db0d13bc3df38d176a0b808"
+  },
+  "status": "CACHE_ONLY_SOURCE_AND_FRACTION_WITNESS_PROPOSAL_NOT_EXECUTED",
+  "project_imports_tests_mutants": 0
+}

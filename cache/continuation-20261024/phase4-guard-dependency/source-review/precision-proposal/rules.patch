@@ -1,0 +1,25 @@
+--- a/src/trader_safebox/guard/rules.py
++++ b/src/trader_safebox/guard/rules.py
+@@ -972,18 +972,18 @@
+ 
+ 
+ def _w_position(ctx: _Ctx) -> Fraction:
+-    stop = _declared_stop(ctx)
++    stop = None if ctx.envelope is None else ctx.envelope.declared_stop
+     if stop is None:
+         raise GuardInputError("W needs the declared stop")
+-    return w_exact_legs(_legs(ctx), stop=down(stop), f_v=_f_v(ctx), a=_a(ctx))
++    return w_exact_legs(_legs(ctx), stop=stop, f_v=_f_v(ctx), a=_a(ctx))
+ 
+ 
+ def _w_order(ctx: _Ctx) -> Fraction:
+     """W of the new order alone (G9, G9g, G10 add it to A_v, which holds the held legs)."""
+-    stop = _declared_stop(ctx)
++    stop = None if ctx.envelope is None else ctx.envelope.declared_stop
+     if stop is None:
+         raise GuardInputError("W needs the declared stop")
+-    return w_exact_legs((_new_leg(ctx),), stop=down(stop), f_v=_f_v(ctx), a=_a(ctx))
++    return w_exact_legs((_new_leg(ctx),), stop=stop, f_v=_f_v(ctx), a=_a(ctx))
+ 
+ 
+ def _market(ctx: _Ctx) -> Market:

@@ -1,0 +1,23 @@
+--- a/src/trader_safebox/guard/accounting.py
++++ b/src/trader_safebox/guard/accounting.py
+@@ -453,14 +453,16 @@
+ def coin_pool_low(longs: tuple[InverseLong, ...]) -> Decimal | None:
+     """S_low,p: the lowest S*_pos of the open inverse longs, declared S of the pending ones and
+     liquidation price of every open long without whole cover; None while the pool has no long."""
+-    prices: list[Fraction] = []
++    prices: list[Decimal] = []
+     for item in longs:
+-        prices.append(positive(item.stop, "inverse long stop"))
++        positive(item.stop, "inverse long stop")
++        prices.append(item.stop)
+         if not item.pending and not item.whole_cover:
+             if item.liquidation_price is None:
+                 raise GuardInputError("an uncovered inverse long needs its liquidation price")
+-            prices.append(positive(item.liquidation_price, "liquidation_price"))
+-    return None if not prices else up(min(prices))
++            positive(item.liquidation_price, "liquidation_price")
++            prices.append(item.liquidation_price)
++    return None if not prices else min(prices)
+ 
+ 
+ def coin_pool_k(

@@ -1,0 +1,20 @@
+{
+  "basis": "PLAN4.5 G7:631 IM_t, entry bound notional Q*P*(1+1/L); first tier remains appropriate for flat SETTING",
+  "source_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+  "case_logic": "P100/S99.99/L30; size0.9 bound93 gives IM.02,max50 and PASS; size1 bound103.333 gives IM.05,max20 and LEVERAGE_RACE; MMR.025+F_V.001 gives buffer bound37 so G7 buffer does not mask venue max. Missing selectedIM must VIEW_STALE, not use known tier0.",
+  "native_cases_proposed": 3,
+  "old_controls": "Preserve one-tier flat setting golden1547 plus 4-contract liquidation/F_V goldens; new entry tests independent Fraction IM oracle",
+  "repair_functions": [
+    "rules._kraken_venue_max"
+  ],
+  "new_same_package_imports": [
+    "accounting.tier_at",
+    "accounting.tier_size"
+  ],
+  "files": {
+    "tests-additive.py": "7132acaa4034f9e0142f518e00922ea8463b9e7b138a9eb45ada5e703d3bc387",
+    "rules.patch": "207376cd73ba09317e961216a3484c1b010ee826dd483656e8b32902c7bc6bd1"
+  },
+  "status": "CACHE_ONLY_SOURCE_AND_FRACTION_WITNESS_PROPOSAL_NOT_EXECUTED",
+  "project_imports_tests_mutants": 0
+}

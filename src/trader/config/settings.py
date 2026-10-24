@@ -10,7 +10,9 @@ Filled in: Phase 1 (AR-P-01, Step 1b). Phase 5 (``Sys``/``Config``) wires it to 
     added the rule that a ``risk.limits.*`` row is written by a HUMAN actor only, and the early
     brain (brain plan task B0, 2026-10-15) the same rule for ``promo.*``; since the merge of the two
     (2026-10-16) ONE mechanism carries both: the ``human_rows_only`` flag of the namespace row
-    (``trader.config.registry.NAMESPACE_RULES``).
+    (``trader.config.registry.NAMESPACE_RULES``). Kraken task KR1 gave ``build_settings`` and
+    ``load_settings`` the safe box's ceilings (``ceilings``, ``basis_ceiling``): given, the values
+    must lie within them (``trader.config.consistency.ceiling_issues``).
 
 Fail closed: every problem found is collected and raised together as one ``ConfigError``; the
 function returns settings only if there is none. Environment variables and files other than the
@@ -19,18 +21,20 @@ bootstrap file are never consulted, so nothing outside the rows can select a val
 
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from types import MappingProxyType
 from typing import cast
 
 from trader.config.bootstrap import BootstrapConfig, directories_within, load_bootstrap
-from trader.config.consistency import check_consistency
+from trader.config.consistency import ceiling_issues, check_consistency
 from trader.config.errors import ConfigError, ConfigIssue, IssueKind, single_issue
 from trader.config.keys import RUNTIME_HARNESS_ROOT, default_registry
 from trader.config.posture import CODE_CONSTANTS, START_POSTURE, CodeConstants, Posture
 from trader.config.registry import AnyKey, DefaultKind, Key, NamespaceRule, Registry
 from trader.config.rows import ConfigRow
 from trader.config.vocab import ActorKind, KeyClass
+from trader_domain.guard_wire import CeilingView
 
 DEFAULT_VERSION = 0
 """Version reported for a value that comes from the registry default (no row exists)."""
@@ -226,8 +230,14 @@ def build_settings(
     rows: Iterable[ConfigRow] = (),
     *,
     registry: Registry | None = None,
+    ceilings: CeilingView | None = None,
+    basis_ceiling: Decimal | None = None,
 ) -> Settings:
     """Merge defaults and rows, validate everything, and return the settings or refuse.
+
+    ``ceilings`` is the safe box's view of his ceilings and ``basis_ceiling`` its basis ceiling
+    ``b`` (Kraken task KR1); given, a value above them is refused (``ceiling_issues``). Without
+    them nothing is compared (the start-up check ``require_within_ceilings`` compares later).
 
     Raises:
         ConfigError: any problem; ``issues`` lists all of them.
@@ -251,6 +261,7 @@ def build_settings(
     _apply_defaults(reg, values, versions, issues, groups.keys())
     if not issues:
         issues.extend(check_consistency(values))
+        issues.extend(ceiling_issues(values, ceilings, basis_ceiling=basis_ceiling))
         # The bootstrap directories against the AI tools' directory as configured (Linux port,
         # task L5): the bootstrap rule names /home/trader, the key may name another directory.
         issues.extend(directories_within(bootstrap, values.get(HARNESS_ROOT_KEY)))
@@ -264,6 +275,14 @@ def load_settings(
     rows: Iterable[ConfigRow] = (),
     *,
     registry: Registry | None = None,
+    ceilings: CeilingView | None = None,
+    basis_ceiling: Decimal | None = None,
 ) -> Settings:
     """Read ``bootstrap.toml`` and build the settings; any refusal means "do not start"."""
-    return build_settings(load_bootstrap(bootstrap_path), rows, registry=registry)
+    return build_settings(
+        load_bootstrap(bootstrap_path),
+        rows,
+        registry=registry,
+        ceilings=ceilings,
+        basis_ceiling=basis_ceiling,
+    )

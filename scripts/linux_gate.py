@@ -204,6 +204,8 @@ ARM64_SPOT_TESTS: Final = (
     "tests/unit/risk/test_risk_math_golden.py",
     "tests/unit/risk/test_risk_math_properties.py",
     "tests/unit/risk/test_determinism.py",
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------

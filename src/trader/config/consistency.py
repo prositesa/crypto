@@ -14,7 +14,20 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T9) added the rule
     added the ten rules between the user-owned hard limits (``LIMIT_ORDERINGS`` and rule 8, the
     margin budget). The fix of the chunk A review (2026-10-18, finding F1) moved rules 1 to 9 to
     L0 (``trader_domain.risk_limits``), where every limit set obeys them; this module applies that
-    one definition and keeps rule 10. Later phases add the rules between keys they introduce.
+    one definition and keeps rule 10. Kraken task KR1 (.cache/kr-design/PLAN.md; P4 AMENDMENT 10)
+    added the settlement ordering (``risk.limits.settlement.two_leg_max_basis`` at most
+    ``risk.limits.settlement.max_usdt_usd_basis``, the L0 definition of
+    ``trader_domain.settlement``) and the two refusals against the safe box's ceilings
+    (``ceiling_issues``): the Kraken taker-fee cap at most the guard's fee ceiling ``f_v(KRAKEN) x
+    10000`` and the basis limit at most the guard's basis ceiling ``b``, checked by the loader
+    (``build_settings``) and again at start-up against a changed view
+    (``require_within_ceilings``). Later phases add the rules between keys they introduce.
+
+THE GAP (task KR1): the guard's ``CeilingView`` holds ``f_v`` per venue but no basis ceiling in
+this tree (the safe box's ``USDT_USD_BASIS_B`` constant arrives with task KR15), so the basis
+refusal takes the ceiling as its own argument (``basis_ceiling``), which no caller can fill yet; the
+fee refusal reads ``CeilingView.f_v``. A view without a Kraken fee ceiling checks nothing (the
+guard then approves no Kraken order at all).
 
 Every rule is evaluated only when all the keys it reads are present, so a registry that lacks a
 key (a test registry, or a later phase not yet merged) does not trip an unrelated rule.
@@ -23,10 +36,12 @@ key (a test registry, or a later phase not yet merged) does not trip an unrelate
 import math
 from collections.abc import Mapping
 from decimal import Decimal
+from fractions import Fraction
 from typing import Final
 
 from trader.config import keys
-from trader.config.errors import ConfigIssue, IssueKind
+from trader.config.errors import ConfigError, ConfigIssue, IssueKind
+from trader_domain.guard_wire import CeilingView
 from trader_domain.market_ports import (
     DEPTH_SNAPSHOT_WEIGHTS,
     SHARED_POOL_WEIGHT_PER_MINUTE,
@@ -45,6 +60,13 @@ from trader_domain.risk_limits import (
     limit_contradictions,
     ordering_contradictions,
 )
+from trader_domain.settlement import (
+    MAX_BASIS_KEY,
+    TWO_LEG_MAX_BASIS_KEY,
+    basis_ordering_broken,
+)
+from trader_domain.venue_status import Words
+from trader_domain.venues import VenueId
 
 # The key of the mark price push speed (Phase 3, task T11). A registry without the key does not
 # trip the rule below.
@@ -75,7 +97,106 @@ def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:
     issues += _book_keys(values)
     issues += _history_pace(values)
     issues += _hard_limits(values)
+    issues += _settlement(values)
     return issues
+
+
+# --- the settlement limits and the safe box's ceilings (Kraken task KR1) -----------------------
+FEE_CAP_KEY: Final = keys.VENUE_KRAKEN_FEE_MAX_TAKER_BPS.name
+BPS_PER_UNIT: Final = Decimal(10_000)
+FEE_CEILING_NEEDS_YOU: Final = Words(
+    "حد رسوم كراكن أعلى من سقف الرسوم في الصندوق الآمن",
+    "Kraken fee cap above the safe box's fee ceiling",
+)
+"""The NEEDS_YOU line of a fee cap above the guard's fee ceiling (Kraken plan task KR1); never
+KC26's consumer-schedule message."""
+FEE_CEILING_FIX: Final = Words(
+    "اخفض حد رسوم كراكن venue.kraken.fee_max_taker_bps إلى سقف الرسوم في الصندوق الآمن أو أقل",
+    "lower venue.kraken.fee_max_taker_bps to the safe box's fee ceiling or below",
+)
+"""His fix line for it."""
+BASIS_CEILING_NEEDS_YOU: Final = Words(
+    "حد فرق سعر USDT مقابل USD أعلى من سقف الصندوق الآمن",
+    "USD/USDT basis limit above the safe box's basis ceiling",
+)
+"""The NEEDS_YOU line of a basis limit above the guard's basis ceiling: core's EXTREME latch is
+never looser than the guard's."""
+BASIS_CEILING_FIX: Final = Words(
+    "اخفض risk.limits.settlement.max_usdt_usd_basis إلى سقف الصندوق الآمن أو أقل",
+    "lower risk.limits.settlement.max_usdt_usd_basis to the safe box's basis ceiling or below",
+)
+"""His fix line for it."""
+
+
+def _settlement(values: Mapping[str, object]) -> list[ConfigIssue]:
+    """The two-leg basis limit at most the EXTREME basis limit (the L0 definition), judged only
+    when both keys hold numbers."""
+    if not basis_ordering_broken(values):
+        return []
+    return [
+        ConfigIssue(
+            IssueKind.CONTRADICTION,
+            TWO_LEG_MAX_BASIS_KEY,
+            f"{TWO_LEG_MAX_BASIS_KEY} must not exceed {MAX_BASIS_KEY}",
+        )
+    ]
+
+
+def _decimal(value: object) -> Decimal | None:
+    return value if isinstance(value, Decimal) and value.is_finite() else None
+
+
+def ceiling_issues(
+    values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None
+) -> list[ConfigIssue]:
+    """The refusals of ``values`` against the safe box's ceilings (Kraken task KR1, module
+    docstring): the Kraken taker-fee cap above ``view.f_v[KRAKEN] x 10000`` (bps), and the basis
+    limit above ``basis_ceiling``. Each is one CONTRADICTION that names its key and carries its
+    NEEDS_YOU line and fix line, never a value. A rule whose key or ceiling is absent is not
+    judged (a view without a Kraken fee ceiling, no basis ceiling: the gap of the module
+    docstring).
+    """
+    issues: list[ConfigIssue] = []
+    fee_cap = _decimal(values.get(FEE_CAP_KEY))
+    ceiling = None if view is None else _decimal(view.f_v.get(VenueId.KRAKEN))
+    if (
+        fee_cap is not None
+        and ceiling is not None
+        and Fraction(fee_cap) > Fraction(ceiling) * Fraction(BPS_PER_UNIT)
+    ):
+        issues.append(
+            ConfigIssue(
+                IssueKind.CONTRADICTION,
+                FEE_CAP_KEY,
+                f"{FEE_CEILING_NEEDS_YOU.en}: {FEE_CEILING_FIX.en}",
+            )
+        )
+    basis = _decimal(values.get(MAX_BASIS_KEY))
+    bound = _decimal(basis_ceiling)
+    if basis is not None and bound is not None and basis > bound:
+        issues.append(
+            ConfigIssue(
+                IssueKind.CONTRADICTION,
+                MAX_BASIS_KEY,
+                f"{BASIS_CEILING_NEEDS_YOU.en}: {BASIS_CEILING_FIX.en}",
+            )
+        )
+    return issues
+
+
+def require_within_ceilings(
+    values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None
+) -> None:
+    """The start-up check against a CHANGED view of the ceilings (Kraken task KR1): the same
+    rules as the loader's (``ceiling_issues``), so an order of edits can never leave the fee cap
+    above the guard's fee ceiling, nor core's basis latch looser than the guard's.
+
+    Raises:
+        ConfigError: one CONTRADICTION per broken rule.
+    """
+    issues = ceiling_issues(values, view, basis_ceiling=basis_ceiling)
+    if issues:
+        raise ConfigError(issues)
 
 
 # --- the hard limits of the risk engine (Phase 4, task R1) ----------------------------------------

@@ -20,12 +20,14 @@ from tests.unit.risk.input_support import (
     make_okx_spec,
     make_spec,
 )
-from trader_domain.contract_family import QuantityUnit
+from trader_domain import risk_book
+from trader_domain.contract_family import ContractVenue, QuantityUnit
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_book import BookError, pool_cost_per_unit_usd
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec, MarketFacts, RiskInputs
 from trader_domain.risk_intent import OrderKind
+from trader_domain.venues import MarginModel
 
 
 def _spec(row: str) -> InstrumentRiskSpec:
@@ -332,3 +334,101 @@ def test_inverse_requires_the_actual_coin_index_metadata() -> None:
             entry_price=Decimal(100),
         )
     assert raised.value.code is RiskCode.CALC_FAILURE
+
+
+def _kraken_cash_sources() -> tuple[InstrumentRiskSpec, RiskInputs]:
+    """Complete arithmetic sources, without constructing Kraken account or entry authority."""
+    spec = make_spec(
+        venue=ContractVenue.KRAKEN_PF,
+        symbol="PF_XBTUSD",
+        base_asset="XBT",
+        quote_asset="USD",
+        margin_asset="USD",
+        min_notional=None,
+        step=Decimal(".0001"),
+        min_qty=Decimal(".0001"),
+        market_step=Decimal(".0001"),
+        market_min_qty=Decimal(".0001"),
+    )
+    assert spec.margin_model is MarginModel.KRAKEN_PF
+    inputs = book_inputs((spec,), accounts=(), taker=Decimal(".0005"))
+    assert inputs.instrument(spec.key) == spec
+    assert inputs.fees[0].key == spec.key
+    assert inputs.fees[0].as_of_utc_ns == inputs.now_utc_ns
+    market = inputs.market(spec.key)
+    assert market is not None
+    assert market.mark is not None
+    assert market.mark.as_of_utc_ns == inputs.now_utc_ns
+    assert market.last_price_as_of_utc_ns == inputs.now_utc_ns
+    return spec, inputs
+
+
+def test_kraken_has_no_documented_legacy_pool_cost_even_with_complete_sources() -> None:
+    spec, inputs = _kraken_cash_sources()
+    refusal = None
+    try:
+        pool_cost_per_unit_usd(
+            inputs,
+            spec,
+            make_terms(),
+            side=PositionDirection.LONG,
+            order_kind=OrderKind.LIMIT,
+            entry_price=Decimal(100),
+        )
+    except BookError as error:
+        refusal = error
+    assert refusal is not None, "KRAKEN_PF was given an undocumented opening pool cost"
+    assert refusal.code is RiskCode.CALC_FAILURE
+    assert "KRAKEN_PF" in str(refusal)
+    assert "pool cost" in str(refusal)
+
+
+def test_kraken_has_no_documented_raw_pool_cost_even_with_complete_sources() -> None:
+    spec, inputs = _kraken_cash_sources()
+    refusal = None
+    try:
+        risk_book._pool_cost_exact(
+            inputs,
+            spec,
+            make_terms(),
+            side=PositionDirection.LONG,
+            order_kind=OrderKind.LIMIT,
+            entry_price=Decimal(100),
+        )
+    except BookError as error:
+        refusal = error
+    assert refusal is not None, "KRAKEN_PF was given an undocumented raw opening pool cost"
+    assert refusal.code is RiskCode.CALC_FAILURE
+    assert "KRAKEN_PF" in str(refusal)
+    assert "pool cost" in str(refusal)
+
+
+@pytest.mark.parametrize("row", ["bybit", "okx"])
+def test_documented_model_budget_preserves_raw_and_legacy_pool_rows(row: str) -> None:
+    spec = _spec(row)
+    inputs = book_inputs((spec,), accounts=(), taker=Decimal(".0005"))
+    terms = make_terms()
+    raw = risk_book._pool_cost_exact(
+        inputs,
+        spec,
+        terms,
+        side=PositionDirection.SHORT,
+        order_kind=OrderKind.MARKET,
+        entry_price=Decimal(100),
+    )
+    legacy = pool_cost_per_unit_usd(
+        inputs,
+        spec,
+        terms,
+        side=PositionDirection.SHORT,
+        order_kind=OrderKind.MARKET,
+        entry_price=Decimal(100),
+    )
+    # Bybit BASE uses 100 USD; OKX's captured .01 base/contract uses 1 USD.
+    expected_margin = Fraction(100) if row == "bybit" else Fraction(1)
+    expected_fee = Fraction(".05") if row == "bybit" else Fraction(".0005")
+    expected_legacy = Fraction("100.05") if row == "bybit" else Fraction("1.0005")
+    assert raw.margin == expected_margin
+    assert raw.fee == expected_fee
+    assert raw.quantum == 0
+    assert Fraction(legacy) == expected_legacy

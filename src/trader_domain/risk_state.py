@@ -206,8 +206,18 @@ class NavLedger(_Model):
             }
         )
 
-    def flow(self, amount: Decimal) -> Self:
-        """Deposit/withdrawal/venue activation or removal: NAV and R-E stay unchanged."""
+    def flow(self, amount: Decimal, *, reference_delta: Decimal | None = None) -> Self:
+        """A capital flow; the original same-amount NAV/R-E law is unchanged by default.
+
+        KR12 explicitly separates p_last/par trip-NAV units (``amount``) from booked
+        worst-case aggregate reference (``reference_delta``). With that purpose-specific
+        operation, approval-projection R-E and trip NAV/DD are neutral; stored reference
+        minus trip equity need not be. Neither prior R nor the unit history is revalued.
+        """
+        if reference_delta is not None and (
+            type(reference_delta) is not Decimal or not reference_delta.is_finite()
+        ):
+            raise StateError("an explicit reference flow is a finite Decimal")
         if self.nav.fraction <= 0:
             raise StateError("a flow cannot be unitised at zero NAV")
         units = self.units.fraction + Fraction(amount) / self.nav.fraction
@@ -216,7 +226,8 @@ class NavLedger(_Model):
                 **self.model_dump(),
                 "equity": _exact_decimal(Fraction(self.equity) + Fraction(amount)),
                 "reference_capital": _exact_decimal(
-                    Fraction(self.reference_capital) + Fraction(amount)
+                    Fraction(self.reference_capital)
+                    + Fraction(amount if reference_delta is None else reference_delta)
                 ),
                 "units": Rational.of(units),
             }
@@ -430,6 +441,10 @@ class RiskState(_Model):
         return self.day.latched or bool(self.trips) or self.status is StateStatus.UNRESTORED
 
 
+def _absent(value: object) -> bool:
+    return value is None
+
+
 class RiskObservation(_Model):
     """One fresh caller-owned snapshot; event IDs make incident/flow processing idempotent."""
 
@@ -437,6 +452,7 @@ class RiskObservation(_Model):
     equity: Annotated[ExactDecimal, Field(ge=0)]
     closed_equity: Annotated[ExactDecimal, Field(ge=0)] | None = None
     flow: ExactDecimal = Decimal(0)
+    reference_flow: ExactDecimal | None = Field(default=None, exclude_if=_absent)
     flow_id: StrictStr | None = None
     positions_open: StrictBool = False
     data_bad: StrictBool = False
@@ -526,6 +542,11 @@ def _scope_text(scope: RiskScope) -> str:
 
 def _updated(state: RiskState, **changes: object) -> RiskState:
     return RiskState.model_validate({**state.model_dump(), **changes})
+
+
+def mark_pre_flow_equity(state: RiskState, equity: Decimal, *, estimated: bool) -> RiskState:
+    """Mark the native pre-flow ledger; working limits and all other state stay unchanged."""
+    return _updated(state, ledger=state.ledger.mark(equity, estimated=estimated))
 
 
 def _engage(
@@ -725,11 +746,11 @@ def _observe(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> Risk
         raise StateError("corrected observation time cannot run backwards")
     ledger = state.ledger
     flow_ids = state.flow_ids
-    if obs.flow != 0:
+    if obs.flow != 0 or obs.reference_flow not in {None, Decimal(0)}:
         if not obs.flow_id:
             raise StateError("a capital flow needs an id")
         if obs.flow_id not in flow_ids:
-            ledger = ledger.flow(obs.flow)
+            ledger = ledger.flow(obs.flow, reference_delta=obs.reference_flow)
             flow_ids = (*flow_ids, obs.flow_id)
     ledger = ledger.mark(obs.equity, closed_equity=obs.closed_equity, estimated=obs.estimated)
     points = tuple(
@@ -1140,13 +1161,20 @@ def establish_restored(
 
 
 def restore_state(record: RiskStateRecord, *, fallback: RiskState, now_ns: int) -> StateTransition:
-    """Fail closed with ENGINE_FAULT when a supplied saved state is unreadable."""
+    """Fail closed with ENGINE_FAULT when a supplied saved state is unreadable.
+
+    A state saved on an earlier UTC day than ``now_ns`` comes back UNRESTORED: the outage spans
+    00:00, so today's day-start NAV is not known (a loss after 00:00 would otherwise vanish into
+    the first observation's baseline) until Phase 5 rebuilds it from the income history and
+    ``establish_restored`` supplies today's day ledger (H5-08, D-01)."""
     try:
         restored = from_record(record)
         if restored.book is not fallback.book or restored.scope != fallback.scope:
             raise RecordIntegrityError("a state belongs to another book or scope")
         if restored.last_observed_ns > now_ns:
             raise RecordIntegrityError("a saved risk state cannot come from the future")
+        if restored.day.day_key < _day_key(now_ns):
+            restored = _updated(restored, status=StateStatus.UNRESTORED)
     except (ValueError, TypeError):
         return _engage(
             fallback, kind=TripKind.ENGINE_FAULT, source=TripSource.ENGINE, now_ns=now_ns

@@ -18,7 +18,7 @@ from fractions import Fraction
 from typing import Final
 
 import pytest
-from hypothesis import example, given, settings
+from hypothesis import event, example, given, settings
 from hypothesis import strategies as st
 
 from tests.safebox import samples
@@ -183,14 +183,31 @@ def test_p1_every_approval_obeys_independent_core_and_guard_inequalities(
     assert approval.target_leverage <= min(50, bound)
 
 
-@given(first=st.integers(min_value=1, max_value=10), second=st.integers(min_value=1, max_value=10))
-def test_tightening_a_downward_multiplier_never_enlarges_quantity(first: int, second: int) -> None:
+@st.composite
+def _downward_multiplier_pairs(draw: st.DrawFn) -> tuple[Decimal, Decimal]:
+    """Ordered pairs on the same .1..1 interval, now in exact ten-thousandths.
+
+    The bounds make every pair distinct after conversion: no reversed pair is
+    drawn only to be sorted back to an already exercised policy pair.
+    """
+    before = draw(st.integers(min_value=1000, max_value=10000))
+    after = draw(st.integers(min_value=1000, max_value=before))
+    return D(before).scaleb(-4), D(after).scaleb(-4)
+
+
+@given(factors=_downward_multiplier_pairs())
+@example(factors=(D("0.1"), D("0.1")))
+@example(factors=(D(1), D(1)))
+@example(factors=(D(1), D("0.1")))
+@example(factors=(D("0.5001"), D("0.5")))
+def test_tightening_a_downward_multiplier_never_enlarges_quantity(
+    factors: tuple[Decimal, Decimal],
+) -> None:
     intent, inputs, limits, state, derived, policy = entry_case()
     assert intent.sizing is not None
     intent = intent.model_copy(
         update={"sizing": intent.sizing.model_copy(update={"value": D("0.005")})}
     )
-    factors = sorted((D(first) / D(10), D(second) / D(10)), reverse=True)
     before = evaluate(
         intent, inputs, limits, state, derived, replace(policy, downward_multipliers=(factors[0],))
     )
@@ -198,10 +215,16 @@ def test_tightening_a_downward_multiplier_never_enlarges_quantity(first: int, se
         intent, inputs, limits, state, derived, replace(policy, downward_multipliers=(factors[1],))
     )
     assert (after.verdict.approved_quantity or D(0)) <= (before.verdict.approved_quantity or D(0))
+    before_quantity = before.verdict.approved_quantity or D(0)
+    after_quantity = after.verdict.approved_quantity or D(0)
+    event("quantity decreases" if after_quantity < before_quantity else "quantity unchanged")
+    event("positive before" if before.approval is not None else "refused before")
 
 
-@given(gap=st.integers(min_value=40, max_value=100))
-def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: int) -> None:
+@given(gap=st.integers(min_value=40000, max_value=100000).map(lambda value: D(value).scaleb(-3)))
+@example(gap=D(40))
+@example(gap=D(100))
+def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: Decimal) -> None:
     intent, inputs, limits, state, derived, policy = entry_case()
     assert policy.guard is not None
     assert policy.ceiling is not None
@@ -216,6 +239,7 @@ def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: in
     gap_after_fees = Fraction(gap) * (1 - Fraction(policy.fence_margin)) - 2 * fee * q * p
     expected = max(1, -(-(q * p) // gap_after_fees))
     assert approval.target_leverage == expected
+    event(f"minimum leverage {approval.target_leverage}")
     # Independent isolated linear formula, first-tier MMR=.010 and cum=0.
     lp = p * (1 - Fraction(1, approval.target_leverage)) / (1 - Fraction("0.010"))
     stop = Fraction(approval.stop.trigger_price)
@@ -2086,3 +2110,56 @@ def test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
     ):
         assert TripKind.DRAWDOWN in flattening
     assert (KillCommand.FLATTEN in known_commands) == bool(flattening)
+
+
+# KR12 MVP-10: quote staleness affects approval headroom, never fabricates account staleness.
+@given(usd=st.integers(180, 200), price_tick=st.integers(9500, 10500))
+@example(usd=190, price_tick=9986)
+@example(usd=192, price_tick=9986)
+def test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account(
+    usd: int, price_tick: int
+) -> None:
+    from tests.unit.risk.test_kr12_aggregate import LIMITS, component_pool, with_settlement  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_aggregate import aggregate_valuation  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_state import (  # noqa: PLC0415 - append-only KR12 extension
+        KillCommand,
+        RiskObservation,
+        RiskPolicy,
+        RiskState,
+        TripKind,
+        evaluate_trips,
+    )
+
+    case = entry_case()
+    account = case[1].accounts[0]
+    pool = account.pools[0].model_copy(update={"wallet_balance": D(292), "margin_balance": D(292)})
+    original = case[1].model_copy(
+        update={"accounts": (account.model_copy(update={"pools": (pool,)}),)}
+    )
+    price = D(price_tick).scaleb(-4)
+    inputs = with_settlement(
+        original, component_pool(quantity="0", usd=str(usd)), price=str(price), stale=True, last="1"
+    )
+    values = aggregate_valuation(
+        inputs, case[5].book_terms, LIMITS, max_state_age_ns=10_000_000_000
+    )
+    assert values.trip_equity == D(292 + usd)
+    assert values.approval_equity <= values.trip_equity
+    assert values.estimated_account is False
+    state = RiskState.start(
+        book=inputs.book,
+        scope=RiskScope.aggregate(),
+        equity=D(800),
+        durable=False,
+        now_ns=inputs.now_utc_ns,
+    )
+    transition = evaluate_trips(
+        state,
+        RiskObservation(
+            now_ns=inputs.now_utc_ns, equity=values.trip_equity, estimated=values.estimated_account
+        ),
+        RiskPolicy(),
+    )
+    crossed = 292 + usd <= 480
+    assert (transition.state.trip(TripKind.TOTAL_LOSS) is not None) is crossed
+    assert any(command.kind is KillCommand.FLATTEN for command in transition.commands) is crossed

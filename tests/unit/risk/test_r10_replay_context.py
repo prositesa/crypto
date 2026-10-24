@@ -105,8 +105,13 @@ def test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction() 
     stored_policy_fields = {
         aliases.get(name, name) for name in type(stored.payload.policy).model_fields
     }
-    # Configured fee metadata belongs only to V2's outer payload; V1 stays frozen.
-    v2_only_fields = {"paper_fee_selection", "paper_fee_effective_at_utc_ns"}
+    # Configured fee/settlement metadata belongs to V2; V1 rejects unsupported settlement policy.
+    v2_only_fields = {
+        "paper_fee_selection",
+        "paper_fee_effective_at_utc_ns",
+        "settlement_limits",
+        "settlement_total_loss_fraction",
+    }
     assert stored_policy_fields.isdisjoint(v2_only_fields)
     assert stored_policy_fields | v2_only_fields == {
         field.name for field in fields(EvaluationPolicy)

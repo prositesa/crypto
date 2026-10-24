@@ -8,9 +8,11 @@ Part one, task R4 (money and margin):
   toward it; the contract-weighted HARMONIC combined entry keeps the PnL additive (its linear twin:
   the weighted arithmetic one); at the plan formula's price the margin balance equals the
   maintenance margin exactly, and the engine's price is that price on the tick toward the entry.
-  The same holds for the BYBIT_LINEAR and OKX_SWAP rows of P4 AMENDMENT 5 (ESTIMATE), each against
+  The same holds for the BYBIT_LINEAR and OKX_SWAP rows of P4 AMENDMENT 5 and KRAKEN_PF of
+  P4 AMENDMENT 10 (ESTIMATE), each against
   the venue's own formula and its own balance (Bybit: the fee-adjusted extra margin and the
-  maintenance deduction; OKX: the closing fee in the rate, tiers in contracts).
+  maintenance deduction; OKX: the closing fee in the rate, tiers in contracts; Kraken: isolated
+  margin plus extra margin, closing fee in the rate, no deduction, tiers on base-unit notional).
 * P6, bracket coherence: the lookup is total below the last cap and monotone; the maintenance
   margin does not jump at a floor of a table whose ``cum`` follows the recursion; on such tables
   the estimate is the one price where the balance meets the maintenance margin of the tier that
@@ -374,7 +376,7 @@ def test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin(
     deduction=st.integers(min_value=0, max_value=1_000),
     tick=st.sampled_from(TICKS),
 )
-# a 1x long on either venue is never liquidated: the margin is the whole position
+# A 1x long on each venue is never liquidated: the margin is the whole position.
 @example(
     model=MarginModel.OKX_SWAP, side=LONG, units=100, entry_ticks=500_000, leverage=1,
     rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
@@ -386,6 +388,18 @@ def test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin(
 @example(
     model=MarginModel.BYBIT_LINEAR, side=SHORT, units=10**6, entry_ticks=10**7, leverage=125,
     rate_bp=2_500, fee_bp=100, extra_cents=10**6, deduction=1_000, tick=Decimal(1),
+)  # fmt: skip
+@example(
+    model=MarginModel.KRAKEN_PF, side=LONG, units=1, entry_ticks=11_805, leverage=125,
+    rate_bp=1, fee_bp=60, extra_cents=17, deduction=0, tick=Decimal("0.01"),
+)  # fmt: skip
+@example(
+    model=MarginModel.KRAKEN_PF, side=SHORT, units=13, entry_ticks=500_000, leverage=50,
+    rate_bp=40, fee_bp=6, extra_cents=19, deduction=0, tick=Decimal("0.1"),
+)  # fmt: skip
+@example(
+    model=MarginModel.KRAKEN_PF, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+    rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
 )  # fmt: skip
 def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # noqa: PLR0913
     *,
@@ -405,11 +419,11 @@ def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # n
     extra = Fraction(extra_cents, 100)
     okx = model is MarginModel.OKX_SWAP
     # OKX: units / 100 contracts (lot 0.01) of 0.01 coin, tiers in contracts, no deduction;
-    # Bybit: units / 1,000 coin (step 0.001), tiers on the notional, with a deduction
+    # Bybit/Kraken: units / 1,000 coin, tiers on the notional; only Bybit has a deduction.
     quantity = Fraction(units, 100) if okx else Fraction(units, 1_000)
     value = Fraction(1, 100) if okx else None
     base = quantity * value if value is not None else quantity
-    cum = Fraction(0) if okx else Fraction(deduction)
+    cum = Fraction(deduction) if model is MarginModel.BYBIT_LINEAR else Fraction(0)
     table = make_table(
         [("0", "1E+30", _text(rate), _text(cum), 125)],
         basis=BracketBasis.QUANTITY if okx else BracketBasis.NOTIONAL,
@@ -438,7 +452,14 @@ def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # n
         assert root is not None  # mmr + f stays below 1 here
         due = base * root * (rate + fee)  # maintenance plus the closing fee
         held = im + extra
+    elif model is MarginModel.KRAKEN_PF:
+        # Kraken plan4.4: IM + Extra + side*Q*(P-EP) = Q*P*(MMR+taker fee).
+        # Solve that equation directly in Fractions, independently of every production row.
+        held = im + extra
+        root = (sign * base * entry - held) / (base * (sign - rate - fee))
+        due = base * root * (rate + fee)
     else:
+        assert model is MarginModel.BYBIT_LINEAR
         root = bybit_plan_root(
             sign, base, entry, initial_margin=im, extra=extra, fee=fee, rate=rate, deduction=cum
         )
@@ -1260,3 +1281,124 @@ def test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books(draw: MvDraw) -> 
         (Fraction(equity_for_sizing(inputs, RiskScope.of_venue(venue), terms)) for venue in fresh),
         Fraction(0),
     )
+
+
+# KR12 MVP-8 extends the existing properties; the original functions above stay unchanged.
+@given(
+    price_tick=st.integers(9000, 11000),
+    quantity=st.integers(1, 1000),
+    usd=st.integers(0, 1000),
+    loss=st.integers(0, 2000),
+)
+@example(price_tick=9986, quantity=200, usd=3, loss=5)
+def test_kr12_components_and_residuals_follow_independent_fraction_bounds(
+    price_tick: int, quantity: int, usd: int, loss: int
+) -> None:
+    from tests.unit.risk.engine_support import entry_case  # noqa: PLC0415 - append-only KR12 extension
+    from tests.unit.risk.test_kr12_aggregate import (  # noqa: PLC0415 - append-only KR12 extension
+        LIMITS,
+        component_pool,
+        with_settlement,
+    )
+    from trader_domain.contract_family import ContractFamily  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.exchange_models import PositionDirection  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_aggregate import aggregate_exposures, pool_equity_agg  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_book import Exposure, ExposureKind  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.settlement import SettlementQuote  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.venues import VenueId  # noqa: PLC0415 - append-only KR12 extension
+
+    price = Decimal(price_tick).scaleb(-4)
+    pool = component_pool(quantity=str(quantity), price=str(price), usd=str(usd), loss=str(loss))
+    quote = SettlementQuote(usdt_usd=price, source="recorded.property.index", as_of_ms=0)
+    residual = Fraction(usd - loss)
+    factor = (
+        min(Fraction(1), 1 / Fraction(price))
+        if residual >= 0
+        else max(Fraction(1), 1 / Fraction(price))
+    )
+    expected = Fraction(quantity) * Fraction(".995") + residual * factor
+    actual = Fraction(pool_equity_agg(pool, quote, price, 0, LIMITS))
+    quantum = Fraction(1, 100_000_000)
+    assert actual <= expected < actual + 2 * quantum
+    # Stale worst-case conversion can only lower this same original component equity.
+    assert pool_equity_agg(pool, None, price, 120_001, LIMITS) <= pool_equity_agg(
+        pool, quote, price, 0, LIMITS
+    )
+    # Native L0 exposure rows carry original USD amounts; every aggregate loss/exposure
+    # is at least the spot conversion. No evaluator supplies this Fraction oracle.
+    row = Exposure(
+        kind=ExposureKind.POSITION,
+        venue=VenueId.KRAKEN,
+        segment=ContractVenue.KRAKEN_PF,
+        symbol="PF_XBTUSD",
+        side=PositionDirection.LONG,
+        underlying="BTC",
+        cluster="BTC",
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        sectors=(),
+        margin_asset="USD",
+        notional=Decimal(quantity),
+        delta=Decimal(quantity),
+        risk=Decimal(1),
+        stress=Decimal(1),
+        margin=Decimal(1),
+    )
+    inputs = with_settlement(entry_case()[1], pool, price=str(price))
+    converted = aggregate_exposures((row,), inputs, LIMITS)[0]
+    for actual_amount, original_amount in (
+        (converted.notional, row.notional),
+        (converted.delta, row.delta),
+        (converted.risk, row.risk),
+        (converted.stress, row.stress),
+        (converted.margin, row.margin),
+    ):
+        assert Fraction(actual_amount) >= Fraction(original_amount) / Fraction(price)
+
+
+@given(price_tick=st.integers(95000, 105000), usd_pool=st.booleans(), unknown=st.booleans())
+@example(price_tick=105000, usd_pool=True, unknown=True)
+@example(price_tick=99860, usd_pool=False, unknown=False)
+def test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws(
+    price_tick: int, usd_pool: bool, unknown: bool
+) -> None:
+    from tests.unit.risk.test_kr12_aggregate import LIMITS, component_pool  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_aggregate import activate_settlement_venue  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.settlement import SettlementQuote  # noqa: PLC0415 - append-only KR12 extension
+
+    price = Decimal(price_tick).scaleb(-5)
+    pool = component_pool(
+        quantity="0" if usd_pool else "200", price=str(price), usd="100" if usd_pool else "0"
+    )
+    quote = (
+        None
+        if unknown
+        else SettlementQuote(usdt_usd=price, source="recorded.activation.property", as_of_ms=0)
+    )
+    original = NavLedger.start(Decimal(600)).mark(Decimal(570))
+    joined = activate_settlement_venue(
+        original, rows=pool, quote=quote, p_last=price, now_ms=0, limits=LIMITS
+    )
+    trip_factor = min(Fraction(1), 1 / Fraction(price))
+    factor = min(trip_factor, 1 / Fraction("1.02")) if unknown else trip_factor
+    reference_raw = Fraction(100) * factor if usd_pool else Fraction(199)
+    unit_raw = Fraction(100) * trip_factor if usd_pool else Fraction(199)
+    reference = Fraction((reference_raw * 100_000_000).__floor__(), 100_000_000)
+    units = Fraction((unit_raw * 100_000_000).__floor__(), 100_000_000)
+    venue = Fraction(100) if usd_pool else Fraction(200) * Fraction(price) * Fraction(".995")
+    assert Fraction(joined.venue.equity) == venue
+    assert joined.venue.nav.fraction == 1
+    assert (
+        Fraction(joined.aggregate.reference_capital) - Fraction(original.reference_capital)
+        == reference
+    )
+    assert Fraction(joined.aggregate.equity) - Fraction(original.equity) == units
+    assert (
+        joined.aggregate.units.fraction - original.units.fraction == units / original.nav.fraction
+    )
+    assert joined.aggregate.nav == original.nav
+    assert joined.aggregate.drawdown == original.drawdown
+    assert joined.aggregate.hwm_nav == original.hwm_nav
+    # Stored trip-ledger R-E moves by reference minus unit flow under UNKNOWN; no false law.
+    assert (Fraction(joined.aggregate.reference_capital) - Fraction(joined.aggregate.equity)) - (
+        Fraction(original.reference_capital) - Fraction(original.equity)
+    ) == reference - units

@@ -34,7 +34,7 @@ asyncio loop of ``core``.
 """
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from typing import Final
@@ -88,6 +88,19 @@ class BudgetRefusal(Exception):  # noqa: N818 - a refusal, not an error of the p
         self.retry_after_ns = max(retry_after_ns, 0)
 
 
+@dataclass(slots=True)
+class _RefundMark:
+    refunded: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class _RefundReceipt:
+    owner: object
+    number: int
+    weight: int
+    mark: _RefundMark = field(default_factory=_RefundMark, repr=False, compare=False)
+
+
 @dataclass(frozen=True, slots=True)
 class Ticket:
     """The reservation of one request. Hand it back to ``record_response`` or ``refund``."""
@@ -96,6 +109,7 @@ class Ticket:
     lane: Lane
     weight: int
     admitted_mono_ns: int
+    _refund: _RefundReceipt | None = field(default=None, repr=False, compare=False, kw_only=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +179,8 @@ class WeightBudget:
         self._charges: deque[_Charge] = deque()
         self._observation: _Observation | None = None
         self._next_number = 1
+        self._lifetime_owner = object()
+        self._lifetime_charged_weight = 0
         self._banned_until: int | None = None
         self._throttled_until: int | None = None
         self._missing_weight = 0
@@ -201,9 +217,16 @@ class WeightBudget:
             if self._throttled_until is not None:
                 raise BudgetRefusal(RefusalReason.THROTTLE_ACTIVE, self._throttled_until - now)
             self._check_cap(weight, now)
-        ticket = Ticket(self._next_number, lane, weight, now)
+        ticket = Ticket(
+            self._next_number,
+            lane,
+            weight,
+            now,
+            _refund=_RefundReceipt(self._lifetime_owner, self._next_number, weight),
+        )
         self._next_number += 1
         self._charges.append(_Charge(ticket.number, weight, now))
+        self._lifetime_charged_weight += weight
         return ticket
 
     def _check_cap(self, weight: int, now: int) -> None:
@@ -215,6 +238,15 @@ class WeightBudget:
 
     def refund(self, ticket: Ticket) -> None:
         """Give a reservation back: the request was never sent (CONNECT fault, local refusal)."""
+        receipt = ticket._refund  # noqa: SLF001 - the native budget's private ticket receipt
+        if (
+            receipt is not None
+            and receipt.owner is self._lifetime_owner
+            and (receipt.number, receipt.weight) == (ticket.number, ticket.weight)
+            and not receipt.mark.refunded
+        ):
+            receipt.mark.refunded = True
+            self._lifetime_charged_weight -= receipt.weight
         self._charges = deque(c for c in self._charges if c.number != ticket.number)
 
     # -- what the exchange said --------------------------------------------------------------
@@ -276,6 +308,15 @@ class WeightBudget:
         self.record_throttle(HTTP_TEAPOT_BAN, retry_after_s)
 
     # -- state -------------------------------------------------------------------------------
+
+    @property
+    def lifetime_charged_weight(self) -> int:
+        """Own admitted weight minus once-only never-sent refunds, over this instance's life.
+
+        Uncertain sends stay charged. Window expiry and exchange/IP counters do not affect this
+        observation; reading it neither reads the clock nor changes admission or quota state.
+        """
+        return self._lifetime_charged_weight
 
     def snapshot(self) -> BudgetSnapshot:
         """The current state."""

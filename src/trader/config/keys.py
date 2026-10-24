@@ -28,7 +28,11 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     ``AGGREGATE_LAYER_KEYS``: the one-bet rule ``risk.limits.agg.one_venue_per_underlying`` (a hard
     limit held outside the hashed limit set), ``exec.manual.lock_scope`` and the user's switch of
     each venue ``venue.<venue>.trading_enabled`` (the new GL 2.14 row ``venue.*``), all class H with
-    AI reach NEVER. A later phase adds the keys it
+    AI reach NEVER. Kraken task KR1 (.cache/kr-design/PLAN.md; P4 AMENDMENT 10) added
+    ``SETTLEMENT_KEYS``: the two settlement limits ``risk.limits.settlement.*`` and the Kraken
+    taker-fee cap and fixed IP (class H, AI reach NEVER), and the settlement method constants
+    ``risk.inv.settlement.*`` and four Kraken venue constants (class C, AI reach NEVER, their own
+    GL 2.14 rows). A later phase adds the keys it
     owns here and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -42,6 +46,7 @@ except the ones a user answer or an invariant fixes. A default is validated agai
 when the registry is built, so a wrong default cannot ship.
 """
 
+import ipaddress
 import re
 from decimal import Decimal
 from enum import StrEnum
@@ -86,7 +91,16 @@ from trader_domain.risk_limits import (
     ONE_VENUE_PER_UNDERLYING_KEY,
     DrawdownAction,
     LockScope,
+    venue_fee_cap_key,
     venue_switch_key,
+)
+from trader_domain.settlement import (
+    CLEAR_S_KEY,
+    MAX_BASIS_HIGH,
+    MAX_BASIS_KEY,
+    MAX_BASIS_LOW,
+    QUOTE_MAX_AGE_KEY,
+    TWO_LEG_MAX_BASIS_KEY,
 )
 from trader_domain.venues import VenueId
 
@@ -2287,6 +2301,148 @@ VENUE_KRAKEN_WS_PING_S: Final = int_key(
     ),
 )
 
+
+# --- the settlement and Kraken keys (.cache/kr-design/PLAN.md, task KR1; P4 AMENDMENT 10) -------
+# ``trader_domain.settlement.SettlementLimits`` reads the four settlement keys by their exact names;
+# their tighter directions, and the fee cap's, are ``risk_limits.SETTLEMENT_DIRECTIONS``. The two
+# settlement limits are the user's hard limits (GL 2.14 row ``risk.limits.*``: HUMAN rows only),
+# held outside the hashed limit set, whose hash is unchanged. The method constants and the four
+# Kraken venue constants are class C with AI reach NEVER (the plan's law 5: no AI path and no
+# learning layer reads or writes a settlement threshold or a venue setting), so they have their
+# own GL 2.14 rows. The fee cap and the fixed IP are class H under ``venue.*``. The loader holds the
+# fee cap at or below the safe box's fee ceiling and the basis limit at or below its basis ceiling
+# (``trader.config.consistency.ceiling_issues``).
+_KR_LABEL: Final = "proposed default, not financial advice, to be calibrated (Kraken plan task KR1)"
+_C_KR: Final = KeyClass.C
+COLLAR_MARGIN_MAX: Final = Decimal("0.2")
+"""The emergency close limits at mark +- (0.20 - collar margin): the margin lies in (0, 0.2)."""
+TRAILING_MAX_CAP: Final = 50
+"""Kraken allows at most 50 active trailing stops per account (DOC trailing-stop-orders)."""
+FEE_CAP_MAX_BPS: Final = Decimal(10_000)
+"""A taker fee in basis points lies in (0, 10000]: the technical range only."""
+
+
+def _ipv4(value: object) -> str | None:
+    """A dotted-quad IPv4 address in its canonical spelling."""
+    try:
+        address = ipaddress.IPv4Address(value) if isinstance(value, str) else None
+    except ValueError:
+        address = None
+    if address is None or str(address) != value:
+        return "an IPv4 address in dotted-quad form"
+    return None
+
+
+RISK_SETTLEMENT_MAX_BASIS: Final = decimal_key(
+    MAX_BASIS_KEY,
+    default=Decimal("0.02"),
+    source=(
+        f"{_KR_LABEL}. The USD/USDT basis at which the state is EXTREME (no new entry on the "
+        "USD-settled venue, plan 4.4) and the worst case of a stale quote; at most the safe box's "
+        "basis ceiling; smaller is tighter"
+    ),
+    ge=MAX_BASIS_LOW,
+    le=MAX_BASIS_HIGH,
+)
+RISK_SETTLEMENT_TWO_LEG_MAX_BASIS: Final = decimal_key(
+    TWO_LEG_MAX_BASIS_KEY,
+    default=Decimal("0.01"),
+    source=(
+        f"{_KR_LABEL}. The basis at which a new two-leg plan mixing USD and USDT legs is refused "
+        "(TWO_LEG_BLOCKED); at most risk.limits.settlement.max_usdt_usd_basis; smaller is tighter"
+    ),
+    gt=_ZERO,
+    le=MAX_BASIS_HIGH,
+)
+RISK_INV_SETTLEMENT_QUOTE_MAX_AGE_MS: Final = int_key(
+    QUOTE_MAX_AGE_KEY,
+    default=120_000,
+    source=f"{_KR_LABEL}. A USDT price in USD older than this is stale (UNKNOWN)",
+    cls=_C_KR,
+)
+RISK_INV_SETTLEMENT_CLEAR_S: Final = int_key(
+    CLEAR_S_KEY,
+    default=3600,
+    source=(
+        f"{_KR_LABEL}. How long the basis stays below half a held level before the level clears, "
+        "one level at a time"
+    ),
+    cls=_C_KR,
+)
+VENUE_KRAKEN_FEE_MAX_TAKER_BPS: Final = decimal_key(
+    venue_fee_cap_key(VenueId.KRAKEN),
+    default=Decimal(10),
+    source=(
+        f"{_KR_LABEL}. A measured Kraken taker fee above this, in basis points, blocks Kraken "
+        "(KC26); at most the safe box's fee ceiling f_v(KRAKEN) x 10000; smaller is tighter"
+    ),
+    gt=_ZERO,
+    le=FEE_CAP_MAX_BPS,
+)
+VENUE_KRAKEN_FUNDING_RESERVE_H: Final = int_key(
+    "venue.kraken.funding_reserve_h",
+    default=24,
+    source=(
+        f"{_KR_LABEL}. Hours of adverse hourly funding kept back from the available balance for "
+        "each open Kraken position (R9: isolated funding is paid from the general wallet)"
+    ),
+    cls=_C_KR,
+)
+VENUE_KRAKEN_FUNDING_RISK_H: Final = int_key(
+    "venue.kraken.funding_risk_h",
+    default=24,
+    source=(
+        f"{_KR_LABEL}. The hours of adverse funding in the loss per unit on the CONTINUOUS_HOURLY "
+        "row (the wall-clock horizon of 3 x 8 h; risk.inv.funding_intervals is for DISCRETE rows)"
+    ),
+    cls=_C_KR,
+)
+VENUE_KRAKEN_COLLAR_MARGIN: Final[Key[Decimal]] = Key(
+    name="venue.kraken.collar_margin",
+    cls=_C_KR,
+    annotation=Annotated[
+        Decimal,
+        BeforeValidator(_decimal_from_text),
+        Field(strict=True, gt=_ZERO, lt=COLLAR_MARGIN_MAX, allow_inf_nan=False),
+    ],
+    type_name="decimal",
+    default=with_default(Decimal("0.02")),
+    source=(
+        f"{_KR_LABEL}. The distance the emergency close keeps inside Kraken's 20 percent price "
+        "collar (its limit at mark +- 0.20 minus this)"
+    ),
+)
+VENUE_KRAKEN_TRAILING_MAX: Final = int_key(
+    "venue.kraken.trailing_max",
+    default=30,
+    source=f"{_KR_LABEL}. The most trailing stops the bot keeps on Kraken (Kraken allows 50)",
+    le=TRAILING_MAX_CAP,
+    cls=_C_KR,
+)
+VENUE_FIXED_IP: Final = text_key(
+    "venue.fixed_ip",
+    default="84.8.101.215",
+    source=(
+        f"{_KR_LABEL}. The fixed IP the Kraken key is bound to alone (readme-answers :160), "
+        "consumed by the key verdict judge_kraken; the safe box holds its own copy"
+    ),
+    max_length=15,
+    check=_ipv4,
+)
+SETTLEMENT_KEYS: Final[tuple[AnyKey, ...]] = (
+    RISK_SETTLEMENT_MAX_BASIS,
+    RISK_SETTLEMENT_TWO_LEG_MAX_BASIS,
+    RISK_INV_SETTLEMENT_QUOTE_MAX_AGE_MS,
+    RISK_INV_SETTLEMENT_CLEAR_S,
+    VENUE_KRAKEN_FEE_MAX_TAKER_BPS,
+    VENUE_KRAKEN_FUNDING_RESERVE_H,
+    VENUE_KRAKEN_FUNDING_RISK_H,
+    VENUE_KRAKEN_COLLAR_MARGIN,
+    VENUE_KRAKEN_TRAILING_MAX,
+    VENUE_FIXED_IP,
+)
+"""The keys of the Kraken task KR1, in the order of the plan."""
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2297,6 +2453,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,
+    *SETTLEMENT_KEYS,
 )
 
 

@@ -1,0 +1,255 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "REMAINING-COLLECT-ASSERTION-CEF",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_files": 1257,
+  "status": "STATIC_SINGLE_ORIGINAL_ASSERTION_SELECTION_ROOT_REVIEW_PENDING",
+  "mutations": [
+    {
+      "id": "H4-MV14b-COLLECT-VENUES",
+      "origin": {
+        "task": "MV14b",
+        "id": "COLLECT-VENUES",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+        "sha256": "eab52916055ececb830f5cbfbb9d9782bc797f431addaa6fa414dc2e84e95818",
+        "row_index": 16
+      },
+      "description": "the collector names its first venue only",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original MV14b row COLLECT-VENUES",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskCollector._aggregate_scope",
+        "old": "                venues=tuple(self._venues),\n",
+        "new": "                venues=tuple(self._venues)[:1],\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "STATIC_ORIGINAL_SECOND_ASSERTION_SELECTOR_ONLY; same exact original mutant and existing test bytes. Root review/fresh native baseline/trial/restored GREEN pending. Prior mixed two-test INFRA remains zero credit; this is not a new mutation design.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "CALC_FAILURE"
+        ]
+      },
+      "original_row": {
+        "id": "COLLECT-VENUES",
+        "edit": "the collector names its first venue only",
+        "path": "src/trader/risk/inputs.py",
+        "old": "                venues=tuple(self._venues),\n",
+        "new": "                venues=tuple(self._venues)[:1],\n",
+        "tests": [
+          "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+          "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 1559,
+        "end_line": 1595,
+        "sha256": "d590f67ebe84754ffa625b999549ee106f75596a354ade8bc737ffb5441669a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "original_selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "line": 2292,
+          "function_ast_sha256": "74eed392bae3079e48a34d5b9239dc469fd498757864b0a1830e657548b743d0",
+          "decorators": [],
+          "assertions": [
+            "assert refused.verdict.decision is VerdictDecision.REJECTED",
+            "assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)",
+            "assert _preview(eth_repository, scoped, eth[0]).verdict.decision in APPROVED",
+            "assert unkeyed.verdict.decision is VerdictDecision.REJECTED",
+            "assert unkeyed.verdict.reason_codes == (RiskCode.CALC_FAILURE,)",
+            "assert _notes(unkeyed) == (\n        \"DRY_RUN_FAULT/collection: fault identity hash, not source evidence\",\n    )",
+            "assert policy.ceiling is not None",
+            "assert policy.guard is not None",
+            "assert policy.guard_origin is not None",
+            "assert bound is not None",
+            "assert gates is not None"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_aggregate_world",
+            "_bounds",
+            "_guards",
+            "_notes",
+            "_scoped",
+            "_stage_a",
+            "_terms",
+            "_two_venues",
+            "_virtual",
+            "test_the_collector_decides_both_layers_through_the_engine"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "8422f1c353e96d30753b5221742a461888a8e65bcdf65234c8b106b2d993eb02"
+      },
+      "historical_evidence": {
+        "report": {
+          "id": "COLLECT-VENUES",
+          "edit": "the collector names its first venue only",
+          "path": "src/trader/risk/inputs.py",
+          "old": "                venues=tuple(self._venues),\n",
+          "new": "                venues=tuple(self._venues)[:1],\n",
+          "tests": [
+            "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+            "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+          ],
+          "verified": "KILLED (exit 1)"
+        },
+        "result": {
+          "id": "COLLECT-VENUES",
+          "exit": 1,
+          "verdict": "KILLED",
+          "tail": "1 failed in 3.69s"
+        },
+        "credit": "Historical exit1 summary is insufficient for fresh causal H4 acceptance."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false,
+      "original_full_test_selection": [
+        "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "original_full_primary_selection": [
+        "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "original_full_test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+          "original_selector": "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "line": 2249,
+          "function_ast_sha256": "5c6f7ad1545746c9870c225194c5eb261e74491a95c837e99285691790225cc4",
+          "decorators": [],
+          "assertions": [
+            "assert snapshot is not None",
+            "assert packet.aggregate == AggregateContext(\n        policy=policy,\n        venues=(BINANCE, BYBIT),\n        states=snapshot.states,\n        manual=holdings,\n        fast=budget,\n        pause_cleared=(BYBIT,),\n    )",
+            "assert facts.log == [\"manual PAPER\", \"fast PAPER\", \"cleared PAPER\"]",
+            "assert {account.venue_id for account in packet.inputs.accounts} == {BINANCE, BYBIT}",
+            "assert scope_of_bare is not None",
+            "assert (scope_of_bare.manual, scope_of_bare.fast, scope_of_bare.pause_cleared) == (\n        (),\n        None,\n        (),\n    )",
+            "assert facts.log == []",
+            "assert policy.ceiling is not None",
+            "assert policy.guard is not None",
+            "assert policy.guard_origin is not None",
+            "assert bound is not None",
+            "assert snapshot is not None"
+          ],
+          "pytest_raises": [
+            "pytest.raises(CollectorUnavailable, match=\"aggregate keys\")"
+          ],
+          "local_test_helper_closure": [
+            "_aggregate_world",
+            "_bounds",
+            "_collect",
+            "_guards",
+            "_scoped",
+            "_stage_a",
+            "_terms",
+            "_two_venues",
+            "_virtual",
+            "test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "original_selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "line": 2292,
+          "function_ast_sha256": "74eed392bae3079e48a34d5b9239dc469fd498757864b0a1830e657548b743d0",
+          "decorators": [],
+          "assertions": [
+            "assert refused.verdict.decision is VerdictDecision.REJECTED",
+            "assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)",
+            "assert _preview(eth_repository, scoped, eth[0]).verdict.decision in APPROVED",
+            "assert unkeyed.verdict.decision is VerdictDecision.REJECTED",
+            "assert unkeyed.verdict.reason_codes == (RiskCode.CALC_FAILURE,)",
+            "assert _notes(unkeyed) == (\n        \"DRY_RUN_FAULT/collection: fault identity hash, not source evidence\",\n    )",
+            "assert policy.ceiling is not None",
+            "assert policy.guard is not None",
+            "assert policy.guard_origin is not None",
+            "assert bound is not None",
+            "assert gates is not None"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_aggregate_world",
+            "_bounds",
+            "_guards",
+            "_notes",
+            "_scoped",
+            "_stage_a",
+            "_terms",
+            "_two_venues",
+            "_virtual",
+            "test_the_collector_decides_both_layers_through_the_engine"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "recheck_restored": true,
+      "candidate_mutant_sha256": "8422f1c353e96d30753b5221742a461888a8e65bcdf65234c8b106b2d993eb02",
+      "selection_revision": {
+        "kind": "ONLY_EXISTING_ORIGINAL_SECOND_TEST",
+        "new_test_or_assertion": false,
+        "exception_classifier_widened": false,
+        "new_own20_credit": 0,
+        "reason": "Original first test fails through a native domain constructor exception; the original second test independently fails at its exact call-phase financial-contract assertion."
+      },
+      "prior_mixed_trial": {
+        "bundle_sha256": "1640eb0122b8c22f66c30119934da260ba77c8e0e20cfa13e6d4d74c4779a618",
+        "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\results.json",
+        "result_sha256": "492771999d332111e50e3ffd188c7d2b46efea732047cdc0595cde74520c254b",
+        "row_id": "H4-MV14b-COLLECT-VENUES",
+        "raw_status": "INFRA",
+        "raw_credit": 0,
+        "log": "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.log",
+        "log_sha256": "2684e8646f91afe7cccccb29c3e8b6fab61039f98268dff5e92b0a9bb935a07c",
+        "proof": "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.imports.json",
+        "proof_sha256": "2ff097d02080a5926e0eb14e90ee6386ebb813cd274e4c99bf81c962a2717fe4",
+        "original_two_failures_preserved": true
+      }
+    }
+  ],
+  "preserved_original_catalogue_sha256": "6a5951d745a71eadf23b3747c92f248e91fa563ffd276fb83bc7db59cd040622",
+  "execution_authorized_by_this_preparation": false,
+  "baseline_or_trial_credit": 0,
+  "original_mixed_trial_credit": 0,
+  "limits": [
+    "One original mutation design; no additional own20 design credit.",
+    "No assertion/test source or exception policy change.",
+    "Fresh baseline, exact one-mutant trial, and recheck_restored GREEN required under root-approved native v2 harness.",
+    "Old93 validated trials are not selected or rerun."
+  ]
+}

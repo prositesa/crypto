@@ -1,0 +1,226 @@
+{
+  "C3_source_and_tests_byte_exact_prior_043": true,
+  "Docker_calls": 0,
+  "Git_actions": 0,
+  "acceptance_complete": false,
+  "bundles_created": 0,
+  "catalogue_sha256": "a133d10e44d2031dc88a465b936f868e869c259be7757645515ced6d9abe39cd",
+  "fresh_kill_credit": 0,
+  "harness_v2_review_and_script_pins": {
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "handoff-source-review.json": "ef14190bf0c8085f8ef528340f0d326723ad11124954f1b5bcef3333ee8e5357",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "inner.py": "05728da0938e9fbb407c86099cc03933ecaed3673172a57b8acdb5ca0040c3f7",
+    "source-review.json": "1b96b103b79c0d9394bb0a9ad128704358b5126f3dc46641318b0db758c37bc9"
+  },
+  "limits": "Only two actual original C3 mutants. No old20/56 campaign or routine smoke replay. Independent native causal audit still required; no phase acceptance.",
+  "mutant_executions": 0,
+  "native_actual_mutant_outcomes_status": "UNEXECUTED",
+  "native_current_baseline_status": "REQUIRED_NOT_RUN_OR_CLAIMED",
+  "native_original_restored_rechecks_status": "REQUIRED_FOR_BOTH_NOT_RUN",
+  "new_ready_eligibility_only": 2,
+  "original_mutant_edits_and_selectors_preserved": true,
+  "primary_selector_union_size": 3,
+  "prior_C3_extension_all_pins_unchanged": {
+    "README.md": "7d4890e7ee7e7282b1e23b3cca375eb1212f003ba04a5548f1ac52cbc3fe9b22",
+    "build_extension.py": "59ebae059947c3a49864c0de643a119748b2bba640b32fdf4a03e83be949eaf5",
+    "catalogue.json": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+    "inspect_batch.py": "87d3a4337cb2f2845c4c4a773b66879bcf62864a453e4737935c559bbdbddffb",
+    "pack-finalization.json": "86e04fd14081ae3a766723230ebb5fbfbdb29eedd12322757d9fc73fda4d1289",
+    "policy-review-holds.json": "88e8d9214cb55e804409f15bdf4f4a9efc4b7e058322e8ea0c1ee791c63a67d8",
+    "review.json": "ce91ebd44242fa12091d14e16834cf943f850ac7717e81433ab5748d96329649",
+    "reviewed-functions.json": "9387d666cce7797aa5999928b03e67177a72d6d54d458ff0ca0497fc680311f7"
+  },
+  "project_imports": 0,
+  "pytest_imports": 0,
+  "rows": [
+    {
+      "base_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "candidate_mutant_sha256": "0df1b04ab1d3b69124ea0419d69ba3eb35b6df2c63a6bfbc32938aad7fcbe0bf",
+      "control_flow": "Replacing the current owned-facts equality with encode(payload.facts) compares declared facts to activation facts and can refuse a valid _bound commit. Native evidence must identify the actual positive call/iteration; this review does not assume only the second iteration fails. The previous-root negative retains independent origin.virtual_account_hash rejection.",
+      "id": "H4-R11-C3-M1",
+      "new_status": "READY_ELIGIBILITY_ONLY",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C3-M1",
+        "row_index": 11,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_scoped_anchor_matches": 1,
+      "original_tests_and_primaries_unchanged": true,
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+      ],
+      "prior_status": "BLOCKED",
+      "recheck_restored": true,
+      "valid_contract": "Each valid SIMULATION commit binds against independently derived facts of the root it replaces; the original previous-root negative still refuses.",
+      "witness": "Call-phase exact pytest.fail.Exception at unchanged _bound:150 with commit refused marker, traced to the activation/current-facts comparison rather than unrelated setup, import, collection or earlier approval failure."
+    },
+    {
+      "base_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "candidate_mutant_sha256": "ad0ff1d0612fd93f77387393f07a44d86db67cecbac8b88558e825ae60738c91",
+      "control_flow": "The unchanged positive creates a verified approval from the canary-bearing snapshot. Removing _declared_canary only during commit re-derivation omits the copied canary and can reject the valid final _bound call. The earlier forged CIJ negative retains independent origin-source mismatch rejection.",
+      "id": "H4-R11-C3-M22",
+      "new_status": "READY_ELIGIBILITY_ONLY",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C3-M22",
+        "row_index": 32,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_scoped_anchor_matches": 1,
+      "original_tests_and_primaries_unchanged": true,
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+      ],
+      "prior_status": "BLOCKED",
+      "recheck_restored": true,
+      "valid_contract": "A valid PAPER commit carrying the copied SBOX_LAST canary and PAUSE scope binds; forged CIJ provenance still refuses.",
+      "witness": "Call-phase exact pytest.fail.Exception at unchanged _bound:150 for the final valid SBOX commit, with commit refused marker and changed no-canary re-derivation in native causal evidence."
+    }
+  ],
+  "schema": "h4-r11-explicit-fail-current-source-review-v1",
+  "shared_current_helper_reviews": [
+    {
+      "assertions": [],
+      "definition_ast_sha256": "84e4f88d826056c18a4a0817d23fae21bfafd8135a62b85aecada94ae196be61",
+      "definition_source_sha256": "b7241b4f231ae3c30b63759066b22ad2f4e66f956194b748a8747ba728592e77",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 144,
+      "last_line": 153,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_calls": [
+        {
+          "line": 150,
+          "source": "pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)"
+        },
+        {
+          "line": 152,
+          "source": "pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)"
+        }
+      ],
+      "qualified_name": "_bound",
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 186,
+          "source": "assert changed == [True]"
+        },
+        {
+          "line": 187,
+          "source": "assert repository._capture_root() is before"
+        },
+        {
+          "line": 188,
+          "source": "assert repository.lookup(unit.request) is None"
+        },
+        {
+          "line": 181,
+          "source": "assert isinstance(result, Stale)"
+        }
+      ],
+      "definition_ast_sha256": "84fa5053cf5777e9a8cb14b875a43ad2ae24b0cebf86ba7288c3190e0adf4c6b",
+      "definition_source_sha256": "ec5d915d4199312b97d45a6f091a29938375e41b921adcaef0d030acc44cf5a0",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 161,
+      "last_line": 188,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_calls": [
+        {
+          "line": 184,
+          "source": "pytest.raises(InvalidCommit)"
+        }
+      ],
+      "qualified_name": "_refused",
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 566,
+          "source": "assert activation is not None"
+        },
+        {
+          "line": 568,
+          "source": "assert snapshot is not None"
+        }
+      ],
+      "definition_ast_sha256": "83115aecd1831ceb6dbf20c033e93176b4a9c280d3f81b7f544763a7293249d2",
+      "definition_source_sha256": "c343ccfca54ff32fdc89b82fcec815a002713ffb1a1068a5966569552be3b75a",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 552,
+      "last_line": 580,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_calls": [],
+      "qualified_name": "_derived",
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 139,
+          "source": "assert unit.answer.approval is not None"
+        },
+        {
+          "line": 140,
+          "source": "assert verify_approval(*chosen, unit.answer)"
+        }
+      ],
+      "definition_ast_sha256": "f5c95426ed0ea3471b73673c3fe4ca2b62f46259f7a73a233d1bc4d638a5c5af",
+      "definition_source_sha256": "0a54d825243578b0c1fb5d184c37edf8a87db1215fa3097629daebd70e44715f",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 136,
+      "last_line": 141,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_calls": [],
+      "qualified_name": "_approved",
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 132,
+          "source": "assert 0 <= case[1].now_utc_ns - facts.as_of_ns <= case[5].max_guard_age_ns"
+        }
+      ],
+      "definition_ast_sha256": "460aeed6081272b53051776759a6bd2903e335f302e3c55bdfc11a5062cca3f0",
+      "definition_source_sha256": "56fbbee3867337e47b5acdef65e54b0a950eaf05448276dcc120278653fb4284",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "first_line": 121,
+      "last_line": 133,
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "pytest_calls": [],
+      "qualified_name": "_current_case",
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "definition_ast_sha256": "c2cc806733596529a72fc16cca97d86693b54baa10e7adb8fdfe87e42706a527",
+      "definition_source_sha256": "92827483a18e74e85c7ba9b873ca24937fdefc5e7a88f15ef836f544255a7545",
+      "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "first_line": 2040,
+      "last_line": 2156,
+      "path": "src/trader/risk/paper_guard.py",
+      "pytest_calls": [],
+      "qualified_name": "PaperGuardOwner._check_guard_model",
+      "selector": null
+    }
+  ],
+  "source_and_test_pins": {
+    "src/trader/risk/paper_guard.py": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+    "tests/unit/ctl/test_native_guard_policy_binding.py": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a"
+  },
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_or_harness_edits": 0,
+  "status": "CLOSED_STATIC_TWO_ROW_ELIGIBILITY_NATIVE_BASELINE_MUTATION_RESTORE_PENDING",
+  "tests_started": 0
+}

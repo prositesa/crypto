@@ -1,0 +1,78 @@
+{
+  "status": "STATIC_SINGLE_ORIGINAL_ASSERTION_SELECTION_READY_FOR_ROOT_REVIEW",
+  "issues": [],
+  "catalogue_sha256": "df3dd444192073979253be5d07001ecd76562aacc80ccd72282f898dbf6e70f7",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_files": 1257,
+  "source_manifest_differences_vs043": [
+    "docs/HANDOFF.md",
+    "tests/unit/risk/test_engine_boundaries.py"
+  ],
+  "all316_production_manifest_pins_unchanged": true,
+  "actual_target_and_fixture_byte_pins_unchanged": {
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "tests/unit/risk/test_collector.py": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+    "tests/unit/risk/test_engine_app.py": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c"
+  },
+  "same_exact_mutant_sha256": "8422f1c353e96d30753b5221742a461888a8e65bcdf65234c8b106b2d993eb02",
+  "original_origin": {
+    "task": "MV14b",
+    "id": "COLLECT-VENUES",
+    "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+    "sha256": "eab52916055ececb830f5cbfbb9d9782bc797f431addaa6fa414dc2e84e95818",
+    "row_index": 16
+  },
+  "original_test_list_preserved": [
+    "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+    "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+  ],
+  "only_selected_original_second_node": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+  "test_function_ast_sha256": "74eed392bae3079e48a34d5b9239dc469fd498757864b0a1830e657548b743d0",
+  "native_fixture_validity": {
+    "_aggregate_world": "Existing aggregate_world fixture supplies Binance entry, connected Bybit holding BTC, and Binance/Bybit/AGGREGATE repository state slots; no new values or donors added.",
+    "_two_venues": "Both native venue readers answer their own account/market portions. No missing/invalid fixture input is introduced.",
+    "_scoped": "Existing RiskCollector receives the same repository, two venue sources, operating reader, FixedClock, terms, offline limits, guards, StageA and aggregate policy; aggregate_facts defaultsNone for this second test.",
+    "_preview": "Imported existing tests.unit.risk.test_engine_app._preview calls the real RiskEngine(repository,source).dry_run(intent), asserts dry_run/no reservation/no approval payloads and validates GateAnswer. It does not donate an approval."
+  },
+  "expected_native_contract": {
+    "line": 2303,
+    "assertion": "assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)",
+    "meaning": "A Binance BTC entry while Bybit already holds BTC must have the exact existing one-bet refusal; an unrelated ETH entry is approved; missing aggregate keys separately produce CALC_FAILURE. The observed mutant adds CALC_FAILURE to the exact BTC refusal, demonstrating collector aggregate-scope contract loss while safely refusing.",
+    "observed_saved_original_second_failure": {
+      "when": "call",
+      "exception_type": "AssertionError",
+      "actual_assertion": true,
+      "message": "assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)\n  \n  At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>\n  Left contains one more item: <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>\n  \n  Full diff:\n    (\n  +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,\n        <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,\n    )",
+      "trace_sha256": "5d6226ee703ad6697079a03363f89cc66cc00f29e79e70b7ac3623f3137a761f"
+    },
+    "claim_boundary": "Contract-reason kill, not an unsafe approval claim or donated old kill. A fresh standalone baseline/mutant/restored trial is still required."
+  },
+  "prior_mixed_trial_preserved": {
+    "bundle_sha256": "1640eb0122b8c22f66c30119934da260ba77c8e0e20cfa13e6d4d74c4779a618",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\results.json",
+    "result_sha256": "492771999d332111e50e3ffd188c7d2b46efea732047cdc0595cde74520c254b",
+    "row_id": "H4-MV14b-COLLECT-VENUES",
+    "raw_status": "INFRA",
+    "raw_credit": 0,
+    "log": "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.log",
+    "log_sha256": "2684e8646f91afe7cccccb29c3e8b6fab61039f98268dff5e92b0a9bb935a07c",
+    "proof": "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.imports.json",
+    "proof_sha256": "2ff097d02080a5926e0eb14e90ee6386ebb813cd274e4c99bf81c962a2717fe4",
+    "original_two_failures_preserved": true
+  },
+  "recheck_restored": true,
+  "policy": "Strict assertion-only candidate rule unchanged; no reinterpretation of the old mixed INFRA trial and no exception whitelist.",
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants_executed": 0,
+    "docker": 0,
+    "git": 0,
+    "source_or_handoff_edits": 0,
+    "new_credit": 0
+  },
+  "source_reading_note": "Cache AST reader initially assumed _preview was local; it is explicitly imported at collector.py66 from test_engine_app and was then inspected there. No project code executed.",
+  "next": "Root independently reviews/combines this one row with2C3 on CEF in one bounded native v2 pack. Do not rerun the old93."
+}

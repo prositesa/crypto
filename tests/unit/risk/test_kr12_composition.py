@@ -8,7 +8,12 @@ from fractions import Fraction
 import pytest
 
 from tests.unit.risk.engine_support import EngineCase, entry_case, management_case
-from tests.unit.risk.fakes import FakeOperatingReader, FixedClock, venue_sources_of
+from tests.unit.risk.fakes import (
+    FakeAccountReader,
+    FakeOperatingReader,
+    FixedClock,
+    venue_sources_of,
+)
 from tests.unit.risk.input_support import (
     make_account,
     make_pool,
@@ -575,3 +580,54 @@ def test_independent_stale_threshold_excludes_unknown_other_venue_equity(activat
     )
     with pytest.raises(ValueError, match="independent approval constraint"):
         _RawGates(case[0], inputs, case[2], case[5], scope)._settlement()
+
+
+def test_missing_other_connected_account_is_estimated_and_never_proves_total_loss() -> None:
+    case, scope = settlement_case(price="1", usd="200")
+    driver, repository, collector, mail, _ = native_driver(case, scope)
+    reader = collector._venues[VenueId.BINANCE].account  # noqa: SLF001 - offline native read port
+    assert isinstance(reader, FakeAccountReader)
+    reader.accounts = {}
+    publication = asyncio.run(driver.observe(case[1].book))
+    aggregate = next(s for s in publication.committed.states_after if s.scope.venue is None)
+    assert aggregate.ledger.estimated is True
+    assert aggregate.trip(TripKind.TOTAL_LOSS) is None
+    assert not any(
+        command.kind is KillCommand.FLATTEN
+        for transition in publication.transitions
+        for command in transition.commands
+    )
+    assert not mail.notices
+    assert repository.read(case[1].book) is not None
+
+
+@pytest.mark.parametrize("fault", ["raises", "malformed"])
+def test_no_kraken_collection_never_calls_an_irrelevant_unavailable_fx_port(
+    fault: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = entry_case()
+    aggregate = RiskState.start(
+        book=case[1].book,
+        scope=RiskScope.aggregate(),
+        equity=D(10_000),
+        durable=False,
+        now_ns=case[1].now_utc_ns,
+    )
+    scope = AggregateContext(
+        policy=agg_policy(), venues=(VenueId.BINANCE,), states=(case[3], aggregate)
+    )
+    _, repository, configured, _, fx = native_driver(case, scope)
+    calls: list[RiskBook] = []
+
+    def unavailable(book: RiskBook) -> object:
+        calls.append(book)
+        if fault == "raises":
+            raise RuntimeError("offline FX port unavailable")
+        return object()
+
+    monkeypatch.setattr(fx, "settlement", unavailable)
+    original = _collect(repository, _collector(repository, case), case[0])
+    observed = _collect(repository, configured, case[0])
+    assert calls == []
+    assert observed == original
+    assert observed.inputs.model_dump_json() == original.inputs.model_dump_json()

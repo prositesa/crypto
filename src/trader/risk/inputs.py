@@ -1551,7 +1551,9 @@ class RiskCollector:
         reservations = reservation_views(snapshot.ledger).views
         accounts = self._accounts(book, own)
         terms, guards = self._terms, self._guards
-        read = await self._read(book, _book_keys(accounts, reservations, intent.instrument_key))
+        read = await self._read(
+            book, _book_keys(accounts, reservations, intent.instrument_key), accounts
+        )
         scope = self._aggregate_scope(book, snapshot)
         fees = self._fee_model(book)
         virtual = guards.virtual or {}
@@ -1676,7 +1678,7 @@ class RiskCollector:
         snapshot = self._snapshot(book, expected)
         reservations = reservation_views(snapshot.ledger).views
         accounts = self._accounts(book, {})
-        read = await self._read(book, _book_keys(accounts, reservations, None))
+        read = await self._read(book, _book_keys(accounts, reservations, None), accounts)
         try:
             stage_a = producer(book)
         except NativeStageAUnavailable as exc:
@@ -1820,7 +1822,9 @@ class RiskCollector:
                 authorizations.append(authorization)
         return tuple(operating), tuple(activations), tuple(authorizations)
 
-    async def _read(self, book: RiskBook, keys: tuple[InstrumentKey, ...]) -> _Read:
+    async def _read(
+        self, book: RiskBook, keys: tuple[InstrumentKey, ...], accounts: tuple[AccountState, ...]
+    ) -> _Read:
         live = book is RiskBook.LIVE
         operating, activations, authorizations = self._venue_facts(live)
         parts = [await self._instrument(key) for key in keys]
@@ -1829,7 +1833,14 @@ class RiskCollector:
         outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))
         source = self._authorization
         consent = source.live_authorization() if live and source is not None else None
-        settlement = self.settlement_view(book)
+        # Entry packets without an actual USD pool retain their old read dependencies.
+        # The separate settlement observer explicitly reads FX for no-key notices.
+        needs_fx = any(
+            account.venue_id is VenueId.KRAKEN
+            and any(pool.asset == "USD" for pool in account.pools)
+            for account in accounts
+        )
+        settlement = self.settlement_view(book) if needs_fx else None
         _require(
             _optional(global_facts, OperatingFacts)
             and _optional(quality, GlobalQuality)

@@ -1,0 +1,398 @@
+--- before/src/trader_domain/risk_replay.py
++++ after/src/trader_domain/risk_replay.py
+@@ -7,7 +7,7 @@
+ derived float is reconstructed by RiskMethod's factory and is never serialized.
+ 
+ The frozen v1 API represents its original legacy policy fields only. Configured
+-paper fee models require the explicit outer v2 model declaration and complete
++paper fee models and KR12 settlement operands require the explicit outer v2 declaration and complete
+ evaluation_policy(); the inner decision.policy remains a legacy projection.
+ 
+ A decision on an AGGREGATE scope (multi-venue task MV14b) stores the scope in the outer v2
+@@ -75,6 +75,7 @@
+ )
+ from trader_domain.risk_verdict import check_record
+ from trader_domain.risk_verify import verify_approval
++from trader_domain.settlement import SettlementLimits
+ from trader_domain.venue_liquidation import VenueMarginTerms
+ from trader_domain.venues import InstrumentKey
+ 
+@@ -486,6 +487,11 @@
+         record_at_utc_ns: int,
+     ) -> Self:
+         """Validate/store a complete entry context without computing statistics or a decision."""
++        if (
++            policy.settlement_limits is not None
++            or policy.settlement_total_loss_fraction is not None
++        ):
++            raise ValueError("v1 cannot store configured settlement policy; use v2")
+         payload = _Payload.model_validate(
+             plain_object(
+                 {
+@@ -578,6 +584,12 @@
+     paper_fee_model: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
+     aggregate: JsonObject | None = Field(default=None, exclude_if=lambda value: value is None)
+     aggregate_states: tuple[RiskState, ...] | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    settlement_limits: SettlementLimits | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
+ 
+@@ -724,7 +736,7 @@
+             limits,
+             pre_state,
+             derived,
+-            policy,
++            replace(policy, settlement_limits=None, settlement_total_loss_fraction=None),
+             record_prev_hash=record_prev_hash,
+             record_at_utc_ns=record_at_utc_ns,
+         )
+@@ -751,6 +763,8 @@
+                     "paper_fee_model": _v2_paper_fee_model(policy),
+                     "aggregate": None if aggregate is None else aggregate.to_record(),
+                     "aggregate_states": None if aggregate is None else aggregate.states,
++                    "settlement_limits": policy.settlement_limits,
++                    "settlement_total_loss_fraction": policy.settlement_total_loss_fraction,
+                 }
+             )
+         )
+@@ -776,7 +790,11 @@
+ 
+     def evaluation_policy(self) -> EvaluationPolicy:
+         """Restore complete v2 math operands; this grants no native source custody."""
+-        policy = self.payload.decision.policy.restore()
++        policy = replace(
++            self.payload.decision.policy.restore(),
++            settlement_limits=self.payload.settlement_limits,
++            settlement_total_loss_fraction=self.payload.settlement_total_loss_fraction,
++        )
+         if self.payload.paper_fee_model is None:
+             return policy
+         selected, at = paper_fee_model_from_record(self.payload.paper_fee_model)
+--- before/tests/unit/risk/test_inputs.py
++++ after/tests/unit/risk/test_inputs.py
+@@ -1025,11 +1025,13 @@
+     {
+         ("AccountModes", "unified_wallet"),
+         ("AccountModes", "pnl_usd_symbols"),
++        ("AccountState", "settlement_pool"),
+         ("RiskInputs", "settlement"),
+         ("RiskInputs", "basis"),
++        ("RiskInputs", "settlement_history"),
+     }
+ )
+-"""KR1's exact legacy-byte exceptions: absent means UNKNOWN and is omitted, never a safe value."""
++"""KR1/KR12's exact legacy-byte exceptions: absent is UNKNOWN and omitted, never a safe value."""
+ 
+ 
+ def test_no_input_field_has_a_default_or_a_float() -> None:
+--- before/tests/unit/risk/test_r10_replay_context.py
++++ after/tests/unit/risk/test_r10_replay_context.py
+@@ -105,8 +105,13 @@
+     stored_policy_fields = {
+         aliases.get(name, name) for name in type(stored.payload.policy).model_fields
+     }
+-    # Configured fee metadata belongs only to V2's outer payload; V1 stays frozen.
+-    v2_only_fields = {"paper_fee_selection", "paper_fee_effective_at_utc_ns"}
++    # Configured fee/settlement metadata belongs to V2; V1 rejects unsupported settlement policy.
++    v2_only_fields = {
++        "paper_fee_selection",
++        "paper_fee_effective_at_utc_ns",
++        "settlement_limits",
++        "settlement_total_loss_fraction",
++    }
+     assert stored_policy_fields.isdisjoint(v2_only_fields)
+     assert stored_policy_fields | v2_only_fields == {
+         field.name for field in fields(EvaluationPolicy)
+--- before/tests/unit/risk/test_r11_context_v2.py
++++ after/tests/unit/risk/test_r11_context_v2.py
+@@ -15,6 +15,8 @@
+ 
+ from tests.unit.risk.engine_support import management_case
+ from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
++from tests.unit.risk.test_kr12_aggregate import LIMITS
++from tests.unit.risk.test_kr12_composition import settlement_case
+ from trader_domain import risk_replay
+ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
+ from trader_domain.contract_family import ContractFamily
+@@ -28,7 +30,7 @@
+     content_hash,
+     plain_object,
+ )
+-from trader_domain.risk_replay import DecisionContextV2
++from trader_domain.risk_replay import DecisionContext, DecisionContextV2
+ from trader_domain.risk_verdict import VerdictDecision
+ from trader_domain.risk_verify import verify_approval
+ 
+@@ -123,6 +125,22 @@
+             name = node.targets[0].id
+         else:
+             continue
++        if name == "DecisionContext":
++            assert isinstance(node, ast.ClassDef)
++            capture = next(
++                item
++                for item in node.body
++                if isinstance(item, ast.FunctionDef) and item.name == "capture"
++            )
++            # The only V1 change is explicit refusal of policy the frozen schema cannot retain.
++            guard = ast.parse(
++                "if policy.settlement_limits is not None "
++                "or policy.settlement_total_loss_fraction is not None:\n"
++                '    raise ValueError("v1 cannot store configured settlement policy; use v2")'
++            ).body[0]
++            assert ast.get_docstring(capture) is not None
++            assert ast.dump(capture.body[1]) == ast.dump(guard)
++            del capture.body[1]
+         if name in _V1_NAMES:
+             nodes[name] = hashlib.sha256(ast.dump(node).encode()).hexdigest()
+     assert set(nodes) == set(_V1_NAMES)
+@@ -630,3 +648,156 @@
+     for item in proof["imports"].values():
+         assert item["runtime_code_equal_fresh_source"]
+         assert item["source_sha256"] == hashlib.sha256(Path(item["path"]).read_bytes()).hexdigest()
++
++
++def _settlement_policy_case(fields: str = "both") -> FamilyCase:
++    case = _case()
++    return (
++        *case[:5],
++        replace(
++            case[5],
++            settlement_limits=None if fields == "fraction" else LIMITS,
++            settlement_total_loss_fraction=None if fields == "limits" else D(".4"),
++        ),
++    )
++
++
++def test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes() -> None:
++    # Captured once from source SHA03bd62e8 before the repair; not generated by this producer.
++    case = _case()
++    v1 = DecisionContext.capture(
++        *case, record_prev_hash=GENESIS_HASH, record_at_utc_ns=case[1].now_utc_ns
++    )
++    v2 = _capture(case)
++    assert v1.context_hash == "1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c"
++    assert v2.context_hash == "3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7"
++    assert (
++        hashlib.sha256(v1.to_bytes()).hexdigest()
++        == "7401b7cddd82f601f167de8dfbe80bef7df45bf5bd1f51580062fa27e0c5df90"
++    )
++    assert (
++        hashlib.sha256(v2.to_bytes()).hexdigest()
++        == "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65"
++    )
++    assert "settlement_limits" not in _document(v2)["payload"]
++    assert "settlement_total_loss_fraction" not in _document(v2)["payload"]
++
++
++@pytest.mark.parametrize("fields", ["limits", "fraction", "both"])
++def test_v1_explicitly_refuses_settlement_policy_it_cannot_store(fields: str) -> None:
++    case = _settlement_policy_case(fields)
++    with pytest.raises(ValueError, match="v1 cannot store configured settlement policy; use v2"):
++        DecisionContext.capture(
++            *case, record_prev_hash=GENESIS_HASH, record_at_utc_ns=case[1].now_utc_ns
++        )
++
++
++@pytest.mark.parametrize("fields", ["limits", "fraction", "both"])
++def test_v2_restores_each_independently_optional_settlement_policy_operand(fields: str) -> None:
++    case = _settlement_policy_case(fields)
++    context = _capture(case)
++    original = case[5]
++    restored = DecisionContextV2.from_bytes(
++        context.to_bytes(), expected_context_hash=context.context_hash
++    )
++    assert restored.evaluation_policy() == original
++    assert restored.evaluation_policy().policy_hash == original.policy_hash
++    assert restored.payload.paper_fee_model is None
++    legacy = restored.payload.decision.policy.restore()
++    assert legacy.settlement_limits is None
++    assert legacy.settlement_total_loss_fraction is None
++    assert legacy.policy_hash != original.policy_hash
++    document = _document(restored)["payload"]
++    assert ("settlement_limits" in document) is (fields != "fraction")
++    assert ("settlement_total_loss_fraction" in document) is (fields != "limits")
++    replayed = restored.replay(
++        expected_context_hash=context.context_hash,
++        expected_release_sha256=_RELEASE,
++        expected_record_bytes=context.cited_record().to_json().encode("ascii"),
++    )
++    assert canonical_json(replayed.answer) == canonical_json(evaluate(*case))
++
++
++def test_actual_mixed_usd_pool_context_replays_the_complete_independently_verified_answer() -> None:
++    case, aggregate = settlement_case()
++    expected = evaluate(*case, aggregate=aggregate)
++    assert expected.approval is not None
++    assert verify_approval(*case, expected, aggregate=aggregate)
++    context = DecisionContextV2.capture(
++        *case,
++        original_ceiling=case[5].ceiling,
++        original_guard=case[5].guard,
++        expected_answer=expected,
++        release_sha256=_RELEASE,
++        record_prev_hash=GENESIS_HASH,
++        record_at_utc_ns=case[1].now_utc_ns,
++        aggregate=aggregate,
++    )
++    data = context.to_bytes()
++    restored = DecisionContextV2.from_bytes(data, expected_context_hash=context.context_hash)
++    assert restored.to_bytes() == data
++    assert restored.evaluation_policy() == case[5]
++    assert restored.evaluation_policy().policy_hash == case[5].policy_hash
++    assert restored.payload.aggregate_context() == aggregate
++    record = context.cited_record().to_json().encode("ascii")
++    replayed = restored.replay(
++        expected_context_hash=context.context_hash,
++        expected_release_sha256=_RELEASE,
++        expected_record_bytes=record,
++    )
++    assert canonical_json(replayed.answer) == canonical_json(expected)
++    assert replayed.record.to_json().encode("ascii") == record
++
++
++@pytest.mark.parametrize("change", ["drop-limits", "drop-fraction", "limits", "fraction"])
++def test_settlement_metadata_is_bound_by_external_hash_and_by_actual_replayed_answer(
++    change: str,
++) -> None:
++    context = _capture(_settlement_policy_case())
++    document = _document(context)
++    payload = document["payload"]
++    if change == "drop-limits":
++        payload.pop("settlement_limits")
++    elif change == "drop-fraction":
++        payload.pop("settlement_total_loss_fraction")
++    elif change == "limits":
++        payload["settlement_limits"]["max_usdt_usd_basis"] = "0.03"
++    else:
++        payload["settlement_total_loss_fraction"] = "0.3"
++    data, digest = _reseal(document)
++    with pytest.raises(ValueError, match="external context reference"):
++        DecisionContextV2.from_bytes(data, expected_context_hash=context.context_hash)
++    forged = DecisionContextV2.from_bytes(data, expected_context_hash=digest)
++    with pytest.raises(ValueError, match="complete answer"):
++        forged.cited_record()
++    with pytest.raises(ValueError, match="complete answer"):
++        forged.replay(
++            expected_context_hash=digest,
++            expected_release_sha256=_RELEASE,
++            expected_record_bytes=context.cited_record().to_json().encode("ascii"),
++        )
++
++
++@pytest.mark.parametrize("value", [True, 0, 1, 0.4, "0", "1", "NaN", "Infinity"])
++def test_stored_settlement_fraction_obeys_the_native_exact_finite_fraction_contract(
++    value: object,
++) -> None:
++    document = _document(_capture(_settlement_policy_case()))
++    document["payload"]["settlement_total_loss_fraction"] = value
++    with pytest.raises(ValidationError) as failure:
++        DecisionContextV2.model_validate(document)
++    assert any(
++        error["loc"][:2] == ("payload", "settlement_total_loss_fraction")
++        for error in failure.value.errors()
++    )
++
++
++def test_stored_settlement_limits_keep_the_existing_strict_typed_model_contract() -> None:
++    document = _document(_capture(_settlement_policy_case()))
++    document["payload"]["settlement_limits"]["unknown_source"] = True
++    with pytest.raises(ValidationError) as failure:
++        DecisionContextV2.model_validate(document)
++    assert any(
++        error["loc"] == ("payload", "settlement_limits", "unknown_source")
++        for error in failure.value.errors()
++    )
+--- before/tests/unit/risk/test_risk_aggregate.py
++++ after/tests/unit/risk/test_risk_aggregate.py
+@@ -1097,8 +1097,25 @@
+         "trader_domain.venues",
+     }
+ )
+-"""The project modules the layer may import: none of the sizing, cash, money or decision modules
+-(``risk_sizing``, ``risk_cash``, ``risk_money``, ``risk_evaluate``) and no other package."""
++"""The layer's original project modules; KR12's pure named imports are checked separately."""
++
++PURE_KR12_IMPORTS: Final = {
++    "trader_domain.risk_money": frozenset({"MONEY_QUANTUM"}),
++    "trader_domain.settlement": frozenset(
++        {
++            "BasisReading",
++            "FxRole",
++            "SettlementAsset",
++            "SettlementLimits",
++            "SettlementQuote",
++            "basis_state",
++            "fx_factor",
++            "quote_is_fresh",
++            "to_aggregate_unit",
++        }
++    ),
++}
++"""Only the quantum constant and typed KR1 conversion/state helpers (P4 AMENDMENT 10)."""
+ 
+ 
+ def _imports_of(tree: ast.Module) -> set[str]:
+@@ -1118,7 +1135,22 @@
+ 
+ def _forbidden_imports(source: str) -> set[str]:
+     """The project imports of ``source`` (``trader*`` or relative) outside the allowed modules."""
+-    project = {name for name in _imports_of(ast.parse(source)) if name.startswith(("trader", "."))}
++    project: set[str] = set()
++    for node in ast.walk(ast.parse(source)):
++        if not isinstance(node, ast.Import | ast.ImportFrom):
++            continue
++        if (
++            isinstance(node, ast.ImportFrom)
++            and node.level == 0
++            and node.module in PURE_KR12_IMPORTS
++            and all(
++                alias.name in PURE_KR12_IMPORTS[node.module] and alias.asname is None
++                for alias in node.names
++            )
++        ):
++            continue
++        tree = ast.Module(body=[node], type_ignores=[])
++        project.update(name for name in _imports_of(tree) if name.startswith(("trader", ".")))
+     return {
+         name
+         for name in project
+@@ -1154,3 +1186,33 @@
+     names = " ".join(layer.__all__).lower()
+     assert "size" not in names
+     assert "quantity" not in names
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "from trader_domain.risk_money import MONEY_QUANTUM",
++        "from trader_domain.settlement import to_aggregate_unit, FxRole",
++    ],
++)
++def test_kr12_only_allows_the_exact_pure_named_imports(source: str) -> None:
++    assert _forbidden_imports(source) == set()
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "import trader_domain.risk_money",
++        "import trader_domain.settlement",
++        "from trader_domain.risk_money import MONEY_QUANTUM, cost_to_open",
++        "from trader_domain.risk_money import cost_to_open",
++        "from trader_domain.settlement import to_aggregate_unit, anything_else",
++        "from trader_domain.settlement import *",
++        "from .settlement import to_aggregate_unit",
++        "from trader_domain.risk_money import MONEY_QUANTUM as cost_to_open",
++        "from trader_domain.risk_money import MONEY_QUANTUM\nimport trader_domain.risk_money",
++        "from trader_domain.settlement import FxRole\nimport trader_domain.settlement",
++    ],
++)
++def test_kr12_pure_imports_never_hide_money_or_foreign_module_imports(source: str) -> None:
++    assert _forbidden_imports(source)

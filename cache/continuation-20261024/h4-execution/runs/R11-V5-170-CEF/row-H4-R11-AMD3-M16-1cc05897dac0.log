@@ -1,0 +1,70 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved __
+
+    @given(entry=flawed_entries())
+>   def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+                   ^^^
+        entry: FlawedEntry,
+    ) -> None:
+
+tests/unit/risk/test_engine_gate_properties.py:795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entry = FlawedEntry(action='ENTER', side=<PositionDirection.LONG: 'LONG'>, book=<RiskBook.BACKTEST: 'BACKTEST'>, kind=<Authori..., flaw=Flaw(condition='missing', intent=(('authority_ref', None),), row=(), keys=None, margin_ns=None, guard_age_ns=0))
+
+    @given(entry=flawed_entries())
+    def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+        entry: FlawedEntry,
+    ) -> None:
+        """AMENDMENT 3 with AMD8 M2: an AI ENTER_LONG, ENTER_SHORT, ADD, REPLACE_ENTRY or widening
+        MOVE_PROTECTION on any book is REJECTED with exactly RISK.NO_BRAIN_AUTHORITY when its
+        authority is missing, malformed, absent from registered_authorities, expired (now, whatever
+        the age of the fresh guard facts, at or after valid_until minus the margin), out of scope or
+        registered for another scope (wider or narrower), or the lab's assumption on PAPER or LIVE. The
+        control with a valid registered authority is approved, and the user's own order (MANUAL, no
+        authority) over the same flawed registry and margin is exempt."""
+        event(entry.flaw.condition)
+        control = ai_entry(entry.action, entry.side, entry.book, entry.kind)
+        approved = decide(*control)
+        assert approved.verdict.decision in APPROVALS, approved.verdict.reason_codes
+        assert (approved.approval or approved.protection_approval) is not None
+        case = flawed(control, entry.flaw)
+        intent = case[0]
+        if entry.flaw.condition == "malformed":
+            assert intent.authority_ref is not None
+            assert not (
+                intent.authority_ref.startswith(PREFIX[entry.kind])
+                and WELL_FORMED.fullmatch(intent.authority_ref) is not None
+            )
+        answer = decide(*case)
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+        assert answer.approval is None
+        assert answer.protection_approval is None
+        assert answer.verdict.reservation_id is None
+        # The user's own order carries no authority (an approval refuses a MANUAL one that does).
+        manual = intent.model_copy(
+            update={"origin": IntentOrigin.MANUAL, **dict.fromkeys(AUTHORITY_FIELDS)}
+        )
+        exempt = decide(manual, *case[1:])
+>       assert exempt.verdict.decision in APPROVALS, exempt.verdict.reason_codes
+E       AssertionError: (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)
+E       assert <VerdictDecision.REJECTED: 'REJECTED'> in frozenset({<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>})
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='8970c034cc1c1f67752a154feb7731d31d6b512fcc8b8d8fdec126d8bf5d7172', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='fbd6b2753f8fbfd5c06599bad2b455221965ecb702092d0753ba09bda31bae65', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='8970c034cc1c1f67752a154feb7731d31d6b512fcc8b8d8fdec126d8bf5d7172', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='fbd6b2753f8fbfd5c06599bad2b455221965ecb702092d0753ba09bda31bae65', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_RXTH2NFC0ZH87YP781WFP03HGG', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='8970c034cc1c1f67752a154feb7731d31d6b512fcc8b8d8fdec126d8bf5d7172', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='fbd6b2753f8fbfd5c06599bad2b455221965ecb702092d0753ba09bda31bae65', gates=GateReport(codes=(), notes=('guard facts: BACKTEST', 'guard facts: BACKTEST (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E       Failing test case: test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+E           entry=FlawedEntry(action='ENTER',
+E            side=<PositionDirection.LONG: 'LONG'>,
+E            book=<RiskBook.BACKTEST: 'BACKTEST'>,
+E            kind=<AuthorityKind.PLAN: 'PLAN'>,
+E            flaw=Flaw('missing', intent=tuple(((name, None) for name in ('authority_ref',))))),  # or any other generated value
+E       )
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQBBAEEAQQFBAA==') as a decorator on your test function
+
+tests/unit/risk/test_engine_gate_properties.py:830: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved
+1 failed in 18.06s

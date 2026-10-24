@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.545" timestamp="2026-10-24T09:00:13.807585+00:00" hostname="7e09935a010c"><testcase classname="tests.unit.risk.test_guard_selection" name="test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]" time="0.014"><failure message="AssertionError: assert &lt;enum 'RiskCode'&gt; is RiskLimitSet&#10; +  where &lt;enum 'RiskCode'&gt; = type(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;)">leverage = 1, effective = 1
+families = {&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 1, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: ...ntractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 1, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 1, ...}
+gross = Decimal('0.60'), net = Decimal('0.60')
+
+    @pytest.mark.parametrize(
+        ("leverage", "effective", "families", "gross", "net"),
+        [
+            (50, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (5, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (4, 4, _leverage_of(4, 4, 3, 3, 3), D("1.5"), D("1.0")),
+            (3, 3, _leverage_of(3, 3, 3, 3, 3), D("1.5"), D("1.0")),
+            (2, 2, _leverage_of(2, 2, 2, 2, 2), D("1.20"), D("1.0")),
+            (1, 1, _leverage_of(1, 1, 1, 1, 1), D("0.60"), D("0.60")),
+        ],
+        ids=["50", "5", "4", "3", "2", "1"],
+    )
+    def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(
+        leverage: int,
+        effective: int,
+        families: dict[ContractFamily, int],
+        gross: Decimal,
+        net: Decimal,
+    ) -&gt; None:
+        """His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound
+        (gross 1.5 &lt;= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.
+        Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes
+        min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what
+        the margin budget lets that leverage use. The LIVE entry is still APPROVED within it."""
+        intent, inputs, offline, state, derived, policy = _live()
+        assert policy.ceiling is not None
+        view = replace(
+            policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}
+        )
+        live = StaticGuard(view=view, snapshot=policy.guard)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+        )
+        limits = assemble_limits(LIVE, offline, selection, state)
+&gt;       assert type(limits) is RiskLimitSet
+E       AssertionError: assert &lt;enum 'RiskCode'&gt; is RiskLimitSet
+E        +  where &lt;enum 'RiskCode'&gt; = type(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;)
+
+tests/unit/risk/test_guard_selection.py:943: AssertionError</failure></testcase></testsuite></testsuites>

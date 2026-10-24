@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="2.686" timestamp="2026-10-24T09:00:18.641171+00:00" hostname="7e09935a010c"><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[none]" time="0.017"><failure message="AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]&#10;  &#10;  Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')&#10;  &#10;  Full diff:&#10;    [&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='ETHUSDT',&#10;        ),&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='SOLUSDT',&#10;        ),&#10;  -     InstrumentKey(&#10;  -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -         symbol='XRPUSDT',&#10;  -     ),&#10;    ]">spies = Spies(calls=[]), configured = 'none'
+
+    @pytest.mark.parametrize("configured", ["none", "other"])
+    def test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry(
+        spies: Spies, configured: str
+    ) -&gt; None:
+        """Every instrument of the book is read without a candidate, guard or limits, and the book
+        terms carry the statistics of the book's own Stage A graph: its stress moves (0.25) and its
+        clusters at the method's cluster_rho (ETH with SOL), with the configured ages. The
+        configured statistics (none, as the composition root configures them, or other ones) are
+        never returned; an entry collected over the same graph carries the same book terms."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        base = case[5].book_terms
+        statistics = replace(base, stress_moves={}, clusters=())
+        if configured == "other":
+            everything = (("BTC", "ETH", "SOL", "XRP"),)
+            statistics = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D(".9")))
+            statistics = replace(statistics, clusters=everything)
+        graph = _book_graph(case)
+        clock = FixedClock((NOW_UTC_NS,))
+        entry = FixedStageA(
+            derived=graph,
+            mappings=case[1].coin_mappings,
+            method=case[5].method,
+            now_utc_ns=case[1].now_utc_ns,
+        )
+        stage = _book_stage_a(case, derived=graph)
+        collector = _collector(
+            repository,
+            case,
+            clock=clock,
+            stage_a=entry,
+            terms=_terms(replace(case[5], book_terms=statistics)),
+            book_stage_a=stage,
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        inputs, terms = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+        assert terms == BookTerms(
+            max_account_age_ns=base.max_account_age_ns,
+            max_price_age_ns=base.max_price_age_ns,
+            stress_moves=dict.fromkeys(base.stress_moves, D(".25")),
+            clusters=(("BTC",), ("ETH", "SOL"), ("XRP",)),
+        )
+        assert len(terms.stress_moves) == 8  # BTC, ETH, SOL and XRP, each side
+&gt;       assert sorted(row.key for row in inputs.markets) == [ETH, SOL, XRP]
+E       AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]
+E         
+E         Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')
+E         
+E         Full diff:
+E           [
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='ETHUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='SOLUSDT',
+E               ),
+E         -     InstrumentKey(
+E         -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E         -         symbol='XRPUSDT',
+E         -     ),
+E           ]
+
+tests/unit/risk/test_collector.py:1754: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[other]" time="0.015"><failure message="AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]&#10;  &#10;  Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')&#10;  &#10;  Full diff:&#10;    [&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='ETHUSDT',&#10;        ),&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='SOLUSDT',&#10;        ),&#10;  -     InstrumentKey(&#10;  -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -         symbol='XRPUSDT',&#10;  -     ),&#10;    ]">spies = Spies(calls=[]), configured = 'other'
+
+    @pytest.mark.parametrize("configured", ["none", "other"])
+    def test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry(
+        spies: Spies, configured: str
+    ) -&gt; None:
+        """Every instrument of the book is read without a candidate, guard or limits, and the book
+        terms carry the statistics of the book's own Stage A graph: its stress moves (0.25) and its
+        clusters at the method's cluster_rho (ETH with SOL), with the configured ages. The
+        configured statistics (none, as the composition root configures them, or other ones) are
+        never returned; an entry collected over the same graph carries the same book terms."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        base = case[5].book_terms
+        statistics = replace(base, stress_moves={}, clusters=())
+        if configured == "other":
+            everything = (("BTC", "ETH", "SOL", "XRP"),)
+            statistics = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D(".9")))
+            statistics = replace(statistics, clusters=everything)
+        graph = _book_graph(case)
+        clock = FixedClock((NOW_UTC_NS,))
+        entry = FixedStageA(
+            derived=graph,
+            mappings=case[1].coin_mappings,
+            method=case[5].method,
+            now_utc_ns=case[1].now_utc_ns,
+        )
+        stage = _book_stage_a(case, derived=graph)
+        collector = _collector(
+            repository,
+            case,
+            clock=clock,
+            stage_a=entry,
+            terms=_terms(replace(case[5], book_terms=statistics)),
+            book_stage_a=stage,
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        inputs, terms = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+        assert terms == BookTerms(
+            max_account_age_ns=base.max_account_age_ns,
+            max_price_age_ns=base.max_price_age_ns,
+            stress_moves=dict.fromkeys(base.stress_moves, D(".25")),
+            clusters=(("BTC",), ("ETH", "SOL"), ("XRP",)),
+        )
+        assert len(terms.stress_moves) == 8  # BTC, ETH, SOL and XRP, each side
+&gt;       assert sorted(row.key for row in inputs.markets) == [ETH, SOL, XRP]
+E       AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]
+E         
+E         Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')
+E         
+E         Full diff:
+E           [
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='ETHUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='SOLUSDT',
+E               ),
+E         -     InstrumentKey(
+E         -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E         -         symbol='XRPUSDT',
+E         -     ),
+E           ]
+
+tests/unit/risk/test_collector.py:1754: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports" time="0.014"><failure message="AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]&#10;  &#10;  Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')&#10;  &#10;  Full diff:&#10;    [&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='BTCUSDT',&#10;        ),&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='ETHUSDT',&#10;        ),&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='SOLUSDT',&#10;        ),&#10;  -     InstrumentKey(&#10;  -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -         symbol='XRPUSDT',&#10;  -     ),&#10;    ]">def test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports() -&gt; None:
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        sources = venue_sources_of(case[1], BINANCE, case[5].funding)
+        collector = _collector(repository, case, venues={BINANCE: sources})
+        packet = _collect(repository, collector, case[0])
+        candidate = case[0].instrument_key
+        keys = sorted({candidate, ETH, SOL, XRP})
+        quotes = sources.quotes
+        assert isinstance(quotes, FakeQuoteReader)
+&gt;       assert quotes.asked == keys
+E       AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]
+E         
+E         Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')
+E         
+E         Full diff:
+E           [
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='BTCUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='ETHUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='SOLUSDT',
+E               ),
+E         -     InstrumentKey(
+E         -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E         -         symbol='XRPUSDT',
+E         -     ),
+E           ]
+
+tests/unit/risk/test_collector.py:643: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]",
+   "kind": "failed",
+   "fingerprint": "d4231ae7783a5724c74e021e7f455c6e56226d1f1f2c2f14e735112ea3dfe161",
+   "lines": [
+    "E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet",
+    "E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2]",
+   "kind": "failed",
+   "fingerprint": "d4231ae7783a5724c74e021e7f455c6e56226d1f1f2c2f14e735112ea3dfe161",
+   "lines": [
+    "E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet",
+    "E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

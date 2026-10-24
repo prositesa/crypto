@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.476" timestamp="2026-10-24T09:00:25.399901+00:00" hostname="7e09935a010c"><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book" time="0.021"><failure message="AssertionError: assert ['depth', 'depth', 'depth', 'book-stage-a', 'pin', 'depth', 'depth', 'depth', 'book-stage-a', 'pin'] == ['depth', 'depth', 'depth', 'book-stage-a', 'pin']&#10;  &#10;  Left contains 5 more items, first extra item: 'depth'&#10;  &#10;  Full diff:&#10;    [&#10;        'depth',&#10;        'depth',&#10;        'depth',&#10;        'book-stage-a',&#10;        'pin',&#10;  +     'depth',&#10;  +     'depth',&#10;  +     'depth',&#10;  +     'book-stage-a',&#10;  +     'pin',&#10;    ]">def test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book() -&gt; None:
+        """The statistics are read after the awaited depth read of each book instrument with a
+        quote (ETH, SOL, XRP), and their own owned-clock reading pins the moment, as on an entry:
+        the decision clock is not read. A stamp the book has moved past is refused before any
+        read."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        log: list[str] = []
+        later = NOW_UTC_NS + 1_000_000_000
+        clock = FixedClock((NOW_UTC_NS,))
+        stage = _book_stage_a(case, log=log, clock=LoggedClock(log, (later,)))
+        collector = _collector(
+            repository, case, venues={BINANCE: _logged(case, log)}, clock=clock, book_stage_a=stage
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        inputs, _terms_of_book = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+        read = ["depth", "depth", "depth", "book-stage-a", "pin"]
+        assert log == read
+        assert (inputs.now_utc_ns, clock.reads) == (later, 0)
+        stamp = snapshot.stamp
+        moved = AdmissionStamp(RiskBook.PAPER, stamp.revision + 1, stamp.audit_head)
+        with pytest.raises(CollectorUnavailable, match="moved"):
+            asyncio.run(collector.collect_book(RiskBook.PAPER, moved))
+&gt;       assert log == read
+E       AssertionError: assert ['depth', 'depth', 'depth', 'book-stage-a', 'pin', 'depth', 'depth', 'depth', 'book-stage-a', 'pin'] == ['depth', 'depth', 'depth', 'book-stage-a', 'pin']
+E         
+E         Left contains 5 more items, first extra item: 'depth'
+E         
+E         Full diff:
+E           [
+E               'depth',
+E               'depth',
+E               'depth',
+E               'book-stage-a',
+E               'pin',
+E         +     'depth',
+E         +     'depth',
+E         +     'depth',
+E         +     'book-stage-a',
+E         +     'pin',
+E           ]
+
+tests/unit/risk/test_collector.py:1795: AssertionError</failure></testcase></testsuite></testsuites>

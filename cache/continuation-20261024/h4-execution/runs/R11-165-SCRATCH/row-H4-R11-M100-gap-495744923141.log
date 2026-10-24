@@ -1,0 +1,150 @@
+.F..F......F....F                                                        [100%]
+=================================== FAILURES ===================================
+________ test_p9_each_fence_term_binds_an_approval_at_its_edge[g7-gap] _________
+
+draw = FenceDraw(book=<RiskBook.PAPER: 'PAPER'>, entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>...cimal('0.02'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G7', code = <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -> None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+>       assert approval is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_limit_properties.py:1705: AssertionError
+______ test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-margin] _______
+
+draw = FenceDraw(book=<RiskBook.PAPER: 'PAPER'>, entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>...Decimal('0.1'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=3, fast=False, reservation=None, held=None)
+term = 'G9g', code = <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -> None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+>       assert approval is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_limit_properties.py:1705: AssertionError
+_____ test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-reserved] ______
+
+draw = FenceDraw(book=<RiskBook.PAPER: 'PAPER'>, entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>..., reservation=ReservationDraw(quantity=Decimal('2'), stop=Decimal('0.01'), margin_pct=25, dispatched=False), held=None)
+term = 'G9g', code = <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -> None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+>       assert approval is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_limit_properties.py:1705: AssertionError
+______________ test_p9_every_approval_lies_inside_the_guard_fence ______________
+
+    @given(draw=fence_draws())
+>   @example(draw=_P9_QUIET)
+                   ^^^
+
+tests/unit/risk/test_engine_limit_properties.py:1662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+draw = FenceDraw(book=<RiskBook.PAPER: 'PAPER'>, entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>...Decimal('0.1'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=3, fast=False, reservation=None, held=None)
+
+    @given(draw=fence_draws())
+    @example(draw=_P9_QUIET)
+    @example(draw=_P9_FULL)
+    @example(draw=_P9_PAIR_FULL)
+    @example(draw=_P9_CANARY_FULL)
+    @example(draw=_P9_PAUSED)
+    @example(draw=_P9_MARKET)
+    @example(draw=_P9_BINDING["g6-funding"][0])
+    @example(draw=_P9_BINDING["g7-gap"][0])
+    @example(draw=_P9_BINDING["g9-daily"][0])
+    @example(draw=_P9_BINDING["g9-reserved"][0])
+    @example(draw=_P9_BINDING["g9g-margin"][0])
+    @example(draw=_P9_BINDING["g10-fast"][0])
+    @example(draw=_P9_BINDING["g16-canary"][0])
+    @example(draw=_P9_BINDING["live-step"][0])
+    @example(draw=_P9_BINDING["live-total"][0])
+    @example(draw=_P9_BINDING["inverse-short"][0])
+    @example(draw=_P9_BINDING["inverse-long-coin-pool"][0])
+    @example(draw=_P9_BINDING["g6-reserved"][0])
+    @example(draw=_P9_BINDING["g9g-reserved"][0])
+    @example(draw=_P9_BINDING["add-held-leg"][0])
+    @example(draw=_P9_BINDING["add-live-increment"][0])
+    def test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+>       assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes
+E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE
+E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='36f708cd28d2529767bc633b9c989e9fac240ce3a0231e896cd0f15fdad47a27', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0c5ba0964cc705658e01dcdec2348d15449d442edf855bea399e57ad36c07584', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='36f708cd28d2529767bc633b9c989e9fac240ce3a0231e896cd0f15fdad47a27', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0c5ba0964cc705658e01dcdec2348d15449d442edf855bea399e57ad36c07584', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='36f708cd28d2529767bc633b9c989e9fac240ce3a0231e896cd0f15fdad47a27', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0c5ba0964cc705658e01dcdec2348d15449d442edf855bea399e57ad36c07584', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E       (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(
+E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,
+E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,
+E             side=<PositionDirection.LONG: 'LONG'>,
+E             price=Decimal('100'),
+E             offset_bp=0,
+E             stop=Decimal('0.01'),
+E             notional=Decimal('0.09'),
+E             predicted_rate=Decimal('0'),
+E             last_rate=Decimal('0')),
+E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),
+E             leverage=50,
+E             buffer=Decimal('3'),
+E             open_positions=10,
+E             fee=Decimal('0.0006'),
+E             slippage=Decimal('0.002'),
+E             m_min=Decimal('0.005'),
+E             gap_budget_on=True,
+E             max_slippage_bps=Decimal('20')),
+E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),
+E             daily=Decimal('0.2'),
+E             day_used=0,
+E             drawdown=Decimal('0.25'),
+E             peak_used=0,
+E             reference=165,
+E             fast=Decimal('0.1'),
+E             fast_used=0,
+E             step=Decimal('0.1'),
+E             pending=(),
+E             canary=None),
+E            fence_margin=Decimal('0.1'),
+E            m_eff_over_floor=Decimal('0'),
+E            guard_l_max=50,
+E            leverage_cap=3,
+E            fast=False,
+E            reservation=None,
+E            held=None),
+E       )
+
+tests/unit/risk/test_engine_limit_properties.py:1686: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g7-gap]
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-margin]
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-reserved]
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence
+4 failed, 13 passed in 9.26s

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace",
+   "kind": "failed",
+   "fingerprint": "9c2cacda527948660ddb58966e952f776755229a8f51f8281537805c18b19480",
+   "lines": [
+    "E       assert _Root(head='74894317bb6cab34f0519156151a5a271f8d6a453355ac41a698f9341a8cfa7b', books=mappingproxy({<RiskBook.SIMULATION: 'SIMULATION'>: _Book(revision=1, states=(RiskState(book=<RiskBook.SIMULATION: 'SIMULATION'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('",
+    "E        +  where _Root(head='74894317bb6cab34f0519156151a5a271f8d6a453355ac41a698f9341a8cfa7b', books=mappingproxy({<RiskBook.SIMULATION: 'SIMULATION'>: _Book(revision=1, states=(RiskState(book=<RiskBook.SIMULATION: 'SIMULATION'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decima",
+    "E        +    where _capture_root = <trader.risk.memory_store.MemoryRiskRepository object at 0x?>._capture_root",
+    "E        +      where <trader.risk.memory_store.MemoryRiskRepository object at 0x?> = Rig(world=World(intents=(TradeIntent(book=<RiskBook.SIMULATION: 'SIMULATION'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='CAUSDT', "
+   ]
+  }
+ ],
+ "skips": {}
+}

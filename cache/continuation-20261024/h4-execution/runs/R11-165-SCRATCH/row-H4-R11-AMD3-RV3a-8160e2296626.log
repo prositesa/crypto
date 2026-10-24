@@ -1,0 +1,398 @@
+F...........FFF...                                                       [100%]
+=================================== FAILURES ===================================
+_ test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved __
+
+    @given(entry=flawed_entries())
+>   def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+                   ^^^
+        entry: FlawedEntry,
+    ) -> None:
+
+tests/unit/risk/test_engine_gate_properties.py:795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entry = FlawedEntry(action='ENTER', side=<PositionDirection.LONG: 'LONG'>, book=<RiskBook.BACKTEST: 'BACKTEST'>, kind=<Authori...ymbols', ()), ('sides', (<AuthoritySide.LONG: 'LONG'>,)), ('symbols', ())), keys=None, margin_ns=None, guard_age_ns=0))
+
+    @given(entry=flawed_entries())
+    def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+        entry: FlawedEntry,
+    ) -> None:
+        """AMENDMENT 3 with AMD8 M2: an AI ENTER_LONG, ENTER_SHORT, ADD, REPLACE_ENTRY or widening
+        MOVE_PROTECTION on any book is REJECTED with exactly RISK.NO_BRAIN_AUTHORITY when its
+        authority is missing, malformed, absent from registered_authorities, expired (now, whatever
+        the age of the fresh guard facts, at or after valid_until minus the margin), out of scope or
+        registered for another scope (wider or narrower), or the lab's assumption on PAPER or LIVE. The
+        control with a valid registered authority is approved, and the user's own order (MANUAL, no
+        authority) over the same flawed registry and margin is exempt."""
+        event(entry.flaw.condition)
+        control = ai_entry(entry.action, entry.side, entry.book, entry.kind)
+        approved = decide(*control)
+        assert approved.verdict.decision in APPROVALS, approved.verdict.reason_codes
+        assert (approved.approval or approved.protection_approval) is not None
+        case = flawed(control, entry.flaw)
+        intent = case[0]
+        if entry.flaw.condition == "malformed":
+            assert intent.authority_ref is not None
+            assert not (
+                intent.authority_ref.startswith(PREFIX[entry.kind])
+                and WELL_FORMED.fullmatch(intent.authority_ref) is not None
+            )
+        answer = decide(*case)
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+E       Failing test case: test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+E           entry=FlawedEntry(action='ENTER',
+E            side=<PositionDirection.LONG: 'LONG'>,
+E            book=<RiskBook.BACKTEST: 'BACKTEST'>,
+E            kind=<AuthorityKind.PLAN: 'PLAN'>,
+E            flaw=scoped('intent symbols wider', symbols=(symbol, *names), sides=(side,), row=(('symbols', ()),))),
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /work/src/trader_domain/risk_verify.py:158
+E               /work/tests/unit/risk/test_engine_gate_properties.py:358
+E               /work/tests/unit/risk/test_engine_gate_properties.py:359
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEEQQBBAEEAQQpBAUEAQQA=') as a decorator on your test function
+
+tests/unit/risk/test_engine_gate_properties.py:821: AssertionError
+_ test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent symbols wider] _
+
+part = 'intent symbols wider'
+
+    @pytest.mark.parametrize("part", SCOPE_PARTS)
+    def test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover(part: str) -> None:
+        """AMENDMENT 3 and AMD8 M2: the symbol, side, family and venue must be inside the scope, and
+        the scope, side and kind must be the registered ones. Each part alone gives the golden
+        refusal; when the part is in the registered row, the same scope registered as written
+        approves."""
+        scope, row = SCOPE_PARTS[part]
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, scope=scope, row=row)
+>       _assert_refused(case, decide(*case))
+
+tests/unit/risk/test_engine_mutation_guards.py:687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _assert_refused(case: FamilyCase, answer: GateAnswer) -> None:
+        """``answer`` is exactly the golden refusal. Its identity and snapshot hashes are those of the
+        same entry approved under a registered authority valid for another hour."""
+        control = decide(*_authority_case(NOW_UTC_NS + HOUR_NS))
+        assert control.approval is not None
+        dump = answer.verdict.model_dump(mode="json")
+        approved = control.verdict.model_dump(mode="json")
+        snapshot = {name: dump.pop(name) for name in SNAPSHOT}
+        assert snapshot == {name: approved[name] for name in SNAPSHOT}
+        assert dump.pop("policy_hash") == case[5].policy_hash
+>       assert dump == NO_AUTHORITY_VERDICT
+E       AssertionError: assert {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}} == {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}}
+E         
+E         Common items:
+E         {'approved_notional_fraction': None,
+E          'approved_notional_usd': None,
+E          'approved_quantity': None,
+E          'binding_constraint': None,
+E          'binding_scope': None,
+E          'book': 'PAPER',
+E          'cvar_contribution_fraction': None,
+E          'decision': 'REJECTED',
+E          'dry_run': False,
+E          'effect': 'RISK_INCREASING',
+E          'effective_leverage': None,
+E          'engine_version': 'p4-r10',
+E          'gates': {'codes': [],
+E                    'notes': ['guard facts: PAPER',
+E                              'guard facts: PAPER (sbox unavailable)',
+E                              'market integrity: INACTIVE (explicit HUMAN policy)']},
+E          'limit_set_status': 'REGISTRY_DEFAULT',
+E          'liq_distance_fraction': None,
+E          'liq_price_estimate': None,
+E          'liq_required_fraction': None,
+E          'margin_asset': None,
+E          'margin_type': None,
+E          'max_loss_fraction': None,
+E          'reservation_id': None,
+E          'risk_reward_net': None,
+E          'utilization': [],
+E          'valid_until_utc_ns': None,
+E          'venue': 'USD_M',
+E          'worst_case_loss_r': None}
+E         Differing items:
+E         {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']}
+E         
+E         Full diff:
+E           {
+E               'book': 'PAPER',
+E               'venue': 'USD_M',
+E               'effect': 'RISK_INCREASING',
+E               'decision': 'REJECTED',
+E               'reason_codes': [
+E         -         'RISK.NO_BRAIN_AUTHORITY',
+E         +         'RISK.CALC_FAILURE',
+E               ],
+E               'binding_constraint': None,
+E               'approved_quantity': None,
+E               'approved_notional_usd': None,
+E               'approved_notional_fraction': None,
+E               'effective_leverage': None,
+E               'margin_type': None,
+E               'margin_asset': None,
+E               'max_loss_fraction': None,
+E               'worst_case_loss_r': None,
+E               'risk_reward_net': None,
+E               'liq_price_estimate': None,
+E               'liq_distance_fraction': None,
+E               'liq_required_fraction': None,
+E               'cvar_contribution_fraction': None,
+E               'utilization': [],
+E               'limit_set_status': 'REGISTRY_DEFAULT',
+E               'valid_until_utc_ns': None,
+E               'engine_version': 'p4-r10',
+E               'dry_run': False,
+E               'reservation_id': None,
+E               'binding_scope': None,
+E               'gates': {
+E                   'codes': [],
+E                   'notes': [
+E                       'guard facts: PAPER',
+E                       'guard facts: PAPER (sbox unavailable)',
+E                       'market integrity: INACTIVE (explicit HUMAN policy)',
+E                   ],
+E               },
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:557: AssertionError
+_ test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent cluster wider] _
+
+part = 'intent cluster wider'
+
+    @pytest.mark.parametrize("part", SCOPE_PARTS)
+    def test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover(part: str) -> None:
+        """AMENDMENT 3 and AMD8 M2: the symbol, side, family and venue must be inside the scope, and
+        the scope, side and kind must be the registered ones. Each part alone gives the golden
+        refusal; when the part is in the registered row, the same scope registered as written
+        approves."""
+        scope, row = SCOPE_PARTS[part]
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, scope=scope, row=row)
+>       _assert_refused(case, decide(*case))
+
+tests/unit/risk/test_engine_mutation_guards.py:687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _assert_refused(case: FamilyCase, answer: GateAnswer) -> None:
+        """``answer`` is exactly the golden refusal. Its identity and snapshot hashes are those of the
+        same entry approved under a registered authority valid for another hour."""
+        control = decide(*_authority_case(NOW_UTC_NS + HOUR_NS))
+        assert control.approval is not None
+        dump = answer.verdict.model_dump(mode="json")
+        approved = control.verdict.model_dump(mode="json")
+        snapshot = {name: dump.pop(name) for name in SNAPSHOT}
+        assert snapshot == {name: approved[name] for name in SNAPSHOT}
+        assert dump.pop("policy_hash") == case[5].policy_hash
+>       assert dump == NO_AUTHORITY_VERDICT
+E       AssertionError: assert {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}} == {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}}
+E         
+E         Common items:
+E         {'approved_notional_fraction': None,
+E          'approved_notional_usd': None,
+E          'approved_quantity': None,
+E          'binding_constraint': None,
+E          'binding_scope': None,
+E          'book': 'PAPER',
+E          'cvar_contribution_fraction': None,
+E          'decision': 'REJECTED',
+E          'dry_run': False,
+E          'effect': 'RISK_INCREASING',
+E          'effective_leverage': None,
+E          'engine_version': 'p4-r10',
+E          'gates': {'codes': [],
+E                    'notes': ['guard facts: PAPER',
+E                              'guard facts: PAPER (sbox unavailable)',
+E                              'market integrity: INACTIVE (explicit HUMAN policy)']},
+E          'limit_set_status': 'REGISTRY_DEFAULT',
+E          'liq_distance_fraction': None,
+E          'liq_price_estimate': None,
+E          'liq_required_fraction': None,
+E          'margin_asset': None,
+E          'margin_type': None,
+E          'max_loss_fraction': None,
+E          'reservation_id': None,
+E          'risk_reward_net': None,
+E          'utilization': [],
+E          'valid_until_utc_ns': None,
+E          'venue': 'USD_M',
+E          'worst_case_loss_r': None}
+E         Differing items:
+E         {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']}
+E         
+E         Full diff:
+E           {
+E               'book': 'PAPER',
+E               'venue': 'USD_M',
+E               'effect': 'RISK_INCREASING',
+E               'decision': 'REJECTED',
+E               'reason_codes': [
+E         -         'RISK.NO_BRAIN_AUTHORITY',
+E         +         'RISK.CALC_FAILURE',
+E               ],
+E               'binding_constraint': None,
+E               'approved_quantity': None,
+E               'approved_notional_usd': None,
+E               'approved_notional_fraction': None,
+E               'effective_leverage': None,
+E               'margin_type': None,
+E               'margin_asset': None,
+E               'max_loss_fraction': None,
+E               'worst_case_loss_r': None,
+E               'risk_reward_net': None,
+E               'liq_price_estimate': None,
+E               'liq_distance_fraction': None,
+E               'liq_required_fraction': None,
+E               'cvar_contribution_fraction': None,
+E               'utilization': [],
+E               'limit_set_status': 'REGISTRY_DEFAULT',
+E               'valid_until_utc_ns': None,
+E               'engine_version': 'p4-r10',
+E               'dry_run': False,
+E               'reservation_id': None,
+E               'binding_scope': None,
+E               'gates': {
+E                   'codes': [],
+E                   'notes': [
+E                       'guard facts: PAPER',
+E                       'guard facts: PAPER (sbox unavailable)',
+E                       'market integrity: INACTIVE (explicit HUMAN policy)',
+E                   ],
+E               },
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:557: AssertionError
+_ test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered symbols empty] _
+
+part = 'registered symbols empty'
+
+    @pytest.mark.parametrize("part", SCOPE_PARTS)
+    def test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover(part: str) -> None:
+        """AMENDMENT 3 and AMD8 M2: the symbol, side, family and venue must be inside the scope, and
+        the scope, side and kind must be the registered ones. Each part alone gives the golden
+        refusal; when the part is in the registered row, the same scope registered as written
+        approves."""
+        scope, row = SCOPE_PARTS[part]
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, scope=scope, row=row)
+>       _assert_refused(case, decide(*case))
+
+tests/unit/risk/test_engine_mutation_guards.py:687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _assert_refused(case: FamilyCase, answer: GateAnswer) -> None:
+        """``answer`` is exactly the golden refusal. Its identity and snapshot hashes are those of the
+        same entry approved under a registered authority valid for another hour."""
+        control = decide(*_authority_case(NOW_UTC_NS + HOUR_NS))
+        assert control.approval is not None
+        dump = answer.verdict.model_dump(mode="json")
+        approved = control.verdict.model_dump(mode="json")
+        snapshot = {name: dump.pop(name) for name in SNAPSHOT}
+        assert snapshot == {name: approved[name] for name in SNAPSHOT}
+        assert dump.pop("policy_hash") == case[5].policy_hash
+>       assert dump == NO_AUTHORITY_VERDICT
+E       AssertionError: assert {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}} == {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}}
+E         
+E         Common items:
+E         {'approved_notional_fraction': None,
+E          'approved_notional_usd': None,
+E          'approved_quantity': None,
+E          'binding_constraint': None,
+E          'binding_scope': None,
+E          'book': 'PAPER',
+E          'cvar_contribution_fraction': None,
+E          'decision': 'REJECTED',
+E          'dry_run': False,
+E          'effect': 'RISK_INCREASING',
+E          'effective_leverage': None,
+E          'engine_version': 'p4-r10',
+E          'gates': {'codes': [],
+E                    'notes': ['guard facts: PAPER',
+E                              'guard facts: PAPER (sbox unavailable)',
+E                              'market integrity: INACTIVE (explicit HUMAN policy)']},
+E          'limit_set_status': 'REGISTRY_DEFAULT',
+E          'liq_distance_fraction': None,
+E          'liq_price_estimate': None,
+E          'liq_required_fraction': None,
+E          'margin_asset': None,
+E          'margin_type': None,
+E          'max_loss_fraction': None,
+E          'reservation_id': None,
+E          'risk_reward_net': None,
+E          'utilization': [],
+E          'valid_until_utc_ns': None,
+E          'venue': 'USD_M',
+E          'worst_case_loss_r': None}
+E         Differing items:
+E         {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']}
+E         
+E         Full diff:
+E           {
+E               'book': 'PAPER',
+E               'venue': 'USD_M',
+E               'effect': 'RISK_INCREASING',
+E               'decision': 'REJECTED',
+E               'reason_codes': [
+E         -         'RISK.NO_BRAIN_AUTHORITY',
+E         +         'RISK.CALC_FAILURE',
+E               ],
+E               'binding_constraint': None,
+E               'approved_quantity': None,
+E               'approved_notional_usd': None,
+E               'approved_notional_fraction': None,
+E               'effective_leverage': None,
+E               'margin_type': None,
+E               'margin_asset': None,
+E               'max_loss_fraction': None,
+E               'worst_case_loss_r': None,
+E               'risk_reward_net': None,
+E               'liq_price_estimate': None,
+E               'liq_distance_fraction': None,
+E               'liq_required_fraction': None,
+E               'cvar_contribution_fraction': None,
+E               'utilization': [],
+E               'limit_set_status': 'REGISTRY_DEFAULT',
+E               'valid_until_utc_ns': None,
+E               'engine_version': 'p4-r10',
+E               'dry_run': False,
+E               'reservation_id': None,
+E               'binding_scope': None,
+E               'gates': {
+E                   'codes': [],
+E                   'notes': [
+E                       'guard facts: PAPER',
+E                       'guard facts: PAPER (sbox unavailable)',
+E                       'market integrity: INACTIVE (explicit HUMAN policy)',
+E                   ],
+E               },
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:557: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent symbols wider]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent cluster wider]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered symbols empty]
+4 failed, 14 passed in 31.83s

@@ -1,0 +1,77 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 14
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg]",
+   "kind": "failed",
+   "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+   "lines": [
+    "E       assert None is not None"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]",
+   "kind": "failed",
+   "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+   "lines": [
+    "E       assert None is not None"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+   "kind": "failed",
+   "fingerprint": "2ac3da3ea95cbfe3b0d9ac8f1e2e9e5467b6381b401f013810cf9e69d10197e5",
+   "lines": [
+    "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+    "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+    "E        +    where RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+    "E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+    "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+    "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+    "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+    "E             side=<PositionDirection.LONG: 'LONG'>,",
+    "E             price=Decimal('100'),",
+    "E             offset_bp=0,",
+    "E             stop=Decimal('0.01'),",
+    "E             notional=Decimal('0.09'),",
+    "E             predicted_rate=Decimal('0'),",
+    "E             last_rate=Decimal('0')),",
+    "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+    "E             leverage=50,",
+    "E             buffer=Decimal('3'),",
+    "E             open_positions=10,",
+    "E             fee=Decimal('0.0006'),",
+    "E             slippage=Decimal('0.002'),",
+    "E             m_min=Decimal('0.005'),",
+    "E             gap_budget_on=True,",
+    "E             max_slippage_bps=Decimal('20')),",
+    "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+    "E             daily=Decimal('0.2'),",
+    "E             day_used=0,",
+    "E             drawdown=Decimal('0.25'),",
+    "E             peak_used=0,",
+    "E             reference=50,",
+    "E             fast=Decimal('0.1'),",
+    "E             fast_used=0,",
+    "E             step=Decimal('0.001'),",
+    "E             pending=(),",
+    "E             canary=None),",
+    "E            fence_margin=Decimal('0.02'),",
+    "E            m_eff_over_floor=Decimal('0'),",
+    "E            guard_l_max=50,",
+    "E            leverage_cap=50,",
+    "E            fast=False,",
+    "E            reservation=None,",
+    "E            held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132)),",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -7,7 +7,7 @@ commit. History stays in git; this file says only what is true now.
 
 - التشغيل المعتمد كله على Linux في حاويات الراوتر؛ اللابتوب للتطوير والفحوص والمزامنة والتصفح فقط.
 - صُححت المواصفة والمعمارية ومراجع التشغيل والأمان والنشر، مع مراجعة مستقلة وحفظ الأصول؛ نُشر التصحيح ودُمج فعليًا عبر PR17 في main بعد المراجعة.
-- اعتماد CLI الفعلي على WindowsVault ما زال إصلاحًا تقنيًا مفتوحًا. مكونات خزنة Linux محفوظة قيد الدمج والفحص؛ لا ادعاء باكتمال التشغيل أو النشر.
+- اعتماد CLI الفعلي على WindowsVault قيد الإصلاح. نجحت حراسة العملية في11حالة Linux فعلية؛ بقي تركيب الخزنة والأوامر وفحص الأنواع وإزالة بقايا Windows، دون ادعاء اكتمال التشغيل أو النشر.
 - الرابعة مكتملة وPR9 مدموج. عمل الخامسة والسادسة وأدلته محفوظة؛ PR10 وPR14 ما زالا RED، دون إعادة الفحوص الناجحة.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
@@ -31,21 +31,25 @@ commit. History stays in git; this file says only what is true now.
   Source claims released by canonical sync88210 EXIT0 atb4e88a1a/up7/conflicts0. Existing reader/
   private-atomic kernels are reused; public5s flock/CRUD/init/rotation/prev+10backups/restore
   need their actual owner evidence. ROOT owns CLI/process_guard/integration planning; exact source
-  claims must precede that implementation. Historical SI3 candidate1429 is not CORE acceptance.
-- **ROOT exact5 functional metadata paths are now CLAIMED** on the board; source only
-  after successfulsync. Only authorized fileformat CRED row, AEAD/HKDF fences and
-  independent pins; generic scanner/unrelated grants unchanged. KR4 format12 remains
-  cached: the preimage guard refused a moving errors dependency before any source
-  write. Wait for coherent sealed owner4/errors ABI, then apply both components once.
+  claims/release are recorded below. Historical SI3 candidate1429 is not CORE acceptance.
+- **Functional metadata5 is frozen/cache-only and BLOCKED by independent source review.**
+  Candidateb2f21df8 adds external submodule names that the pinned import-linter rejects,
+  and its combined Binance fixture overlaps AR-SB-03. No source applied or native pass
+  claimed. KR4 proposes the smallest supported AST fence with independent negatives;
+  ROOT must claim/release any additional paths before changing that seam. Existing
+  Windows controls and generic scanner remain unchanged. Format12 remains cached until
+  coherent reviewed writerV2/errors pins; original b2f21df8 and rejected pins retained.
   Existing shared Claude memory was updated in place to aff67f14 after PR17.
 - **Actual CLI integration is now CLAIMED:** MV exact15 paths from proposalce3f2117,
-  ROOT exact2 process_guard/test_process_guard paths. Source AFTER successfulsync.
+  ROOT exact2 process_guard/test_process_guard paths, released by sync35244 EXIT0 at a5e16e3c.
   Both secret-capable composition branches must call guard_process before actual key
   intake/derive/generate/FileVault construction or operations. Existing eager package
   definition imports are not claimed pre-import hardened; preserve their current
   no-key import-time hygiene. Public market/risk stays cold with no Vault imports.
-  ROOT guard2 source11a79ddf/peerf20e665d is applied in the task worktree in this
-  checkpoint: Ruff/format GREEN, actual-worktree mypy and11 native cases PENDING.
+  ROOT guard2 source11a79ddf/peerf20e665d is applied: actual11 LinuxPASS on source
+  0ea3876f, all1281pins unchanged, raw067709bf, Python3.14.8. Ruff/format GREEN.
+  ActualWT mypy is RED solely on existing console.py78/79 (unreachable/msvcrt),
+  raw55356479; no guard diagnostic. MV owns the Linux console repair; rerun after it.
   Native FileVault/FileKeys plus one registered Masker, FIFO fd only/no env/no fallback;
   old argument/exit/zero-request/private-export controls preserved. Public writer3
   bounded review findings require minimal v2 repairs before application. FullL6/L7,
@@ -73,11 +77,11 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux CLI native vault integration | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | CLAIMED exact15 paths/proposalce3f2117/cli-and-guard-claims receipt. Source AFTER successfulsync; cache-only implementation may proceed. Lazy real Linux factory +7vault verbs +old controls; no Vault module on public market/risk routes, shared native masker, FIFO key intake/no env/no Windows fallback. No fullL6/backend/deployment acceptance. |
-| Linux process memory guard | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | SOURCE CHECKPOINT exact2 d0fb9498/de8aa832 in task worktree, source11a79ddf/independentpeerf20e665d CLOSED. Ruff/format GREEN; actualWT mypy/native11 PENDING. Native PR_SET_DUMPABLE0+GET/RLIMIT_CORE0/umask077, fixed refusal; all tests in children. Integration must guard before actual secret custody; eager package definition imports are not claimed hardened. No fullL6/CLI acceptance. |
-| Linux L6 functional scope and import contracts | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED exact5 scope.py/test_tripwires.py/tests-unit-boundary-test_scope_rule.py/pyproject.toml/contracts.py, listed functional-metadata-claims receipt. Source AFTER successfulsync: only authorized one-row fileformat CRED grant, AEAD/HKDF import fences and independent pins. Generic scanner/unrelated grants/financial rules/old Windows fences unchanged. |
+| Linux CLI native vault integration | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | ACTIVE exact15/proposalce3f2117, released sync35244 EXIT0. MV writes cache-only real Linux factory+7verbs+old controls; public market/risk Vault-cold. Shared native Masker/FIFO keys/noWindows fallback. Actualguard11PASS; claimed console must remove existing mypy78/79 failures. FullCLI/L6/backend/deployment acceptance OPEN. |
+| Linux process memory guard | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | BOUNDED NATIVE CLOSED: exact2 d0fb9498/de8aa832, source11a79ddf/peerf20e665d. Actual11 LinuxPASS on0ea3876f/all1281pins unchanged/raw067709bf/Python3.14.8. Ruff/format GREEN; actualWT mypy overallRED only oldconsole78/79/raw55356479, ownedMV. Guard before actual key custody; no fullCLI/L6 acceptance. |
+| Linux L6 functional scope and import contracts | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | BLOCKED CACHE5 b2f21df8, independently found unsupported external-submodule forbidden options and overlapping AR-SB03 fixture; no tracked source/native applied. Exact5 claims released by sync31337 EXIT0; new supported AST seam/additional path claims pending KR4 proposal. Preserve original candidate, oldWindows controls and generic scanner. |
 | Linux platform reference reconciliation | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded documentation correction in this commit: ROOT14final05018c31/independentpeer971fd1c9. Exact13docs plus one matching contract display literal; current Windows/noVPS/laptop/provider-kill statements corrected, original research/answers locally historical. No runtime code or financial/authentication policy changes. Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
-| Linux L6 public transaction owner (A3) | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE exact4 filevault.py/errors.py/test_file_vault_io.py/test_vault_states.py, b609e238 design/cached implementation under review. Claim released sync88210EXIT0. Reuse held authenticated reader/private atomic kernels; approved real5s Clock+25ms waits, authenticated generation restore, truthful postcommit states. FullCRUD/init/rotation/prev+10backup/restore/native acceptance remains OPEN. |
+| Linux L6 public transaction owner (A3) | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE exact4, v1 frozen6ce8641f/independent review d9227ba5+837e6ca1. Author handoff_audit prepares separate v2 for3 bounded findings: rotation reauthentication, closed invalid-input/ctor frames, MAXgeneration missing-delete no-op. No v1 mutation/no native acceptance; root waits for independent v2 review before applying with format12. |
 | Linux runtime import-contract guidance | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded metadata correction: pyproject4a8dfab9; parsed TOML identical except1name+3guidance strings; fixture AST identical except matching name. No module lists, settings, dependencies, grants or bans changed. Independentpeer971fd1c9; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
 | Linux L6 CORE format/key reuse (A3) | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | FROZEN exact12 candidate35623568;94mappedsource nodes and399assertions preserved, Ruff/format GREEN. ActualWT mypy/native0; no old1429 replay or fullL6 claim. ROOT applies reviewed pins with frozen errors dependency after docs publication. Released sync88210EXIT0; ownerkr4_review. |
 | Linux runtime secondary documentation | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | CLOSED bounded docs: SECURITYf3a899a5/DEPLOYMENTb387bc20/GLOSSARYf23e33fd from MVv3faad866a, ROOT reviewed corrections. Original DP header17lines and protectedGLfinancial/code/ID/tool sections exact; current Linux/A3/IPC/recovery target, retired Windows recipes historical. Backend/deployment OPEN; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |

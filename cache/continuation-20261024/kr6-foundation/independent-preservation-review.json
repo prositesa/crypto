@@ -1,0 +1,123 @@
+{
+  "status": "INDEPENDENT_KR6_COMMITTED_FIXTURE_PRESERVATION_REVIEW_CLOSED",
+  "created_utc": "2026-10-24T02:15:37.435810+00:00",
+  "head": "e9f7818680fb56806b11f4a89cfa9d5ca20d1659",
+  "ordinary_parent_commit_retained": "82d08ec3eaf294eab90245d78e1fb2c2bb6931f7",
+  "scope": "Five capturedfixtureblobs restoredasrawbytes; one narrowlyscoped attribute file; associatedHANDOFFpreservationcheckpoint. No production/testcodechange or duplicatechecks.",
+  "issues": [],
+  "fixtures": {
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": {
+      "git_commit_blob_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "working_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "original_cache_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "expected_manifest_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "bytes": 290,
+      "crlf_pairs": 9,
+      "all_bytes_equal": true
+    },
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": {
+      "git_commit_blob_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "working_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "original_cache_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "expected_manifest_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "bytes": 516,
+      "crlf_pairs": 19,
+      "all_bytes_equal": true
+    },
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": {
+      "git_commit_blob_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "working_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "original_cache_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "expected_manifest_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "bytes": 415,
+      "crlf_pairs": 13,
+      "all_bytes_equal": true
+    },
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": {
+      "git_commit_blob_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "working_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "original_cache_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "expected_manifest_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "bytes": 464,
+      "crlf_pairs": 19,
+      "all_bytes_equal": true
+    },
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": {
+      "git_commit_blob_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "working_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "original_cache_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "expected_manifest_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "bytes": 10624,
+      "crlf_pairs": 603,
+      "all_bytes_equal": true
+    }
+  },
+  "fixture_files": 5,
+  "total_fixture_bytes": 12309,
+  "committed_local_attribute": {
+    "path": "tests/unit/adapters/kraken/data/.gitattributes",
+    "git_blob_sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+    "local_sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+    "effective_rules": [
+      "error_candles_bad_resolution.json -text",
+      "error_funding_hist_not_perp.json -text",
+      "error_orderbook_unknown_symbol.json -text",
+      "error_unknown_path.json -text",
+      "ws_errors_and_book_sol.json -text"
+    ],
+    "effective_text_attribute_at_commit": {
+      "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": "unset",
+      "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": "unset",
+      "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": "unset",
+      "tests/unit/adapters/kraken/data/error_unknown_path.json": "unset",
+      "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": "unset"
+    },
+    "five_named_rules_only": true,
+    "no_wildcard_or_other_path_rule": true
+  },
+  "fix_commit_changed_paths": [
+    "docs/HANDOFF.md",
+    "tests/unit/adapters/kraken/data/.gitattributes",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json"
+  ],
+  "associated_metadata": {
+    "path": "docs/HANDOFF.md",
+    "diff_sha256": "9f8e361fb65063f766b5c972fea93ea84bfb80611d99b3e1e113f0a599c02abc",
+    "append_only_checkpoint": true,
+    "meaning": "Rootrecords caughtnormalization/historypreservation/reused117proof andnextnativecheck; no productlimit/testclaimchange."
+  },
+  "all11_previous_reviewed_blob_and_working_pins_match": {
+    "src/trader/adapters/kraken/outcomes.py": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+    "src/trader/adapters/kraken/budget.py": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+    "tests/unit/adapters/kraken/test_outcomes.py": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+    "tests/unit/adapters/kraken/test_budget.py": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+    "tests/unit/adapters/kraken/data/README.md": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+    "tests/unit/adapters/kraken/__init__.py": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1"
+  },
+  "previous_semantic_review_valid_for_code": true,
+  "test_executions": 0,
+  "source_test_document_git_mutations_by_reviewer": 0,
+  "read_only_git_commands": [
+    "rev-list --parents -n1 pinnedcommit",
+    "show pinnedcommit:path (binarycapture)",
+    "check-attr --source=pinnedcommit text --5paths",
+    "diff-tree --name-only pinnedcommit",
+    "diff parent commit -- docs/HANDOFF.md"
+  ],
+  "audit_scope_accounting_correction": "Initialcheckexpectedonly6fixture/attributepaths; actual7includesallowedrootHANDOFFcheckpoint. Independentlyreviewedappend-onlymetadata andrecorded, no testcaseexecution.",
+  "input_sha256": {
+    "git-byte-preservation.json": "521d991212a948d98411545d738b7c00d05540e5690c157bfd1de2a60c9c3557",
+    "fixture-manifest.json": "c22571e92bb46bdc5219f0a1b1d6a9c1c0c6a4eff60d06027b6a41ebca7ec0de",
+    "final-verification.json": "2ba14f0a2d38c810d21cbb8da15f350dba361b2e504c73b366304c2b7b7ca6ba",
+    "independent-review.json": "814b854e023e52f418cf8c2d175a4bdb02ec34220e372c73fda954fb65396fb2"
+  }
+}

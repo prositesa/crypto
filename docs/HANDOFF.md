@@ -167,6 +167,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / mv14c_review / win-naji: independent E1 IDs CLAIM.
+  User's explicit parallel-task direction: pure deterministic L0 ID foundation only, not formal
+  E1 start/acceptance; E0 correctedguardrails must integrate and verify before finalE1gate.
+  Existing E0 PR14 source/REDproof preserved; E1inventory22484f4f found NO existing E1 sourceclaim
+  or retainedcandidate under knownnames. Reuse H5-01 sixL0types +guard_wire GateEnvelope/
+  GateOutcome/GateRefusal +ContractVenue/VenueId +P1/P2; do not redefine or rebuild them.
+  New temporary reviewcopy .claude/worktrees/codex-p5-e1-vocabulary, branchcodex/p5-e1-vocabulary
+  from PR9/source97e via3bc1572ba (same1277nondocs), canonicalroot remainscache/sharedmemoryowner.
+  No cache/memory restore in reviewcopy. Exact3paths mv14c_review: src/trader_domain/exec_ids.py,
+  tests/unit/execution/__init__.py, tests/unit/execution/test_ids.py. No other relativepath edit.
+  Implement planned 32char deterministiccodec, DispatchKey/purpose/revision/attempt/slice,
+  ContractVenue segment+book binding,17coremintroles and3guardclassify-only; no entropy/clock/
+  financialwrites/providercalls or duplicate enums. Pin independentgoldenvectors/invalidcontrols.
+  Propertyfile/OP4/writeoutcomes/24codes/models/ports and fullE1 remain explicit follow-up on
+  SAME taskbranch; no claim of E1completion from IDs alone. Do not invent unresolvedP2facts.
+  Source only afterclaimcommit+syncsuccess. ROOT Git/docs/index; native only after coherentpin.
+  P4 pair75901/property94629 andE0repair/B6source+native remain disjoint and preserved.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: canonical decisions integrated into Phase4 PR9 docs only.
   Ordinary merge preserves both parents and ALL1277 other tracked mode/blob/path entries exact97e;
   current Kimi/Phase6 provider rows and four human decision blocks retained, natural-finish answer
@@ -8054,6 +8072,7 @@ also answers U-KR-4 and half of U-KR-1).
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Integrateda70bb5ec: KR12native84GREEN; R12native13GREEN; newKR1214terminalpeerpending. first991bounded. V1running; currentpublic/impact/V2/ARM/thorough/scope/report OPEN. |
+| P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/p5-e1-vocabulary | Exact3paths CLAIMED; source release aftersync. Reuse existingL0/GateWire/P1/P2; E0 integration/fullE1 verification pending, no financialwrites. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLAIMED exact5 paths in Now; real typed replay repair, exact input/import inventories. Sync before code. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLAIMED two KR12 strategy decorators in math/gate properties only; identical bounds/oracles, true10000 statistics; sync before edits. |
 | P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | CLAIMED exact3 paths in Now; pure SettlementPool type + inert package/MANIFEST row. Sync before code. |

@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap _
+
+    def test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap() -> None:
+        gross, leverage, margin = (
+            "risk.limits.max_gross_exposure_fraction",
+            "risk.limits.max_leverage",
+            "risk.limits.max_margin_fraction",
+        )
+        budget = {leverage: 5, margin: D("0.60")}
+        issues = check_consistency({gross: D("3.000000001"), **budget})
+>       assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, gross)]
+E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]
+E         
+E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,
+E         -         'risk.limits.max_gross_exposure_fraction',
+E         -     ),
+E         - ]
+
+tests/unit/config/test_risk_keys.py:632: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap
+1 failed in 0.61s

@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_a_fee_rebate_never_lowers_the_loss ____________________
+
+    def test_a_fee_rebate_never_lowers_the_loss() -> None:
+        def loss(entry_fee: str) -> Decimal:
+            return loss_per_unit(
+                side=LONG,
+                entry_price=Decimal(100),
+                stop_price=Decimal(95),
+                stop_slippage=Decimal(0),
+                costs=costs(entry_fee=entry_fee, exit_fee="0.0005"),
+                contract_size=None,
+            )
+    
+>       assert loss("-0.0001") == loss("0") == Decimal("5.0475")
+E       AssertionError: assert Decimal('5.0375') == Decimal('5.0475')
+E        +  where Decimal('5.0375') = <function test_a_fee_rebate_never_lowers_the_loss.<locals>.loss at 0x75d687a15170>('-0.0001')
+E        +  and   Decimal('5.0475') = <function test_a_fee_rebate_never_lowers_the_loss.<locals>.loss at 0x75d687a15170>('0')
+
+tests/unit/risk/test_risk_math_golden.py:1249: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss
+1 failed in 0.48s

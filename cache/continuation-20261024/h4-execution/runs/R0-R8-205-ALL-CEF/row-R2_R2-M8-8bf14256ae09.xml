@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.248" timestamp="2026-10-24T10:15:50.833995+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_records" name="test_a_hand_built_approval_with_a_wrong_hash_is_refused" time="0.003"><failure message="Failed: DID NOT RAISE RecordIntegrityError">def test_a_hand_built_approval_with_a_wrong_hash_is_refused() -&gt; None:
+        forged = ApprovedOrderIntent(**approval_fields(approval_hash=HASH_A))
+&gt;       with pytest.raises(RecordIntegrityError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_records.py:547: Failed</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_an_approval_changed_after_sealing_is_refused" time="0.002"><failure message="Failed: DID NOT RAISE RecordIntegrityError">def test_an_approval_changed_after_sealing_is_refused() -&gt; None:
+        approval = make_approval()
+        larger = approval.model_copy(update={"quantity": D("0.300")})
+&gt;       with pytest.raises(RecordIntegrityError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_records.py:556: Failed</failure></testcase></testsuite></testsuites>

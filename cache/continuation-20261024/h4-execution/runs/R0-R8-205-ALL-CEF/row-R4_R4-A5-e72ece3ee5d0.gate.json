@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line[NOTIONAL]",
+   "kind": "failed",
+   "fingerprint": "62ba713a9301a8eff0d31dda41957dde213184fa13b22d9311f0657a5fb949a0",
+   "lines": [
+    "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90406.9'), 0, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 0, 1)",
+    "E",
+    "E         At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,",
+    "E         -     None,",
+    "E         +     <LiquidationStatus.PRICE: 'PRICE'>,",
+    "E         +     Decimal('90406.9'),",
+    "E               0,",
+    "E               1,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

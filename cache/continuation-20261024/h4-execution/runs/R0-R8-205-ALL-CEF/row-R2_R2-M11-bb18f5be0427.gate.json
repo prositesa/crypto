@@ -1,0 +1,32 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+   "kind": "failed",
+   "fingerprint": "f06f35d7ff25ab4a4bb1874822b4734058711ee0906b53942d59f9434f02cca7",
+   "lines": [
+    "E       AssertionError: assert '2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e' == 'b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459'",
+    "E",
+    "E         - b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+    "E         + 2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status",
+   "kind": "failed",
+   "fingerprint": "e8e479d9dff25ebc4fd16450834026132b7a05465f7a77e08bf31b60ac554e38",
+   "lines": [
+    "E       AssertionError: assert 'a97a2262b1a999104fee6e58e175df02aaeef3a71529c04cae65e688ee324632' == '2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e'",
+    "E",
+    "E         - 2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e",
+    "E         + a97a2262b1a999104fee6e58e175df02aaeef3a71529c04cae65e688ee324632"
+   ]
+  }
+ ],
+ "skips": {}
+}

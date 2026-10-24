@@ -1,0 +1,31 @@
+..........F...........                                                   [100%]
+=================================== FAILURES ===================================
+_ test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule4-risk.limits.max_risk_per_trade_fraction4] _
+
+rule = 4, smaller = 'risk.limits.max_risk_per_trade_fraction'
+larger = 'risk.limits.family.coin_m_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize(("rule", "smaller", "larger"), ORDERINGS, ids=ORDERING_IDS)
+    def test_k6_each_ordering_gives_one_contradiction_naming_its_key(
+        rule: int, smaller: str, larger: str
+    ) -> None:
+        bound = PHASE_4_DEFAULTS[larger]
+        issues = check_consistency({smaller: _above(bound), larger: bound})
+>       assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]
+E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_risk_per_trade_fraction')]
+E         
+E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_risk_per_trade_fraction')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,
+E         -         'risk.limits.max_risk_per_trade_fraction',
+E         -     ),
+E         - ]
+
+tests/unit/config/test_risk_keys.py:617: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule4-risk.limits.max_risk_per_trade_fraction4]
+1 failed, 21 passed in 0.61s

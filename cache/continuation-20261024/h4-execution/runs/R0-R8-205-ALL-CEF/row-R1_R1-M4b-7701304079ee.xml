@@ -1,0 +1,1277 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="58" skipped="0" tests="58" time="2.036" timestamp="2026-10-24T10:15:43.014229+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_invalid_trip_count]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.ai_invalid_trip_count'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.ai_invalid_trip_count', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='5', vers...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_malformed_trip_count]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.ai_malformed_trip_count'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.ai_malformed_trip_count', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='3', ve...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_families]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.allowed_families'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.allowed_families', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='list[enum:ContractFamily]', val...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_margin_types]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.allowed_margin_types'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.allowed_margin_types', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='list[enum:MarginType]', val...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.controlled_live_capital_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.controlled_live_capital_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.controlled_live_capital_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.daily_loss_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.daily_loss_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.daily_loss_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0.02"...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_episodes]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.data_outage_trip_episodes'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.data_outage_trip_episodes', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='6', ...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_s]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.data_outage_trip_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.data_outage_trip_s', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='1800', vers...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.drawdown_breach_action]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.drawdown_breach_action'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.drawdown_breach_action', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='enum:DrawdownAction', val...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.engine_fault_trip_count]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.engine_fault_trip_count'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.engine_fault_trip_count', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='20', v...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_leverage]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.coin_m_delivery.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.coin_m_delivery.max_leverage', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.coin_m_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.coin_m_delivery.max_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_spread_bps]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.coin_m_delivery.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.coin_m_delivery.max_spread_bps', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', ...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_leverage]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.coin_m_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.coin_m_perpetual.max_leverage', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.coin_m_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.coin_m_perpetual.max_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decima...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_spread_bps]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.coin_m_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.coin_m_perpetual.max_spread_bps', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal',...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_leverage]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.crypto_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.crypto_perpetual.max_leverage', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.crypto_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.crypto_perpetual.max_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decima...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_spread_bps]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.crypto_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.crypto_perpetual.max_spread_bps', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal',...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_leverage]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.quarterly_delivery.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.quarterly_delivery.max_leverage', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', val...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.quarterly_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.quarterly_delivery.max_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='deci...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_spread_bps]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.quarterly_delivery.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.quarterly_delivery.max_spread_bps', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_leverage]" time="0.003"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.tradifi_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.tradifi_perpetual.max_leverage', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', valu...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.tradifi_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.tradifi_perpetual.max_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decim...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_spread_bps]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.family.tradifi_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.family.tradifi_perpetual.max_spread_bps', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal'...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.initial_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.initial_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.initial_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0.0...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.kelly_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.kelly_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.kelly_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0.25"', ve...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.loss_velocity_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.loss_velocity_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0....0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_window_s]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.loss_velocity_window_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.loss_velocity_window_s', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='3600', ...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_cluster_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_cluster_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_cluster_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_coin_collateral_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_coin_collateral_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_coin_collateral_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_jso...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_consecutive_losses]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_consecutive_losses'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_consecutive_losses', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='10', ve...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_drawdown_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_drawdown_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_drawdown_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0.1...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_gross_exposure_fraction]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_gross_exposure_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_gross_exposure_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_leverage]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_leverage', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='5', version=1, ts...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_margin_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_margin_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_margin_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0.60"...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_net_exposure_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_net_exposure_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_net_exposure_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_depth]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_notional_share_of_depth'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_notional_share_of_depth', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_volume_24h]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_notional_share_of_volume_24h'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_notional_share_of_volume_24h', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_positions]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_open_positions'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_open_positions', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='6', version...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_risk_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_open_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_open_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0....0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_portfolio_cvar_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_portfolio_cvar_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_portfolio_cvar_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_notional_fraction]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_position_notional_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_position_notional_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_j...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_stress_fraction]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_position_stress_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_position_stress_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_jso...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_risk_per_trade_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_risk_per_trade_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_risk_per_trade_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_sector_risk_fraction]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_sector_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_sector_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_stress_loss_fraction]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_stress_loss_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_stress_loss_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_underlying_notional_fraction]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.max_underlying_notional_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.max_underlying_notional_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_buffer_ratio]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.min_liq_buffer_ratio'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.min_liq_buffer_ratio', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"3.0"...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_distance_fraction]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.min_liq_distance_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.min_liq_distance_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_sigma_multiple]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.min_liq_sigma_multiple'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.min_liq_sigma_multiple', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"4....0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_quote_volume_24h]" time="0.002"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.min_quote_volume_24h'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.min_quote_volume_24h', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"5000...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_time_to_delivery_s]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.min_time_to_delivery_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.min_time_to_delivery_s', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='172800'...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.new_listing_cooldown_hours]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.new_listing_cooldown_hours'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.new_listing_cooldown_hours', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='72'...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.probe_risk_fraction]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.probe_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.probe_risk_fraction', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0.001...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_closed_session_entries]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.tradfi_closed_session_entries'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.tradfi_closed_session_entries', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='bool', value_json=...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_pre_close_cutoff_s]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.tradfi_pre_close_cutoff_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.tradfi_pre_close_cutoff_s', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='int', value_json='1800...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase><testcase classname="tests.unit.config.test_risk_keys" name="test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.vol_multiplier_floor]" time="0.001"><failure message="Failed: DID NOT RAISE ConfigError">name = 'risk.limits.vol_multiplier_floor'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(
+        name: str,
+    ) -&gt; None:
+        key = REGISTRY.resolve(name)
+        text = json_of(key, key.default.value)
+        for actor in (SYSTEM, GOVERNOR):
+&gt;           error = refused([row(key, text, actor=actor)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_risk_keys.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='risk.limits.vol_multiplier_floor', key_class=&lt;KeyClass.H: 'H'&gt;, type_name='decimal', value_json='"0.25...0001, actor=ActorRef(kind=&lt;ActorKind.SYSTEM: 'SYSTEM'&gt;, role=None, episode_id=None), rationale=None, evidence_refs=())]
+
+    def refused(rows: Sequence[ConfigRow]) -&gt; ConfigError:
+&gt;       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:229: Failed</failure></testcase></testsuite></testsuites>

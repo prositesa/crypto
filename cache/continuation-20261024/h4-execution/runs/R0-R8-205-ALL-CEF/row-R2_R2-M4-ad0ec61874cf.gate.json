@@ -1,0 +1,120 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 10
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[strategy_version_id-brk_vol@v1.3#9f3a1c22]",
+   "kind": "failed",
+   "fingerprint": "d3464777fb9bb0e0d9fc83e5d423bc766bc8ce8a37b1b990906d9131f37c4c98",
+   "lines": [
+    "E       AssertionError: assert 'ti_YY6H7AWEVSE3E037TMG4V6XBPF' == 'ti_R7ZC5V292ZWE1G4WV6VCPAXYNW'",
+    "E",
+    "E         - ti_R7ZC5V292ZWE1G4WV6VCPAXYNW",
+    "E         + ti_YY6H7AWEVSE3E037TMG4V6XBPF"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[book-LIVE]",
+   "kind": "failed",
+   "fingerprint": "e06713057df52f8678de385969608df131f9e11c488510ad4c31769516328f5f",
+   "lines": [
+    "E       AssertionError: assert 'ti_X3ZJ1BRKDFHFVERC6EFPY84XVV' == 'ti_21CNG6TWEPVSY8HKW443R09SSR'",
+    "E",
+    "E         - ti_21CNG6TWEPVSY8HKW443R09SSR",
+    "E         + ti_X3ZJ1BRKDFHFVERC6EFPY84XVV"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[symbol-ETHUSDT]",
+   "kind": "failed",
+   "fingerprint": "2a244d418ba39643ee2b4a4f876f1659234a5ab3b8b98a62ac9ae1c3f316890a",
+   "lines": [
+    "E       AssertionError: assert 'ti_YCV2YMX726QF7AM330TXJ1FMJ7' == 'ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE'",
+    "E",
+    "E         - ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE",
+    "E         + ti_YCV2YMX726QF7AM330TXJ1FMJ7"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-BYBIT_LINEAR]",
+   "kind": "failed",
+   "fingerprint": "ddbd10e5cd4d2a61d04870529615bc057883cff73f9e28da6b75e46edfdfe7e7",
+   "lines": [
+    "E       AssertionError: assert 'ti_1VZKP0FV4YCTMYP0E3Q12Y58HZ' == 'ti_0T42AW3BTZ0RHMJ6550YJGKGD6'",
+    "E",
+    "E         - ti_0T42AW3BTZ0RHMJ6550YJGKGD6",
+    "E         + ti_1VZKP0FV4YCTMYP0E3Q12Y58HZ"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-COIN_M]",
+   "kind": "failed",
+   "fingerprint": "de91d60e97aecc2e87054c029432c94ea62ee82c1c871070d9aa2fd86a0ba421",
+   "lines": [
+    "E       AssertionError: assert 'ti_S1QJ0Y740FXSXYYMZMHN8B6MSS' == 'ti_N3YRSCXQ92E9DB3579QRE7VKCY'",
+    "E",
+    "E         - ti_N3YRSCXQ92E9DB3579QRE7VKCY",
+    "E         + ti_S1QJ0Y740FXSXYYMZMHN8B6MSS"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[action-ENTER_SHORT]",
+   "kind": "failed",
+   "fingerprint": "ea71f306ef5ba9415f62393afcd78410f24423423e047313612aa7f50a39465e",
+   "lines": [
+    "E       AssertionError: assert 'ti_G9XVCFQS1GVMMDBV32E4B8VYY7' == 'ti_034YDX7SQCGM6HQDTVCQ3F72WX'",
+    "E",
+    "E         - ti_034YDX7SQCGM6HQDTVCQ3F72WX",
+    "E         + ti_G9XVCFQS1GVMMDBV32E4B8VYY7"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[trigger_ref-evt_01JC0000000000000000000000]",
+   "kind": "failed",
+   "fingerprint": "6c8251a1088f15c3e576ae69f5cd631d7a652e6baf2a849b9779ba211fc45b40",
+   "lines": [
+    "E       AssertionError: assert 'ti_RK2231PEAHYJX337KF48ZHQ87G' == 'ti_QR7WJMD1AAEQ8CHQRV211RAVEQ'",
+    "E",
+    "E         - ti_QR7WJMD1AAEQ8CHQRV211RAVEQ",
+    "E         + ti_RK2231PEAHYJX337KF48ZHQ87G"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+   "kind": "failed",
+   "fingerprint": "4e8445be4c5724611fef994c6aa57693bc08a407438212a6120eb876ed8ea171",
+   "lines": [
+    "E       AssertionError: assert 'ti_ZF6C3ZFB3HPZ6437HSJHZ6G9EG' == 'ti_J02WC314PP7HE3S7PNVZS58E0F'",
+    "E",
+    "E         - ti_J02WC314PP7HE3S7PNVZS58E0F",
+    "E         + ti_ZF6C3ZFB3HPZ6437HSJHZ6G9EG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+   "kind": "failed",
+   "fingerprint": "8c0ddb1d3f5639e6d073ad042dad649c2b13d9ca63b94e89293172795a570f07",
+   "lines": [
+    "E       assert '{\"b\":1,\"a\":{\"d\":[true,null],\"c\":\"x\"}}' == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'",
+    "E",
+    "E         - {\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}",
+    "E         + {\"b\":1,\"a\":{\"d\":[true,null],\"c\":\"x\"}}"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text",
+   "kind": "failed",
+   "fingerprint": "a3bc7f4ba7665e0585fb6a06e9d6c6f953a6c827efdf09a43c6a2a92cfb17bde",
+   "lines": [
+    "E       AssertionError: assert '5f1adbfcb09a2a73f1c63322a7fccb1fd387e9b014964bb90d09261f54e4d1d3' == 'af81e03e77e2929ba16913064134f4370ae098ea3440c7cbf035db520de0175f'",
+    "E",
+    "E         - af81e03e77e2929ba16913064134f4370ae098ea3440c7cbf035db520de0175f",
+    "E         + 5f1adbfcb09a2a73f1c63322a7fccb1fd387e9b014964bb90d09261f54e4d1d3"
+   ]
+  }
+ ],
+ "skips": {}
+}

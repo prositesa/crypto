@@ -1,0 +1,16 @@
+..F........................                                              [100%]
+=================================== FAILURES ===================================
+_ test_a_spec_refuses_a_contradiction_or_a_bad_value[a contract size on USD-M] _
+
+name = 'a contract size on USD-M'
+
+    @pytest.mark.parametrize("name", sorted(SPEC_BREAKS))
+    def test_a_spec_refuses_a_contradiction_or_a_bad_value(name: str) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_inputs.py:206: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value[a contract size on USD-M]
+1 failed, 26 passed in 1.09s

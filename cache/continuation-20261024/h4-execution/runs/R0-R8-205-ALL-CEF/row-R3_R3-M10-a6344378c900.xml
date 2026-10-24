@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="1.083" timestamp="2026-10-24T10:15:57.089514+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_inputs" name="test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band" time="0.002" /><testcase classname="tests.unit.risk.test_inputs" name="test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusdt_l100.json-BTCUSDT-None-False]" time="0.003" /><testcase classname="tests.unit.risk.test_inputs" name="test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_naverusdt_thin_l1000.json-NAVERUSDT-None-True]" time="0.002" /><testcase classname="tests.unit.risk.test_inputs" name="test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False]" time="0.002"><failure message="assert (Fraction(1545929944, 5), Fraction(170391697, 5)) == (Fraction(373800, 1), Fraction(41200, 1))&#10;  &#10;  At index 0 diff: Fraction(1545929944, 5) != Fraction(373800, 1)&#10;  &#10;  Full diff:&#10;    (&#10;  -     Fraction(373800, 1),&#10;  +     Fraction(1545929944, 5),&#10;  -     Fraction(41200, 1),&#10;  ?              - ^ ^  ^&#10;  +     Fraction(170391697, 5),&#10;  ?               ^ ^^^^^^  ^&#10;    )">name = 'depth_btcusd_perp_l5.json', symbol = 'BTCUSD_PERP'
+size = Decimal('100'), whole = False
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -&gt; None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+            sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+                contract_value=None,
+            )
+        assert sample is not None
+        bid_qty, ask_qty, bid_notional, ask_notional = _band_oracle(
+            bids, asks, DEPTH_BAND_FRACTION, size
+        )
+        assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)
+&gt;       assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (
+            bid_notional,
+            ask_notional,
+        )
+E       assert (Fraction(1545929944, 5), Fraction(170391697, 5)) == (Fraction(373800, 1), Fraction(41200, 1))
+E         
+E         At index 0 diff: Fraction(1545929944, 5) != Fraction(373800, 1)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(373800, 1),
+E         +     Fraction(1545929944, 5),
+E         -     Fraction(41200, 1),
+E         ?              - ^ ^  ^
+E         +     Fraction(170391697, 5),
+E         ?               ^ ^^^^^^  ^
+E           )
+
+tests/unit/risk/test_inputs.py:766: AssertionError</failure></testcase></testsuite></testsuites>

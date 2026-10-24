@@ -1,0 +1,48 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line[NOTIONAL] ____
+
+basis = <BracketBasis.NOTIONAL: 'NOTIONAL'>
+
+    @pytest.mark.parametrize("basis", list(BracketBasis))
+    def test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line(basis: BracketBasis) -> None:
+        # the OKX formula has no deduction: a tier that carries one is not guessed at, on either basis
+        # (on a notional basis the deduction would be in USDT, a unit the USD-M row could use)
+        table = make_table([("0", "1000000", "0.004", "5", 100)], basis=basis)
+        estimate = liquidation_price(
+            table,
+            model=OKX,
+            side=LONG,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(OKX_TAKER, "0"),
+        )
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.CALC_FAILURE,
+            None,
+            0,
+            1,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90406.9'), 0, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 0, 1)
+E         
+E         At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>
+E         
+E         Full diff:
+E           (
+E         -     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
+E         -     None,
+E         +     <LiquidationStatus.PRICE: 'PRICE'>,
+E         +     Decimal('90406.9'),
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1591: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line[NOTIONAL]
+1 failed, 1 passed in 0.47s

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry _
+
+    def test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry() -> None:
+        # techniques (LIVE check): 7 x 100 USD contracts, 110,000 -> 108,000 lose 0.00011784 BTC, which
+        # is 12.7273 USD at the exit; per contract 100 x 2,000 / 110,000 = 1.8181818... rounded up
+        per_contract = loss_per_unit(
+            side=LONG,
+            entry_price=Decimal(110_000),
+            stop_price=Decimal(108_000),
+            stop_slippage=Decimal(0),
+            costs=costs(),
+            contract_size=Decimal(100),
+        )
+>       assert per_contract == Decimal("1.81818182")
+E       AssertionError: assert Decimal('1.81818181') == Decimal('1.81818182')
+E        +  where Decimal('1.81818182') = Decimal('1.81818182')
+
+tests/unit/risk/test_risk_math_golden.py:1263: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry
+1 failed in 0.42s

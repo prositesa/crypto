@@ -1,0 +1,153 @@
+{
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY1-ESTIMATE-bybit-btc-long-10x]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK1-ESTIMATE-okx-btc-long-10x]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK2-ESTIMATE-okx-btc-short-10x]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts]",
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]",
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price": {
+      "database": null,
+      "deadline": "None",
+      "derandomize": true,
+      "max_examples": 500
+    }
+  },
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "case_id = 'OK4-ESTIMATE-okx-eth-short-5x-extra-1'\n\n    @pytest.mark.parametrize(\"case_id\", list(VENUE_CASES))\n    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(\n        case_id: str,\n    ) -> None:\n        case = VENUE_CASES[case_id]\n        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]\n        price, tier_index, evaluations = case[10:]\n        estimate = _venue_estimate(case)\n>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n            LiquidationStatus.PRICE,\n            Decimal(price),\n            tier_index,\n            evaluations,\n        )\nE       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4778.49'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)\nE         \nE         At index 1 diff: Decimal('4778.49') != Decimal('4779.32')\nE         \nE         Full diff:\nE           (\nE               <LiquidationStatus.PRICE: 'PRICE'>,\nE         -     Decimal('4779.32'),\nE         ?                  ---\nE         +     Decimal('4778.49'),\nE         ?                 +++\nE               0,\nE               1,\nE           )\n\ntests/unit/risk/test_risk_math_golden.py:1455: AssertionError",
+      "message": "assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4778.49'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)\n  \n  At index 1 diff: Decimal('4778.49') != Decimal('4779.32')\n  \n  Full diff:\n    (\n        <LiquidationStatus.PRICE: 'PRICE'>,\n  -     Decimal('4779.32'),\n  ?                  ---\n  +     Decimal('4778.49'),\n  ?                 +++\n        0,\n        1,\n    )",
+      "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]",
+      "when": "call"
+    }
+  ],
+  "finished": false,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {},
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "/work/src/trader_domain/venue_liquidation.py",
+      "sha256": "401551a35c9e2917f8714661b66581aba8af4c4700ba63faa0fa3323a9307cbe"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 6361,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "src/trader_domain/venue_liquidation.py",
+    "sha256": "401551a35c9e2917f8714661b66581aba8af4c4700ba63faa0fa3323a9307cbe"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "trader_domain.venue_liquidation",
+    "path": "/work/src/trader_domain/venue_liquidation.py",
+    "sha256": "401551a35c9e2917f8714661b66581aba8af4c4700ba63faa0fa3323a9307cbe"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

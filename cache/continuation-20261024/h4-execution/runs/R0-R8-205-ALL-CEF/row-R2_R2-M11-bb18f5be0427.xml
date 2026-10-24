@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.510" timestamp="2026-10-24T10:15:53.754229+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_limit_set" name="test_the_hash_is_the_sha256_of_the_sorted_canonical_values" time="0.002"><failure message="AssertionError: assert '2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e' == 'b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459'&#10;  &#10;  - b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459&#10;  + 2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e">def test_the_hash_is_the_sha256_of_the_sorted_canonical_values() -&gt; None:
+&gt;       assert make_limits().content_hash == _oracle_hash(LIMIT_VALUES)
+E       AssertionError: assert '2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e' == 'b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459'
+E         
+E         - b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459
+E         + 2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e
+
+tests/unit/risk/test_limit_set.py:310: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_limit_set" name="test_the_hash_names_the_numbers_not_their_spelling_or_the_status" time="0.002"><failure message="AssertionError: assert 'a97a2262b1a999104fee6e58e175df02aaeef3a71529c04cae65e688ee324632' == '2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e'&#10;  &#10;  - 2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e&#10;  + a97a2262b1a999104fee6e58e175df02aaeef3a71529c04cae65e688ee324632">def test_the_hash_names_the_numbers_not_their_spelling_or_the_status() -&gt; None:
+        value = LIMIT_VALUES[SHARE_KEY]
+        assert isinstance(value, Decimal)
+        padded = Decimal(format(value, "f") + "000")
+        assert make_limits({SHARE_KEY: padded}).content_hash == make_limits().content_hash
+        confirmed = make_limits(status=LimitSetStatus.LIVE_CONFIRMED)
+&gt;       assert confirmed.content_hash == make_limits().content_hash
+E       AssertionError: assert 'a97a2262b1a999104fee6e58e175df02aaeef3a71529c04cae65e688ee324632' == '2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e'
+E         
+E         - 2daa3c6c9f811bfcf48e7b3043bbbe10645da20c7365794efd01a3e24695586e
+E         + a97a2262b1a999104fee6e58e175df02aaeef3a71529c04cae65e688ee324632
+
+tests/unit/risk/test_limit_set.py:325: AssertionError</failure></testcase></testsuite></testsuites>

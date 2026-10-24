@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 21
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule4-risk.limits.max_risk_per_trade_fraction4]",
+   "kind": "failed",
+   "fingerprint": "990c0e3a1cdbecb7a3901cfbb7acb665d18f22f39a7051e4ca112ff8d2e8d11f",
+   "lines": [
+    "E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_risk_per_trade_fraction')]",
+    "E",
+    "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_risk_per_trade_fraction')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,",
+    "E         -         'risk.limits.max_risk_per_trade_fraction',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

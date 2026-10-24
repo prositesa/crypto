@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.426" timestamp="2026-10-24T10:16:05.842361+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_fee_rebate_never_lowers_the_loss" time="0.002"><failure message="AssertionError: assert Decimal('5.0375') == Decimal('5.0475')&#10; +  where Decimal('5.0375') = &lt;function test_a_fee_rebate_never_lowers_the_loss.&lt;locals&gt;.loss at 0x75d687a15170&gt;('-0.0001')&#10; +  and   Decimal('5.0475') = &lt;function test_a_fee_rebate_never_lowers_the_loss.&lt;locals&gt;.loss at 0x75d687a15170&gt;('0')">def test_a_fee_rebate_never_lowers_the_loss() -&gt; None:
+        def loss(entry_fee: str) -&gt; Decimal:
+            return loss_per_unit(
+                side=LONG,
+                entry_price=Decimal(100),
+                stop_price=Decimal(95),
+                stop_slippage=Decimal(0),
+                costs=costs(entry_fee=entry_fee, exit_fee="0.0005"),
+                contract_size=None,
+            )
+    
+&gt;       assert loss("-0.0001") == loss("0") == Decimal("5.0475")
+E       AssertionError: assert Decimal('5.0375') == Decimal('5.0475')
+E        +  where Decimal('5.0375') = &lt;function test_a_fee_rebate_never_lowers_the_loss.&lt;locals&gt;.loss at 0x75d687a15170&gt;('-0.0001')
+E        +  and   Decimal('5.0475') = &lt;function test_a_fee_rebate_never_lowers_the_loss.&lt;locals&gt;.loss at 0x75d687a15170&gt;('0')
+
+tests/unit/risk/test_risk_math_golden.py:1249: AssertionError</failure></testcase></testsuite></testsuites>

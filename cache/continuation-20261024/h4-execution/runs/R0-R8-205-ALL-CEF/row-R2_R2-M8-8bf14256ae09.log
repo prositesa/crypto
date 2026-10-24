@@ -1,0 +1,25 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_a_hand_built_approval_with_a_wrong_hash_is_refused ____________
+
+    def test_a_hand_built_approval_with_a_wrong_hash_is_refused() -> None:
+        forged = ApprovedOrderIntent(**approval_fields(approval_hash=HASH_A))
+>       with pytest.raises(RecordIntegrityError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_records.py:547: Failed
+______________ test_an_approval_changed_after_sealing_is_refused _______________
+
+    def test_an_approval_changed_after_sealing_is_refused() -> None:
+        approval = make_approval()
+        larger = approval.model_copy(update={"quantity": D("0.300")})
+>       with pytest.raises(RecordIntegrityError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_records.py:556: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused
+FAILED tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused
+2 failed in 0.29s

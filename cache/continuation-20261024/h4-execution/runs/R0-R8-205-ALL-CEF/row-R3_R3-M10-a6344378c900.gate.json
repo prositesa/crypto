@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False]",
+   "kind": "failed",
+   "fingerprint": "1ea2ed2caeae1b7987b0ae4c7579b32ab79fa1d91ff60da38ee4c529644d41ba",
+   "lines": [
+    "E       assert (Fraction(1545929944, 5), Fraction(170391697, 5)) == (Fraction(373800, 1), Fraction(41200, 1))",
+    "E",
+    "E         At index 0 diff: Fraction(1545929944, 5) != Fraction(373800, 1)",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     Fraction(373800, 1),",
+    "E         +     Fraction(1545929944, 5),",
+    "E         -     Fraction(41200, 1),",
+    "E         ?              - ^ ^  ^",
+    "E         +     Fraction(170391697, 5),",
+    "E         ?               ^ ^^^^^^  ^",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

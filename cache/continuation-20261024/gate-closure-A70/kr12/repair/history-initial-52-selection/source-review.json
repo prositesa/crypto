@@ -1,0 +1,93 @@
+{
+  "before_pins": {
+    "src/trader_domain/risk_replay.py": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+    "tests/unit/risk/test_inputs.py": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "tests/unit/risk/test_r10_replay_context.py": "0d1cff5aa08c8bdecc49cfcb52bf2a685a6c632953fdd7ab5d19746dedfc63e0",
+    "tests/unit/risk/test_r11_context_v2.py": "0e46924d07ad4571fe93b19812214a2d4075e4840e7231141a09e2a3336e04a1",
+    "tests/unit/risk/test_risk_aggregate.py": "c09d92baaee93466cf7e6d1f7914a8ecf46b9c62dd73edfbf0a7640d0b1d5c8b"
+  },
+  "changed_v2_methods": [
+    "capture",
+    "evaluation_policy"
+  ],
+  "expected_native_cases": 52,
+  "final_pins": {
+    "src/trader_domain/risk_replay.py": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+    "tests/unit/risk/test_inputs.py": "7542d173765e9524bdb79ecf98526608ee9762f2b951c2a0e47be6973365e146",
+    "tests/unit/risk/test_r10_replay_context.py": "cae8219ceba69fbaac7c80230fe90f434a55eddb8987b9225c0f579905833a76",
+    "tests/unit/risk/test_r11_context_v2.py": "6d424bb6505ad94f8c718908444003c31744eb3094f09eb4845cd48628719001",
+    "tests/unit/risk/test_risk_aggregate.py": "9a1b58d88fd1c579994f2531994f4f4fe653befa4a552e28518cd07554e39f49"
+  },
+  "financial_kernels_changed": false,
+  "legacy_probe": "legacy-preimage-probe.json",
+  "legacy_probe_limit": "one Windows developer capture from hash-pinned preimage; literal byte/hash acceptance remains pending native testcase",
+  "no_git_docs_or_index_writes": true,
+  "normalized_v1_class_exact_except_asserted_guard": true,
+  "old_1005_campaign_rerun_required": false,
+  "original_twenty_definition_digest": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34",
+  "other_nineteen_v1_definitions_exact": true,
+  "owned_paths": [
+    "src/trader_domain/risk_replay.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_r10_replay_context.py",
+    "tests/unit/risk/test_r11_context_v2.py",
+    "tests/unit/risk/test_risk_aggregate.py"
+  ],
+  "runtime": "NO PYTEST OR NATIVE EXECUTION BY AUTHOR; root checkpoint/archive required",
+  "selection": "native-selection.json",
+  "static": {
+    "format-stable.log": "c6054335d9571c0c59ef2b8af5223d2f5d56a9db5aba43b6f39217add8928601",
+    "mypy-stable.log": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+    "ruff-stable.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+  },
+  "status": "SOURCE_FROZEN_STATIC_PASS_NATIVE_PENDING",
+  "test_scope": {
+    "tests/unit/risk/test_inputs.py": {
+      "added": [],
+      "changed": [],
+      "original_definitions": 60,
+      "unchanged_original_definitions": 60
+    },
+    "tests/unit/risk/test_r10_replay_context.py": {
+      "added": [],
+      "changed": [
+        "test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction"
+      ],
+      "original_definitions": 17,
+      "unchanged_original_definitions": 16
+    },
+    "tests/unit/risk/test_r11_context_v2.py": {
+      "added": [
+        "_settlement_policy_case",
+        "test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+        "test_v1_explicitly_refuses_settlement_policy_it_cannot_store",
+        "test_v2_restores_each_independently_optional_settlement_policy_operand",
+        "test_actual_mixed_usd_pool_context_replays_the_complete_independently_verified_answer",
+        "test_settlement_metadata_is_bound_by_external_hash_and_by_actual_replayed_answer",
+        "test_stored_settlement_fraction_obeys_the_native_exact_finite_fraction_contract",
+        "test_stored_settlement_limits_keep_the_existing_strict_typed_model_contract"
+      ],
+      "changed": [
+        "test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline"
+      ],
+      "original_definitions": 22,
+      "unchanged_original_definitions": 21
+    },
+    "tests/unit/risk/test_risk_aggregate.py": {
+      "added": [
+        "test_kr12_only_allows_the_exact_pure_named_imports",
+        "test_kr12_pure_imports_never_hide_money_or_foreign_module_imports"
+      ],
+      "changed": [
+        "_forbidden_imports"
+      ],
+      "original_definitions": 68,
+      "unchanged_original_definitions": 67
+    }
+  },
+  "v1_exact_guard": {
+    "ast": "If(test=BoolOp(op=Or(), values=[Compare(left=Attribute(value=Name(id='policy', ctx=Load()), attr='settlement_limits', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)]), Compare(left=Attribute(value=Name(id='policy', ctx=Load()), attr='settlement_total_loss_fraction', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)])]), body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='v1 cannot store configured settlement policy; use v2')]))])",
+    "position": "DecisionContext.capture.body[1], immediately after docstring",
+    "removed_for_comparison_only": true
+  }
+}

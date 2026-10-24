@@ -1,0 +1,71 @@
+{
+  "status": "CACHE_ONLY_OWNER_DELTA_PROPOSAL_NOT_IMPLEMENTED_NOT_STATIC_CHECKED_NOT_EXECUTED",
+  "current_pins": {
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+    "tests/unit/execution/test_venue_ports.py": "b2c5c985b450ae0ec167e4b32a2533c171798b74870dcbc0af002477daf20833"
+  },
+  "candidate_pins": {
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+    "tests/unit/execution/test_venue_ports.py": "7abf8df51c11e78c33572de7daa62d574427b8070abee6be8573037185881fac"
+  },
+  "new_user_event_source_pin": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+  "source_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\venue-events-proposed.patch",
+    "sha256": "014625882dc43bbb579cff7b5f037f6ed7ce39edc7d40808ab80c9138f655152"
+  },
+  "API": "class VenueEvents(Protocol): @property def scope(self)->VenueScope: ...; def events(self)->AsyncIterator[UserEvent]: ...",
+  "return_contract": "An ordinary def returning an async iterator supports async-for/async-generator implementations. An ellipsis-only async def would instead declare a coroutine that must first be awaited and is intentionally rejected.",
+  "exact_import_delta": [
+    "from collections.abc import AsyncIterator",
+    "from trader_domain.user_events import UserEvent"
+  ],
+  "exports": "Add only VenueEvents to existing __all__; imported UserEvent is the original concrete union, not a second definition or wildcard-export list.",
+  "test_delta": {
+    "replace_only": "test_future_e3_events_are_an_explicit_dependency_instead_of_an_empty_or_any_port",
+    "with": "test_events_port_is_a_real_scoped_async_iterator_not_a_coroutine_or_placeholder",
+    "proof": {
+      "src/trader_domain/venue_ports.py": {
+        "all_preexisting_other_named_AST_equal": true,
+        "preserved_names": [
+          "DispatchToken",
+          "VenueReads",
+          "VenueWrites"
+        ],
+        "new_names": [
+          "VenueEvents"
+        ]
+      },
+      "tests/unit/execution/test_venue_ports.py": {
+        "all_preexisting_other_named_AST_equal": true,
+        "preserved_names": [
+          "test_dispatch_token_is_an_immutable_detached_native_key_without_durability_claims",
+          "test_every_read_requires_an_explicit_caller_deadline",
+          "test_new_l0_files_import_no_adapter_core_safebox_or_side_effect_library",
+          "test_only_the_real_dispatcher_home_may_construct_a_dispatch_token",
+          "test_ports_keep_native_brackets_and_typed_income_instead_of_generic_maps",
+          "test_read_and_write_protocols_have_the_exact_planned_verbs",
+          "test_writes_take_the_dispatch_token_first_and_a_typed_request_next"
+        ],
+        "new_names": [
+          "test_events_port_is_a_real_scoped_async_iterator_not_a_coroutine_or_placeholder"
+        ]
+      }
+    },
+    "unchanged_existing_Read18_Write7_token_deadline_capability_assertions": true
+  },
+  "native_affected_plan_after_claim_apply_static_checkpoint": {
+    "planned_new_selector_not_yet_present": "tests/unit/execution/test_venue_ports.py::test_events_port_is_a_real_scoped_async_iterator_not_a_coroutine_or_placeholder",
+    "existing_direct_dependency_selector": "tests/unit/execution/test_venue_ports.py::test_new_l0_files_import_no_adapter_core_safebox_or_side_effect_library",
+    "metadata_checks_after_exact3_grants": [
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner"
+    ],
+    "new_context_guard_negatives": "ROOT's actual implemented selector names must be recorded after source freeze; no invented ready selector here.",
+    "new_user_events_module": "Already frozen133 expected first-time cases remain a separate not-yet-run obligation; combine once if ROOT chooses coherent archive.",
+    "no_unqualified_replays": "Unchanged Read18/Write7/classes/assertions can reuse prior exact-pinned proof; don't rerun models132/IDs94/old Phase4 properties without a concrete new concern."
+  },
+  "no_source_edits_or_executions": true,
+  "formal_debt": "Actual backend/private lifecycle/reconciliation/normalizer remain E3/E9. Adding an iterator protocol confers no runtime IO, authentication or dispatch authority."
+}

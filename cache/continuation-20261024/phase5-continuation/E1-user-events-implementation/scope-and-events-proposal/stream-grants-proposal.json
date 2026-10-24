@@ -1,0 +1,82 @@
+{
+  "status": "ACTUAL_RAW_SCAN_BOUND_TYPE_ONLY_METADATA_PROPOSAL_NOT_IMPLEMENTED",
+  "raw_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\raw-scope-scan.json",
+    "sha256": "3a760cda524a9205e86119c382bce89e9fbce4ad1079f0846d0134ce6ea1e9de"
+  },
+  "source_pin": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+  "actual_occurrences": [
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 53,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'ListenKeyExpired'"
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 257,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier ListenKeyExpired"
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 260,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'listenKeyExpired'"
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "line": 307,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier ListenKeyExpired"
+    }
+  ],
+  "exact_three_grants": [
+    {
+      "path": "src/trader_domain/user_events.py",
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier ListenKeyExpired",
+      "document": "ARCHITECTURE AR-P-05; E1/E3 UserEvent vocabulary; PLAN 1061,1127-1131,L-G; AMEND4/5",
+      "reason": "Pure expiry-notification discriminator/export/type-union context only; guarded exact AST, no credential/listen-key value, private IO or runtime write capability."
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'ListenKeyExpired'",
+      "document": "ARCHITECTURE AR-P-05; E1/E3 UserEvent vocabulary; PLAN 1061,1127-1131,L-G; AMEND4/5",
+      "reason": "Pure expiry-notification discriminator/export/type-union context only; guarded exact AST, no credential/listen-key value, private IO or runtime write capability."
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'listenKeyExpired'",
+      "document": "ARCHITECTURE AR-P-05; E1/E3 UserEvent vocabulary; PLAN 1061,1127-1131,L-G; AMEND4/5",
+      "reason": "Pure expiry-notification discriminator/export/type-union context only; guarded exact AST, no credential/listen-key value, private IO or runtime write capability."
+    }
+  ],
+  "context_guard": {
+    "input": "Parse current user_events.py without importing it; keep raw generic scope scanner unchanged.",
+    "notification_class": "Exactly one top-level ListenKeyExpired(_EventRecord), optionally one class docstring, then exactly kind: Literal['listenKeyExpired'] and stamp: EventStamp; neither default nor other field/method/decorator/base/keyword/executable statement.",
+    "literal_occurrences": "Exactly one string ListenKeyExpired, directly the __all__ literal tuple member; exactly one string listenKeyExpired, solely the kind Literal annotation in that class. Any call argument, mapping, raw frame or extra field is rejected even though its exact grant text would otherwise match.",
+    "identifier_occurrences": "Exactly two occurrences: ClassDef.name ListenKeyExpired, and one ast.Name Load in the top-level UserEvent type-alias union. No import alias, Store/Del binding, named attribute, constructor call, secondary definition, default or other identifier context.",
+    "union": "Pin exact Annotated eight-variant union (existing seven plus real ListenKeyExpired) and Field(discriminator='kind'); no Any, forward placeholder, callback, decoder or arbitrary expression.",
+    "base_and_stamp": "Pin _EventRecord frozen/strict/extra-forbid/revalidate-always config and canonical BaseModel binding; pin EventStamp required existing VenueScope + native nonnegative receiver ns and required nullable native E/T. No host clock or implicit context.",
+    "existing_protections": "Keep five existing Protocol-definition grants/pins and guard, Phase2 READ table/assertions, identity-copy negatives, stale-grant check and raw scanner exact. New total Phase5 restricted pins are exact8, not a rule/directory exemption."
+  },
+  "needed_metadata_assertion_delta": [
+    "PHASE_5_GRANTS adds exactly these3; PINNED_PHASE_5_RESTRICTED independent literal sorted8 includes existing5 exact unchanged.",
+    "Current Phase5 count/rules assertion changes exact5/{SCOPE-TRADE} to exact8/{SCOPE-TRADE,SCOPE-STREAM}; existing five write-name-only set assertion remains exact.",
+    "Raw private-side tripwire already includes only exact Phase5 SCOPE-STREAM grants; preserve it and its actual==expected completeness check, with truthful type-only doc wording.",
+    "Add the expiry-context AST guard and seeded negatives; don't bypass actual raw findings or omit source from scan."
+  ],
+  "seeded_controls_proposed_not_run": [
+    "Positive actual notification/export/union plus formatting-only variants.",
+    "Negative move/add the kind literal as a call argument or credential/frame dictionary; same raw detail must not earn context permission.",
+    "Negative add a constructor call, extra same-name class/function, import/Store binding, method or financial/credential field.",
+    "Negative change kind default, stamp optional/default, inherited base or Union to Any; retained exact class/base/stamp/union guards must fail.",
+    "Negative separate-file same name or new private string remains an ordinary ungranted raw finding."
+  ],
+  "source_edits": 0,
+  "new_tests_or_native": 0,
+  "root_next": "ROOT extend existing metadata claim to these exact3 notification projections, commit/sync before tracked edits; retain raw scan as baseline evidence."
+}

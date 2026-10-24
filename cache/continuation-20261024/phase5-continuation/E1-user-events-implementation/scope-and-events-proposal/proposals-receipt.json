@@ -1,0 +1,39 @@
+{
+  "stream_proposal_sha256": "78c4b21f23dc7921999aa9394de4ea1150176114a1d40aaf998d363c30fdd427",
+  "port_proposal_sha256": "97534bb05bda5f552a863029abce21064a950d692895ca86ea4f9cde41060db1",
+  "tracked_ports_unchanged": {
+    "src/trader_domain/venue_ports.py": true,
+    "tests/unit/execution/test_venue_ports.py": true
+  },
+  "user_event_source_unchanged": true,
+  "AST_preservation": {
+    "src/trader_domain/venue_ports.py": {
+      "all_preexisting_other_named_AST_equal": true,
+      "preserved_names": [
+        "DispatchToken",
+        "VenueReads",
+        "VenueWrites"
+      ],
+      "new_names": [
+        "VenueEvents"
+      ]
+    },
+    "tests/unit/execution/test_venue_ports.py": {
+      "all_preexisting_other_named_AST_equal": true,
+      "preserved_names": [
+        "test_dispatch_token_is_an_immutable_detached_native_key_without_durability_claims",
+        "test_every_read_requires_an_explicit_caller_deadline",
+        "test_new_l0_files_import_no_adapter_core_safebox_or_side_effect_library",
+        "test_only_the_real_dispatcher_home_may_construct_a_dispatch_token",
+        "test_ports_keep_native_brackets_and_typed_income_instead_of_generic_maps",
+        "test_read_and_write_protocols_have_the_exact_planned_verbs",
+        "test_writes_take_the_dispatch_token_first_and_a_typed_request_next"
+      ],
+      "new_names": [
+        "test_events_port_is_a_real_scoped_async_iterator_not_a_coroutine_or_placeholder"
+      ]
+    }
+  },
+  "tests_or_native_executed": 0,
+  "production_imports": 0
+}

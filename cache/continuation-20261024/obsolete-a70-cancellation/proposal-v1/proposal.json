@@ -1,0 +1,100 @@
+{
+  "behavior_if_only_containers_stopped": "docker start --attach finishes; native --rm auto-removes stopped containers; parent run_container cancels timer and returns no-result outcome when interrupted before final marker; after all workers join gate_main records INFRA/EXIT3, not GREEN; pending own tools worker could acquire freed slot until parent exits",
+  "captured_utc": "2026-10-24T14:58:51.074858+00:00",
+  "docker_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\obsolete-a70-cancellation\\proposal-v1\\docker-selected-metadata.json",
+    "sha256": "30d999b74e66c52515c4d3bc09deb480b57487304b095d23976190e6a71c2d7d"
+  },
+  "native_cleanup_source": {
+    "create_args": "--rm --init at345",
+    "parallel_gate": "1707-1729 worker threads join; gate_main1780-1803 maps absent final result to INFRA",
+    "path": "scripts/linux_gate.py",
+    "run_container": "1602-1638: only timer cancellation in finally; waits attached docker client",
+    "sha256": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24"
+  },
+  "no_final_thorough_ARM_or_other_assistant_target": true,
+  "operations_executed": [
+    "read exact saved process evidence",
+    "read-only CIM parent/direct-child metadata",
+    "docker ps metadata",
+    "docker inspect selected metadata",
+    "read/copy only original A70 live logs",
+    "verify all 1278 immutable source hashes"
+  ],
+  "parent_command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\scripts\\linux_gate.py",
+    "gate",
+    "--label",
+    "P4-H4-V1"
+  ],
+  "parent_creation_utc": "2026-10-24T13:32:20.6505910Z",
+  "parent_pid": 28908,
+  "partial_gate_acceptance_credit": 0,
+  "preserved_partial_logs": [
+    {
+      "bytes_at_read": 146,
+      "captured_utc": "2026-10-24T14:58:51.066014+00:00",
+      "copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\obsolete-a70-cancellation\\proposal-v1\\partial-live-logs\\00-gate-P4-H4-V1.log",
+      "has_terminal_native_result_marker": false,
+      "live_prefix_only_not_terminal_acceptance": true,
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\gate-P4-H4-V1.log",
+      "sha256": "cdf0a4a559930474a4c8ad3f7949ff0f0df6efa9691fb8a6a662aa4fbc379014"
+    },
+    {
+      "bytes_at_read": 0,
+      "captured_utc": "2026-10-24T14:58:51.070014+00:00",
+      "copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\obsolete-a70-cancellation\\proposal-v1\\partial-live-logs\\01-pytest-A.log",
+      "has_terminal_native_result_marker": false,
+      "live_prefix_only_not_terminal_acceptance": true,
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\pytest-A.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes_at_read": 0,
+      "captured_utc": "2026-10-24T14:58:51.072853+00:00",
+      "copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\obsolete-a70-cancellation\\proposal-v1\\partial-live-logs\\02-pytest-B.log",
+      "has_terminal_native_result_marker": false,
+      "live_prefix_only_not_terminal_acceptance": true,
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\pytest-B.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes_at_read": 8394,
+      "captured_utc": "2026-10-24T14:58:51.074832+00:00",
+      "copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\obsolete-a70-cancellation\\proposal-v1\\partial-live-logs\\03-tools.log",
+      "has_terminal_native_result_marker": true,
+      "live_prefix_only_not_terminal_acceptance": true,
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\tools.log",
+      "sha256": "4488a6bb0031222efaf61ccdfb7e4b10384817b29dce52f4e5d4bcbe7b8987f1"
+    }
+  ],
+  "process_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\obsolete-a70-cancellation\\proposal-v1\\windows-processes.json",
+    "sha256": "def5758eef6c3f086dd0fa2a8c32527e417b6b9bb63bbbd832e640ff08c0b2d6"
+  },
+  "scope": "ONLY obsolete A70 P4-H4-V1 own parent and its exact pytest A/B full IDs; every other label/source/container excluded",
+  "source_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\obsolete-a70-cancellation\\proposal-v1\\source-before.json",
+    "sha256": "ef5b3f6ebe120c90364eb5f0a88bb63086f1cbdbfb31801e584ff154ff4d48ef"
+  },
+  "status": "PREPARED_ONLY_EXACT_OBSOLETE_A70_CANCELLATION_ROOT_DECISION_REQUIRED",
+  "stop_kill_remove_or_test_operations_executed": 0,
+  "suggested_execution_order_only_if_root_releases": [
+    "re-inspect same exact PID creation/argv, full IDs/labels/source immediately before action",
+    "preserve another exact live-log prefix and source manifest before action",
+    "stop exact verified Windows parent first to prevent queued obsolete workers starting",
+    "docker stop --time 5 ONLY both verified 64-character full IDs",
+    "record stopped/missing target IDs, parent exit, final source hashes, retained live log prefixes; never relabel partial as completed"
+  ],
+  "target_full_ids": [
+    "d9989f85ef3cdd4c01cfaee80d34b1016550aefad9891465bec539a94c2e74c9",
+    "8287bed94a52a131c46c0f99b7ae16b4448f86c304537a3250e7d6461a84944c"
+  ],
+  "target_steps": [
+    "pytest-A",
+    "pytest-B"
+  ]
+}

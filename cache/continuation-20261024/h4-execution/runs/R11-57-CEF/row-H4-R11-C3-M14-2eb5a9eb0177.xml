@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.862" timestamp="2026-10-24T07:33:19.066999+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_one_scalar_funds_a_mixed_static_book_exactly" time="0.003"><failure message="AssertionError: assert Fraction(9250, 1) == Fraction(10000, 1)&#10; +  where Fraction(9250, 1) = Fraction(Decimal('9250.0000'))&#10; +    where Decimal('9250.0000') = PoolBalance(venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('10000'), available_balance=Decimal('8008.6000')).wallet_balance&#10; +  and   Fraction(10000, 1) = Fraction(Decimal('10000'))&#10; +    where Decimal('10000') = PoolBalance(venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('10000'), available_balance=Decimal('8008.6000')).margin_balance">def test_one_scalar_funds_a_mixed_static_book_exactly() -&gt; None:
+        account = virtual_account_state(_genesis(), (_usd_row(), _coin_row()), DAY)
+        usdt = account.pool(ContractVenue.USD_M, "USDT")
+        assert usdt is not None
+&gt;       assert Fraction(usdt.wallet_balance) == Fraction(usdt.margin_balance) == 10_000 - 750
+E       AssertionError: assert Fraction(9250, 1) == Fraction(10000, 1)
+E        +  where Fraction(9250, 1) = Fraction(Decimal('9250.0000'))
+E        +    where Decimal('9250.0000') = PoolBalance(venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('10000'), available_balance=Decimal('8008.6000')).wallet_balance
+E        +  and   Fraction(10000, 1) = Fraction(Decimal('10000'))
+E        +    where Decimal('10000') = PoolBalance(venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('10000'), available_balance=Decimal('8008.6000')).margin_balance
+
+tests/unit/risk/test_virtual_account.py:549: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_virtual_account" name="test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar" time="0.001"><failure message="AssertionError: assert Fraction(10000, 1) == (10000 - Fraction(750, 1))&#10; +  where Fraction(10000, 1) = Fraction(Decimal('10000'))&#10; +    where Decimal('10000') = PoolBalance(venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('10000'), available_balance=Decimal('9250.0000')).margin_balance">def test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar() -&gt; None:
+        row = _coin_row()
+        genesis = _genesis(NOW_UTC_NS - SECOND)
+        account = virtual_account_state(genesis, (row,), NOW_UTC_NS)
+        usdt, coin = account.pools
+        bought = Fraction("0.0125") * 60_000
+        assert Fraction(usdt.wallet_balance) == Fraction(usdt.available_balance) == 10_000 - bought
+        # The scalar left the USDT pool to buy the coins: its margin is its wallet.
+&gt;       assert Fraction(usdt.margin_balance) == 10_000 - bought
+E       AssertionError: assert Fraction(10000, 1) == (10000 - Fraction(750, 1))
+E        +  where Fraction(10000, 1) = Fraction(Decimal('10000'))
+E        +    where Decimal('10000') = PoolBalance(venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('10000'), available_balance=Decimal('9250.0000')).margin_balance
+
+tests/unit/risk/test_virtual_account.py:511: AssertionError</failure></testcase></testsuite></testsuites>

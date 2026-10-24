@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.837" timestamp="2026-10-24T07:33:36.270174+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_projections_refuse_a_forged_or_live_genesis[live]" time="0.002"><failure message="Failed: DID NOT RAISE any of (TypeError, ValueError)">forgery = 'live'
+
+    @pytest.mark.parametrize("forgery", sorted(_FORGED_GENESES))
+    def test_projections_refuse_a_forged_or_live_genesis(forgery: str) -&gt; None:
+        """LIVE stays refused (P4 PLAN:1141): only an exact non-live genesis projects."""
+        forged: Any = _FORGED_GENESES[forgery](_genesis())
+&gt;       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:456: Failed</failure></testcase><testcase classname="tests.unit.risk.test_virtual_account" name="test_projections_refuse_a_forged_or_live_genesis[negative-capital]" time="0.001"><failure message="Failed: DID NOT RAISE any of (TypeError, ValueError)">forgery = 'negative-capital'
+
+    @pytest.mark.parametrize("forgery", sorted(_FORGED_GENESES))
+    def test_projections_refuse_a_forged_or_live_genesis(forgery: str) -&gt; None:
+        """LIVE stays refused (P4 PLAN:1141): only an exact non-live genesis projects."""
+        forged: Any = _FORGED_GENESES[forgery](_genesis())
+&gt;       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:456: Failed</failure></testcase></testsuite></testsuites>

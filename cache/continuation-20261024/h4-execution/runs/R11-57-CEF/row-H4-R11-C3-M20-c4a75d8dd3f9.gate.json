@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[live]",
+   "kind": "failed",
+   "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba",
+   "lines": [
+    "E       Failed: DID NOT RAISE any of (TypeError, ValueError)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[negative-capital]",
+   "kind": "failed",
+   "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba",
+   "lines": [
+    "E       Failed: DID NOT RAISE any of (TypeError, ValueError)"
+   ]
+  }
+ ],
+ "skips": {}
+}

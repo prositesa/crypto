@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+   "kind": "failed",
+   "fingerprint": "a0ec8877252a0ff99a28ff5f71e3a6d3199380a3aa7f7f94f0297399b69011d4",
+   "lines": [
+    "E       AssertionError: assert AccountState(as_of_utc_ns=1791619202020500000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_a",
+    "E",
+    "E         Full diff:",
+    "E         - AccountState(as_of_utc_ns=1791619202020500000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('9250.0000'), margin_balance=Decimal('9250.0000'), available_balance=Decimal('8008.6000')), PoolBalance(venue=<ContractVenue.COIN_M: 'COIN_M'>, asset='BTC', wallet_balance=Deci",
+    "E         + AccountState(as_of_utc_ns=1791619202020500000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, tradi"
+   ]
+  }
+ ],
+ "skips": {}
+}

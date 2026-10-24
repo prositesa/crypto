@@ -1,0 +1,32 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_projections_refuse_a_forged_or_live_genesis[live] ____________
+
+forgery = 'live'
+
+    @pytest.mark.parametrize("forgery", sorted(_FORGED_GENESES))
+    def test_projections_refuse_a_forged_or_live_genesis(forgery: str) -> None:
+        """LIVE stays refused (P4 PLAN:1141): only an exact non-live genesis projects."""
+        forged: Any = _FORGED_GENESES[forgery](_genesis())
+>       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:456: Failed
+______ test_projections_refuse_a_forged_or_live_genesis[negative-capital] ______
+
+forgery = 'negative-capital'
+
+    @pytest.mark.parametrize("forgery", sorted(_FORGED_GENESES))
+    def test_projections_refuse_a_forged_or_live_genesis(forgery: str) -> None:
+        """LIVE stays refused (P4 PLAN:1141): only an exact non-live genesis projects."""
+        forged: Any = _FORGED_GENESES[forgery](_genesis())
+>       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:456: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[live]
+FAILED tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[negative-capital]
+2 failed in 0.90s

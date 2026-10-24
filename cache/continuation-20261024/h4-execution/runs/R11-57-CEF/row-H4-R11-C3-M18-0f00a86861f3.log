@@ -1,0 +1,59 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused _____
+
+    def test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused() -> None:
+        row = VirtualStaticPosition(
+            held=_short_held(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D(0),
+            last_funding_rate=D(0),
+        )
+        account = virtual_account_state(_genesis(), (row,), DAY)
+        assert [(item.symbol, item.direction) for item in account.positions] == [
+            ("ETHUSDT", PositionDirection.SHORT)
+        ]
+        assert Fraction(account.pools[0].available_balance) == 10_000 - 1_250
+        paper = paper_account_of(_genesis(), (row,), empty_ledger(RiskBook.PAPER), DAY)
+        (position,) = paper.venues[0].positions
+        assert position.side is PositionDirection.SHORT
+        facts, _origin = _facts(paper)
+        (fact,) = facts.venues[VenueId.BINANCE].positions
+>       assert fact.s_star == D(2_600)
+E       AssertionError: assert Decimal('2500') == Decimal('2600')
+E        +  where Decimal('2500') = PositionFact(symbol='ETHUSDT', s_star=Decimal('2500'), whole_cover=False, x_pos_usd=Decimal('-1253.00000000'), f_next_usd=Decimal('0E-8')).s_star
+E        +  and   Decimal('2600') = D(2600)
+
+tests/unit/risk/test_virtual_account.py:625: AssertionError
+___ test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures ____
+
+    def test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures() -> None:
+        row = _usd_row()
+        genesis = _genesis(NOW_UTC_NS - SECOND)
+        account = virtual_account_state(genesis, (row,), NOW_UTC_NS)
+        (pool,) = account.pools
+        assert (pool.wallet_balance, pool.margin_balance) == (CAPITAL, CAPITAL)
+        assert Fraction(pool.available_balance) == 10_000 - Fraction("1241.4")
+        assert account.positions == (make_position(),)
+        paper = paper_account_of(genesis, (row,), empty_ledger(RiskBook.PAPER), NOW_UTC_NS)
+        facts, _origin = _facts(paper)
+        venue = facts.venues[VenueId.BINANCE]
+        # Independent GR-1 oracle: uncovered, so the whole posted margin plus 2 f_v N.
+        notional = Fraction("0.030") * 82_760
+        loss = Fraction("1241.4") + 2 * FEE * notional
+        funding = notional * Fraction("0.0002")
+        assert venue.equity_guard_usd == CAPITAL
+        assert Fraction(venue.positions[0].x_pos_usd) == -loss
+        # The published stop is the row's declared stop; no virtual cover credit.
+>       assert venue.positions[0].s_star == make_position().stop_price == D("81518.60")
+E       AssertionError: assert Decimal('82760.00') == Decimal('81518.60')
+E        +  where Decimal('82760.00') = PositionFact(symbol='BTCUSDT', s_star=Decimal('82760.00'), whole_cover=False, x_pos_usd=Decimal('-1244.37936000'), f_next_usd=Decimal('0.49656000')).s_star
+E        +  and   Decimal('81518.60') = HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000').stop_price
+E        +    where HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000') = make_position()
+
+tests/unit/risk/test_virtual_account.py:480: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused
+FAILED tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures
+2 failed in 0.82s

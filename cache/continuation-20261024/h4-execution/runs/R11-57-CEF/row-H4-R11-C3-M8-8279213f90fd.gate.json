@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]",
+   "kind": "failed",
+   "fingerprint": "cd0281a14a05bad8ec726ec53bd36cf7bc26bdb270665e85bd8eabef76e39c76",
+   "lines": [
+    "E       AssertionError: assert 1792827170472908226 <= 1792827164035346776",
+    "E        +  where 1792827170472908226 = AccountState(as_of_utc_ns=1792827170472908226, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True,",
+    "E        +  and   1792827164035346776 = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration[invalidated]",
+   "kind": "failed",
+   "fingerprint": "3e666de12c1d8e950be6390f672572331bc6d3dc3bf2631b297ed10805650c8d",
+   "lines": [
+    "E       Failed: DID NOT RAISE PaperGuardUnavailable"
+   ]
+  }
+ ],
+ "skips": {}
+}

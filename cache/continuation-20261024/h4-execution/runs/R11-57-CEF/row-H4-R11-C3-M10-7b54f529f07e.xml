@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.829" timestamp="2026-10-24T07:32:57.108865+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar" time="0.005"><failure message="AssertionError: assert Fraction(31503, 40) == (Fraction(18759, 25) + Fraction(501, 2))&#10; +  where Fraction(31503, 40) = Fraction(Decimal('787.57500000'))&#10; +    where Decimal('787.57500000') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('787.57500000'), pending_entries=0, headroom_daily_usd=Decimal('1212.42500000'), headroom_drawdown_usd=Decimal('1712.42500000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1000.00000000'), withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;, permission_read_at_ns=None, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(PositionFact(symbol='BTCUSD_PERP', s_star=Decimal('57000'), whole_cover=True, x_pos_usd=Decimal('-750.00000000'), f_next_usd=Decimal('0E-8')),), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({'BTCUSD_PERP': 4}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd">def test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar() -&gt; None:
+        row = _coin_row()
+        genesis = _genesis(NOW_UTC_NS - SECOND)
+        account = virtual_account_state(genesis, (row,), NOW_UTC_NS)
+        usdt, coin = account.pools
+        bought = Fraction("0.0125") * 60_000
+        assert Fraction(usdt.wallet_balance) == Fraction(usdt.available_balance) == 10_000 - bought
+        # The scalar left the USDT pool to buy the coins: its margin is its wallet.
+        assert Fraction(usdt.margin_balance) == 10_000 - bought
+        # Independent E_v oracle: the marked pools at the declared coin price are the scalar.
+        inputs = _coin_inputs(account)
+        terms = make_terms()
+        assert equity_marked(inputs, RiskScope.of_venue(VenueId.BINANCE), terms).value == CAPITAL
+        rows = [item for item in book_exposures(inputs, terms) if item.kind is ExposureKind.POSITION]
+        assert [(item.segment, item.symbol, item.side) for item in rows] == [
+            (ContractVenue.COIN_M, "BTCUSD_PERP", PositionDirection.LONG)
+        ]
+        assert (coin.venue, coin.asset) == (ContractVenue.COIN_M, "BTC")
+        assert (coin.wallet_balance, coin.margin_balance, coin.available_balance) == (
+            D("0.0125"),
+            D("0.0125"),
+            D(0),
+        )
+        paper = paper_account_of(genesis, (row,), empty_ledger(RiskBook.PAPER), NOW_UTC_NS)
+        pools = {item.pool_id: item for item in paper.venues[0].pools}
+        assert Fraction(pools["USDT"].margin_balance) == 10_000 - bought
+        assert pools["BTC"].coin_collateral
+        assert pools["BTC"].usd_price == D(60_000)
+        (position,) = paper.venues[0].positions
+        assert position.inverse
+        assert Fraction(position.notional_usd) == 3 * 100
+        facts, _origin = _facts(paper)
+        venue = facts.venues[VenueId.BINANCE]
+        loss = bought + 2 * FEE * 300
+        # K_p: the coin pool loses USD down to the uncovered long's liquidation price.
+        coin_k = Fraction("0.0125") * (60_000 - 40_000) * (1 + SLIP)
+        assert venue.equity_guard_usd == CAPITAL
+&gt;       assert Fraction(venue.open_at_risk_usd) == loss + coin_k
+E       AssertionError: assert Fraction(31503, 40) == (Fraction(18759, 25) + Fraction(501, 2))
+E        +  where Fraction(31503, 40) = Fraction(Decimal('787.57500000'))
+E        +    where Decimal('787.57500000') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('787.57500000'), pending_entries=0, headroom_daily_usd=Decimal('1212.42500000'), headroom_drawdown_usd=Decimal('1712.42500000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1000.00000000'), withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;, permission_read_at_ns=None, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(PositionFact(symbol='BTCUSD_PERP', s_star=Decimal('57000'), whole_cover=True, x_pos_usd=Decimal('-750.00000000'), f_next_usd=Decimal('0E-8')),), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({'BTCUSD_PERP': 4}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd
+
+tests/unit/risk/test_virtual_account.py:540: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_virtual_account" name="test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures" time="0.002"><failure message="AssertionError: assert Fraction(-6207, 5) == -Fraction(7777371, 6250)&#10; +  where Fraction(-6207, 5) = Fraction(Decimal('-1241.40000000'))&#10; +    where Decimal('-1241.40000000') = PositionFact(symbol='BTCUSDT', s_star=Decimal('81518.60'), whole_cover=True, x_pos_usd=Decimal('-1241.40000000'), f_next_usd=Decimal('0.49656000')).x_pos_usd">def test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures() -&gt; None:
+        row = _usd_row()
+        genesis = _genesis(NOW_UTC_NS - SECOND)
+        account = virtual_account_state(genesis, (row,), NOW_UTC_NS)
+        (pool,) = account.pools
+        assert (pool.wallet_balance, pool.margin_balance) == (CAPITAL, CAPITAL)
+        assert Fraction(pool.available_balance) == 10_000 - Fraction("1241.4")
+        assert account.positions == (make_position(),)
+        paper = paper_account_of(genesis, (row,), empty_ledger(RiskBook.PAPER), NOW_UTC_NS)
+        facts, _origin = _facts(paper)
+        venue = facts.venues[VenueId.BINANCE]
+        # Independent GR-1 oracle: uncovered, so the whole posted margin plus 2 f_v N.
+        notional = Fraction("0.030") * 82_760
+        loss = Fraction("1241.4") + 2 * FEE * notional
+        funding = notional * Fraction("0.0002")
+        assert venue.equity_guard_usd == CAPITAL
+&gt;       assert Fraction(venue.positions[0].x_pos_usd) == -loss
+E       AssertionError: assert Fraction(-6207, 5) == -Fraction(7777371, 6250)
+E        +  where Fraction(-6207, 5) = Fraction(Decimal('-1241.40000000'))
+E        +    where Decimal('-1241.40000000') = PositionFact(symbol='BTCUSDT', s_star=Decimal('81518.60'), whole_cover=True, x_pos_usd=Decimal('-1241.40000000'), f_next_usd=Decimal('0.49656000')).x_pos_usd
+
+tests/unit/risk/test_virtual_account.py:478: AssertionError</failure></testcase></testsuite></testsuites>

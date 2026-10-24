@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_static_rows_refuse_unsound_declarations[coin-m-foreign-margin] ______
+
+attack = 'coin-m-foreign-margin'
+
+    @pytest.mark.parametrize("attack", sorted(_UNSOUND_ROWS))
+    def test_static_rows_refuse_unsound_declarations(attack: str) -> None:
+        build = _UNSOUND_ROWS[attack]
+>       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:662: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[coin-m-foreign-margin]
+1 failed in 0.89s

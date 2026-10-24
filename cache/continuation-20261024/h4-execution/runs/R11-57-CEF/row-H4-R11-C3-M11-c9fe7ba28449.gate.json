@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+   "kind": "failed",
+   "fingerprint": "b9d820c679a93c58b9bb661175e5996b72482f425febfbdaecde5eb874c99fad",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.807" timestamp="2026-10-24T07:32:53.677048+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_the_static_book_is_one_funded_exact_tuple[overspend]" time="0.001"><failure message="Failed: DID NOT RAISE any of (TypeError, ValueError)">attack = 'overspend'
+
+    @pytest.mark.parametrize("attack", ["overspend", "repeat", "price-mismatch", "list", "foreign"])
+    def test_the_static_book_is_one_funded_exact_tuple(attack: str) -&gt; None:
+        book: Any
+        if attack == "overspend":
+            book = (_usd_row(isolated_wallet=D(10_001)),)
+        elif attack == "repeat":
+            book = (_usd_row(), _usd_row())
+        elif attack == "price-mismatch":
+            other = _coin_row(held=_coin_held(symbol="BTCUSD_250926"))
+            book = (_coin_row(), replace(other, margin_usd_price=D(61_000)))
+        elif attack == "list":
+            book = [_usd_row()]
+        else:
+            book = (make_position(),)
+&gt;       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:680: Failed</failure></testcase></testsuite></testsuites>

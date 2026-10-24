@@ -1,0 +1,51 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_static_row_funding_reserve_takes_the_larger_signed_rate _________
+
+    def test_static_row_funding_reserve_takes_the_larger_signed_rate() -> None:
+        """L0 reserves max(0, s x predicted, s x last); the oracle is written here in Fraction."""
+        long = VirtualStaticPosition(
+            held=make_position(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D("0.0003"),
+            last_funding_rate=D("0.0002"),
+        )
+        short = VirtualStaticPosition(
+            held=_short_held(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D("-0.0003"),
+            last_funding_rate=D("-0.0001"),
+        )
+        paper = paper_account_of(_genesis(), (long, short), empty_ledger(RiskBook.PAPER), DAY)
+        facts, _origin = _facts(paper)
+        venue = facts.venues[VenueId.BINANCE]
+        reserve = {item.symbol: Fraction(item.f_next_usd) for item in venue.positions}
+        long_notional, short_notional = Fraction("0.030") * 82_760, Fraction(1) * 2_500
+>       assert reserve == {
+            "BTCUSDT": long_notional * Fraction(3, 10_000),
+            "ETHUSDT": short_notional * Fraction(3, 10_000),
+        }
+E       AssertionError: assert {'BTCUSDT': Fraction(6207, 12500), 'ETHUSDT': Fraction(1, 4)} == {'BTCUSDT': Fraction(18621, 25000), 'ETHUSDT': Fraction(3, 4)}
+E         
+E         Differing items:
+E         {'BTCUSDT': Fraction(6207, 12500)} != {'BTCUSDT': Fraction(18621, 25000)}
+E         {'ETHUSDT': Fraction(1, 4)} != {'ETHUSDT': Fraction(3, 4)}
+E         
+E         Full diff:
+E           {
+E         -     'BTCUSDT': Fraction(18621, 25000),
+E         ?                         --   --    -
+E         +     'BTCUSDT': Fraction(6207, 12500),
+E         ?                           ++++
+E         -     'ETHUSDT': Fraction(3, 4),
+E         ?                         ^
+E         +     'ETHUSDT': Fraction(1, 4),
+E         ?                         ^
+E           }
+
+tests/unit/risk/test_virtual_account.py:578: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate
+1 failed in 0.82s

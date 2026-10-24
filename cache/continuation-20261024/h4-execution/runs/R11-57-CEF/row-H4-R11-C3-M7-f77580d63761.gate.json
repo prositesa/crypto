@@ -1,0 +1,41 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+   "kind": "failed",
+   "fingerprint": "01822add443dbcc534a874b615c9fc078c46c97ec86fa3978c624ea80bb82c90",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts",
+   "kind": "failed",
+   "fingerprint": "9dd69ed26573dace261164c75dd36bdcd2e80c0b1c69256c5b2097ffcd9c3362",
+   "lines": [
+    "E       AssertionError: assert () == (VirtualStaticPosition(held=HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_pric",
+    "E",
+    "E         Right contains one more item: VirtualStaticPosition(held=HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDir...contract_size=None, margin_usd_price=Decimal('1'), predicted_funding_rate=Decimal('0'), last_funding_rate=Decimal('0'))",
+    "E",
+    "E         Full diff:",
+    "E         + ()",
+    "E         - (",
+    "E         -     VirtualStaticPosition(",
+    "E         -         held=HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01",
+    "E         -         contract_size=None,",
+    "E         -         margin_usd_price=Decimal('1'),",
+    "E         -         predicted_funding_rate=Decimal('0'),",
+    "E         -         last_funding_rate=Decimal('0'),",
+    "E         -     ),",
+    "E         - )"
+   ]
+  }
+ ],
+ "skips": {}
+}

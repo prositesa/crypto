@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.794" timestamp="2026-10-24T07:33:25.995733+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_static_rows_refuse_unsound_declarations[isolated-negative]" time="0.001"><failure message="Failed: DID NOT RAISE any of (TypeError, ValueError)">attack = 'isolated-negative'
+
+    @pytest.mark.parametrize("attack", sorted(_UNSOUND_ROWS))
+    def test_static_rows_refuse_unsound_declarations(attack: str) -&gt; None:
+        build = _UNSOUND_ROWS[attack]
+&gt;       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:662: Failed</failure></testcase><testcase classname="tests.unit.risk.test_virtual_account" name="test_static_rows_refuse_unsound_declarations[isolated-zero]" time="0.001"><failure message="Failed: DID NOT RAISE any of (TypeError, ValueError)">attack = 'isolated-zero'
+
+    @pytest.mark.parametrize("attack", sorted(_UNSOUND_ROWS))
+    def test_static_rows_refuse_unsound_declarations(attack: str) -&gt; None:
+        build = _UNSOUND_ROWS[attack]
+&gt;       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:662: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.770" timestamp="2026-10-24T07:33:22.646575+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_static_row_funding_reserve_takes_the_larger_signed_rate" time="0.004"><failure message="AssertionError: assert {'BTCUSDT': Fraction(6207, 12500), 'ETHUSDT': Fraction(1, 4)} == {'BTCUSDT': Fraction(18621, 25000), 'ETHUSDT': Fraction(3, 4)}&#10;  &#10;  Differing items:&#10;  {'BTCUSDT': Fraction(6207, 12500)} != {'BTCUSDT': Fraction(18621, 25000)}&#10;  {'ETHUSDT': Fraction(1, 4)} != {'ETHUSDT': Fraction(3, 4)}&#10;  &#10;  Full diff:&#10;    {&#10;  -     'BTCUSDT': Fraction(18621, 25000),&#10;  ?                         --   --    -&#10;  +     'BTCUSDT': Fraction(6207, 12500),&#10;  ?                           ++++&#10;  -     'ETHUSDT': Fraction(3, 4),&#10;  ?                         ^&#10;  +     'ETHUSDT': Fraction(1, 4),&#10;  ?                         ^&#10;    }">def test_static_row_funding_reserve_takes_the_larger_signed_rate() -&gt; None:
+        """L0 reserves max(0, s x predicted, s x last); the oracle is written here in Fraction."""
+        long = VirtualStaticPosition(
+            held=make_position(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D("0.0003"),
+            last_funding_rate=D("0.0002"),
+        )
+        short = VirtualStaticPosition(
+            held=_short_held(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D("-0.0003"),
+            last_funding_rate=D("-0.0001"),
+        )
+        paper = paper_account_of(_genesis(), (long, short), empty_ledger(RiskBook.PAPER), DAY)
+        facts, _origin = _facts(paper)
+        venue = facts.venues[VenueId.BINANCE]
+        reserve = {item.symbol: Fraction(item.f_next_usd) for item in venue.positions}
+        long_notional, short_notional = Fraction("0.030") * 82_760, Fraction(1) * 2_500
+&gt;       assert reserve == {
+            "BTCUSDT": long_notional * Fraction(3, 10_000),
+            "ETHUSDT": short_notional * Fraction(3, 10_000),
+        }
+E       AssertionError: assert {'BTCUSDT': Fraction(6207, 12500), 'ETHUSDT': Fraction(1, 4)} == {'BTCUSDT': Fraction(18621, 25000), 'ETHUSDT': Fraction(3, 4)}
+E         
+E         Differing items:
+E         {'BTCUSDT': Fraction(6207, 12500)} != {'BTCUSDT': Fraction(18621, 25000)}
+E         {'ETHUSDT': Fraction(1, 4)} != {'ETHUSDT': Fraction(3, 4)}
+E         
+E         Full diff:
+E           {
+E         -     'BTCUSDT': Fraction(18621, 25000),
+E         ?                         --   --    -
+E         +     'BTCUSDT': Fraction(6207, 12500),
+E         ?                           ++++
+E         -     'ETHUSDT': Fraction(3, 4),
+E         ?                         ^
+E         +     'ETHUSDT': Fraction(1, 4),
+E         ?                         ^
+E           }
+
+tests/unit/risk/test_virtual_account.py:578: AssertionError</failure></testcase></testsuite></testsuites>

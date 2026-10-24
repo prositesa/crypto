@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused",
+   "kind": "failed",
+   "fingerprint": "ff48281d724bc24233651113e41af37f57a9d50875537cbe48eb4b9470613e2d",
+   "lines": [
+    "E       AssertionError: assert Decimal('2500') == Decimal('2600')",
+    "E        +  where Decimal('2500') = PositionFact(symbol='ETHUSDT', s_star=Decimal('2500'), whole_cover=False, x_pos_usd=Decimal('-1253.00000000'), f_next_usd=Decimal('0E-8')).s_star",
+    "E        +  and   Decimal('2600') = D(2600)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "kind": "failed",
+   "fingerprint": "255f34f23244fd72eec94d4160ca8a063e51932c8614b3932f41479e7a9c7943",
+   "lines": [
+    "E       AssertionError: assert Decimal('82760.00') == Decimal('81518.60')",
+    "E        +  where Decimal('82760.00') = PositionFact(symbol='BTCUSDT', s_star=Decimal('82760.00'), whole_cover=False, x_pos_usd=Decimal('-1244.37936000'), f_next_usd=Decimal('0.49656000')).s_star",
+    "E        +  and   Decimal('81518.60') = HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), tr",
+    "E        +    where HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA000"
+   ]
+  }
+ ],
+ "skips": {}
+}

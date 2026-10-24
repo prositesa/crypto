@@ -1,0 +1,64 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_static_book_guard_facts_carry_the_static_rows_and_bind __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77072c7f3820>
+
+    def test_static_book_guard_facts_carry_the_static_rows_and_bind(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        static = (_STATIC_ETH,)
+        runtime = _static_runtime(static, monkeypatch)
+        owner, repository = _owner(runtime), runtime.clock_bundle.repository
+        activation = owner.capture().activation
+        assert activation is not None
+        assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE
+        # The activation, every read and every commit derive the same book: its static row too.
+        original = activation.payload.facts
+>       assert original.open_count == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.10'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca', consent_id=None, facts_seq=0, as_of_ns=1792827159401455237).open_count
+
+tests/unit/ctl/test_native_guard_policy_binding.py:1192: AssertionError
+_____________ test_the_owner_static_book_reaches_the_derived_facts _____________
+
+    def test_the_owner_static_book_reaches_the_derived_facts() -> None:
+        """GR-1 oracle over the owner's own static book: uncovered, margin + 2 f_v N at risk."""
+        row = VirtualStaticPosition(
+            held=make_position(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D(0),
+            last_funding_rate=D(0),
+        )
+        world = pending_world(static=(row,))
+        world.initialize()
+        root = world.repo._capture_root()
+        profile = guard._build_initial_profile(_risk_selection(), RiskBook.PAPER, SystemClock())
+        virtual = root.books[RiskBook.PAPER].virtual
+        assert type(virtual) is _OwnedVirtual
+        created = virtual.receipt.genesis.as_of_utc_ns
+        # The fixed guard owner detached the same book's configured static rows once.
+        static = world.repo._paper_guards[RiskBook.PAPER]._static_positions
+>       assert static == (row,)
+E       AssertionError: assert () == (VirtualStaticPosition(held=HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000'), contract_size=None, margin_usd_price=Decimal('1'), predicted_funding_rate=Decimal('0'), last_funding_rate=Decimal('0')),)
+E         
+E         Right contains one more item: VirtualStaticPosition(held=HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDir...contract_size=None, margin_usd_price=Decimal('1'), predicted_funding_rate=Decimal('0'), last_funding_rate=Decimal('0'))
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     VirtualStaticPosition(
+E         -         held=HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000'),
+E         -         contract_size=None,
+E         -         margin_usd_price=Decimal('1'),
+E         -         predicted_funding_rate=Decimal('0'),
+E         -         last_funding_rate=Decimal('0'),
+E         -     ),
+E         - )
+
+tests/unit/risk/test_paper_guard_source.py:502: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts
+2 failed in 1.88s

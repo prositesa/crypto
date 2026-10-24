@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="10.041" timestamp="2026-10-24T07:33:05.828099+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.ctl.test_native_guard_policy_binding" name="test_static_book_guard_facts_carry_the_static_rows_and_bind" time="8.694"><failure message="Failed: DID NOT RAISE InvalidCommit">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7e7784977820&gt;
+
+    def test_static_book_guard_facts_carry_the_static_rows_and_bind(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        static = (_STATIC_ETH,)
+        runtime = _static_runtime(static, monkeypatch)
+        owner, repository = _owner(runtime), runtime.clock_bundle.repository
+        activation = owner.capture().activation
+        assert activation is not None
+        assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE
+        # The activation, every read and every commit derive the same book: its static row too.
+        original = activation.payload.facts
+        assert original.open_count == 1
+        assert (original, activation.payload.origin) == _derived(
+            runtime, original.as_of_ns, static=static
+        )
+        facts, origin = owner.snapshot()
+        assert facts.open_count == 1
+        assert (facts, origin) == _derived(runtime, facts.as_of_ns, static=static)
+        fee = Fraction(activation.payload.profile.ceilings.f_v[VenueId.BINANCE])
+        assert Fraction(facts.gap_exposure_usd) == 50 + 2 * fee * 100
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        assert [row.symbol for row in account.positions] == ["ETHUSDT"]
+        epoch = _epoch(runtime, _COINS[:2])
+        now = epoch.case[1].now_utc_ns
+        flat = _approved(runtime, _entry(runtime, epoch, 0, _derived(runtime, now)))
+&gt;       _refused(runtime, flat, lambda: None, late=False)
+
+tests/unit/ctl/test_native_guard_policy_binding.py:1207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7e7783df4440&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(614949, 614949))))
+unit = PreparedDecision(request=EvaluationRequest(intent=TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MAN...d.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)), binding=None, events=(), expired_at_ns=None, conflicts=()),)))
+mutate = &lt;function test_static_book_guard_facts_carry_the_static_rows_and_bind.&lt;locals&gt;.&lt;lambda&gt; at 0x7e778344fa00&gt;
+late = False
+
+    def _refused(
+        runtime: VirtualAccountRuntime,
+        unit: PreparedDecision,
+        mutate: Callable[[], None],
+        *,
+        late: bool,
+    ) -&gt; None:
+        repository = runtime.clock_bundle.repository
+        before = repository._capture_root()
+        changed: list[bool] = []
+    
+        def apply(_frame: FrameType | None = None, _result: Any = None) -&gt; None:
+            if not changed:
+                mutate()
+                changed.append(True)
+    
+        with prior._no_new_loader_or_clock_reads():
+            if late:
+                with _on_return(_original_fee_check_body(), apply):
+                    result = repository.commit(unit)
+                assert isinstance(result, Stale)
+            else:
+                apply()
+&gt;               with pytest.raises(InvalidCommit):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/ctl/test_native_guard_policy_binding.py:184: Failed</failure></testcase></testsuite></testsuites>

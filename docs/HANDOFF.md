@@ -161,6 +161,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 CLAIM EXTENSION BEFORE EDIT.
+  Add ONLY src/trader_domain/risk_state.py to existing12path task, exactpreimage in
+  h4-execution/packs/kr12-proposal/claim-extension-native-flow.json. No engine/store edits.
+  APIr1 review found stale-FLOW vs p_last-trip valuation mismatch; do NOT fix by changing
+  KR1FLOW factor or revaluing bookedR. Native typed operation separates unitflow(p_last
+  equitydelta) and referenceflow(worstcase componentFagg), under existingflow_id/CAS audit.
+  Existing .flow(x) and optionalNone serialization stay byte-identical. New dualflow has
+  explicit valuation purposes: aggregateapproval R-E neutral; tripNAV/DD neutral. Stored
+  trip-ledger R-E changes by Fref-Funit and is NOT falselyclaimedneutral. PLAN415-418,
+  KR121554-1558/P4AMD101869-1872 are bound without changing defaultlimits or actualquoteages.
+  PeerAPIr1 also found negativeequitytrip projection, UNKNOWNvenueheadroom parity and
+  unrelatedheldfault release hazards; author fixes/controls pending, no sourceacceptance.
+  ROOTpublishedclaim/sync required before writing addedpath; agent onlysourcewriter thereafter.
+
 - 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: CLAIM KR12 AGGREGATE INTEGRATION.
   Temporary review branch codex/p4-kr12-aggregate, base7c821ff47, worktree
   .claude/worktrees/codex-kr12-aggregate; originalCRYPTO owns cache/sharedmemory/synchronizer.

@@ -1,0 +1,746 @@
+{
+  "accepted_inventory": {
+    "count": 990,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\first990.json",
+    "sha256": "99f96a70967f314442c54d288b446ecda7ca45dc68f6a850f2c5d08e7cbef4f4"
+  },
+  "exact_accepted_payload_aliases": 1,
+  "execution_release": "HOLD_SOURCE_PEER_AND_ROOT_REVIEW",
+  "fresh_kill_credit": 0,
+  "mutations": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "residual.copy_abs(), SettlementAsset.USDT, role, quote, p_last, now_ms, limits",
+        "old": "residual.copy_abs(), SettlementAsset.USD, role, quote, p_last, now_ms, limits",
+        "scope": "pool_equity_agg"
+      },
+      "base_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "candidate_mutant_sha256": "42814adbe2a95b40c8005d97781d6ffb2f7b0072975880e0578f75592307c0d3",
+      "current_scope_ast_sha256": "347de6780794910018589f3607bafa1caf773125e8eba952d5c744f5f1564d90",
+      "description": "- K12-1 a USD pool summed 1:1;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-1",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-1",
+        "line": 1588,
+        "row_index": 0,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/risk_aggregate.py",
+      "primary_causal_review": {
+        "assertions": [
+          "Fraction(actual) <= expected < Fraction(actual) + Fraction(2, 100000000)"
+        ],
+        "definition_ast_sha256": "abe29d28dbc5d7746b34e08cc8f93477cd9fcc4cdb5517e118f9f2a5067d508b",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "f6b0a680765b9e8acfc62f7200451d1519852c70ea321f986e898485a4283b2f",
+        "oracle": "The original signed USD residual must use the adverse factor; raw par is outside the Fraction bound."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_both_residual_signs_follow_the_adverse_fraction_oracle"
+      ],
+      "requirement": "- K12-1 a USD pool summed 1:1;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_both_residual_signs_follow_the_adverse_fraction_oracle"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "exact.subtract(flow.after.collateral_value, flow.before.collateral_value)",
+        "old": "exact.subtract(after, before)",
+        "scope": "flow_amounts"
+      },
+      "base_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "candidate_mutant_sha256": "3bfff630d6551b87f089e32063def1c8d3337770e1aee72a753ec8f3a2eebd36",
+      "current_scope_ast_sha256": "ed63a888c53aa6e4ab5ee01e1f51769a06c163119aac5898af3879a960fae6b1",
+      "description": "- K12-2 R summed without conversion;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-2",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-2",
+        "line": 1589,
+        "row_index": 1,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader/risk/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "after_pool is not None",
+          "amounts.venue_usd == D('198.72936')",
+          "amounts.reference_flow == amounts.unit_flow == D(199)",
+          "amounts.venue_usd != D(200)",
+          "aggregate_after.ledger.reference_capital == D(10398)",
+          "aggregate_after.ledger.nav.fraction == 1",
+          "kraken_after.ledger.reference_capital == D('397.45872')",
+          "kraken_after.ledger.nav.fraction == 1"
+        ],
+        "definition_ast_sha256": "1abddbb0d0f6c487ede9d7ec71510427c0a94429c67e6ab3bebefad17e9c0b23",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "Venue collateral delta198.72936USD must not replace aggregate reference delta199."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity"
+      ],
+      "requirement": "- K12-2 R summed without conversion;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "if self.inputs.account(VenueId.KRAKEN) is not None:",
+        "old": "if self.venue is VenueId.KRAKEN:",
+        "scope": "_GateRun.settlement"
+      },
+      "base_sha256": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+      "candidate_mutant_sha256": "3016f7401b35922e148138091ec20d912e0da665cddc394d27cf0006d75dd7c6",
+      "current_scope_ast_sha256": "18fe5118cead7af103c0b3045a385429965fdf5fef87c273aa73bcbe3219c8c8",
+      "description": "- K12-3 EXTREME blocks the USDT venues;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-3",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-3",
+        "line": 1590,
+        "row_index": 2,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/risk_evaluate.py",
+      "primary_causal_review": {
+        "assertions": [
+          "plain.approval is not None",
+          "answer.approval is not None",
+          "answer.approval.quantity == plain.approval.quantity",
+          "verify_approval(*case, answer, aggregate=scope)",
+          "RiskCode.SETTLEMENT_BASIS_EXTREME not in answer.verdict.reason_codes"
+        ],
+        "definition_ast_sha256": "484278c68762bf065ab0a43a925e82bb1c431531eaa8b16afe830e8717221922",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "An ordinary positive USDT venue entry remains approved with the same venue quantity at EXTREME."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry"
+      ],
+      "requirement": "- K12-3 EXTREME blocks the USDT venues;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "code = entry_code(reading.state) if reading.state.value != \"UNKNOWN\" else None",
+        "old": "code = entry_code(reading.state)",
+        "scope": "_GateRun.settlement"
+      },
+      "base_sha256": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+      "candidate_mutant_sha256": "9715296bf4e92b8d70d9658b5d84c1065deeac2f35a6c563976e9ed384e41330",
+      "current_scope_ast_sha256": "18fe5118cead7af103c0b3045a385429965fdf5fef87c273aa73bcbe3219c8c8",
+      "description": "- K12-4 UNKNOWN treated as OK;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-4",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-4",
+        "line": 1591,
+        "row_index": 3,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/risk_evaluate.py",
+      "primary_causal_review": {
+        "assertions": [
+          "basis_codes == (set() if code is None else {code})"
+        ],
+        "definition_ast_sha256": "882f3b7395eb3992a8602553e401064189170cf8f5e89331a0bbf5d4c769544e",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "Valid original Kraken UNKNOWN basis must produce the exact FX_UNKNOWN entry code, independently of other gates."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_actual_kraken_entry_gate_consumes_the_native_basis"
+      ],
+      "requirement": "- K12-4 UNKNOWN treated as OK;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_actual_kraken_entry_gate_consumes_the_native_basis"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "codes = (RiskCode.SETTLEMENT_BASIS_EXTREME,) if inputs.settlement_basis.value == \"EXTREME\" else (() if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,))",
+        "old": "codes = () if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,)",
+        "scope": "evaluate"
+      },
+      "base_sha256": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+      "candidate_mutant_sha256": "1040d59838698df305b9092764ae8bf164b9fa5e85579f242e696045ff75b9e4",
+      "current_scope_ast_sha256": "51cda6c1906287aabe7122cba596eeb77d8cf1bb9c5d755e464180dfd1b44fcb",
+      "description": "- K12-5 a risk reduction refused under EXTREME;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-5",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-5",
+        "line": 1592,
+        "row_index": 4,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/risk_evaluate.py",
+      "primary_causal_review": {
+        "assertions": [
+          "answer.verdict.decision is VerdictDecision.APPROVED",
+          "answer.verdict.effect is IntentEffect.RISK_REDUCING"
+        ],
+        "definition_ast_sha256": "01d3e2cf6c3ea033fb2b20e4b16eef6bb4c99ca58b1925d7a1922cf5a4aaaffe",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "The native valid reduction must be APPROVED despite entry-only settlement state, with no entry facts required."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction"
+      ],
+      "requirement": "- K12-5 a risk reduction refused under EXTREME;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "return BasisReading(BasisState.OK, BasisState.OK, None)",
+        "old": "return BasisReading(level, level, None)",
+        "scope": "basis_state"
+      },
+      "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "candidate_mutant_sha256": "348e428317395339fd096a477d0d4aa9c5fc64a71b1aab204a042c8dd9b2a678",
+      "current_scope_ast_sha256": "d44cd758932d3052a86e30f6bfd8db5f695930ac4ff51132393f6c38a8498d66",
+      "description": "- K12-6 hysteresis removed (flapping);",
+      "disposition": "EXACT_ACCEPTED_PAYLOAD_ALIAS_NO_FRESH_EXECUTION_CREDIT",
+      "exact_accepted_aliases": [
+        {
+          "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+          "id": "H4-KR1-second-K1-4",
+          "mutant_sha256": "348e428317395339fd096a477d0d4aa9c5fc64a71b1aab204a042c8dd9b2a678",
+          "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-KR1-second-K1-4-1014a7a7b8fa.log",
+          "path": "src/trader_domain/settlement.py",
+          "peer_review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+          "primary_nodes": [
+            "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
+          ],
+          "scope_limit": "actual retained named financial/report/validation contract; evaluator omissions still safely refused by verifier are not unsafe approvals",
+          "status": "ACCEPTED_CAUSAL_H4_KILL"
+        }
+      ],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-6",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-6",
+        "line": 1593,
+        "row_index": 5,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "read('0.99') is BasisState.TWO_LEG_BLOCKED",
+          "read('0.98') is BasisState.EXTREME",
+          "read('1') is BasisState.EXTREME",
+          "read('1', 3599) is BasisState.EXTREME",
+          "read('0.99', 1) is BasisState.EXTREME",
+          "since is None",
+          "read('1') is BasisState.EXTREME",
+          "read(None, 3599) is BasisState.UNKNOWN",
+          "held is BasisState.EXTREME",
+          "since is None",
+          "read('1') is BasisState.EXTREME",
+          "read('1', 3600) is BasisState.TWO_LEG_BLOCKED",
+          "read('1', 3599) is BasisState.TWO_LEG_BLOCKED",
+          "read('0.995', 1) is BasisState.TWO_LEG_BLOCKED",
+          "since is None",
+          "read('1') is BasisState.TWO_LEG_BLOCKED",
+          "read('1', 3600) is BasisState.OK"
+        ],
+        "definition_ast_sha256": "5d620af7d92f4121f18a9841e391c3b389634b8470f1413f857254048d4e4342",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3",
+        "oracle": "Exact unchanged KR1 K1-4 payload/native primary already accepted; reused alias only, no execution/new kill credit."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
+      ],
+      "requirement": "- K12-6 hysteresis removed (flapping);",
+      "status": "EQUIVALENT",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "(exact.divide(exact.subtract(flow.after.collateral_value, flow.before.collateral_value), inputs.settlement.usdt_usd) if inputs.settlement is not None and all(row.asset.value != \"USDT\" or row.quantity == 0 for row in flow.after.currencies) else exact.subtract(after, before))",
+        "old": "exact.subtract(after, before)",
+        "scope": "flow_amounts"
+      },
+      "base_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "candidate_mutant_sha256": "aa60c0fbf0ea4569e38f634427766604d6b25581d1d4f23b63ff4e585d720bd7",
+      "current_scope_ast_sha256": "ed63a888c53aa6e4ab5ee01e1f51769a06c163119aac5898af3879a960fae6b1",
+      "description": "- K12-7 a Kraken USD flow booked at 1/p;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-7",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-7",
+        "line": 1594,
+        "row_index": 6,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader/risk/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "after is not None",
+          "Fraction(amounts.reference_flow) == expected",
+          "amounts.venue_usd == D(100)",
+          "Fraction(amounts.unit_flow) == expected"
+        ],
+        "definition_ast_sha256": "8008ffc9af4f3facc71c1a66759f1ad19293339487630c0b9c80a784776aa9e9",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "At fresh p=.95 a100USD flow books100 reference units, never105.263...; p>1 retains downward conversion."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_usd_flow_uses_equity_conversion_without_borrowing_the_inverse_upside"
+      ],
+      "requirement": "- K12-7 a Kraken USD flow booked at 1/p;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_usd_flow_uses_equity_conversion_without_borrowing_the_inverse_upside"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "exact.subtract(sum((row.quantity for row in flow.after.currencies), Decimal(0)), sum((row.quantity for row in flow.before.currencies), Decimal(0)))",
+        "old": "exact.subtract(flow.after.collateral_value, flow.before.collateral_value)",
+        "scope": "flow_amounts"
+      },
+      "base_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "candidate_mutant_sha256": "dd8a078a7885e8f01afef7c44fe5a4ef6db36848b346013f12e4cde16c185b34",
+      "current_scope_ast_sha256": "ed63a888c53aa6e4ab5ee01e1f51769a06c163119aac5898af3879a960fae6b1",
+      "description": "- K12-8 a Kraken flow booked as the deposited USDT quantity in the venue ledger;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-8",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-8",
+        "line": 1595,
+        "row_index": 7,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader/risk/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "after_pool is not None",
+          "amounts.venue_usd == D('198.72936')",
+          "amounts.reference_flow == amounts.unit_flow == D(199)",
+          "amounts.venue_usd != D(200)",
+          "aggregate_after.ledger.reference_capital == D(10398)",
+          "aggregate_after.ledger.nav.fraction == 1",
+          "kraken_after.ledger.reference_capital == D('397.45872')",
+          "kraken_after.ledger.nav.fraction == 1"
+        ],
+        "definition_ast_sha256": "1abddbb0d0f6c487ede9d7ec71510427c0a94429c67e6ab3bebefad17e9c0b23",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "Native wallet flow has198.72936USD collateral delta, not deposited face200USDT; aggregate199 remains separately asserted."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity"
+      ],
+      "requirement": "- K12-8 a Kraken flow booked as the deposited USDT quantity in the venue ledger;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "state = RiskState.model_validate({**stored.model_dump(), \"ledger\": stored.ledger.model_copy(update={\"reference_capital\": Context(prec=400).divide(stored.ledger.reference_capital, inputs.settlement.usdt_usd if inputs.settlement is not None else Decimal(1))})}) if stored.scope.venue is None else stored",
+        "old": "state = stored",
+        "scope": "SettlementDriver._transitions"
+      },
+      "base_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "candidate_mutant_sha256": "0565d4497096f600ace376227f0fb93b4aeb720cfd8771c824098856112312ba",
+      "current_scope_ast_sha256": "fdb93ea71bff4d02f6ff3cb8b2803467c154038a762db41fb28765b613845933",
+      "description": "- K12-9 R_kr revalued by p in the aggregate (any factor applied to R_kr_agg after booking);",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-9",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-9",
+        "line": 1596,
+        "row_index": 8,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader/risk/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "aggregate.ledger.reference_capital == original.ledger.reference_capital == D(10200)",
+          "aggregate.flow_ids == original.flow_ids == ()"
+        ],
+        "definition_ast_sha256": "355b264d854632bf3f4b09375ba65e3761e9af6da2711eeff3e4e0969a1b485f",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "A fresh quote move with no flow must keep exact booked aggregate reference10200 and empty original flow IDs; native state remains valid."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_quote_move_never_revalues_previously_booked_reference_capital"
+      ],
+      "requirement": "- K12-9 R_kr revalued by p in the aggregate (any factor applied to R_kr_agg after booking);",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_quote_move_never_revalues_previously_booked_reference_capital"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "values.approval_equity,",
+        "old": "values.trip_equity,",
+        "scope": "SettlementDriver._transitions"
+      },
+      "base_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "candidate_mutant_sha256": "a219264ad024a76b0ae96b4132cc6cb24c9b7849750b5cdb7045bab806b74ccc",
+      "current_scope_ast_sha256": "fdb93ea71bff4d02f6ff3cb8b2803467c154038a762db41fb28765b613845933",
+      "description": "- K12-10 the total-loss stop evaluated with the stale-quote factor;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-10",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-10",
+        "line": 1597,
+        "row_index": 9,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader/risk/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "before is not None",
+          "after is not None",
+          "after.stamp.revision == before.stamp.revision + 1",
+          "aggregate.ledger.equity == D(292) + D(usd)",
+          "aggregate.trip(TripKind.TOTAL_LOSS) is None",
+          "bool(mail.notices) is email",
+          "publication.notices == tuple(mail.notices)",
+          "mail.notices[0].template == 'KR_FX_UNKNOWN_BLOCK'",
+          "mail.notices[0].fields['p_last'] == D('.99864')"
+        ],
+        "definition_ast_sha256": "3cd52dc80316f58e4697b35baf4582f168d2ac3d69f2202710d54eb21ffc89c7",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "At292+190USD,last.99864,R800 the real native p_last state must not TOTAL_LOSS/FLATTEN merely because adverse stale headroom crosses."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice"
+      ],
+      "requirement": "- K12-10 the total-loss stop evaluated with the stale-quote factor;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_native_cas_uses_p_last_and_only_then_sends_the_fixed_stale_notice"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "if distance <= _entering(previous, settled) * _HALF:",
+        "old": "if distance >= _entering(previous, settled) * _HALF:",
+        "scope": "basis_state"
+      },
+      "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "candidate_mutant_sha256": "a9e6b3507286b62e73ae3d7449d6a9acff555989189116c2a4a362acbf1dc11b",
+      "current_scope_ast_sha256": "d44cd758932d3052a86e30f6bfd8db5f695930ac4ff51132393f6c38a8498d66",
+      "description": "- K12-11 the clear condition inverted or one-sided (clears on 1 \u2212 p > half, or on p < 1 \u2212 half);",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-11",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-11",
+        "line": 1598,
+        "row_index": 10,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "settlement_reading(inputs, LIMITS).state is expected"
+        ],
+        "definition_ast_sha256": "2b4dcfca4505fd52c36d561b22cce8f9e283b56adf1dd4881c2be2ca207582f9",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "f6b0a680765b9e8acfc62f7200451d1519852c70ea321f986e898485a4283b2f",
+        "oracle": "Both sides of half-basis and3599/3600 clear boundaries retain the documented levels; inverted clear cannot satisfy the literal table."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens"
+      ],
+      "requirement": "- K12-11 the clear condition inverted or one-sided (clears on 1 \u2212 p > half, or on p < 1 \u2212 half);",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_retained_basis_history_has_the_exact_mirrored_kr12_goldens"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "if distance >= _entering(previous, settled) * _HALF:\n        return BasisReading(previous, previous, since_ms)",
+        "old": "if distance >= _entering(previous, settled) * _HALF:\n        return BasisReading(previous, previous, None)",
+        "scope": "basis_state"
+      },
+      "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "candidate_mutant_sha256": "37694f339955581e822cdee5f9872458931e1a49f47be08301a32925929eb30c",
+      "current_scope_ast_sha256": "d44cd758932d3052a86e30f6bfd8db5f695930ac4ff51132393f6c38a8498d66",
+      "description": "- K12-12 the clear timer not restarted when |1 \u2212 p| returns to the half or above;",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-12",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-12",
+        "line": 1599,
+        "row_index": 11,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/settlement.py",
+      "primary_causal_review": {
+        "assertions": [
+          "reset.since_ms is None",
+          "basis_state(late, 6600000, LIMITS, started.held, started.since_ms).state is BasisState.TWO_LEG_BLOCKED"
+        ],
+        "definition_ast_sha256": "5d7ecba44ab90edcf664148ea12f461c7a7aef8292da64362d341e03380675bc",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "f6b0a680765b9e8acfc62f7200451d1519852c70ea321f986e898485a4283b2f",
+        "oracle": "The native retained-history clear clock must reset at half; a subsequent3599s cannot clear after a previous timer survived."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear"
+      ],
+      "requirement": "- K12-12 the clear timer not restarted when |1 \u2212 p| returns to the half or above;",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_actual_history_clock_restarts_at_the_half_boundary_before_a_new_clear"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "return _money_down(Fraction(to_aggregate_unit(min(rows.collateral_value, rows.margin_equity), SettlementAsset.USD, FxRole.EQUITY, quote, p_last, now_ms, limits)))",
+        "old": "return _money_down(usdt + signed)",
+        "scope": "pool_equity_agg"
+      },
+      "base_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "candidate_mutant_sha256": "b5e3d7321b898e8591d75bb8e5bd46461964977e07583579d503a5f57be392b5",
+      "current_scope_ast_sha256": "347de6780794910018589f3607bafa1caf773125e8eba952d5c744f5f1564d90",
+      "description": "- K12-13 a USDT collateral row converted as USD (the whole E_kr \u00d7 min(1, 1/p));",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-13",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-13",
+        "line": 1600,
+        "row_index": 12,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/risk_aggregate.py",
+      "primary_causal_review": {
+        "assertions": [
+          "pool_equity_agg(pool, quote, D(price), 0, LIMITS) == D('190.244')",
+          "pool_equity_agg(pool, None, D(price), 999999, LIMITS) == D('190.244')",
+          "pool_equity_last(pool, D(price)) == D('190.244')",
+          "Fraction(291) + Fraction(pool_equity_last(pool, D(price))) - Fraction('.6') * 799 == Fraction('1.844')"
+        ],
+        "definition_ast_sha256": "29b163804b3db3cb9e790d249e2a313a69e99bc0f02282c945d9c89ab0cd13aa",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "f6b0a680765b9e8acfc62f7200451d1519852c70ea321f986e898485a4283b2f",
+        "oracle": "191.2USDT*.995 stays190.244 regardless of basis; converting the whole USD E destroys invariantT1.844."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_usdt_components_never_borrow_an_fx_factor"
+      ],
+      "requirement": "- K12-13 a USDT collateral row converted as USD (the whole E_kr \u00d7 min(1, 1/p));",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_aggregate.py::test_usdt_components_never_borrow_an_fx_factor"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "bool(stale) or not quote_is_fresh(inputs.settlement, inputs.now_utc_ns // 1_000_000, limits)",
+        "old": "bool(stale)",
+        "scope": "aggregate_valuation"
+      },
+      "base_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "candidate_mutant_sha256": "8d1b06a161aa00556bebcf0af711b6c73e733b4e743b53103621fa6f33d36703",
+      "current_scope_ast_sha256": "6271c4f3867e444ed70addc75b6f93b7f8aeb744c1df3eb46f0ca1df5df70286",
+      "description": "- K12-14 a stale p treated as a GV-0 estimate while E_kr is fresh (no trip at p_last).",
+      "disposition": "STATIC_REVIEW_PROPOSAL_ONLY_NATIVE_BASELINE_CAUSE_RESTORE_AND_PEER_REVIEW_REQUIRED",
+      "exact_accepted_aliases": [],
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-KR12-K12-14",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+        "id": "K12-14",
+        "line": 1601,
+        "row_index": 13,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "path": "src/trader_domain/risk_aggregate.py",
+      "primary_causal_review": {
+        "assertions": [
+          "aggregate.ledger.equity == D(599)",
+          "aggregate.trip(TripKind.TOTAL_LOSS) is not None",
+          "any((command.kind is KillCommand.FLATTEN and command.scope == RiskScope.aggregate() for transition in published.transitions for command in transition.commands))",
+          "repository.read(inputs.book) is not None"
+        ],
+        "definition_ast_sha256": "8da88013308fdd1e6356851f6f94d639b7192b55994c82203403a7f9a86f51b5",
+        "exception_or_import_is_not_kill": true,
+        "file_sha256": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+        "oracle": "Original fresh account equity actually crosses total threshold at retained p_last; stale FX alone cannot downgrade that actual trip to estimated/noFLATTEN."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop"
+      ],
+      "requirement": "- K12-14 a stale p treated as a GV-0 estimate while E_kr is fresh (no trip at p_last).",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop"
+      ]
+    }
+  ],
+  "original_obligations": 14,
+  "pack_id": "KR12-ORIGINAL14",
+  "ready_new_unique_candidates": 13,
+  "schema": "h4-pack-v1",
+  "source_archive_sha256": null,
+  "source_binding": "HOLD_PENDING_FINAL_COMMITTED_ARCHIVE",
+  "source_head": "68e37884d9298a434243b7830e1d3ba1d82850c2",
+  "source_manifest_sha256": null
+}

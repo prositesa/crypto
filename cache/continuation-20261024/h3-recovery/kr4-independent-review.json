@@ -1,10 +1,10 @@
 {
-  "status": "NARROW_H3_GUARDS_REVIEWED_SESSION_BRAKE_BOUNDARY_OPEN",
+  "status": "INDEPENDENT_H3_REVIEW_CLOSED",
   "review_mode": "Independent read-only source/test/evidence review; zero tests/code/git/docs changes",
   "files_sha256": {
-    "src/trader_domain/risk_evaluate.py": "d8f16964a01fb7542e1abf6175bfe5fda0071c28b3fc504be79feed1d871b90a",
-    "src/trader_domain/risk_verify.py": "a977754fc206932ab5a3a1963f9a6c2bfa63d920f77ed64cf7d4c940afda0352",
-    "tests/unit/risk/test_hardening_gates.py": "d7ef0e9bcec48105c61e46d6aef11ea2ad9fbf51078632cddf7ce1c3be4ea8a3"
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "tests/unit/risk/test_hardening_gates.py": "685ec9aa9d5ee69e6f407060c98adc07683ddd1dc496b94974aeefceddf1a3b9"
   },
   "spec_refs": [
     "docs/spec/master-prompt.md:168-169 M55 fail-safe",
@@ -16,33 +16,25 @@
   "independent_AST_proof": {
     "risk_evaluate.py": {
       "exact_changed_function_asts": [
+        "_EntryCase._risk_fraction",
         "_GateRun.held_instruments",
         "_GateRun.run",
         "_GateRun.sessions",
         "_scheduled"
       ],
       "all_other_function_ASTs_identical": true,
-      "unchanged_function_count": 104,
-      "unchanged_selected_critical_asts": [
-        "evaluate",
-        "evaluate_minimum",
-        "_target_codes"
-      ],
-      "entire_module_other_AST_unchanged_except_documented_enum_import_and_helper_constant": true
+      "unchanged_function_count": 103,
+      "entire_module_other_AST_unchanged_except_documented_import_helperconstant": true
     },
     "risk_verify.py": {
       "exact_changed_function_asts": [
+        "_Check._brake",
         "_RawGates._instrument",
         "_RawGates._quality"
       ],
       "all_other_function_ASTs_identical": true,
-      "unchanged_function_count": 98,
-      "unchanged_selected_critical_asts": [
-        "_Check._sole_pending",
-        "verify_approval",
-        "verify_minimum_approval"
-      ],
-      "entire_module_other_AST_unchanged_except_documented_enum_import_and_helper_constant": true
+      "unchanged_function_count": 97,
+      "entire_module_other_AST_unchanged_except_documented_import_helperconstant": true
     }
   },
   "critical_other_source_files_byte_identical_to_real_baseline": {
@@ -56,15 +48,15 @@
   "actual_native_consumers_verified": {
     "trader_domain.risk_evaluate": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p4-h3\\src\\trader_domain\\risk_evaluate.py",
-      "sha256": "d8f16964a01fb7542e1abf6175bfe5fda0071c28b3fc504be79feed1d871b90a"
+      "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
     },
     "trader_domain.risk_verify": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p4-h3\\src\\trader_domain\\risk_verify.py",
-      "sha256": "a977754fc206932ab5a3a1963f9a6c2bfa63d920f77ed64cf7d4c940afda0352"
+      "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
     },
     "tests.unit.risk.test_hardening_gates": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p4-h3\\tests\\unit\\risk\\test_hardening_gates.py",
-      "sha256": "d7ef0e9bcec48105c61e46d6aef11ea2ad9fbf51078632cddf7ce1c3be4ea8a3"
+      "sha256": "685ec9aa9d5ee69e6f407060c98adc07683ddd1dc496b94974aeefceddf1a3b9"
     }
   },
   "reused_evidence": {
@@ -99,23 +91,43 @@
     "provenance_cash_native_authority": "H1/H2/KR1 financial/provenance functions untouched; _RawGates instrument bracket block unchanged apart from session condition",
     "test_strength": "Healthy controls approved+verified; bad inputs resealed with inputs/policy/guard hashes and open reports, so independent refusal is not a stale-hash check. Age exactlimit/+1/future, candidate/held, measured/proxy, actual own-group open session positive and entry/reduction inverse covered"
   },
-  "findings": [
+  "findings": [],
+  "source_pins_unchanged_during_review": true,
+  "issues": [],
+  "resolved_findings": [
     {
       "id": "H3-SESSION-BRAKE",
-      "priority": 2,
-      "status": "OPEN_PARENT_BUILDER_CONTRACT_REVIEW",
-      "title": "Scheduled-underlying positive control still bypasses D17 near-transition brake when family label says crypto",
-      "path": "src/trader_domain/risk_evaluate.py",
-      "lines": "_scheduled489-506; _SizingRun._effective_fraction passes family at native session_multiplier call",
-      "support": [
-        "src/trader_domain/risk_sizing.py:562-581 returns1 for every nonTRADIFI family",
-        "src/trader_domain/risk_verify.py:1252 independent brake also keys only TRADIFI family",
-        "tests/unit/risk/test_hardening_gates.py:816-852 now permits equity/commodity underlying with crypto-family label and valid own schedule, but positive segment edges are +/-86400000ms"
-      ],
-      "reason": "D17 includes0.5 within3600s of a session transition. Gate-only repair correctly refuses absent/closed sessions, but its new accepted scheduled-underlying positive can pass near a transition without corresponding brake; original family-only sizing remains unchanged.",
-      "suggested_next": "Parent decides bounded causal near-transition control versus explicit inconsistent-family refusal contract before new code; preserve all165/6/5 evidence, no blanket financial source rewrite.",
-      "regression_class": "Preexisting unaddressed boundary found in safe refusal-only change; no introduced approval expansion"
+      "status": "CLOSED",
+      "evidence": "before4PASS8actualquantityFAIL -> after12PASS; farqty1resealedontoNear refused; separateL0/verifier reversals killed",
+      "resolution": "Native _EntryCase._risk_fraction selects existing session kernel by actual scheduled underlying; independent _Check._brake repeats raw predicate without engine helper import"
     }
   ],
-  "source_pins_unchanged_during_review": true
+  "d17_boundary_evidence": {
+    "before": {
+      "PASS": 4,
+      "FAIL": 8,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "after": {
+      "PASS": 12,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "exact_oracles": "Both +/-3600s,1msinside/equality/outside on equity+commodity; Fractionqty1/2 andloss1/20000 inside/equality,qty1 andloss1/10000 outside; realfarapprovalqty1resealedontoNear explicitlyrefused",
+    "old_test_assertions_preserved": true,
+    "only_old_test_edits": "2raw evaluate_gates assertions added to old held-spec/session cases to kill verifier-masked L0 omissions; one12paramquantity test added",
+    "reverse_controls": {
+      "status": "SEVEN_H3_NATIVE_CAUSAL_REVERSE_CONTROLS_KILLED_RESTORED",
+      "mutants_actual_assertion_fail": 7,
+      "errors_or_skips": 0,
+      "baseline_cases": 4,
+      "restored_cases": 4,
+      "all_original_restored_bytes_equal": true,
+      "additional_distinct_credit": 0,
+      "qualification": "Rawgateassertions kill oldL0gate omissions. L0brake mutant kills positive execution contract because verifier refuses unbrakedcandidate; verifierbrake mutant accepts explicitforgedqty1 and is killed. First maskedL0survivor remains historical."
+    }
+  },
+  "pending_native_acceptance": "Parent commits/archives then nativeH3 once; source reviewCLOSED does not claim pendingLinuxGREEN"
 }

@@ -1,0 +1,902 @@
+{
+  "status": "H3_NATIVE_SELECTION_EXACT177_UNIQUE_RECOVERED_AND_NEW_CASES",
+  "nodeids": [
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[forming-bar]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[missing-bar]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[short]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[stale]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[CROSSED-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[CROSSED-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DESYNC-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DESYNC-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DISCONNECTED-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DISCONNECTED-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[FRESH-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[FRESH-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[GAP-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[GAP-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[INVALID-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[INVALID-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[LAGGING-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[LAGGING-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[QUIET-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[QUIET-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[STALE-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[STALE-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[UNKNOWN-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[UNKNOWN-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_global_degraded_is_open_by_d16_but_masks_no_other_failure",
+    "tests/unit/risk/test_hardening_gates.py::test_a_global_no_trade_or_unknown_closes_every_entry[NO_TRADE]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_global_no_trade_or_unknown_closes_every_entry[UNKNOWN]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_in_unknown_closes_entries_on_every_symbol[listing-unknown]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_in_unknown_closes_entries_on_every_symbol[mark-unknown]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_in_unknown_closes_entries_on_every_symbol[missing-mark]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[aggregate-fresh]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[aggregate-stale]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[venue-layer-fresh]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[venue-layer-stale]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_book_never_sizes_on_the_synthetic_paper_bracket",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-aged]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-future]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-missing]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-unknown]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-aged]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-future]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-missing]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-unknown]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[bracket-missing]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[bracket-stale]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[fee-missing]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[fee-stale]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[funding-rate-missing]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[funding-sample-missing]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[funding-sample-stale]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_reduction_is_approved_under_every_aggregate_failure[CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_reduction_is_approved_under_every_aggregate_failure[MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_reduction_is_approved_under_every_aggregate_failure[REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[COIN-False]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[COMMODITY-True]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[INDEX-False]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[UNKNOWN-True]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-at-window-COMMODITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-at-window-EQUITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-inside-COMMODITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-inside-EQUITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-outside-COMMODITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-outside-EQUITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-at-window-COMMODITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-at-window-EQUITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-inside-COMMODITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-inside-EQUITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-outside-COMMODITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-outside-EQUITY]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[forming-bar-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[forming-bar-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[incomplete-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[incomplete-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[missing-bar-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[missing-bar-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[stale-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[stale-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[store-gap-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[store-gap-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[unknown-completeness-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[unknown-completeness-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[zero-range-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[zero-range-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[aged]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[at-limit]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[future]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[unreconciled]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[aged-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[aged-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[at-limit-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[at-limit-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[future-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[future-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[aged-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[aged-global]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[aged-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[at-limit-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[at-limit-global]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[at-limit-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[future-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[future-global]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[future-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[excluded-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[excluded-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[provisional-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[provisional-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.ABNORMAL_LATENCY-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.ABNORMAL_LATENCY-global]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.ABNORMAL_LATENCY-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.INVALID_PRICE-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.INVALID_PRICE-global]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.INVALID_PRICE-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.MISSING_ORDER_BOOK-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.MISSING_ORDER_BOOK-global]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.MISSING_ORDER_BOOK-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.STALE_MARKET_DATA-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.STALE_MARKET_DATA-global]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.STALE_MARKET_DATA-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[aged-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[aged-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[at-limit-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[at-limit-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[future-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[future-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[missing-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[missing-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[proxy-candidate]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[proxy-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[aged]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[ends-at-cutoff]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[no-trading]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[none]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[other-group]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[unknown-type]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unread_connected_venue_and_a_stale_slot_refuse_under_the_scope",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unusable_or_unknown_venue_clock_is_clock_skew[False]",
+    "tests/unit/risk/test_hardening_gates.py::test_an_unusable_or_unknown_venue_clock_is_clock_skew[None]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[permission-unknown]",
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[row-aged]",
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[row-future]",
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[row-missing]",
+    "tests/unit/risk/test_hardening_gates.py::test_the_delivery_date_is_judged_on_the_owned_exchange_clock_not_the_host_clock",
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[CANCEL_ENTRY]",
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[CLOSE]",
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[MOVE_PROTECTION]",
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[REDUCE]",
+    "tests/unit/risk/test_hardening_gates.py::test_venue_facts_that_are_missing_or_aged_refuse[aged]",
+    "tests/unit/risk/test_hardening_gates.py::test_venue_facts_that_are_missing_or_aged_refuse[missing]"
+  ],
+  "distinct_nodes": 177,
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "tests/unit/risk/test_hardening_gates.py": "685ec9aa9d5ee69e6f407060c98adc07683ddd1dc496b94974aeefceddf1a3b9"
+  },
+  "recommended_native_argv": [
+    "tests/unit/risk/test_hardening_gates.py"
+  ],
+  "scope": "Newly recovered165 H3 cases plus12 newD17 cases; no prior755/KR6/propertycohort. Includes35originalvalidreduction/inversecases. AMD8otherfiles mappedsourceonly, noinventednewpasscredit.",
+  "windows_authority": {
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[FRESH-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[FRESH-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[QUIET-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[QUIET-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[LAGGING-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[LAGGING-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[STALE-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[STALE-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[GAP-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[GAP-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DESYNC-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DESYNC-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[CROSSED-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[CROSSED-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[INVALID-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[INVALID-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DISCONNECTED-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[DISCONNECTED-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[UNKNOWN-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_forged_gate_flag_never_decides_the_gate[UNKNOWN-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[at-limit-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[at-limit-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[at-limit-global]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[aged-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[aged-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[aged-global]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[future-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[future-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_aged_or_future_verdict_is_stale_market_data[future-global]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[excluded-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[excluded-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[provisional-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_excluded_or_provisional_verdict_closes_the_entry[provisional-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[at-limit-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[at-limit-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[missing-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[missing-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[aged-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[aged-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[future-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[future-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[proxy-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[proxy-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_global_no_trade_or_unknown_closes_every_entry[NO_TRADE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_global_no_trade_or_unknown_closes_every_entry[UNKNOWN]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_global_degraded_is_open_by_d16_but_masks_no_other_failure": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_in_unknown_closes_entries_on_every_symbol[missing-mark]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_in_unknown_closes_entries_on_every_symbol[listing-unknown]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_in_unknown_closes_entries_on_every_symbol[mark-unknown]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.STALE_MARKET_DATA-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.STALE_MARKET_DATA-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.STALE_MARKET_DATA-global]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.INVALID_PRICE-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.INVALID_PRICE-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.INVALID_PRICE-global]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.MISSING_ORDER_BOOK-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.MISSING_ORDER_BOOK-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.MISSING_ORDER_BOOK-global]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.ABNORMAL_LATENCY-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.ABNORMAL_LATENCY-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_ntc_code_is_passed_through_verbatim[NTC.ABNORMAL_LATENCY-global]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[incomplete-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[incomplete-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[unknown-completeness-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[unknown-completeness-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[store-gap-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[store-gap-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[missing-bar-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[missing-bar-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[forming-bar-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[forming-bar-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[stale-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[stale-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[zero-range-candidate]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_series_that_fails_its_gates_is_stats_unavailable[zero-range-held]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[forming-bar]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[missing-bar]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[short]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_decision_atr_from_a_faulty_tape_is_stats_unavailable[stale]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[at-limit]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[aged]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[future]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_future_or_unreconciled_account_refuses[unreconciled]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[at-limit-candidate]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[at-limit-held]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[aged-candidate]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[aged-held]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[future-candidate]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[future-held]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[bracket-missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[bracket-stale]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[fee-missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[fee-stale]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[funding-rate-missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[funding-sample-missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_missing_or_stale_bracket_fee_or_funding_value_refuses[funding-sample-stale]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_book_never_sizes_on_the_synthetic_paper_bracket": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unusable_or_unknown_venue_clock_is_clock_skew[False]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unusable_or_unknown_venue_clock_is_clock_skew[None]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_venue_facts_that_are_missing_or_aged_refuse[missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_venue_facts_that_are_missing_or_aged_refuse[aged]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[none]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[aged]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[unknown-type]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[no-trading]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[ends-at-cutoff]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unknown_tradfi_session_refuses[other-group]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[COMMODITY-True]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[UNKNOWN-True]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[INDEX-False]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[COIN-False]": {
+      "result": "PASS",
+      "evidence": "d17-after-and-direct-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_the_delivery_date_is_judged_on_the_owned_exchange_clock_not_the_host_clock": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[every-failure-MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[global-unknown-MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[symbol-unknown-unjudged-MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-market-MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[stale-account-MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[unusable-clock-MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_every_reduction_is_approved_under_every_failure[no-instrument-fee-bracket-MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[CANCEL_ENTRY]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_the_engine_commits_a_reduction_under_every_failure_and_refuses_the_entry[MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-unknown]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-aged]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[venue-layer-future]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-unknown]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-aged]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_live_venue_in_unknown_state_refuses_its_own_entries[aggregate-future]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[venue-layer-fresh]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[venue-layer-stale]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[aggregate-fresh]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_held_symbol_of_another_venue_in_unknown_closes_entries[aggregate-stale]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[row-missing]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[row-aged]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[row-future]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_stale_aggregate_facts_of_another_venue_pause_entries[permission-unknown]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_an_unread_connected_venue_and_a_stale_slot_refuse_under_the_scope": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_reduction_is_approved_under_every_aggregate_failure[CLOSE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_reduction_is_approved_under_every_aggregate_failure[REDUCE]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_reduction_is_approved_under_every_aggregate_failure[MOVE_PROTECTION]": {
+      "result": "PASS",
+      "evidence": "final-h3-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-inside-EQUITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-inside-COMMODITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-at-window-EQUITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-at-window-COMMODITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-outside-EQUITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-outside-COMMODITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-inside-EQUITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-inside-COMMODITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-at-window-EQUITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-at-window-COMMODITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-outside-EQUITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    },
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_keeps_the_session_risk_brake[before-transition-outside-COMMODITY]": {
+      "result": "PASS",
+      "evidence": "d17-both-sides-after-windows/junit.xml"
+    }
+  }
+}

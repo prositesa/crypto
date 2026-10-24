@@ -1,0 +1,128 @@
+{
+  "status": "H3_SOURCE_FROZEN_WINDOWS_CAUSAL_UNION177_GREEN_SEVEN_REVERSE_CONTROLS_KILLED_NATIVE_REVIEW_PENDING",
+  "created_utc": "2026-10-24T02:56:08.016817+00:00",
+  "owned_paths_sha256": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "tests/unit/risk/test_hardening_gates.py": "685ec9aa9d5ee69e6f407060c98adc07683ddd1dc496b94974aeefceddf1a3b9"
+  },
+  "source_function_changes": {
+    "risk_evaluate.py": [
+      "_EntryCase._risk_fraction",
+      "_GateRun.held_instruments",
+      "_GateRun.run",
+      "_GateRun.sessions",
+      "_scheduled"
+    ],
+    "risk_verify.py": [
+      "_Check._brake",
+      "_RawGates._instrument",
+      "_RawGates._quality"
+    ]
+  },
+  "all_other_function_asts_unchanged": {
+    "risk_evaluate.py": 103,
+    "risk_verify.py": 97
+  },
+  "whole_module_ast_outside_allowed_functions_import_and_constant_unchanged": true,
+  "unrelated_production_paths_changed": [],
+  "original_saved_test": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h3-recovery\\baseline\\test_hardening_gates.py",
+    "bytes": 53479,
+    "sha256": "d7ef0e9bcec48105c61e46d6aef11ea2ad9fbf51078632cddf7ce1c3be4ea8a3"
+  },
+  "original_test_contracts": {
+    "all26originaltestbodiesandassertionspreserved": true,
+    "only2bodyadditions": "Directnativeevaluate_gatesrawrefusalassertions before end-to-enddecide+verify",
+    "new_test": "test_a_scheduled_underlying_keeps_the_session_risk_brake",
+    "new_cases": 12
+  },
+  "baseline_original": {
+    "receipt": "baseline-windows-r1/receipt.json",
+    "counts": {
+      "PASS": 159,
+      "FAIL": 6,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "module_origins": 97,
+    "source_unchanged": true
+  },
+  "full_original_postfix": {
+    "receipt": "final-h3-windows/receipt.json",
+    "counts": {
+      "PASS": 165,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "scope": "Actual165PASS afteroriginal3gaps; laterD17reuse justifiedbelow, notsingle177finalWindowsrun."
+  },
+  "d17_regression": {
+    "before_forward6": {
+      "PASS": 2,
+      "FAIL": 4,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "before_both_sides12": {
+      "PASS": 4,
+      "FAIL": 8,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "after_both_sides12": {
+      "PASS": 12,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "literal_fraction_oracle": "EQUITY/COMMODITYmislabeledCRYPTO: at±3599999msand±3600000ms quantity1/2,risk1/20000; at±3600001ms quantity1,risk1/10000. Explicitzero-fee100USDrequestat100/stop99/equity10000.",
+    "independent_verifier": "Farqty1approvalresealedontoNearfactsMUSTrefuse; verifier-onlybrakereversalactuallykilled.",
+    "native_kernel_unchanged": "risk_sizing.session_multiplier untouched; evaluatorusesactualscheduledfamily; verifierindependentpredicate."
+  },
+  "causal_windows_union": {
+    "distinct_pass": 177,
+    "retained_original_pass": 154,
+    "rechecked_strengthened_original": 11,
+    "new_D17": 12,
+    "errors": 0,
+    "skips": 0,
+    "reuse_reason": "COIN/INDEX/non-schedulednativefamilyargumentunchanged; trueTRADIFIargumentunchanged; inconsistent-familyhealthyonesegmenthasnotransitionsandfactor1. Reductionsreturnbeforeentrybrake. Only2oldtestbodiesstrengthenedand11actualcasesrecheckedoncurrentproductbytes.",
+    "excluded": "Old6forwardD17parameterizationreplacedby12; mutant/repaired/restoredrechecksarenotnewcredit."
+  },
+  "reverse_controls": {
+    "earlier_survivor": "mutations/H3-held-spec-L0/run/receipt.json actual1PASS; end-to-endpost-verifiermaskedrawL0fault. Savedhonestly, directrawassertionsstrengthened.",
+    "final_receipt": "mutations/campaign-r2/result.json",
+    "status": "SEVEN_H3_NATIVE_CAUSAL_REVERSE_CONTROLS_KILLED_RESTORED",
+    "baseline_cases": 4,
+    "actual_assertion_failures": 7,
+    "restored_cases": 4,
+    "active_worktree_unchanged": true,
+    "execution_copy_fully_restored": true,
+    "H4_claim": false
+  },
+  "static": {
+    "ruff": "ruff-frozen-r2/receipt.json",
+    "format": "format-check-frozen-r2/receipt.json",
+    "strict_mypy": "mypy-frozen-r2/receipt.json",
+    "all3passonfinalpins": true
+  },
+  "AMD8": "Existingtest_guard_selection337/451/561+test_ceilings567sourcecontrols mappedinsaved-partial-inventory; notrerun/creditedasnewpasses. H3doesnotmodifyguardselection/ceilings/livefactreads. No concreteadditionalcallorderconcern;35inverseH3casesincludedinnative177.",
+  "pending": [
+    "IndependentpeerD17finaldiffclosure",
+    "ParentGit/HANDOFF/archive/nativeH3once",
+    "Task/wholephaseacceptanceandH4/Vgates"
+  ],
+  "input_sha256": {
+    "saved-partial-inventory.json": "ba0cd4f0cf303d4956ca0f029391c71f9ed10ae8753e01dc2c14ea1e618a0857",
+    "selective-port.json": "f72a13497cb6b7f71eef3b24d7023b29b0b68285155e8a211a5bdf5b06ef88df",
+    "final-h3-windows/receipt.json": "0d3ebf9e20951abc368763736cf53f50496e8d9377d2be00e841ab8114135014",
+    "d17-after-and-direct-windows/receipt.json": "52b6947565d07d34208745c1f760f406788610adf3fa3c787cd084ff892c0c0d",
+    "d17-both-sides-before-cache/receipt.json": "f98337ce1bdf2b44f7c3b61271768e7dcb7229553c7b844b02917db8b0e15e09",
+    "d17-both-sides-after-windows/receipt.json": "1a8b451e075494f68cbfc534b00af8ec27f7c1d856f5746eb1a3023a410f08c2",
+    "mutations/campaign-r2/result.json": "4cf2d26b162b8e6eed55d1ae1858e29530b287b080fcb6a8c7776e4abbaa5822",
+    "native-selection.json": "7343e2120485ceba3ce7427c72734e0f0a99f8be66b6135199a65afdb49bbfd5",
+    "final-production.patch": "a36ef655f9d091d4157d2b8a089cb3628dd067dbf920252b7eb757aa1cf17db6"
+  }
+}

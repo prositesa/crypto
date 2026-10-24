@@ -17,7 +17,7 @@ def pin(path):
     path = Path(path)
     if not path.is_absolute():
         path = ROOT / path
-    return {"path": str(path), "exists": path.is_file(), **({"bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} if path.is_file() else {})}
+    return {"path": str(path), "exists": path.exists(), "kind": "file" if path.is_file() else "directory" if path.is_dir() else "missing", **({"bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} if path.is_file() else {})}
 
 
 def read(path):

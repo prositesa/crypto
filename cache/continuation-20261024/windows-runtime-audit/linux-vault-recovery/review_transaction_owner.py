@@ -44,3 +44,10 @@ elif sys.argv[1]=='test':
             if len(sys.argv)<4 or any(x in n.name for x in sys.argv[3:]):
                 print('\nLINE',n.lineno,'NODE',n.name)
                 print(ast.get_source_segment(text,n))
+elif sys.argv[1]=='test-outline':
+    p=BASE/sys.argv[2]
+    text=p.read_text(encoding='utf-8')
+    for n in ast.parse(text).body:
+        if isinstance(n,(ast.FunctionDef,ast.ClassDef)):
+            print(n.lineno,n.end_lineno,n.name)
+            for d in getattr(n,'decorator_list',[]):print(' ',ast.unparse(d))

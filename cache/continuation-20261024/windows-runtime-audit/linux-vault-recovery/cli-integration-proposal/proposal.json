@@ -1,0 +1,525 @@
+{
+  "status": "CACHE_ONLY_ROOT_CLAIM_PROPOSAL_NO_SOURCE_EDITS_NO_NATIVE",
+  "author": "/root/mv14c_review",
+  "goal": "Real CORE Linux CLI integration of the existing claimed key/format/transaction components, preserving public zero-vault routes and legacy command truth. Not L6/L7/SI9 full acceptance.",
+  "authority": {
+    "L6_PLAN": {
+      "path": ".cache/linux-design/PLAN.md",
+      "lines": [
+        302,
+        356
+      ]
+    },
+    "API_report": ".cache/linux-design/result.json research[1].report sections11-13",
+    "A3": {
+      "path": "docs/spec/readme-answers.md",
+      "lines": [
+        800,
+        808
+      ],
+      "effect": "CORE owns native vault/current KeyManager until SI9; no safebox cross import/TMP shim/INVARIANT change; existing5s budget unchanged"
+    }
+  },
+  "recovery_first": {
+    "assembly_provenance_sha256": "8e531ec0e7a5669d61cf1a9dd2ab1aeeaeeaeac1cb9991cd5c36f12b237e3e1d",
+    "retained_receipt": {
+      "path": ".cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/receipt.json",
+      "exists": true,
+      "sha256": "32c84b7017c95400421044a74666c2a20601967a6b7047820504c0ac0deb13bc",
+      "bytes": 25466
+    },
+    "assembly_CLI_or_process_guard_candidate_found": false,
+    "basis": "Consolidated42 path inventory contains no process_guard/vault_commands/root CLI; retained receipt explicitly lists actual CLI/processguard/key-fd integration missing. Targeted filename inspection of SI3 assembly and known original linux-vault-key-20261021 stores found only old runtime roots, not new implementations.",
+    "old_runtime_copies": [
+      {
+        "path": ".cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\runtime-source\\src\\trader\\admin\\ctl\\entry.py",
+        "exists": true,
+        "sha256": "32993c1b6f3887ae3860022c6456c484526eee906b3dff173ff935b7ecd3f54a",
+        "bytes": 3380,
+        "has_hard_WindowsVault": true,
+        "has_FIFO_intake_or_guard": false
+      },
+      {
+        "path": ".cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\runtime-source\\src\\trader\\admin\\ctl\\__main__.py",
+        "exists": true,
+        "sha256": "885d26db0c561f365beea8a112363c48ee65d5532be266d548e594b8a78fd8a3",
+        "bytes": 405,
+        "has_hard_WindowsVault": false,
+        "has_FIFO_intake_or_guard": false
+      },
+      {
+        "path": ".cache\\si-design\\linux-vault-key-20261021\\native-duration-prerequisite-v1\\runtime-source\\src\\trader\\admin\\vault\\__main__.py",
+        "exists": true,
+        "sha256": "9a720bd20262426dfd9f127e69243f2f865d201717b6f3257d44e0483075073c",
+        "bytes": 1201,
+        "has_hard_WindowsVault": true,
+        "has_FIFO_intake_or_guard": false
+      }
+    ],
+    "no_original_candidate_reimplemented_or_overwritten": true
+  },
+  "actual_causal_seams": [
+    {
+      "path": "src/trader/admin/ctl/entry.py",
+      "lines": [
+        28,
+        36
+      ],
+      "cause": "Eager WindowsVault plus app.run/run_market->vault.commands and real_wiring->vault.errors/keypairs/scrub imports precede group dispatch; a constructor-only replacement cannot make public imports zero-vault."
+    },
+    {
+      "path": "src/trader/admin/ctl/entry.py",
+      "lines": [
+        48,
+        57
+      ],
+      "minimal_public_change": "Keep context/config error behavior; call existing neutral market.run_market(context,wiring,arguments[1:]) instead of importing app's credentialed module. All protected imports remain behind actual non-public route."
+    },
+    {
+      "path": "src/trader/admin/ctl/__main__.py",
+      "lines": [
+        12,
+        17
+      ],
+      "disposition": "Existing risk-first route is valid; no required edit. Once entry is cold-safe, module market route becomes cold-safe without duplicating a second dispatcher."
+    },
+    {
+      "path": "src/trader/admin/vault/__main__.py",
+      "lines": [
+        14,
+        25
+      ],
+      "cause": "Second unconditional Windows root; must use identical real FileVault factory/intake rather than a fake or ImportError catch."
+    },
+    {
+      "path": "src/trader/admin/vault/console.py",
+      "lines": [
+        30,
+        41,
+        68,
+        80,
+        106
+      ],
+      "cause": "Current Windows branch/PowerShell remediation remains; Linux terminal/native no-echo checks must be retained."
+    },
+    {
+      "path": "src/trader/admin/vault/commands.py",
+      "lines": [
+        132,
+        143
+      ],
+      "cause": "CommandContext.create allocates a fresh Masker; do not lose the intake master's already registered redaction encodings when wiring stdout/stderr/KeyManager."
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "lines": [
+        56,
+        67,
+        85,
+        87
+      ],
+      "catalogue_only_delta": "Append7 vault verbs to exact9 original registry. Restrict unchanged private-export banned-name assertion to original key/secret groups; add an independent exact encrypted-backup/no-private-export assertion for vault. No removal of private-key protection."
+    }
+  ],
+  "proposed_ROOT_cli_claim_exact_15_paths": [
+    {
+      "path": "src/trader/admin/ctl/entry.py",
+      "action": "CHANGE",
+      "role": "Public-first/cold-safe module and actual lazy Linux production factory; all protected app/real_wiring/CommandContext/console imports move off public module path. Preserve production_market_wiring and existing market error/exit behavior.",
+      "preimage": {
+        "path": "src/trader/admin/ctl/entry.py",
+        "exists": true,
+        "sha256": "1c57999b1acbe8e7e8758240061eb1863e922c5838c1fe044cc01efc4635f6f4",
+        "bytes": 4375
+      }
+    },
+    {
+      "path": "src/trader/admin/vault/__main__.py",
+      "action": "CHANGE",
+      "role": "Use the same real Linux factory/intake; process guard before secret intake/derivation/native vault operations; no Windows imports or fallback.",
+      "preimage": {
+        "path": "src/trader/admin/vault/__main__.py",
+        "exists": true,
+        "sha256": "9a720bd20262426dfd9f127e69243f2f865d201717b6f3257d44e0483075073c",
+        "bytes": 1201
+      }
+    },
+    {
+      "path": "src/trader/admin/vault/production.py",
+      "action": "NEW",
+      "role": "Small shared protected composition: fixed /data/vault directory, actual euid, trusted SystemClock, native FileKeys/FileVault plus registered native Masker, FIFO intake delegated to existing owner. No crypto/backend implementation, environment/proc input, implicit vault initialization or health fabrication.",
+      "preimage": {
+        "path": "src/trader/admin/vault/production.py",
+        "exists": false
+      }
+    },
+    {
+      "path": "src/trader/admin/vault/vault_commands.py",
+      "action": "NEW",
+      "role": "Exactly seven documented vault verbs: new-key, init, status, check, rotate, backup [--export], restore; delegate persistence/state/publication to FileVault; new-key alone explicitly renders a newly generated master and writes nothing.",
+      "preimage": {
+        "path": "src/trader/admin/vault/vault_commands.py",
+        "exists": false
+      }
+    },
+    {
+      "path": "src/trader/admin/vault/commands.py",
+      "action": "CHANGE",
+      "role": "Append vault registry entries and Linux public-key copy note. Preserve every old handler and argument/exit/secret policy. If chosen by ROOT, add only optional keyword-only masker injection to CommandContext.create to retain the intake's already registered master masker; old default behavior exact.",
+      "preimage": {
+        "path": "src/trader/admin/vault/commands.py",
+        "exists": true,
+        "sha256": "45be88354dc765125ba9c23ad2bcec82b9945f2d866bfc61e9824dd450c42b5b",
+        "bytes": 20700
+      }
+    },
+    {
+      "path": "src/trader/admin/vault/console.py",
+      "action": "CHANGE",
+      "role": "Remove Windows ctypes/wintypes/msvcrt/GetConsoleMode branch; keep _fd_is_console seam using os.isatty, hidden getpass fallback refusal and stdin+stdout interactive checks. Replace PowerShell remedy by RouterOS container shell/ssh -t.",
+      "preimage": {
+        "path": "src/trader/admin/vault/console.py",
+        "exists": true,
+        "sha256": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d",
+        "bytes": 5613
+      }
+    },
+    {
+      "path": "src/trader/admin/vault/vault.py",
+      "action": "CHANGE",
+      "role": "Only planned DEFAULT_NAMESPACE trader plus platform descriptions; Vault Protocol/signatures, name validators, target ABI and Secret/KeyManager/Masker behavior unchanged.",
+      "preimage": {
+        "path": "src/trader/admin/vault/vault.py",
+        "exists": true,
+        "sha256": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce",
+        "bytes": 5376
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "action": "CHANGE",
+      "role": "Rename only Windows constructor seam to actual production factory. Retain usage2, key list, console refusal/no signer/no transport, deletion/no-input, argv and subprocess encoding assertions.",
+      "preimage": {
+        "path": "tests/unit/ctl/test_entry.py",
+        "exists": true,
+        "sha256": "a4fcfc0023d2be882457319860aacc3c6a27a4c7c45f1855e9594f4b37b7e49d",
+        "bytes": 11052
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "action": "CHANGE",
+      "role": "Point forbidden vault door and AST ordering control at new real lazy factory/protected route; retain no console/key/request/environment and all market verdict/usage assertions.",
+      "preimage": {
+        "path": "tests/unit/ctl/test_market_entry.py",
+        "exists": true,
+        "sha256": "a0dda4a9ed20bfd7ad4c2ce59ea4b799cf3eb9526ef2d36f93e48e02d4978002",
+        "bytes": 8515
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_wiring.py",
+      "action": "CHANGE",
+      "role": "Rename production factory seam only; retain actual configured key-model identity and all exact permissions wording/old output oracles.",
+      "preimage": {
+        "path": "tests/unit/ctl/test_key_model_wiring.py",
+        "exists": true,
+        "sha256": "26d99ab25f56b3d1d6e767af00c3f217f7916d98bbafb34e044bae1f0aa7717e",
+        "bytes": 10040
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "action": "CHANGE",
+      "role": "Adapt only existing extracted main routing harness to lazy protected-route/factory name; retain live positive forbidden-door control, exact risk exits/output and actual fresh process no-credential closure.",
+      "preimage": {
+        "path": "tests/unit/ctl/test_risk_command.py",
+        "exists": true,
+        "sha256": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad",
+        "bytes": 81643
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_public_composition.py",
+      "action": "CHANGE",
+      "role": "Add fresh interpreter actual entry + python -m market/risk routes proving zero trader.admin.vault/safebox/signing/read_adapter loads and no env/FD reads, including public usage refusal. Existing signer identity/clock/public-helper assertions remain unchanged.",
+      "preimage": {
+        "path": "tests/unit/ctl/test_public_composition.py",
+        "exists": true,
+        "sha256": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3",
+        "bytes": 9044
+      }
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "action": "CHANGE",
+      "role": "Append seven vault catalogue rows; only new Linux factory seam/terminal wording changes elsewhere. Keep private-export forbidden names over original key/secret groups, plus new explicit encrypted-vault-backup negative controls; never delete private-key prohibition.",
+      "preimage": {
+        "path": "tests/unit/vault/test_commands.py",
+        "exists": true,
+        "sha256": "6449875159401d43736776c305b93ada30514d6e1a077ebdaaa5cf8e73a092f6",
+        "bytes": 33452
+      }
+    },
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "action": "NEW",
+      "role": "Actual Linux factory/FIFO/process ordering/privacy/closed-state and root composition tests, with synthetic keys/temp owned directory and recording no-network transport; no real /data/user vault access.",
+      "preimage": {
+        "path": "tests/unit/vault/test_linux_cli.py",
+        "exists": false
+      }
+    },
+    {
+      "path": "tests/unit/vault/test_vault_commands.py",
+      "action": "NEW",
+      "role": "Actual FileVault delegated new lifecycle commands, exact state/exit truth, nonimplicit init, encrypted backup/restore/rotation and no plaintext/private output; do not reimplement backend crash/crypto suites.",
+      "preimage": {
+        "path": "tests/unit/vault/test_vault_commands.py",
+        "exists": false
+      }
+    }
+  ],
+  "ROOT_existing_process_guard_2_paths_separate_from_backend_owners": [
+    {
+      "path": "src/trader/admin/vault/process_guard.py",
+      "action": "NEW_ROOT_EXISTING_OWNER",
+      "role": "Native Linux PR_SET_DUMPABLE0, RLIMIT_CORE0, umask077; fixed safe failure, no unsupported-platform fallback; root owns implementation.",
+      "preimage": {
+        "path": "src/trader/admin/vault/process_guard.py",
+        "exists": false
+      }
+    },
+    {
+      "path": "tests/unit/vault/test_process_guard.py",
+      "action": "NEW_ROOT_EXISTING_OWNER",
+      "role": "True subprocess native state observations + each failure before intake/vault/signing; no changing host pytest process limits/umask.",
+      "preimage": {
+        "path": "tests/unit/vault/test_process_guard.py",
+        "exists": false
+      }
+    }
+  ],
+  "no_source_change_required_audited_dependencies": [
+    {
+      "path": "src/trader/admin/ctl/__main__.py",
+      "exists": true,
+      "sha256": "7372b02006aa173387139dd98e0832c4804841d1ba75b982ba73fa07a5083a1c",
+      "bytes": 702
+    },
+    {
+      "path": "src/trader/admin/ctl/__init__.py",
+      "exists": true,
+      "sha256": "1419716ee776356c724dcee0e03ecb76ca1499aaff119a4a496771b8ddfdd714",
+      "bytes": 3153
+    },
+    {
+      "path": "src/trader/admin/ctl/app.py",
+      "exists": true,
+      "sha256": "96134d9c8f12ba0448565d96ad8e402b720b78a20fec68eb01ff1d02b2978943",
+      "bytes": 5139
+    },
+    {
+      "path": "src/trader/admin/ctl/real_wiring.py",
+      "exists": true,
+      "sha256": "b9128ea68df4cadbf88794c359f146b527efc669acc2cff860aa18eafaf51b17",
+      "bytes": 12519
+    },
+    {
+      "path": "src/trader/admin/vault/__init__.py",
+      "exists": true,
+      "sha256": "d918e41c1b027995b616175c42ccda33967da3e2b7b691e9dd657a24e0dd87f7",
+      "bytes": 2444
+    },
+    {
+      "path": "src/trader/admin/vault/keypairs.py",
+      "exists": true,
+      "sha256": "3cf808d61d469311b1347403932dd03bd6ef941e7df60f71d3cbbb03500a1f4d",
+      "bytes": 25468
+    },
+    {
+      "path": "src/trader/admin/vault/secret.py",
+      "exists": true,
+      "sha256": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e",
+      "bytes": 6181
+    },
+    {
+      "path": "src/trader/admin/vault/scrub.py",
+      "exists": true,
+      "sha256": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+      "bytes": 4941
+    },
+    {
+      "path": "src/trader_domain/key_model.py",
+      "exists": true,
+      "sha256": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454",
+      "bytes": 1821
+    },
+    {
+      "path": "tests/unit/ctl/test_app.py",
+      "exists": true,
+      "sha256": "cf4f011d0e17cf8fc5c4b5ea213bd24ee06f559fa98c03965d9861f8131086bb",
+      "bytes": 4922
+    },
+    {
+      "path": "tests/unit/ctl/test_real_wiring.py",
+      "exists": true,
+      "sha256": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+      "bytes": 17609
+    },
+    {
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "exists": true,
+      "sha256": "44bef866866991880dc2ac0d43c18e1c652c3c18447c9bc66c3e6551c92ecaa0",
+      "bytes": 20519
+    },
+    {
+      "path": "tests/unit/vault/test_static_rules.py",
+      "exists": true,
+      "sha256": "343991919f99e560efcbe19a37eb75d758363cfc43743aae104818f6c3c3f285",
+      "bytes": 8789
+    },
+    {
+      "path": "tests/unit/vault/test_vault_contract.py",
+      "exists": true,
+      "sha256": "7b7e561023c686d620ec2ff0a471d65ff31f9545ebf58829619427318821d4da",
+      "bytes": 7204
+    },
+    {
+      "path": "tests/unit/vault/conftest.py",
+      "exists": true,
+      "sha256": "0a690e95c0bba9839a24be8f2727fd7629ad26e170c0f28fb17878e681fe6223",
+      "bytes": 2419
+    },
+    {
+      "path": ".cache/linux-design/PLAN.md",
+      "exists": true,
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "bytes": 75802
+    },
+    {
+      "path": ".cache/linux-design/result.json",
+      "exists": true,
+      "sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad",
+      "bytes": 214776
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "exists": true,
+      "sha256": "4aec988f4cf8c8e4f41f95c7eda593785817ecc9041fe365097db53e86495772",
+      "bytes": 188279
+    },
+    {
+      "path": ".cache/si-impl/SI3/candidate/provenance.json",
+      "exists": true,
+      "sha256": "8e531ec0e7a5669d61cf1a9dd2ab1aeeaeeaeac1cb9991cd5c36f12b237e3e1d",
+      "bytes": 62511
+    },
+    {
+      "path": ".cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/receipt.json",
+      "exists": true,
+      "sha256": "32c84b7017c95400421044a74666c2a20601967a6b7047820504c0ac0deb13bc",
+      "bytes": 25466
+    }
+  ],
+  "backend_ownership_and_binding": {
+    "KR4_frozen12_receipt": {
+      "path": ".cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\proof\\source-ready.json",
+      "exists": true,
+      "sha256": "356235687054edb6d62a1f62795ad85188b4b8893c811cc17130a1fd33d230f1",
+      "bytes": 86165
+    },
+    "KR4_vaultkey": {
+      "path": ".cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\source\\src\\trader\\admin\\vault\\vaultkey.py",
+      "exists": true,
+      "sha256": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+      "bytes": 11983
+    },
+    "KR4_fileformat": {
+      "path": ".cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\source\\src\\trader\\admin\\vault\\fileformat.py",
+      "exists": true,
+      "sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "bytes": 39964
+    },
+    "API": "read_key_intake(fd:int)->KeyIntake(current,next,problems), FIFOonly<=1KiB/ownsclose; derive_intake->FileKeys(current:Subkeys|None,next:Subkeys|None,problems). Caller wipes original masters in finally after deriving; do not claim immutable AEAD/Python copies fully wiped.",
+    "handoff_owner4_proposal": {
+      "path": ".cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-proposal\\proposal.json",
+      "exists": true,
+      "sha256": "b609e238086fb5732201ecbf6c633fea2a9dde9d34f74c5f11fd5271783bd21a",
+      "bytes": 25857
+    },
+    "FileVault_binding": "Owner currently FileVault(directory,FileKeys,*,expected_uid,namespace,clock), explicit create/open/assess/status/check/rotate/backup/restore/export_backup. Owner still IN_PROGRESS: bind FINAL API/pins before implementation/checkpoint, never transplant/duplicate owner logic.",
+    "production_constructor": "Constructor captures validated configuration but opens/creates no primary. Use actual FileVault, never InMemoryVault/dummy/unavailable-success. Missing/locked states stay genuine; only explicit init creates."
+  },
+  "proposed_order_and_nonnegotiable_controls": [
+    "Route actual market/risk before ANY vault/protected app/real_wiring import, environment read or key-FD read. Keep direct Python entry and module paths both covered. Public options/usage cannot silently consume supplied key descriptors.",
+    "On credential-bearing roots, native process_guard is first before intake/derivation/key material/native vault operation. Public zero-vault routes remain exempt from importing the vault-resident guard. No unsupported-host fallback; Python import of code alone is not a key read or hardening proof.",
+    "Parse --vault-key-fd N as descriptor metadata only, never key material; malformed/duplicate/secret-looking input is fixed usage2 without echo. Keep existing argv behavior and command argument checks/usage ahead of any storage-dependent refusal. Do not invent --vault-key text, --vault-dir, environment or /proc/1/environ input.",
+    "Fixed reviewed directory /data/vault and namespace trader; actual Linux euid and trusted Clock. Unit/native fixtures use explicit synthetic temporary owner directory injection, never actual user's /data/vault or credentials.",
+    "read_key_intake owns/closes FIFO descriptor; register valid current/next forms with native Masker before any output, derive once via frozen FileKeys helper, wipe both original masters in finally including exceptions. Keep safe closed intake problems rather than falling back or echoing text.",
+    "Reuse CommandContext.create/KeyManager with same actual registered masker and observer; old call default semantics exact. All old key/secret hidden-prompt, public-PEM-only, no-private-fetch, no-network/no-console and exit assertions retained.",
+    "vault new-key is the sole render_text caller, prints once using documented stream, writes nothing and never auto-initializes; init requires delivered key and refuses existing vault; locked states permit only documented new-key/init/status/restore commands.",
+    "Native owner returns closed REFUSED/COMMIT_UNCERTAIN/COMMITTED_CLEANUP_FAILED facts. CLI must not print 'nothing changed' or ordinary retry-safe failure after uncertain/published operations. Exact new lifecycle exit wording must reflect the final owner API, no fabricated success.",
+    "No crypto/transaction/format/backend reimplementation, safebox import, new grant, frozen oracle change, process spawn/network, service installation, account/provider action or Windows product fallback."
+  ],
+  "existing_named_controls_preserve_not_new_credit": {
+    "tests/unit/ctl/test_entry.py": [
+      "test_main_without_arguments_prints_the_usage_and_exits_with_two",
+      "test_main_runs_a_key_command_against_the_vault",
+      "test_main_status_with_no_key_stops_before_any_request",
+      "test_a_piped_answer_cannot_delete_a_key_or_a_secret",
+      "test_a_person_at_a_console_can_still_delete_after_typing_the_label",
+      "test_main_reads_sys_argv_when_no_argument_is_given",
+      "test_the_module_prints_the_usage_and_exits_with_two",
+      "test_the_module_is_importable_without_side_effects"
+    ],
+    "tests/unit/ctl/test_market_entry.py": [
+      "test_a_market_command_runs_without_the_vault_the_key_or_the_console",
+      "test_a_usage_error_never_reaches_the_vault_either",
+      "test_the_market_group_is_routed_before_the_vault_is_built_in_the_source"
+    ],
+    "tests/unit/ctl/test_key_model_wiring.py": [
+      "test_the_entry_point_wires_the_production_model"
+    ],
+    "tests/unit/ctl/test_risk_command.py": [
+      "test_entry_routes_the_risk_group_to_its_route_before_any_vault",
+      "test_the_route_loads_no_vault_key_store_or_signing_code"
+    ],
+    "tests/unit/vault/test_commands.py": [
+      "test_the_registry_lists_exactly_the_documented_commands",
+      "test_no_command_can_print_or_export_a_private_key",
+      "test_an_unknown_command_is_not_echoed",
+      "test_secret_set_never_accepts_the_secret_as_an_argument",
+      "test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+      "test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+      "test_main_runs_a_command_with_the_pieces_it_composes",
+      "test_main_without_a_terminal_stores_nothing"
+    ],
+    "tests/unit/vault/test_no_secret_leak.py": [
+      "test_no_secret_reaches_stdout_stderr_or_the_log",
+      "test_no_secret_reaches_the_output_when_a_handler_fails_unexpectedly"
+    ]
+  },
+  "unique_new_coverage_plan_not_executed": [
+    "Fresh isolated interpreter actual entry import and actual module market/risk help/limits/usage: zero vault/safebox/signing/read_adapter modules and zero key-FD/environment reads; test direct module and entry function, not extracted source alone.",
+    "True inherited FIFO descriptor accepted/closed exactly once; wrong type/regular file/bad/closed fd/malformed payload/overlimit rejected without original input in stdout/stderr/logs/own captured frames. Delegate parser proofs rather than replay full format suite.",
+    "Actual guard before key intake/derive/vault/signing, each failed guard stage no operations; independent native subprocess dumpable/corelimit/umask observation; no mutation of test runner process security state.",
+    "Actual FileVault+KeyManager synthetic lifecycle: delivered key init then public key generation/list/set-id/verify/delete and hidden secret lifecycle; real encrypted storage, private-half observation and no raw master/private output; no live exchange request.",
+    "All ten actual owner states produce truthful status/refusal and zero signed requests; include current/next role handling. Only valid OPEN states enable normal existing key/secret/exchange path. No fabricated fallback success.",
+    "Exact7 new vault verbs and argument rejection, sole new-key text render, no implicit create; encrypted backup/export/restore/rotate delegation and explicit uncertain/postcommit outcomes. Reuse owner backend crash/lock/KAT proofs rather than duplicate them.",
+    "Master redaction owner retained across context out/err and KeyManager secret observer; canary fault after registration/derive/factory/handler has no input fragments or secret-bearing exception context."
+  ],
+  "ROOT_other_claims_or_required_integration_debt_NOT_silently_closed": [
+    "tests/unit/ctl/test_real_wiring.py append actual locked-state zero-signed-request controls; proposed separate ROOT claim if not already covered.",
+    "tests/unit/vault/test_static_rules.py currently says only DPAPI writer/no other file writes; ROOT's coordinated L6 static/grant policy needs exact new owner names and sole new-key render caller without weakening existing no-env/network/private-export restrictions. Not edited here.",
+    "FileVault contract fixture parameter/adoption and x64+ARM/current ledger closure remain ROOT's actual integration/gate obligations. Former5pytest/3collect/6mypy are not relabeled closed from this source proposal.",
+    "Guard first, command-state exits and optional masker injection are explicit implementation conditions for ROOT review; no new business/auth/risk policy or silent fallback."
+  ],
+  "actions": {
+    "project_imports": 0,
+    "tests_static_native_mutants": 0,
+    "Git_source_docs_Handoff_contract_scope_edits": 0,
+    "credential_provider_network_reads": 0
+  },
+  "NEXT": "ROOT reviews exact15 CLI/test paths plus existing separate guard2 and coordinated backend/static ownership, commits+syncs claim before any source implementation. Bind owner FINAL FileVault API/pins, then one coherent checkpoint and focused true Linux native checks; no broad passed suite/campaign replay."
+}

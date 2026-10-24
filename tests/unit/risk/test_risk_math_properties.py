@@ -1281,3 +1281,37 @@ def test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books(draw: MvDraw) -> 
         (Fraction(equity_for_sizing(inputs, RiskScope.of_venue(venue), terms)) for venue in fresh),
         Fraction(0),
     )
+
+
+# KR12 MVP-8 extends the existing properties; the original functions above stay unchanged.
+@given(
+    price_tick=st.integers(9000, 11000),
+    quantity=st.integers(1, 1000),
+    usd=st.integers(0, 1000),
+    loss=st.integers(0, 2000),
+)
+@example(price_tick=9986, quantity=200, usd=3, loss=5)
+def test_kr12_components_and_residuals_follow_independent_fraction_bounds(
+    price_tick: int, quantity: int, usd: int, loss: int
+) -> None:
+    from tests.unit.risk.test_kr12_aggregate import LIMITS, component_pool
+    from trader_domain.risk_aggregate import pool_equity_agg
+    from trader_domain.settlement import SettlementQuote
+
+    price = Decimal(price_tick).scaleb(-4)
+    pool = component_pool(quantity=str(quantity), price=str(price), usd=str(usd), loss=str(loss))
+    quote = SettlementQuote(usdt_usd=price, source="recorded.property.index", as_of_ms=0)
+    residual = Fraction(usd - loss)
+    factor = (
+        min(Fraction(1), 1 / Fraction(price))
+        if residual >= 0
+        else max(Fraction(1), 1 / Fraction(price))
+    )
+    expected = Fraction(quantity) * Fraction(".995") + residual * factor
+    actual = Fraction(pool_equity_agg(pool, quote, price, 0, LIMITS))
+    quantum = Fraction(1, 100_000_000)
+    assert actual <= expected < actual + 2 * quantum
+    # Stale worst-case conversion can only lower this same original component equity.
+    assert pool_equity_agg(pool, None, price, 120_001, LIMITS) <= pool_equity_agg(
+        pool, quote, price, 0, LIMITS
+    )

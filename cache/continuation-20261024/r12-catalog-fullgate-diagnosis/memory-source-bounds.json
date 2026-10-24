@@ -1,0 +1,20 @@
+{
+  "status": "SOURCE_ONLY_BOUND_REVIEW_COMPLETE_OOM_CAUSE_UNKNOWN",
+  "observed_problem_authority": "Root reported frozenDDD full-gate legs killed -9 near41percent/maxRSS about4.2GB, versus completed A70 about986MB. This receipt does not independently claim a memory profile or heap trace.",
+  "source_heads": {
+    "A70": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+    "DDD": "dddaf3b50576d68acd9c160b73c90c92e42835b2"
+  },
+  "reviewed_mechanism": "Whether native corrected-clock recovery introduces a yieldless fixture pump or cumulative budget registry",
+  "source_findings": [
+    "ScenarioRiskWiring.pump unconditionally awaits asyncio.sleep(0.5) once per outer iteration. New corrected-clock helper cannot remove that await.",
+    "ScenarioRiskWiring.resources finally cancels and awaits its own pump and catalog task, then closes both stream and HTTP fakes.",
+    "_corrected_public_now contains no loop: read native owned clock, optionally await one native refresh_once, then read native corrected time. Its call sites are finite per-request key loops/account construction.",
+    "Native ClockSync.run awaits the waiter every turn. Stale/failure branches retain 5-to60second retry backoff; no new source loop bypasses it.",
+    "Lifetime meter retains a scalar total and one opaque owner token. RefundReceipt/mark belongs to each returned Ticket; the pool has no cumulative Ticket/receipt registry. Existing sliding _Charge deque remains pruned by original code.",
+    "Fixture requests/depth_emissions/peer queues can retain per-world history over their lifetime, so they are not claimed universally bounded buffers. These collections/pump behavior predate the DDD delta; no source-only evidence links their growth to the reported4.2GB jump."
+  ],
+  "conclusion": "The proposed new-clock-recovery to yieldless-pump/cumulative-registry explanation is unsupported by the reviewed source. The actual -9/OOM cause remains UNKNOWN. Do not infer a safe global memory ceiling or invent a cause from isolated native PASS.",
+  "product_tests_imports_Docker_or_tracked_mutations": 0,
+  "additional_memory_analysis_or_repeat_requested": false
+}

@@ -1,0 +1,48 @@
+{
+  "tests/unit/risk/test_engine_gate_properties.py": {
+    "after": "2b170a975e98e0023477946f73c45cdc6c482e2e50961fba10d90b487d67ca55",
+    "before": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+    "changes": [
+      [
+        "st.integers(9000, 11000)",
+        "st.integers(90000, 110000)"
+      ],
+      [
+        "price_tick=9500)",
+        "price_tick=95000)"
+      ],
+      [
+        "price_tick=11000)",
+        "price_tick=110000)"
+      ],
+      [
+        "D(price_tick).scaleb(-4)",
+        "D(price_tick).scaleb(-5)"
+      ]
+    ],
+    "function": "test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis"
+  },
+  "tests/unit/risk/test_risk_math_properties.py": {
+    "after": "17ef0ef27dad29e71ee6282879fc13558d0471686d547768e91206ab02ff53b5",
+    "before": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa",
+    "changes": [
+      [
+        "st.integers(9500, 10500)",
+        "st.integers(95000, 105000)"
+      ],
+      [
+        "price_tick=10500,",
+        "price_tick=105000,"
+      ],
+      [
+        "price_tick=9986,",
+        "price_tick=99860,"
+      ],
+      [
+        "Decimal(price_tick).scaleb(-4)",
+        "Decimal(price_tick).scaleb(-5)"
+      ]
+    ],
+    "function": "test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws"
+  }
+}

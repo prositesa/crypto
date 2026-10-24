@@ -8,6 +8,15 @@ metadata:
   modified: 2026-10-22T22:36:09.371Z
 ---
 
+2026-10-24 CURRENT MERGE POLICY (supersedes older historical user-only rows below):
+The user explicitly requires completed PRs to merge automatically and approved the persistent
+GitHub Allow auto-merge setting. The responsible assistant merges without another permission
+question after scope, independent review and all required authoritative gates are GREEN on
+the source being merged. Respect dependencies/conflicts, expected head and shared merge
+history; empty CI or mergeable=true is not acceptance. If GitHub feature unsupported, the
+assistant performs the verified merge directly. Prove full inclusion before superseded PR
+closure, sync canonical checkout/cache/shared memory. No router/LIVE authorization implied.
+
 2026-10-23: the user asked (three times, app button "Create PR") for a pull request of the
 session's work. GitHub CLI 2.103.0 is installed (`C:\Program Files\GitHub CLI\gh.exe`, not on old
 terminals' PATH) and the user signed in himself (`gh auth login`, account prositesa).

@@ -8,9 +8,11 @@ Part one, task R4 (money and margin):
   toward it; the contract-weighted HARMONIC combined entry keeps the PnL additive (its linear twin:
   the weighted arithmetic one); at the plan formula's price the margin balance equals the
   maintenance margin exactly, and the engine's price is that price on the tick toward the entry.
-  The same holds for the BYBIT_LINEAR and OKX_SWAP rows of P4 AMENDMENT 5 (ESTIMATE), each against
+  The same holds for the BYBIT_LINEAR and OKX_SWAP rows of P4 AMENDMENT 5 and KRAKEN_PF of
+  P4 AMENDMENT 10 (ESTIMATE), each against
   the venue's own formula and its own balance (Bybit: the fee-adjusted extra margin and the
-  maintenance deduction; OKX: the closing fee in the rate, tiers in contracts).
+  maintenance deduction; OKX: the closing fee in the rate, tiers in contracts; Kraken: isolated
+  margin plus extra margin, closing fee in the rate, no deduction, tiers on base-unit notional).
 * P6, bracket coherence: the lookup is total below the last cap and monotone; the maintenance
   margin does not jump at a floor of a table whose ``cum`` follows the recursion; on such tables
   the estimate is the one price where the balance meets the maintenance margin of the tier that
@@ -374,7 +376,7 @@ def test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin(
     deduction=st.integers(min_value=0, max_value=1_000),
     tick=st.sampled_from(TICKS),
 )
-# a 1x long on either venue is never liquidated: the margin is the whole position
+# A 1x long on each venue is never liquidated: the margin is the whole position.
 @example(
     model=MarginModel.OKX_SWAP, side=LONG, units=100, entry_ticks=500_000, leverage=1,
     rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
@@ -386,6 +388,18 @@ def test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin(
 @example(
     model=MarginModel.BYBIT_LINEAR, side=SHORT, units=10**6, entry_ticks=10**7, leverage=125,
     rate_bp=2_500, fee_bp=100, extra_cents=10**6, deduction=1_000, tick=Decimal(1),
+)  # fmt: skip
+@example(
+    model=MarginModel.KRAKEN_PF, side=LONG, units=1, entry_ticks=11_805, leverage=125,
+    rate_bp=1, fee_bp=60, extra_cents=17, deduction=0, tick=Decimal("0.01"),
+)  # fmt: skip
+@example(
+    model=MarginModel.KRAKEN_PF, side=SHORT, units=13, entry_ticks=500_000, leverage=50,
+    rate_bp=40, fee_bp=6, extra_cents=19, deduction=0, tick=Decimal("0.1"),
+)  # fmt: skip
+@example(
+    model=MarginModel.KRAKEN_PF, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+    rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
 )  # fmt: skip
 def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # noqa: PLR0913
     *,
@@ -405,11 +419,11 @@ def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # n
     extra = Fraction(extra_cents, 100)
     okx = model is MarginModel.OKX_SWAP
     # OKX: units / 100 contracts (lot 0.01) of 0.01 coin, tiers in contracts, no deduction;
-    # Bybit: units / 1,000 coin (step 0.001), tiers on the notional, with a deduction
+    # Bybit/Kraken: units / 1,000 coin, tiers on the notional; only Bybit has a deduction.
     quantity = Fraction(units, 100) if okx else Fraction(units, 1_000)
     value = Fraction(1, 100) if okx else None
     base = quantity * value if value is not None else quantity
-    cum = Fraction(0) if okx else Fraction(deduction)
+    cum = Fraction(deduction) if model is MarginModel.BYBIT_LINEAR else Fraction(0)
     table = make_table(
         [("0", "1E+30", _text(rate), _text(cum), 125)],
         basis=BracketBasis.QUANTITY if okx else BracketBasis.NOTIONAL,
@@ -438,7 +452,14 @@ def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # n
         assert root is not None  # mmr + f stays below 1 here
         due = base * root * (rate + fee)  # maintenance plus the closing fee
         held = im + extra
+    elif model is MarginModel.KRAKEN_PF:
+        # Kraken plan4.4: IM + Extra + side*Q*(P-EP) = Q*P*(MMR+taker fee).
+        # Solve that equation directly in Fractions, independently of every production row.
+        held = im + extra
+        root = (sign * base * entry - held) / (base * (sign - rate - fee))
+        due = base * root * (rate + fee)
     else:
+        assert model is MarginModel.BYBIT_LINEAR
         root = bybit_plan_root(
             sign, base, entry, initial_margin=im, extra=extra, fee=fee, rate=rate, deduction=cum
         )

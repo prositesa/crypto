@@ -24,9 +24,10 @@ value first, and these rules keep it so for every file of ``src/``:
            or risk module (``risk_*.py``, ``venue*.py``, ``coin_map.py``, ``two_leg.py``,
            ``settlement.py``, ``xv.py``); docstrings are prose and are not scanned, the guard's
            own name ``require_binance_segment`` is allowed, and so is each exact (file,
-           identifier) pair of ``ALLOWED_KRAKEN_KERNELS`` (today the five Kraken spot-margin
-           kernels of ``risk_cash.py``, FV plan task FV2, written before the Kraken words
-           joined; pinned below, each must still be defined in its file).
+           identifier) pair of ``ALLOWED_KRAKEN_KERNELS`` (the five Kraken spot-margin kernels
+           of ``risk_cash.py``, FV plan task FV2, written before the Kraken words joined, and
+           the KRAKEN_PF liquidation line ``kraken_isolated_line`` of ``venue_liquidation.py``,
+           named by Kraken task KR1; pinned below, each must still be defined in its file).
 
 A MEMBER is any spelling of one (mutation review of MV0, finding MUT-MV-02: three planted two-way
 branches, by a value string, through an alias of the enum and by a ``match`` on ``venue.value``,
@@ -145,13 +146,15 @@ BINANCE_WORD: Final = re.compile(r"binance")
 KRAKEN_WORDS: Final = re.compile(r"kraken|(?i:xbt|futures\.kraken)")
 ALLOWED_IDENTIFIERS: Final = frozenset({GUARD})
 _RISK_CASH = "src/trader_domain/risk_cash.py"
+_VENUE_LIQUIDATION = "src/trader_domain/venue_liquidation.py"
 # The exact (file, identifier) pairs that may hold a Kraken word: identifiers only (never a string
 # or a comment), each pinned below and each still defined in its own file (a test below), so a
 # row can never hide a new name. Today: the Kraken spot-margin kernels of the FV plan
 # (.cache/fv-design/PLAN.md sections 7.1 and 7.2, task FV2), named before task KR0 made
-# ``kraken`` a VEN-4 word. A later task that names a Kraken function in an L0 venue module
-# (KR1: ``kraken_isolated_line`` of venue_liquidation.py) adds its pair here and to the pin, or
-# uses a venue-neutral name; the KR0 review hands that choice to the lead.
+# ``kraken`` a VEN-4 word. A later task that names a Kraken function in an L0 venue module adds
+# its pair here and to the pin, or uses a venue-neutral name: Kraken task KR1 added the KRAKEN_PF
+# liquidation line of venue_liquidation.py under the name its plan gives it, and every other
+# module reaches it through the venue-neutral ``isolated_line`` table (no other pair needed).
 ALLOWED_KRAKEN_KERNELS: Final = frozenset(
     {
         (_RISK_CASH, "kraken_hourly_rate"),
@@ -159,6 +162,7 @@ ALLOWED_KRAKEN_KERNELS: Final = frozenset(
         (_RISK_CASH, "kraken_ml_short"),
         (_RISK_CASH, "kraken_margin_level"),
         (_RISK_CASH, "_kraken_stop"),
+        (_VENUE_LIQUIDATION, "kraken_isolated_line"),
     }
 )
 
@@ -910,7 +914,8 @@ def test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package() -> No
 
 
 def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
-    """Kraken task KR0: the allowed pairs are exactly these, each a function of its own file."""
+    """Kraken tasks KR0 and KR1: the allowed pairs are exactly these, each a function of its own
+    file."""
     assert (
         frozenset(
             {
@@ -919,6 +924,7 @@ def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a
                 (_RISK_CASH, "kraken_ml_short"),
                 (_RISK_CASH, "kraken_margin_level"),
                 (_RISK_CASH, "_kraken_stop"),
+                (_VENUE_LIQUIDATION, "kraken_isolated_line"),
             }
         )
         == ALLOWED_KRAKEN_KERNELS

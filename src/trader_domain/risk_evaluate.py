@@ -104,6 +104,7 @@ from trader_domain.risk_inputs import (
     venue_binding_code,
 )
 from trader_domain.risk_intent import (
+    ENTRY_ACTIONS,
     REGISTERED_KIND,
     IntentAction,
     IntentEffect,
@@ -1275,8 +1276,12 @@ class _GateRun:
         if account is None:
             self.codes.add(RiskCode.CALC_FAILURE)
             return
+        # one-way and single-asset (D-10); on a multi-collateral wallet an ENTRY also needs a
+        # wallet that is not unified and a symbol whose PnL currency is USD (Kraken task KR1)
         self.require(
-            account.modes.one_way is True and account.modes.single_asset_ok is True,
+            account.modes_supported(
+                self.intent.instrument_key, entry=self.intent.action in ENTRY_ACTIONS
+            ),
             RiskCode.ACCOUNT_MODE_UNSUPPORTED,
         )
         self.require(account.modes.trading_locked is False, RiskCode.EXCHANGE_DEGRADED)

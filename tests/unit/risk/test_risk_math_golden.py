@@ -73,6 +73,8 @@ from trader_domain.risk_money import (
     VENUE_ROWS,
     CostTerms,
     CrossPool,
+    FundingCaps,
+    FundingModel,
     LiquidationEstimate,
     LiquidationStatus,
     TickRounding,
@@ -86,6 +88,7 @@ from trader_domain.risk_money import (
     fee_estimate,
     floor_to_step,
     funding_estimate,
+    funding_model_of,
     funding_times_within,
     initial_margin,
     inverse_notional_usd,
@@ -1649,32 +1652,22 @@ CONTRACT_ARGUMENTS: Final[dict[MarginModel, tuple[Decimal | None, Decimal | None
     COINM: (Decimal(100), None),
     BYBIT: (None, None),
     OKX: (None, OKX_BTC_CONTRACT),
+    # Kraken task KR1 (.cache/kr-design/PLAN.md) gave KRAKEN_PF its rows (task KR0 had a
+    # placeholder row, refused whatever its terms): linear in the base coin, no contract term
+    MarginModel.KRAKEN_PF: (None, None),
 }
+HOURLY_CAPS: Final = FundingCaps(max_rate=Decimal("0.005"), min_rate=None)
+"""The LIVE PF_XBTUSD ``maxRelativeFundingRate`` (0.5% per hour, 2026-10-16), the caps a
+CONTINUOUS_HOURLY row needs."""
 
 
 @pytest.mark.parametrize("model", list(MarginModel))
 def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
     model: MarginModel,
 ) -> None:
-    if model in PLACEHOLDER_ROWS:
-        # Kraken task KR0 (.cache/kr-design/PLAN.md): a row with no formula until task KR1, so
-        # its funding is refused whatever the contract terms, never computed as another row's
-        assert model is MarginModel.KRAKEN_PF
-        assert model not in CONTRACT_ARGUMENTS
-        for size, value in ((None, None), (Decimal(10), None), (None, Decimal(1))):
-            with pytest.raises(ValueError, match="no funding row for KRAKEN_PF"):
-                funding_estimate(
-                    model=model,
-                    side=SHORT,
-                    quantity=Decimal(1),
-                    mark_price=Decimal(100),
-                    rate=Decimal("-0.0001"),
-                    intervals=1,
-                    contract_size=size,
-                    contract_value=value,
-                )
-        return
+    assert model not in PLACEHOLDER_ROWS  # none is left since Kraken task KR1
     cs, cv = CONTRACT_ARGUMENTS[model]
+    hourly = funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY
 
     def funding(size: Decimal | None, value: Decimal | None) -> Decimal:
         return funding_estimate(
@@ -1686,6 +1679,7 @@ def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
             intervals=1,
             contract_size=size,
             contract_value=value,
+            caps=HOURLY_CAPS if hourly else None,
         )
 
     assert funding(cs, cv) > 0  # a short pays a negative rate

@@ -1,0 +1,66 @@
+{
+  "direct_children_read_only_context": [
+    {
+      "CommandLine": "docker start --attach trader-linux-slot-2",
+      "CreationTimeUtc": "2026-10-24T14:43:03.2468160Z",
+      "ExecutablePath": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "ParentProcessId": 43288,
+      "ProcessId": 38344
+    },
+    {
+      "CommandLine": "docker start --attach trader-linux-slot-3",
+      "CreationTimeUtc": "2026-10-24T15:10:23.8913760Z",
+      "ExecutablePath": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "ParentProcessId": 29428,
+      "ProcessId": 31436
+    }
+  ],
+  "parents": [
+    {
+      "current": {
+        "CommandLine": "C:\\Python314\\python.exe -I C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\scripts\\linux_gate.py gate --label P4-V1-FINAL",
+        "CreationTimeUtc": "2026-10-24T14:43:02.1116920Z",
+        "ExecutablePath": "C:\\Python314\\python.exe",
+        "ParentProcessId": 12568,
+        "ProcessId": 29428
+      },
+      "exact_argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\scripts\\linux_gate.py",
+        "gate",
+        "--label",
+        "P4-V1-FINAL"
+      ],
+      "label": "P4-V1-FINAL",
+      "pid": 29428,
+      "saved_process_file": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\gate-P4-V1-FINAL-process.json",
+        "sha256": "7a2ad70bd9be4f2f62a4a8fa9ad12aceada029e940d8f010da987ab5f9c9c1d7"
+      }
+    },
+    {
+      "current": {
+        "CommandLine": "C:\\Python314\\python.exe -I C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\scripts\\linux_gate.py gate --label P4-V2-FINAL",
+        "CreationTimeUtc": "2026-10-24T14:43:01.4526000Z",
+        "ExecutablePath": "C:\\Python314\\python.exe",
+        "ParentProcessId": 43936,
+        "ProcessId": 43288
+      },
+      "exact_argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\scripts\\linux_gate.py",
+        "gate",
+        "--label",
+        "P4-V2-FINAL"
+      ],
+      "label": "P4-V2-FINAL",
+      "pid": 43288,
+      "saved_process_file": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\gate-P4-V2-FINAL-process.json",
+        "sha256": "8b42afe1fb64b9e22b79abf35d7100013389cfe763dd739d1de4bbf4ba6f54b2"
+      }
+    }
+  ]
+}

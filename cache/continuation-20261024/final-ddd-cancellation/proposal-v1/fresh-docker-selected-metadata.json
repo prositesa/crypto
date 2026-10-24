@@ -1,0 +1,233 @@
+{
+  "all_other_slot_containers_excluded": [
+    {
+      "auto_remove": true,
+      "command": [
+        "/opt/venv/bin/python",
+        "-I",
+        "/src/scripts/linux_gate.py",
+        "inner",
+        "--leg=B",
+        "pytest",
+        "--",
+        "--hypothesis-profile=thorough",
+        "--hypothesis-show-statistics",
+        "tests/unit/risk/test_risk_math_properties.py",
+        "tests/unit/risk/test_engine_limit_properties.py",
+        "tests/unit/risk/test_engine_gate_properties.py"
+      ],
+      "created": "2026-10-24T13:45:33.598139482Z",
+      "id": "e97f0725b8a0827d318783406f5c7cf70ecdb96e590452d0a96b715dd052da61",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P4-V-THOROUGH",
+        "trader.linux-gate.step": "pytest-B"
+      },
+      "mounts": [
+        {
+          "Destination": "/scratch",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "96794c0a4328ac18e39dc5679968ee34606c405d2f37e9c547df0650a9d36f48",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/96794c0a4328ac18e39dc5679968ee34606c405d2f37e9c547df0650a9d36f48/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/src",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/work/.cache/hypothesis",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "trader-linux-hyp-B",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/trader-linux-hyp-B/_data",
+          "Type": "volume"
+        }
+      ],
+      "name": "/trader-linux-slot-4",
+      "network_mode": "none",
+      "published_ports": {},
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "state": {
+        "Dead": false,
+        "Error": "",
+        "ExitCode": 0,
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "OOMKilled": false,
+        "Paused": false,
+        "Pid": 39973,
+        "Restarting": false,
+        "Running": true,
+        "StartedAt": "2026-10-24T13:45:34.258493994Z",
+        "Status": "running"
+      },
+      "user": "1000:1000"
+    }
+  ],
+  "inspected_full_ids": [
+    "72600ac750de6e93e87a7582637df2f6645dc2743c407a466727c0211d6effda",
+    "ae31794b85059c6911063146d14bb7f561f8f30796cec269ce36673e0b5ec2d8",
+    "e97f0725b8a0827d318783406f5c7cf70ecdb96e590452d0a96b715dd052da61"
+  ],
+  "no_Env_or_secret_configuration_read": true,
+  "targets": [
+    {
+      "auto_remove": true,
+      "command": [
+        "/opt/venv/bin/python",
+        "-I",
+        "/src/scripts/linux_gate.py",
+        "inner",
+        "--leg=A",
+        "pytest",
+        "--"
+      ],
+      "created": "2026-10-24T15:10:23.375804406Z",
+      "id": "72600ac750de6e93e87a7582637df2f6645dc2743c407a466727c0211d6effda",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P4-V1-FINAL",
+        "trader.linux-gate.step": "pytest-A"
+      },
+      "mounts": [
+        {
+          "Destination": "/scratch",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "6756b78c600c6e639fd870d85fb502cab92c7fa7f4c633e7b00eef30eab69ac2",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/6756b78c600c6e639fd870d85fb502cab92c7fa7f4c633e7b00eef30eab69ac2/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/src",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/work/.cache/hypothesis",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "trader-linux-hyp-A",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/trader-linux-hyp-A/_data",
+          "Type": "volume"
+        }
+      ],
+      "name": "/trader-linux-slot-3",
+      "network_mode": "none",
+      "published_ports": {},
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "state": {
+        "Dead": false,
+        "Error": "",
+        "ExitCode": 0,
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "OOMKilled": false,
+        "Paused": false,
+        "Pid": 55533,
+        "Restarting": false,
+        "Running": true,
+        "StartedAt": "2026-10-24T15:10:24.077647689Z",
+        "Status": "running"
+      },
+      "user": "1000:1000"
+    },
+    {
+      "auto_remove": true,
+      "command": [
+        "/opt/venv/bin/python",
+        "-I",
+        "/src/scripts/linux_gate.py",
+        "inner",
+        "--leg=B",
+        "pytest",
+        "--"
+      ],
+      "created": "2026-10-24T14:43:02.944890971Z",
+      "id": "ae31794b85059c6911063146d14bb7f561f8f30796cec269ce36673e0b5ec2d8",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P4-V2-FINAL",
+        "trader.linux-gate.step": "pytest-B"
+      },
+      "mounts": [
+        {
+          "Destination": "/scratch",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "d28550b88bd7a52bcc6e1440f9ecbd208917e81483b64bfd373d0b234dbf9460",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/d28550b88bd7a52bcc6e1440f9ecbd208917e81483b64bfd373d0b234dbf9460/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/src",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/work/.cache/hypothesis",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "trader-linux-hyp-B",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/trader-linux-hyp-B/_data",
+          "Type": "volume"
+        }
+      ],
+      "name": "/trader-linux-slot-2",
+      "network_mode": "none",
+      "published_ports": {},
+      "restart_policy": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "state": {
+        "Dead": false,
+        "Error": "",
+        "ExitCode": 0,
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "OOMKilled": false,
+        "Paused": false,
+        "Pid": 59197,
+        "Restarting": false,
+        "Running": true,
+        "StartedAt": "2026-10-24T14:43:03.430925755Z",
+        "Status": "running"
+      },
+      "user": "1000:1000"
+    }
+  ]
+}

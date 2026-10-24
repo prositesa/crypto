@@ -1,0 +1,169 @@
+{
+  "before_any_future_cancellation": "Require DIRECT HUMAN approval for this exact target list, then freshly recheck all PID generations/argv/full IDs/labels/ROsource. Preserve actual Docker fullstdout/stderr and attach bounded --follow collectors before exact parent/container stop. No collector/executor or action created in this preparation.",
+  "captured_utc": "2026-10-24T15:31:09.291260+00:00",
+  "container_targets": [
+    {
+      "RO_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source",
+      "creation": "2026-10-24T15:10:23.375804406Z",
+      "full_id": "72600ac750de6e93e87a7582637df2f6645dc2743c407a466727c0211d6effda",
+      "label": "P4-V1-FINAL",
+      "network_none": true,
+      "step": "pytest-A"
+    },
+    {
+      "RO_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source",
+      "creation": "2026-10-24T14:43:02.944890971Z",
+      "full_id": "ae31794b85059c6911063146d14bb7f561f8f30796cec269ce36673e0b5ec2d8",
+      "label": "P4-V2-FINAL",
+      "network_none": true,
+      "step": "pytest-B"
+    }
+  ],
+  "docker_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\fresh-docker-selected-metadata.json",
+    "sha256": "ef4bb141ceb387f75e82cc24fe774f8e1832357c92434436d7da47e4546583cc"
+  },
+  "explicit_exclusions": [
+    "P4-V-THOROUGH and every other THOROUGH label",
+    "ARM checks",
+    "router and external services",
+    "other assistants/processes/containers",
+    "completed A70 P4-H4-V1"
+  ],
+  "other_observed_container_labels_excluded": [
+    {
+      "trader.linux-gate": "1",
+      "trader.linux-gate.key": "c4c2f8cdce5c",
+      "trader.linux-gate.label": "P4-V-THOROUGH",
+      "trader.linux-gate.step": "pytest-B"
+    }
+  ],
+  "parents": [
+    {
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\scripts\\linux_gate.py",
+        "gate",
+        "--label",
+        "P4-V1-FINAL"
+      ],
+      "creation_utc": "2026-10-24T14:43:02.1116920Z",
+      "label": "P4-V1-FINAL",
+      "pid": 29428
+    },
+    {
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\scripts\\linux_gate.py",
+        "gate",
+        "--label",
+        "P4-V2-FINAL"
+      ],
+      "creation_utc": "2026-10-24T14:43:01.4526000Z",
+      "label": "P4-V2-FINAL",
+      "pid": 43288
+    }
+  ],
+  "partial_gate_acceptance_credit": 0,
+  "partial_host_logs_preserved": [
+    {
+      "bytes": 317,
+      "label": "P4-V1-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\gate-P4-V1-FINAL.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V1-FINAL-00-gate-P4-V1-FINAL.log",
+      "sha256": "c9db5681ac41dc6dd7cb5899419731fdc2e3138d6f6b64bd9952f4a48dee265c",
+      "zero_acceptance_credit": true
+    },
+    {
+      "bytes": 0,
+      "label": "P4-V1-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V1-FINAL\\run-0001\\pytest-A.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V1-FINAL-01-pytest-A.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zero_acceptance_credit": true
+    },
+    {
+      "bytes": 16472,
+      "label": "P4-V1-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V1-FINAL\\run-0001\\pytest-B.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V1-FINAL-02-pytest-B.log",
+      "sha256": "06d79687da928135e23742846073b34de72b4d364459ab56864e6aa0b73dcd42",
+      "zero_acceptance_credit": true
+    },
+    {
+      "bytes": 8392,
+      "label": "P4-V1-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V1-FINAL\\run-0001\\tools.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V1-FINAL-03-tools.log",
+      "sha256": "0f26809816aa8aaf4469a8e508e94f6a13aa545d893507127320104cb4931347",
+      "zero_acceptance_credit": true
+    },
+    {
+      "bytes": 152,
+      "label": "P4-V2-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\gate-P4-V2-FINAL.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V2-FINAL-00-gate-P4-V2-FINAL.log",
+      "sha256": "d3b3721448875059205cc271a3950605caa3b0e04c4578cb4d969e2f55edd86b",
+      "zero_acceptance_credit": true
+    },
+    {
+      "bytes": 16476,
+      "label": "P4-V2-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V2-FINAL\\run-0001\\pytest-A.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V2-FINAL-01-pytest-A.log",
+      "sha256": "33ade8cd245cfe6589a235a57ce4345b5b2f405f7c15001794ab8893309359b8",
+      "zero_acceptance_credit": true
+    },
+    {
+      "bytes": 0,
+      "label": "P4-V2-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V2-FINAL\\run-0001\\pytest-B.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V2-FINAL-02-pytest-B.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zero_acceptance_credit": true
+    },
+    {
+      "bytes": 8392,
+      "label": "P4-V2-FINAL",
+      "original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-FINAL\\source\\.cache\\linux-gate\\P4-V2-FINAL\\run-0001\\tools.log",
+      "partial_live_only": true,
+      "saved_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\partial-host-logs\\P4-V2-FINAL-03-tools.log",
+      "sha256": "4a0784505d8570225f5e0977fc891dc3b78a6e925185a69b2c3a1f348ae8bdf9",
+      "zero_acceptance_credit": true
+    }
+  ],
+  "possible_later_reviewable_action": {
+    "Docker_full_ids_only": [
+      "72600ac750de6e93e87a7582637df2f6645dc2743c407a466727c0211d6effda",
+      "ae31794b85059c6911063146d14bb7f561f8f30796cec269ce36673e0b5ec2d8"
+    ],
+    "Windows_parent_pids_only": [
+      29428,
+      43288
+    ],
+    "never_slot_names_or_process_tree": true
+  },
+  "product_effect": "These are isolated local test containers with readonly source, no network, no published ports and no restart. Cancelling loses remaining partial test completion, not product data; preserve current evidence and assign0acceptance.",
+  "source_files_changed": 0,
+  "source_head": "dddaf3b50576d68acd9c160b73c90c92e42835b2",
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\source-before.json",
+    "sha256": "505147a539e0dee7d73ce922b03210373680c5864767304e3dee3e4a793c0a55"
+  },
+  "status": "READ_ONLY_CONCRETE_HUMAN_APPROVAL_PROPOSAL_NO_AUTHORIZATION_TO_EXECUTE",
+  "why_new_scope": "These are different DDD known-failing final gates. This is not a retry of rejected A70 cancellation; A70 already finished naturally. No previous approval or root message is treated as human cancellation authorization.",
+  "windows_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-ddd-cancellation\\proposal-v1\\fresh-windows-processes.json",
+    "sha256": "f1c09e2fad3102c1e44291785dc03591f69b669d3b58a983064bd41737bb58b4"
+  },
+  "windows_stop_Docker_stop_kill_remove_collectors_tests_or_Git_operations": 0
+}

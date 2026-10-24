@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics",
+   "kind": "failed",
+   "fingerprint": "a4a04bee7dce005cab146b8c915f980a9bbd3b850467500861ad92312dc2f012",
+   "lines": [
+    "E       AssertionError: assert {} == {('BTC', <PositionDirection.LONG: 'LONG'>): Decimal('0.3'), ('BTC', <PositionDirection.SHORT: 'SHORT'>): Decimal('0.3')}",
+    "E",
+    "E         Right contains 2 more items:",
+    "E         {('BTC', <PositionDirection.LONG: 'LONG'>): Decimal('0.3'),",
+    "E          ('BTC', <PositionDirection.SHORT: 'SHORT'>): Decimal('0.3')}",
+    "E",
+    "E         Full diff:",
+    "E         + {}",
+    "E         - {",
+    "E         -     ('BTC', <PositionDirection.LONG: 'LONG'>): Decimal('0.3'),",
+    "E         -     ('BTC', <PositionDirection.SHORT: 'SHORT'>): Decimal('0.3'),",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+   "kind": "failed",
+   "fingerprint": "263db379eab0d82f83fd4f9309797661c2d453677476a12fa09001f438e99b64",
+   "lines": [
+    "E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, ap"
+   ]
+  }
+ ],
+ "skips": {}
+}

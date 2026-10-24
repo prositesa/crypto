@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.760" timestamp="2026-10-24T09:09:08.193560+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_a_guard_derived_after_a_pinned_moment_would_be_refused" time="0.007"><failure message="AssertionError: assert (GuardFacts(venues=mappingproxy({&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;, permission_read_at_ns=None, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=1, as_of_ns=1791619201000000000), 'guard facts: PAPER (sbox unavailable)') == (None, 'guard facts: PAPER unavailable (stale)')&#10;  &#10;  At index 0 diff: GuardFacts(venues=mappingproxy({&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;, permission_read_at_ns=None, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=1, as_of_ns=1791619201000000000) != None&#10;  &#10;  Full diff:&#10;    (&#10;  -     None,&#10;  -     'guard facts: PAPER unavailable (stale)',&#10;  +     GuardFacts(&#10;  +         venues=mappingproxy({&#10;  +                    &lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(&#10;  +                        entry_blocked=False,&#10;  +                        block_reasons=(),&#10;  +                        unrestored=False,&#10;  +                        stale=False,&#10;  +                        equity_guard_usd=Decimal('10000.00000000'),&#10;  +                        day_start_equity_usd=Decimal('10000.00000000'),&#10;  +                        hwm_nav=Decimal('1.00000000'),&#10;  +                        nav_units=Decimal('10000'),&#10;  +                        open_at_risk_usd=Decimal('0E-8'),&#10;  +                        pending_entries=0,&#10;  +                        headroom_daily_usd=Decimal('1000.00000000'),&#10;  +                        headroom_drawdown_usd=Decimal('1500.00000000'),&#10;  +                        daily_latch=False,&#10;  +                        drawdown_rest_until_ns=None,&#10;  +                        fast_latch=False,&#10;  +                        headroom_fast_usd=Decimal('200.00000000'),&#10;  +                        withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;,&#10;  +                        permission_read_at_ns=None,&#10;  +                        venue_switch=VenueSwitch(&#10;  +                                         state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;,&#10;  +                                         reason='virtual account',&#10;  +                                     ),&#10;  +                        steps=VenueSteps(&#10;  +                                  risk_per_trade=Decimal('0.005'),&#10;  +                                  daily_loss=Decimal('0.1'),&#10;  +                                  drawdown=Decimal('0.15'),&#10;  +                                  last_up_ns=None,&#10;  +                              ),&#10;  +                        steps_pending=StepsPending(&#10;  +                                          daily=None,&#10;  +                                          drawdown=None,&#10;  +                                      ),&#10;  +                        b3_steps=B3Steps(&#10;  +                                     daily_loss=Decimal('0.1'),&#10;  +                                     drawdown=Decimal('0.15'),&#10;  +                                 ),&#10;  +                        positions=(),&#10;  +                        funding_reserve_usd=Decimal('0E-8'),&#10;  +                        leverage_in_force=mappingproxy({}),&#10;  +                        canary=CanaryFacts(&#10;  +                                   active=False,&#10;  +                                   evidence_venue=None,&#10;  +                                   risk_cap_fraction=None,&#10;  +                                   max_positions_per_venue=0,&#10;  +                               ),&#10;  +                        state_age_ms=0,&#10;  +                    ),&#10;  +                }),&#10;  +         live_on=False,&#10;  +         halt=False,&#10;  +         total_latch=False,&#10;  +         headroom_total_usd=Decimal('4000.00000000'),&#10;  +         fast_latch_total=False,&#10;  +         headroom_fast_total_usd=Decimal('200.00000000'),&#10;  +         sbox_unstable=False,&#10;  +         open_count=0,&#10;  +         open_count_max=10,&#10;  +         steps=GlobalSteps(&#10;  +                   fast=Decimal('0.02'),&#10;  +                   last_up_ns=None,&#10;  +               ),&#10;  +         human_resumes=(),&#10;  +         registered_authorities=mappingproxy({}),&#10;  +         gap_exposure_usd=Decimal('0E-8'),&#10;  +         headroom_gap_usd=Decimal('4000.00000000'),&#10;  +         gap_budget_on=True,&#10;  +         release_suspect=None,&#10;  +         ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',&#10;  +         consent_id=None,&#10;  +         facts_seq=1,&#10;  +         as_of_ns=1791619201000000000,&#10;  +     ),&#10;  +     'guard facts: PAPER (sbox unavailable)',&#10;    )">def test_a_guard_derived_after_a_pinned_moment_would_be_refused() -&gt; None:
+        """Why the pin follows the guard read: facts derived later than the moment lie in the
+        decision's future and are not selected (the collector never pins first)."""
+        case = entry_case()
+        read = collector_module.read_guard(
+            RiskBook.PAPER, live_ceilings=None, live_facts=None, virtual_guard=_virtual(case)
+        )
+        assert read.select(now_utc_ns=NOW_UTC_NS, max_age_ns=3_000_000_000).guard is not None
+        early = read.select(now_utc_ns=NOW_UTC_NS - 1, max_age_ns=3_000_000_000)
+&gt;       assert (early.guard, early.note) == (None, "guard facts: PAPER unavailable (stale)")
+E       AssertionError: assert (GuardFacts(venues=mappingproxy({&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;, permission_read_at_ns=None, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=1, as_of_ns=1791619201000000000), 'guard facts: PAPER (sbox unavailable)') == (None, 'guard facts: PAPER unavailable (stale)')
+E         
+E         At index 0 diff: GuardFacts(venues=mappingproxy({&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;, permission_read_at_ns=None, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=1, as_of_ns=1791619201000000000) != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     'guard facts: PAPER unavailable (stale)',
+E         +     GuardFacts(
+E         +         venues=mappingproxy({
+E         +                    &lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(
+E         +                        entry_blocked=False,
+E         +                        block_reasons=(),
+E         +                        unrestored=False,
+E         +                        stale=False,
+E         +                        equity_guard_usd=Decimal('10000.00000000'),
+E         +                        day_start_equity_usd=Decimal('10000.00000000'),
+E         +                        hwm_nav=Decimal('1.00000000'),
+E         +                        nav_units=Decimal('10000'),
+E         +                        open_at_risk_usd=Decimal('0E-8'),
+E         +                        pending_entries=0,
+E         +                        headroom_daily_usd=Decimal('1000.00000000'),
+E         +                        headroom_drawdown_usd=Decimal('1500.00000000'),
+E         +                        daily_latch=False,
+E         +                        drawdown_rest_until_ns=None,
+E         +                        fast_latch=False,
+E         +                        headroom_fast_usd=Decimal('200.00000000'),
+E         +                        withdrawal_permission=&lt;PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'&gt;,
+E         +                        permission_read_at_ns=None,
+E         +                        venue_switch=VenueSwitch(
+E         +                                         state=&lt;VenueSwitchState.STARTED: 'STARTED'&gt;,
+E         +                                         reason='virtual account',
+E         +                                     ),
+E         +                        steps=VenueSteps(
+E         +                                  risk_per_trade=Decimal('0.005'),
+E         +                                  daily_loss=Decimal('0.1'),
+E         +                                  drawdown=Decimal('0.15'),
+E         +                                  last_up_ns=None,
+E         +                              ),
+E         +                        steps_pending=StepsPending(
+E         +                                          daily=None,
+E         +                                          drawdown=None,
+E         +                                      ),
+E         +                        b3_steps=B3Steps(
+E         +                                     daily_loss=Decimal('0.1'),
+E         +                                     drawdown=Decimal('0.15'),
+E         +                                 ),
+E         +                        positions=(),
+E         +                        funding_reserve_usd=Decimal('0E-8'),
+E         +                        leverage_in_force=mappingproxy({}),
+E         +                        canary=CanaryFacts(
+E         +                                   active=False,
+E         +                                   evidence_venue=None,
+E         +                                   risk_cap_fraction=None,
+E         +                                   max_positions_per_venue=0,
+E         +                               ),
+E         +                        state_age_ms=0,
+E         +                    ),
+E         +                }),
+E         +         live_on=False,
+E         +         halt=False,
+E         +         total_latch=False,
+E         +         headroom_total_usd=Decimal('4000.00000000'),
+E         +         fast_latch_total=False,
+E         +         headroom_fast_total_usd=Decimal('200.00000000'),
+E         +         sbox_unstable=False,
+E         +         open_count=0,
+E         +         open_count_max=10,
+E         +         steps=GlobalSteps(
+E         +                   fast=Decimal('0.02'),
+E         +                   last_up_ns=None,
+E         +               ),
+E         +         human_resumes=(),
+E         +         registered_authorities=mappingproxy({}),
+E         +         gap_exposure_usd=Decimal('0E-8'),
+E         +         headroom_gap_usd=Decimal('4000.00000000'),
+E         +         gap_budget_on=True,
+E         +         release_suspect=None,
+E         +         ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+E         +         consent_id=None,
+E         +         facts_seq=1,
+E         +         as_of_ns=1791619201000000000,
+E         +     ),
+E         +     'guard facts: PAPER (sbox unavailable)',
+E           )
+
+tests/unit/risk/test_collector.py:1189: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_guard_selection" name="test_select_guard_is_the_guard_read_selected_at_the_moment[LIVE-future-facts]" time="0.006"><failure message="AssertionError: assert (GuardFacts(venues={&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.BYBIT: 'BYBIT'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.OKX: 'OKX'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.KRAKEN: 'KRAKEN'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4123.456789'), fast_latch_total=False, headroom_fast_total_usd=Decimal('2000'), sbox_unstable=False, open_count=1, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities=mappingproxy({'dec_0123456789ABCDEFGHJKMNPQRS': RegisteredAuthority(kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;, symbols=('BTCUSDT', 'ETHUSDT'), families=(), excluded_symbols=(), exclude_venues=(&lt;VenueId.OKX: 'OKX'&gt;,), sides=(&lt;AuthoritySide.LONG: 'LONG'&gt;,), size_factor=Decimal('0.75'), valid_until_utc_ns=1760086400000000000)}), gap_exposure_usd=Decimal('812.5'), headroom_gap_usd=Decimal('3310.956789'), gap_budget_on=True, release_suspect=ReleaseSuspect(release_id='rel_7', trigger='S1', at_ns=1759900000000000000), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_42', facts_seq=1, as_of_ns=10000000000), 'guard facts: LIVE') == (None, 'guard facts: LIVE unavailable (stale)')&#10;  &#10;  At index 0 diff: GuardFacts(venues={&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.BYBIT: 'BYBIT'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.OKX: 'OKX'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.KRAKEN: 'KRAKEN'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4123.456789'), fast_latch_total=False, headroom_fast_total_usd=Decimal('2000'), sbox_unstable=False, open_count=1, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities=mappingproxy({'dec_0123456789ABCDEFGHJKMNPQRS': RegisteredAuthority(kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;, symbols=('BTCUSDT', 'ETHUSDT'), families=(), excluded_symbols=(), exclude_venues=(&lt;VenueId.OKX: 'OKX'&gt;,), sides=(&lt;AuthoritySide.LONG: 'LONG'&gt;,), size_factor=Decimal('0.75'), valid_until_utc_ns=1760086400000000000)}), gap_exposure_usd=Decimal('812.5'), headroom_gap_usd=Decimal('3310.956789'), gap_budget_on=True, release_suspect=ReleaseSuspect(release_id='rel_7', trigger='S1', at_ns=1759900000000000000), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_42', facts_seq=1, as_of_ns=10000000000) != None&#10;  &#10;  Full diff:&#10;    (&#10;  -     None,&#10;  -     'guard facts: LIVE unavailable (stale)',&#10;  +     GuardFacts(&#10;  +         venues={&#10;  +                    &lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(&#10;  +                        entry_blocked=False,&#10;  +                        block_reasons=(),&#10;  +                        unrestored=False,&#10;  +                        stale=False,&#10;  +                        equity_guard_usd=Decimal('10000.5'),&#10;  +                        day_start_equity_usd=Decimal('10100'),&#10;  +                        hwm_nav=Decimal('1.0213'),&#10;  +                        nav_units=Decimal('9876.54321'),&#10;  +                        open_at_risk_usd=Decimal('0'),&#10;  +                        pending_entries=2,&#10;  +                        headroom_daily_usd=Decimal('1919.9'),&#10;  +                        headroom_drawdown_usd=Decimal('2400'),&#10;  +                        daily_latch=False,&#10;  +                        drawdown_rest_until_ns=None,&#10;  +                        fast_latch=False,&#10;  +                        headroom_fast_usd=Decimal('1010'),&#10;  +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,&#10;  +                        permission_read_at_ns=1759999999000000000,&#10;  +                        venue_switch=VenueSwitch(&#10;  +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,&#10;  +                                         reason='توقف يدوي',&#10;  +                                     ),&#10;  +                        steps=VenueSteps(&#10;  +                                  risk_per_trade=Decimal('0.005'),&#10;  +                                  daily_loss=Decimal('0.1'),&#10;  +                                  drawdown=Decimal('0.15'),&#10;  +                                  last_up_ns=None,&#10;  +                              ),&#10;  +                        steps_pending=StepsPending(&#10;  +                                          daily=Decimal('0.12'),&#10;  +                                          drawdown=None,&#10;  +                                      ),&#10;  +                        b3_steps=B3Steps(&#10;  +                                     daily_loss=Decimal('0.1'),&#10;  +                                     drawdown=Decimal('0.15'),&#10;  +                                 ),&#10;  +                        positions=(&#10;  +                                      PositionFact(&#10;  +                                          symbol='币安人生USDT',&#10;  +                                          s_star=Decimal('61234.5'),&#10;  +                                          whole_cover=True,&#10;  +                                          x_pos_usd=Decimal('-12.75'),&#10;  +                                          f_next_usd=Decimal('0.31'),&#10;  +                                      ),&#10;  +                                  ),&#10;  +                        funding_reserve_usd=Decimal('0.31'),&#10;  +                        leverage_in_force=mappingproxy({&#10;  +                                              'BTCUSDT': 20,&#10;  +                                              '币安人生USDT': 7,&#10;  +                                          }),&#10;  +                        canary=CanaryFacts(&#10;  +                                   active=True,&#10;  +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,&#10;  +                                   risk_cap_fraction=Decimal('0.00125'),&#10;  +                                   max_positions_per_venue=2,&#10;  +                               ),&#10;  +                        state_age_ms=840,&#10;  +                    ),&#10;  +                    &lt;VenueId.BYBIT: 'BYBIT'&gt;: VenueGuardFacts(&#10;  +                        entry_blocked=False,&#10;  +                        block_reasons=(),&#10;  +                        unrestored=False,&#10;  +                        stale=False,&#10;  +                        equity_guard_usd=Decimal('10000.5'),&#10;  +                        day_start_equity_usd=Decimal('10100'),&#10;  +                        hwm_nav=Decimal('1.0213'),&#10;  +                        nav_units=Decimal('9876.54321'),&#10;  +                        open_at_risk_usd=Decimal('0'),&#10;  +                        pending_entries=2,&#10;  +                        headroom_daily_usd=Decimal('1919.9'),&#10;  +                        headroom_drawdown_usd=Decimal('2400'),&#10;  +                        daily_latch=False,&#10;  +                        drawdown_rest_until_ns=None,&#10;  +                        fast_latch=False,&#10;  +                        headroom_fast_usd=Decimal('1010'),&#10;  +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,&#10;  +                        permission_read_at_ns=1759999999000000000,&#10;  +                        venue_switch=VenueSwitch(&#10;  +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,&#10;  +                                         reason='توقف يدوي',&#10;  +                                     ),&#10;  +                        steps=VenueSteps(&#10;  +                                  risk_per_trade=Decimal('0.005'),&#10;  +                                  daily_loss=Decimal('0.1'),&#10;  +                                  drawdown=Decimal('0.15'),&#10;  +                                  last_up_ns=None,&#10;  +                              ),&#10;  +                        steps_pending=StepsPending(&#10;  +                                          daily=Decimal('0.12'),&#10;  +                                          drawdown=None,&#10;  +                                      ),&#10;  +                        b3_steps=B3Steps(&#10;  +                                     daily_loss=Decimal('0.1'),&#10;  +                                     drawdown=Decimal('0.15'),&#10;  +                                 ),&#10;  +                        positions=(&#10;  +                                      PositionFact(&#10;  +                                          symbol='币安人生USDT',&#10;  +                                          s_star=Decimal('61234.5'),&#10;  +                                          whole_cover=True,&#10;  +                                          x_pos_usd=Decimal('-12.75'),&#10;  +                                          f_next_usd=Decimal('0.31'),&#10;  +                                      ),&#10;  +                                  ),&#10;  +                        funding_reserve_usd=Decimal('0.31'),&#10;  +                        leverage_in_force=mappingproxy({&#10;  +                                              'BTCUSDT': 20,&#10;  +                                              '币安人生USDT': 7,&#10;  +                                          }),&#10;  +                        canary=CanaryFacts(&#10;  +                                   active=True,&#10;  +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,&#10;  +                                   risk_cap_fraction=Decimal('0.00125'),&#10;  +                                   max_positions_per_venue=2,&#10;  +                               ),&#10;  +                        state_age_ms=840,&#10;  +                    ),&#10;  +                    &lt;VenueId.OKX: 'OKX'&gt;: VenueGuardFacts(&#10;  +                        entry_blocked=False,&#10;  +                        block_reasons=(),&#10;  +                        unrestored=False,&#10;  +                        stale=False,&#10;  +                        equity_guard_usd=Decimal('10000.5'),&#10;  +                        day_start_equity_usd=Decimal('10100'),&#10;  +                        hwm_nav=Decimal('1.0213'),&#10;  +                        nav_units=Decimal('9876.54321'),&#10;  +                        open_at_risk_usd=Decimal('0'),&#10;  +                        pending_entries=2,&#10;  +                        headroom_daily_usd=Decimal('1919.9'),&#10;  +                        headroom_drawdown_usd=Decimal('2400'),&#10;  +                        daily_latch=False,&#10;  +                        drawdown_rest_until_ns=None,&#10;  +                        fast_latch=False,&#10;  +                        headroom_fast_usd=Decimal('1010'),&#10;  +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,&#10;  +                        permission_read_at_ns=1759999999000000000,&#10;  +                        venue_switch=VenueSwitch(&#10;  +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,&#10;  +                                         reason='توقف يدوي',&#10;  +                                     ),&#10;  +                        steps=VenueSteps(&#10;  +                                  risk_per_trade=Decimal('0.005'),&#10;  +                                  daily_loss=Decimal('0.1'),&#10;  +                                  drawdown=Decimal('0.15'),&#10;  +                                  last_up_ns=None,&#10;  +                              ),&#10;  +                        steps_pending=StepsPending(&#10;  +                                          daily=Decimal('0.12'),&#10;  +                                          drawdown=None,&#10;  +                                      ),&#10;  +                        b3_steps=B3Steps(&#10;  +                                     daily_loss=Decimal('0.1'),&#10;  +                                     drawdown=Decimal('0.15'),&#10;  +                                 ),&#10;  +                        positions=(&#10;  +                                      PositionFact(&#10;  +                                          symbol='币安人生USDT',&#10;  +                                          s_star=Decimal('61234.5'),&#10;  +                                          whole_cover=True,&#10;  +                                          x_pos_usd=Decimal('-12.75'),&#10;  +                                          f_next_usd=Decimal('0.31'),&#10;  +                                      ),&#10;  +                                  ),&#10;  +                        funding_reserve_usd=Decimal('0.31'),&#10;  +                        leverage_in_force=mappingproxy({&#10;  +                                              'BTCUSDT': 20,&#10;  +                                              '币安人生USDT': 7,&#10;  +                                          }),&#10;  +                        canary=CanaryFacts(&#10;  +                                   active=True,&#10;  +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,&#10;  +                                   risk_cap_fraction=Decimal('0.00125'),&#10;  +                                   max_positions_per_venue=2,&#10;  +                               ),&#10;  +                        state_age_ms=840,&#10;  +                    ),&#10;  +                    &lt;VenueId.KRAKEN: 'KRAKEN'&gt;: VenueGuardFacts(&#10;  +                        entry_blocked=False,&#10;  +                        block_reasons=(),&#10;  +                        unrestored=False,&#10;  +                        stale=False,&#10;  +                        equity_guard_usd=Decimal('10000.5'),&#10;  +                        day_start_equity_usd=Decimal('10100'),&#10;  +                        hwm_nav=Decimal('1.0213'),&#10;  +                        nav_units=Decimal('9876.54321'),&#10;  +                        open_at_risk_usd=Decimal('0'),&#10;  +                        pending_entries=2,&#10;  +                        headroom_daily_usd=Decimal('1919.9'),&#10;  +                        headroom_drawdown_usd=Decimal('2400'),&#10;  +                        daily_latch=False,&#10;  +                        drawdown_rest_until_ns=None,&#10;  +                        fast_latch=False,&#10;  +                        headroom_fast_usd=Decimal('1010'),&#10;  +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,&#10;  +                        permission_read_at_ns=1759999999000000000,&#10;  +                        venue_switch=VenueSwitch(&#10;  +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,&#10;  +                                         reason='توقف يدوي',&#10;  +                                     ),&#10;  +                        steps=VenueSteps(&#10;  +                                  risk_per_trade=Decimal('0.005'),&#10;  +                                  daily_loss=Decimal('0.1'),&#10;  +                                  drawdown=Decimal('0.15'),&#10;  +                                  last_up_ns=None,&#10;  +                              ),&#10;  +                        steps_pending=StepsPending(&#10;  +                                          daily=Decimal('0.12'),&#10;  +                                          drawdown=None,&#10;  +                                      ),&#10;  +                        b3_steps=B3Steps(&#10;  +                                     daily_loss=Decimal('0.1'),&#10;  +                                     drawdown=Decimal('0.15'),&#10;  +                                 ),&#10;  +                        positions=(&#10;  +                                      PositionFact(&#10;  +                                          symbol='币安人生USDT',&#10;  +                                          s_star=Decimal('61234.5'),&#10;  +                                          whole_cover=True,&#10;  +                                          x_pos_usd=Decimal('-12.75'),&#10;  +                                          f_next_usd=Decimal('0.31'),&#10;  +                                      ),&#10;  +                                  ),&#10;  +                        funding_reserve_usd=Decimal('0.31'),&#10;  +                        leverage_in_force=mappingproxy({&#10;  +                                              'BTCUSDT': 20,&#10;  +                                              '币安人生USDT': 7,&#10;  +                                          }),&#10;  +                        canary=CanaryFacts(&#10;  +                                   active=True,&#10;  +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,&#10;  +                                   risk_cap_fraction=Decimal('0.00125'),&#10;  +                                   max_positions_per_venue=2,&#10;  +                               ),&#10;  +                        state_age_ms=840,&#10;  +                    ),&#10;  +                },&#10;  +         live_on=True,&#10;  +         halt=False,&#10;  +         total_latch=False,&#10;  +         headroom_total_usd=Decimal('4123.456789'),&#10;  +         fast_latch_total=False,&#10;  +         headroom_fast_total_usd=Decimal('2000'),&#10;  +         sbox_unstable=False,&#10;  +         open_count=1,&#10;  +         open_count_max=10,&#10;  +         steps=GlobalSteps(&#10;  +                   fast=Decimal('0.02'),&#10;  +                   last_up_ns=1759000000000000000,&#10;  +               ),&#10;  +         human_resumes=(),&#10;  +         registered_authorities=mappingproxy({&#10;  +                                    'dec_0123456789ABCDEFGHJKMNPQRS': RegisteredAuthority(&#10;  +                                        kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;,&#10;  +                                        symbols=(&#10;  +                                                    'BTCUSDT',&#10;  +                                                    'ETHUSDT',&#10;  +                                                ),&#10;  +                                        families=(),&#10;  +                                        excluded_symbols=(),&#10;  +                                        exclude_venues=(&#10;  +                                                           &lt;VenueId.OKX: 'OKX'&gt;,&#10;  +                                                       ),&#10;  +                                        sides=(&#10;  +                                                  &lt;AuthoritySide.LONG: 'LONG'&gt;,&#10;  +                                              ),&#10;  +                                        size_factor=Decimal('0.75'),&#10;  +                                        valid_until_utc_ns=1760086400000000000,&#10;  +                                    ),&#10;  +                                }),&#10;  +         gap_exposure_usd=Decimal('812.5'),&#10;  +         headroom_gap_usd=Decimal('3310.956789'),&#10;  +         gap_budget_on=True,&#10;  +         release_suspect=ReleaseSuspect(&#10;  +                             release_id='rel_7',&#10;  +                             trigger='S1',&#10;  +                             at_ns=1759900000000000000,&#10;  +                         ),&#10;  +         ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',&#10;  +         consent_id='lva_42',&#10;  +         facts_seq=1,&#10;  +         as_of_ns=10000000000,&#10;  +     ),&#10;  +     'guard facts: LIVE',&#10;    )">book = &lt;RiskBook.LIVE: 'LIVE'&gt;, offset = -1, note = 'stale'
+
+    @pytest.mark.parametrize(
+        ("offset", "note"),
+        [(0, None), (MAX_AGE_NS, None), (MAX_AGE_NS + 1, "stale"), (-1, "stale")],
+        ids=["same-moment", "max-age", "one-ns-old", "future-facts"],
+    )
+    @pytest.mark.parametrize("book", [LIVE, PAPER])
+    def test_select_guard_is_the_guard_read_selected_at_the_moment(
+        book: RiskBook, offset: int, note: str | None
+    ) -&gt; None:
+        """The collector reads the guard first and pins its moment after every read (a virtual
+        guard derives its facts at its own clock read); ``read_guard`` then ``GuardRead.select``
+        is exactly ``select_guard`` at that moment, the same age rule included."""
+        live = StaticGuard()
+        sources: dict[str, Any] = {
+            "live_ceilings": live,
+            "live_facts": live,
+            "virtual_guard": StaticVirtualGuard(account=_account(), view=quiet_ceiling(), steps=STEPS),
+        }
+        read = read_guard(book, **sources)
+        assert type(read) is GuardRead
+        assert read.reason == ""
+        assert read.facts is not None
+        moment = read.facts.as_of_ns + offset
+        reads = (live.ceiling_reads, live.facts_reads)
+        selected = read.select(now_utc_ns=moment, max_age_ns=MAX_AGE_NS)
+        # Selecting reads nothing again: the facts are the ones read before the moment.
+        assert (live.ceiling_reads, live.facts_reads) == reads
+        assert selected == select_guard(book, now_utc_ns=moment, max_age_ns=MAX_AGE_NS, **sources)
+        if note is None:
+            assert selected.guard is read.facts
+        else:
+            unavailable = f"guard facts: {book.value} unavailable ({note})"
+&gt;           assert (selected.guard, selected.note) == (None, unavailable)
+E           AssertionError: assert (GuardFacts(venues={&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.BYBIT: 'BYBIT'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.OKX: 'OKX'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.KRAKEN: 'KRAKEN'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4123.456789'), fast_latch_total=False, headroom_fast_total_usd=Decimal('2000'), sbox_unstable=False, open_count=1, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities=mappingproxy({'dec_0123456789ABCDEFGHJKMNPQRS': RegisteredAuthority(kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;, symbols=('BTCUSDT', 'ETHUSDT'), families=(), excluded_symbols=(), exclude_venues=(&lt;VenueId.OKX: 'OKX'&gt;,), sides=(&lt;AuthoritySide.LONG: 'LONG'&gt;,), size_factor=Decimal('0.75'), valid_until_utc_ns=1760086400000000000)}), gap_exposure_usd=Decimal('812.5'), headroom_gap_usd=Decimal('3310.956789'), gap_budget_on=True, release_suspect=ReleaseSuspect(release_id='rel_7', trigger='S1', at_ns=1759900000000000000), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_42', facts_seq=1, as_of_ns=10000000000), 'guard facts: LIVE') == (None, 'guard facts: LIVE unavailable (stale)')
+E             
+E             At index 0 diff: GuardFacts(venues={&lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.BYBIT: 'BYBIT'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.OKX: 'OKX'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840), &lt;VenueId.KRAKEN: 'KRAKEN'&gt;: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.5'), day_start_equity_usd=Decimal('10100'), hwm_nav=Decimal('1.0213'), nav_units=Decimal('9876.54321'), open_at_risk_usd=Decimal('0'), pending_entries=2, headroom_daily_usd=Decimal('1919.9'), headroom_drawdown_usd=Decimal('2400'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1010'), withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;, permission_read_at_ns=1759999999000000000, venue_switch=VenueSwitch(state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;, reason='توقف يدوي'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=Decimal('0.12'), drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(PositionFact(symbol='币安人生USDT', s_star=Decimal('61234.5'), whole_cover=True, x_pos_usd=Decimal('-12.75'), f_next_usd=Decimal('0.31')),), funding_reserve_usd=Decimal('0.31'), leverage_in_force=mappingproxy({'BTCUSDT': 20, '币安人生USDT': 7}), canary=CanaryFacts(active=True, evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, risk_cap_fraction=Decimal('0.00125'), max_positions_per_venue=2), state_age_ms=840)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4123.456789'), fast_latch_total=False, headroom_fast_total_usd=Decimal('2000'), sbox_unstable=False, open_count=1, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities=mappingproxy({'dec_0123456789ABCDEFGHJKMNPQRS': RegisteredAuthority(kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;, symbols=('BTCUSDT', 'ETHUSDT'), families=(), excluded_symbols=(), exclude_venues=(&lt;VenueId.OKX: 'OKX'&gt;,), sides=(&lt;AuthoritySide.LONG: 'LONG'&gt;,), size_factor=Decimal('0.75'), valid_until_utc_ns=1760086400000000000)}), gap_exposure_usd=Decimal('812.5'), headroom_gap_usd=Decimal('3310.956789'), gap_budget_on=True, release_suspect=ReleaseSuspect(release_id='rel_7', trigger='S1', at_ns=1759900000000000000), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_42', facts_seq=1, as_of_ns=10000000000) != None
+E             
+E             Full diff:
+E               (
+E             -     None,
+E             -     'guard facts: LIVE unavailable (stale)',
+E             +     GuardFacts(
+E             +         venues={
+E             +                    &lt;VenueId.BINANCE: 'BINANCE'&gt;: VenueGuardFacts(
+E             +                        entry_blocked=False,
+E             +                        block_reasons=(),
+E             +                        unrestored=False,
+E             +                        stale=False,
+E             +                        equity_guard_usd=Decimal('10000.5'),
+E             +                        day_start_equity_usd=Decimal('10100'),
+E             +                        hwm_nav=Decimal('1.0213'),
+E             +                        nav_units=Decimal('9876.54321'),
+E             +                        open_at_risk_usd=Decimal('0'),
+E             +                        pending_entries=2,
+E             +                        headroom_daily_usd=Decimal('1919.9'),
+E             +                        headroom_drawdown_usd=Decimal('2400'),
+E             +                        daily_latch=False,
+E             +                        drawdown_rest_until_ns=None,
+E             +                        fast_latch=False,
+E             +                        headroom_fast_usd=Decimal('1010'),
+E             +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,
+E             +                        permission_read_at_ns=1759999999000000000,
+E             +                        venue_switch=VenueSwitch(
+E             +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,
+E             +                                         reason='توقف يدوي',
+E             +                                     ),
+E             +                        steps=VenueSteps(
+E             +                                  risk_per_trade=Decimal('0.005'),
+E             +                                  daily_loss=Decimal('0.1'),
+E             +                                  drawdown=Decimal('0.15'),
+E             +                                  last_up_ns=None,
+E             +                              ),
+E             +                        steps_pending=StepsPending(
+E             +                                          daily=Decimal('0.12'),
+E             +                                          drawdown=None,
+E             +                                      ),
+E             +                        b3_steps=B3Steps(
+E             +                                     daily_loss=Decimal('0.1'),
+E             +                                     drawdown=Decimal('0.15'),
+E             +                                 ),
+E             +                        positions=(
+E             +                                      PositionFact(
+E             +                                          symbol='币安人生USDT',
+E             +                                          s_star=Decimal('61234.5'),
+E             +                                          whole_cover=True,
+E             +                                          x_pos_usd=Decimal('-12.75'),
+E             +                                          f_next_usd=Decimal('0.31'),
+E             +                                      ),
+E             +                                  ),
+E             +                        funding_reserve_usd=Decimal('0.31'),
+E             +                        leverage_in_force=mappingproxy({
+E             +                                              'BTCUSDT': 20,
+E             +                                              '币安人生USDT': 7,
+E             +                                          }),
+E             +                        canary=CanaryFacts(
+E             +                                   active=True,
+E             +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,
+E             +                                   risk_cap_fraction=Decimal('0.00125'),
+E             +                                   max_positions_per_venue=2,
+E             +                               ),
+E             +                        state_age_ms=840,
+E             +                    ),
+E             +                    &lt;VenueId.BYBIT: 'BYBIT'&gt;: VenueGuardFacts(
+E             +                        entry_blocked=False,
+E             +                        block_reasons=(),
+E             +                        unrestored=False,
+E             +                        stale=False,
+E             +                        equity_guard_usd=Decimal('10000.5'),
+E             +                        day_start_equity_usd=Decimal('10100'),
+E             +                        hwm_nav=Decimal('1.0213'),
+E             +                        nav_units=Decimal('9876.54321'),
+E             +                        open_at_risk_usd=Decimal('0'),
+E             +                        pending_entries=2,
+E             +                        headroom_daily_usd=Decimal('1919.9'),
+E             +                        headroom_drawdown_usd=Decimal('2400'),
+E             +                        daily_latch=False,
+E             +                        drawdown_rest_until_ns=None,
+E             +                        fast_latch=False,
+E             +                        headroom_fast_usd=Decimal('1010'),
+E             +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,
+E             +                        permission_read_at_ns=1759999999000000000,
+E             +                        venue_switch=VenueSwitch(
+E             +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,
+E             +                                         reason='توقف يدوي',
+E             +                                     ),
+E             +                        steps=VenueSteps(
+E             +                                  risk_per_trade=Decimal('0.005'),
+E             +                                  daily_loss=Decimal('0.1'),
+E             +                                  drawdown=Decimal('0.15'),
+E             +                                  last_up_ns=None,
+E             +                              ),
+E             +                        steps_pending=StepsPending(
+E             +                                          daily=Decimal('0.12'),
+E             +                                          drawdown=None,
+E             +                                      ),
+E             +                        b3_steps=B3Steps(
+E             +                                     daily_loss=Decimal('0.1'),
+E             +                                     drawdown=Decimal('0.15'),
+E             +                                 ),
+E             +                        positions=(
+E             +                                      PositionFact(
+E             +                                          symbol='币安人生USDT',
+E             +                                          s_star=Decimal('61234.5'),
+E             +                                          whole_cover=True,
+E             +                                          x_pos_usd=Decimal('-12.75'),
+E             +                                          f_next_usd=Decimal('0.31'),
+E             +                                      ),
+E             +                                  ),
+E             +                        funding_reserve_usd=Decimal('0.31'),
+E             +                        leverage_in_force=mappingproxy({
+E             +                                              'BTCUSDT': 20,
+E             +                                              '币安人生USDT': 7,
+E             +                                          }),
+E             +                        canary=CanaryFacts(
+E             +                                   active=True,
+E             +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,
+E             +                                   risk_cap_fraction=Decimal('0.00125'),
+E             +                                   max_positions_per_venue=2,
+E             +                               ),
+E             +                        state_age_ms=840,
+E             +                    ),
+E             +                    &lt;VenueId.OKX: 'OKX'&gt;: VenueGuardFacts(
+E             +                        entry_blocked=False,
+E             +                        block_reasons=(),
+E             +                        unrestored=False,
+E             +                        stale=False,
+E             +                        equity_guard_usd=Decimal('10000.5'),
+E             +                        day_start_equity_usd=Decimal('10100'),
+E             +                        hwm_nav=Decimal('1.0213'),
+E             +                        nav_units=Decimal('9876.54321'),
+E             +                        open_at_risk_usd=Decimal('0'),
+E             +                        pending_entries=2,
+E             +                        headroom_daily_usd=Decimal('1919.9'),
+E             +                        headroom_drawdown_usd=Decimal('2400'),
+E             +                        daily_latch=False,
+E             +                        drawdown_rest_until_ns=None,
+E             +                        fast_latch=False,
+E             +                        headroom_fast_usd=Decimal('1010'),
+E             +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,
+E             +                        permission_read_at_ns=1759999999000000000,
+E             +                        venue_switch=VenueSwitch(
+E             +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,
+E             +                                         reason='توقف يدوي',
+E             +                                     ),
+E             +                        steps=VenueSteps(
+E             +                                  risk_per_trade=Decimal('0.005'),
+E             +                                  daily_loss=Decimal('0.1'),
+E             +                                  drawdown=Decimal('0.15'),
+E             +                                  last_up_ns=None,
+E             +                              ),
+E             +                        steps_pending=StepsPending(
+E             +                                          daily=Decimal('0.12'),
+E             +                                          drawdown=None,
+E             +                                      ),
+E             +                        b3_steps=B3Steps(
+E             +                                     daily_loss=Decimal('0.1'),
+E             +                                     drawdown=Decimal('0.15'),
+E             +                                 ),
+E             +                        positions=(
+E             +                                      PositionFact(
+E             +                                          symbol='币安人生USDT',
+E             +                                          s_star=Decimal('61234.5'),
+E             +                                          whole_cover=True,
+E             +                                          x_pos_usd=Decimal('-12.75'),
+E             +                                          f_next_usd=Decimal('0.31'),
+E             +                                      ),
+E             +                                  ),
+E             +                        funding_reserve_usd=Decimal('0.31'),
+E             +                        leverage_in_force=mappingproxy({
+E             +                                              'BTCUSDT': 20,
+E             +                                              '币安人生USDT': 7,
+E             +                                          }),
+E             +                        canary=CanaryFacts(
+E             +                                   active=True,
+E             +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,
+E             +                                   risk_cap_fraction=Decimal('0.00125'),
+E             +                                   max_positions_per_venue=2,
+E             +                               ),
+E             +                        state_age_ms=840,
+E             +                    ),
+E             +                    &lt;VenueId.KRAKEN: 'KRAKEN'&gt;: VenueGuardFacts(
+E             +                        entry_blocked=False,
+E             +                        block_reasons=(),
+E             +                        unrestored=False,
+E             +                        stale=False,
+E             +                        equity_guard_usd=Decimal('10000.5'),
+E             +                        day_start_equity_usd=Decimal('10100'),
+E             +                        hwm_nav=Decimal('1.0213'),
+E             +                        nav_units=Decimal('9876.54321'),
+E             +                        open_at_risk_usd=Decimal('0'),
+E             +                        pending_entries=2,
+E             +                        headroom_daily_usd=Decimal('1919.9'),
+E             +                        headroom_drawdown_usd=Decimal('2400'),
+E             +                        daily_latch=False,
+E             +                        drawdown_rest_until_ns=None,
+E             +                        fast_latch=False,
+E             +                        headroom_fast_usd=Decimal('1010'),
+E             +                        withdrawal_permission=&lt;PermissionState.UNKNOWN: 'UNKNOWN'&gt;,
+E             +                        permission_read_at_ns=1759999999000000000,
+E             +                        venue_switch=VenueSwitch(
+E             +                                         state=&lt;VenueSwitchState.STOPPED: 'STOPPED'&gt;,
+E             +                                         reason='توقف يدوي',
+E             +                                     ),
+E             +                        steps=VenueSteps(
+E             +                                  risk_per_trade=Decimal('0.005'),
+E             +                                  daily_loss=Decimal('0.1'),
+E             +                                  drawdown=Decimal('0.15'),
+E             +                                  last_up_ns=None,
+E             +                              ),
+E             +                        steps_pending=StepsPending(
+E             +                                          daily=Decimal('0.12'),
+E             +                                          drawdown=None,
+E             +                                      ),
+E             +                        b3_steps=B3Steps(
+E             +                                     daily_loss=Decimal('0.1'),
+E             +                                     drawdown=Decimal('0.15'),
+E             +                                 ),
+E             +                        positions=(
+E             +                                      PositionFact(
+E             +                                          symbol='币安人生USDT',
+E             +                                          s_star=Decimal('61234.5'),
+E             +                                          whole_cover=True,
+E             +                                          x_pos_usd=Decimal('-12.75'),
+E             +                                          f_next_usd=Decimal('0.31'),
+E             +                                      ),
+E             +                                  ),
+E             +                        funding_reserve_usd=Decimal('0.31'),
+E             +                        leverage_in_force=mappingproxy({
+E             +                                              'BTCUSDT': 20,
+E             +                                              '币安人生USDT': 7,
+E             +                                          }),
+E             +                        canary=CanaryFacts(
+E             +                                   active=True,
+E             +                                   evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,
+E             +                                   risk_cap_fraction=Decimal('0.00125'),
+E             +                                   max_positions_per_venue=2,
+E             +                               ),
+E             +                        state_age_ms=840,
+E             +                    ),
+E             +                },
+E             +         live_on=True,
+E             +         halt=False,
+E             +         total_latch=False,
+E             +         headroom_total_usd=Decimal('4123.456789'),
+E             +         fast_latch_total=False,
+E             +         headroom_fast_total_usd=Decimal('2000'),
+E             +         sbox_unstable=False,
+E             +         open_count=1,
+E             +         open_count_max=10,
+E             +         steps=GlobalSteps(
+E             +                   fast=Decimal('0.02'),
+E             +                   last_up_ns=1759000000000000000,
+E             +               ),
+E             +         human_resumes=(),
+E             +         registered_authorities=mappingproxy({
+E             +                                    'dec_0123456789ABCDEFGHJKMNPQRS': RegisteredAuthority(
+E             +                                        kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;,
+E             +                                        symbols=(
+E             +                                                    'BTCUSDT',
+E             +                                                    'ETHUSDT',
+E             +                                                ),
+E             +                                        families=(),
+E             +                                        excluded_symbols=(),
+E             +                                        exclude_venues=(
+E             +                                                           &lt;VenueId.OKX: 'OKX'&gt;,
+E             +                                                       ),
+E             +                                        sides=(
+E             +                                                  &lt;AuthoritySide.LONG: 'LONG'&gt;,
+E             +                                              ),
+E             +                                        size_factor=Decimal('0.75'),
+E             +                                        valid_until_utc_ns=1760086400000000000,
+E             +                                    ),
+E             +                                }),
+E             +         gap_exposure_usd=Decimal('812.5'),
+E             +         headroom_gap_usd=Decimal('3310.956789'),
+E             +         gap_budget_on=True,
+E             +         release_suspect=ReleaseSuspect(
+E             +                             release_id='rel_7',
+E             +                             trigger='S1',
+E             +                             at_ns=1759900000000000000,
+E             +                         ),
+E             +         ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+E             +         consent_id='lva_42',
+E             +         facts_seq=1,
+E             +         as_of_ns=10000000000,
+E             +     ),
+E             +     'guard facts: LIVE',
+E               )
+
+tests/unit/risk/test_guard_selection.py:1436: AssertionError</failure></testcase></testsuite></testsuites>

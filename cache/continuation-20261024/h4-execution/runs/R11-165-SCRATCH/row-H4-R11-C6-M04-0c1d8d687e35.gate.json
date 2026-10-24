@@ -1,0 +1,56 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[exec.risk.max_verdict_age_ms]",
+   "kind": "failed",
+   "fingerprint": "d5cd3185ada52f8a9072243868dfc60e9c5c5c5e70e6a065d1c58174f981d28a",
+   "lines": [
+    "E       AssertionError: assert set() == {'verdict_max_age_ns'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'verdict_max_age_ns'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'verdict_max_age_ns',",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[risk.guard.facts_max_age_ms]",
+   "kind": "failed",
+   "fingerprint": "59208a9faed4e96999b8d30d82044ad18eacf62c87d434ae5011292953f42985",
+   "lines": [
+    "E       AssertionError: assert {'verdict_max_age_ns', 'max_guard_age_ns'} == {'max_guard_age_ns'}",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'verdict_max_age_ns'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'max_guard_age_ns',",
+    "E         +     'verdict_max_age_ns',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units",
+   "kind": "failed",
+   "fingerprint": "2d6fea0488aec4a40e68172b42302885efeb90419443ea4cbbfb797d6253aed0",
+   "lines": [
+    "E       AssertionError: assert 3000000000 == (5000 * 1000000)",
+    "E        +  where 3000000000 = PolicyTerms(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decima",
+    "E        +  and   5000 = get(Key(name='exec.risk.max_verdict_age_ms', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=5000), source='proposed default, not financial advice, to be calibrated; SIMULATI",
+    "E        +    where Key(name='exec.risk.max_verdict_age_ms', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=5000), source='proposed default, not financial advice, to be calibrated; SIMULATION and PA"
+   ]
+  }
+ ],
+ "skips": {}
+}

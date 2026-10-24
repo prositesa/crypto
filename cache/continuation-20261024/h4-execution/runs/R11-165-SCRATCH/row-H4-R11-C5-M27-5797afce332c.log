@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_owned_instruments_serve_the_retained_native_filters_while_their_scope_is_open _
+
+    def test_owned_instruments_serve_the_retained_native_filters_while_their_scope_is_open() -> None:
+        world = native_world()
+        owned = OwnedInstruments(world.bundle.repository.market_source())
+        assert owned.instrument(BTC) is None  # nothing was read yet
+        listing = _listed(world)
+        spec = owned.instrument(BTC)
+        assert spec is not None
+        assert spec == listing.spec("BTCUSDT")
+        assert spec.as_of_utc_ns == listing.as_of_utc_ns  # the original time, never restamped
+        assert owned.instrument(InstrumentKey(USD, "NOPEUSDT")) is None
+        assert owned.instrument(InstrumentKey(ContractVenue.BYBIT_LINEAR, "BTCUSDT")) is None
+        # A failed refresh keeps the history but closes the scope: the projection says unknown.
+        world.http.on("/fapi/v1/exchangeInfo", response({"symbols": "wrong-native-shape"}))
+        with pytest.raises(MarketRestError):
+            _read(world)
+        assert world.source.reader.capture_risk_listing(USD) is not None
+>       assert owned.instrument(BTC) is None
+E       AssertionError: assert InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619800001000000) is None
+E        +  where InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619800001000000) = instrument(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'))
+E        +    where instrument = <trader.risk.inputs.OwnedInstruments object at 0x77ac6a1c1010>.instrument
+
+tests/unit/risk/test_collector.py:1927: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_owned_instruments_serve_the_retained_native_filters_while_their_scope_is_open
+1 failed in 2.34s

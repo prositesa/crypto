@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="9" time="3.781" timestamp="2026-10-24T09:10:05.545984+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[exec.intent.ttl_s]" time="0.266" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[exec.risk.max_verdict_age_ms]" time="0.079"><failure message="AssertionError: assert set() == {'verdict_max_age_ns'}&#10;  &#10;  Extra items in the right set:&#10;  'verdict_max_age_ns'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'verdict_max_age_ns',&#10;  - }">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='exec.risk.max_verdict_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=...s below the shim deadline); a risk verdict is valid this long', check=None, restrictable=False, secret_reference=False)
+text = '5001', path = 'verdict_max_age_ns', value = 5001000000
+
+    @pytest.mark.parametrize(
+        ("key", "text", "path", "value"), ROW_CHANGES, ids=[key.name for key, *_ in ROW_CHANGES]
+    )
+    def test_changing_one_control_key_changes_the_policy_hash(
+        defaults: Settings, key: AnyKey, text: str, path: str, value: object
+    ) -&gt; None:
+        """Each class-H key the terms read, changed by one HUMAN row, changes exactly its own term,
+        to the row's value in nanoseconds, and with it the policy hash."""
+        changed = _settings((row(key, text, actor=HUMAN),))
+        assert changed.version_of(key) == 1
+        before, after = _term_values(defaults), _term_values(changed)
+&gt;       assert {name for name in before if before[name] != after[name]} == {path}
+E       AssertionError: assert set() == {'verdict_max_age_ns'}
+E         
+E         Extra items in the right set:
+E         'verdict_max_age_ns'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'verdict_max_age_ns',
+E         - }
+
+tests/unit/ctl/test_risk_engine_wiring.py:456: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[risk.guard.facts_max_age_ms]" time="0.084"><failure message="AssertionError: assert {'verdict_max_age_ns', 'max_guard_age_ns'} == {'max_guard_age_ns'}&#10;  &#10;  Extra items in the left set:&#10;  'verdict_max_age_ns'&#10;  &#10;  Full diff:&#10;    {&#10;        'max_guard_age_ns',&#10;  +     'verdict_max_age_ns',&#10;    }">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='risk.guard.facts_max_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=N...Plan amendment 8: the oldest guard snapshot an entry may cite', check=None, restrictable=False, secret_reference=False)
+text = '3001', path = 'max_guard_age_ns', value = 3001000000
+
+    @pytest.mark.parametrize(
+        ("key", "text", "path", "value"), ROW_CHANGES, ids=[key.name for key, *_ in ROW_CHANGES]
+    )
+    def test_changing_one_control_key_changes_the_policy_hash(
+        defaults: Settings, key: AnyKey, text: str, path: str, value: object
+    ) -&gt; None:
+        """Each class-H key the terms read, changed by one HUMAN row, changes exactly its own term,
+        to the row's value in nanoseconds, and with it the policy hash."""
+        changed = _settings((row(key, text, actor=HUMAN),))
+        assert changed.version_of(key) == 1
+        before, after = _term_values(defaults), _term_values(changed)
+&gt;       assert {name for name in before if before[name] != after[name]} == {path}
+E       AssertionError: assert {'verdict_max_age_ns', 'max_guard_age_ns'} == {'max_guard_age_ns'}
+E         
+E         Extra items in the left set:
+E         'verdict_max_age_ns'
+E         
+E         Full diff:
+E           {
+E               'max_guard_age_ns',
+E         +     'verdict_max_age_ns',
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:456: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[risk.guard.authority_margin_ms]" time="0.168" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[risk.guard.fence_margin]" time="0.151" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[recon.account_max_age_ms]" time="0.154" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[data.max_age_ms.instrument_spec]" time="0.154" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[data.max_age_ms.depth_snapshot]" time="0.153" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_settings_keys_become_the_terms_in_their_units" time="0.001"><failure message="AssertionError: assert 3000000000 == (5000 * 1000000)&#10; +  where 3000000000 = PolicyTerms(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.975'), cvar_max_days=499, cvar_min_days=250, lambda_d=Decimal('0.94'), cvar_tail_multiplier=Decimal('1.4'), stress_floor_crypto=Decimal('0.30'), stress_floor_equity=Decimal('0.12'), stress_floor_commodity=Decimal('0.10'), stress_floor_fx=Decimal('0.10'), stress_floor_premarket=Decimal('0.30'), slippage_k=Decimal('2.0'), funding_intervals=3, stop_min_atr_multiple=Decimal('1.5'), stop_min_cost_multiple=Decimal('4'), kelly_n_min=50, kelly_confidence=Decimal('0.90'), kelly_step_up_fraction=Decimal('0.25'), kelly_step_up_period_s=604800, kelly_recent_trades=100, martingale_window_s=86400, verdict_max_age_ms=3000, brake_drawdown_start=Decimal('0.03'), brake_drawdown_floor=Decimal('0.25'), brake_day_multiplier=Decimal('0.5'), brake_day_trigger_share=Decimal('0.5'), brake_streak_losses=5, brake_streak_multiplier=Decimal('0.5'), brake_resume_multiplier=Decimal('0.5'), brake_resume_trades=5, brake_session_multiplier=Decimal('0.5'), brake_session_window_s=3600, trip_ai_window_s=3600, trip_engine_window_s=600, ewma_lambda=0.9715319411536059), book_terms=BookTerms(max_account_age_ns=10000000000, max_price_age_ns=7000000000, stress_moves=mappingproxy({}), clusters=()), intent_ttl_ns=60000000000, verdict_max_age_ns=3000000000, max_guard_age_ns=3000000000, authority_margin_ns=2000000000, stop_slippage_bps=Decimal('1'), entry_slippage_bps=Decimal('15'), funding_intervals=3, live_stage=&lt;LiveStage.CONTROLLED: 'CONTROLLED'&gt;, downward_multipliers=(), fence_margin=Decimal('0.02'), fast=False, engine_version='p4-r11', gate_policy=GatePolicy(instrument_max_age_ns=3600000000000, depth_snapshot_max_age_ns=5000000000, operating_max_age_ns=9000000000, fee_max_age_ns=None, bracket_max_age_ns=None, schedule_max_age_ns=11000000000, integrity_enabled=True, integrity_max_age_ns=8000000000), venue_terms=None, canary_other_venues=None).verdict_max_age_ns&#10; +  and   5000 = get(Key(name='exec.risk.max_verdict_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=&lt;DefaultKind.VALUE: 'VALUE'&gt;, value=5000), source='proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays below the shim deadline); a risk verdict is valid this long', check=None, restrictable=False, secret_reference=False))&#10; +    where Key(name='exec.risk.max_verdict_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=&lt;DefaultKind.VALUE: 'VALUE'&gt;, value=5000), source='proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays below the shim deadline); a risk verdict is valid this long', check=None, restrictable=False, secret_reference=False) = keys.EXEC_RISK_MAX_VERDICT_AGE_MS">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_settings_keys_become_the_terms_in_their_units(defaults: Settings) -&gt; None:
+        """Milliseconds and seconds become nanoseconds; the method is RiskMethod.from_values of the
+        same settings; the fixed terms are the closed or neutral ones the docstring names."""
+        get = defaults.get
+        unkeyed = _rig_free_unkeyed()
+        terms = policy_terms_from_settings(defaults, unkeyed=unkeyed)
+        assert terms.intent_ttl_ns == get(keys.EXEC_INTENT_TTL_S) * S == 60 * S
+&gt;       assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 5000 * MS
+E       AssertionError: assert 3000000000 == (5000 * 1000000)
+E        +  where 3000000000 = PolicyTerms(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.975'), cvar_max_days=499, cvar_min_days=250, lambda_d=Decimal('0.94'), cvar_tail_multiplier=Decimal('1.4'), stress_floor_crypto=Decimal('0.30'), stress_floor_equity=Decimal('0.12'), stress_floor_commodity=Decimal('0.10'), stress_floor_fx=Decimal('0.10'), stress_floor_premarket=Decimal('0.30'), slippage_k=Decimal('2.0'), funding_intervals=3, stop_min_atr_multiple=Decimal('1.5'), stop_min_cost_multiple=Decimal('4'), kelly_n_min=50, kelly_confidence=Decimal('0.90'), kelly_step_up_fraction=Decimal('0.25'), kelly_step_up_period_s=604800, kelly_recent_trades=100, martingale_window_s=86400, verdict_max_age_ms=3000, brake_drawdown_start=Decimal('0.03'), brake_drawdown_floor=Decimal('0.25'), brake_day_multiplier=Decimal('0.5'), brake_day_trigger_share=Decimal('0.5'), brake_streak_losses=5, brake_streak_multiplier=Decimal('0.5'), brake_resume_multiplier=Decimal('0.5'), brake_resume_trades=5, brake_session_multiplier=Decimal('0.5'), brake_session_window_s=3600, trip_ai_window_s=3600, trip_engine_window_s=600, ewma_lambda=0.9715319411536059), book_terms=BookTerms(max_account_age_ns=10000000000, max_price_age_ns=7000000000, stress_moves=mappingproxy({}), clusters=()), intent_ttl_ns=60000000000, verdict_max_age_ns=3000000000, max_guard_age_ns=3000000000, authority_margin_ns=2000000000, stop_slippage_bps=Decimal('1'), entry_slippage_bps=Decimal('15'), funding_intervals=3, live_stage=&lt;LiveStage.CONTROLLED: 'CONTROLLED'&gt;, downward_multipliers=(), fence_margin=Decimal('0.02'), fast=False, engine_version='p4-r11', gate_policy=GatePolicy(instrument_max_age_ns=3600000000000, depth_snapshot_max_age_ns=5000000000, operating_max_age_ns=9000000000, fee_max_age_ns=None, bracket_max_age_ns=None, schedule_max_age_ns=11000000000, integrity_enabled=True, integrity_max_age_ns=8000000000), venue_terms=None, canary_other_venues=None).verdict_max_age_ns
+E        +  and   5000 = get(Key(name='exec.risk.max_verdict_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=&lt;DefaultKind.VALUE: 'VALUE'&gt;, value=5000), source='proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays below the shim deadline); a risk verdict is valid this long', check=None, restrictable=False, secret_reference=False))
+E        +    where Key(name='exec.risk.max_verdict_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=&lt;DefaultKind.VALUE: 'VALUE'&gt;, value=5000), source='proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays below the shim deadline); a risk verdict is valid this long', check=None, restrictable=False, secret_reference=False) = keys.EXEC_RISK_MAX_VERDICT_AGE_MS
+
+tests/unit/ctl/test_risk_engine_wiring.py:344: AssertionError</failure></testcase></testsuite></testsuites>

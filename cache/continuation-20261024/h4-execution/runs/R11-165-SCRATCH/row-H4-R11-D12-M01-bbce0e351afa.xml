@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.553" timestamp="2026-10-24T09:09:22.611134+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_guard_selection" name="test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries[a7-defaults]" time="0.012"><failure message="AssertionError: assert &lt;enum 'RiskCode'&gt; is RiskLimitSet&#10; +  where &lt;enum 'RiskCode'&gt; = type(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;)">case = 'a7-defaults'
+expected = (Decimal('0.005'), Decimal('0.02'), Decimal('0.10'), 5, 6, Decimal('3'), ...)
+crypto_spread = Decimal('10')
+
+    @pytest.mark.parametrize(
+        ("case", "expected", "crypto_spread"),
+        [
+            (
+                "a7-per-trade",
+                (
+                    D("0.005"), D("0.02"), D("0.10"), 5, 6, D("3.5"), (MarginType.ISOLATED,),
+                    (CRYPTO, COIN_M), D(6_000_000), D("0.001"), 72,
+                ),
+                D(12),
+            ),
+            (
+                "a7-defaults",
+                (
+                    D("0.005"), D("0.02"), D("0.10"), 5, 6, D(3), (MarginType.ISOLATED,), (CRYPTO,),
+                    D(5_000_000), D("0.001"), 72,
+                ),
+                D(10),
+            ),
+        ],
+        ids=["a7-per-trade", "a7-defaults"],
+    )  # fmt: skip
+    def test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries(
+        case: str, expected: tuple[object, ...], crypto_spread: Decimal
+    ) -&gt; None:
+        """D12 (lead default, 2026-10-22), formerly open issue A: a ceiling ABOVE a core cap keeps
+        the core cap and never gives CALC_FAILURE. His A7 per-trade 0.10 lies above the 0.010
+        cluster cap and the 0.005 family risk; with his whole A7 default view
+        (``test_ceilings._ceiling``: 0.10 per trade, 0.20 daily, leverage 50, ...) the set composes
+        to the core caps, and a LIVE entry is APPROVED within them."""
+        intent, inputs, offline, state, derived, policy = _live()
+        assert policy.ceiling is not None
+        if case == "a7-per-trade":
+            values = {**policy.ceiling.values, CeilingKey.RISK_PER_TRADE: D("0.1")}
+            view = replace(policy.ceiling, values=values)
+        else:
+            view = quiet_ceiling()
+            assert (view.values[CeilingKey.RISK_PER_TRADE], view.values[CeilingKey.LEVERAGE]) == (
+                D("0.10"),
+                D(50),
+            )
+        live = StaticGuard(view=view, snapshot=policy.guard)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+        )
+        limits = assemble_limits(LIVE, offline, selection, state)
+&gt;       assert type(limits) is RiskLimitSet
+E       AssertionError: assert &lt;enum 'RiskCode'&gt; is RiskLimitSet
+E        +  where &lt;enum 'RiskCode'&gt; = type(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;)
+
+tests/unit/risk/test_guard_selection.py:1053: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_guard_selection" name="test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]" time="0.012"><failure message="AssertionError: assert {'max_risk_per_trade_fraction': Decimal('0.005'), 'daily_loss_fraction': Decimal('0.2'), 'max_drawdown_fraction': Decimal('0.25'), 'max_leverage': 7, 'max_open_positions': 8, 'min_liq_buffer_ratio': Decimal('3.5'), 'allowed_margin_types': (&lt;MarginType.ISOLATED: 'ISOLATED'&gt;,), 'allowed_families': (&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;), 'min_quote_volume_24h': Decimal('6000000'), 'max_notional_share_of_volume_24h': Decimal('0.002'), 'new_listing_cooldown_hours': 72} == {'max_risk_per_trade_fraction': Decimal('0.005'), 'daily_loss_fraction': Decimal('0.02'), 'max_drawdown_fraction': Decimal('0.10'), 'max_leverage': 5, 'max_open_positions': 6, 'min_liq_buffer_ratio': Decimal('3.5'), 'allowed_margin_types': (&lt;MarginType.ISOLATED: 'ISOLATED'&gt;,), 'allowed_families': (&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;), 'min_quote_volume_24h': Decimal('6000000'), 'max_notional_share_of_volume_24h': Decimal('0.001'), 'new_listing_cooldown_hours': 72}&#10;  &#10;  Common items:&#10;  {'allowed_families': (&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,&#10;                        &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;),&#10;   'allowed_margin_types': (&lt;MarginType.ISOLATED: 'ISOLATED'&gt;,),&#10;   'max_risk_per_trade_fraction': Decimal('0.005'),&#10;   'min_liq_buffer_ratio': Decimal('3.5'),&#10;   'min_quote_volume_24h': Decimal('6000000'),&#10;   'new_listing_cooldown_hours': 72}&#10;  Differing items:&#10;  {'max_open_positions': 8} != {'max_open_positions': 6}&#10;  {'max_drawdown_fraction': Decimal('0.25')} != {'max_drawdown_fraction': Decimal('0.10')}&#10;  {'max_leverage': 7} != {'max_leverage': 5}&#10;  {'max_notional_share_of_volume_24h': Decimal('0.002')} != {'max_notional_share_of_volume_24h': Decimal('0.001')}&#10;  {'daily_loss_fraction': Decimal('0.2')} != {'daily_loss_fraction': Decimal('0.02')}&#10;  &#10;  Full diff:&#10;    {&#10;        'max_risk_per_trade_fraction': Decimal('0.005'),&#10;  -     'daily_loss_fraction': Decimal('0.02'),&#10;  ?                                       -&#10;  +     'daily_loss_fraction': Decimal('0.2'),&#10;  -     'max_drawdown_fraction': Decimal('0.10'),&#10;  ?                                         ^^&#10;  +     'max_drawdown_fraction': Decimal('0.25'),&#10;  ?                                         ^^&#10;  -     'max_leverage': 5,&#10;  ?                     ^&#10;  +     'max_leverage': 7,&#10;  ?                     ^&#10;  -     'max_open_positions': 6,&#10;  ?                           ^&#10;  +     'max_open_positions': 8,&#10;  ?                           ^&#10;        'min_liq_buffer_ratio': Decimal('3.5'),&#10;        'allowed_margin_types': (&#10;            &lt;MarginType.ISOLATED: 'ISOLATED'&gt;,&#10;        ),&#10;        'allowed_families': (&#10;            &lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,&#10;            &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;,&#10;        ),&#10;        'min_quote_volume_24h': Decimal('6000000'),&#10;  -     'max_notional_share_of_volume_24h': Decimal('0.001'),&#10;  ?                                                      ^&#10;  +     'max_notional_share_of_volume_24h': Decimal('0.002'),&#10;  ?                                                      ^&#10;        'new_listing_cooldown_hours': 72,&#10;    }">offline = 'registry'
+expected = (Decimal('0.005'), Decimal('0.02'), Decimal('0.10'), 5, 6, Decimal('3.5'), ...)
+spreads = (Decimal('12'), Decimal('14'))
+families = {&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: 5, &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;: ...ntractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;: 3, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;: 3, ...}
+
+    @pytest.mark.parametrize(
+        ("offline", "expected", "spreads", "families"),
+        [
+            (
+                "registry",
+                # Core tighter: daily, drawdown, leverage, open positions, volume share, cooldown.
+                (
+                    D("0.005"), D("0.02"), D("0.10"), 5, 6, D("3.5"), (MarginType.ISOLATED,),
+                    (CRYPTO, COIN_M), D(6_000_000), D("0.001"), 72,
+                ),
+                (D(12), D(14)),
+                _leverage_of(5, 5, 3, 3, 3),
+            ),
+            (
+                "other",
+                # Core tighter: per trade, daily, drawdown, leverage, positions, buffer, families.
+                (
+                    D("0.004"), D("0.03"), D("0.12"), 6, 5, D("4.0"), (MarginType.ISOLATED,),
+                    (CRYPTO,), D(6_000_000), D("0.002"), 48,
+                ),
+                (D(12), D(14)),
+                _leverage_of(4, 5, 2, 3, 3),
+            ),
+            ("loose", _HIS, (D(12), D(14)), _leverage_of(7, 7, 7, 7, 7)),
+        ],
+        ids=["registry", "other", "loose"],
+    )  # fmt: skip
+    def test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key(
+        offline: str,
+        expected: tuple[object, ...],
+        spreads: tuple[Decimal, Decimal],
+        families: dict[ContractFamily, int],
+    ) -&gt; None:
+        """D12 (lead default, 2026-10-22): his ceiling bounds every M1 key and a ceiling above a
+        core cap keeps the core cap, so each effective value is the tighter of the two (the lower
+        cap, the higher floor, the common allowed list). D11: each family's leverage cap is
+        min(core family cap, his LEVERAGE 7). A core number can only tighten his ceiling: the
+        ``loose`` copy gives his view on every key, the other two copies each win some keys."""
+        _intent, inputs, _limits, state, _derived, policy = _live()
+        view, snapshot = policy.ceiling, policy.guard
+        assert view is not None
+        assert snapshot is not None
+        copy = {"registry": make_limits, "other": _other_offline, "loose": _loose_offline}[offline]()
+        live = StaticGuard(view=view, snapshot=snapshot)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=None,
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+        )
+        limits = assemble_limits(LIVE, copy, selection, state)
+        assert type(limits) is RiskLimitSet
+&gt;       assert {name: getattr(limits, name) for name in _M1_NAMES} == dict(
+            zip(_M1_NAMES, expected, strict=True)
+        )
+E       AssertionError: assert {'max_risk_per_trade_fraction': Decimal('0.005'), 'daily_loss_fraction': Decimal('0.2'), 'max_drawdown_fraction': Decimal('0.25'), 'max_leverage': 7, 'max_open_positions': 8, 'min_liq_buffer_ratio': Decimal('3.5'), 'allowed_margin_types': (&lt;MarginType.ISOLATED: 'ISOLATED'&gt;,), 'allowed_families': (&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;), 'min_quote_volume_24h': Decimal('6000000'), 'max_notional_share_of_volume_24h': Decimal('0.002'), 'new_listing_cooldown_hours': 72} == {'max_risk_per_trade_fraction': Decimal('0.005'), 'daily_loss_fraction': Decimal('0.02'), 'max_drawdown_fraction': Decimal('0.10'), 'max_leverage': 5, 'max_open_positions': 6, 'min_liq_buffer_ratio': Decimal('3.5'), 'allowed_margin_types': (&lt;MarginType.ISOLATED: 'ISOLATED'&gt;,), 'allowed_families': (&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;), 'min_quote_volume_24h': Decimal('6000000'), 'max_notional_share_of_volume_24h': Decimal('0.001'), 'new_listing_cooldown_hours': 72}
+E         
+E         Common items:
+E         {'allowed_families': (&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,
+E                               &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;),
+E          'allowed_margin_types': (&lt;MarginType.ISOLATED: 'ISOLATED'&gt;,),
+E          'max_risk_per_trade_fraction': Decimal('0.005'),
+E          'min_liq_buffer_ratio': Decimal('3.5'),
+E          'min_quote_volume_24h': Decimal('6000000'),
+E          'new_listing_cooldown_hours': 72}
+E         Differing items:
+E         {'max_open_positions': 8} != {'max_open_positions': 6}
+E         {'max_drawdown_fraction': Decimal('0.25')} != {'max_drawdown_fraction': Decimal('0.10')}
+E         {'max_leverage': 7} != {'max_leverage': 5}
+E         {'max_notional_share_of_volume_24h': Decimal('0.002')} != {'max_notional_share_of_volume_24h': Decimal('0.001')}
+E         {'daily_loss_fraction': Decimal('0.2')} != {'daily_loss_fraction': Decimal('0.02')}
+E         
+E         Full diff:
+E           {
+E               'max_risk_per_trade_fraction': Decimal('0.005'),
+E         -     'daily_loss_fraction': Decimal('0.02'),
+E         ?                                       -
+E         +     'daily_loss_fraction': Decimal('0.2'),
+E         -     'max_drawdown_fraction': Decimal('0.10'),
+E         ?                                         ^^
+E         +     'max_drawdown_fraction': Decimal('0.25'),
+E         ?                                         ^^
+E         -     'max_leverage': 5,
+E         ?                     ^
+E         +     'max_leverage': 7,
+E         ?                     ^
+E         -     'max_open_positions': 6,
+E         ?                           ^
+E         +     'max_open_positions': 8,
+E         ?                           ^
+E               'min_liq_buffer_ratio': Decimal('3.5'),
+E               'allowed_margin_types': (
+E                   &lt;MarginType.ISOLATED: 'ISOLATED'&gt;,
+E               ),
+E               'allowed_families': (
+E                   &lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,
+E                   &lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;,
+E               ),
+E               'min_quote_volume_24h': Decimal('6000000'),
+E         -     'max_notional_share_of_volume_24h': Decimal('0.001'),
+E         ?                                                      ^
+E         +     'max_notional_share_of_volume_24h': Decimal('0.002'),
+E         ?                                                      ^
+E               'new_listing_cooldown_hours': 72,
+E           }
+
+tests/unit/risk/test_guard_selection.py:874: AssertionError</failure></testcase></testsuite></testsuites>

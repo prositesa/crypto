@@ -1,0 +1,76 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries[a7-defaults]",
+   "kind": "failed",
+   "fingerprint": "d4231ae7783a5724c74e021e7f455c6e56226d1f1f2c2f14e735112ea3dfe161",
+   "lines": [
+    "E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet",
+    "E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]",
+   "kind": "failed",
+   "fingerprint": "86fcb00c4e9ca019dd0a8f77637bfd105c24802a57be9b62c4420ddbc8372489",
+   "lines": [
+    "E       AssertionError: assert {'max_risk_per_trade_fraction': Decimal('0.005'), 'daily_loss_fraction': Decimal('0.2'), 'max_drawdown_fraction': Decimal('0.25'), 'max_leverage': 7, 'max_open_positions': 8, 'min_liq_buffer_ratio': Decimal('3.5'), 'allowed_margin_types': (<MarginType.ISOLATED: 'ISOLATED'>,), 'allowed_families': (<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.",
+    "E",
+    "E         Common items:",
+    "E         {'allowed_families': (<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+    "E                               <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>),",
+    "E          'allowed_margin_types': (<MarginType.ISOLATED: 'ISOLATED'>,),",
+    "E          'max_risk_per_trade_fraction': Decimal('0.005'),",
+    "E          'min_liq_buffer_ratio': Decimal('3.5'),",
+    "E          'min_quote_volume_24h': Decimal('6000000'),",
+    "E          'new_listing_cooldown_hours': 72}",
+    "E         Differing items:",
+    "E         {'max_open_positions': 8} != {'max_open_positions': 6}",
+    "E         {'max_drawdown_fraction': Decimal('0.25')} != {'max_drawdown_fraction': Decimal('0.10')}",
+    "E         {'max_leverage': 7} != {'max_leverage': 5}",
+    "E         {'max_notional_share_of_volume_24h': Decimal('0.002')} != {'max_notional_share_of_volume_24h': Decimal('0.001')}",
+    "E         {'daily_loss_fraction': Decimal('0.2')} != {'daily_loss_fraction': Decimal('0.02')}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'max_risk_per_trade_fraction': Decimal('0.005'),",
+    "E         -     'daily_loss_fraction': Decimal('0.02'),",
+    "E         ?                                       -",
+    "E         +     'daily_loss_fraction': Decimal('0.2'),",
+    "E         -     'max_drawdown_fraction': Decimal('0.10'),",
+    "E         ?                                         ^^",
+    "E         +     'max_drawdown_fraction': Decimal('0.25'),",
+    "E         ?                                         ^^",
+    "E         -     'max_leverage': 5,",
+    "E         ?                     ^",
+    "E         +     'max_leverage': 7,",
+    "E         ?                     ^",
+    "E         -     'max_open_positions': 6,",
+    "E         ?                           ^",
+    "E         +     'max_open_positions': 8,",
+    "E         ?                           ^",
+    "E               'min_liq_buffer_ratio': Decimal('3.5'),",
+    "E               'allowed_margin_types': (",
+    "E                   <MarginType.ISOLATED: 'ISOLATED'>,",
+    "E               ),",
+    "E               'allowed_families': (",
+    "E                   <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+    "E                   <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>,",
+    "E               ),",
+    "E               'min_quote_volume_24h': Decimal('6000000'),",
+    "E         -     'max_notional_share_of_volume_24h': Decimal('0.001'),",
+    "E         ?                                                      ^",
+    "E         +     'max_notional_share_of_volume_24h': Decimal('0.002'),",
+    "E         ?                                                      ^",
+    "E               'new_listing_cooldown_hours': 72,",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

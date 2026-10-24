@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics",
+   "kind": "failed",
+   "fingerprint": "266c3b69677f2995e1805dc18d46357b83d807e51ff97b8d7a19a07a8cd4afd4",
+   "lines": [
+    "E       AssertionError: assert () == (('BTC',),)",
+    "E",
+    "E         Right contains one more item: ('BTC',)",
+    "E",
+    "E         Full diff:",
+    "E         + ()",
+    "E         - (",
+    "E         -     (",
+    "E         -         'BTC',",
+    "E         -     ),",
+    "E         - )"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+   "kind": "failed",
+   "fingerprint": "af47ece5cbd06fbac45af19cbfdf7bca5786381c8937958d2c7cff25b1008196",
+   "lines": [
+    "E       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,), binding_constraint=None, ap"
+   ]
+  }
+ ],
+ "skips": {}
+}

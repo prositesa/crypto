@@ -1,0 +1,24 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_tradfi_instrument_carries_its_own_schedule_and_closes_without_a_reopening_move[read]",
+   "kind": "failed",
+   "fingerprint": "340ac07a1117be103fdb74ecb474a6e503d26d3e4d814a2c2d3388e131dd6680",
+   "lines": [
+    "E           AssertionError: assert MarketFacts(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, mark=MarkSample(mark_price=Decimal('2000'), index_price=Decimal('2000'), funding_rate=Decimal('0'), next_funding_ms=1791622801000, as_of_utc_ns=1791619201000000000), last_price=Decimal('2000'), last_price_as_of_utc_ns=1791619201000000000, quality=SymbolQuality(symbol='XAUUSDT', venue=<ContractVen",
+    "E",
+    "E             Full diff:",
+    "E             - MarketFacts(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, mark=MarkSample(mark_price=Decimal('2000'), index_price=Decimal('2000'), funding_rate=Decimal('0'), next_funding_ms=1791622801000, as_of_utc_ns=1791619201000000000), last_price=Decimal('2000'), last_price_as_of_utc_ns=1791619201000000000, quality=SymbolQuality(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>,",
+    "E             ?                                                                                                                                                                                                                                                                                                                                                                                                 ",
+    "E             + MarketFacts(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, mark=MarkSample(mark_price=Decimal('2000'), index_price=Decimal('2000'), funding_rate=Decimal('0'), next_funding_ms=1791622801000, as_of_utc_ns=1791619201000000000), last_price=Decimal('2000'), last_price_as_of_utc_ns=1791619201000000000, quality=SymbolQuality(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>,",
+    "E             ?                                                                                                                                                                                                                                                                                                                                                                                                 "
+   ]
+  }
+ ],
+ "skips": {}
+}

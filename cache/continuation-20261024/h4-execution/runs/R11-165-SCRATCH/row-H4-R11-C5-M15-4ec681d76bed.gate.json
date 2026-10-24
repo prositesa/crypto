@@ -1,0 +1,23 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_an_ephemeral_book_takes_its_virtual_starting_equity_as_reference",
+   "kind": "failed",
+   "fingerprint": "b25203210793210c01c8d67f2e59370bf76e662ddd8775bc9d33285107383535",
+   "lines": [
+    "E       AssertionError: assert Decimal('12345') == Decimal('10000')",
+    "E        +  where Decimal('12345') = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_a",
+    "E        +    where EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9",
+    "E        +  and   Decimal('10000') = VirtualAccountConfig(book=<RiskBook.SIMULATION: 'SIMULATION'>, starting_equity_usd=Decimal('10000'), origin=VirtualSeedOrigin(key='paper.starting_equity_usd', version=0, source='REGISTRY_DEFAULT', row_timestamp_utc_ns=None, actor_kind=None), static_positions=()).starting_equity_usd",
+    "E        +    where VirtualAccountConfig(book=<RiskBook.SIMULATION: 'SIMULATION'>, starting_equity_usd=Decimal('10000'), origin=VirtualSeedOrigin(key='paper.starting_equity_usd', version=0, source='REGISTRY_DEFAULT', row_timestamp_utc_ns=None, actor_kind=None), static_positions=()) = GenesisWorld(clock=<tests.unit.ctl.virtual_account_support.GenesisClock object at 0x?>, http=ScriptedTransport(cloc",
+    "E        +      where GenesisWorld(clock=<tests.unit.ctl.virtual_account_support.GenesisClock object at 0x?>, http=ScriptedTransport(clock=<tests.unit.ctl.virtual_account_support.GenesisClock object at 0x?>, uplink_ns=10000000, downlink_ns=10000000, server_offset_ns=0, latency_script=[], handlers={'/fapi/v1/time': <function ScriptedTransport.respond_time.<locals>.answer at 0x?>}, requests=[HttpReq"
+   ]
+  }
+ ],
+ "skips": {}
+}

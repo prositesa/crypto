@@ -1,0 +1,167 @@
+{
+  "acceptance_boundary": "This validates the narrow composite harness controls. Parent may release original complete8 independently; no original composite mutation has been accepted by this harmless run. Full H4 and Phase4 remain open.",
+  "bundle_sha256": "01c913a7734e4e22308ad2217775231dd845bc8865cfa7577b2349240453b466",
+  "catalogue_sha256": "b0307ed0bc801ce5ee0fbce11347c05a0043c9ce96a74f80f6eb7ea718dbb6ba",
+  "counts": {
+    "H4_credit": 0,
+    "actual_fault_kills": 0,
+    "errors_collection_setup_skips": 0,
+    "fresh_native_processes": 3,
+    "harmless_survived_pass": 1,
+    "pristine_pass": 1,
+    "restored_pass": 1,
+    "wrong_pin_native_runs": 0
+  },
+  "evidence_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\COMPOSITE-HARMLESS-VALIDATION\\bundle.json": "01c913a7734e4e22308ad2217775231dd845bc8865cfa7577b2349240453b466",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\COMPOSITE-HARMLESS-VALIDATION\\catalogue.json": "b0307ed0bc801ce5ee0fbce11347c05a0043c9ce96a74f80f6eb7ea718dbb6ba",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\COMPOSITE-HARMLESS-VALIDATION\\source-manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-composite-proposal\\mv14-runtime-audit.py": "23063742cfcd6c40266b343e819bce8820da9f001b1d1edbcd5f91bb383db254",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\launchers\\COMPOSITE-HARMLESS-VALIDATION-result.json": "9b99ac944a37e1677f3aaecb6708e5ad019b6e49490db172cb917d6faeff14c5",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\COMPOSITE-HARMLESS-VALIDATION\\host-request.json": "cdcb30c89bf41e7509c2eae673f63f43367fade90561895a61e89e09ef597971",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\COMPOSITE-HARMLESS-VALIDATION\\host-result.json": "0f888f8b33b304e10c96842904184d5526599c79a464cd71f09149254bde2803",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\COMPOSITE-HARMLESS-VALIDATION\\host-validation.json": "5b5e359ec2c64cbe7e9c1ad12aae00bc2806e6cba872451f0e58d2937699f613",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\COMPOSITE-HARMLESS-VALIDATION\\results.json": "083d3a6ec594658fe9e234562284658a5e6aefe70c700c9379a501dfe609fcd2"
+  },
+  "full_H4_complete": false,
+  "full_two_target_restoration": {
+    "active_journal_absent": true,
+    "backup_pins": [
+      {
+        "backup": "backups/0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8.bin",
+        "backup_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+        "path": "src/trader_domain/risk_evaluate.py"
+      },
+      {
+        "backup": "backups/b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309.bin",
+        "backup_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+        "path": "src/trader_domain/risk_verify.py"
+      }
+    ],
+    "every_target_byte_exact_and_whole_private_inventory_restored": true,
+    "host_before_after_source1257_and_private_base_equal_manifest": true,
+    "native_source_private_fully_restored": true,
+    "recovery_sha256": "b36d840af4adaa6981ab2ac8edc1d2059c2cca7bd5931f787df4da2be2ba0b3f"
+  },
+  "phase_complete": false,
+  "phases": [
+    {
+      "actual_cases_passed": 1,
+      "both_actual_private_imports_and_full1257_inventory_exact": true,
+      "complete_payload_sha256": "55f61042343c694081875303decd91ccdaf9d797d15e4c41d323a4b3adbd48bb",
+      "native_pid": 18,
+      "phase": "baseline",
+      "raw_artifacts_sha256": {
+        "baseline-6d1d7c18c54bafb410780e7f.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "baseline-6d1d7c18c54bafb410780e7f.imports.json": "92f83e831d35bc0009a3a34e013c443e51b4428a4fc27eda368a015344a750ba",
+        "baseline-6d1d7c18c54bafb410780e7f.log": "0dff5a7b4f7b627aa5d5ba9609862b0c83a9c34efeac8569b0ff66edb0c0e2d9",
+        "baseline-6d1d7c18c54bafb410780e7f.request.json": "a4b348629c54389bfc55b2038f14f3a439add19a4d2d7c5812c2a621dc7ce300",
+        "baseline-6d1d7c18c54bafb410780e7f.xml": "c71b957bf5e495fe7c0835f0d7f33faaf397da49fc2e04fe64562a97c3848a26"
+      },
+      "target_pins": {
+        "complete_payload_sha256": "55f61042343c694081875303decd91ccdaf9d797d15e4c41d323a4b3adbd48bb",
+        "targets": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+          }
+        }
+      }
+    },
+    {
+      "actual_cases_passed": 1,
+      "both_actual_private_imports_and_full1257_inventory_exact": true,
+      "complete_payload_sha256": "870bbf7d85d32462c956971b23a95b818ed53dc083e71de8322d6218cb6b2030",
+      "native_pid": 20,
+      "phase": "two-comment-mutant",
+      "raw_artifacts_sha256": {
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c.imports.json": "9ac5a6802a9739c3648a6868a7a0e8eed3e2c1741969e5ffa3dedb189384531a",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c.log": "b55e3964fe4f7284de74686d27b00bb12462ea7b499eabe3caf7613fc3e5f418",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c.request.json": "714e5b6dff5e80c437e43b4572af72349801ea85beb9f1791131f84a23ee6ee1",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c.xml": "3a93ae948776b8f70598a1b138a4cd6e4a4a8cdfb69a3c5808a8d21af554b01c"
+      },
+      "target_pins": {
+        "complete_payload_sha256": "870bbf7d85d32462c956971b23a95b818ed53dc083e71de8322d6218cb6b2030",
+        "targets": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "3ce3715dd0365c8d09d1dc9e574759ba719aef8db16a5ffda6e9eebdcc9678b6"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "951c9c0d47e46c837ddbc38813f0f3ada4c7848c2f11bcfd519c8c4193a5bb42"
+          }
+        }
+      }
+    },
+    {
+      "actual_cases_passed": 1,
+      "both_actual_private_imports_and_full1257_inventory_exact": true,
+      "complete_payload_sha256": "55f61042343c694081875303decd91ccdaf9d797d15e4c41d323a4b3adbd48bb",
+      "native_pid": 22,
+      "phase": "restored",
+      "raw_artifacts_sha256": {
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c-restored.imports.json": "c24f29bfbdf68b027954852ae0cf81474ff80571cd4db369f0e03718ca2aa99b",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c-restored.log": "b55e3964fe4f7284de74686d27b00bb12462ea7b499eabe3caf7613fc3e5f418",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c-restored.request.json": "a4b348629c54389bfc55b2038f14f3a439add19a4d2d7c5812c2a621dc7ce300",
+        "row-COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS-423d75ce4b7c-restored.xml": "8cbdf92babe4152ba41ad97bdfb83e4e13b6b8156cfd7517fb12821539ad0354"
+      },
+      "target_pins": {
+        "complete_payload_sha256": "55f61042343c694081875303decd91ccdaf9d797d15e4c41d323a4b3adbd48bb",
+        "targets": {
+          "src/trader_domain/risk_evaluate.py": {
+            "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+            "kind": "python_module",
+            "module": "trader_domain.risk_evaluate",
+            "path": "/work/src/trader_domain/risk_evaluate.py",
+            "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+          },
+          "src/trader_domain/risk_verify.py": {
+            "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+            "kind": "python_module",
+            "module": "trader_domain.risk_verify",
+            "path": "/work/src/trader_domain/risk_verify.py",
+            "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+          }
+        }
+      }
+    }
+  ],
+  "resources": {
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "locked_profile_500_unchanged": true,
+    "network": "none",
+    "pack_timeout": 7200,
+    "per_test_timeout": 300
+  },
+  "reviewer_project_imports_pytest_mutants_Docker_Git_source_edits": 0,
+  "schema": "h4-composite-harmless-independent-runtime-review-v1",
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "status": "CLOSED_HARMLESS_TWO_TARGET_NATIVE_SURVIVAL_RESTORED_AND_BAD_SECOND_PIN_REFUSAL",
+  "wrong_second_pin": {
+    "actual_refusal": "ValueError: COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS: wrong target source pin: src/trader_domain/risk_verify.py",
+    "native_credit": 0,
+    "raw_log_sha256": "b2e4301048ed44fdebdfb73d7c7a8655281981fca72e6d7d1e4e81345126d106",
+    "raw_receipt_sha256": "bdf139d797a75da7aa8ccb7489a65a2d5cff64ec4c5e0036774e3f8b99b247da",
+    "trace_before_load_gate_output_creation_or_native_dispatch": true
+  }
+}

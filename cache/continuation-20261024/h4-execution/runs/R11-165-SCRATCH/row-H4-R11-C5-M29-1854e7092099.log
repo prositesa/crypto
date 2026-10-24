@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_the_repository_clock_is_the_corrected_point_of_the_ephemeral_account ___
+
+    def test_the_repository_clock_is_the_corrected_point_of_the_ephemeral_account() -> None:
+        world = _genesis()
+        clock = RepositoryClock(world.repo)
+>       assert clock.now_utc_ns() is None  # no sample yet: no corrected time
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 1791619200000000000 is None
+E        +  where 1791619200000000000 = now_utc_ns()
+E        +    where now_utc_ns = <trader.risk.inputs.RepositoryClock object at 0x74af437a30e0>.now_utc_ns
+
+tests/unit/risk/test_collector.py:1971: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_the_repository_clock_is_the_corrected_point_of_the_ephemeral_account
+1 failed in 2.30s

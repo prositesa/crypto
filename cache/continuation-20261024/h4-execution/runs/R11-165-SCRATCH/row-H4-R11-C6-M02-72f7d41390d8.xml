@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="3.600" timestamp="2026-10-24T09:09:49.208565+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics" time="0.585"><failure message="AssertionError: assert () == (('BTC',),)&#10;  &#10;  Right contains one more item: ('BTC',)&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     (&#10;  -         'BTC',&#10;  -     ),&#10;  - )">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x77c74ae3d6a0&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(655418, 655418))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics(
+        runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """Every settings-derived term reaches the policy; the book terms take the stress moves and
+        the clusters of this collection's Stage A graph (L0 refuses STATS_UNAVAILABLE otherwise);
+        the guard is the runtime's own virtual guard and the fees its configured model."""
+        rig = _rig(runtime)
+        engine = _engine(defaults, runtime, rig)
+        terms = policy_terms_from_settings(defaults, unkeyed=rig.unkeyed)
+        packet = _packet(runtime, engine, rig.intent)
+        policy = packet.policy
+        assert policy is not None
+        derived = rig.case[4]
+        assert terms.book_terms.stress_moves == {}
+        assert dict(policy.book_terms.stress_moves) == dict(derived.stress_moves)
+&gt;       assert policy.book_terms.clusters == clusters(
+            derived.cvar_model.matrix, threshold=terms.method.cluster_rho
+        )
+E       AssertionError: assert () == (('BTC',),)
+E         
+E         Right contains one more item: ('BTC',)
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     (
+E         -         'BTC',
+E         -     ),
+E         - )
+
+tests/unit/ctl/test_risk_engine_wiring.py:258: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry" time="0.045"><failure message="AssertionError: (&lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,)&#10;assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}&#10; +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='bd695645aa3772cef87d9c290b7e68e80d485a58a0c31b931d227466318db248', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='59fd0d3a35763ca2fb62f6d10d4101f269f219b88c4414fa670615217dcee39d', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x77c74ae3d6a0&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(655418, 655418))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry(
+        runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """The production wiring end to end: the runtime's account, configured fees and virtual
+        guard, the settings' terms and limits; the entry is APPROVED as a preview, with no payload,
+        under the default limit set and this composition's engine label."""
+        rig = _rig(runtime)
+        engine = _engine(defaults, runtime, rig)
+        answer = asyncio.run(engine.dry_run(rig.intent))
+        verdict = answer.verdict
+        assert verdict.book is BOOK
+&gt;       assert verdict.decision in APPROVED, verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,)
+E       assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}
+E        +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='bd695645aa3772cef87d9c290b7e68e80d485a58a0c31b931d227466318db248', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='59fd0d3a35763ca2fb62f6d10d4101f269f219b88c4414fa670615217dcee39d', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+
+tests/unit/ctl/test_risk_engine_wiring.py:233: AssertionError</failure></testcase></testsuite></testsuites>

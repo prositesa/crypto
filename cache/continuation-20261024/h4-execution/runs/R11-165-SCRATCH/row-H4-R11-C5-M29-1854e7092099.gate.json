@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_repository_clock_is_the_corrected_point_of_the_ephemeral_account",
+   "kind": "failed",
+   "fingerprint": "757d0047149b3323078a13e687a48d209d93f549eee42d8b8f51a1825363b1c8",
+   "lines": [
+    "E       assert 1791619200000000000 is None",
+    "E        +  where 1791619200000000000 = now_utc_ns()",
+    "E        +    where now_utc_ns = <trader.risk.inputs.RepositoryClock object at 0x?>.now_utc_ns"
+   ]
+  }
+ ],
+ "skips": {}
+}

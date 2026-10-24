@@ -1,0 +1,278 @@
+..FFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[4] _
+
+leverage = 4, effective = 4
+families = {<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 4, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: ...ntractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, ...}
+gross = Decimal('1.5'), net = Decimal('1.0')
+
+    @pytest.mark.parametrize(
+        ("leverage", "effective", "families", "gross", "net"),
+        [
+            (50, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (5, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (4, 4, _leverage_of(4, 4, 3, 3, 3), D("1.5"), D("1.0")),
+            (3, 3, _leverage_of(3, 3, 3, 3, 3), D("1.5"), D("1.0")),
+            (2, 2, _leverage_of(2, 2, 2, 2, 2), D("1.20"), D("1.0")),
+            (1, 1, _leverage_of(1, 1, 1, 1, 1), D("0.60"), D("0.60")),
+        ],
+        ids=["50", "5", "4", "3", "2", "1"],
+    )
+    def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(
+        leverage: int,
+        effective: int,
+        families: dict[ContractFamily, int],
+        gross: Decimal,
+        net: Decimal,
+    ) -> None:
+        """His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound
+        (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.
+        Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes
+        min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what
+        the margin budget lets that leverage use. The LIVE entry is still APPROVED within it."""
+        intent, inputs, offline, state, derived, policy = _live()
+        assert policy.ceiling is not None
+        view = replace(
+            policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}
+        )
+        live = StaticGuard(view=view, snapshot=policy.guard)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+        )
+        limits = assemble_limits(LIVE, offline, selection, state)
+>       assert type(limits) is RiskLimitSet
+E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet
+E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+
+tests/unit/risk/test_guard_selection.py:943: AssertionError
+_ test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[3] _
+
+leverage = 3, effective = 3
+families = {<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 3, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: ...ntractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 3, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 3, ...}
+gross = Decimal('1.5'), net = Decimal('1.0')
+
+    @pytest.mark.parametrize(
+        ("leverage", "effective", "families", "gross", "net"),
+        [
+            (50, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (5, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (4, 4, _leverage_of(4, 4, 3, 3, 3), D("1.5"), D("1.0")),
+            (3, 3, _leverage_of(3, 3, 3, 3, 3), D("1.5"), D("1.0")),
+            (2, 2, _leverage_of(2, 2, 2, 2, 2), D("1.20"), D("1.0")),
+            (1, 1, _leverage_of(1, 1, 1, 1, 1), D("0.60"), D("0.60")),
+        ],
+        ids=["50", "5", "4", "3", "2", "1"],
+    )
+    def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(
+        leverage: int,
+        effective: int,
+        families: dict[ContractFamily, int],
+        gross: Decimal,
+        net: Decimal,
+    ) -> None:
+        """His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound
+        (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.
+        Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes
+        min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what
+        the margin budget lets that leverage use. The LIVE entry is still APPROVED within it."""
+        intent, inputs, offline, state, derived, policy = _live()
+        assert policy.ceiling is not None
+        view = replace(
+            policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}
+        )
+        live = StaticGuard(view=view, snapshot=policy.guard)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+        )
+        limits = assemble_limits(LIVE, offline, selection, state)
+>       assert type(limits) is RiskLimitSet
+E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet
+E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+
+tests/unit/risk/test_guard_selection.py:943: AssertionError
+_ test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2] _
+
+leverage = 2, effective = 2
+families = {<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 2, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: ...ntractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 2, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 2, ...}
+gross = Decimal('1.20'), net = Decimal('1.0')
+
+    @pytest.mark.parametrize(
+        ("leverage", "effective", "families", "gross", "net"),
+        [
+            (50, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (5, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (4, 4, _leverage_of(4, 4, 3, 3, 3), D("1.5"), D("1.0")),
+            (3, 3, _leverage_of(3, 3, 3, 3, 3), D("1.5"), D("1.0")),
+            (2, 2, _leverage_of(2, 2, 2, 2, 2), D("1.20"), D("1.0")),
+            (1, 1, _leverage_of(1, 1, 1, 1, 1), D("0.60"), D("0.60")),
+        ],
+        ids=["50", "5", "4", "3", "2", "1"],
+    )
+    def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(
+        leverage: int,
+        effective: int,
+        families: dict[ContractFamily, int],
+        gross: Decimal,
+        net: Decimal,
+    ) -> None:
+        """His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound
+        (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.
+        Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes
+        min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what
+        the margin budget lets that leverage use. The LIVE entry is still APPROVED within it."""
+        intent, inputs, offline, state, derived, policy = _live()
+        assert policy.ceiling is not None
+        view = replace(
+            policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}
+        )
+        live = StaticGuard(view=view, snapshot=policy.guard)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+        )
+        limits = assemble_limits(LIVE, offline, selection, state)
+>       assert type(limits) is RiskLimitSet
+E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet
+E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+
+tests/unit/risk/test_guard_selection.py:943: AssertionError
+_ test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1] _
+
+leverage = 1, effective = 1
+families = {<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 1, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: ...ntractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 1, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 1, ...}
+gross = Decimal('0.60'), net = Decimal('0.60')
+
+    @pytest.mark.parametrize(
+        ("leverage", "effective", "families", "gross", "net"),
+        [
+            (50, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (5, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
+            (4, 4, _leverage_of(4, 4, 3, 3, 3), D("1.5"), D("1.0")),
+            (3, 3, _leverage_of(3, 3, 3, 3, 3), D("1.5"), D("1.0")),
+            (2, 2, _leverage_of(2, 2, 2, 2, 2), D("1.20"), D("1.0")),
+            (1, 1, _leverage_of(1, 1, 1, 1, 1), D("0.60"), D("0.60")),
+        ],
+        ids=["50", "5", "4", "3", "2", "1"],
+    )
+    def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(
+        leverage: int,
+        effective: int,
+        families: dict[ContractFamily, int],
+        gross: Decimal,
+        net: Decimal,
+    ) -> None:
+        """His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound
+        (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.
+        Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes
+        min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what
+        the margin budget lets that leverage use. The LIVE entry is still APPROVED within it."""
+        intent, inputs, offline, state, derived, policy = _live()
+        assert policy.ceiling is not None
+        view = replace(
+            policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}
+        )
+        live = StaticGuard(view=view, snapshot=policy.guard)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+        )
+        limits = assemble_limits(LIVE, offline, selection, state)
+>       assert type(limits) is RiskLimitSet
+E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet
+E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+
+tests/unit/risk/test_guard_selection.py:943: AssertionError
+_ test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[loose] _
+
+offline = 'loose'
+expected = (Decimal('0.005'), Decimal('0.2'), Decimal('0.25'), 7, 8, Decimal('3.5'), ...)
+spreads = (Decimal('12'), Decimal('14'))
+families = {<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: 7, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: ...ntractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: 7, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: 7, ...}
+
+    @pytest.mark.parametrize(
+        ("offline", "expected", "spreads", "families"),
+        [
+            (
+                "registry",
+                # Core tighter: daily, drawdown, leverage, open positions, volume share, cooldown.
+                (
+                    D("0.005"), D("0.02"), D("0.10"), 5, 6, D("3.5"), (MarginType.ISOLATED,),
+                    (CRYPTO, COIN_M), D(6_000_000), D("0.001"), 72,
+                ),
+                (D(12), D(14)),
+                _leverage_of(5, 5, 3, 3, 3),
+            ),
+            (
+                "other",
+                # Core tighter: per trade, daily, drawdown, leverage, positions, buffer, families.
+                (
+                    D("0.004"), D("0.03"), D("0.12"), 6, 5, D("4.0"), (MarginType.ISOLATED,),
+                    (CRYPTO,), D(6_000_000), D("0.002"), 48,
+                ),
+                (D(12), D(14)),
+                _leverage_of(4, 5, 2, 3, 3),
+            ),
+            ("loose", _HIS, (D(12), D(14)), _leverage_of(7, 7, 7, 7, 7)),
+        ],
+        ids=["registry", "other", "loose"],
+    )  # fmt: skip
+    def test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key(
+        offline: str,
+        expected: tuple[object, ...],
+        spreads: tuple[Decimal, Decimal],
+        families: dict[ContractFamily, int],
+    ) -> None:
+        """D12 (lead default, 2026-10-22): his ceiling bounds every M1 key and a ceiling above a
+        core cap keeps the core cap, so each effective value is the tighter of the two (the lower
+        cap, the higher floor, the common allowed list). D11: each family's leverage cap is
+        min(core family cap, his LEVERAGE 7). A core number can only tighten his ceiling: the
+        ``loose`` copy gives his view on every key, the other two copies each win some keys."""
+        _intent, inputs, _limits, state, _derived, policy = _live()
+        view, snapshot = policy.ceiling, policy.guard
+        assert view is not None
+        assert snapshot is not None
+        copy = {"registry": make_limits, "other": _other_offline, "loose": _loose_offline}[offline]()
+        live = StaticGuard(view=view, snapshot=snapshot)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=None,
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+        )
+        limits = assemble_limits(LIVE, copy, selection, state)
+>       assert type(limits) is RiskLimitSet
+E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet
+E        +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+
+tests/unit/risk/test_guard_selection.py:873: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[4]
+FAILED tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[3]
+FAILED tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2]
+FAILED tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]
+FAILED tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[loose]
+5 failed, 2 passed in 0.81s

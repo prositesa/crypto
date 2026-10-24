@@ -1,0 +1,46 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_dry_run_with_the_collector_end_to_end_on_simulation ___________
+
+    def test_dry_run_with_the_collector_end_to_end_on_simulation() -> None:
+        """RiskEngine.dry_run over the production collector on a real SIMULATION genesis: the
+        entry is APPROVED on the account's own corrected time and its starting equity."""
+        rig = _simulation()
+        repository = rig.world.repo
+        packet = _collect(repository, rig.collector, rig.intent)
+        assert packet.inputs.now_utc_ns == rig.account.as_of_utc_ns
+        assert packet.inputs.accounts == (rig.account,)
+        assert packet.policy is not None
+        assert packet.policy.reference_equity == rig.world.config.starting_equity_usd == D(10_000)
+        assert packet.policy.guard_origin is not None
+        assert packet.policy.guard_origin.book is RiskBook.SIMULATION
+        answer = asyncio.run(RiskEngine(repository, rig.collector).dry_run(rig.intent))
+        assert answer.verdict.book is RiskBook.SIMULATION
+>       assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='2892a87126c4eb1f7e0ccb01d8d7a058e59d56c1c3d9b32d1a4cf1958f997f6d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cccff6814f4a98690fe56ec8e8eebed4a6bb7960122570ef90d410a72de38c01', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='2892a87126c4eb1f7e0ccb01d8d7a058e59d56c1c3d9b32d1a4cf1958f997f6d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cccff6814f4a98690fe56ec8e8eebed4a6bb7960122570ef90d410a72de38c01', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='2892a87126c4eb1f7e0ccb01d8d7a058e59d56c1c3d9b32d1a4cf1958f997f6d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cccff6814f4a98690fe56ec8e8eebed4a6bb7960122570ef90d410a72de38c01', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests/unit/risk/test_collector.py:2047: AssertionError
+___ test_synthetic_brackets_follow_each_instrument_family_and_carry_no_time ____
+
+    def test_synthetic_brackets_follow_each_instrument_family_and_carry_no_time() -> None:
+        spec = family_spec("BTC", CRYPTO)
+        brackets = SyntheticBrackets(FakeInstrumentSource((spec,)))
+>       assert brackets.bracket_tables(spec.key) == (synthetic_paper_table(spec.key, CRYPTO),)
+E       AssertionError: assert () == (BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None),)
+E         
+E         Right contains one more item: BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC... cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None)
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None),
+E         - )
+
+tests/unit/risk/test_collector.py:1939: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_dry_run_with_the_collector_end_to_end_on_simulation
+FAILED tests/unit/risk/test_collector.py::test_synthetic_brackets_follow_each_instrument_family_and_carry_no_time
+2 failed in 2.32s

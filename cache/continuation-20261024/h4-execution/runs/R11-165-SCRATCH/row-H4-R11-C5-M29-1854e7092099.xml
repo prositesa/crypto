@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.229" timestamp="2026-10-24T09:09:02.043920+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_the_repository_clock_is_the_corrected_point_of_the_ephemeral_account" time="0.002"><failure message="assert 1791619200000000000 is None&#10; +  where 1791619200000000000 = now_utc_ns()&#10; +    where now_utc_ns = &lt;trader.risk.inputs.RepositoryClock object at 0x74af437a30e0&gt;.now_utc_ns">def test_the_repository_clock_is_the_corrected_point_of_the_ephemeral_account() -&gt; None:
+        world = _genesis()
+        clock = RepositoryClock(world.repo)
+&gt;       assert clock.now_utc_ns() is None  # no sample yet: no corrected time
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 1791619200000000000 is None
+E        +  where 1791619200000000000 = now_utc_ns()
+E        +    where now_utc_ns = &lt;trader.risk.inputs.RepositoryClock object at 0x74af437a30e0&gt;.now_utc_ns
+
+tests/unit/risk/test_collector.py:1971: AssertionError</failure></testcase></testsuite></testsuites>

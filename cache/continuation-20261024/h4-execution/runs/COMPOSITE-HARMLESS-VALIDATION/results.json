@@ -566,6 +566,7 @@
   },
   "bundle_sha256": "01c913a7734e4e22308ad2217775231dd845bc8865cfa7577b2349240453b466",
   "catalogue_sha256": "b0307ed0bc801ce5ee0fbce11347c05a0043c9ce96a74f80f6eb7ea718dbb6ba",
+  "completed_selected_rows": true,
   "environment": {
     "HOME": "/home/tester",
     "HYPOTHESIS_PROFILE": "gate",
@@ -577,6 +578,20 @@
     "PYTHONUTF8": "1",
     "TZ": "UTC"
   },
+  "final_target_restores": [
+    {
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "byte_exact_restored": true,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "restored_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "byte_exact_restored": true,
+      "path": "src/trader_domain/risk_verify.py",
+      "restored_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    }
+  ],
   "locks": {
     "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
     "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
@@ -656,7 +671,7 @@
       "unexpected_live_processes": {}
     }
   ],
-  "private_fully_restored": false,
+  "private_fully_restored": true,
   "private_postinstall_inventory": {
     ".claude/settings.json": "55efd1821c003b5e93199400381d78a405bc6e78618e6ae7f5a84787c3278377",
     ".editorconfig": "7893985f5f6724856a8bb8d9f3a7f5086d5c987f18b178edb07fc359bccbbbba",
@@ -3092,5 +3107,9 @@
     "skipped": 0
   },
   "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
-  "status": "MUTANTS_RUNNING"
+  "source_unchanged": true,
+  "status": "COMPLETED_NEEDS_PRIMARY_REVIEW",
+  "summary": {
+    "SURVIVED": 1
+  }
 }

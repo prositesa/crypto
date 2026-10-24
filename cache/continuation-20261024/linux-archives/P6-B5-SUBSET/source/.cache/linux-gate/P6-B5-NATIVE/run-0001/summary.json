@@ -1,0 +1,39 @@
+{
+ "label": "P6-B5-NATIVE",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-24T19:52:55.059298+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.3,
+   "tail": "{\"files\": 1356, \"directories\": 141, \"skipped\": 0}",
+   "files": 1356,
+   "directories": 141,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 8
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

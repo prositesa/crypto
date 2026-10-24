@@ -254,6 +254,46 @@ def test_waits_and_eintr_do_not_restart_the_same_deadline(world: World, monkeypa
     assert calls > len(waits)
 
 
+def test_real_lock_release_before_the_deadline_allows_one_mutation(world: World) -> None:
+    fd = os.open(world.directory / "vault.lock", os.O_RDWR | os.O_CLOEXEC)
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    released = threading.Event()
+
+    def release() -> None:
+        threading.Event().wait(0.075)
+        os.close(fd)
+        released.set()
+
+    thread = threading.Thread(target=release)
+    thread.start()
+    try:
+        with Secret(b"value") as value:
+            world.reopen(real_clock=True).store("alpha", value)
+        assert released.is_set()
+        assert world.fetch("alpha") == b"value"
+        assert world.vault.generation() == 2
+    finally:
+        thread.join(10)
+    assert not thread.is_alive()
+
+
+def test_backward_monotonic_reading_refuses_without_wait_or_nonce(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    readings = iter((100, 99))
+
+    def reading(_: ManualClock) -> int:
+        return next(readings)
+
+    def forbidden(_: int) -> bytes:
+        pytest.fail("invalid duration reached nonce")
+
+    monkeypatch.setattr(ManualClock, "monotonic_ns", reading)
+    monkeypatch.setattr(owner, "_owner_nonce", forbidden)
+    before = (world.directory / "vault.tv1").read_bytes()
+    with Secret(b"value") as value, pytest.raises(VaultStorageError):
+        world.vault.store("alpha", value)
+    assert (world.directory / "vault.tv1").read_bytes() == before
+
+
 def _write_in_child(directory: str, name: str, barrier: Any, output: Any) -> None:
     keys = synthetic_keys()
     vault = owner.FileVault(directory, keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=SystemClock())
@@ -303,6 +343,7 @@ def test_generation_exhaustion_refuses_before_any_nonce(world: World, monkeypatc
     assert world.keys.current is not None
     data = seal_index_file(world.keys.current, make_index(NAMESPACE, ()), 2**64 - 1, 100, lambda size: b"q" * size, expected_namespace=NAMESPACE)
     primary = world.directory / "vault.tv1"
+    primary.unlink()
     primary.write_bytes(data)
     primary.chmod(0o600)
 
@@ -414,6 +455,68 @@ def test_absent_restore_uses_authenticated_backup_without_implicit_create(world:
     assert world.fetch("alpha") == b"first"
 
 
+def test_restore_generation_overflow_refuses_before_nonce(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert world.keys.current is not None
+    generation = 2**64 - 1
+    data = seal_index_file(world.keys.current, make_index(NAMESPACE, ()), generation, 100, lambda size: b"r" * size, expected_namespace=NAMESPACE)
+    path = world.directory / "backup" / f"vault.tv1.g{generation:012d}"
+    path.write_bytes(data)
+    path.chmod(0o600)
+    before = (world.directory / "vault.tv1").read_bytes()
+
+    def forbidden(_: int) -> bytes:
+        pytest.fail("overflow restore reached entropy")
+
+    monkeypatch.setattr(owner, "_owner_nonce", forbidden)
+    with pytest.raises(VaultStorageError):
+        world.vault.restore(owner.BackupSelector(generation))
+    assert (world.directory / "vault.tv1").read_bytes() == before
+
+
+def test_prepublication_write_failure_clears_foreign_context_and_keeps_primary(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    world.store("alpha", b"first")
+    before = (world.directory / "vault.tv1").read_bytes()
+
+    def fail(_: int, __: object) -> int:
+        raise OSError(errno.EIO, "synthetic-sensitive-write-canary")
+
+    monkeypatch.setattr(owner, "_w_write", fail)
+    with Secret(b"second") as value, pytest.raises(VaultStorageError) as caught:
+        world.vault.store("alpha", value)
+    assert str(caught.value) == "STORAGE_UNAVAILABLE"
+    assert caught.value.__context__ is None
+    assert (world.directory / "vault.tv1").read_bytes() == before
+    assert not tuple(world.directory.glob(".vault.tv1.*.tmp"))
+
+
+def test_close_failure_after_commit_does_not_hide_commit_or_retry_a_descriptor(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    world.store("alpha", b"first")
+    identity = (world.directory / "vault.tv1").stat().st_ino
+    close = owner._close
+    failed = False
+    calls: list[int] = []
+
+    def fail_once(fd: int) -> None:
+        nonlocal failed
+        inode = os.fstat(fd).st_ino
+        calls.append(fd)
+        close(fd)
+        if inode == identity and not failed:
+            failed = True
+            raise OSError(errno.EIO, "synthetic-sensitive-close-canary")
+
+    monkeypatch.setattr(owner, "_close", fail_once)
+    with Secret(b"second") as value, pytest.raises(VaultCommittedCleanupError) as caught:
+        world.vault.store("alpha", value)
+    assert caught.value.committed is True
+    assert str(caught.value) == "COMMITTED_CLEANUP_FAILED"
+    assert len(calls) == len(set(calls))
+    assert world.fetch("alpha") == b"second"
+    with Secret(b"third") as value:
+        world.reopen(real_clock=True).store("beta", value)
+    assert world.fetch("beta") == b"third"
+
+
 @pytest.mark.parametrize("after", [False, True])
 def test_native_replace_failure_preserves_possible_publication_truth(world: World, monkeypatch: pytest.MonkeyPatch, after: bool) -> None:
     world.store("alpha", b"first")
@@ -475,6 +578,7 @@ def test_sigkill_during_each_publication_stage_keeps_a_complete_primary(world: W
     try:
         assert receive.poll(10), "writer did not reach the selected native stage"
         assert receive.recv() == "checkpoint"
+        assert process.pid is not None
         os.kill(process.pid, signal.SIGKILL)
         process.join(10)
         assert process.exitcode == -signal.SIGKILL

@@ -1,0 +1,48 @@
+{
+  "src/trader/admin/vault/filevault.py": {
+    "syntax": "PASS_NO_MODULE_EXECUTION",
+    "ruff_exit": 1,
+    "findings": 42,
+    "codes": [
+      "B904",
+      "C901",
+      "E501",
+      "I001",
+      "N818",
+      "PLR0911",
+      "PLR0912",
+      "PLR0915",
+      "TC004",
+      "TRY301"
+    ],
+    "sha256": "75fb3d7734bf0b1a2dab41423ed91d71c6501a43326254eae79a285f97d987d0"
+  },
+  "src/trader/admin/vault/errors.py": {
+    "syntax": "PASS_NO_MODULE_EXECUTION",
+    "ruff_exit": 0,
+    "findings": 0,
+    "codes": [],
+    "sha256": "dcdb5bae4ba24c8660d57b6f4e01871ad022d9b289a6519165140369b7a2992d"
+  },
+  "tests/unit/vault/test_file_vault_io.py": {
+    "syntax": "PASS_NO_MODULE_EXECUTION",
+    "ruff_exit": 1,
+    "findings": 25,
+    "codes": [
+      "E501",
+      "PT006",
+      "PT022"
+    ],
+    "sha256": "bd5aaf0061d34c257263ae4718db7f996ab4ad6fe4ca1db5976752cd097d3f76"
+  },
+  "tests/unit/vault/test_vault_states.py": {
+    "syntax": "PASS_NO_MODULE_EXECUTION",
+    "ruff_exit": 1,
+    "findings": 11,
+    "codes": [
+      "E501",
+      "PT006"
+    ],
+    "sha256": "d91e7d77cbdb0195753faacdc320152cd234e3076ee67e681c1da02666adca99"
+  }
+}

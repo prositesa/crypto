@@ -1,0 +1,191 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "fad0dfb63729d79c1c9c3d6b185d23b10506ffbe"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "4937673076c9885529154ab7a7f403d7ec95330c"
+    }
+  ],
+  "applied_paths": [
+    {
+      "path": "docs/AI_AGENT.md",
+      "before_sha256": "8287c2cf246463119786c9eb612a4a6d3ca07fd98c2fcd65d9f9429c56da5c82",
+      "after_sha256": "862bd7768b011c711ad89327c31fbbffdf1f664bc2972060af4cd88b9bd5a2e8",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\AI_AGENT.md"
+    },
+    {
+      "path": "docs/AI_PROVIDERS.md",
+      "before_sha256": "97fbeeaed6d2c6a19d4d23270120bb476a63eefa3d29ee758026f6715ef9e711",
+      "after_sha256": "5e7654f21b21d0f28f08cf3b66ceff95fcea377a09383ce8740d718a4ec63508",
+      "v2_review_corrections": [
+        {
+          "before": "| Provider | Historical quota windows [V] | Readable by the app |",
+          "after": "| Provider | Quota windows [V] | Readable by the app |",
+          "count": 1
+        }
+      ],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\AI_PROVIDERS.md"
+    },
+    {
+      "path": "docs/EXECUTION.md",
+      "before_sha256": "39ede700c4b5bd678bab68833b0d6e1b282b0ebb9a26b533b928118e8630e01e",
+      "after_sha256": "5e3831a350b967da3ad2ebf76467be3f406d1c82b05ac99ff71aff0812b07295",
+      "v2_review_corrections": [
+        {
+          "before": "| EX-RV-08 | `EmergencyJournal` durability on this PC: whether `FlushFileBuffers` is honest on this SSD (V runtime.md DB-10: consumer storage may misreport sync); appends into a zero-filled preallocated file on a full NTFS volume; torn-write behaviour after a forced power cut | EX-PRB-02 (new): small quota volume or VHD, fill it, append, kill the process, read back; measure latency only to set `exec.journal.db_timeout_ms`, not as a performance claim |",
+          "after": "| EX-RV-08 | **Historical Windows storage target (retired).** Current durability/flush and filesystem behavior must be proved on the actual Linux router storage; NTFS/FlushFileBuffers/VHD/laptop observations below are historical only, with no transferred Linux pass.  `EmergencyJournal` durability on this PC: whether `FlushFileBuffers` is honest on this SSD (V runtime.md DB-10: consumer storage may misreport sync); appends into a zero-filled preallocated file on a full NTFS volume; torn-write behaviour after a forced power cut | EX-PRB-02 (new): small quota volume or VHD, fill it, append, kill the process, read back; measure latency only to set `exec.journal.db_timeout_ms`, not as a performance claim |"
+        }
+      ],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\EXECUTION.md"
+    },
+    {
+      "path": "docs/MARKET_INTELLIGENCE.md",
+      "before_sha256": "24f25e07689a00be4e2f95464676c4416010fb4525ecc3e5b12ace457dba9dea",
+      "after_sha256": "81365288d6ae4967f0aa358d55d324cb808732eae0508316b707777b1ece7f57",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\MARKET_INTELLIGENCE.md"
+    },
+    {
+      "path": "docs/README.md",
+      "before_sha256": "e84211bdc36c3947c11991b5e3917656eb71652d1b4941de89475ae186f4be56",
+      "after_sha256": "6b1342da42b5719f979b87a0d876419e47b53e010719a2e5918ab88d2f1b7156",
+      "v2_review_corrections": [
+        {
+          "before": "**\u0627\u0644\u0641\u0643\u0631\u0629.** \u062a\u0637\u0628\u064a\u0642 \u0633\u0637\u062d \u0645\u0643\u062a\u0628 \u0644\u0646\u0638\u0627\u0645 Windows 11 \u064a\u0639\u0645\u0644 \u0639\u0644\u0649 \u062d\u0627\u0633\u0648\u0628\u0643 \u062f\u0648\u0646 VPS.",
+          "after": "**\u0627\u0644\u0641\u0643\u0631\u0629.** \u0645\u0646\u0635\u0629 \u062a\u0639\u0645\u0644 \u0628\u0627\u0644\u0643\u0627\u0645\u0644 \u0639\u0644\u0649 Linux \u062f\u0627\u062e\u0644 \u062d\u0627\u0648\u064a\u0627\u062a \u0627\u0644\u0631\u0627\u0648\u062a\u0631 CCR2116\u061b \u0627\u0644\u0644\u0627\u0628\u062a\u0648\u0628 \u0644\u0644\u062a\u0637\u0648\u064a\u0631 \u0648\u0627\u0644\u0641\u062d\u0648\u0635 \u0648\u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u0648\u0627\u0644\u062a\u0635\u0641\u062d \u0641\u0642\u0637.",
+          "count": 1
+        },
+        {
+          "before": "\u0623\u064a \u0628\u0631\u0646\u0627\u0645\u062c \u064a\u0639\u0645\u0644 \u0628\u062d\u0633\u0627\u0628 Windows \u0627\u0644\u062e\u0627\u0635 \u0628\u0643 \u064a\u0633\u062a\u0637\u064a\u0639 \u0642\u0631\u0627\u0621\u0629 \u0645\u0641\u062a\u0627\u062d \u0627\u0644\u062a\u062f\u0627\u0648\u0644 \u0648\u0627\u0633\u062a\u062f\u0639\u0627\u0621 GO LIVE",
+          "after": "\u0623\u064a \u0628\u0631\u0646\u0627\u0645\u062c \u064a\u062e\u062a\u0631\u0642 \u0647\u0648\u064a\u0629 Linux \u0627\u0644\u0645\u062e\u0648\u0644\u0629 \u0644\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u062e\u0632\u0646\u0629 CORE \u0648\u0642\u0646\u0627\u0629 \u0627\u0644\u0625\u062f\u0627\u0631\u0629 \u0642\u062f \u064a\u0633\u062a\u0637\u064a\u0639 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u062a\u0627\u062d \u0648\u0627\u0633\u062a\u062f\u0639\u0627\u0621 GO LIVE\u061b \u0648\u064a\u062d\u062a\u0627\u062c \u0647\u0630\u0627 \u0627\u0644\u062d\u062f \u0625\u0644\u0649 \u0625\u062b\u0628\u0627\u062a \u0641\u0639\u0644\u064a \u0639\u0644\u0649 Linux",
+          "count": 1
+        },
+        {
+          "before": "\u0648\u0627\u0644\u062d\u0627\u0633\u0648\u0628 \u0627\u0644\u0645\u062d\u0645\u0648\u0644 \u0644\u064a\u0633 \u062e\u0627\u062f\u0645\u064b\u0627 \u062f\u0627\u0626\u0645\u064b\u0627: \u0627\u0644\u0646\u0648\u0645 \u0623\u0648 \u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u063a\u0637\u0627\u0621 \u0623\u0648 \u062a\u062d\u062f\u064a\u062b Windows \u064a\u0648\u0642\u0641 \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u060c \u0648\u0644\u0627 \u064a\u0639\u0645\u0644 \u0634\u064a\u0621 \u0628\u064a\u0646 \u0625\u0639\u0627\u062f\u0629 \u062a\u0634\u063a\u064a\u0644 Windows \u0648\u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644\u0643 \u0627\u0644\u062a\u0627\u0644\u064a.",
+          "after": "\u0627\u0633\u062a\u0645\u0631\u0627\u0631\u064a\u0629 \u0627\u0644\u0645\u0646\u062a\u062c \u062a\u062e\u0635 \u0627\u0644\u0631\u0627\u0648\u062a\u0631 \u0648\u062d\u0627\u0648\u064a\u0627\u062a\u0647 \u0648\u062e\u062f\u0645\u0627\u062a Linux\u061b \u0646\u0648\u0645 \u0627\u0644\u0644\u0627\u0628\u062a\u0648\u0628 \u0623\u0648 \u0625\u063a\u0644\u0627\u0642\u0647 \u0623\u0648 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c \u0645\u0646\u0647 \u0644\u0627 \u064a\u0648\u0642\u0641 \u0627\u0644\u0645\u0646\u062a\u062c. \u0627\u0646\u0642\u0637\u0627\u0639 \u0627\u0644\u0631\u0627\u0648\u062a\u0631 \u0623\u0648 \u0627\u0644\u062e\u062f\u0645\u0629 \u0623\u0648 \u0627\u0644\u0634\u0628\u0643\u0629 \u064a\u0633\u062a\u062f\u0639\u064a \u0627\u0644\u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0627\u0644\u0622\u0645\u0646\u0629 \u0648\u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629 \u0642\u0628\u0644 \u0627\u0633\u062a\u0626\u0646\u0627\u0641 \u0627\u0644\u0645\u0633\u0627\u0631 \u0627\u0644\u0645\u0633\u0645\u0648\u062d.",
+          "count": 1
+        },
+        {
+          "before": "<div dir=\"rtl\" lang=\"ar\">",
+          "after": "<div dir=\"rtl\" lang=\"ar\">\n\n**\u0627\u0644\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0639\u062a\u0645\u062f \u0627\u0644\u0622\u0646 (2026-10-25).** \u0643\u0644 \u0645\u0643\u0648\u0646\u0627\u062a \u0627\u0644\u0645\u0646\u062a\u062c \u062a\u0639\u0645\u0644 \u0639\u0644\u0649 Linux \u0641\u064a \u062d\u0627\u0648\u064a\u0627\u062a \u0627\u0644\u0631\u0627\u0648\u062a\u0631\u060c \u0648\u0627\u0644\u0644\u0627\u0628\u062a\u0648\u0628 \u0639\u0645\u064a\u0644 \u0644\u0644\u062a\u0637\u0648\u064a\u0631 \u0648\u0627\u0644\u0641\u062d\u0648\u0635 \u0648\u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u0648\u0627\u0644\u062a\u0635\u0641\u062d. \u0627\u0643\u062a\u0645\u0644 \u062a\u0635\u062d\u064a\u062d \u0648\u0635\u0641 \u0627\u0644\u0645\u0643\u0627\u0646\u061b \u0627\u0639\u062a\u0645\u0627\u062f CLI \u0627\u0644\u0642\u062f\u064a\u0645 \u0639\u0644\u0649 \u062e\u0632\u0646\u0629 \u0648\u064a\u0646\u062f\u0648\u0632 \u0645\u0627 \u0632\u0627\u0644 \u0625\u0635\u0644\u0627\u062d\u064b\u0627 \u062a\u0642\u0646\u064a\u064b\u0627 \u0645\u0641\u062a\u0648\u062d\u064b\u0627 \u0641\u064a HANDOFF.\n\n**\u0633\u062c\u0644 \u062a\u0627\u0631\u064a\u062e\u064a (2026-10-09).** \u0627\u0644\u0641\u0642\u0631\u0627\u062a \u0627\u0644\u062a\u0627\u0644\u064a\u0629 \u062a\u062d\u0641\u0638 \u0645\u0644\u062e\u0635 \u0627\u0644\u0645\u0633\u0648\u062f\u0629 \u0648\u0627\u0644\u0623\u062c\u0648\u0628\u0629 \u0627\u0644\u0642\u062f\u064a\u0645\u0629. \u0623\u0648\u0635\u0627\u0641 \u0627\u0644\u0645\u0631\u062d\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0648\u0645\u0644\u0643\u064a\u0629 \u0627\u0644\u062d\u062f\u0648\u062f \u0648\u0627\u0644\u062a\u0623\u0643\u064a\u062f \u0648\u0627\u0644\u0639\u0632\u0644 \u0648\u0627\u0644\u062a\u0646\u0628\u064a\u0647\u0627\u062a \u0641\u064a\u0647\u0627 \u0644\u064a\u0633\u062a \u0627\u0644\u062d\u0627\u0644\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629 \u0623\u0648 \u062a\u0641\u0648\u064a\u0636\u064b\u0627 \u062c\u062f\u064a\u062f\u064b\u0627\u061b \u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0629 \u0648\u0642\u0648\u0627\u0639\u062f \u0627\u0644\u0623\u0648\u0644\u0648\u064a\u0629 \u0648\u062a\u0639\u062f\u064a\u0644\u0627\u062a\u0647\u0627 \u0627\u0644\u0644\u0627\u062d\u0642\u0629 \u062a\u062d\u0643\u0645\u060c \u0648HANDOFF \u064a\u0633\u062c\u0644 \u0627\u0644\u062a\u0642\u062f\u0645 \u0627\u0644\u062d\u0627\u0644\u064a.",
+          "count": 1
+        },
+        {
+          "before": "Job Object supervisor",
+          "after": "native Linux IMAGE/supervisor",
+          "count": 1
+        },
+        {
+          "before": "(items 1 and 2 are the user's exact sentences, item 3 is the existing sentence, items 4 to 7 are fixed by content, not by wording)",
+          "after": "(historical package record: item 1 below is a Linux-platform adaptation of the retired Windows disclosure, not a verbatim user quotation; current package and authorization requirements are governed by RULES-PRECEDENCE and later amendments)",
+          "count": 1
+        },
+        {
+          "before": "| RD-F-01 | Install | user | Per-user install without administrator, then the 10-step wizard: local encryption key, exchange, AI providers (including the provider-terms risk acceptance, RD-F-02), risk acknowledgement, mode and start-up, health check. USER DEPARTURE 2026-10-09 (RD-Q-19, RD-Q-17/18/19 resolution): no TOTP or passkey and no second factor anywhere, and no second Windows user (L2) or WSL2 (L3) is required for GO LIVE, so those wizard steps are not required. Optional elevated steps that remain (Windows Time, power) are shown with exact commands and approved one by one (RD-Q-45 default). ARCHITECTURE AR-P-18 keeps L2 and L3 as optional hardening (PROPOSED; follow-up RD-Q-50) | DP 3 |",
+          "after": "| RD-F-01 | Install | user | Approved Linux router/container deployment, then the same 10-step wizard: local encryption key, exchange, AI providers (including the provider-terms risk acceptance, RD-F-02), risk acknowledgement, mode and start-up, health check. USER DEPARTURE 2026-10-09 (RD-Q-19, RD-Q-17/18/19 resolution): no TOTP or passkey and no second factor anywhere, and no second Windows user (L2) or WSL2 (L3) is required for GO LIVE, so those wizard steps are not required. The original Windows Time/power/elevation and L2/WSL recipes are retired historical mechanisms; use the approved Linux deployment/time/profile operations. Non-platform authorization follows RULES-PRECEDENCE and later amendments. | DP 3 |"
+        },
+        {
+          "before": "| RD-L-05 | Linux runtime continuity | Router power, container/service failure or network loss can stop product decisions and management; laptop sleep, logoff and shutdown must not stop the product. During a complete runtime outage only exchange-side protection and human exchange access remain; a resting entry may fill before a stop exists, and silence is never evidence of health. | Linux supervised restart and protect-first recovery: mark cached state STALE, resync clock, reconnect streams, full REST reconciliation, verify protection and provider readiness before reopening the entry gate. Current authorization follows RULES-PRECEDENCE and P5, not the old laptop-logon rule. Notification delivery follows the Linux deployment/required-email amendment; historical off-PC-alert wording is superseded. These are requirements, not completed-deployment evidence. | GL 1.9, DP, current Linux amendments |",
+          "after": "| RD-L-05 | Linux runtime continuity | Router power, container/service failure or network loss can stop product decisions and management; laptop sleep, logoff and shutdown must not stop the product. The existing recorded non-platform limitation is retained: the exchange dead-man switch stays off until BX-PROBE-05 passes; USER DEPARTURE 2026-10-09 (RD-Q-29): BX-PROBE-05 places orders and no demo account exists, so it is NOT_APPLICABLE (ARCHITECTURE AR-DEMO-02) and the switch stays off (BX-DC-15; RD-Q-53 accepted 2026-10-09). During a complete runtime outage only exchange-side protection and human exchange access remain; a resting entry may fill before a stop exists, and silence is never evidence of health. | Linux supervised restart and protect-first recovery: mark cached state STALE, resync clock, reconnect streams, full REST reconciliation, verify protection and provider readiness before reopening the entry gate. Current authorization follows RULES-PRECEDENCE and P5, not the old laptop-logon rule. Notification delivery follows the Linux deployment/required-email amendment; historical off-PC-alert wording is superseded. These are requirements, not completed-deployment evidence. | GL 1.9, DP, current Linux amendments |",
+          "retained_original_deadman_clause": "the exchange dead-man switch stays off until BX-PROBE-05 passes; USER DEPARTURE 2026-10-09 (RD-Q-29): BX-PROBE-05 places orders and no demo account exists, so it is NOT_APPLICABLE (ARCHITECTURE AR-DEMO-02) and the switch stays off (BX-DC-15; RD-Q-53 accepted 2026-10-09)."
+        }
+      ],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v4\\candidate\\docs\\README.md"
+    },
+    {
+      "path": "docs/RECONCILIATION.md",
+      "before_sha256": "bc1bf3f04e1dffd0fec2e5f482c7d33795631d7b3567f31209eacbe99f6b0c4e",
+      "after_sha256": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59",
+      "v2_review_corrections": [
+        {
+          "before": "| RC-A14 | Slot durability on NTFS and consumer SSDs follows the DB-10 caveat (sync can be misreported). Two slots with checksums limit a torn or lost write to one change; they do not prove survival of a power cut. Not verified: whether a flush of the slot file is honoured on this laptop's SSD | phase 19 power-cut test; FT29 torn-slot variants |",
+          "after": "| RC-A14 | **Historical Windows storage assumption (retired).** Current slot durability requires actual native Linux router/filesystem/storage evidence; NTFS/laptop measurements below do not establish it.  Slot durability on NTFS and consumer SSDs follows the DB-10 caveat (sync can be misreported). Two slots with checksums limit a torn or lost write to one change; they do not prove survival of a power cut. Not verified: whether a flush of the slot file is honoured on this laptop's SSD | phase 19 power-cut test; FT29 torn-slot variants |"
+        }
+      ],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\RECONCILIATION.md"
+    },
+    {
+      "path": "docs/research/binance.md",
+      "before_sha256": "55f7020a8819dfda2d9a93f08a2e7a84334cb8a5669ecf58bbf0d446466d45b5",
+      "after_sha256": "07e03509de495882cfe7a436fc4bf6a1f6b5c7b2809d71207cc90d0b6166074c",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\research\\binance.md"
+    },
+    {
+      "path": "docs/research/providers.md",
+      "before_sha256": "6f6ee063357b6882c88bbd63d5768aca8ff4316abe2d158e155dd86426281d8b",
+      "after_sha256": "3f4b8afc719890b3a400d0e95cf89305810c481122d8cf4e601cb140df541f89",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\research\\providers.md"
+    },
+    {
+      "path": "docs/research/runtime.md",
+      "before_sha256": "5a3d96aba1560ce7a477c4e0ca5b347ea721ec9c714fc413f3bb6b809a34d117",
+      "after_sha256": "5cde7dad308ed2f2a5e69bb5bdd11acc54570c142810749473cd13574a6e8855",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\research\\runtime.md"
+    },
+    {
+      "path": "docs/RISK_PORTFOLIO.md",
+      "before_sha256": "653cb929474220951819fd19332cbc6c53c69c90b70fbaeea9aa2f42cbbb2617",
+      "after_sha256": "8149f28876436290e9653178f67476001d9ae89d3d84faaed3c5f3f001f2338d",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\RISK_PORTFOLIO.md"
+    },
+    {
+      "path": "docs/spec/ai-native-spec.md",
+      "before_sha256": "c737a33a9c5561cc192933e5a829117867593961ef34613aa0938407846e4b83",
+      "after_sha256": "00a7c79d71a894506571c1093f7cfc7583dc51606af014d338870612f6829eaa",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\spec\\ai-native-spec.md"
+    },
+    {
+      "path": "docs/spec/user-decisions.md",
+      "before_sha256": "3a60cb4a466a8f3a525985214ea7ae6fe54529afcace10d6c02296f830a8401c",
+      "after_sha256": "c7c02e350ec8c35bd512246ebd1d14d7a846ac9f654c9440e21df85c3f3a48fc",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\spec\\user-decisions.md"
+    },
+    {
+      "path": "docs/TOOLS.md",
+      "before_sha256": "61daed23b082baf9727acb833b642043c7cd59bed18fc5012a8205faa83e45d5",
+      "after_sha256": "fbf8871637879f9ded02d664cb1d001ceb270f00b64d2cf663b7d39e2874c2c9",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\docs\\TOOLS.md"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "before_sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+      "after_sha256": "1c3af5f88c74d259678c3dad2e7a63f25d12161c24eaaa0419e1f155d83c864b",
+      "v2_review_corrections": [],
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reference-candidate-v3\\candidate\\tests\\architecture\\rules\\contracts.py"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "after_sha256": "4419483f7e68c7cc76913667b14b35bedabe0064a5d91f9e6ac6c0d8a0f7e8d2",
+      "ROOT_post_peer_delta": "Exactly one trailing space removed from a standalone historical-label line; no prose/section/policy change."
+    },
+    {
+      "path": "docs/DEPLOYMENT_DESKTOP.md",
+      "after_sha256": "b387bc202ab04771ff5dda9df35c17cf6069370050dadbd5d48fece4834ddc85"
+    },
+    {
+      "path": "docs/GLOSSARY.md",
+      "after_sha256": "f23e33fd911ffbe22246d18f8dfcc28b126582f2e6299489f5567f8f33f1f4d8"
+    },
+    {
+      "path": "pyproject.toml",
+      "after_sha256": "4a8dfab9f6a3168ae3262de377bc47a21c18ce01ef92a0656fccef37dbb5e683"
+    }
+  ],
+  "independent_peer": "971fd1c9d041ca555835259430852c7d892f871303aab1249a71325c34795096",
+  "root_delta": "one trailing space only after peer; diff --check now passes",
+  "all_runtime_source_exact_origin_main": true,
+  "functional_tests_or_replays": 0,
+  "publication": "PENDING_PR",
+  "runtime_migration": "OPEN"
+}

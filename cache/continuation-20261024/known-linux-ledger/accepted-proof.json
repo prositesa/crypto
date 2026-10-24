@@ -1,0 +1,372 @@
+{
+  "status": "KNOWN_DEBT_EXACTLY_ACCEPTED_BY_PRIOR_GREEN_NOT_REPAIRED_IN_ASSEMBLY",
+  "method": "Read-only comparison of preserved raw reports, ledger JSON, source bytes and Git ancestry; zero pytest/mypy/gate execution.",
+  "assembled_head": "e9dc84508067624fff7b540aab104cefcb44ae9c",
+  "main_head": "75694d7e1801739da4106ffcf650bfe82ecd5b26",
+  "B1_source_01bfee03_is_ancestor_of_main": true,
+  "B1_canonical_and_original_summary_bytes_equal": true,
+  "ledger_normalized_lf_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+  "gates": {
+    "P4-R11-B1_GREEN": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\P4-R11-B1\\run-0001",
+      "verdict": "GREEN",
+      "findings": [],
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 25246,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 25246,
+          "skipped": 115
+        }
+      },
+      "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+      "all_16_pytest_rows_exact_fingerprint_and_owner": true,
+      "all_6_mypy_diagnostics_exact_four_rows_and_counts": true,
+      "both_skip_reasons_and_115_ceiling_exact": true,
+      "summary_sha256": "8e7b36e4bf52336c73bdf46fcea76ed0f1a4cd9c3358e2c89d1e83a0b25b0e50",
+      "observed_ledger_sha256": "ea0378089c34498aa7cfb94e8ac2b3c0f1e52f735241d88f2d762dc7e0e75463"
+    },
+    "KR1_RED": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\gate-336f8432f\\source\\.cache\\linux-gate\\KR1\\run-0001",
+      "verdict": "RED",
+      "findings": [
+        "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+        "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+        "new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+        "new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+        "new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+        "new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+        "new pytest failed in leg A: tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "new pytest failed in leg B: tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+        "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+        "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+        "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+        "new pytest failed in leg A: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+        "new pytest failed in leg B: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]"
+      ],
+      "counts": {
+        "pytest-B": {
+          "collect": 3,
+          "failed": 15,
+          "passed": 32568,
+          "skipped": 115
+        },
+        "pytest-A": {
+          "collect": 3,
+          "failed": 15,
+          "passed": 32568,
+          "skipped": 115
+        }
+      },
+      "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+      "all_16_pytest_rows_exact_fingerprint_and_owner": true,
+      "all_6_mypy_diagnostics_exact_four_rows_and_counts": true,
+      "both_skip_reasons_and_115_ceiling_exact": true,
+      "summary_sha256": "b018fd62eb828f1a195b010c468644e3004e6b26929bce041597594eeab9b52c",
+      "observed_ledger_sha256": "cb78b8b3f36fa19190b448375f2e5438a41a59f0e7f0f049fb7918e36d104d34"
+    },
+    "MV8_RED": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\source\\.cache\\linux-gate\\MV8\\run-0001",
+      "verdict": "RED",
+      "findings": [
+        "new pytest failed in leg A: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+        "new pytest failed in leg B: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+        "new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+        "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+        "new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+        "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+        "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+        "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+        "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+        "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]"
+      ],
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 12,
+          "passed": 32366,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 12,
+          "passed": 32366,
+          "skipped": 115
+        }
+      },
+      "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+      "all_16_pytest_rows_exact_fingerprint_and_owner": true,
+      "all_6_mypy_diagnostics_exact_four_rows_and_counts": true,
+      "both_skip_reasons_and_115_ceiling_exact": true,
+      "summary_sha256": "8d8a926a3d3f1177dc876847c90d54cea6e773a01d0244e751103f48ce619cb7",
+      "observed_ledger_sha256": "4edd8366aab18e4724facd790dce767e7f1b0d3fbfddce9c06471bf88114e050"
+    },
+    "KR5_RED": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR5-FOCUSED\\source\\.cache\\linux-gate\\KR5\\run-0001",
+      "verdict": "RED",
+      "findings": [
+        "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "new pytest failed in leg A: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+        "new pytest failed in leg B: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+        "new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+        "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+        "new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+        "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+        "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+        "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+        "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+        "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+        "new pytest failed in leg A: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+        "new pytest failed in leg B: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]"
+      ],
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 15,
+          "passed": 32272,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 15,
+          "passed": 32272,
+          "skipped": 115
+        }
+      },
+      "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+      "all_16_pytest_rows_exact_fingerprint_and_owner": true,
+      "all_6_mypy_diagnostics_exact_four_rows_and_counts": true,
+      "both_skip_reasons_and_115_ceiling_exact": true,
+      "summary_sha256": "c5ff44d57a7e5d261233fa27a9c342e24fc2a44d6db5a18a81db4b55b687f7b1",
+      "observed_ledger_sha256": "45db2e63be82f4a787dee36860ed0600ced0124a71dd0fd3f4cd7c756ea839ec"
+    }
+  },
+  "pytest_entries": [
+    {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "leg": "A",
+      "owner": "L6",
+      "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "leg": "B",
+      "owner": "L6",
+      "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect",
+      "leg": "A",
+      "owner": "L6",
+      "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect",
+      "leg": "B",
+      "owner": "L6",
+      "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect",
+      "leg": "A",
+      "owner": "L6",
+      "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect",
+      "leg": "B",
+      "owner": "L6",
+      "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+      "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+    },
+    {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L7",
+      "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+    },
+    {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L7",
+      "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+    }
+  ],
+  "mypy_entries": [
+    {
+      "file": "src/trader/admin/vault/console.py",
+      "code": "name-defined",
+      "message": "Name \"msvcrt\" is not defined",
+      "count": 1,
+      "owner": "L6",
+      "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+    },
+    {
+      "file": "src/trader/admin/vault/console.py",
+      "code": "unreachable",
+      "message": "Statement is unreachable",
+      "count": 1,
+      "owner": "L6",
+      "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+    },
+    {
+      "file": "tests/unit/vault/test_windows_real.py",
+      "code": "unreachable",
+      "message": "Statement is unreachable",
+      "count": 1,
+      "owner": "L7",
+      "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+    },
+    {
+      "file": "tests/unit/vault/test_windows_real.py",
+      "code": "unused-ignore",
+      "message": "Unused \"type: ignore\" comment",
+      "count": 3,
+      "owner": "L7",
+      "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+    }
+  ],
+  "skip_entries": [
+    {
+      "reason": "needs the Windows APIs",
+      "ceiling": 113,
+      "owner": "L7",
+      "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+    },
+    {
+      "reason": "the Windows Credential Manager exists on Windows only",
+      "ceiling": 2,
+      "owner": "L7",
+      "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+    }
+  ],
+  "nine_causal_source_files_unchanged_from_336f": {
+    "src/trader/admin/vault/windows.py": "393f4bffda11b37779cc417442f138f6df507a1f53d785228ae2459f0ee0d9e6",
+    "src/trader/admin/vault/console.py": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d",
+    "src/trader/admin/vault/__main__.py": "9a720bd20262426dfd9f127e69243f2f865d201717b6f3257d44e0483075073c",
+    "src/trader/admin/ctl/entry.py": "1c57999b1acbe8e7e8758240061eb1863e922c5838c1fe044cc01efc4635f6f4",
+    "tests/unit/vault/test_windows_real.py": "4f56c5e08c0d83cae0534cda20703fd8172776a17af28cd6baadae88a3fa9107",
+    "tests/unit/vault/test_commands.py": "6449875159401d43736776c305b93ada30514d6e1a077ebdaaa5cf8e73a092f6",
+    "tests/unit/vault/support.py": "611ced0f8597218708e14a7587887e7cd57f03e33fbe7aa91fe28daf8f7e8774",
+    "tests/architecture/test_process_boundaries.py": "89fea1428e4382874bc6df95738c29adb75d3ff422c35ecc752c8b6ba0f5f3d5",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+  },
+  "gate_policy": {
+    "source": "scripts/linux_gate.py expected_steps, _mypy_findings, _pytest_findings, _skip_findings, _owner_findings, compare",
+    "result": "Formal GREEN is allowed with these exact ledger entries for a P4/non-L<n> label when every other finding is absent and report floors/setup/skip counts match; raw pytest/mypy need not exit zero.",
+    "owner_order": "P4 task labels produce an explicit owner-order-not-checked note; L6/L7 migration labels impose their plan owner ordering.",
+    "not_an_approval": "Future combined outcome must be measured; this is proof of pre-existing accepted ledger debt, not a forecast or Linux-vault completion claim."
+  },
+  "ownership": {
+    "L6": "3 ctl collections, 4 vault command failures, 2 console mypy errors; encrypted file-vault/lazy factory/console migration.",
+    "L7": "1 process-boundary failure, 4 Windows-test mypy errors, 115 Windows skips; planned Windows-backend removal/strict ledger close.",
+    "board": "Existing Linux SAFE BOX foundation SI3/SI7 handover to Codex remains a distinct unfinished claim; current integration claim does not adopt or complete L6/L7."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "status": "CACHE_ONLY_PROPOSAL_NOT_EXECUTED",
+  "owned_paths": [
+    "src/trader/adapters/binance/budget.py",
+    "tests/unit/binance_read/test_budget.py"
+  ],
+  "base_sha256": {
+    "src/trader/adapters/binance/budget.py": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+    "tests/unit/binance_read/test_budget.py": "584c7ebd35cada8e97b7622ea7a3a5280ba46fdd2c9cdbac8e71b20739c4fbe4"
+  },
+  "candidate_sha256": {
+    "src/trader/adapters/binance/budget.py": "6edc45d0b562e48e3342b803beeaa15e3b4d671893eb6d6e6454537d6706135c",
+    "tests/unit/binance_read/test_budget.py": "bc9b706abbb6557c4695b92a5df2a622eb6759ceaddcb6ff3011f58a0ae8117d"
+  },
+  "runtime_controls_planned": 8,
+  "source_policy": "Native successful admissions add; only authentic same-owner, same-number/weight, unrefunded receipt subtracts. Lifetime state observes but never controls quota. Frozen _Charge and BudgetSnapshot definitions untouched. No per-request retained map in the budget; a receipt lives only as long as its native Ticket.",
+  "remaining": [
+    "Root claim/sync release before tracked edits.",
+    "Formatting/type/lint verification and exact focused runtime controls after release.",
+    "Independent source review before next actual public request."
+  ]
+}

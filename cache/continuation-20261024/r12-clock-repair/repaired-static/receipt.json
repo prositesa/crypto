@@ -1,0 +1,52 @@
+{
+  "Windows_fcntl_collection_debt_reused_not_repeated": true,
+  "files": {
+    "src/trader/admin/ctl/risk_wiring.py": "a4891dd0e55029bf90e6a87742f46c6e1aea03a85ac047d52daad845c672eb6b",
+    "tests/unit/ctl/risk_support.py": "07a8d60d76b08423efd3e58e9ce95f508a39283c0300961fdf8a885d855498df",
+    "tests/unit/ctl/test_risk_command.py": "a6b4007b0cfaa40a4ebf61ca72c59068b2fc5d7b6dbecac3624107a77f14b866"
+  },
+  "native_tests_or_network": 0,
+  "scope": [
+    "src/trader/admin/ctl/risk_wiring.py",
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/ctl/risk_support.py"
+  ],
+  "tools": {
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/admin/ctl/risk_wiring.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/admin/ctl/risk_wiring.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/admin/ctl/risk_wiring.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  }
+}

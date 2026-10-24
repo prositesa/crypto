@@ -68,8 +68,8 @@ NO_READ_IN_PHASE_2: frozenset[str] = frozenset()
 and the COIN-M side were such checks until their reads existed (``BX-DC-13.api_trading_status``,
 ``BX-DC-13.coinm_flat``); the name stays so that a test says "nothing is unread" in one place."""
 LEVERAGE_CHECK = "BX-DC-13.leverage_cap"
-"""UNKNOWN until ``--max-leverage`` names a cap (RK-L09 does not exist in Phase 2): the one
-mandatory check a clean status run still cannot make."""
+"""Judged against the limit set's caps by ``exchange status`` (Phase 4 plan R13), or against
+``--max-leverage``; UNKNOWN only in a report built with neither (``StatusOptions()`` alone)."""
 COIN_M_CHECK = "BX-DC-13.coinm_flat"
 """The COIN-M side is flat (two signed reads on the COIN-M host, BX-ACC-01)."""
 _UNKNOWN_LINE = re.compile(r"^\s*\[UNKNOWN\]\s+(\S+)", re.MULTILINE)

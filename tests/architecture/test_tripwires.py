@@ -26,11 +26,21 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
     unused_grants,
 )
+<<<<<<< HEAD
 from tests.architecture.rules.scope_brain import (
     BRAIN_PLAN,
     EARLY_BRAIN_GRANTS,
     EARLY_BRAIN_PACKAGES,
     PINNED_BRAIN_RESTRICTED,
+=======
+from tests.architecture.rules.scope_kr import (
+    KR_GRANTS,
+    KR_PACKAGES,
+    KR_PLAN,
+    PINNED_KR_RESTRICTED,
+    PINNED_KR_STREAM,
+    pinned_kraken_stream_grants,
+>>>>>>> origin/main
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.scope_sb import PINNED_SB_RESTRICTED, SB_GRANTS, SB_PACKAGES, SB_PLAN
@@ -63,11 +73,12 @@ ALL_GRANTS = PHASE_2_GRANTS + PHASE_3_GRANTS
 CODE_PACKAGES |= PHASE_4_PACKAGES
 ALL_GRANTS += PHASE_4_GRANTS
 # The restricted rows (tests/architecture/rules/scope.py RESTRICTED_GRANT_RULES) that Phase 4 may
-# add, as (path, rule, detail). Empty until task R11 of the Phase 4 plan, which adds exactly the
-# two classes the phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine")
-# and ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio").
+# add, as (path, rule, detail). Task R11 of the Phase 4 plan adds exactly the two classes the
+# phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine") and
+# ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"); both are here.
 PHASE_4_LATER_ROWS: tuple[tuple[str, str, str], ...] = (
     ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine"),
+    ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"),
 )
 # The only rule a Phase 4 grant may name (Phase 4 plan section 3: no SCOPE-TRADE, CRED, PROC, NET,
 # URL or STREAM grant in the whole phase).
@@ -83,12 +94,21 @@ ALL_GRANTS += MV_GRANTS
 BEFORE_SAFEBOX_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= SB_PACKAGES
 ALL_GRANTS += SB_GRANTS
+<<<<<<< HEAD
 # The early brain (.cache/brain-design/PLAN.md): task B6 introduces the table; task B13's Codex
 # slice adds the ChatGPT provider package, both from tests/architecture/rules/scope_brain.py
 # (appended, as above).
 BEFORE_BRAIN_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
 ALL_GRANTS += EARLY_BRAIN_GRANTS
+=======
+# The Kraken build (.cache/kr-design/PLAN.md, task KR0) opens the Kraken adapter package and adds
+# its own grant table, empty after KR0, both from tests/architecture/rules/scope_kr.py (appended,
+# as above).
+BEFORE_KRAKEN_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= KR_PACKAGES
+ALL_GRANTS += KR_GRANTS
+>>>>>>> origin/main
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 
@@ -183,12 +203,16 @@ def test_phase_2_grants_name_a_file_that_exists_and_a_document() -> None:
 def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
     """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
 
-    Checked on the raw findings, before any grant is applied: the rule has no grant at all, and
-    the standing test below keeps it that way. The probe sentences of the Phase 2 preflight report
-    that say "listenKey" are prose (whitespace) and docstrings; they are not findings.
+    Checked on the raw findings, before any ordinary grant is applied, so that no row of
+    ALL_GRANTS can hide one. The probe sentences of the Phase 2 preflight report that say
+    "listenKey" are prose (whitespace) and docstrings; they are not findings. The one exception
+    is the pinned, identity-checked Kraken table (KR AMENDMENT 2026-10-23,
+    tests/architecture/rules/scope_kr.py): a finding that a row of ``KR_GRANTS`` names exactly AND
+    that ``PINNED_KR_STREAM`` pins (task KR4: the two challenge fields the scrubber redacts).
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
-    assert _render([finding for finding in findings if finding.rule == "SCOPE-STREAM"]) == []
+    stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
+    assert _render(apply_grants(stream, pinned_kraken_stream_grants())) == []
 
 
 def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
@@ -289,7 +313,8 @@ def test_phase_3_packages_are_new_and_the_market_data_package_exists() -> None:
 
 
 def test_phase_4_grants_name_a_file_that_exists_and_a_document() -> None:
-    """Vacuously true while PHASE_4_GRANTS is empty; binds the two rows that task R11 appends."""
+    """Binds the two rows task R11 appended (RiskEngine, Portfolio) to their files and to
+    ARCHITECTURE AR-P-04."""
     for grant in PHASE_4_GRANTS:
         assert (PROJECT_ROOT / grant.path).is_file(), grant.path
         assert "AR-P-04" in grant.document, grant
@@ -301,11 +326,13 @@ def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:
 
     The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
     are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
-    SCOPE-LATER: no order, credential, process, network, URL or private-stream grant.
+    SCOPE-LATER: no order, credential, process, network, URL or private-stream grant. The
+    table holds exactly those two rows (Phase 4 plan V: exactly two restricted grants).
     """
     added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
     rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
     assert rows == sorted(PHASE_4_LATER_ROWS)
+    assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2  # P4:1442-1446
     assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES
 
 
@@ -395,6 +422,7 @@ def test_the_safe_box_package_is_new_exists_and_names_the_plan() -> None:
     assert not _may_hold_code("trader.adapters")
 
 
+<<<<<<< HEAD
 # --- the early brain (.cache/brain-design/PLAN.md, tasks B6/B13): its packages and grants ------
 
 
@@ -428,6 +456,75 @@ def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
     assert not _may_hold_code("trader.execution")
     assert not _may_hold_code("trader.agent")
     assert not _may_hold_code("trader_harness.supervisor")
+=======
+# --- the Kraken build (.cache/kr-design/PLAN.md, task KR0): its package and grants -------------
+
+
+def test_the_kraken_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Binds every row a KR task appends (task KR4: the two rows of the scrubber)."""
+    for grant in KR_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/kr-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_kraken_build_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows KR_GRANTS adds (by identity against every earlier table) are exactly
+    PINNED_KR_RESTRICTED, in order: none after KR0; after KR4 the two SCOPE-STREAM rows of the
+    scrubber, so nothing that trades is granted."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS
+    added = new_restricted_grants(earlier, KR_GRANTS)
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_KR_RESTRICTED)
+    assert {grant.rule for grant in added} <= {"SCOPE-STREAM"}  # task KR4: redaction rows only
+
+
+def test_the_kraken_stream_exceptions_are_exactly_the_pinned_rows_of_the_kraken_table() -> None:
+    """KR AMENDMENT 2026-10-23: the raw SCOPE-STREAM tripwire exempts only rows of KR_GRANTS
+    themselves (by identity) that PINNED_KR_STREAM pins, in order; every SCOPE-STREAM row of
+    KR_GRANTS is pinned (none is a plain grant the raw tripwire would ignore), and each pinned row
+    is also a pinned restricted row."""
+    exempt = pinned_kraken_stream_grants()
+    assert [(grant.path, grant.rule, grant.detail) for grant in exempt] == list(PINNED_KR_STREAM)
+    assert all(any(grant is owned for owned in KR_GRANTS) for grant in exempt)
+    stream_rows = [grant for grant in KR_GRANTS if grant.rule == "SCOPE-STREAM"]
+    assert len(stream_rows) == len(exempt)
+    assert all(row is grant for row, grant in zip(stream_rows, exempt, strict=True))
+    assert set(PINNED_KR_STREAM) <= set(PINNED_KR_RESTRICTED)
+
+
+def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
+    """A redaction grant cannot also hide a second use of its field in a private frame."""
+    exempt = pinned_kraken_stream_grants()
+    paths = sorted({PROJECT_ROOT / grant.path for grant in exempt})
+    findings = scan_files(scan_scope_law, paths)
+    for grant in exempt:
+        assert sum(grant.matches(finding) for finding in findings) == 1, grant.detail
+
+
+def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+    """Even applying ALL_GRANTS to raw stream findings can exempt only the pinned Kraken rows."""
+    exempt = pinned_kraken_stream_grants()
+    rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
+    assert len(rows) == len(exempt)
+    assert all(any(row is grant for grant in exempt) for row in rows)
+
+
+def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:
+    assert not KR_PACKAGES & BEFORE_KRAKEN_PACKAGES
+    for earlier in (STEP_1B_PACKAGES, PHASE_2_PACKAGES, PHASE_3_PACKAGES, PHASE_4_PACKAGES):
+        assert not KR_PACKAGES & earlier
+    assert not KR_PACKAGES & MV_PACKAGES
+    assert not KR_PACKAGES & SB_PACKAGES
+    assert set(_packages()) >= KR_PACKAGES
+    assert all(_may_hold_code(name) for name in KR_PACKAGES)
+    for name in KR_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert KR_PLAN in text, name
+        assert not names_phase(text, 1), name
+    # opening the Kraken adapter opens neither its parent package nor an engine of a later phase
+    assert not _may_hold_code("trader.adapters")
+    assert not _may_hold_code("trader.execution")
+>>>>>>> origin/main
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

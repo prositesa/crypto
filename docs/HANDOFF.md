@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24: ربطKR12 واختباراته انتهيا، وإصلاح الساعة والقياس نجح في2+16حالة. الأمر الفعلي أصدر رفضًا ووزن56، أعلى من التوقع40. ARM1102ناجح؛ بوابتا المصدر النهائي واختبارات الخصائص والمراجعة الرسمية والدمج باقية. المرحلة4مفتوحة.
+
 - 2026-10-24: المتبقي لإغلاق المرحلة4: ربطKR12 واختباراته المتأثرة، إصلاح فشلrisk check الفعلي، ثم بوابات الإغلاق والدمج. الحارس174اختباراً واستقلاله الفعلي نجحا؛ المنجز محفوظ ولا يعاد دون سبب.
 
 - 2026-10-24: المرحلة الرابعة غير مقفلة: إصلاح الحارس نجح في174اختبار Linux؛ جارٍ ربطKR12 واختبار استقلال الحارس، ثم بوابات الإغلاق. الطلبات المفتوحة الآنPR9 وPR10 فقط؛ الطلبات المكررة أغلقت مع حفظ تاريخها.
@@ -164,6 +166,35 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: final coherent Phase4 source dddaf3b505 frozen; gates running.
+  Delivery PR9 .claude/worktrees/codex-phase4-integration / codex/phase4-integration is CLEAN,
+  dddaf3b50576d68acd9c160b73c90c92e42835b2 pushed. ImmutableP4-R12-FINAL1278 files,
+  manifest3a0e759ca4216fdabd94b5f36f4d25c686b3275f38448981c6934e0450e0f783,
+  ZIPfeaeb1b092ab53feddee3bfd2d1056b72820fb2da08d43cf31de2ba6e6a537ab.
+  KR12native84 +original14 causal mutations accepted into first1005/08504c29, no oldreruns.
+  Clock two corrected native invalidation cases PASS/13.53s/all1278exact, receipt64b33abec;
+  unavailable source remainsCLI4, supported SystemClock identities/ages unchanged. Historical
+  unsupported custom-clock trials retained0full-previewacceptance, not literalexpiryproof.
+  Meter native16PASS/1.60s/0fail/skip, all1278source exact7afc; receiptca99b3257.
+  Finalbudgetfa6773b0 byteexact; no quota/Snapshot/_Charge change, Ticket four positionalABI.
+  Actual unwrapped public CHECK FINAL completed native147.2s, realREJECTED/CLI1/ASCII,
+  native lifetimeweight56 sampled AFTER hub/resources teardown; original below40 EXPECTATION
+  NOT MET, not silently greened or turned into a quota. Resultcce277ac3450b09331bb7832049bfb7cb7a84e72a70e95effe229b332a30d78a.
+  Rawshows3missing production facts +TIMEOUT listing/schedule/klines/depth; no approval or
+  production readiness claimed. Original A70CLI4/119.4s/noverdict/UNKNOWNweight stays intact.
+  Finalbatch source/runtime review ab1ccea0/1b803b61 finds no new source blocker; original
+  H4-obligation disposition publication/rebind stillbeingsealed, no fakecount1005/1031.
+  A70arm64 actualGREEN1102/loge4b5bbd6 retained with finalsource-only scopeapplicability.
+  RUNNING final SAMEddd source gateP4-V1-FINAL session74198 andP4-V2-FINAL88293 under
+  P4-R12-FINAL (process/result/logjson there). A70oldV1 session52697 and current40property
+  thorough23033 continue unchanged; read actual terminal receipts before any restart.
+  Latest user policy: NO per-slice review waits; ONE final integrated batch before verified
+  assistant merge. Permanent GitHub auto-merge unavailable/readbackfalse; do verified merge
+  directly when required acceptance passes, no routine permissionquestion. PR9stillDRAFT,
+  main270653e7 unchanged; PR10foundation/PR13KimiPhase6 remain independent open work.
+  NEXT consume actual finalpair/thorough40x10000 +completeobligation disposition/finalbatch,
+  accurate report/formal fiveboolean phase-exit record, then verifiedPR9merge+sync. Phase4OPEN.
 
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: ALL SIX BRAINS INSTALLED AND CONNECTED ON THE
   ROUTER (user: «ثبتها من الحين عالراوتر واربطها وحط بالمجلد المشترك»). The shared record is
@@ -7344,7 +7375,7 @@ also answers U-KR-4 and half of U-KR-1).
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Integrateda70bb5ec: KR12native84GREEN; R12native13GREEN; newKR1214terminalpeerpending. first991bounded. V1running; currentpublic/impact/V2/ARM/thorough/scope/report OPEN. |
-| P4 R12 whole-run weight meter | win-naji; Codex01a16a93 ROOT / handoff_audit; PR9 | CLAIMED budget.py + tests/unit/binance_read/test_budget.py; lifetime own chargedweight, genuine refunds/expiry, quota/Snapshot unchanged. Syncbeforeedit. |
+| P4 R12 whole-run weight meter | win-naji; Codex01a16a93 ROOT / handoff_audit; PR9 | FOCUSED GREEN native16/ca99b3257; source fa6773b0, final consumer dddaf3b505 after hub/resources teardown. Actual whole-run56, below40 expectation unmet. Final gates/batch OPEN. |
 | P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md; current source/evidence update aftersync, no acceptance before actual exits. |
 | P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | CLAIMED risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py only. PubliccheckEXIT4; concrete declared-read/nontrading-depth boundaries. Real native verdict required; no generic catch/exit relaxation. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |

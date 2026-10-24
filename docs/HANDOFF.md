@@ -40,9 +40,12 @@ commit. History stays in git; this file says only what is true now.
   Existing shared Claude memory was updated in place to aff67f14 after PR17.
 - **Actual CLI integration is now CLAIMED:** MV exact15 paths from proposalce3f2117,
   ROOT exact2 process_guard/test_process_guard paths. Source AFTER successfulsync.
-  Both secret-capable composition branches call guard_process first before protected
-  backend imports/key intake. Public market/risk dispatch stays cold with no Vault
-  imports; guard-first means before any secret, not importing Vault on public routes.
+  Both secret-capable composition branches must call guard_process before actual key
+  intake/derive/generate/FileVault construction or operations. Existing eager package
+  definition imports are not claimed pre-import hardened; preserve their current
+  no-key import-time hygiene. Public market/risk stays cold with no Vault imports.
+  ROOT guard2 source11a79ddf/peerf20e665d is applied in the task worktree in this
+  checkpoint: Ruff/format GREEN, actual-worktree mypy and11 native cases PENDING.
   Native FileVault/FileKeys plus one registered Masker, FIFO fd only/no env/no fallback;
   old argument/exit/zero-request/private-export controls preserved. Public writer3
   bounded review findings require minimal v2 repairs before application. FullL6/L7,
@@ -71,7 +74,7 @@ commit. History stays in git; this file says only what is true now.
 | Task | Machine | State |
 |---|---|---|
 | Linux CLI native vault integration | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | CLAIMED exact15 paths/proposalce3f2117/cli-and-guard-claims receipt. Source AFTER successfulsync; cache-only implementation may proceed. Lazy real Linux factory +7vault verbs +old controls; no Vault module on public market/risk routes, shared native masker, FIFO key intake/no env/no Windows fallback. No fullL6/backend/deployment acceptance. |
-| Linux process memory guard | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED ONLY new src/trader/admin/vault/process_guard.py and tests/unit/vault/test_process_guard.py aftersuccessfulsync. Native PR_SET_DUMPABLE0/RLIMIT_CORE0/umask077 before secrets in both protected roots; fixed safe failure, actual subprocess proof. Public routes remain Vault-cold; no host pytest process setting changes or unsupported-platform fallback. |
+| Linux process memory guard | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | SOURCE CHECKPOINT exact2 d0fb9498/de8aa832 in task worktree, source11a79ddf/independentpeerf20e665d CLOSED. Ruff/format GREEN; actualWT mypy/native11 PENDING. Native PR_SET_DUMPABLE0+GET/RLIMIT_CORE0/umask077, fixed refusal; all tests in children. Integration must guard before actual secret custody; eager package definition imports are not claimed hardened. No fullL6/CLI acceptance. |
 | Linux L6 functional scope and import contracts | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED exact5 scope.py/test_tripwires.py/tests-unit-boundary-test_scope_rule.py/pyproject.toml/contracts.py, listed functional-metadata-claims receipt. Source AFTER successfulsync: only authorized one-row fileformat CRED grant, AEAD/HKDF import fences and independent pins. Generic scanner/unrelated grants/financial rules/old Windows fences unchanged. |
 | Linux platform reference reconciliation | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded documentation correction in this commit: ROOT14final05018c31/independentpeer971fd1c9. Exact13docs plus one matching contract display literal; current Windows/noVPS/laptop/provider-kill statements corrected, original research/answers locally historical. No runtime code or financial/authentication policy changes. Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
 | Linux L6 public transaction owner (A3) | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE exact4 filevault.py/errors.py/test_file_vault_io.py/test_vault_states.py, b609e238 design/cached implementation under review. Claim released sync88210EXIT0. Reuse held authenticated reader/private atomic kernels; approved real5s Clock+25ms waits, authenticated generation restore, truthful postcommit states. FullCRUD/init/rotation/prev+10backup/restore/native acceptance remains OPEN. |

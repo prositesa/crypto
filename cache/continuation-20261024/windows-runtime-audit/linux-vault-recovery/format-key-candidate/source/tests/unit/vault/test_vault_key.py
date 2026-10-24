@@ -13,8 +13,13 @@ from typing import cast
 
 import pytest
 
-from trader.admin.vault import vaultkey as vaultkey
-from trader.admin.vault.vaultkey import KeyMalformedReason, VaultKey, VaultKeyMalformedError, VaultKeyWipedError
+from trader.admin.vault import vaultkey
+from trader.admin.vault.vaultkey import (
+    KeyMalformedReason,
+    VaultKey,
+    VaultKeyMalformedError,
+    VaultKeyWipedError,
+)
 
 _RAW = bytes(range(32))
 _KEY_BODY = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"

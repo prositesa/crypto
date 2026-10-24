@@ -16,10 +16,15 @@ import pytest
 from cryptography.exceptions import InvalidTag
 
 from trader.admin.vault import fileformat as subject
-from trader.admin.vault.fileformat import SealedValue, open_value, seal_value
-from trader.admin.vault.errors import InvalidNameError, SecretTooLargeError, SecretWipedError, VaultFileCorruptError, VaultUnavailableError
+from trader.admin.vault.errors import (
+    InvalidNameError,
+    SecretTooLargeError,
+    SecretWipedError,
+    VaultFileCorruptError,
+    VaultUnavailableError,
+)
+from trader.admin.vault.fileformat import SealedValue, Subkeys, derive, open_value, seal_value
 from trader.admin.vault.secret import Secret
-from trader.admin.vault.fileformat import Subkeys, derive
 from trader.admin.vault.vaultkey import VaultKey
 
 PUBLIC = b"public entry canary"
@@ -568,10 +573,38 @@ def test_opaque_output_frozen_slots_and_redaction() -> None:
 
 def test_module_has_closed_imports_and_no_io_json_clock_reveal() -> None:
     source = ast.parse(Path(subject.__file__).read_text(encoding="utf-8"))
-    names = ['SealedValue', '_names', '_snapshot', '_value_callable', '_value_refuse', 'open_value', 'seal_value']
-    selected = [node for node in source.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
+    names = [
+        "SealedValue",
+        "_names",
+        "_snapshot",
+        "_value_callable",
+        "_value_refuse",
+        "open_value",
+        "seal_value",
+    ]
+    selected = [
+        node
+        for node in source.body
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+    ]
     assert {node.name for node in selected} == set(names)
     tree = ast.Module(body=selected, type_ignores=[])
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
-    assert not names & {"open", "print", "eval", "exec", "getattr", "json", "time", "os", "EntryRecord", "VaultIndex", "HKDF", "encode_index", "decode_index"}
-    assert not any(isinstance(node, ast.Attribute) and node.attr == "reveal" for node in ast.walk(tree))
+    assert not names & {
+        "open",
+        "print",
+        "eval",
+        "exec",
+        "getattr",
+        "json",
+        "time",
+        "os",
+        "EntryRecord",
+        "VaultIndex",
+        "HKDF",
+        "encode_index",
+        "decode_index",
+    }
+    assert not any(
+        isinstance(node, ast.Attribute) and node.attr == "reveal" for node in ast.walk(tree)
+    )

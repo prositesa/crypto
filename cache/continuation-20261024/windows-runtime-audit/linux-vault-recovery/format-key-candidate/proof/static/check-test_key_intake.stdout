@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "PLC0414",
+    "end_location": {
+      "column": 52,
+      "row": 21
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\vault\\test_key_intake.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "vaultkey",
+          "end_location": {
+            "column": 52,
+            "row": 21
+          },
+          "location": {
+            "column": 32,
+            "row": 21
+          }
+        }
+      ],
+      "message": "Remove import alias"
+    },
+    "location": {
+      "column": 32,
+      "row": 21
+    },
+    "message": "Import alias does not rename original package",
+    "name": "useless-import-alias",
+    "noqa_row": 21,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/useless-import-alias"
+  }
+]

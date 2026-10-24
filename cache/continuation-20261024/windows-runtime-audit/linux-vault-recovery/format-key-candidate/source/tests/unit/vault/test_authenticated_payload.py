@@ -9,9 +9,14 @@ import pytest
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from trader.admin.vault import fileformat as m
-from trader.admin.vault.errors import VaultFileCorruptError, VaultFormatError, VaultKeyMissingError, VaultKeyWrongError, VaultUnavailableError
-from trader.admin.vault.fileformat import MAX_FILE_BYTES, read_header
-from trader.admin.vault.fileformat import Subkeys, derive
+from trader.admin.vault.errors import (
+    VaultFileCorruptError,
+    VaultFormatError,
+    VaultKeyMissingError,
+    VaultKeyWrongError,
+    VaultUnavailableError,
+)
+from trader.admin.vault.fileformat import MAX_FILE_BYTES, Subkeys, derive, read_header
 from trader.admin.vault.vaultkey import VaultKey
 
 PUBLIC_MASTER = bytes(range(32))
@@ -389,12 +394,44 @@ def test_all_bits_of_generation_time_nonce_body_authenticate(start: int, end: in
 
 def test_no_clock_io_json_environment_export_or_other_project_imports() -> None:
     source = ast.parse(Path(m.__file__).read_text(encoding="utf-8"))
-    names = ['_callable', '_payload_uint64', '_refuse_open', '_valid_subkeys', 'open_payload', 'seal_payload']
-    selected = [node for node in source.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
+    names = [
+        "_callable",
+        "_payload_uint64",
+        "_refuse_open",
+        "_valid_subkeys",
+        "open_payload",
+        "seal_payload",
+    ]
+    selected = [
+        node
+        for node in source.body
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+    ]
     assert {node.name for node in selected} == set(names)
     tree = ast.Module(body=selected, type_ignores=[])
-    calls = {n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
-    assert not calls.intersection({"open", "print", "eval", "exec", "getattr", "setattr", "HKDF", "derive", "encode_index", "decode_index"})
-    assert not any(isinstance(n, ast.Attribute) and n.attr in {"render_text", "environ", "getenv", "write_bytes", "read_bytes", "time_ns"} for n in ast.walk(tree))
+    calls = {
+        n.func.id
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+    }
+    assert not calls.intersection(
+        {
+            "open",
+            "print",
+            "eval",
+            "exec",
+            "getattr",
+            "setattr",
+            "HKDF",
+            "derive",
+            "encode_index",
+            "decode_index",
+        }
+    )
+    assert not any(
+        isinstance(n, ast.Attribute)
+        and n.attr in {"render_text", "environ", "getenv", "write_bytes", "read_bytes", "time_ns"}
+        for n in ast.walk(tree)
+    )
     assert dataclasses.is_dataclass(Subkeys)
     assert type(bundle().index) is AESGCM

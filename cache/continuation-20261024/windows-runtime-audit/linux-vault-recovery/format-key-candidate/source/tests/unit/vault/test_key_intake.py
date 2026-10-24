@@ -3,8 +3,6 @@
 import ast
 import base64
 import binascii
-from collections.abc import Iterable
-from urllib.parse import quote
 import dataclasses
 import errno
 import hashlib
@@ -13,14 +11,23 @@ import logging
 import os
 import pickle
 import socket
+from collections.abc import Iterable
 from pathlib import Path
 from typing import cast
+from urllib.parse import quote
 
 import pytest
 
-from trader.admin.vault import vaultkey as vaultkey
+from trader.admin.vault import vaultkey
 from trader.admin.vault.scrub import Emitter, Masker
-from trader.admin.vault.vaultkey import MAX_KEY_INTAKE_BYTES, IntakeProblem, KeyIntake, VaultKey, VaultKeyWipedError, read_key_intake
+from trader.admin.vault.vaultkey import (
+    MAX_KEY_INTAKE_BYTES,
+    IntakeProblem,
+    KeyIntake,
+    VaultKey,
+    VaultKeyWipedError,
+    read_key_intake,
+)
 
 _CURRENT = bytes(range(32))
 _NEXT = bytes(reversed(range(32)))
@@ -44,6 +51,7 @@ def renderings(value: bytes | str) -> set[str]:
     except UnicodeDecodeError:
         return forms
     return forms | {text, quote(text, safe="")}
+
 
 def leaked_fragments(output: str, values: Iterable[bytes | str]) -> list[str]:
     """Every rendering of a value (or a 10-character fragment of one) found in ``output``."""

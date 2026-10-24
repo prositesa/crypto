@@ -265,11 +265,30 @@ def test_different_masters_have_different_ids_and_domains() -> None:
 
 def test_new_module_has_only_the_closed_derivation_dependencies_and_no_io() -> None:
     source = ast.parse(Path(m.__file__).read_text(encoding="utf-8"))
-    names = ['Subkeys', 'derive']
-    selected = [node for node in source.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
+    names = ["Subkeys", "derive"]
+    selected = [
+        node
+        for node in source.body
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+    ]
     assert {node.name for node in selected} == set(names)
     tree = ast.Module(body=selected, type_ignores=[])
-    calls = {node.func.id for node in ast.walk(tree) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
+    calls = {
+        node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
     assert not calls.intersection({"open", "print", "eval", "exec", "getattr", "setattr"})
-    assert not any(isinstance(node, ast.Attribute) and node.attr in {"render_text", "environ", "getenv", "encrypt", "decrypt", "write_bytes", "read_bytes"} for node in ast.walk(tree))
-    assert {node.func.id for node in ast.walk(tree) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {"HKDF", "AESGCM"}} == {"HKDF", "AESGCM"}
+    assert not any(
+        isinstance(node, ast.Attribute)
+        and node.attr
+        in {"render_text", "environ", "getenv", "encrypt", "decrypt", "write_bytes", "read_bytes"}
+        for node in ast.walk(tree)
+    )
+    assert {
+        node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"HKDF", "AESGCM"}
+    } == {"HKDF", "AESGCM"}

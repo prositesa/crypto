@@ -140,7 +140,8 @@ def test_shared_entry_vector(vectors: dict[str, object]) -> None:
 
 @pytest.mark.parametrize(("has_current", "has_next"), [(True, False), (False, True), (True, True)])
 def test_derived_roles_preserve_current_first_identity_and_caller_master_ownership(
-    has_current: bool, has_next: bool,
+    has_current: bool,
+    has_next: bool,
 ) -> None:
     current = VaultKey(_MASTER) if has_current else None
     next_key = VaultKey(_NEXT) if has_next else None
@@ -157,7 +158,11 @@ def test_derived_roles_preserve_current_first_identity_and_caller_master_ownersh
         selected = result.current if result.current is not None else result.next
         assert selected is not None
         data = subject.seal_index_file(
-            selected, subject.make_index("trader", ()), 1, 0, lambda _: bytes(12),
+            selected,
+            subject.make_index("trader", ()),
+            1,
+            0,
+            lambda _: bytes(12),
             expected_namespace="trader",
         )
         candidates = tuple(item for item in (result.current, result.next) if item is not None)
@@ -183,7 +188,8 @@ def test_equal_current_and_next_key_ids_still_prefer_the_current_role() -> None:
 
 @pytest.mark.parametrize("problem", list(IntakeProblem))
 def test_native_intake_problems_are_preserved_without_derivation(
-    monkeypatch: pytest.MonkeyPatch, problem: IntakeProblem,
+    monkeypatch: pytest.MonkeyPatch,
+    problem: IntakeProblem,
 ) -> None:
     def forbidden(_key: VaultKey) -> subject.Subkeys:
         pytest.fail("a refused native intake must not derive an absent key")
@@ -195,9 +201,21 @@ def test_native_intake_problems_are_preserved_without_derivation(
     assert result.problems[0] is problem
 
 
-@pytest.mark.parametrize("bad", [None, object(), KeyIntake(None, None, ()), KeyIntake(None, None, cast("tuple[IntakeProblem, ...]", [IntakeProblem.KEY_MISSING])), KeyIntake(None, None, cast("tuple[IntakeProblem, ...]", ("KEY_MISSING",))), KeyIntake(cast("VaultKey", _MASTER), None, ())])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        None,
+        object(),
+        KeyIntake(None, None, ()),
+        KeyIntake(None, None, cast("tuple[IntakeProblem, ...]", [IntakeProblem.KEY_MISSING])),
+        KeyIntake(None, None, cast("tuple[IntakeProblem, ...]", ("KEY_MISSING",))),
+        KeyIntake(cast("VaultKey", _MASTER), None, ()),
+    ],
+)
 def test_non_native_or_inconsistent_intake_is_not_relabelled_missing(bad: object) -> None:
-    with pytest.raises(VaultUnavailableError, match="^vault key intake derivation refused$") as caught:
+    with pytest.raises(
+        VaultUnavailableError, match=r"^vault key intake derivation refused$"
+    ) as caught:
         subject.derive_intake(cast("KeyIntake", bad))
     assert caught.value.__cause__ is caught.value.__context__ is None
 
@@ -251,21 +269,49 @@ def test_single_file_crypto_placement_and_closed_core_imports() -> None:
     tree = ast.parse(Path(subject.__file__).read_text(encoding="utf-8"))
     from_imports = {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
     assert from_imports == {
-        "collections.abc", "dataclasses", "struct", "typing",
-        "cryptography.exceptions", "cryptography.hazmat.primitives",
+        "collections.abc",
+        "dataclasses",
+        "struct",
+        "typing",
+        "cryptography.exceptions",
+        "cryptography.hazmat.primitives",
         "cryptography.hazmat.primitives.ciphers.aead",
         "cryptography.hazmat.primitives.kdf.hkdf",
-        "trader.admin.vault.errors", "trader.admin.vault.secret",
-        "trader.admin.vault.vault", "trader.admin.vault.vaultkey",
+        "trader.admin.vault.errors",
+        "trader.admin.vault.secret",
+        "trader.admin.vault.vault",
+        "trader.admin.vault.vaultkey",
     }
-    assert {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names} == {"base64", "binascii", "json"}
-    assert not any(isinstance(node, ast.Attribute) and node.attr in {"environ", "getenv", "read_bytes", "write_bytes", "time_ns", "render_text", "reveal"} for node in ast.walk(tree))
-    assert not any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {"open", "print", "eval", "exec", "__import__"} for node in ast.walk(tree))
+    assert {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    } == {"base64", "binascii", "json"}
+    assert not any(
+        isinstance(node, ast.Attribute)
+        and node.attr
+        in {"environ", "getenv", "read_bytes", "write_bytes", "time_ns", "render_text", "reveal"}
+        for node in ast.walk(tree)
+    )
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"open", "print", "eval", "exec", "__import__"}
+        for node in ast.walk(tree)
+    )
     package = Path(subject.__file__).parent
     importers = set()
     for source in package.glob("*.py"):
         module = ast.parse(source.read_text(encoding="utf-8"))
         for node in ast.walk(module):
-            if isinstance(node, ast.ImportFrom) and node.module and (node.module.startswith("cryptography.hazmat.primitives.ciphers") or node.module.startswith("cryptography.hazmat.primitives.kdf")):
+            if (
+                isinstance(node, ast.ImportFrom)
+                and node.module
+                and (
+                    node.module.startswith("cryptography.hazmat.primitives.ciphers")
+                    or node.module.startswith("cryptography.hazmat.primitives.kdf")
+                )
+            ):
                 importers.add(source.name)
     assert importers == {"fileformat.py"}

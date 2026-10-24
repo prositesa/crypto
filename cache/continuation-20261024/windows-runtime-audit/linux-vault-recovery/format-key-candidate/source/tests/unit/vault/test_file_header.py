@@ -7,7 +7,7 @@ from typing import cast
 
 import pytest
 
-from trader.admin.vault import fileformat as fileformat
+from trader.admin.vault import fileformat
 from trader.admin.vault.errors import VaultFileCorruptError, VaultFormatError
 from trader.admin.vault.fileformat import VaultHeader, read_header
 
@@ -248,9 +248,25 @@ def test_key_id_and_nonce_bytes_are_untrusted_metadata_not_verified_identity() -
 
 def test_header_reader_has_only_struct_dataclass_and_owned_error_dependencies() -> None:
     source = ast.parse(Path(fileformat.__file__).read_bytes())
-    reader = next(node for node in source.body if isinstance(node, ast.FunctionDef) and node.name == "read_header")
-    calls = {node.func.id for node in ast.walk(reader) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
+    reader = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.FunctionDef) and node.name == "read_header"
+    )
+    calls = {
+        node.func.id
+        for node in ast.walk(reader)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
     assert calls == {"type", "len", "VaultHeader"}
     attributes = {node.attr for node in ast.walk(reader) if isinstance(node, ast.Attribute)}
-    assert attributes == {"unpack_from", "body_len", "magic", "format_version", "aead_id", "kdf_id", "flags"}
+    assert attributes == {
+        "unpack_from",
+        "body_len",
+        "magic",
+        "format_version",
+        "aead_id",
+        "kdf_id",
+        "flags",
+    }
     assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in ast.walk(reader))

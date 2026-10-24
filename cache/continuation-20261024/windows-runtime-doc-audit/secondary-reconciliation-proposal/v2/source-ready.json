@@ -1,0 +1,76 @@
+{
+  "status": "FROZEN_V2_THREE_DOCS_REVIEW_CORRECTIONS_ONLY_ROOT_APPLY_PENDING",
+  "original_v1_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-doc-audit\\secondary-reconciliation-proposal\\source-ready.json",
+    "sha256": "80eaaf91aa5a9cb159cc34e647fab7ecd62de63d0c08cd42fedde7e87e552066"
+  },
+  "source_pins": {
+    "docs/SECURITY.md": {
+      "original": "8d9b0e69eb59e1d376bd201198a151f84793bb969cabb6d27f5e39ccf68412b9",
+      "v1": "37eadd169bba77694e1390e60e926db31d7269cad0f2efadb9eba6eebeebf87b",
+      "candidate": "f3a899a5f386ce2e5fade9da5f05bf24c09fe551ee50ef96ee3a82d3524abe79"
+    },
+    "docs/DEPLOYMENT_DESKTOP.md": {
+      "original": "9d44986fc85310394058a81f5323a518a430a2300ebcfa914ae7753b85b08f26",
+      "v1": "760dcce583ebb5e1a4189e00413261071a34dfe371eae4bb52d44e894851260f",
+      "candidate": "9f6dba4ce9e0633c0b815fafe302d76f858464e0ce3813226a785b3929b36385"
+    },
+    "docs/GLOSSARY.md": {
+      "original": "1a7e75acebd49be1786a0d7e0e694e41bdf5fa4ed749772fc62f62725dba40e8",
+      "v1": "08bf4c4b1e8ff7054658ee3dafc87551b2cb9bfc87fb9eea314815f8b087fc08",
+      "candidate": "f23e33fd911ffbe22246d18f8dfcc28b126582f2e6299489f5567f8f33f1f4d8"
+    }
+  },
+  "marker_counts": {
+    "docs/SECURITY.md": 12,
+    "docs/DEPLOYMENT_DESKTOP.md": 14,
+    "docs/GLOSSARY.md": 8
+  },
+  "exact_only_corrections": [
+    {
+      "before": "portable provider/security requirements remain in force",
+      "after": "non-platform requirements remain subject to RULES-PRECEDENCE and later amendments"
+    },
+    {
+      "before": "| SC-RV-03 | Pipe DACL and remote-client rejection from Python | VP-09 (the ADMIN pipe DACL still excludes remote clients at every level) |",
+      "after": "| SC-RV-03 | Historical Windows pipe-DACL/remote-client target (retired); current native Linux endpoint/peer-identity rejection must be proved under the approved SO_PEERCRED/profile contract | Native Linux endpoint/peer-identity negative evidence required; old Windows VP-09 observations do not qualify it |"
+    },
+    {
+      "before": "One user, CCR2116 Linux runtime with separate approved containers, Python 3.14.6 native runtime; old Windows 11 Pro laptop machine facts are historical development evidence only.",
+      "after": "One user, CCR2116 Linux runtime with separate approved containers and the hash-pinned native Python runtime from the current Linux locks. The old Windows 11 Pro laptop/Python 3.14.6 inventory is historical development evidence only; it is not a Linux gate pin or runtime-version assertion."
+    }
+  ],
+  "v1_and_originals_retained": true,
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-doc-audit\\secondary-reconciliation-proposal\\v2\\candidate",
+  "patches": {
+    "review-corrections-only.patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-doc-audit\\secondary-reconciliation-proposal\\v2\\review-corrections-only.patch",
+      "sha256": "1dd1b52828be19a553a97463a55f5cfa0770a379ce89f8fc0714f74e8c78078f"
+    },
+    "secondary-runtime-v2.patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-doc-audit\\secondary-reconciliation-proposal\\v2\\secondary-runtime-v2.patch",
+      "sha256": "7798783b6d0ab1980225d253515bc58d403dbf64cc7a3c60691d3db71361d1a2"
+    }
+  },
+  "GLOSSARY_protected_sections": {
+    "### 1.6 Invariants": {
+      "byte_exact": true,
+      "sha256": "83aba5bec08234b376c4c67fb6ee2a40968da2154c7f094ab17e6f1c10b0dab1"
+    },
+    "### 2.12 Reason codes": {
+      "byte_exact": true,
+      "sha256": "ce7e3e0c3e64a2942e29f03779fc8e5244af5f726a40cd9afee21c176be92ce6"
+    },
+    "### 2.13 Id formats": {
+      "byte_exact": true,
+      "sha256": "73e2e68ebd95a62e9f83dd5ff6a244ece7b4422a47cbc950f884bd067af8b9d8"
+    },
+    "## 3. Tool catalogue": {
+      "byte_exact": true,
+      "sha256": "40fb452ff8f48a41bcb59f76a00023a2fdbd4e9f4b68668f97e2432db34bfa71"
+    }
+  },
+  "purpose": "Do not revive superseded non-platform rules through history labels; make retired pipe-DACL probe explicitly historical/native Linux proof open; don't turn old Windows/Python3.14.6 inventory into current Linux gate/runtime evidence.",
+  "tracked_edits_tests_imports_native_Git": 0,
+  "NEXT": "ROOT review these exact three corrections and apply v2 candidates only in the released worktree; update current HANDOFF evidence/state in same commit. No new functional run or new backend acceptance."
+}

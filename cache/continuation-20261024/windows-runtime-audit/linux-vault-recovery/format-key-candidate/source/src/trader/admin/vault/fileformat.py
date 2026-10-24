@@ -12,54 +12,38 @@ Mutable private snapshots are wiped where possible; immutable/library copies
 and arbitrary same-process introspection are outside that guarantee.
 """
 
+import base64
+import binascii
+import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from struct import Struct
-from trader.admin.vault.errors import VaultFileCorruptError, VaultFormatError
-from typing import NoReturn
+from typing import NoReturn, TypeGuard
+
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from trader.admin.vault.errors import VaultUnavailableError
-from trader.admin.vault.vaultkey import KEY_BYTES, VaultKey, VaultKeyWipedError
-from collections.abc import Callable
-from typing import NoReturn, TypeGuard
-from cryptography.exceptions import InvalidTag
-from trader.admin.vault.errors import (
-    VaultFileCorruptError,
-    VaultFormatError,
-    VaultKeyMissingError,
-    VaultKeyWrongError,
-    VaultUnavailableError,
-)
+
 from trader.admin.vault.errors import (
     InvalidNameError,
     SecretTooLargeError,
     SecretWipedError,
     VaultFileCorruptError,
+    VaultFormatError,
+    VaultKeyMissingError,
+    VaultKeyWrongError,
     VaultUnavailableError,
 )
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vault import validate_entry_name, validate_namespace
-import base64
-import binascii
-import json
-from trader.admin.vault.errors import (
-    InvalidNameError,
-    VaultFileCorruptError,
-    VaultUnavailableError,
+from trader.admin.vault.vaultkey import (
+    KEY_BYTES,
+    IntakeProblem,
+    KeyIntake,
+    VaultKey,
+    VaultKeyWipedError,
 )
-from trader.admin.vault.errors import (
-    InvalidNameError,
-    SecretTooLargeError,
-    SecretWipedError,
-    VaultFileCorruptError,
-    VaultFormatError,
-    VaultKeyMissingError,
-    VaultKeyWrongError,
-    VaultUnavailableError,
-)
-from trader.admin.vault.vaultkey import IntakeProblem, KeyIntake
-
 
 # Reviewed fileformat part.
 MAGIC = b"TRDVAULT"
@@ -1069,9 +1053,7 @@ def seal_index_file(
                 stage = "ENCODE"
                 payload = encode_index(held_index)
                 stage = "FILE_SEAL"
-                result = seal_payload(
-                    held_keys, payload, generation, written_utc_ns, nonce_source
-                )
+                result = seal_payload(held_keys, payload, generation, written_utc_ns, nonce_source)
     except Exception as error:  # noqa: BLE001 -- Rebuild only a stage-closed safe error.
         reason = _failure(stage, error)
     finally:

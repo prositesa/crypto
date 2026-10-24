@@ -669,11 +669,66 @@ def test_foreign_errors_never_escape_text_context_or_own_raw_refs(
 
 def test_only_four_functions_and_no_crypto_secret_io_clock_wire_registry() -> None:
     source = ast.parse(Path(subject.__file__).read_text(encoding="utf-8"))
-    names = ['_CodecRefusalError', '_EntryRecord', '_Redacted', '_VaultIndex', '_b64_encode', '_b64_size', '_bad_namespace', '_binary', '_canonical_size', '_capture_index', '_capture_record', '_corrupt', '_depth_ok', '_entry_from_plain', '_entry_name', '_from_plain', '_json_integer', '_namespace', '_no_number', '_operation_refusal', '_plain_index', '_record_fields', '_records', '_uint64', '_unique_pairs', 'decode_index', 'encode_index', 'make_index', 'make_record']
-    selected = [node for node in source.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
+    names = [
+        "_CodecRefusalError",
+        "_EntryRecord",
+        "_Redacted",
+        "_VaultIndex",
+        "_b64_encode",
+        "_b64_size",
+        "_bad_namespace",
+        "_binary",
+        "_canonical_size",
+        "_capture_index",
+        "_capture_record",
+        "_corrupt",
+        "_depth_ok",
+        "_entry_from_plain",
+        "_entry_name",
+        "_from_plain",
+        "_json_integer",
+        "_namespace",
+        "_no_number",
+        "_operation_refusal",
+        "_plain_index",
+        "_record_fields",
+        "_records",
+        "_uint64",
+        "_unique_pairs",
+        "decode_index",
+        "encode_index",
+        "make_index",
+        "make_record",
+    ]
+    selected = [
+        node
+        for node in source.body
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+    ]
     assert {node.name for node in selected} == set(names)
     tree = ast.Module(body=selected, type_ignores=[])
-    public = {node.name for node in tree.body if isinstance(node, ast.FunctionDef) and not node.name.startswith("_")}
+    public = {
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and not node.name.startswith("_")
+    }
     assert public == {"make_record", "make_index", "encode_index", "decode_index"}
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
-    assert not names & {"Secret", "AESGCM", "HKDF", "open_value", "seal_value", "open_payload", "seal_payload", "open", "print", "eval", "exec", "getattr", "asdict", "time", "os", "RECORD_TYPES"}
+    assert not names & {
+        "Secret",
+        "AESGCM",
+        "HKDF",
+        "open_value",
+        "seal_value",
+        "open_payload",
+        "seal_payload",
+        "open",
+        "print",
+        "eval",
+        "exec",
+        "getattr",
+        "asdict",
+        "time",
+        "os",
+        "RECORD_TYPES",
+    }

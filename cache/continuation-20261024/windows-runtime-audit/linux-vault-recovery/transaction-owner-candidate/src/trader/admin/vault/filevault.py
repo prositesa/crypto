@@ -984,6 +984,8 @@ def _prune_backups(ctx: _OwnerContext) -> None:
 
 
 def _link_current_backup(ctx: _OwnerContext, expected_generation: int) -> BackupRef:
+    # Recover the only allowed interrupted-prune member before adding another.
+    _prune_backups(ctx)
     opened, fd = _read_named(ctx, ctx.parent, "vault.tv1")
     if opened[0].generation != expected_generation:
         raise _OwnerRefusal("CORRUPT")
@@ -1084,17 +1086,6 @@ def _previous_generation(ctx: _OwnerContext) -> int | None:
     return opened[0].generation
 
 
-def _restore_source(ctx: _OwnerContext, selector: BackupSelector) -> _Opened:
-    if selector.generation is None:
-        opened, _ = _read_named(ctx, ctx.parent, "vault.tv1.prev")
-        return opened
-    name = _backup_name(selector.generation)
-    if name not in ctx.managed:
-        raise _OwnerRefusal("NOT_FOUND")
-    opened, _ = _read_named(ctx, ctx.backup, name)
-    return opened
-
-
 def _rotate_index(ctx: _OwnerContext, opened: _Opened) -> tuple[_VaultIndex, Subkeys]:
     target = ctx.config.keys.next
     if target is None:
@@ -1119,6 +1110,7 @@ def _retain_restore_source(ctx: _OwnerContext, source: _Opened, source_fd: int, 
         if not _write_named_file(ctx.backup, name, identity, ctx.config.uid):
             raise _OwnerRefusal("CORRUPT")
         return
+    _prune_backups(ctx)
     os.link(source_name, name, src_dir_fd=source_parent, dst_dir_fd=ctx.backup, follow_symlinks=False)
     opened, fd = _read_named(ctx, ctx.backup, name)
     if opened[0].generation != source[0].generation or _write_identity(os.fstat(fd)) != identity:
@@ -1306,6 +1298,53 @@ def _finish_owner(result: _OwnerResult) -> _OwnerResult:
     return result
 
 
+class _ReadResult(NamedTuple):
+    reason: str
+    value: object
+
+
+def _closed_read(config: _OwnerConfig, kind: str, name: str = "", prefix: str = "") -> _ReadResult:
+    reason, value = "STORAGE", None
+    opened = record = secret = None
+    try:
+        opened = _checked_read(config.directory, config.keys, config.uid, config.namespace)
+        if kind == "generation":
+            value = opened[0].generation
+        elif kind == "names":
+            value = tuple(sorted(item.name for item in opened[1].entries if item.name.startswith(prefix)))
+        elif kind in ("exists", "fetch"):
+            record = next((item for item in opened[1].entries if item.name == name), None)
+            if kind == "exists":
+                value = record is not None
+            elif record is None:
+                raise _OwnerRefusal("NOT_FOUND")
+            else:
+                value = open_entry_record(opened[2], config.namespace, record)
+        elif kind == "check":
+            for record in opened[1].entries:
+                secret = open_entry_record(opened[2], config.namespace, record)
+                try:
+                    pass
+                finally:
+                    secret.wipe()
+                    secret = None
+            value = VaultCheck(len(opened[1].entries))
+        else:
+            raise _OwnerRefusal("UNAVAILABLE")
+        reason = "OK"
+    except Exception as error:  # noqa: BLE001 -- No key/index/foreign exception in outward frames.
+        reason, value = _owner_reason(error), None
+    finally:
+        del config, kind, name, prefix, opened, record, secret
+    return _ReadResult(reason, value)
+
+
+def _finish_read(result: _ReadResult) -> object:
+    if result.reason != "OK":
+        _raise_owner(result.reason)
+    return result.value
+
+
 class FileVault:
     """Linux-only CORE vault. Construction captures inputs; only create initializes."""
 
@@ -1332,13 +1371,19 @@ class FileVault:
         vault = cls(directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock)
         result = _run_owner(vault._config, _Operation("create"))
         del directory, keys, expected_uid, namespace, clock
+        if result.reason != "OK":
+            del vault
         _finish_owner(result)
         return vault
 
     @classmethod
     def open(cls, directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock) -> Self:
         vault = cls(directory, keys, expected_uid=expected_uid, namespace=namespace, clock=clock)
-        _checked_read(directory, keys, expected_uid, namespace)
+        result = _closed_read(vault._config, "generation")
+        del directory, keys, expected_uid, namespace, clock
+        if result.reason != "OK":
+            del vault
+        _finish_read(result)
         return vault
 
     @property
@@ -1353,8 +1398,9 @@ class FileVault:
         return assess(config.directory, config.keys, expected_uid=config.uid, namespace=config.namespace)
 
     def generation(self) -> int:
-        config = self._config
-        return _checked_read(config.directory, config.keys, config.uid, config.namespace)[0].generation
+        result = _closed_read(self._config, "generation")
+        del self
+        return cast("int", _finish_read(result))
 
     def _read(self) -> _Opened:
         config = self._config
@@ -1367,21 +1413,19 @@ class FileVault:
         _finish_owner(result)
 
     def fetch(self, name: str) -> Secret:
-        name = validate_entry_name(name)
-        opened = self._read()
-        record = next((item for item in opened[1].entries if item.name == name), None)
-        if record is None:
-            del self, name, opened, record
-            raise SecretNotFoundError("secret not found")
-        return open_entry_record(opened[2], self.namespace, record)
+        result = _closed_read(self._config, "fetch", name=validate_entry_name(name))
+        del self, name
+        return cast("Secret", _finish_read(result))
 
     def exists(self, name: str) -> bool:
-        name = validate_entry_name(name)
-        return any(record.name == name for record in self._read()[1].entries)
+        result = _closed_read(self._config, "exists", name=validate_entry_name(name))
+        del self, name
+        return cast("bool", _finish_read(result))
 
     def names(self, prefix: str = "") -> tuple[str, ...]:
-        prefix = validate_prefix(prefix)
-        return tuple(sorted(record.name for record in self._read()[1].entries if record.name.startswith(prefix)))
+        result = _closed_read(self._config, "names", prefix=validate_prefix(prefix))
+        del self, prefix
+        return cast("tuple[str, ...]", _finish_read(result))
 
     def delete(self, name: str) -> bool:
         result = _run_owner(self._config, _Operation("delete", name=validate_entry_name(name)))
@@ -1389,11 +1433,9 @@ class FileVault:
         return _finish_owner(result).changed
 
     def check(self) -> VaultCheck:
-        opened = self._read()
-        for record in opened[1].entries:
-            value = open_entry_record(opened[2], self.namespace, record)
-            value.wipe()
-        return VaultCheck(len(opened[1].entries))
+        result = _closed_read(self._config, "check")
+        del self
+        return cast("VaultCheck", _finish_read(result))
 
     def rotate(self) -> CommitReceipt:
         result = _run_owner(self._config, _Operation("rotate"))

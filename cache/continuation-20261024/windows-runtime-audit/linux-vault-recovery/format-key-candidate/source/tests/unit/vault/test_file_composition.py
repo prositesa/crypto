@@ -12,13 +12,22 @@ from typing import Any, cast
 
 import pytest
 
-from trader.admin.vault import fileformat as subject
+from trader.admin.vault import fileformat as codec
 from trader.admin.vault import fileformat as entry
 from trader.admin.vault import fileformat as envelope
-from trader.admin.vault import fileformat as codec
-from trader.admin.vault.errors import InvalidNameError, SecretTooLargeError, SecretWipedError, VaultFileCorruptError, VaultFormatError, VaultKeyMissingError, VaultKeyWrongError, VaultUnavailableError
-from trader.admin.vault.secret import Secret
+from trader.admin.vault import fileformat as subject
+from trader.admin.vault.errors import (
+    InvalidNameError,
+    SecretTooLargeError,
+    SecretWipedError,
+    VaultFileCorruptError,
+    VaultFormatError,
+    VaultKeyMissingError,
+    VaultKeyWrongError,
+    VaultUnavailableError,
+)
 from trader.admin.vault.fileformat import Subkeys, derive
+from trader.admin.vault.secret import Secret
 from trader.admin.vault.vaultkey import VaultKey
 
 PUBLIC = b"public composition canary"
@@ -721,10 +730,37 @@ def test_native_inputs_refuse_donated_protocols_before_nonce() -> None:
 
 def test_only_four_wrappers_no_crypto_io_clock_plaintext_copy_or_consume() -> None:
     source = ast.parse(Path(subject.__file__).read_text(encoding="utf-8"))
-    names = ['_failure', '_held_index', '_held_keys', '_name_refusal', '_refuse', 'open_entry_record', 'open_index_file', 'seal_entry_record', 'seal_index_file']
-    selected = [node for node in source.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
+    names = [
+        "_failure",
+        "_held_index",
+        "_held_keys",
+        "_name_refusal",
+        "_refuse",
+        "open_entry_record",
+        "open_index_file",
+        "seal_entry_record",
+        "seal_index_file",
+    ]
+    selected = [
+        node
+        for node in source.body
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+    ]
     assert {node.name for node in selected} == set(names)
     tree = ast.Module(body=selected, type_ignores=[])
-    assert {node.name for node in tree.body if isinstance(node, ast.FunctionDef) and not node.name.startswith("_")} == {"seal_index_file", "open_index_file", "seal_entry_record", "open_entry_record"}
-    assert not any(isinstance(node, ast.Attribute) and node.attr in {"reveal", "wipe", "view", "encrypt", "decrypt"} for node in ast.walk(tree))
-    assert not any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {"Secret", "bytearray", "AESGCM", "HKDF", "open", "print"} for node in ast.walk(tree))
+    assert {
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and not node.name.startswith("_")
+    } == {"seal_index_file", "open_index_file", "seal_entry_record", "open_entry_record"}
+    assert not any(
+        isinstance(node, ast.Attribute)
+        and node.attr in {"reveal", "wipe", "view", "encrypt", "decrypt"}
+        for node in ast.walk(tree)
+    )
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"Secret", "bytearray", "AESGCM", "HKDF", "open", "print"}
+        for node in ast.walk(tree)
+    )

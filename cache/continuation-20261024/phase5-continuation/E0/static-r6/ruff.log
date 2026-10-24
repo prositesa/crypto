@@ -1,0 +1,10 @@
+complex-structure: `signing_findings` is too complex (13 > 12)
+   --> tests\architecture\rules\exec_static.py:439:5
+    |
+439 | def signing_findings(tree: ast.Module, label: str) -> list[Violation]:
+    |     ^^^^^^^^^^^^^^^^
+440 |     """Raw signing/header-construction findings; no legacy exception is applied here."""
+441 |     resolver = Resolver(tree)
+    |
+
+Found 1 error.

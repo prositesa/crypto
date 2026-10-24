@@ -1,0 +1,65 @@
+{
+  "status": "RED_STATIC_REPAIR_REQUIRED",
+  "before": {
+    "tests/architecture/rules/exec_static.py": "d30ae2bec6a70d46d33305197bbb4891f3119f89bd97c1b9957ca4e47a90ab70",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842"
+  },
+  "after": {
+    "tests/architecture/rules/exec_static.py": "d30ae2bec6a70d46d33305197bbb4891f3119f89bd97c1b9957ca4e47a90ab70",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842"
+  },
+  "source_unchanged": true,
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 1,
+      "duration_ms": 226,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r6\\ruff.log",
+      "sha256": "705414a9cb82c757c560c54ca3acae91da1fbe651903b12d6cae58f40ee56441"
+    },
+    {
+      "label": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "duration_ms": 206,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r6\\format.log",
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r6\\mypy-cache",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "duration_ms": 5426,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r6\\mypy.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "no_pytest_or_native_or_git": true
+}

@@ -21,6 +21,8 @@ if len(sys.argv) > 2 and sys.argv[2] == '--without-frozen-tripwire':
 if len(sys.argv) > 2 and sys.argv[2] == '--exec-only':
     PATHS = tuple(name for name in PATHS if name in {
         'tests/architecture/rules/exec_static.py', 'tests/architecture/test_exec_static.py'})
+if len(sys.argv) > 2 and sys.argv[2] == '--exec-rule-only':
+    PATHS = ('tests/architecture/rules/exec_static.py',)
 
 
 def pins() -> dict[str, str]:

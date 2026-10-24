@@ -165,7 +165,32 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
-- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 public boundary repair CLAIM BEFORE EDIT.
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 ChatGPT (codex_cli) SLICE 1 DELIVERED,
+  DRAFT PR #13 on kimi/p6-chatgpt-provider (ee60b0f18 + merge fa7a74b8e over the post-PR4 main;
+  the only overlap was test_tripwires.py, resolved keeping BOTH the Kraken and the brain rows).
+  CODEX_SPEC pins only evidenced facts: the captured production exec flag set (O2 case4), version
+  0.162.1 (case5), the signed-in status line "Logged in using ChatGPT" on stderr (case1), login
+  argv --device-auth from the ai-tools runbook (DOC); everything uncaptured fails CLOSED: empty
+  login_url_hosts (the B13 auth.openai.com grant row is NOT added, no host literal kept in src),
+  never-matching code_regex, uncaptured texts classify CLI_ERROR never a guessed QUOTA/sign-out.
+  brain_cli gained the codex JSONL parser (item-type lockdown: only agent_message/reasoning/error
+  may appear; any other item, known or not, breaches even on item.started) and the login-status
+  parser. providers/chatgpt/prep.py: lstat-only CODEX_HOME 0700 / auth.json 0600|0400 assertions,
+  MAX_PARALLEL=1, nothing opened. tests/architecture/rules/scope_brain.py created with the ONE
+  package row the plan assigns B13 (B6's supervisor/claude/gemini rows and its 3 grant rows stay
+  B6's); tripwires wired, KR included in the brain table's earlier-grants base. Focused checks on
+  the merged tree: 2238 brain+tripwire cases PASS, zero failures; ruff and strict mypy clean on
+  the changed files. Pre-existing main-only Windows failures unrelated to this slice were verified
+  on a pristine origin/main worktree: trader.store fcntl absence, the section-6 layout tmp-dir
+  quirk, test_venue_static _REST_HOST, IMP-3 pywintypes. NOT done (explicit): the codex fixture
+  corpus, CAPTURED S01/S02/S10/S11, the captured quota-string mutation, EARLY_BRAIN_GRANTS rows,
+  the AR-B-11-SPAWN/SCOPE-PROVCRED registration of prep.py (B6 debt), the Linux gate (queued
+  behind the H4 slots) and any phase acceptance. BLOCKED on the user: router-write permission for
+  the ready capture scripts .cache/brain-design/capture-kit/codex/codex-run1b.sh, codex-runB.sh,
+  codex-runC.sh. NEXT (same claim): independent review of this slice, then the corpus when the
+  captures land; the verify-20261023 facts stay open for whoever is free.
+
+
   Exclusive PR9 paths: src/trader/admin/ctl/risk_wiring.py,
   tests/unit/ctl/test_risk_command.py, tests/unit/ctl/risk_support.py. Original public
   checkEXIT4 ValueError remains unresolved; diagnostic actual MarketRestError confirms a

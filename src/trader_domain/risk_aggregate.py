@@ -91,7 +91,7 @@ from trader_domain.risk_limits import (
     venue_switch_key,
 )
 from trader_domain.risk_money import MONEY_QUANTUM
-from trader_domain.risk_state import NavLedger, StateError
+from trader_domain.risk_state import NavLedger, Rational, StateError
 from trader_domain.settlement import (
     BasisReading,
     FxRole,
@@ -118,6 +118,7 @@ __all__ = [
     "FastUse",
     "VenueLedgers",
     "VenueStanding",
+    "activate_settlement_venue",
     "activate_venue",
     "aggregate_equity",
     "aggregate_refusals",
@@ -909,6 +910,43 @@ def activate_venue(aggregate: NavLedger | None, *, equity: Decimal) -> VenueLedg
     if aggregate is None:
         return VenueLedgers(venue, NavLedger.start(amount))
     return VenueLedgers(venue, _ledger(aggregate, "the aggregate").flow(amount))
+
+
+def activate_settlement_venue(
+    aggregate: NavLedger | None,
+    *,
+    rows: SettlementPool,
+    quote: SettlementQuote | None,
+    p_last: Decimal | None,
+    now_ms: int,
+    limits: SettlementLimits,
+) -> VenueLedgers:
+    """KR12 financial activation projection; configuration owns the native state slot.
+
+    Original component facts determine USD venue capital, adverse aggregate reference and
+    p_last/par aggregate NAV units. This pure operation grants no activation/admission right
+    and creates no repository slot. Existing same-unit activation/flow/removal stay unchanged.
+    """
+    rows = SettlementPool.model_validate(rows.model_dump())
+    venue_usd = min(rows.collateral_value, rows.margin_equity)
+    reference = pool_equity_agg(rows, quote, p_last, now_ms, limits)
+    last = quote.usdt_usd if quote is not None and quote_is_fresh(quote, now_ms, limits) else p_last
+    units = pool_equity_last(rows, last)
+    if min(venue_usd, reference, units) <= 0:
+        raise AggregateError("settlement activation has positive original capital in both units")
+    venue = NavLedger.start(venue_usd)
+    if aggregate is not None:
+        whole = _ledger(aggregate, "the aggregate").flow(units, reference_delta=reference)
+    else:
+        whole = NavLedger(
+            equity=units,
+            reference_capital=reference,
+            units=Rational.of(units),
+            nav=Rational.of(1),
+            hwm_nav=Rational.of(1),
+            hwm_closed_nav=Rational.of(1),
+        )
+    return VenueLedgers(venue, whole)
 
 
 def remove_venue(aggregate: NavLedger, *, venue: NavLedger) -> NavLedger | None:

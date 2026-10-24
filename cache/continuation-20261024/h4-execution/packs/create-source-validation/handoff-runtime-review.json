@@ -1,0 +1,83 @@
+{
+  "H4_mutation_credit": 0,
+  "absence_backup_and_recovery_verified": true,
+  "active_journal_absent": true,
+  "bundle_sha256": "f4d6b01ed4c98f081f8f94b06baa66177091e42e34918f0a87f2594a25153d00",
+  "candidate_empty_module_AST_sha256": "ad2e13b69c4fc1fda46413f740f426fc1793cfc6d6da8d226ba619f1aef48be7",
+  "catalogue_sha256": "7bf65110643806b023f68e9971fd01bf084ebc1f49a777254aea08b1f98d6598",
+  "distinct_test_nodes": 1,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "issues": [],
+  "limits": [
+    "Harmless harness validation only; four real MV0 mutation spellings remain unexecuted by this run.",
+    "Source-only wrong-pin refusal is separate root evidence; this receipt makes no additional negative runtime claim.",
+    "No tests, imports, Docker or mutants executed by reviewer."
+  ],
+  "locks": {
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+  },
+  "native_scanner_scope": "Actual native SRC_CODE equals the full 304-file pristine Python src inventory; candidate adds exactly scratch_mv0.py (305), restored returns to identical 304 membership/hash. Scanner/test/helper module origins all match frozen /work files.",
+  "phases": [
+    {
+      "cases": 1,
+      "created": false,
+      "native_SRC_CODE_count": 304,
+      "native_SRC_CODE_sha256": "3724c8a2b3dc932d3c8b24126417b0993d5283ad8bbba0a416a0bb3820bbebba",
+      "passed": 1,
+      "phase": "baseline",
+      "pid": 17
+    },
+    {
+      "cases": 1,
+      "created": true,
+      "native_SRC_CODE_count": 305,
+      "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+      "passed": 1,
+      "phase": "harmless-created",
+      "pid": 19
+    },
+    {
+      "cases": 1,
+      "created": false,
+      "native_SRC_CODE_count": 304,
+      "native_SRC_CODE_sha256": "3724c8a2b3dc932d3c8b24126417b0993d5283ad8bbba0a416a0bb3820bbebba",
+      "passed": 1,
+      "phase": "restored",
+      "pid": 21
+    }
+  ],
+  "raw_sha256": {
+    ".cache/continuation-20261024/h4-execution/harness-create-proposal/control-harmless-comment.json": "7bf65110643806b023f68e9971fd01bf084ebc1f49a777254aea08b1f98d6598",
+    ".cache/continuation-20261024/h4-execution/launchers/CREATE-SOURCE-HARMLESS-VALIDATION-result.json": "1062705e5b23b01b43b224af598c557e0878c460ea27380be3df97dc09012ccc",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/backups/933bde11fb46350413fb035722c56a0cfe3656aa184ff4658154ffad379a0208.absence.json": "933bde11fb46350413fb035722c56a0cfe3656aa184ff4658154ffad379a0208",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/baseline-9b747242c9ecf4ff6e11825d.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/baseline-9b747242c9ecf4ff6e11825d.imports.json": "aa6937fa0a201d070ac7fe5a2d1c8a3cb39acfc0d45540f986298020eed8437a",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/baseline-9b747242c9ecf4ff6e11825d.log": "1b5f374d72095f143b874cb0dcca38a170c50c6bfd6d9ba5d74c6f8fa22f1b01",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/baseline-9b747242c9ecf4ff6e11825d.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/baseline-9b747242c9ecf4ff6e11825d.xml": "a1146bc341bd6f5edbf4a9e6bd75864bcea8d827c7cc8119e7ff98b40de45f45",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/host-request.json": "0fbb7a2cd5d07e335cb867f46c94652a7c33f544f34a983b0f6c5641d7e8c4a2",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/host-result.json": "1908fa5c6d6ba752736c4f9fec9a96edfd893a95e17de7ed373cf653d2b0a6b1",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/results.json": "a0ea7695b181efa38eade17d06abf1ed32fe54e2a5b7a2eb2b6694507b3e7f52",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570-restored.imports.json": "b218c2753d45cf0e9736146d67875fada76776316281b8eb4f577ec7e1982f7c",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570-restored.log": "da155da2f64b8083867fdd709eb7be571f483b8dcfd60c35e7e2bd998567120a",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570-restored.xml": "cf5bd1da04d8df2c44ad9603a473cf67bea20e5685030b9bf34c9f1c487750f8",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570.imports.json": "710b736d9efae7ef6489ce75199ae403db6cb0a7f3320778ec441b10484e2817",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570.log": "9d4474c1854330fc4444795c311f0e51551c123f8d28e9b45daa4f405550c218",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570.recovery.json": "1abadf2c2c93ebf07992269a102d631858a4625de76ceb3c0e30f633d08f9b08",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570.request.json": "3b0fe9e4af24d8c966d246aa41e51e79827eea9a8e4e0faf0c1cfe832fde39e9",
+    ".cache/continuation-20261024/h4-execution/runs/CREATE-SOURCE-HARMLESS-VALIDATION/row-CREATE-VALIDATION-HARMLESS-COMMENT-806f39d96570.xml": "b53df5947b7589aa3aabd31edc62956495b0f3a8d78f0e5d4811bcb3000105ca",
+    ".cache/continuation-20261024/linux-archives/P4-H4-041-BOUNDARY/manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+  },
+  "result": "1 fresh baseline PASS + harmless comment SURVIVED + 1 fresh restored PASS",
+  "scratch_module_import_claim": false,
+  "source_and_private_full_inventory_exact": true,
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "status": "CLOSED_INDEPENDENT_NATIVE_CREATE_HARMLESS_CONTROL_REVIEW",
+  "test_executions": 3
+}

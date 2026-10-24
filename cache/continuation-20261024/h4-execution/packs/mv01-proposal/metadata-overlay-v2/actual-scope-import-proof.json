@@ -1,0 +1,223 @@
+{
+  "H4_credit": 0,
+  "frozen_test_direct_import": {
+    "line": 28,
+    "path": "tests/unit/boundary/test_scope_mv_rule.py",
+    "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a",
+    "source": "from tests.architecture.rules.scope import (\n    LATER_PHASE_CLASSES,\n    VENUE_READ_GROUPS,\n    VENUE_READS,\n    scan_scope_law,\n    venue_path_denied,\n)"
+  },
+  "native_configure_before_module_proof": false,
+  "native_final_loaded_module_and_before_after_file_hashes": true,
+  "native_runs": 0,
+  "next": "Root per-row exact proof qualification if sufficient; do not repeat baseline/trials already proving this actual module behavior.",
+  "original_kind_history_retained": "source_text, unchanged; stronger python_module designation remains proposal-only metadata overlay.",
+  "raw_results_or_catalogue_changed": false,
+  "reruns_proposed": 0,
+  "results": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\results.json",
+    "sha256": "fe2df615bfcbc3183af5dc6cd1691b261b057f247e81046360f869fbe6654fda"
+  },
+  "rows": [
+    {
+      "cause": "The exact frozen native test imports scan_scope_law/VENUE_READS from this module, then actual call-phase assertions fail for missing Bybit hosts or admitted trade/order. Target byte hash is exact both before/after child, and loaded module.__file__/hash match sealed candidate in final real sys.modules proof.",
+      "id": "H4-MV0-M0-5",
+      "recommendation": "Root may explicitly qualify actual import/file proof from saved native evidence without replay. This is not a claimed configure-time module import or automatic new credit.",
+      "stages": [
+        {
+          "actual_native_test_module": {
+            "path": "/work/tests/unit/boundary/test_scope_mv_rule.py",
+            "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a"
+          },
+          "call_assertion_failures": [],
+          "module_at_configure": null,
+          "module_at_configure_note": "Source-text target imports at test collection after pytest_configure; before module-origin evidence is genuinely absent, not fabricated.",
+          "module_at_session_finish": {
+            "path": "/work/tests/architecture/rules/scope.py",
+            "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+          },
+          "pid": 79,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-85941f6c3dcba80301e0e33d.imports.json",
+            "sha256": "8d35587f8d025079af8c651fe1b1412b3011f34314e5b3facb9904b723ffee5c"
+          },
+          "stage": "baseline",
+          "target_file_after_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "target_file_before_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-85941f6c3dcba80301e0e33d.xml",
+            "sha256": "825b5da6213900c1d2b03770bc7ce0e8253424891e2dce5cb77b89d13a9a8ff1"
+          }
+        },
+        {
+          "actual_native_test_module": {
+            "path": "/work/tests/unit/boundary/test_scope_mv_rule.py",
+            "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a"
+          },
+          "call_assertion_failures": [
+            {
+              "exception_type": "AssertionError",
+              "message": "assert set() == {'SCOPE-URL'}\n  \n  Extra items in the right set:\n  'SCOPE-URL'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-URL',\n  - }",
+              "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]",
+              "when": "call"
+            },
+            {
+              "exception_type": "AssertionError",
+              "message": "assert set() == {'SCOPE-URL'}\n  \n  Extra items in the right set:\n  'SCOPE-URL'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-URL',\n  - }",
+              "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]",
+              "when": "call"
+            }
+          ],
+          "module_at_configure": null,
+          "module_at_configure_note": "Source-text target imports at test collection after pytest_configure; before module-origin evidence is genuinely absent, not fabricated.",
+          "module_at_session_finish": {
+            "path": "/work/tests/architecture/rules/scope.py",
+            "sha256": "a60247f3f77f7cc6517b7febe080fc5d2bda3f0927797cb88a4f900b6f16e034"
+          },
+          "pid": 169,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.imports.json",
+            "sha256": "1e992645cc2f0c39df2b17bd5c9656e631d01067fba1e23d646c7efaf884ff52"
+          },
+          "stage": "mutant",
+          "target_file_after_hash": "a60247f3f77f7cc6517b7febe080fc5d2bda3f0927797cb88a4f900b6f16e034",
+          "target_file_before_hash": "a60247f3f77f7cc6517b7febe080fc5d2bda3f0927797cb88a4f900b6f16e034",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57.xml",
+            "sha256": "de657b2ba0441eb9818fd8dcb9e1c20e653c3045b6742cc28e37263f799b6b6c"
+          }
+        },
+        {
+          "actual_native_test_module": {
+            "path": "/work/tests/unit/boundary/test_scope_mv_rule.py",
+            "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a"
+          },
+          "call_assertion_failures": [],
+          "module_at_configure": null,
+          "module_at_configure_note": "Source-text target imports at test collection after pytest_configure; before module-origin evidence is genuinely absent, not fabricated.",
+          "module_at_session_finish": {
+            "path": "/work/tests/architecture/rules/scope.py",
+            "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+          },
+          "pid": 176,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57-restored.imports.json",
+            "sha256": "a00f401520e9303d3400226bb9558c5b25eaff106c1a0ea2f2e2cb0c31887945"
+          },
+          "stage": "restored",
+          "target_file_after_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "target_file_before_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-5-867281bc0d57-restored.xml",
+            "sha256": "e708032bb16083a236b1fce37a916da38d911cc6176c4fde11dcf525316d74ae"
+          }
+        }
+      ],
+      "target_path": "tests/architecture/rules/scope.py"
+    },
+    {
+      "cause": "The exact frozen native test imports scan_scope_law/VENUE_READS from this module, then actual call-phase assertions fail for missing Bybit hosts or admitted trade/order. Target byte hash is exact both before/after child, and loaded module.__file__/hash match sealed candidate in final real sys.modules proof.",
+      "id": "H4-MV0-M0-6",
+      "recommendation": "Root may explicitly qualify actual import/file proof from saved native evidence without replay. This is not a claimed configure-time module import or automatic new credit.",
+      "stages": [
+        {
+          "actual_native_test_module": {
+            "path": "/work/tests/unit/boundary/test_scope_mv_rule.py",
+            "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a"
+          },
+          "call_assertion_failures": [],
+          "module_at_configure": null,
+          "module_at_configure_note": "Source-text target imports at test collection after pytest_configure; before module-origin evidence is genuinely absent, not fabricated.",
+          "module_at_session_finish": {
+            "path": "/work/tests/architecture/rules/scope.py",
+            "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+          },
+          "pid": 35,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-5640f11b76e55dd9b20155f2.imports.json",
+            "sha256": "281b0651f0ca5e9a6125c11b3001e67951ba32a5f104019af65425565cd07be8"
+          },
+          "stage": "baseline",
+          "target_file_after_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "target_file_before_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\baseline-5640f11b76e55dd9b20155f2.xml",
+            "sha256": "88d5d3255d4a3118f67a0475054b6e9349dcdd2d5c151fcdf1973023db85bab9"
+          }
+        },
+        {
+          "actual_native_test_module": {
+            "path": "/work/tests/unit/boundary/test_scope_mv_rule.py",
+            "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a"
+          },
+          "call_assertion_failures": [
+            {
+              "exception_type": "AssertionError",
+              "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+              "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]",
+              "when": "call"
+            },
+            {
+              "exception_type": "AssertionError",
+              "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+              "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]",
+              "when": "call"
+            },
+            {
+              "exception_type": "AssertionError",
+              "message": "assert {'': frozenset({'position/list', 'user/query-api', 'account/fee-rate', 'account/info', 'announcements/index', 'system/status', 'account/wallet-balance'}), 'api/': frozenset({'trade/fills', 'trade/orders-history', 'trade/orders-algo-pending', 'account/config', 'trade/order', 'system/status', 'account/balance', 'account/trade-fee', 'asset/balances', 'trade/orders-pending', 'account/positions'}), 'ws/': frozenset({'business'})} == {'': {'position/list', 'user/query-api', 'account/fee-rate', 'account/info', 'announcements/index', 'system/status', 'account/wallet-balance'}, 'api/': {'trade/fills', 'trade/orders-history', 'trade/orders-algo-pending', 'account/config', 'account/trade-fee', 'system/status', 'account/balance', 'asset/balances', 'trade/orders-pending', 'account/positions'}, 'ws/': {'business'}}\n  \n  Common items:\n  {'': frozenset({'account/fee-rate',\n                  'account/info',\n                  'account/wallet-balance',\n                  'announcements/index',\n                  'position/list',\n                  'system/status',\n                  'user/query-api'}),\n   'ws/': frozenset({'business'})}\n  Differing items:\n  {'api/': frozenset({'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...})} != {'api/': {'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...}}\n  \n  Full diff:\n    {\n  -     '': {\n  +     '': frozenset({\n            'account/fee-rate',\n            'account/info',\n            'account/wallet-balance',\n            'announcements/index',\n            'position/list',\n            'system/status',\n            'user/query-api',\n  -     },\n  +     }),\n  ?      +\n  -     'api/': {\n  +     'api/': frozenset({\n            'account/balance',\n            'account/config',\n            'account/positions',\n            'account/trade-fee',\n            'asset/balances',\n            'system/status',\n            'trade/fills',\n  +         'trade/order',\n            'trade/orders-algo-pending',\n            'trade/orders-history',\n            'trade/orders-pending',\n  -     },\n  +     }),\n  ?      +\n  -     'ws/': {\n  +     'ws/': frozenset({\n            'business',\n  -     },\n  +     }),\n  ?      +\n    }",
+              "nodeid": "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+              "when": "call"
+            }
+          ],
+          "module_at_configure": null,
+          "module_at_configure_note": "Source-text target imports at test collection after pytest_configure; before module-origin evidence is genuinely absent, not fabricated.",
+          "module_at_session_finish": {
+            "path": "/work/tests/architecture/rules/scope.py",
+            "sha256": "1808f73c932a1f194118982c7330dde3c11541f79f6ea9e798a1a2227dab0432"
+          },
+          "pid": 183,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.imports.json",
+            "sha256": "c50d565c2d17c18e94fe475a51c23230ce7381bf12567ccc4ce87b7f85620341"
+          },
+          "stage": "mutant",
+          "target_file_after_hash": "1808f73c932a1f194118982c7330dde3c11541f79f6ea9e798a1a2227dab0432",
+          "target_file_before_hash": "1808f73c932a1f194118982c7330dde3c11541f79f6ea9e798a1a2227dab0432",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec.xml",
+            "sha256": "dbddbb064d779808e202d335bced9b6692acc4b4e2768cbedc8abaed6ecb543d"
+          }
+        },
+        {
+          "actual_native_test_module": {
+            "path": "/work/tests/unit/boundary/test_scope_mv_rule.py",
+            "sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a"
+          },
+          "call_assertion_failures": [],
+          "module_at_configure": null,
+          "module_at_configure_note": "Source-text target imports at test collection after pytest_configure; before module-origin evidence is genuinely absent, not fabricated.",
+          "module_at_session_finish": {
+            "path": "/work/tests/architecture/rules/scope.py",
+            "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+          },
+          "pid": 225,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec-restored.imports.json",
+            "sha256": "0e05e9aff63fa8f6f62a8480c5986118d80aef55c88962c6811b90edf60ab372"
+          },
+          "stage": "restored",
+          "target_file_after_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "target_file_before_hash": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\MV01-12-CEF\\row-H4-MV0-M0-6-94d146eef9ec-restored.xml",
+            "sha256": "3ff91866ab57a247884debfb0119240913f6eeab4182ca1e7d9d820574fbed56"
+          }
+        }
+      ],
+      "target_path": "tests/architecture/rules/scope.py"
+    }
+  ],
+  "run": "MV01-12-CEF",
+  "scope": "Only two helper-module declarations; full independent twelve-row primary audit belongs to handoff_audit.",
+  "status": "BOUNDED_ACTUAL_SCOPE_IMPORT_HASH_PROOF_PRESENT_NO_REPLAY_PROPOSED"
+}

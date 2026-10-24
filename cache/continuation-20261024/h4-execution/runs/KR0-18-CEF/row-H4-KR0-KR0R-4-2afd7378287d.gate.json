@@ -1,0 +1,56 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 37
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers/%2e%2e/transfer]",
+   "kind": "failed",
+   "fingerprint": "74f116d47fda647a46a5439d24084aec01984c67773a39d9a8fc0d2e3dd0f7ed",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v3/tickers/%2e%2e/transfer')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers/%2E%2E/transfer]",
+   "kind": "failed",
+   "fingerprint": "c296a205eb6c6e30b3d44936a9702ca2c2db92548194d372c9ebb5d4330eedf1",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v3/tickers/%2E%2E/transfer')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer]",
+   "kind": "failed",
+   "fingerprint": "078fffec6095078f682e937f34a89a623982b6bb800f91a72ce9a3ae86048e20",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group",
+   "kind": "failed",
+   "fingerprint": "d701a17a269f47279ca22e21d75309d8b65ba319fbee7526dfa3dbf2c9214d91",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v3/tickers/a%')",
+    "E       Failing test case: test_a_segment_with_any_other_character_is_denied_even_under_a_read_group(",
+    "E           # The test always failed when commented parts were varied together.",
+    "E           group='tickers',  # or any other generated value",
+    "E           head='a',  # or any other generated value",
+    "E           odd='%',  # or any other generated value",
+    "E           tail='',  # or any other generated value",
+    "E       )",
+    "E",
+    "E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAgWEAQQBBAA==') as a decorator on your test function"
+   ]
+  }
+ ],
+ "skips": {}
+}

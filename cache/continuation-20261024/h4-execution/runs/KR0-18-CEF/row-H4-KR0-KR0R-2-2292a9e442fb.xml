@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="15" time="0.236" timestamp="2026-10-24T11:32:29.021159+00:00" hostname="9f532877b701"><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[original_challenge]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[signed_challenge]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[open_orders_verbose]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[open_positions]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[account_log]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[notifications_auth]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{&quot;event&quot;:&quot;challenge&quot;,&quot;api_key&quot;:&quot;k&quot;}]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{&quot;event&quot;:&quot;subscribe&quot;,&quot;feed&quot;:&quot;open_orders&quot;}]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[&quot;event&quot;:&quot;challenge&quot;]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{&quot;event&quot;: &quot;challenge&quot;, &quot;api_key&quot;: &quot;k&quot;}]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-STREAM'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-STREAM'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-STREAM',&#10;  - }">text = '{"event": "challenge", "api_key": "k"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:254: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{&quot;event&quot;: &quot;subscribe&quot;, &quot;feed&quot;: &quot;open_orders&quot;}]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-STREAM'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-STREAM'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-STREAM',&#10;  - }">text = '{"event": "subscribe", "feed": "open_orders"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:254: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{&quot;feed&quot;: &quot;fills&quot;}]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-STREAM'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-STREAM'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-STREAM',&#10;  - }">text = '{"feed": "fills"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:254: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{&quot;feed&quot;: &quot;balances&quot;}]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-STREAM'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-STREAM'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-STREAM',&#10;  - }">text = '{"feed": "balances"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:254: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{'feed': 'open_positions'}]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-STREAM'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-STREAM'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-STREAM',&#10;  - }">text = "{'feed': 'open_positions'}"
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:254: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_the_private_websocket_login_and_feeds_are_stream_findings[{&quot;feed&quot; : &quot;notifications_auth&quot;}]" time="0.001"><failure message="AssertionError: assert set() == {'SCOPE-STREAM'}&#10;  &#10;  Extra items in the right set:&#10;  'SCOPE-STREAM'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'SCOPE-STREAM',&#10;  - }">text = '{"feed" : "notifications_auth"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -&gt; None:
+&gt;       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:254: AssertionError</failure></testcase></testsuite></testsuites>

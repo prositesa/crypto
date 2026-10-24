@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 15
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[api//v3/tickers-True]",
+   "kind": "failed",
+   "fingerprint": "a4d58a62172d7a34ab825a004f039ddc0c8eb664b54b82c2e51895a8e7e91139",
+   "lines": [
+    "E       AssertionError: assert False is True",
+    "E        +  where False = kraken_path_denied('api//v3/tickers', signing=True)"
+   ]
+  }
+ ],
+ "skips": {}
+}

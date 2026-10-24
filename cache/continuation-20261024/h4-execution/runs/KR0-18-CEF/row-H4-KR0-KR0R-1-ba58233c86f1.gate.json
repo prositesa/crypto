@@ -1,0 +1,62 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[frame.original_challenge = c\\n]",
+   "kind": "failed",
+   "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad",
+   "lines": [
+    "E       AssertionError: assert set() == {'SCOPE-STREAM'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'SCOPE-STREAM'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'SCOPE-STREAM',",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[def sign(signed_challenge: str) -> str: ...\\n]",
+   "kind": "failed",
+   "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad",
+   "lines": [
+    "E       AssertionError: assert set() == {'SCOPE-STREAM'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'SCOPE-STREAM'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'SCOPE-STREAM',",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[originalChallenge = 1\\n]",
+   "kind": "failed",
+   "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad",
+   "lines": [
+    "E       AssertionError: assert set() == {'SCOPE-STREAM'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'SCOPE-STREAM'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'SCOPE-STREAM',",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

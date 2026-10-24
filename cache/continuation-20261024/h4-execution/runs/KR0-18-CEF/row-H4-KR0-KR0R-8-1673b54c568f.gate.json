@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files",
+   "kind": "failed",
+   "fingerprint": "99a1fda98885331897ec368b21c0520f169efa507c202f7062c0520bc1f2cec3",
+   "lines": [
+    "E       AssertionError: assert ('risk_*.py', 'venue*.py', 'coin_map.py', 'two_leg.py', 'xv.py') == ('risk_*.py', 'venue*.py', 'coin_map.py', 'two_leg.py', 'settlement.py', 'xv.py')",
+    "E",
+    "E         At index 4 diff: 'xv.py' != 'settlement.py'",
+    "E         Right contains one more item: 'xv.py'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               'risk_*.py',",
+    "E               'venue*.py',",
+    "E               'coin_map.py',",
+    "E               'two_leg.py',",
+    "E         -     'settlement.py',",
+    "E               'xv.py',",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

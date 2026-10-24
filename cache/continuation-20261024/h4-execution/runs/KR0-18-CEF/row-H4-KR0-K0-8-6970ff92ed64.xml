@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="96" time="1.377" timestamp="2026-10-24T11:32:21.463544+00:00" hostname="9f532877b701"><properties><property name="hypothesis-statistics-tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing" value="dGVzdHMvdW5pdC9ib3VuZGFyeS90ZXN0X3Njb3BlX2tyX3J1bGUucHk6OnRlc3RfZXZlcnlfdmVyc2lvbl90aGVfdGFibGVzX2RvX25vdF9uYW1lX2FkbWl0c19ub3RoaW5nOgoKICAtIGR1cmluZyBnZW5lcmF0ZSBwaGFzZSAoMC4xMSBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiA3LTI4IG1zLCBvZiB3aGljaCB+IDAtMiBtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gMCBwYXNzaW5nLCAxMCBmYWlsaW5nLCBhbmQgMCBpbnZhbGlkIHRlc3QgY2FzZXMKICAgIC0gRm91bmQgMSBkaXN0aW5jdCBlcnJvciBpbiB0aGlzIHBoYXNlCgogIC0gZHVyaW5nIHNocmluayBwaGFzZSAoMC4wMSBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiA4bXMsIG9mIHdoaWNoIDwgMW1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAwIHBhc3NpbmcsIDEgZmFpbGluZywgYW5kIDAgaW52YWxpZCB0ZXN0IGNhc2VzCiAgICAtIFRyaWVkIDEgc2hyaW5rcyBvZiB3aGljaCAwIHdlcmUgc3VjY2Vzc2Z1bAoKICAtIGR1cmluZyBleHBsYWluIHBoYXNlICgwLjg1IHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDctOSBtcywgb2Ygd2hpY2ggfiAwLTEgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDEgcGFzc2luZywgOTMgZmFpbGluZywgYW5kIDAgaW52YWxpZCB0ZXN0IGNhc2VzCgogIC0gU3RvcHBlZCBiZWNhdXNlIG5vdGhpbmcgbGVmdCB0byBkbw==" /></properties><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/history/v3]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v1/]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/charts/v1]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/sendorder]" time="0.000"><failure message="AssertionError: assert False&#10; +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')">path = '/derivatives/api/v4/sendorder'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -&gt; None:
+&gt;       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/tickers]" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = kraken_path_denied('/derivatives/api/v4/tickers')">path = '/derivatives/api/v4/tickers'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -&gt; None:
+&gt;       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/tickers')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/accounts]" time="0.000"><failure message="AssertionError: assert False&#10; +  where False = kraken_path_denied('/derivatives/api/v4/accounts')">path = '/derivatives/api/v4/accounts'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -&gt; None:
+&gt;       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/accounts')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v2/tickers]" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = kraken_path_denied('/derivatives/api/v2/tickers')">path = '/derivatives/api/v2/tickers'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -&gt; None:
+&gt;       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v2/tickers')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/history/v2/account-log]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/charts/v2/trade]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v2/api-keys/v3/check]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v1/api-keys/v3/create]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v1/api-keys/v3/check/extra]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v1/api-keys]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers/../sendorder]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/./tickers/../../v3/transfer]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/charts/v1/../../history/v3/account-log]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/accounts-extra]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/accounts/extra]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/openpositions/close]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers-batch]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/history/v3/account-log-csv]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/history/v3/marketplace]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/self-trade-strategy]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers%2F..%2Ftransfer]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers/%2e%2e/transfer]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers/%2E%2E/transfer]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers;/../transfer]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers\\..\\transfer]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v3/tickers/:x/../../transfer]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[derivatives//api/v3/transfer]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[derivatives/api//v3/transfer]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives//api//v3/tickers]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[api//history/v3/executions]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/funding/v1/withdrawals]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/0/funding/v1/addresses]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/funding/v2/deposit/addresses]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/funding/v1]" time="0.000" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_version_the_tables_do_not_name_admits_nothing" time="1.004"><failure message="AssertionError: assert False&#10; +  where False = kraken_path_denied('/derivatives/api/v0/a')&#10;Failing test case: test_every_version_the_tables_do_not_name_admits_nothing(&#10;    version=0,&#10;    name='a',  # or any other generated value&#10;)&#10;Explanation:&#10;    These lines were always and only run by failing test cases:&#10;        /work/tests/architecture/rules/scope.py:452&#10;&#10;You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAgWEA') as a decorator on your test function">@given(version=st.integers(min_value=0, max_value=99), name=_NAME)
+&gt;   def test_every_version_the_tables_do_not_name_admits_nothing(version: int, name: str) -&gt; None:
+                   ^^^
+
+tests/unit/boundary/test_scope_kr_rule.py:370: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = 0, name = 'a'
+
+    @given(version=st.integers(min_value=0, max_value=99), name=_NAME)
+    def test_every_version_the_tables_do_not_name_admits_nothing(version: int, name: str) -&gt; None:
+        for base in ("derivatives/api", "api/history", "api/auth", "api/charts", "funding"):
+            listed = f"{base}/v{version}" in KRAKEN_READ_GROUPS
+            if not listed:
+&gt;               assert kraken_path_denied(f"/{base}/v{version}/{name}")
+E               AssertionError: assert False
+E                +  where False = kraken_path_denied('/derivatives/api/v0/a')
+E               Failing test case: test_every_version_the_tables_do_not_name_admits_nothing(
+E                   version=0,
+E                   name='a',  # or any other generated value
+E               )
+E               Explanation:
+E                   These lines were always and only run by failing test cases:
+E                       /work/tests/architecture/rules/scope.py:452
+E               
+E               You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAgWEA') as a decorator on your test function
+
+tests/unit/boundary/test_scope_kr_rule.py:374: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/api/auth/v1/api-keys/v3/create]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/api/charts/v1/]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/api/history/v2/account-log]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/api/history/v3/accountlogcsv]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/assignmentprogram/add]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/assignmentprogram/current]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/assignmentprogram/delete]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/assignmentprogram/history]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/batchorder]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/cancelallorders]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/cancelallordersafter]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/cancelorder]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/editorder]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/feeschedules]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/feeschedules/volumes]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/historicalfundingrates]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/leveragepreferences]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/options-mm-settings]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/orders/status]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/pnlpreferences]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/portfolio-margining/parameters]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/portfolio-margining/simulate]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfq-assignment/max-leverage]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/0b8a7c3e-uid]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/cancel-offer/0b8a7c3e-uid]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/closed-offers]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/open-offers]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/open-rfqs]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/open-rfqs/0b8a7c3e-uid]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/open-rfqs/accept-offer/0b8a7c3e-uid]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/rfqs/place-offer/0b8a7c3e-uid]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/self-trade-strategy]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/sendorder]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/subaccount/0b8a7c3e-uid/trading-enabled]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/subaccounts]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/transfer]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/transfer/subaccount]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/unwindqueue]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/withdrawal]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/withdrawaltospotwallet]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/historicalfundingrates]" time="0.000"><failure message="AssertionError: assert False&#10; +  where False = kraken_path_denied('/derivatives/api/v4/historicalfundingrates')">path = '/derivatives/api/v4/historicalfundingrates'
+
+    @pytest.mark.parametrize("path", DENIED)
+    def test_every_write_and_refused_path_is_a_stream_finding(path: str) -&gt; None:
+&gt;       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/historicalfundingrates')
+
+tests/unit/boundary/test_scope_kr_rule.py:217: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/sendorder]" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')">path = '/derivatives/api/v4/sendorder'
+
+    @pytest.mark.parametrize("path", DENIED)
+    def test_every_write_and_refused_path_is_a_stream_finding(path: str) -&gt; None:
+&gt;       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')
+
+tests/unit/boundary/test_scope_kr_rule.py:217: AssertionError</failure></testcase><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/addresses]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/addresses/7]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/assets/withdrawal]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/deposit/address]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/deposits]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/fees/m1]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/limits/deposit/currency/USD]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/limits/withdrawal/currency/USD]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/methods/withdrawal]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/networks]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/withdrawals]" time="0.001" /><testcase classname="tests.unit.boundary.test_scope_kr_rule" name="test_every_write_and_refused_path_is_a_stream_finding[/funding/v2/deposit/addresses]" time="0.001" /></testsuite></testsuites>

@@ -1,0 +1,83 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7,
+  "passed": 89
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/sendorder]",
+   "kind": "failed",
+   "fingerprint": "c62d0cb1947aa2ef34c8f89c296b78ab5df6a3aafdab2ab2b6b3d089b4ac3199",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/tickers]",
+   "kind": "failed",
+   "fingerprint": "6573333d793374da9d79297b72b548317664d20e657df728ff87d8723a6f46f2",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v4/tickers')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/accounts]",
+   "kind": "failed",
+   "fingerprint": "422d6c341a69b6fbf5bb778af391eb5b1fc0eea4b83bfa6333cc784372369535",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v4/accounts')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v2/tickers]",
+   "kind": "failed",
+   "fingerprint": "4f8545c01327948bd960bb0d98a1a234a262204cfb183cd9726b309a37c9272a",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v2/tickers')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing",
+   "kind": "failed",
+   "fingerprint": "7d0c47efc6d0b1de62e705fe3e57b77e6b74f5e0398a5f568e4ca4ab6363ed27",
+   "lines": [
+    "E               AssertionError: assert False",
+    "E                +  where False = kraken_path_denied('/derivatives/api/v0/a')",
+    "E               Failing test case: test_every_version_the_tables_do_not_name_admits_nothing(",
+    "E                   version=0,",
+    "E                   name='a',  # or any other generated value",
+    "E               )",
+    "E               Explanation:",
+    "E                   These lines were always and only run by failing test cases:",
+    "E                       /work/tests/architecture/rules/scope.py:N",
+    "E",
+    "E               You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAgWEA') as a decorator on your test function"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/historicalfundingrates]",
+   "kind": "failed",
+   "fingerprint": "9e09fdfd7b0bb84020665607fd5c5de439e45b3d517109757ac2b11f26b69142",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v4/historicalfundingrates')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/sendorder]",
+   "kind": "failed",
+   "fingerprint": "c62d0cb1947aa2ef34c8f89c296b78ab5df6a3aafdab2ab2b6b3d089b4ac3199",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')"
+   ]
+  }
+ ],
+ "skips": {}
+}

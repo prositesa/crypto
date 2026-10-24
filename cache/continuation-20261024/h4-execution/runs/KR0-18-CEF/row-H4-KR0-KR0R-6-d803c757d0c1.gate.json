@@ -1,0 +1,155 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 16,
+  "passed": 79
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/funding/v1/withdrawals]",
+   "kind": "failed",
+   "fingerprint": "598ec00facbdabbf0707b95678f18cd1ae329afbe4972874cc583692bc3dc01a",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/withdrawals')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/0/funding/v1/addresses]",
+   "kind": "failed",
+   "fingerprint": "93512565ed6b8b47f53b5f635e1de70de528c2ab747653c5c847540637b463a9",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/0/funding/v1/addresses')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/funding/v2/deposit/addresses]",
+   "kind": "failed",
+   "fingerprint": "38077e19650cbaa527644c324c96bb188f8ab837e0ded3af32b7930f37831b5f",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v2/deposit/addresses')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/funding/v1]",
+   "kind": "failed",
+   "fingerprint": "6fb32d89587e6e4c9a5e3b3ec4ae9c28be7c0f67c861275573dbe0993a3c74db",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/addresses]",
+   "kind": "failed",
+   "fingerprint": "351b9fdb73f4366aaa32f933e4ce664de989a6ad939a74a0ecf9dc279b695999",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/addresses')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/addresses/7]",
+   "kind": "failed",
+   "fingerprint": "0ffade5f9d16f5cfd2949cecb89bd889140a1805a125e86515a7b1fd2665c51c",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/addresses/7')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/assets/withdrawal]",
+   "kind": "failed",
+   "fingerprint": "94414fed60dd5e5e166c4028b294af4208db22c17b938a8fb1a984b2833b3150",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/assets/withdrawal')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/deposit/address]",
+   "kind": "failed",
+   "fingerprint": "3fb4b2a4e17b0068fda702935166fc61a41179514aab05807a7e8095e9a10ce3",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/deposit/address')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/deposits]",
+   "kind": "failed",
+   "fingerprint": "d0d40126d1bbe214f7aa52da1c7162fdca7ed32c332e3c20d1aa9eeafebac6a4",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/deposits')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/fees/m1]",
+   "kind": "failed",
+   "fingerprint": "fc7b29f567709696909308fd6ace32d7b7de9b5ccf43f1850db74e8675d6ef47",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/fees/m1')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/limits/deposit/currency/USD]",
+   "kind": "failed",
+   "fingerprint": "750b6a925d61ced2ddf1b1168f6756612036d5ba9a7cc1846b71d9ffef3b7730",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/limits/deposit/currency/USD')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/limits/withdrawal/currency/USD]",
+   "kind": "failed",
+   "fingerprint": "5ddc7bb97efa2d5fe956d5f4b3a29fdddbdbfb47be2c499ba1e4e8fb00714b0a",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/limits/withdrawal/currency/USD')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/methods/withdrawal]",
+   "kind": "failed",
+   "fingerprint": "da6e031395eec6b0c75fb37cac7998563b1f7ffe6bd4621d01201355a28a7908",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/methods/withdrawal')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/networks]",
+   "kind": "failed",
+   "fingerprint": "f43ade5c9872ed52e8edb178851e97afff75fca9fb9e61621f904a486f4946e7",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/networks')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v1/withdrawals]",
+   "kind": "failed",
+   "fingerprint": "598ec00facbdabbf0707b95678f18cd1ae329afbe4972874cc583692bc3dc01a",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v1/withdrawals')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/funding/v2/deposit/addresses]",
+   "kind": "failed",
+   "fingerprint": "38077e19650cbaa527644c324c96bb188f8ab837e0ded3af32b7930f37831b5f",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/funding/v2/deposit/addresses')"
+   ]
+  }
+ ],
+ "skips": {}
+}

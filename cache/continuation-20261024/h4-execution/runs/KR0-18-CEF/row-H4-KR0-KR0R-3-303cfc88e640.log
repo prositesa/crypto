@@ -1,0 +1,104 @@
+.FFFF.F....                                                              [100%]
+=================================== FAILURES ===================================
+_ test_the_private_frames_written_as_python_data_are_stream_findings[F = {"event": "subscribe", "feed": "open_orders", "api_key": k}\n] _
+
+source = 'F = {"event": "subscribe", "feed": "open_orders", "api_key": k}\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:259: AssertionError
+_ test_the_private_frames_written_as_python_data_are_stream_findings[F = {"event": "challenge", "api_key": k}\n] _
+
+source = 'F = {"event": "challenge", "api_key": k}\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:259: AssertionError
+_ test_the_private_frames_written_as_python_data_are_stream_findings[F = dict(event="challenge", api_key=k)\n] _
+
+source = 'F = dict(event="challenge", api_key=k)\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:259: AssertionError
+_ test_the_private_frames_written_as_python_data_are_stream_findings[frame["event"] = "challenge"\n] _
+
+source = 'frame["event"] = "challenge"\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:259: AssertionError
+_ test_the_private_frames_written_as_python_data_are_stream_findings[send(feed="fills")\n] _
+
+source = 'send(feed="fills")\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_kr_rule.py:259: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[F = {"event": "subscribe", "feed": "open_orders", "api_key": k}\n]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[F = {"event": "challenge", "api_key": k}\n]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[F = dict(event="challenge", api_key=k)\n]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[frame["event"] = "challenge"\n]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[send(feed="fills")\n]
+5 failed, 6 passed in 0.25s

@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files _______
+
+tmp_path = PosixPath('/scratch/row-H4-KR0-KR0R-8-1673b54c568f/basetemp/test_the_kraken_words_are_scan0')
+
+    def test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files(tmp_path: Path) -> None:
+        """Kraken task KR0 (and its review): VEN-4 reads risk_*.py, venue*.py, coin_map.py, two_leg.py,
+        settlement.py and xv.py of trader_domain, including the two files KR1 and the XV tasks add."""
+>       assert L0_VENUE_GLOBS == (
+            "risk_*.py",
+            "venue*.py",
+            "coin_map.py",
+            "two_leg.py",
+            "settlement.py",
+            "xv.py",
+        )
+E       AssertionError: assert ('risk_*.py', 'venue*.py', 'coin_map.py', 'two_leg.py', 'xv.py') == ('risk_*.py', 'venue*.py', 'coin_map.py', 'two_leg.py', 'settlement.py', 'xv.py')
+E         
+E         At index 4 diff: 'xv.py' != 'settlement.py'
+E         Right contains one more item: 'xv.py'
+E         
+E         Full diff:
+E           (
+E               'risk_*.py',
+E               'venue*.py',
+E               'coin_map.py',
+E               'two_leg.py',
+E         -     'settlement.py',
+E               'xv.py',
+E           )
+
+tests/architecture/test_venue_static.py:1275: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files
+1 failed in 0.12s

@@ -1,0 +1,78 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+
+    def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+>       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'] == []
+E         
+E         Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded branch in _host_of'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/binance/market_endpoints.py:267 [VEN-1] unguarded '
+E         +     'branch in _host_of',
+E         + ]
+
+tests/architecture/test_venue_static.py:1046: AssertionError
+___________________ test_the_host_of_a_segment[BYBIT_LINEAR] ___________________
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -> None:
+>       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = <function test_the_host_of_a_segment.<locals>.<lambda> at 0x73c8ce7852d0>
+
+    def refused(call: Callable[[], object]) -> None:
+>       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:81: Failed
+_____________________ test_the_host_of_a_segment[OKX_SWAP] _____________________
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -> None:
+>       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = <function test_the_host_of_a_segment.<locals>.<lambda> at 0x73c8ce7b2c40>
+
+    def refused(call: Callable[[], object]) -> None:
+>       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:81: Failed
+____________________ test_the_host_of_a_segment[KRAKEN_PF] _____________________
+
+segment = <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -> None:
+>       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = <function test_the_host_of_a_segment.<locals>.<lambda> at 0x73c8ce7b31c0>
+
+    def refused(call: Callable[[], object]) -> None:
+>       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:81: Failed
+=========================== short test summary info ============================
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+FAILED tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]
+FAILED tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]
+FAILED tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[KRAKEN_PF]
+4 failed in 5.40s

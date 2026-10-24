@@ -1,0 +1,262 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/transfer-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/withdrawal-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/leveragepreferences-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/subaccount/0b8a7c3e-uid/trading-enabled-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/self-trade-strategy-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/API/V3/TRANSFER-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/tickers%2F..%2Ftransfer-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/tickers/../transfer-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[api//v3/tickers-True]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/orderbook-False]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/tickers-False]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/tickers/PF_XBTUSD-False]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/instruments/status-False]",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/openpositions-False]"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "def test_the_signing_form_files_are_the_kraken_adapter_package() -> None:\n        \"\"\"The safe-box rows of Kraken (KR15) add their files in the task that writes them.\"\"\"\n        assert KRAKEN_PATH_FILES == (\"src/trader/adapters/kraken/\",)\n        assert {f\"src/{name.replace('.', '/')}/\" for name in KR_PACKAGES} == set(KRAKEN_PATH_FILES)\n        assert KRAKEN_FILE.startswith(KRAKEN_PATH_FILES)\n        assert not ELSEWHERE.startswith(KRAKEN_PATH_FILES)\n        # an f-string that puts a replacement field right after the base is a finding (a bare base)\n        source = 'PATH = f\"/api/v3/{name}\"\\n'\n>       assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {\"SCOPE-STREAM\"}\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:475: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/transfer', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/transfer-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/withdrawal', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/withdrawal-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/leveragepreferences', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/leveragepreferences-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/subaccount/0b8a7c3e-uid/trading-enabled', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/subaccount/0b8a7c3e-uid/trading-enabled-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/self-trade-strategy', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/self-trade-strategy-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/API/V3/TRANSFER', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/API/V3/TRANSFER-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/tickers%2F..%2Ftransfer', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/tickers%2F..%2Ftransfer-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = '/api/v3/tickers/../transfer', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[/api/v3/tickers/../transfer-True]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "path = 'api//v3/tickers', denied = True\n\n    @pytest.mark.parametrize(\n        (\"path\", \"denied\"),\n        [\n            (\"/api/v3/transfer\", True),\n            (\"/api/v3/withdrawal\", True),\n            (\"/api/v3/leveragepreferences\", True),\n            (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n            (\"/api/v3/self-trade-strategy\", True),\n            (\"/api/v3\", True),\n            (\"/api/v3/\", True),\n            (\"/API/V3/TRANSFER\", True),\n            (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n            (\"/api/v3/tickers/../transfer\", True),\n            (\"api//v3/tickers\", True),\n            (\"/api/v3/orderbook\", False),\n            (\"/api/v3/tickers\", False),\n            (\"/api/v3/tickers/PF_XBTUSD\", False),\n            (\"/api/v3/instruments/status\", False),\n            (\"/api/v3/openpositions\", False),\n        ],\n    )\n    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n        \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n        (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n        assert kraken_path_denied(path, signing=True) is denied\n        assert not kraken_path_denied(path)\n        expected = {\"SCOPE-STREAM\"} if denied else set()\n>       assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\nE       AssertionError: assert set() == {'SCOPE-STREAM'}\nE         \nE         Extra items in the right set:\nE         'SCOPE-STREAM'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'SCOPE-STREAM',\nE         - }\n\ntests/unit/boundary/test_scope_kr_rule.py:458: AssertionError",
+      "message": "assert set() == {'SCOPE-STREAM'}\n  \n  Extra items in the right set:\n  'SCOPE-STREAM'\n  \n  Full diff:\n  + set()\n  - {\n  -     'SCOPE-STREAM',\n  - }",
+      "nodeid": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[api//v3/tickers-True]",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "/work/tests/architecture/rules/scope.py",
+      "sha256": "34db83d02c8b77553cfa1c9491777a2c011a7ee04014d4251f38c39a840dca32"
+    },
+    "tests.architecture.rules.scope_kr": {
+      "path": "/work/tests/architecture/rules/scope_kr.py",
+      "sha256": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c"
+    },
+    "tests.architecture.rules.scope_mv": {
+      "path": "/work/tests/architecture/rules/scope_mv.py",
+      "sha256": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+    },
+    "tests.architecture.rules.scope_sb": {
+      "path": "/work/tests/architecture/rules/scope_sb.py",
+      "sha256": "0a7fdd5a277421b30a9098c46f34104c1ae5460cec968cb6b3f0d7afebea35de"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.boundary": {
+      "path": "/work/tests/unit/boundary/__init__.py",
+      "sha256": "26a9c1121a4e646872cea6c138bda3a5318e0507738cd4511d3152c3f428bcd2"
+    },
+    "tests.unit.boundary.test_scope_kr_rule": {
+      "path": "/work/tests/unit/boundary/test_scope_kr_rule.py",
+      "sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "/work/tests/architecture/rules/scope.py",
+      "sha256": "34db83d02c8b77553cfa1c9491777a2c011a7ee04014d4251f38c39a840dca32"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 1866,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "tests/architecture/rules/scope.py",
+    "sha256": "34db83d02c8b77553cfa1c9491777a2c011a7ee04014d4251f38c39a840dca32"
+  },
+  "target_after": {
+    "kind": "python_module",
+    "module": "tests.architecture.rules.scope",
+    "path": "/work/tests/architecture/rules/scope.py",
+    "sha256": "34db83d02c8b77553cfa1c9491777a2c011a7ee04014d4251f38c39a840dca32"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "tests.architecture.rules.scope",
+    "path": "/work/tests/architecture/rules/scope.py",
+    "sha256": "34db83d02c8b77553cfa1c9491777a2c011a7ee04014d4251f38c39a840dca32"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

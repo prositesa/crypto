@@ -1,0 +1,292 @@
+.....FFFF...............................F............................... [ 75%]
+..........FF............                                                 [100%]
+=================================== FAILURES ===================================
+_ test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/sendorder] _
+
+path = '/derivatives/api/v4/sendorder'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError
+_ test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/tickers] _
+
+path = '/derivatives/api/v4/tickers'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/tickers')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError
+_ test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/accounts] _
+
+path = '/derivatives/api/v4/accounts'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/accounts')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError
+_ test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v2/tickers] _
+
+path = '/derivatives/api/v2/tickers'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/derivatives/api/v3",  # a bare base a write could be glued onto
+            "/derivatives/api/v3/",
+            "/api/history/v3",
+            "/api/auth/v1/",
+            "/api/charts/v1",
+            "/derivatives/api/v4/sendorder",  # every v4 path (mutation K0-8)
+            "/derivatives/api/v4/tickers",
+            "/derivatives/api/v4/accounts",
+            "/derivatives/api/v2/tickers",
+            "/api/history/v2/account-log",
+            "/api/charts/v2/trade",
+            "/api/auth/v2/api-keys/v3/check",
+            "/api/auth/v1/api-keys/v3/create",  # every other auth path (mutation K0-9)
+            "/api/auth/v1/api-keys/v3/check/extra",
+            "/api/auth/v1/api-keys",
+            "/derivatives/api/v3/tickers/../sendorder",  # a traversal
+            "/derivatives/api/v3/./tickers/../../v3/transfer",
+            "/api/charts/v1/../../history/v3/account-log",
+            "/derivatives/api/v3/accounts-extra",
+            "/derivatives/api/v3/accounts/extra",
+            "/derivatives/api/v3/openpositions/close",
+            "/derivatives/api/v3/tickers-batch",
+            "/api/history/v3/account-log-csv",
+            "/api/history/v3/marketplace",
+            "/derivatives/api/v3/self-trade-strategy",  # its PUT is refused by name ([J])
+            # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or
+            # a parameter marker, a doubled separator in a base, and the spot funding API
+            "/derivatives/api/v3/tickers%2F..%2Ftransfer",
+            "/derivatives/api/v3/tickers/%2e%2e/transfer",
+            "/derivatives/api/v3/tickers/%2E%2E/transfer",
+            "/derivatives/api/v3/tickers;/../transfer",
+            "/derivatives/api/v3/tickers\\..\\transfer",
+            "/derivatives/api/v3/tickers/:x/../../transfer",
+            "/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer",
+            "derivatives//api/v3/transfer",
+            "derivatives/api//v3/transfer",
+            "/derivatives//api//v3/tickers",
+            "api//history/v3/executions",
+            "/funding/v1/withdrawals",
+            "/0/funding/v1/addresses",
+            "/funding/v2/deposit/addresses",
+            "/funding/v1",
+        ],
+    )
+    def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v2/tickers')
+
+tests/unit/boundary/test_scope_kr_rule.py:322: AssertionError
+___________ test_every_version_the_tables_do_not_name_admits_nothing ___________
+
+    @given(version=st.integers(min_value=0, max_value=99), name=_NAME)
+>   def test_every_version_the_tables_do_not_name_admits_nothing(version: int, name: str) -> None:
+                   ^^^
+
+tests/unit/boundary/test_scope_kr_rule.py:370: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = 0, name = 'a'
+
+    @given(version=st.integers(min_value=0, max_value=99), name=_NAME)
+    def test_every_version_the_tables_do_not_name_admits_nothing(version: int, name: str) -> None:
+        for base in ("derivatives/api", "api/history", "api/auth", "api/charts", "funding"):
+            listed = f"{base}/v{version}" in KRAKEN_READ_GROUPS
+            if not listed:
+>               assert kraken_path_denied(f"/{base}/v{version}/{name}")
+E               AssertionError: assert False
+E                +  where False = kraken_path_denied('/derivatives/api/v0/a')
+E               Failing test case: test_every_version_the_tables_do_not_name_admits_nothing(
+E                   version=0,
+E                   name='a',  # or any other generated value
+E               )
+E               Explanation:
+E                   These lines were always and only run by failing test cases:
+E                       /work/tests/architecture/rules/scope.py:452
+E               
+E               You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAgWEA') as a decorator on your test function
+
+tests/unit/boundary/test_scope_kr_rule.py:374: AssertionError
+_ test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/historicalfundingrates] _
+
+path = '/derivatives/api/v4/historicalfundingrates'
+
+    @pytest.mark.parametrize("path", DENIED)
+    def test_every_write_and_refused_path_is_a_stream_finding(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/historicalfundingrates')
+
+tests/unit/boundary/test_scope_kr_rule.py:217: AssertionError
+_ test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/sendorder] _
+
+path = '/derivatives/api/v4/sendorder'
+
+    @pytest.mark.parametrize("path", DENIED)
+    def test_every_write_and_refused_path_is_a_stream_finding(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v4/sendorder')
+
+tests/unit/boundary/test_scope_kr_rule.py:217: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/sendorder]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/tickers]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v4/accounts]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/derivatives/api/v2/tickers]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/historicalfundingrates]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v4/sendorder]
+7 failed, 89 passed in 1.42s

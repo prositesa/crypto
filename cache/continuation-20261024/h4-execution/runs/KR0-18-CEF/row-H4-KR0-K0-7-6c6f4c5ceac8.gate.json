@@ -1,0 +1,51 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+   "kind": "failed",
+   "fingerprint": "405ae4665fcb0325e0d3f8e71e429d21932439eda5c5612c3f09406a05b3d32e",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded branch in _host_of'] == []",
+    "E",
+    "E         Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded branch in _host_of'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded '",
+    "E         +     'branch in _host_of',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[KRAKEN_PF]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,94 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 5,
+  "passed": 91
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v1/api-keys/v3/create]",
+   "kind": "failed",
+   "fingerprint": "b2b60256db258b177660de8c45e34e3f053d36bcdf7e929bf13f6cee8e2881bb",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/api/auth/v1/api-keys/v3/create')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v1/api-keys/v3/check/extra]",
+   "kind": "failed",
+   "fingerprint": "9a53afd9f543ec56dffd4e6a9bd74adef7cc94cf3264ea85e7e1662a79c259a4",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/api/auth/v1/api-keys/v3/check/extra')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings[/api/auth/v1/api-keys]",
+   "kind": "failed",
+   "fingerprint": "3e8a5b935da429e0de78241f9846424139229c95db860be323d346815fecc714",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/api/auth/v1/api-keys')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/api/auth/v1/api-keys/v3/create]",
+   "kind": "failed",
+   "fingerprint": "b2b60256db258b177660de8c45e34e3f053d36bcdf7e929bf13f6cee8e2881bb",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = kraken_path_denied('/api/auth/v1/api-keys/v3/create')"
+   ]
+  },
+  {
+   "id": "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+   "kind": "failed",
+   "fingerprint": "72843edd4489eb58f4e3d49cb19a89dfe80ad933199d61da27cbdc78fdfe0ccb",
+   "lines": [
+    "E       AssertionError: assert {'derivatives/api/v3': frozenset({'instruments', 'tickers'}), 'api/history/v3': frozenset({'market'}), 'api/auth/v1': frozenset({'api-keys'}), 'api/charts/v1': frozenset({'*'})} == {'derivatives/api/v3': {'instruments', 'tickers'}, 'api/history/v3': {'market'}, 'api/auth/v1': set(), 'api/charts/v1': {'*'}}",
+    "E",
+    "E         Common items:",
+    "E         {'api/charts/v1': frozenset({'*'}),",
+    "E          'api/history/v3': frozenset({'market'}),",
+    "E          'derivatives/api/v3': frozenset({'instruments', 'tickers'})}",
+    "E         Differing items:",
+    "E         {'api/auth/v1': frozenset({'api-keys'})} != {'api/auth/v1': set()}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     'derivatives/api/v3': {",
+    "E         +     'derivatives/api/v3': frozenset({",
+    "E         ?                           ++++++++++",
+    "E                   'instruments',",
+    "E                   'tickers',",
+    "E         -     },",
+    "E         +     }),",
+    "E         ?      +",
+    "E         -     'api/history/v3': {",
+    "E         +     'api/history/v3': frozenset({",
+    "E         ?                       ++++++++++",
+    "E                   'market',",
+    "E         -     },",
+    "E         +     }),",
+    "E         ?      +",
+    "E         -     'api/auth/v1': set(),",
+    "E         ?                        ^^",
+    "E         +     'api/auth/v1': frozenset({",
+    "E         ?                    ++++++    ^",
+    "E         +         'api-keys',",
+    "E         +     }),",
+    "E         -     'api/charts/v1': {",
+    "E         +     'api/charts/v1': frozenset({",
+    "E         ?                      ++++++++++",
+    "E                   '*',",
+    "E         -     },",
+    "E         +     }),",
+    "E         ?      +",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

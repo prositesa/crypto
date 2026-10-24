@@ -1,8 +1,8 @@
 """The CLI fixture corpus conforms to the brain plan (tasks B5 and B13): every cell, its
 provenance, its outcome, and no secret.
 
-The scenario matrix S01-S26 runs for every registered provider (Claude, Gemini, and ChatGPT since
-task B13's Codex slice). Every cell is a file
+The scenario matrix S01-S26 runs for every registered provider (Claude, Gemini, ChatGPT and Grok).
+Every cell is a file
 with its provenance (CAPTURED, DOC or SYNTHETIC) and its source; each provider has CAPTURED
 S01, S02 and S10/S11 (the plan's rule; S12 may be SYNTHETIC with a reason). Each file runs through
 the parsers and the classifier and must give the outcome it names, and its expected reason must be
@@ -48,12 +48,14 @@ CAPTURE_DIRS: Final = {
     ProviderId.CLAUDE_CLI: "claude",
     ProviderId.AGY_CLI: "agy",
     ProviderId.CODEX_CLI: "codex",
+    ProviderId.GROK_CLI: "grok",
 }
 ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
 MODELS: Final = {
     ProviderId.CLAUDE_CLI: "sonnet",
     ProviderId.AGY_CLI: "gemini-3-pro",
     ProviderId.CODEX_CLI: "gpt-6-luna",
+    ProviderId.GROK_CLI: "grok-4.7",
 }
 NS_PER_SECOND: Final = 1_000_000_000
 LATENCY_MS: Final = 3150
@@ -87,7 +89,7 @@ def test_the_corpus_has_one_file_per_cell_and_nothing_else() -> None:
     cells = _cells(fixtures)
     assert set(cells) == expected
     assert [cell for cell, count in cells.items() if count > 1] == []
-    assert len(PATHS) == len(expected) == 3 * 26 + 5
+    assert len(PATHS) == len(expected) == 4 * 26 + 7
 
 
 def test_the_matrix_has_s01_to_s26_for_every_provider() -> None:
@@ -280,6 +282,7 @@ def test_the_readme_names_the_cache_source_and_the_rules() -> None:
         ".cache/brain-design/captures/claude/",
         ".cache/brain-design/captures/agy/",
         ".cache/brain-design/captures/codex/",
+        ".cache/brain-design/captures/grok/",
         "CAPTURED",
         "SYNTHETIC",
         "redact",

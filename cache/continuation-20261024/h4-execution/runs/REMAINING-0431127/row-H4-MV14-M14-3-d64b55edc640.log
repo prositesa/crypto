@@ -1,0 +1,93 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_another_venues_reservation_counts_in_the_aggregate_layer _________
+
+    def test_another_venues_reservation_counts_in_the_aggregate_layer() -> None:
+        """A dispatched Bybit reservation of the tighter short holds the AGGREGATE room as the short
+        itself does; the VENUE layer of Binance never counts it."""
+        short = TIGHTER_SHORT
+        reservation = make_reservation(
+            symbol="ETHUSDT",
+            venue=LINEAR,
+            direction=SHORT,
+            quantity=short,
+            entry_price=PRICE,
+            stop_price=SHORT_STOP,
+            margin=short * PRICE / 2,
+            dispatched=True,
+            trade_ref=None,
+        )
+        case = world(reservations=(reservation,))
+        venue_q = Fraction(judged(case, None).verdict.approved_quantity or 0)
+        answer = judged(case, scope(case))
+>       assert answer.verdict.binding_scope is ScopeKind.AGGREGATE
+E       AssertionError: assert None is <ScopeKind.AGGREGATE: 'AGGREGATE'>
+E        +  where None = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='777ed7841eadf992959c191b2a045c964c294ad1a0e89e8c00d6d766d35fa8ba', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='b954ba2997a4626c4278c501af8916f63e975acdb4baa1438df6c75f228ab1c4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).binding_scope
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='777ed7841eadf992959c191b2a045c964c294ad1a0e89e8c00d6d766d35fa8ba', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='b954ba2997a4626c4278c501af8916f63e975acdb4baa1438df6c75f228ab1c4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='777ed7841eadf992959c191b2a045c964c294ad1a0e89e8c00d6d766d35fa8ba', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='b954ba2997a4626c4278c501af8916f63e975acdb4baa1438df6c75f228ab1c4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E        +  and   <ScopeKind.AGGREGATE: 'AGGREGATE'> = ScopeKind.AGGREGATE
+
+tests/unit/risk/test_engine_aggregate.py:736: AssertionError
+______ test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting _______
+
+    @settings(max_examples=mv_examples(4))
+>   @given(draw=mv_draws())
+                   ^^^
+
+tests/unit/risk/test_engine_limit_properties.py:1890: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+draw = MvDraw(venues=(MvVenue(venue=<VenueId.BINANCE: 'BINANCE'>, equity=Decimal('10000'), flaw='fresh'), MvVenue(venue=<Venu...PositionDirection.LONG: 'LONG'>, cents=2175, stop_bp=1000, leverage=2, dispatched=True),), coin='BTC', request_bp=1500)
+
+    @settings(max_examples=mv_examples(4))
+    @given(draw=mv_draws())
+    @example(draw=_MVP_CLIPPED)
+    @example(draw=_MVP_DISPATCHED)
+    @example(draw=_MVP_STALE)
+    @example(draw=_MVP_SPLIT)
+    @example(draw=_MVP_PEPE)
+    def test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting(draw: MvDraw) -> None:
+        """MVP-1 with his one-bet key OFF (so a coin can be split across venues): every approval of a
+        candidate on Binance lies inside every AGGREGATE cap on E_agg (the fresh venues' equity; a
+        stale venue's own positions and entries at no less than N x s) and inside every cap of the
+        venue that pays on its own E_v. decide is the minimum of both layers: a VENUE refusal stays a
+        refusal; where the AGGREGATE caps leave the venue's quantity q_v room, the answer is q_v;
+        otherwise it lies between min(q_v, the room with the candidate's margin at leverage 1) and
+        min(q_v, the room at the highest leverage), names the AGGREGATE layer when it clips (the
+        margin cap aside), and is a refusal where not even the venue's minimum order fits."""
+        world = mv_world_of(draw)
+        case = world.entry(_MV_BINANCE, draw.coin, draw.request_bp)
+        scope = world.scope(mv_policy(one_venue_per_underlying=False))
+        venue, both = evaluate(*case), evaluate(*case, aggregate=scope)
+        alone, joint = _mv_quantity(venue), _mv_quantity(both)
+>       assert RiskCode.CALC_FAILURE not in both.verdict.reason_codes
+E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE
+E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='6f3a218b36b0f77714dfe027cc6fdb71e1e6bd7c58629119d311c002b3ac346b', derived_hash='9afa7a2fdd3ffe34b1b33c0097cfd065be7a554125b6806127f3299152f8cfee', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6c50259b1ec0467f8877c4f217a6f987394a4a6de299c22cbff61d2d3f0887d0', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='6f3a218b36b0f77714dfe027cc6fdb71e1e6bd7c58629119d311c002b3ac346b', derived_hash='9afa7a2fdd3ffe34b1b33c0097cfd065be7a554125b6806127f3299152f8cfee', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6c50259b1ec0467f8877c4f217a6f987394a4a6de299c22cbff61d2d3f0887d0', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='6f3a218b36b0f77714dfe027cc6fdb71e1e6bd7c58629119d311c002b3ac346b', derived_hash='9afa7a2fdd3ffe34b1b33c0097cfd065be7a554125b6806127f3299152f8cfee', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6c50259b1ec0467f8877c4f217a6f987394a4a6de299c22cbff61d2d3f0887d0', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E       Failing explicit example: test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting(
+E           draw=MvDraw(venues=(MvVenue(venue=<VenueId.BINANCE: 'BINANCE'>,
+E              equity=Decimal('10000'),
+E              flaw='fresh'),
+E             MvVenue(venue=<VenueId.BYBIT: 'BYBIT'>,
+E              equity=Decimal('5000'),
+E              flaw='fresh')),
+E            rows=(MvRow(venue=<VenueId.BYBIT: 'BYBIT'>,
+E              kind=<ExposureKind.RESERVATION: 'RESERVATION'>,
+E              coin='ETH',
+E              side=<PositionDirection.LONG: 'LONG'>,
+E              cents=2175,
+E              stop_bp=1000,
+E              leverage=2,
+E              dispatched=True),),
+E            coin='BTC',
+E            request_bp=1500),
+E       )
+
+tests/unit/risk/test_engine_limit_properties.py:1910: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_another_venues_reservation_counts_in_the_aggregate_layer
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting
+2 failed in 1.81s

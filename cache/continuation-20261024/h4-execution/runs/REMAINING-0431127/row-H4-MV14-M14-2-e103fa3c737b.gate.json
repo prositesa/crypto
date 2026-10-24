@@ -1,0 +1,106 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_adds_no_equity_to_the_aggregate_caps[stale]",
+   "kind": "failed",
+   "fingerprint": "4c1ba2006bc20b5ac432dc0511cd47e5cdafbfc9bb0d13f77f6d5cb9e57af46a",
+   "lines": [
+    "E       AssertionError: assert None is <ScopeKind.AGGREGATE: 'AGGREGATE'>",
+    "E        +  where None = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, appr",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+    "E        +  and   <ScopeKind.AGGREGATE: 'AGGREGATE'> = ScopeKind.AGGREGATE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_adds_no_equity_to_the_aggregate_caps[unreconciled]",
+   "kind": "failed",
+   "fingerprint": "2a2ba7bf8508834db338107f3f779525175174f5b790213a47062aecf91dda64",
+   "lines": [
+    "E       AssertionError: assert None is <ScopeKind.AGGREGATE: 'AGGREGATE'>",
+    "E        +  where None = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, appr",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+    "E        +  and   <ScopeKind.AGGREGATE: 'AGGREGATE'> = ScopeKind.AGGREGATE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+   "kind": "failed",
+   "fingerprint": "84608e0f9a7838158b1bd8fa709ae2c00312214d2797f5d8af8c0573fce8cac1",
+   "lines": [
+    "E       AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E        +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE",
+    "E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quan",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+    "E       Failing test case: test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting(",
+    "E           # The test always failed when commented parts were varied together.",
+    "E           draw=MvDraw(venues=(MvVenue(venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E              equity=(lambda mantissa, exponent: Decimal(mantissa).scaleb(exponent))(",
+    "E                  1,  # or any other generated value",
+    "E                  4,  # or any other generated value",
+    "E              ),",
+    "E              flaw='fresh'),",
+    "E             MvVenue(venue=<VenueId.BYBIT: 'BYBIT'>,",
+    "E              equity=(lambda mantissa, exponent: Decimal(mantissa).scaleb(exponent))(",
+    "E                  1,  # or any other generated value",
+    "E                  2,",
+    "E              ),",
+    "E              flaw='old')),",
+    "E            rows=(build(",
+    "E                 side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value",
+    "E                 room_pct=0,",
+    "E                 stop_bp=800,  # or any other generated value",
+    "E                 leverage=1,  # or any other generated value",
+    "E             ),),",
+    "E            coin='BTC',",
+    "E            request_bp=100),",
+    "E       )",
+    "E       Explanation:",
+    "E           These lines were always and only run by failing test cases:",
+    "E               /work/src/trader_domain/risk_verify.py:N",
+    "E",
+    "E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AAFBAABBAUEEQQFBAkEBQQBBZAABQQBBAEEAQgMgQQA=') as a decorator on your test function"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval",
+   "kind": "failed",
+   "fingerprint": "d07ee750574da4a6cb0d1a475eca09de08791ba41d98c4e5330858f4c1f0eb15",
+   "lines": [
+    "E               AssertionError: assert Fraction(3003, 20) == (Fraction(3, 200) * Fraction(10000, 1))",
+    "E                +  where Fraction(3003, 20) = Fraction(Decimal('150.15000000'))",
+    "E                +    where Decimal('150.15000000') = LimitUse(code=<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, used=Decimal('1.00000000'), limit=Decimal('150.15000000'), headroom_after=Decimal('149.15000000'), binding_scope=<ScopeKind.AGGREGATE: 'AGGREGATE'>).limit",
+    "E                +  and   Fraction(3, 200) = Fraction(Decimal('0.015'))",
+    "E                +    where Decimal('0.015') = FamilyLimits(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, max_risk_fraction=Decimal('0.015'), max_leverage=5, max_spread_bps=Decimal('15')).max_risk_fraction",
+    "E               Failing test case: test_mvp4_an_unknown_venue_only_shrinks_an_approval(",
+    "E                   # The test always failed when commented parts were varied together.",
+    "E                   draw=MvDraw(venues=(MvVenue(venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E                      equity=(lambda mantissa, exponent: Decimal(mantissa).scaleb(exponent))(",
+    "E                          1,  # or any other generated value",
+    "E                          4,  # or any other generated value",
+    "E                      ),",
+    "E                      flaw='fresh'),",
+    "E                     MvVenue(venue=<VenueId.BYBIT: 'BYBIT'>,",
+    "E                      equity=(lambda mantissa, exponent: Decimal(mantissa).scaleb(exponent))(",
+    "E                          1,  # or any other generated value",
+    "E                          1,  # or any other generated value",
+    "E                      ),",
+    "E                      flaw='old')),",
+    "E                    rows=(),",
+    "E                    coin='BTC',",
+    "E                    request_bp=100),",
+    "E               )",
+    "E               Explanation:",
+    "E                   These lines were always and only run by failing test cases:",
+    "E                       /work/src/trader_domain/risk_verify.py:N",
+    "E",
+    "E               You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AAFBAABBAUEEQQFBAUEBQQBBZAAA') as a decorator on your test function"
+   ]
+  }
+ ],
+ "skips": {}
+}

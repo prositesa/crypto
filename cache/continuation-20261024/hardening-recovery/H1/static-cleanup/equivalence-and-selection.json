@@ -1,0 +1,32 @@
+{
+  "all34_test_function_names_and_parametrize_ids_unchanged": true,
+  "every_assertion_preserved_after_equivalent_gt_lt_normalization": true,
+  "only_assertion_spelling_change": "(4+5)*UNIT_RISK > _budget(case) becomes _budget(case) < (4+5)*UNIT_RISK",
+  "typed_call_changes": "Two exact six-element FamilyCase tuples are unpacked explicitly and forwarded in the same order; no changed argument or expected result.",
+  "nonexecution_changes": "Local dict annotation; unused local/lambda dummy names; unused noqa removal; formatting.",
+  "default_change": "The same immutable Decimal(1) is constructed once at module load as ONE, replacing construction at _held definition; transitive dependants selected.",
+  "affected_helper_roots": [
+    "_held",
+    "_unguarded_targets",
+    "_unverified_pending",
+    "test_h1_a_crossed_preference_is_refused",
+    "test_h1_a_larger_replace_entry_cannot_add_to_a_trade",
+    "test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries"
+  ],
+  "targeted_test_functions": [
+    "test_h1_a_crossed_preference_is_refused",
+    "test_h1_a_larger_replace_entry_cannot_add_to_a_trade",
+    "test_h1_a_provider_that_leaves_a_reservation_uncounted_is_refused",
+    "test_h1_a_replayed_add_answers_its_record_and_a_new_trigger_is_a_conflict",
+    "test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused",
+    "test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries",
+    "test_h1_concurrent_add_legs_and_an_interleaved_recheck_never_jointly_breach",
+    "test_h1_control_an_add_fills_exactly_the_whole_trade_budget",
+    "test_h1_dry_run_leaks_no_reservation_and_counts_the_stored_one",
+    "test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own",
+    "test_h1_the_verifier_refuses_a_split_add_on_its_own",
+    "test_h1_the_verifier_refuses_a_widening_beside_a_pending_leg_on_its_own"
+  ],
+  "original_test_sha256": "abb5ca6214aae16cb50b496df338b3f43fc5af5f027715421ab0fb0f307542a7",
+  "cleaned_test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+}

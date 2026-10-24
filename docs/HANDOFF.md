@@ -5,7 +5,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- 2026-10-24، المرحلة الرابعة غير مكتملة وغير معتمدة رسميًا.أولوية المستخدم إغلاق كل متبقياتها وبواباتها؛تحضير الخامسة محفوظ ومؤجل.الـ302 دليل تحوير محدد وليست قبول مرحلة،والـPRs المفتوحة لم تُدمج.
+- 2026-10-24، نجحت بوابة الإغلاق الأولى للرابعة على المصدر97e بلا إخفاق جديد خارج الديون المعروفة؛ الثانية والخصائص المتبقية جارية. الخامسة: حواجزE0 مجمدة للفحص والمراجعة. السادسة:145حالة Linux لتكملةGrok و97لـcorpus ناجحة؛ مشغّلB6 وبقية القبول مفتوحة. لا إعادة للأدلة المكتملة ولا اعتماد نهائي للمراحل بعد.
 
 - 2026-10-24، الحالي المرحلة4 وتوسعات المنصات؛ المراحل1-3 منجزة حسب الخطة.اعتمدت أدلة302تحويرًا مختلفًا دون تضخيم المكرر، وأُغلقت كل عمليات الفحص المذكورة.تُحفظ النجاحات ولا تُعاد إلا لتغيّر محدد أو بوابة قبول لازمة.بقيةH4والقبول النهائي مفتوحان؛ لا موعد أو نسبة مكتملة مختلقة.
 
@@ -160,6 +160,28 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 coherent source checkpoint.
+  Exact9owned guardrail paths + ROOT PaperVenue docstring C07 frozen; scoped source-matched
+  Ruff/format/strictmypy GREEN. Finalreceipt c1e86b4f2ec5e31099a72e162d153b945b4bbe827f6b323f53022f1880b1b189.
+  Empty Phase5 grants/packages pinned;5 native import-linter contracts with exact future-source
+  patterns and breakingfixtures; scanner/security pin emptycorebuilders/refusedfinancialwrites.
+  Exact3inheritedGETrows and4legacy signer ASTidentities retained, not broadexceptions; their
+  E7/LX-L6/SI9migration debt explicit. AMD3durablelvaallowed; no oldblanket persistenceban.
+  No product/runtimewritecode; historical53Windows NOT nativecredit. New native5modules,
+ 5actualmutations/restoration and independentfinalpeer PENDING, not E0/fullPhase5acceptance.
+  P1/P2 research/tables DONE reused; remainingE1-E19/H1-H5/V genuinely OPEN, stubs notacceptance.
+  PR9/source97e P4-CLOSE-V1 actualGREEN:33493PASS/leg, knownledgerexact5fail/3collect/115skip,
+  zeroNEWfindings; rawf5a687e0710bd6422819ed6aa5cd0a1f05b0041e04e3a791d2707bf3ea9d0a1c.
+  V2 stillrunning75901; thorough37 still94629. P4formalclose/merge awaitactualremainingevidence.
+  Phase6 samePR13 b3ab native145 and766corpusnative97 PASS/sourceunchanged; counts are scoped,
+  notfullPhase6acceptance. S09 110/111 explicit, nofixturewaiver/fakecapture. B6 component8paths
+  handoff_audit RELEASED after verified backgroundsyncround1509 oncanonical976237e2/up16/0conflicts
+  andround1477samehead/up8/0conflicts. Manual11310/49687/status92492 EXIT1lockheld are preserved;
+  no lockbreak/kill. Existingcore/attestd/IMAGE/B6runtime/PC2-14 missingdeps stay explicit.
+  mv14 syncauditcce603230b0fc1bc77d3100f617e6b9675e6f0d4ec28e214ef6436238ae14b07:
+ 7696missingcache names/1338localblobs retainedinbase+remote; no activecodeorwf/router/memorymissing;
+  never--allow-deletions/blanketrestore;7oldP5reports are not duplicates. Freshuploads succeed.
 
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: narrow E0 plan dependency claim.
   ROOT owns src/trader/adapters/paper/__init__.py DOCSTRING ONLY on existing E0 branch;
@@ -7371,7 +7393,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; SAME codex/p5-e0-guardrails | RESUMED FULL E0 exact9paths in Now; two-file draft and historical53Windows retained; P1/P2 reused; static/contracts/security/5mutants/native+gate pending. No live/product writes. |
+| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/p5-e0-guardrails | Exact9guardrail paths+PaperC07 checkpoint staticPASS; native5modules/5mutants/finalpeer pending. P1/P2 retained; no productfinancialwrites/fullPhase5acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | 302 distinct complete target edits causally accepted, six native jobs terminal. Old survivor/mixed INFRA retained0; alias0extra. Only unexecuted R0-R8/R11 and explicit policy/obligation debts next; full H4/V pending. |

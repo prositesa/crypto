@@ -161,6 +161,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: USER AUTHORIZED VERIFIED AUTOMATIC MERGES.
+  Latest readme-answers and AGENTS supersede old user-only main-merge instructions.
+  ROOT owns this policy/update and PR closure coordination. Each completed/reviewed/GREEN
+  task merges without another user question, in dependency order, preserving merge history
+  and exact PR head. Empty CI and mergeable=true are not gates. Incomplete scopes remain
+  explicit. Persistent Allow auto-merge also explicitly approved; actual platform result
+  must be verified, never assume a successful API response changed the setting. If platform
+  support is unavailable, responsible assistant performs the same verified merge directly.
+  Current9open PRs:4ready-for-review only,5..12drafts; no full current-source gate accepted.
+  PR5/6/7/8 exactheads are already ancestors of PR9; PR11/12 product parents included but
+  their final HANDOFF commits need preserving. PR4-only tail is coordination/docs, PR10 has
+  separate KR6 producer work. No source is discarded and no unverified merge was performed.
+  NEXT finish claimed guard/KR12 work and required gates; merge proven ready work immediately.
+
 - 2026-10-24, Codex01a16a93 / win-naji: FIRST956 BOUNDED H4 PROOFS CLOSED, SCOPE RECONCILED.
   first9566f3e01e2 adds R0-R8 ALL206origins/205actualtrials as203newdistinct+2neworiginal
   witnesses0extra. Raw187strict+18INFRA unchanged; exact root18qualificationb80dd60d and

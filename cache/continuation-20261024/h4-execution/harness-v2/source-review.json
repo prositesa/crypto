@@ -1,0 +1,34 @@
+{
+  "status": "ROOT_STATIC_REVIEWED_NATIVE_VALIDATION_PENDING",
+  "schema": "h4-harness-v2",
+  "proposal_sha256": "5f61bec7c8e2d95d5277cf18d122a6da66f2edbfc4e3b2617e974e09375ef994",
+  "scripts": {
+    "common.py": {
+      "sha256": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+      "old_sha256": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321"
+    },
+    "fresh_pytest.py": {
+      "sha256": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+      "old_sha256": "a06ef6dcb3236173b3c0be093d36df78e11f3e13d706ad26bfd4cc4f20f7becf"
+    },
+    "host.py": {
+      "sha256": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+      "old_sha256": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43"
+    },
+    "inner.py": {
+      "sha256": "05728da0938e9fbb407c86099cc03933ecaed3673172a57b8acdb5ca0040c3f7",
+      "old_sha256": "7c3c4cbe41048a9daaee44fe219608cacc3a7af93b0e813d4e881a76627e8bf8"
+    }
+  },
+  "common_host_unchanged": true,
+  "fresh_delta": "Exact pytest.fail.Exception identity counts explicit pytest assertion failures; fake-named/subclass/noncall failures remain excluded. All primary/import/profile/origin checks unchanged.",
+  "inner_delta": "Only exact optional row recheck_restored=True adds a fresh ORIGINAL-target green recheck after finally byte/inventory restoration; same nodes/profile/settings/full inventory required and raw proof saved.",
+  "resource_profile_install_unchanged": "6slots/7200pack/300child/offline/lockedLinux3.14.8/gate500",
+  "old_frozen_packs_untouched": true,
+  "default_nonopted_rows": "No extra recheck; existing execution path retained",
+  "native_validation_pending": [
+    "0413case baseline/assertion/restore3",
+    "C3 explicit pytest.fail primary cases"
+  ],
+  "fresh_H4_credit": 0
+}

@@ -14,7 +14,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 0
       },
-      "description": "KR1 second independent named payload K1-1",
+      "description": "Equity/reference FX conversion uses the optimistic max instead of the adverse min.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-1",
       "path": "src/trader_domain/settlement.py",
       "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
@@ -49,7 +49,7 @@
         "tests": [
           "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range"
         ],
-        "edit": "KR1 second independent named payload K1-1",
+        "edit": "Equity/reference FX conversion uses the optimistic max instead of the adverse min.",
         "original_CASES_tuple": [
           "K1-1",
           "src/trader_domain/settlement.py",
@@ -141,7 +141,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 1
       },
-      "description": "KR1 second independent named payload K1-2",
+      "description": "Exposure/loss FX conversion uses the optimistic min instead of the adverse max.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-2",
       "path": "src/trader_domain/settlement.py",
       "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
@@ -176,7 +176,7 @@
         "tests": [
           "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range"
         ],
-        "edit": "KR1 second independent named payload K1-2",
+        "edit": "Exposure/loss FX conversion uses the optimistic min instead of the adverse max.",
         "original_CASES_tuple": [
           "K1-2",
           "src/trader_domain/settlement.py",
@@ -268,7 +268,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 2
       },
-      "description": "KR1 second independent named payload K1-3",
+      "description": "A quote is admitted without checking future/age bounds.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-3",
       "path": "src/trader_domain/settlement.py",
       "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
@@ -303,7 +303,7 @@
         "tests": [
           "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
         ],
-        "edit": "KR1 second independent named payload K1-3",
+        "edit": "A quote is admitted without checking future/age bounds.",
         "original_CASES_tuple": [
           "K1-3",
           "src/trader_domain/settlement.py",
@@ -420,7 +420,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 3
       },
-      "description": "KR1 second independent named payload K1-4",
+      "description": "The basis state is forced to OK rather than retaining its measured level.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-4",
       "path": "src/trader_domain/settlement.py",
       "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
@@ -455,7 +455,7 @@
         "tests": [
           "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
         ],
-        "edit": "KR1 second independent named payload K1-4",
+        "edit": "The basis state is forced to OK rather than retaining its measured level.",
         "original_CASES_tuple": [
           "K1-4",
           "src/trader_domain/settlement.py",
@@ -560,7 +560,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 4
       },
-      "description": "KR1 second independent named payload K1-5",
+      "description": "The Kraken liquidation maintenance line drops its closing fee.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-5",
       "path": "src/trader_domain/venue_liquidation.py",
       "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
@@ -595,7 +595,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee"
         ],
-        "edit": "KR1 second independent named payload K1-5",
+        "edit": "The Kraken liquidation maintenance line drops its closing fee.",
         "original_CASES_tuple": [
           "K1-5",
           "src/trader_domain/venue_liquidation.py",
@@ -696,7 +696,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 5
       },
-      "description": "KR1 second independent named payload K1-6",
+      "description": "The Kraken margin tier is selected by quantity instead of notional.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-6",
       "path": "src/trader_domain/risk_money.py",
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
@@ -731,7 +731,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee"
         ],
-        "edit": "KR1 second independent named payload K1-6",
+        "edit": "The Kraken margin tier is selected by quantity instead of notional.",
         "original_CASES_tuple": [
           "K1-6",
           "src/trader_domain/risk_money.py",
@@ -828,7 +828,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 6
       },
-      "description": "KR1 second independent named payload K1-7",
+      "description": "Unsupported BTC collateral is admitted to the Kraken wallet modes.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-7",
       "path": "src/trader_domain/risk_inputs.py",
       "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
@@ -863,7 +863,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table"
         ],
-        "edit": "KR1 second independent named payload K1-7",
+        "edit": "Unsupported BTC collateral is admitted to the Kraken wallet modes.",
         "original_CASES_tuple": [
           "K1-7",
           "src/trader_domain/risk_inputs.py",
@@ -1162,7 +1162,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 7
       },
-      "description": "KR1 second independent named payload K1-8",
+      "description": "Continuous hourly funding incorrectly divides its prorated horizon by eight.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-8",
       "path": "src/trader_domain/risk_money.py",
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
@@ -1197,7 +1197,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp"
         ],
-        "edit": "KR1 second independent named payload K1-8",
+        "edit": "Continuous hourly funding incorrectly divides its prorated horizon by eight.",
         "original_CASES_tuple": [
           "K1-8",
           "src/trader_domain/risk_money.py",
@@ -1288,7 +1288,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 8
       },
-      "description": "KR1 second independent named payload K1-9",
+      "description": "SET-1 stops propagating typed units through a named helper call.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-9",
       "path": "tests/architecture/test_risk_static.py",
       "base_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
@@ -1323,7 +1323,7 @@
         "tests": [
           "tests/architecture/test_risk_static.py::test_set_1_catches_a_mixed_sum_including_through_a_helper"
         ],
-        "edit": "KR1 second independent named payload K1-9",
+        "edit": "SET-1 stops propagating typed units through a named helper call.",
         "original_CASES_tuple": [
           "K1-9",
           "tests/architecture/test_risk_static.py",
@@ -1421,7 +1421,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 9
       },
-      "description": "KR1 second independent named payload K1-10",
+      "description": "The Kraken entry mode gate ignores the unified-wallet prohibition.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-10",
       "path": "src/trader_domain/risk_inputs.py",
       "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
@@ -1456,7 +1456,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes"
         ],
-        "edit": "KR1 second independent named payload K1-10",
+        "edit": "The Kraken entry mode gate ignores the unified-wallet prohibition.",
         "original_CASES_tuple": [
           "K1-10",
           "src/trader_domain/risk_inputs.py",
@@ -1554,7 +1554,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 10
       },
-      "description": "KR1 second independent named payload K1-11",
+      "description": "The hourly loss reserve uses three hours instead of the explicit horizon.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-11",
       "path": "src/trader_domain/risk_money.py",
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
@@ -1589,7 +1589,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours"
         ],
-        "edit": "KR1 second independent named payload K1-11",
+        "edit": "The hourly loss reserve uses three hours instead of the explicit horizon.",
         "original_CASES_tuple": [
           "K1-11",
           "src/trader_domain/risk_money.py",
@@ -1714,7 +1714,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 11
       },
-      "description": "KR1 second independent named payload K1-12",
+      "description": "Unsupported USDC collateral is admitted to the Kraken wallet modes.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-12",
       "path": "src/trader_domain/risk_inputs.py",
       "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
@@ -1749,7 +1749,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table"
         ],
-        "edit": "KR1 second independent named payload K1-12",
+        "edit": "Unsupported USDC collateral is admitted to the Kraken wallet modes.",
         "original_CASES_tuple": [
           "K1-12",
           "src/trader_domain/risk_inputs.py",
@@ -2048,7 +2048,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 12
       },
-      "description": "KR1 second independent named payload K1-13",
+      "description": "The adverse FX factor ignores a worse last price.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-13",
       "path": "src/trader_domain/settlement.py",
       "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
@@ -2083,7 +2083,7 @@
         "tests": [
           "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
         ],
-        "edit": "KR1 second independent named payload K1-13",
+        "edit": "The adverse FX factor ignores a worse last price.",
         "original_CASES_tuple": [
           "K1-13",
           "src/trader_domain/settlement.py",
@@ -2184,7 +2184,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 13
       },
-      "description": "KR1 second independent named payload K1-14",
+      "description": "FLOW conversion no longer follows the equity/reference factor.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-14",
       "path": "src/trader_domain/settlement.py",
       "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
@@ -2219,7 +2219,7 @@
         "tests": [
           "tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor"
         ],
-        "edit": "KR1 second independent named payload K1-14",
+        "edit": "FLOW conversion no longer follows the equity/reference factor.",
         "original_CASES_tuple": [
           "K1-14",
           "src/trader_domain/settlement.py",
@@ -2305,7 +2305,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 14
       },
-      "description": "KR1 second independent named payload K1-15",
+      "description": "Hourly funding reserves the absolute prediction instead of the relative prediction.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-15",
       "path": "src/trader_domain/risk_money.py",
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
@@ -2340,7 +2340,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_relative_xbt_reserve_ignores_absolute_funding_and_caps_are_per_instrument"
         ],
-        "edit": "KR1 second independent named payload K1-15",
+        "edit": "Hourly funding reserves the absolute prediction instead of the relative prediction.",
         "original_CASES_tuple": [
           "K1-15",
           "src/trader_domain/risk_money.py",
@@ -2431,7 +2431,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 15
       },
-      "description": "KR1 second independent named payload K1-16",
+      "description": "The entry mode gate drops per-symbol PnL conversion coverage.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row K1-16",
       "path": "src/trader_domain/risk_inputs.py",
       "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
@@ -2466,7 +2466,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes"
         ],
-        "edit": "KR1 second independent named payload K1-16",
+        "edit": "The entry mode gate drops per-symbol PnL conversion coverage.",
         "original_CASES_tuple": [
           "K1-16",
           "src/trader_domain/risk_inputs.py",
@@ -2556,7 +2556,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 16
       },
-      "description": "KR1 second independent named payload CTX-1",
+      "description": "Funding cap negation reads the ambient Decimal context instead of copy_negate.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-1",
       "path": "src/trader_domain/risk_money.py",
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
@@ -2591,7 +2591,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
         ],
-        "edit": "KR1 second independent named payload CTX-1",
+        "edit": "Funding cap negation reads the ambient Decimal context instead of copy_negate.",
         "original_CASES_tuple": [
           "CTX-1",
           "src/trader_domain/risk_money.py",
@@ -2685,7 +2685,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 17
       },
-      "description": "KR1 second independent named payload CTX-2",
+      "description": "Adverse hourly-rate multiplication reads the ambient Decimal context.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-2",
       "path": "src/trader_domain/risk_money.py",
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
@@ -2720,7 +2720,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
         ],
-        "edit": "KR1 second independent named payload CTX-2",
+        "edit": "Adverse hourly-rate multiplication reads the ambient Decimal context.",
         "original_CASES_tuple": [
           "CTX-2",
           "src/trader_domain/risk_money.py",
@@ -2814,7 +2814,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 18
       },
-      "description": "KR1 second independent named payload CTX-3",
+      "description": "The open-interest share product reads the ambient Decimal context.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-3",
       "path": "src/trader_domain/risk_money.py",
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
@@ -2849,7 +2849,7 @@
         "tests": [
           "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
         ],
-        "edit": "KR1 second independent named payload CTX-3",
+        "edit": "The open-interest share product reads the ambient Decimal context.",
         "original_CASES_tuple": [
           "CTX-3",
           "src/trader_domain/risk_money.py",
@@ -2943,7 +2943,7 @@
         "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
         "row_index": 19
       },
-      "description": "KR1 second independent named payload CTX-4",
+      "description": "Fee-versus-ceiling comparison multiplies under the ambient Decimal context.",
       "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-4",
       "path": "src/trader/config/consistency.py",
       "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
@@ -2978,7 +2978,7 @@
         "tests": [
           "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
         ],
-        "edit": "KR1 second independent named payload CTX-4",
+        "edit": "Fee-versus-ceiling comparison multiplies under the ambient Decimal context.",
         "original_CASES_tuple": [
           "CTX-4",
           "src/trader/config/consistency.py",

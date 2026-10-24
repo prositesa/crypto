@@ -62,6 +62,30 @@ assert cases_node is not None and len(environment['CASES']) == 20
 original['KR1-second'] = [dict(id=case[0], path=case[1], scope=case[2], old=case[3], new=case[4], tests=[case[5]],
                                     edit='KR1 second independent named payload ' + case[0], original_CASES_tuple=case)
                           for case in environment['CASES']]
+kr_descriptions = {
+    'K1-1': 'Equity/reference FX conversion uses the optimistic max instead of the adverse min.',
+    'K1-2': 'Exposure/loss FX conversion uses the optimistic min instead of the adverse max.',
+    'K1-3': 'A quote is admitted without checking future/age bounds.',
+    'K1-4': 'The basis state is forced to OK rather than retaining its measured level.',
+    'K1-5': 'The Kraken liquidation maintenance line drops its closing fee.',
+    'K1-6': 'The Kraken margin tier is selected by quantity instead of notional.',
+    'K1-7': 'Unsupported BTC collateral is admitted to the Kraken wallet modes.',
+    'K1-8': 'Continuous hourly funding incorrectly divides its prorated horizon by eight.',
+    'K1-9': 'SET-1 stops propagating typed units through a named helper call.',
+    'K1-10': 'The Kraken entry mode gate ignores the unified-wallet prohibition.',
+    'K1-11': 'The hourly loss reserve uses three hours instead of the explicit horizon.',
+    'K1-12': 'Unsupported USDC collateral is admitted to the Kraken wallet modes.',
+    'K1-13': 'The adverse FX factor ignores a worse last price.',
+    'K1-14': 'FLOW conversion no longer follows the equity/reference factor.',
+    'K1-15': 'Hourly funding reserves the absolute prediction instead of the relative prediction.',
+    'K1-16': 'The entry mode gate drops per-symbol PnL conversion coverage.',
+    'CTX-1': 'Funding cap negation reads the ambient Decimal context instead of copy_negate.',
+    'CTX-2': 'Adverse hourly-rate multiplication reads the ambient Decimal context.',
+    'CTX-3': 'The open-interest share product reads the ambient Decimal context.',
+    'CTX-4': 'Fee-versus-ceiling comparison multiplies under the ambient Decimal context.',
+}
+for row in original['KR1-second']:
+    row['edit'] = kr_descriptions[row['id']]
 kr_result_path = Path(provenance(inventory['KR1']['independent_result'])['path'])
 kr_result = json.loads(kr_result_path.read_text(encoding='utf8'))
 kr_rows = {row['id']: row for row in kr_result['mutations']}

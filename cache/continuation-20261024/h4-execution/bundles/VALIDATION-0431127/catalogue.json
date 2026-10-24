@@ -1,0 +1,111 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "VALIDATION-0431127",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "mutations": [
+    {
+      "id": "HARNESS-VALIDATION-ASSERTION",
+      "origin": {
+        "task": "HARNESS-VALIDATION-ZERO-CREDIT",
+        "id": "HARNESS-VALIDATION-ASSERTION",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness\\smoke-proposal.json",
+        "sha256": "bb215d2cead42e927d1d10855e73dd769198b107dc139f0f50047cf2ebc09d93",
+        "row_index": 0
+      },
+      "description": "The named test independently computes freshness for old, future and exact-boundary quotes using Fraction worse-price expectations. Omitting age checks must trigger its actual value assertion.",
+      "requirement": "Validate faithful quote-age assertion, equivalent survivor and import infrastructure classification; zero H4 credit.",
+      "path": "src/trader_domain/settlement.py",
+      "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "quote_is_fresh",
+        "old": "return known is not None and 0 <= now - known.as_of_ms <= maximum",
+        "new": "return known is not None",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Root reviewed exact bounded validation only; expected KILLED_CANDIDATE; no H4 credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "validation_expected_status": "KILLED_CANDIDATE"
+    },
+    {
+      "id": "HARNESS-VALIDATION-SURVIVOR",
+      "origin": {
+        "task": "HARNESS-VALIDATION-ZERO-CREDIT",
+        "id": "HARNESS-VALIDATION-SURVIVOR",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness\\smoke-proposal.json",
+        "sha256": "bb215d2cead42e927d1d10855e73dd769198b107dc139f0f50047cf2ebc09d93",
+        "row_index": 1
+      },
+      "description": "Parentheses preserve the identical expression AST and evaluation order; bytes change. The native named test must actually pass; equivalence gives zero kill credit.",
+      "requirement": "Validate faithful quote-age assertion, equivalent survivor and import infrastructure classification; zero H4 credit.",
+      "path": "src/trader_domain/settlement.py",
+      "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "quote_is_fresh",
+        "old": "return known is not None and 0 <= now - known.as_of_ms <= maximum",
+        "new": "return (known is not None and 0 <= now - known.as_of_ms <= maximum)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Root reviewed exact bounded validation only; expected SURVIVED; no H4 credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "validation_expected_status": "SURVIVED"
+    },
+    {
+      "id": "HARNESS-VALIDATION-IMPORTERROR",
+      "origin": {
+        "task": "HARNESS-VALIDATION-ZERO-CREDIT",
+        "id": "HARNESS-VALIDATION-IMPORTERROR",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness\\smoke-proposal.json",
+        "sha256": "bb215d2cead42e927d1d10855e73dd769198b107dc139f0f50047cf2ebc09d93",
+        "row_index": 2
+      },
+      "description": "Valid Python syntax raises during the actual target module import in the fresh child. It must produce zero kill credit and host exit 3, with raw output and exact restore proof.",
+      "requirement": "Validate faithful quote-age assertion, equivalent survivor and import infrastructure classification; zero H4 credit.",
+      "path": "src/trader_domain/settlement.py",
+      "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "import math\n",
+        "new": "raise ImportError('H4 harness intentional zero-credit import error')\nimport math\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Root reviewed exact bounded validation only; expected INFRA; no H4 credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "validation_expected_status": "INFRA"
+    }
+  ]
+}

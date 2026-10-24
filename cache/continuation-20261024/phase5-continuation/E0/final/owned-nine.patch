@@ -1,0 +1,1598 @@
+--- before/tests/architecture/rules/exec_static.py
++++ after/tests/architecture/rules/exec_static.py
+@@ -6,6 +6,9 @@
+ """
+ 
+ import ast
++import hashlib
++import re
++from urllib.parse import unquote
+ 
+ from tests.architecture.rules.clock import scan_host_clock
+ from tests.architecture.rules.sources import Resolver, Violation
+@@ -50,6 +53,62 @@
+ _SERVICE_CONSTRUCTORS = frozenset({"BinanceTradeFace", "BinanceReconReads", "BinanceUserStream"})
+ _BROAD_EXCEPTIONS = frozenset({"BaseException", "builtins.BaseException"})
+ _POSTURE_FIELDS = frozenset({"margin_type", "ceiling_at_start"})
++READ_ENDPOINTS_FILE = "src/trader/adapters/binance/endpoints.py"
++READ_ONLY_PATHS = {
++    "POSITION_MODE": ("position_mode", "/fapi/v1/positionSide/dual"),
++    "MULTI_ASSETS_MODE": ("multi_assets_mode", "/fapi/v1/multiAssetsMargin"),
++    "API_RESTRICTIONS": ("api_restrictions", "/sapi/v1/account/apiRestrictions"),
++}
++REFUSED_ENDPOINT_NAMES = frozenset(
++    {
++        "batchorders",
++        "allopenorders",
++        "algoopenorders",
++        "countdowncancelall",
++        "positionmargin",
++        "mass-cancel",
++        "cancel-all",
++        "cancel-all-after",
++        "cancelallorders",
++        "cancelallordersafter",
++        "cancel-batch",
++        "create-batch",
++        "amend-batch",
++        "close-position",
++    }
++)
++_FORBIDDEN_FINANCIAL_PART = re.compile(
++    r"(?:^|[/_-])(?:withdraw(?:al)?|transfer|convert|sub-?account|asset|earn|lending|loan)(?:[/_-]|$)"
++)
++# Exact inherited READ-side debt, not a package exemption. No new or changed holder is
++# accepted. P5 E7 / LX L6 / SI9 remove these original signing paths; E0 does not migrate keys.
++LEGACY_SIGNING_AST = {
++    "src/trader/adapters/base/transport/signing.py": (
++        "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f"
++    ),
++    "src/trader/adapters/base/transport/hmac_key.py": (
++        "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
++    ),
++    "src/trader/admin/vault/keypairs.py": (
++        "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d"
++    ),
++    "src/trader/adapters/binance/client.py": (
++        "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
++    ),
++}
++_SECRET_HEADER_KEYS = frozenset(
++    {
++        "apikey",
++        "authent",
++        "signature",
++        "x-mbx-apikey",
++        "x-bapi-api-key",
++        "x-bapi-sign",
++        "ok-access-key",
++        "ok-access-sign",
++        "ok-access-passphrase",
++    }
++)
+ 
+ 
+ def is_execution_source(label: str) -> bool:
+@@ -124,9 +183,12 @@
+             findings.append(Violation(label, node.lineno, "EXC-2", f"entropy import {module}"))
+         if module == "bench" or module.startswith("bench."):
+             findings.append(Violation(label, node.lineno, "EXC-4", f"bench import {module}"))
+-    if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.posture":
+-        if any(item.name == "Rung" for item in node.names):
+-            findings.append(Violation(label, node.lineno, "EXC-3", "void Rung import"))
++    if (
++        isinstance(node, ast.ImportFrom)
++        and node.module == "trader_domain.posture"
++        and any(item.name == "Rung" for item in node.names)
++    ):
++        findings.append(Violation(label, node.lineno, "EXC-3", "void Rung import"))
+     return findings
+ 
+ 
+@@ -166,9 +228,12 @@
+             findings.update(_import_findings(node, label))
+         elif isinstance(node, ast.Name | ast.Attribute):
+             findings.update(_reference_findings(node, label, resolver, aliases))
+-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+-            if node.value == "bench" or "bench." in node.value:
+-                findings.add(Violation(label, node.lineno, "EXC-4", "bench string"))
++        elif (
++            isinstance(node, ast.Constant)
++            and isinstance(node.value, str)
++            and (node.value == "bench" or "bench." in node.value)
++        ):
++            findings.add(Violation(label, node.lineno, "EXC-4", "bench string"))
+     return sorted(findings)
+ 
+ 
+@@ -178,6 +243,14 @@
+     aliases = _aliases(tree, resolver)
+     findings: list[Violation] = []
+     for node in ast.walk(tree):
++        if (
++            label != AUTHORITY
++            and isinstance(node, ast.Assign | ast.AnnAssign | ast.NamedExpr | ast.Call)
++            and _sets_live_authorized(node)
++        ):
++            findings.append(
++                Violation(label, node.lineno, "EXC-6", "live_authorized is set only by authority")
++            )
+         if not isinstance(node, ast.Call):
+             continue
+         name = _terminal(_qualified(node.func, resolver, aliases))
+@@ -190,8 +263,238 @@
+             detail = f"{name} is constructed only by the service"
+         elif name == "LiveLockOpen" and label != LICENSE:
+             detail = f"LiveLockOpen belongs to {LICENSE}"
++        elif name == "LiveLockOpen" and not _live_lock_from_gate(node, resolver, aliases):
++            detail = "LiveLockOpen needs the native phase_gate.live_lock_open result"
+         elif name == "LiveAuthorization" and label != AUTHORITY:
+             detail = f"LiveAuthorization belongs to {AUTHORITY}"
+         if detail is not None:
+             findings.append(Violation(label, node.lineno, "EXC-6", detail))
+     return sorted(findings)
++
++
++def _sets_live_authorized(node: ast.AST) -> bool:
++    if isinstance(node, ast.Call):
++        return any(
++            key.arg == "live_authorized"
++            and isinstance(key.value, ast.Constant)
++            and key.value.value is True
++            for key in node.keywords
++        )
++    if not isinstance(node, ast.Assign | ast.AnnAssign | ast.NamedExpr):
++        return False
++    if not isinstance(node.value, ast.Constant) or node.value.value is not True:
++        return False
++    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
++    return any(
++        (isinstance(target, ast.Name) and target.id == "live_authorized")
++        or (isinstance(target, ast.Attribute) and target.attr == "live_authorized")
++        for target in targets
++    )
++
++
++def _live_lock_from_gate(call: ast.Call, resolver: Resolver, aliases: dict[str, str]) -> bool:
++    if len(call.args) != 1 or call.keywords:
++        return False
++    gate = call.args[0]
++    return (
++        isinstance(gate, ast.Call)
++        and _qualified(gate.func, resolver, aliases) == "trader_domain.phase_gate.live_lock_open"
++        and len(gate.args) == 2
++        and not gate.keywords
++        and any(
++            isinstance(node, ast.Name | ast.Attribute)
++            and _qualified(node, resolver, aliases) == "trader.config.keys.PHASE_LIVE_REQUIRES"
++            for node in ast.walk(gate.args[1])
++        )
++    )
++
++
++def literal_text(node: ast.AST) -> str | None:
++    """Read a literal or literal concatenation; never evaluate source code."""
++    if isinstance(node, ast.Constant) and isinstance(node.value, str):
++        return node.value
++    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
++        left, right = literal_text(node.left), literal_text(node.right)
++        return None if left is None or right is None else left + right
++    if isinstance(node, ast.JoinedStr):
++        return "".join(literal_text(part) or "{value}" for part in node.values)
++    return None
++
++
++def _legacy_read_nodes(tree: ast.Module, label: str) -> set[int]:
++    if label != READ_ENDPOINTS_FILE:
++        return set()
++    accepted = set()
++    for node in tree.body:
++        if not isinstance(node, ast.AnnAssign) or not isinstance(node.target, ast.Name):
++            continue
++        expected = READ_ONLY_PATHS.get(node.target.id)
++        call = node.value
++        if expected is None or not isinstance(call, ast.Call):
++            continue
++        if (
++            not isinstance(call.func, ast.Name)
++            or call.func.id != "_endpoint"
++            or len(call.args) != 2
++        ):
++            continue
++        allowed_keywords = {
++            "host",
++            "signed",
++            "weight",
++            "weight_without_symbol",
++            "lane",
++            "cap",
++            "source",
++            "evidence",
++            "weight_header_reliable",
++        }
++        if any(keyword.arg not in allowed_keywords for keyword in call.keywords):
++            continue
++        if tuple(literal_text(arg) for arg in call.args) == expected:
++            accepted.add(id(call.args[1]))
++    return accepted
++
++
++def forbidden_path(path: str, *, method: str | None = None) -> bool:
++    """AMD5 forbids financial escape paths and /sapi WRITES; one permission GET is retained."""
++    text = unquote(path).split("?", 1)[0].split("#", 1)[0].lower()
++    if "://" in text:
++        text = "/" + text.split("://", 1)[1].partition("/")[2]
++    if text == "/sapi" or text.startswith("/sapi/"):
++        return not (method == "GET" and text == "/sapi/v1/account/apirestrictions")
++    if text.startswith(("/api/v3/", "/api/v5/users/", "/api/v5/finance/", "/users/", "/finance/")):
++        return True
++    if text.startswith("/v5/user/"):
++        return not (method == "GET" and text == "/v5/user/query-api")
++    if _FORBIDDEN_FINANCIAL_PART.search(text) or any(
++        name in text for name in REFUSED_ENDPOINT_NAMES
++    ):
++        return True
++    if text.endswith(("/positionside/dual", "/multiassetsmargin")):
++        return method != "GET"
++    return text.endswith("/order/test") or "/listenkey" in text
++
++
++def scan_forbidden_endpoints(tree: ast.Module, label: str) -> list[Violation]:
++    """Refuse executable path literals, including folded and percent-encoded forms."""
++    owners = [
++        node
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
++    ]
++    docstrings = {
++        id(node.body[0].value)
++        for node in owners
++        if node.body
++        and isinstance(node.body[0], ast.Expr)
++        and isinstance(node.body[0].value, ast.Constant)
++        and isinstance(node.body[0].value.value, str)
++    }
++    legacy = _legacy_read_nodes(tree, label)
++    findings = set()
++    for node in ast.walk(tree):
++        if not isinstance(node, (ast.Constant, ast.BinOp, ast.JoinedStr)):
++            continue
++        text = literal_text(node)
++        if text is None or id(node) in docstrings or id(node) in legacy:
++            continue
++        # Prose/diagnostic strings do not select an endpoint. Actual paths and bare endpoint
++        # ids do; the scope scanner separately catches dynamic request names and imports.
++        if (
++            not text.startswith(("/", "http://", "https://"))
++            and text.lower() not in REFUSED_ENDPOINT_NAMES
++        ):
++            continue
++        if forbidden_path(text):
++            findings.add(Violation(label, node.lineno, "EXC-7", f"refused endpoint {text}"))
++    return sorted(findings)
++
++
++def _header_key(node: ast.AST | None, literal_aliases: dict[str, set[str]]) -> bool:
++    if node is None:
++        return False
++    if isinstance(node, ast.Name):
++        return any(
++            value.casefold() in _SECRET_HEADER_KEYS for value in literal_aliases.get(node.id, set())
++        )
++    value = literal_text(node)
++    return value is not None and value.casefold() in _SECRET_HEADER_KEYS
++
++
++def _constructs_secret_header(node: ast.AST, literal_aliases: dict[str, set[str]]) -> bool:
++    if isinstance(node, ast.Dict):
++        return any(_header_key(key, literal_aliases) for key in node.keys)
++    if isinstance(node, ast.Tuple | ast.List) and len(node.elts) == 2:
++        return _header_key(node.elts[0], literal_aliases)
++    if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):
++        return _header_key(node.slice, literal_aliases)
++    if isinstance(node, ast.Call):
++        return any(
++            (keyword.arg or "").casefold() in _SECRET_HEADER_KEYS for keyword in node.keywords
++        )
++    return False
++
++
++def _literal_string_aliases(tree: ast.Module) -> dict[str, set[str]]:
++    """Retain every literal binding: a later rebind must not hide an earlier header write."""
++    literal_aliases: dict[str, set[str]] = {}
++    for binding in ast.walk(tree):
++        if (
++            isinstance(binding, ast.Assign | ast.AnnAssign)
++            and isinstance(binding.value, ast.Constant)
++            and isinstance(binding.value.value, str)
++        ):
++            targets = binding.targets if isinstance(binding, ast.Assign) else [binding.target]
++            for target in targets:
++                if isinstance(target, ast.Name):
++                    literal_aliases.setdefault(target.id, set()).add(binding.value.value)
++    return literal_aliases
++
++
++def signing_findings(tree: ast.Module, label: str) -> list[Violation]:
++    """Raw signing/header-construction findings; no legacy exception is applied here."""
++    resolver = Resolver(tree)
++    aliases = _aliases(tree, resolver)
++    literal_aliases = _literal_string_aliases(tree)
++    findings = set()
++    for node in ast.walk(tree):
++        detail = None
++        if isinstance(node, ast.Import | ast.ImportFrom):
++            modules = (
++                [part.name for part in node.names]
++                if isinstance(node, ast.Import)
++                else [node.module or ""]
++            )
++            if any(
++                module == "cryptography" or module.startswith("cryptography.") for module in modules
++            ):
++                detail = "signing/AEAD library outside the safe box"
++        elif isinstance(node, ast.Call):
++            name = _qualified(node.func, resolver, aliases) or ""
++            if name in {"hmac.new", "hmac.digest", "hmac.HMAC"} or _terminal(name) == "sign":
++                detail = "signature construction outside the safe box"
++        if detail is None and _constructs_secret_header(node, literal_aliases):
++            detail = "secret header construction outside the safe box"
++        elif isinstance(node, ast.Constant) and node.value == "listenKey":
++            detail = "core holds a listenKey instead of stream.attach"
++        if detail is not None and isinstance(node, ast.stmt | ast.expr):
++            findings.add(Violation(label, node.lineno, "EXC-8", detail))
++    return sorted(findings)
++
++
++def scan_signing_boundary(tree: ast.Module, label: str) -> list[Violation]:
++    """Only sbox signs. Explicit immutable pre-E7 read holders remain migration debt."""
++    if label.startswith("src/trader_safebox/"):
++        return []
++    findings = signing_findings(tree, label)
++    expected = LEGACY_SIGNING_AST.get(label)
++    if expected is None:
++        return findings
++    actual = hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
++    if actual == expected:
++        return []
++    return [
++        *findings,
++        Violation(label, 1, "EXC-8", "inherited signing holder changed before migration"),
++    ]
+--- before/tests/architecture/test_exec_static.py
++++ after/tests/architecture/test_exec_static.py
+@@ -6,11 +6,14 @@
+     AUTHORITY,
+     DISPATCH,
+     EXECUTION_ROOTS,
++    LEGACY_SIGNING_AST,
+     LICENSE,
+     VENUE_WRITES,
+     is_execution_source,
+     scan_exec_boundaries,
+     scan_exec_controls,
++    scan_signing_boundary,
++    signing_findings,
+ )
+ from tests.architecture.rules.sources import (
+     SRC_ROOT,
+@@ -28,8 +31,10 @@
+     [
+         "try: work()\nexcept: recover()\n",
+         "try: work()\nexcept BaseException: recover()\n",
+-        "from builtins import BaseException as Crash\n"
+-        "try: work()\nexcept (ValueError, Crash): recover()\n",
++        (
++            "from builtins import BaseException as Crash\n"
++            "try: work()\nexcept (ValueError, Crash): recover()\n"
++        ),
+         "import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n",
+     ],
+ )
+@@ -133,12 +138,121 @@
+ def test_capabilities_are_constructed_only_by_their_owner(constructor: str, owner: str) -> None:
+     source = f"from example import {constructor} as Make\nMake(value)"
+     assert scan_text(scan_exec_boundaries, source, ENGINE)
+-    assert scan_text(scan_exec_boundaries, source, owner) == []
++    owned_source = source
++    if constructor == "LiveLockOpen":
++        owned_source = (
++            "from example import LiveLockOpen\nfrom trader_domain import phase_gate\n"
++            "from trader.config import keys\n"
++            "LiveLockOpen(phase_gate.live_lock_open(passed, keys.PHASE_LIVE_REQUIRES))"
++        )
++    assert scan_text(scan_exec_boundaries, owned_source, owner) == []
+     assert scan_text(scan_exec_boundaries, source, "src/trader/sys/service_extra/trade_wiring.py")
+ 
+ 
+ def test_dispatch_owner_is_an_exact_file() -> None:
+     assert scan_text(scan_exec_boundaries, "DispatchToken(value)", DISPATCH + ".backup.py")
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "LiveLockOpen(True)",
++        "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
++        "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
++        (
++            "from trader_domain import phase_gate\n"
++            "phase_gate.live_lock_open(passed, requires)\nLiveLockOpen()"
++        ),
++    ],
++)
++def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(
++    source: str,
++) -> None:
++    assert scan_text(scan_exec_boundaries, source, LICENSE)
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "live_authorized = True",
++        "state.live_authorized = True",
++        "AuthorityState(live_authorized=True)",
++    ],
++)
++def test_only_authority_sets_live_authorized_true(source: str) -> None:
++    assert scan_text(scan_exec_boundaries, source, ENGINE)
++    assert scan_text(scan_exec_boundaries, source, AUTHORITY) == []
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "import hmac\nhmac.digest(key, message, 'sha256')",
++        "from hmac import new as make\nmake(key, message, 'sha256')",
++        "key.sign(message)",
++        "from cryptography.hazmat.primitives import hashes",
++        "headers = {'APIKey': key}",
++        "headers = [('Authent', value)]",
++        "headers = {'x-mbx-apikey': value}",
++        "query = {'signature': value}",
++        "headers = dict(APIKey=value)",
++        "headers['Authent'] = value",
++        "headers = [['APIKey', value]]",
++        "key_name = 'APIKey'\nheaders = {key_name: value}",
++        "key_name = 'APIKey'\nheaders = {key_name: value}\nkey_name = 'Accept'",
++        "import hmac\nhmac.HMAC(key, message, 'sha256')",
++        "value = response['listenKey']",
++    ],
++)
++def test_only_the_safe_box_signs_or_builds_secret_headers(source: str) -> None:
++    assert scan_text(scan_signing_boundary, source, ENGINE)
++    assert scan_text(scan_signing_boundary, source, "src/trader_safebox/gate.py") == []
++
++
++def test_scrubbing_header_names_does_not_construct_a_header() -> None:
++    source = "names = ('apikey', 'authent', 'x-mbx-apikey')\n"
++    assert scan_text(scan_signing_boundary, source, ENGINE) == []
++
++
++def test_inherited_read_signers_are_explicit_frozen_migration_debt() -> None:
++    assert set(LEGACY_SIGNING_AST) == {
++        "src/trader/adapters/base/transport/signing.py",
++        "src/trader/adapters/base/transport/hmac_key.py",
++        "src/trader/admin/vault/keypairs.py",
++        "src/trader/adapters/binance/client.py",
++    }
++    for label in LEGACY_SIGNING_AST:
++        path = SRC_ROOT.parent / label
++        tree = parse_source(path.read_bytes(), label)
++        assert signing_findings(tree, label), label
++        assert scan_signing_boundary(tree, label) == [], label
++        copied = "src/trader/execution/copied.py"
++        assert scan_signing_boundary(tree, copied), label
++        changed = parse_source(path.read_bytes() + b"\nunused = 1\n", label)
++        assert scan_signing_boundary(changed, label), label
++
++
++def test_the_real_core_has_no_new_signer_or_secret_header_builder() -> None:
++    paths = python_files("src")
++    assert len(paths) > len(LEGACY_SIGNING_AST)
++    findings = []
++    for path in paths:
++        label = label_of(path)
++        findings.extend(scan_signing_boundary(parse_source(path.read_bytes(), label), label))
++    assert findings == [], "\n".join(row.render() for row in findings)
++
++
++def test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner() -> None:
++    paths = python_files("src")
++    assert paths
++    findings = [
++        row
++        for path in paths
++        for row in scan_exec_boundaries(
++            parse_source(path.read_bytes(), label_of(path)), label_of(path)
++        )
++    ]
++    assert findings == [], "\n".join(row.render() for row in findings)
+ 
+ 
+ def test_current_phase5_packages_use_only_allowed_controls() -> None:
+@@ -148,6 +262,5 @@
+         if is_execution_source(label):
+             tree = parse_source(path.read_bytes(), label)
+             findings.extend(scan_exec_controls(tree, label))
+-            findings.extend(scan_exec_boundaries(tree, label))
+     assert SRC_ROOT.is_dir()
+     assert findings == [], "\n".join(row.render() for row in findings)
+--- before/tests/architecture/rules/scope.py
++++ after/tests/architecture/rules/scope.py
+@@ -734,6 +734,17 @@
+ # tests/architecture/test_risk_static.py scans both places.
+ PHASE_4_PACKAGES = frozenset({"trader.risk"})
+ 
++# Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
++# opening a package grants no trading, private-stream, credential or network operation.
++_PHASE_5 = "ARCHITECTURE AR-P-05"
++PHASE_5_PACKAGES = frozenset(
++    {
++        "trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim",
++        "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
++    }
++)  # fmt: skip
++PHASE_5_GRANTS: tuple[Grant, ...] = ()
++
+ 
+ def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
+     """The findings that no grant names exactly. Order is kept."""
+--- before/tests/architecture/test_tripwires.py
++++ after/tests/architecture/test_tripwires.py
+@@ -19,6 +19,9 @@
+     PHASE_3_PACKAGES,
+     PHASE_4_GRANTS,
+     PHASE_4_PACKAGES,
++    PHASE_5_GRANTS,
++    PHASE_5_PACKAGES,
++    Grant,
+     apply_grants,
+     names_phase,
+     new_restricted_grants,
+@@ -92,6 +95,26 @@
+ BEFORE_KRAKEN_PACKAGES = CODE_PACKAGES
+ CODE_PACKAGES |= KR_PACKAGES
+ ALL_GRANTS += KR_GRANTS
++# E0 has no grant. Later tasks change the exact identity pin below alongside their rows.
++BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
++BEFORE_PHASE_5_GRANTS = ALL_GRANTS
++CODE_PACKAGES |= PHASE_5_PACKAGES
++ALL_GRANTS += PHASE_5_GRANTS
++PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
++PHASE_5_LATER_ROWS = frozenset(
++    {
++        ("src/trader/execution/engine.py", "class ExecEngine"),
++        ("src/trader/execution/oms.py", "class OMS"),
++        ("src/trader/execution/guard.py", "class Guard"),
++        ("src/trader/execution/ejournal.py", "class EmergencyJournal"),
++        ("src/trader/recon/recon.py", "class Recon"),
++        ("src/trader/adapters/sim/exchange.py", "class SimExchange"),
++        ("src/trader/bus/outbox.py", "class Bus"),
++        ("src/trader/bus/timers.py", "class Timers"),
++        ("src/trader/admin/api/api.py", "class AdminApi"),
++        ("src/trader/admin/audit/audit.py", "class Audit"),
++    }
++)
+ # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
+ ROOT_PACKAGE = "trader"
+ 
+@@ -195,7 +218,13 @@
+     """
+     findings = scan_files(scan_scope_law, SRC_CODE)
+     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
+-    assert _render(apply_grants(stream, pinned_kraken_stream_grants())) == []
++    allowed = pinned_kraken_stream_grants() + tuple(
++        grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM"
++    )
++    assert _render(apply_grants(stream, allowed)) == []
++    actual = {(finding.path, finding.detail) for finding in stream}
++    expected = {(grant.path, grant.detail) for grant in allowed}
++    assert actual == expected
+ 
+ 
+ def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
+@@ -253,6 +282,10 @@
+         if grant.rule == "SCOPE-TRADE"
+     }
+     assert granted_trade == allowed
++    # E0 opens no write name; later tasks pin their full path/detail pairs explicitly.
++    assert {
++        (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
++    } == set()
+ 
+ 
+ def _may_hold_code(name: str) -> bool:
+@@ -333,9 +366,90 @@
+     assert set(_packages()) >= PHASE_4_PACKAGES
+     assert not PHASE_4_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES)
+     assert _may_hold_code("trader.risk")
+-    # the engines of later phases stay docstring-only
+-    assert not _may_hold_code("trader.execution")
+-    assert not _may_hold_code("trader.recon")
++    # E0 opens these homes with no grant; only their owned later tasks add implementation.
++    assert _may_hold_code("trader.execution")
++    assert _may_hold_code("trader.recon")
++
++
++def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
++    assert {
++        "trader.execution",
++        "trader.recon",
++        "trader.bus",
++        "trader.adapters.sim",
++        "trader.adapters.paper",
++        "trader.admin.api",
++        "trader.admin.audit",
++        "trader.sys.control",
++    } == PHASE_5_PACKAGES
++    assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
++    assert PHASE_5_GRANTS == ()
++    assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
++
++
++def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
++    added = new_restricted_grants(BEFORE_PHASE_5_GRANTS, PHASE_5_GRANTS)
++    assert sorted((grant.path, grant.rule, grant.detail) for grant in added) == list(
++        PINNED_PHASE_5_RESTRICTED
++    )
++    assert PINNED_PHASE_5_RESTRICTED == ()
++    for grant in PHASE_5_GRANTS:
++        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
++        assert "AR-P-05" in grant.document
++        assert grant.reason.strip()
++        if grant.rule == "SCOPE-LATER":
++            assert (grant.path, grant.detail) in PHASE_5_LATER_ROWS
++
++
++def test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields() -> None:
++    original = next(grant for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-TRADE")
++    copied = Grant(
++        original.path, original.rule, original.detail, original.document, original.reason
++    )
++    assert copied is not original
++    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (original,)) == []
++    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (copied,)) == [copied]
++    seeded = Grant(
++        "src/trader/execution/dispatch.py",
++        "SCOPE-TRADE",
++        "calls submit_order",
++        "ARCHITECTURE AR-P-05",
++        "E0 negative fixture only",
++    )
++    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (seeded,)) == [seeded]
++
++
++def test_phase_5_later_class_homes_are_closed() -> None:
++    assert {
++        ("src/trader/execution/engine.py", "class ExecEngine"),
++        ("src/trader/execution/oms.py", "class OMS"),
++        ("src/trader/execution/guard.py", "class Guard"),
++        ("src/trader/execution/ejournal.py", "class EmergencyJournal"),
++        ("src/trader/recon/recon.py", "class Recon"),
++        ("src/trader/adapters/sim/exchange.py", "class SimExchange"),
++        ("src/trader/bus/outbox.py", "class Bus"),
++        ("src/trader/bus/timers.py", "class Timers"),
++        ("src/trader/admin/api/api.py", "class AdminApi"),
++        ("src/trader/admin/audit/audit.py", "class Audit"),
++    } == PHASE_5_LATER_ROWS
++    assert all("PaperBroker" not in detail for _, detail in PHASE_5_LATER_ROWS)
++
++
++def test_present_phase_5_packages_name_phase_5_before_holding_code() -> None:
++    packages = _packages()
++    assert {"trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim"} <= set(
++        packages
++    )
++    for name in PHASE_5_PACKAGES & set(packages):
++        source = (packages[name] / "__init__.py").read_text(encoding="utf-8")
++        assert names_phase(source, 5), name
++    paper = (packages["trader.adapters.paper"] / "__init__.py").read_text(encoding="utf-8")
++    assert "PaperVenue v1" in paper
++    assert "AR-P-05" in paper
++    assert "AR-P-13" in paper
++    assert "calibrated realism" in paper
++    assert "PaperBroker stays reserved for Phase 13" in paper
++    assert "SHADOW" not in paper
+ 
+ 
+ # --- the multi-venue build (.cache/mv-design/PLAN.md, task MV0): its packages and grants ------
+@@ -363,7 +477,7 @@
+     assert all(_may_hold_code(name) for name in MV_PACKAGES)
+     # the parent package and the two engines of later phases stay docstring-only
+     assert not _may_hold_code("trader.adapters")
+-    assert not _may_hold_code("trader.execution")
++    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
+ 
+ 
+ def test_the_multi_venue_package_docstrings_name_the_plan() -> None:
+@@ -401,7 +515,7 @@
+         assert SB_PLAN in text, name
+         assert not names_phase(text, 1), name
+     # opening the safe box opens no engine of a later phase
+-    assert not _may_hold_code("trader.execution")
++    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
+     assert not _may_hold_code("trader.adapters")
+ 
+ 
+@@ -471,7 +585,7 @@
+         assert not names_phase(text, 1), name
+     # opening the Kraken adapter opens neither its parent package nor an engine of a later phase
+     assert not _may_hold_code("trader.adapters")
+-    assert not _may_hold_code("trader.execution")
++    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
+ 
+ 
+ def test_packages_that_a_later_phase_owns_are_empty() -> None:
+--- before/pyproject.toml
++++ after/pyproject.toml
+@@ -596,4 +596,51 @@
+ # package, so the whole of cryptography is forbidden (a superset of its signing and AEAD parts).
+ allow_indirect_imports = true
+ broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them."
++# P5 E0: absent future source leaves use native whole-segment patterns. Independent tests pin
++# the exact intended leaves, the Sys frontier and actual breaking fixtures. No imports ignored.
++[[tool.importlinter.contracts]]
++id = "AR-P-05-DISPATCH"
++name = "AR-P-05: dispatch and emergency never reach durable services or engines"
++type = "forbidden"
++source_modules = ["trader.execution.**.dispatch", "trader.execution.**.emergency", "trader.execution.**.ejournal", "trader.execution.**.volatile", "trader.sys.control.**.emergency_mode"]
++forbidden_modules = ["trader.store", "trader.execution.oms", "trader.bus", "trader.recon", "trader.risk", "trader.agent", "trader.tools", "trader.learn", "trader.admin.api", "trader_dash", "trader_ctl", "trader_harness", "trader_shim", "trader_lab"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-GUARD"
++name = "AR-P-05: protection and reconciliation never call the risk engine"
++type = "forbidden"
++source_modules = ["trader.execution.**.guard", "trader.recon"]
++forbidden_modules = ["trader.risk"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-TRADEFACE"
++name = "AR-P-05: only the service composes the private Binance faces"
++type = "forbidden"
++source_modules = ["trader", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**"]
++forbidden_modules = ["trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints", "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads", "trader.adapters.binance.license"]
++allow_indirect_imports = false
++as_packages = false
++broken_contract_guidance = "P5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-VENUES"
++name = "AR-P-05: simulation and paper never reach Binance or a database"
++type = "forbidden"
++source_modules = ["trader.adapters.sim", "trader.adapters.paper"]
++forbidden_modules = ["trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-INV03"
++name = "AR-P-05: AI-facing code ends at an intent and never reaches execution"
++type = "forbidden"
++source_modules = ["trader.tools", "trader.agent", "trader.learn", "trader_dash", "trader_ctl", "trader_harness", "trader_shim"]
++forbidden_modules = ["trader.execution", "trader.adapters.binance.trade_face"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / INV-03: every AI-facing path ends at a typed TradeIntent; it never reaches execution or the private Binance face, including indirect paths."
+ # END IMPORT-LINTER CONTRACTS
+--- before/tests/architecture/rules/contracts.py
++++ after/tests/architecture/rules/contracts.py
+@@ -97,6 +97,51 @@
+     }
+ )  # fmt: skip
+ 
++# P5 E0: import-linter 2.15 rejects a missing literal SOURCE. Recursive, whole-segment
++# patterns match the named future leaf from the moment it exists, while keeping the empty
++# skeleton valid. Native breaking fixtures create the real named leaf, never a donor producer.
++P5_DISPATCH_SOURCES = frozenset(
++    {
++        "trader.execution.**.dispatch", "trader.execution.**.emergency",
++        "trader.execution.**.ejournal", "trader.execution.**.volatile",
++        "trader.sys.control.**.emergency_mode",
++    }
++)  # fmt: skip
++P5_DISPATCH_FORBIDDEN = frozenset(
++    {
++        "trader.store", "trader.execution.oms", "trader.bus", "trader.recon", "trader.risk",
++        "trader.agent", "trader.tools", "trader.learn", "trader.admin.api", "trader_dash",
++        "trader_ctl", "trader_harness", "trader_shim", "trader_lab",
++    }
++)  # fmt: skip
++P5_TRADE_FACE_MODULES = frozenset(
++    {
++        "trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints",
++        "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads",
++        "trader.adapters.binance.license",
++    }
++)  # fmt: skip
++# With as_packages=false, trader.sys covers its __init__ only. Its explicit package frontier
++# excludes ONLY the service. A coverage assertion fails if a new non-service Sys module is not
++# covered; widening trader.sys itself would also forbid the service's legitimate composition.
++P5_TRADE_FACE_SOURCES = frozenset(f"{name}.**" for name in CORE_PACKAGES - {"trader.sys"}) | {
++    "trader",
++    "trader.sys",
++    "trader.sys.preflight.**",
++    "trader.sys.marketcheck.**",
++    "trader.sys.control.**",
++}
++P5_FUTURE_MODULES = P5_TRADE_FACE_MODULES | {
++    "trader.execution.dispatch",
++    "trader.execution.emergency",
++    "trader.execution.ejournal",
++    "trader.execution.volatile",
++    "trader.execution.guard",
++    "trader.execution.oms",
++    "trader.sys.control.emergency_mode",
++    "trader.admin.api",
++}
++
+ 
+ @dataclass(frozen=True, slots=True)
+ class ContractSpec:
+@@ -368,6 +413,80 @@
+         },
+         scalars={"allow_indirect_imports": True},
+     ),
++    ContractSpec(
++        contract_id="AR-P-05-DISPATCH",
++        name="AR-P-05: dispatch and emergency never reach durable services or engines",
++        kind="forbidden",
++        document="P5 PLAN 4.1(c), E0; EX-T06 / RC-14",
++        options={"source_modules": P5_DISPATCH_SOURCES, "forbidden_modules": P5_DISPATCH_FORBIDDEN},
++        fixture={"trader/execution/dispatch.py": "import trader.store\n"},
++        scalars={"allow_indirect_imports": False},
++    ),
++    ContractSpec(
++        contract_id="AR-P-05-GUARD",
++        name="AR-P-05: protection and reconciliation never call the risk engine",
++        kind="forbidden",
++        document="P5 PLAN 4.1(c), E0; P4 H5-06 / RK-17",
++        options={
++            "source_modules": frozenset({"trader.execution.**.guard", "trader.recon"}),
++            "forbidden_modules": frozenset({"trader.risk"}),
++        },
++        fixture={"trader/execution/guard.py": "import trader.risk\n"},
++        scalars={"allow_indirect_imports": False},
++    ),
++    ContractSpec(
++        contract_id="AR-P-05-TRADEFACE",
++        name="AR-P-05: only the service composes the private Binance faces",
++        kind="forbidden",
++        document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
++        options={
++            "source_modules": P5_TRADE_FACE_SOURCES,
++            "forbidden_modules": P5_TRADE_FACE_MODULES,
++        },
++        fixture={
++            "trader/admin/ctl/leak.py": "import trader.adapters.binance.trade_face\n",
++            "trader/adapters/binance/trade_face.py": "",
++        },
++        scalars={"allow_indirect_imports": False, "as_packages": False},
++    ),
++    ContractSpec(
++        contract_id="AR-P-05-VENUES",
++        name="AR-P-05: simulation and paper never reach Binance or a database",
++        kind="forbidden",
++        document="P5 PLAN 4.1(c), E0; C-07 / C-28",
++        options={
++            "source_modules": frozenset({"trader.adapters.sim", "trader.adapters.paper"}),
++            "forbidden_modules": frozenset(
++                {"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"}
++            ),
++        },
++        fixture={"trader/adapters/sim/leak.py": "import trader.adapters.binance\n"},
++        scalars={"allow_indirect_imports": False},
++    ),
++    ContractSpec(
++        contract_id="AR-P-05-INV03",
++        name="AR-P-05: AI-facing code ends at an intent and never reaches execution",
++        kind="forbidden",
++        document="P5 PLAN 4.1(c), E0; INV-03 / AR-L-08",
++        options={
++            "source_modules": frozenset(
++                {
++                    "trader.tools",
++                    "trader.agent",
++                    "trader.learn",
++                    "trader_dash",
++                    "trader_ctl",
++                    "trader_harness",
++                    "trader_shim",
++                }
++            ),
++            "forbidden_modules": frozenset(
++                {"trader.execution", "trader.adapters.binance.trade_face"}
++            ),
++        },
++        fixture={"trader/tools/leak.py": "import trader.execution\n"},
++        scalars={"allow_indirect_imports": False},
++    ),
+ )
+ 
+ 
+@@ -390,17 +509,9 @@
+         "listenKey request and the user-data stream are reachable only through an explicit "
+         "allow-list with its own settings and contract case (Phase 3 refuses all of them by the "
+         "SCOPE-STREAM tripwire and the closed StreamRoute / StreamAccess enums).",
+-        "Phase 5 (AR-P-05)",
++        "Phase 5 E9 (AR-P-05)",
+         "There is no private stream, no listenKey and no key in Phase 3 (public market data, read "
+         "only); the allow-list is data of the Phase 5 user stream and does not exist yet.",
+-    ),
+-    Deferred(
+-        "EX-T06 / RC-14",
+-        "EXECUTION.md EX-T06; RECONCILIATION.md RC-14",
+-        "ExecEngine.dispatch and the emergency controller import neither Store, OMS, Gateway, "
+-        "Scheduler nor Learn (static import graph; emergency boot with core.db absent).",
+-        "Phase 5 (AR-P-05)",
+-        "The dispatch module, OMS and the emergency controller do not exist.",
+     ),
+     Deferred(
+         "RK-76 / INV-17",
+@@ -428,7 +539,7 @@
+         "EXECUTION.md (adapter interface); ARCHITECTURE AR-R-01",
+         "Whether ExecEngine and Guard may import the ExchangeAdapter interface in "
+         "trader.adapters.base.",
+-        "Phase 5 (AR-P-05) for execution; answered for risk in Phase 4 (AR-P-04)",
++        "Phase 5 E1 (AR-P-05) for execution; answered for risk in Phase 4 (AR-P-04)",
+         "Answered for the risk engine in Phase 4 (task R0 of its plan): it takes every input "
+         "through L0 ports and values of trader_domain and imports no part of trader.adapters "
+         "(AR-R-01-ENG and AR-P-04-RISK, unchanged and new). Still open for execution: AR-R-01 "
+@@ -436,16 +547,6 @@
+         "EXECUTION.md says ExecEngine and Guard depend on Adapter without saying where the "
+         "interface lives; if it stays in trader.adapters.base the contract needs a documented "
+         "narrowing to the concrete adapters.",
+-    ),
+-    Deferred(
+-        "Guard never imports trader.risk",
+-        "RISK_PORTFOLIO.md RK-17, RK-09; Phase 4 plan hand-off H5-06",
+-        "Guard (and Recon) never import trader.risk: their protective, reduce-only closes do not "
+-        "pass evaluate, so that no limit, latch or data fault can stop them; they check "
+-        "reduce-only validity with the L0 helper of trader_domain.",
+-        "Phase 5 (AR-P-05)",
+-        "Guard and Recon do not exist yet; Phase 5 creates them and turns this into a forbidden "
+-        "contract with its own violating fixture.",
+     ),
+     Deferred(
+         "AR-R-01-IND scope",
+@@ -466,15 +567,6 @@
+         "single_writer_test of Step 1b (Store opener); dash side in Phase 17 (AR-P-17)",
+         "It is the Store opener's own gate (single_writer_test), not part of the boundary test; "
+         "dash does not exist yet.",
+-    ),
+-    Deferred(
+-        "INV-03 import path",
+-        "GLOSSARY 1.6 INV-03; ARCHITECTURE AR-L-08",
+-        "AI-facing packages (agent, tools, learn) have no import path to execution or adapters; "
+-        "every AI path ends at a Trade Intent.",
+-        "Phase 6 (AR-P-06), owner TOOLS.md",
+-        "INV-03 states the property; no document turns it into an import rule, and the packages "
+-        "are empty.",
+     ),
+     Deferred(
+         "AR-B-03 / AR-B-04 channels",
+--- before/tests/architecture/test_import_contracts.py
++++ after/tests/architecture/test_import_contracts.py
+@@ -20,6 +20,9 @@
+ from tests.architecture.rules.contracts import (
+     CONTRACTS,
+     NOT_YET_ENFORCED,
++    P5_DISPATCH_SOURCES,
++    P5_FUTURE_MODULES,
++    P5_TRADE_FACE_SOURCES,
+     RISK_PACKAGE,
+     ROOT_PACKAGES,
+     ContractSpec,
+@@ -62,6 +65,11 @@
+         "AR-SB-01",
+         "AR-SB-02",
+         "AR-SB-03",
++        "AR-P-05-DISPATCH",
++        "AR-P-05-GUARD",
++        "AR-P-05-TRADEFACE",
++        "AR-P-05-VENUES",
++        "AR-P-05-INV03",
+     }
+ )
+ 
+@@ -200,7 +208,222 @@
+     ("risk to the store", "trader/risk/leak.py", "import trader.store\n", "AR-P-04-RISK"),
+     ("risk to admin", "trader/risk/leak.py", "import trader.admin.ctl\n", "AR-P-04-RISK"),
+     ("risk to the dashboard", "trader/risk/leak.py", "import trader_dash\n", "AR-P-04-RISK"),
++    ("P5 recon to risk", "trader/recon/leak.py", "import trader.risk\n", "AR-P-05-GUARD"),
++    (
++        "P5 paper to Binance",
++        "trader/adapters/paper/leak.py",
++        "import trader.adapters.binance\n",
++        "AR-P-05-VENUES",
++    ),
++    ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
+ ]
++
++
++def _phase_5_pattern_covers(module: str, pattern: str) -> bool:
++    """Independent frontier check for the two native wildcard forms used by P5."""
++    if pattern.endswith(".**"):
++        root = pattern[:-3]
++        return module == root or module.startswith(root + ".")
++    if ".**." in pattern:
++        root, tail = pattern.split(".**.", 1)
++        return module.startswith(root + ".") and module.endswith("." + tail)
++    return module == pattern
++
++
++def test_phase_5_dispatch_patterns_pin_every_named_future_source() -> None:
++    assert {
++        "trader.execution.**.dispatch",
++        "trader.execution.**.emergency",
++        "trader.execution.**.ejournal",
++        "trader.execution.**.volatile",
++        "trader.sys.control.**.emergency_mode",
++    } == P5_DISPATCH_SOURCES
++    named = {
++        "trader.execution.dispatch",
++        "trader.execution.emergency",
++        "trader.execution.ejournal",
++        "trader.execution.volatile",
++        "trader.sys.control.emergency_mode",
++    }
++    assert all(
++        any(_phase_5_pattern_covers(name, pattern) for pattern in P5_DISPATCH_SOURCES)
++        for name in named
++    )
++    assert all(
++        not _phase_5_pattern_covers("trader.execution.oms", pattern)
++        for pattern in P5_DISPATCH_SOURCES
++    )
++
++
++def test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs() -> None:
++    expected = {
++        "AR-P-05-DISPATCH": {
++            "trader.store",
++            "trader.execution.oms",
++            "trader.bus",
++            "trader.recon",
++            "trader.risk",
++            "trader.agent",
++            "trader.tools",
++            "trader.learn",
++            "trader.admin.api",
++            "trader_dash",
++            "trader_ctl",
++            "trader_harness",
++            "trader_shim",
++            "trader_lab",
++        },
++        "AR-P-05-GUARD": {"trader.risk"},
++        "AR-P-05-TRADEFACE": {
++            "trader.adapters.binance.trade_face",
++            "trader.adapters.binance.trade_endpoints",
++            "trader.adapters.binance.user_stream",
++            "trader.adapters.binance.recon_reads",
++            "trader.adapters.binance.license",
++        },
++        "AR-P-05-VENUES": {"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"},
++        "AR-P-05-INV03": {"trader.execution", "trader.adapters.binance.trade_face"},
++    }
++    configured = _configured_contracts()
++    for name, modules in expected.items():
++        assert set(configured[name]["forbidden_modules"]) == modules, name
++        assert configured[name]["allow_indirect_imports"] is False, name
++    assert set(configured["AR-P-05-GUARD"]["source_modules"]) == {
++        "trader.execution.**.guard",
++        "trader.recon",
++    }
++    assert set(configured["AR-P-05-VENUES"]["source_modules"]) == {
++        "trader.adapters.sim",
++        "trader.adapters.paper",
++    }
++    assert set(configured["AR-P-05-INV03"]["source_modules"]) == {
++        "trader.tools",
++        "trader.agent",
++        "trader.learn",
++        "trader_dash",
++        "trader_ctl",
++        "trader_harness",
++        "trader_shim",
++    }
++    assert configured["AR-P-05-TRADEFACE"]["as_packages"] is False
++
++
++def test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service() -> None:
++    assert "trader.sys.**" not in P5_TRADE_FACE_SOURCES
++    assert "trader.**" not in P5_TRADE_FACE_SOURCES
++    assert not any(
++        _phase_5_pattern_covers("trader.sys.service.wiring", pattern)
++        for pattern in P5_TRADE_FACE_SOURCES
++    )
++    assert not any(
++        _phase_5_pattern_covers("trader.sys.service_extra.wiring", pattern)
++        for pattern in P5_TRADE_FACE_SOURCES
++    )
++    paths = python_files("src/trader")
++    assert paths
++    for path in paths:
++        parts = list(path.relative_to(PROJECT_ROOT / "src").with_suffix("").parts)
++        if parts[-1] == "__init__":
++            parts.pop()
++        module = ".".join(parts)
++        if module == "trader.sys.service" or module.startswith("trader.sys.service."):
++            continue
++        assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), (
++            module
++        )
++
++
++def test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets() -> None:
++    """Pinned2.15 silently skips absent FORBIDDEN modules; only declared future homes may do so."""
++    assert {
++        "trader.adapters.binance.trade_face",
++        "trader.adapters.binance.trade_endpoints",
++        "trader.adapters.binance.user_stream",
++        "trader.adapters.binance.recon_reads",
++        "trader.adapters.binance.license",
++        "trader.execution.dispatch",
++        "trader.execution.emergency",
++        "trader.execution.ejournal",
++        "trader.execution.volatile",
++        "trader.execution.guard",
++        "trader.execution.oms",
++        "trader.sys.control.emergency_mode",
++        "trader.admin.api",
++    } == P5_FUTURE_MODULES
++    for contract in CONTRACTS:
++        for option in ("source_modules", "forbidden_modules"):
++            for module in contract.options.get(option, frozenset()):
++                if "*" in module or module.split(".", 1)[0] not in ROOT_PACKAGES:
++                    continue
++                path = PROJECT_ROOT / "src" / module.replace(".", "/")
++                assert (
++                    path.with_suffix(".py").is_file()
++                    or (path / "__init__.py").is_file()
++                    or module in P5_FUTURE_MODULES
++                ), module
++
++
++def test_phase_5_closes_only_its_owned_deferred_import_rows() -> None:
++    pending = {row.rule_id for row in NOT_YET_ENFORCED}
++    assert not {"EX-T06 / RC-14", "Guard never imports trader.risk", "INV-03 import path"} & pending
++    assert {
++        "private stream path / listenKey allow-list",
++        "AR-R-01-ENG scope",
++        "AR-R-01-IND scope",
++        "AR-B-03 / AR-B-04 channels",
++        "AR-SB-03 legacy holders",
++    } <= pending
++
++
++@pytest.mark.parametrize("module", ["emergency", "ejournal", "volatile", "emergency_mode"])
++def test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter(
++    module: str, tmp_path: Path
++) -> None:
++    relative = f"trader/execution/{module}.py"
++    files = {}
++    if module == "emergency_mode":
++        relative = "trader/sys/control/emergency_mode.py"
++        files["trader/sys/control/__init__.py"] = ""
++    files[relative] = "import trader.store\n"
++    run = run_import_linter(build_fixture_project(tmp_path, files))
++    assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
++    assert run.returncode == 1
++
++
++def test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole(tmp_path: Path) -> None:
++    files = {
++        "trader/execution/dispatch.py": "import trader\n",
++        "trader/__init__.py": "import trader.store\n",
++    }
++    run = run_import_linter(build_fixture_project(tmp_path, files))
++    assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
++    assert run.returncode == 1
++
++
++@pytest.mark.parametrize(
++    "module", ["trade_face", "trade_endpoints", "user_stream", "recon_reads", "license"]
++)
++def test_phase_5_each_private_face_is_closed_to_ctl(module: str, tmp_path: Path) -> None:
++    files = {
++        "trader/admin/ctl/leak.py": f"import trader.adapters.binance.{module}\n",
++        f"trader/adapters/binance/{module}.py": "",
++    }
++    run = run_import_linter(build_fixture_project(tmp_path, files))
++    assert run.broken() == {_contract_name("AR-P-05-TRADEFACE")}, run.output
++    assert run.returncode == 1
++
++
++def test_phase_5_service_can_compose_the_private_face_without_a_global_exemption(
++    tmp_path: Path,
++) -> None:
++    files = {
++        "trader/sys/service/__init__.py": "",
++        "trader/sys/service/wiring.py": "import trader.adapters.binance.trade_face\n",
++        "trader/adapters/binance/trade_face.py": "",
++    }
++    run = run_import_linter(build_fixture_project(tmp_path, files))
++    assert run.returncode == 0, run.output
++    assert run.broken() == set()
+ 
+ 
+ @pytest.mark.parametrize(
+--- before/tests/security/test_write_path_confinement.py
++++ after/tests/security/test_write_path_confinement.py
+@@ -0,0 +1,305 @@
++"""P5 E0 / AMD5: no core write target; future builders are subsets of the sbox allow-list.
++
++E8 fills the builder table under a new explicit pin. E0 does not invent endpoint producers or
++enable a method. Its negative source fixtures and strict allow-list reader close the boundary
++on the empty real skeleton, while preserving the three existing read-only rows by identity.
++"""
++
++import ast
++import json
++from collections.abc import Mapping
++
++import pytest
++
++from tests.architecture.rules.exec_static import (
++    READ_ENDPOINTS_FILE,
++    REFUSED_ENDPOINT_NAMES,
++    forbidden_path,
++    scan_forbidden_endpoints,
++)
++from tests.architecture.rules.sources import label_of, parse_source, python_files, scan_text
++from tests.conftest import PROJECT_ROOT
++
++
++def allowlist_pairs(document: object) -> frozenset[tuple[str, str]]:
++    """An unknown future allow-list shape is an error, never an empty permitted set."""
++    rows = document.get("rows") if isinstance(document, dict) else document
++    if not isinstance(rows, list):
++        raise TypeError("allow-list rows must be a list")
++    pairs = set()
++    for row in rows:
++        if (
++            not isinstance(row, dict)
++            or not isinstance(row.get("method"), str)
++            or not isinstance(row.get("path"), str)
++        ):
++            raise TypeError("allow-list row needs literal method and path")
++        method, path = row["method"], row["path"]
++        if method not in {"GET", "POST", "PUT", "DELETE"} or not path.startswith("/"):
++            raise ValueError("allow-list row has an unknown method or path")
++        pairs.add((method, path))
++    return frozenset(pairs)
++
++
++def gate_pair_refused(method: str, path: str) -> bool:
++    """Only the gate may hold the four Binance stream-session writes of P5 4.4.
++
++    This does not exempt a core source literal, header, builder or egress log. The gate
++    owns opening and keeping alive a listenKey; DELETE and copied/unknown paths stay shut.
++    """
++    stream_sessions = {
++        ("POST", "/fapi/v1/listenKey"),
++        ("PUT", "/fapi/v1/listenKey"),
++        ("POST", "/dapi/v1/listenKey"),
++        ("PUT", "/dapi/v1/listenKey"),
++    }
++    return (method, path) not in stream_sessions and forbidden_path(path, method=method)
++
++
++def core_builder_pairs(tree: ast.Module) -> frozenset[tuple[str, str]]:
++    """Read only a literal WRITE_TABLE, without importing any endpoint or transport module."""
++    declarations = [
++        node
++        for node in tree.body
++        if isinstance(node, ast.Assign | ast.AnnAssign)
++        and any(
++            isinstance(target, ast.Name) and target.id == "WRITE_TABLE"
++            for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
++        )
++    ]
++    if not declarations:
++        return frozenset()
++    if len(declarations) != 1 or declarations[0].value is None:
++        raise ValueError("WRITE_TABLE needs one literal declaration")
++    value = ast.literal_eval(declarations[0].value)
++    if not isinstance(value, (tuple, list)):
++        raise TypeError("WRITE_TABLE needs literal method/path pairs")
++    rows = []
++    for item in value:
++        if (
++            not isinstance(item, (tuple, list))
++            or len(item) != 2
++            or not all(isinstance(part, str) for part in item)
++        ):
++            raise ValueError("WRITE_TABLE needs literal method/path pairs")
++        rows.append({"method": item[0], "path": item[1]})
++    return allowlist_pairs(rows)
++
++
++def test_the_core_write_builder_table_is_empty_before_e8() -> None:
++    paths = python_files("src")
++    assert paths
++    actual = {
++        label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
++        for path in paths
++        if "WRITE_TABLE" in path.read_text(encoding="utf-8")
++    }
++    assert not any(actual.values()), actual
++
++
++def test_core_transport_has_no_non_get_method_or_write_target() -> None:
++    path = PROJECT_ROOT / "src/trader/adapters/base/transport/model.py"
++    tree = parse_source(path.read_bytes(), label_of(path))
++    method = next(
++        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "HttpMethod"
++    )
++    values = {
++        node.value.value
++        for node in method.body
++        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
++    }
++    assert values == {"GET"}
++    # AMD5: core write targets stay empty permanently; E7 never turns them on in core.
++    for field in ast.walk(tree):
++        if (
++            isinstance(field, ast.AnnAssign)
++            and isinstance(field.target, ast.Name)
++            and field.target.id in {"write_targets", "stream_session_targets"}
++        ):
++            assert field.value is not None
++            assert ast.literal_eval(field.value) in ({}, (), [])
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "/fapi/v1/batchOrders",
++        "/dapi/v1/batchOrders",
++        "/fapi/v1/allOpenOrders",
++        "/fapi/v1/algoOpenOrders",
++        "/fapi/v1/countdownCancelAll",
++        "/fapi/v1/positionMargin",
++        "/fapi/v1/positionSide/dual",
++        "/fapi/v1/multiAssetsMargin",
++        "/fapi/v1/listenKey",
++        "/fapi/v1/order/test",
++        "/sapi/v1/asset/transfer",
++        "/sapi/v1/capital/withdraw/apply",
++        "/api/v5/asset/transfer",
++        "/v5/asset/transfer/inter-transfer",
++        "/derivatives/api/v3/withdrawal",
++        "/fapi/v1/%62atchOrders",
++        "/api/v5/trade/close-position",
++        "/v5/order/cancel-batch",
++        "/derivatives/api/v3/cancelallorders",
++        "/derivatives/api/v3/cancelallordersafter",
++        "/api/v3/order",
++        "/v5/user/create-api",
++        "/api/v5/finance/savings/purchase-redempt",
++    ],
++)
++def test_refused_endpoints_cannot_enter_a_source_builder(path: str) -> None:
++    assert scan_text(
++        scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py"
++    )
++
++
++def test_folded_endpoint_and_a_non_docstring_bare_literal_are_refused() -> None:
++    source = "prefix = '/sapi/' + 'v1/asset/transfer'\n'/fapi/v1/batchOrders'\n"
++    findings = scan_text(scan_forbidden_endpoints, source, "src/trader/execution/dispatch.py")
++    assert {row.line for row in findings} >= {1, 2}
++
++
++@pytest.mark.parametrize(
++    ("name", "path"),
++    [
++        ("POSITION_MODE", "/fapi/v1/positionSide/dual"),
++        ("MULTI_ASSETS_MODE", "/fapi/v1/multiAssetsMargin"),
++        ("API_RESTRICTIONS", "/sapi/v1/account/apiRestrictions"),
++    ],
++)
++def test_existing_get_exceptions_require_the_exact_native_declaration(name: str, path: str) -> None:
++    purpose = {
++        "POSITION_MODE": "position_mode",
++        "MULTI_ASSETS_MODE": "multi_assets_mode",
++        "API_RESTRICTIONS": "api_restrictions",
++    }[name]
++    source = f"{name}: Final = _endpoint({purpose!r}, {path!r}, signed=True, weight=1)\n"
++    assert scan_text(scan_forbidden_endpoints, source, READ_ENDPOINTS_FILE) == []
++    assert scan_text(scan_forbidden_endpoints, source, "src/trader/adapters/binance/copied.py")
++    assert scan_text(
++        scan_forbidden_endpoints, source.replace("_endpoint(", "_write("), READ_ENDPOINTS_FILE
++    )
++    assert scan_text(
++        scan_forbidden_endpoints,
++        source.replace("signed=True", "method='POST'"),
++        READ_ENDPOINTS_FILE,
++    )
++
++
++def test_allow_list_shapes_and_builder_membership_fail_closed() -> None:
++    approved = allowlist_pairs({"rows": [{"method": "POST", "path": "/fapi/v1/order"}]})
++    valid = core_builder_pairs(
++        parse_source("WRITE_TABLE = (('POST', '/fapi/v1/order'),)", "fixture.py")
++    )
++    bulk = core_builder_pairs(
++        parse_source("WRITE_TABLE = (('POST', '/fapi/v1/batchOrders'),)", "fixture.py")
++    )
++    assert valid <= approved
++    assert not bulk <= approved
++    assert any(forbidden_path(path, method=method) for method, path in bulk)
++    malformed_documents: tuple[object, ...] = (
++        {},
++        {"rows": None},
++        {"rows": [{}]},
++        {"rows": [{"method": "POST", "path": 1}]},
++    )
++    for malformed in malformed_documents:
++        with pytest.raises(TypeError, match="allow-list"):
++            allowlist_pairs(malformed)
++
++
++def test_the_real_tree_has_no_refused_executable_endpoint_literal() -> None:
++    paths = python_files("src")
++    assert paths
++    findings = [
++        row
++        for path in paths
++        for row in scan_forbidden_endpoints(
++            parse_source(path.read_bytes(), label_of(path)), label_of(path)
++        )
++    ]
++    assert findings == [], "\n".join(row.render() for row in findings)
++
++
++def test_the_refused_bulk_names_are_pinned_without_a_grant() -> None:
++    assert {
++        "batchorders",
++        "allopenorders",
++        "algoopenorders",
++        "countdowncancelall",
++        "positionmargin",
++        "mass-cancel",
++        "cancel-all",
++        "cancel-all-after",
++        "cancelallorders",
++        "cancelallordersafter",
++        "cancel-batch",
++        "create-batch",
++        "amend-batch",
++        "close-position",
++    } == REFUSED_ENDPOINT_NAMES
++
++
++def test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets() -> None:
++    directory = PROJECT_ROOT / "src/trader_safebox/data/allowlist"
++    gate_files = sorted(directory.glob("*.json")) if directory.is_dir() else []
++    approved = frozenset(
++        pair
++        for path in gate_files
++        for pair in allowlist_pairs(json.loads(path.read_text(encoding="utf-8")))
++    )
++    assert not {(method, path) for method, path in approved if gate_pair_refused(method, path)}
++    builders = frozenset(
++        pair
++        for path in python_files("src/trader")
++        for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
++    )
++    assert builders <= approved
++
++
++@pytest.mark.parametrize(
++    ("method", "path"),
++    [
++        ("POST", "/fapi/v1/listenKey"),
++        ("PUT", "/fapi/v1/listenKey"),
++        ("POST", "/dapi/v1/listenKey"),
++        ("PUT", "/dapi/v1/listenKey"),
++    ],
++)
++def test_only_gate_rows_may_open_or_keep_alive_a_binance_stream(method: str, path: str) -> None:
++    assert not gate_pair_refused(method, path)
++    assert forbidden_path(path, method=method)
++    assert refused_log_rows([{"method": method, "path": path}]) == [0]
++    assert gate_pair_refused("DELETE", path)
++    assert gate_pair_refused(method, path + "/extra")
++    assert (method, path + "/extra") not in allowlist_pairs(
++        [
++            {"method": method, "path": path},
++        ]
++    )
++
++
++def refused_log_rows(rows: list[Mapping[str, object]]) -> list[int]:
++    """Campaigns E6/E19 can apply this same assertion to their actual egress request logs."""
++    refused = []
++    for index, row in enumerate(rows):
++        method, path = row.get("method"), row.get("path")
++        if (
++            not isinstance(method, str)
++            or not isinstance(path, str)
++            or forbidden_path(path, method=method)
++        ):
++            refused.append(index)
++    return refused
++
++
++def test_request_log_validation_distinguishes_the_permission_read_from_financial_writes() -> None:
++    rows: list[Mapping[str, object]] = [
++        {"method": "GET", "path": "/sapi/v1/account/apiRestrictions"},
++        {"method": "POST", "path": "/sapi/v1/account/apiRestrictions"},
++        {"method": "POST", "path": "/sapi/v1/asset/transfer"},
++        {"method": "DELETE", "path": "/fapi/v1/batchOrders"},
++        {"method": "POST", "path": "/fapi/v1/order"},
++    ]
++    assert refused_log_rows(rows) == [1, 2, 3]
+--- before/tests/security/test_no_withdraw_path.py
++++ after/tests/security/test_no_withdraw_path.py
+@@ -0,0 +1,63 @@
++"""P5 E0 / AMD5: no withdrawal/transfer/spot escape in core builders or gate rows."""
++
++import json
++
++import pytest
++
++from tests.architecture.rules.exec_static import forbidden_path, scan_forbidden_endpoints
++from tests.architecture.rules.sources import label_of, parse_source, python_files, scan_text
++from tests.conftest import PROJECT_ROOT
++from tests.security.test_write_path_confinement import (
++    allowlist_pairs,
++    gate_pair_refused,
++    refused_log_rows,
++)
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "/sapi/v1/capital/withdraw/apply",
++        "/sapi/v1/asset/transfer",
++        "/v5/asset/withdraw/create",
++        "/api/v5/asset/withdrawal",
++        "/api/v5/finance/earn/subscribe",
++        "/api/v5/users/subaccount/modify-apikey",
++        "/derivatives/api/v3/withdrawal",
++        "/fapi/v1/%77ithdrawal",
++        "/sapi/v1/margin/loan",
++    ],
++)
++def test_a_financial_escape_path_is_refused_in_source_and_in_egress_logs(path: str) -> None:
++    assert forbidden_path(path, method="POST")
++    assert scan_text(
++        scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py"
++    )
++    assert refused_log_rows([{"method": "POST", "path": path}]) == [0]
++
++
++def test_the_readonly_permission_endpoint_is_not_a_sapi_write_exemption() -> None:
++    path = "/sapi/v1/account/apiRestrictions"
++    assert not forbidden_path(path, method="GET")
++    assert all(forbidden_path(path, method=method) for method in ("POST", "PUT", "DELETE", None))
++    assert forbidden_path("/sapi/v1/account/apiRestrictions/transfer", method="GET")
++
++
++def test_real_source_and_every_safe_box_allow_list_hold_no_financial_escape() -> None:
++    paths = python_files("src")
++    assert paths
++    findings = [
++        row
++        for path in paths
++        for row in scan_forbidden_endpoints(
++            parse_source(path.read_bytes(), label_of(path)), label_of(path)
++        )
++    ]
++    assert findings == [], "\n".join(row.render() for row in findings)
++    directory = PROJECT_ROOT / "src/trader_safebox/data/allowlist"
++    files = sorted(directory.glob("*.json")) if directory.is_dir() else []
++    for path in files:
++        rows = allowlist_pairs(json.loads(path.read_text(encoding="utf-8")))
++        assert not [
++            (method, target) for method, target in rows if gate_pair_refused(method, target)
++        ], path

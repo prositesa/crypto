@@ -1,0 +1,35 @@
+{
+  "actual_node_count": null,
+  "count_authority": "future_native_collection_not_AST_estimate",
+  "no_completed_phase4_campaigns_selected": true,
+  "old53": {
+    "not_native_credit": true,
+    "status": "HISTORICAL_HANDOFF_ONLY_NO_RAW_POINTER"
+  },
+  "rationale": {
+    "tests/architecture/test_exec_static.py": "Added rule implementations affect the historical53 fixtures; run actual final native controls once, no historical raw acceptance donated.",
+    "tests/architecture/test_import_contracts.py": "Five appended contracts affect the verdict set of every existing graph fixture; all configured contracts must still break alone, including native future-leaf fixtures.",
+    "tests/architecture/test_tripwires.py": "Phase5 changes global package/grant assembly and four earlier future-package expectations, plus exact new owner/identity pins.",
+    "tests/security/test_no_withdraw_path.py": "New financial path refusals and gate-allowlist union checks.",
+    "tests/security/test_write_path_confinement.py": "New empty-builder/method, forbidden endpoint, preserved exact READ, gate union and request-log checks."
+  },
+  "selectors": [
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/security/test_write_path_confinement.py",
+    "tests/security/test_no_withdraw_path.py"
+  ],
+  "source_pins": {
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842",
+    "tests/architecture/rules/contracts.py": "c35c168f00d6fdc372d267a2b053ecc1a0658e970784a60cbc0b4d1bd6690e95",
+    "tests/architecture/rules/exec_static.py": "a5d9879e983feca08965a94db303acadbd9406cf30a82675514a7b98bb3f6f8c",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "tests/architecture/test_import_contracts.py": "e773bc3a26e3ccecc909407c70f6b6789401e70058856e30f56860af7a33b0c4",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d"
+  },
+  "status": "PREPARED_ONLY_AWAITING_ROOT_COMMITTED_ARCHIVE"
+}

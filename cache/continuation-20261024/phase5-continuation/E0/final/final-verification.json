@@ -1,0 +1,239 @@
+{
+  "branch": "codex/p5-e0-guardrails",
+  "canonical_claim": "e7bbe341e",
+  "claim": "e6fcd33a1d0289c8d334e1a968050e3f9739ea77",
+  "future_modules_present": {
+    "trader.adapters.binance.license": false,
+    "trader.adapters.binance.recon_reads": false,
+    "trader.adapters.binance.trade_endpoints": false,
+    "trader.adapters.binance.trade_face": false,
+    "trader.adapters.binance.user_stream": false,
+    "trader.admin.api": false,
+    "trader.execution.dispatch": false,
+    "trader.execution.ejournal": false,
+    "trader.execution.emergency": false,
+    "trader.execution.guard": false,
+    "trader.execution.oms": false,
+    "trader.execution.volatile": false,
+    "trader.sys.control.emergency_mode": false
+  },
+  "gate_allowlist_files_present": [],
+  "legacy_read_exceptions": [
+    "POSITION_MODE position_mode /fapi/v1/positionSide/dual",
+    "MULTI_ASSETS_MODE multi_assets_mode /fapi/v1/multiAssetsMargin",
+    "API_RESTRICTIONS api_restrictions /sapi/v1/account/apiRestrictions"
+  ],
+  "legacy_signing_ast_pins_actual_equal": {
+    "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+    "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+    "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+    "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d"
+  },
+  "limitations": [
+    "No native/pytest result donated from historical53.",
+    "Absent future sources use supported native wildcard matching and explicit missing-forbidden pins; actual breaking fixtures must establish nonvacuous native behavior.",
+    "No write permission/product implementation: PHASE5 grants empty; real gate allowlist and builder tables absent/empty.",
+    "Future concrete gate JSON schema and egress campaign logs are not yet implemented; strict reader and synthetic refusal controls cannot substitute for E6/E7/E8/E9/E19 runtime acceptance.",
+    "The four exact legacy signer holders remain E7/LX-L6/SI9 migration debt; no broad package exception added.",
+    "Durable LiveAuthorization allowed under AMD3; no obsolete blanket live_authorized persistence ban.",
+    "Existing P4/MV/KR/SB rules and exact earlier grants retained; no Phase4 campaign repeated."
+  ],
+  "mutation_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\final\\mutation-proposal.json",
+    "sha256": "8d1787a16bfca0aa4701b979c311d51861ee2bf2f514200ad8b58852d4ea8446"
+  },
+  "native_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\final\\native-selection.json",
+    "sha256": "e37d4cff96c76b152f6fdf04574c74f6f4b1b58919b43bcd4d5b787daff282ae"
+  },
+  "no_pytest_native_git_or_network": true,
+  "owned_diff": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\final\\owned-nine.patch",
+    "sha256": "ea5a1beed562ea66011623f3aa0b984e389a9b050ec1cb398f2da6dedcc3b7bc"
+  },
+  "owned_source_pins": {
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842",
+    "tests/architecture/rules/contracts.py": "c35c168f00d6fdc372d267a2b053ecc1a0658e970784a60cbc0b4d1bd6690e95",
+    "tests/architecture/rules/exec_static.py": "a5d9879e983feca08965a94db303acadbd9406cf30a82675514a7b98bb3f6f8c",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "tests/architecture/test_import_contracts.py": "e773bc3a26e3ccecc909407c70f6b6789401e70058856e30f56860af7a33b0c4",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d"
+  },
+  "root_owned_paper_doc": {
+    "path": "src/trader/adapters/paper/__init__.py",
+    "sha256": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e"
+  },
+  "source_syntax_compilation": "8 Python ASTs; no import/execution",
+  "static_exact_source_reuse": {
+    "tests/architecture/rules/contracts.py": {
+      "format": {
+        "exit": 0,
+        "log_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "mypy": {
+        "exit": 0,
+        "log_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "ruff": {
+        "exit": 0,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\receipt.json",
+        "receipt_sha256": "3c4f95c53b3384b9208d99bdfcdab1d791ef8402c903bfdd7115688ba9ea5070"
+      }
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "format": {
+        "exit": 0,
+        "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r7\\receipt.json",
+        "receipt_sha256": "1af901f71317a07378663fe209d8c86460824423e753fd475ab5b20e22a34b73"
+      },
+      "mypy": {
+        "exit": 0,
+        "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r7\\receipt.json",
+        "receipt_sha256": "1af901f71317a07378663fe209d8c86460824423e753fd475ab5b20e22a34b73"
+      },
+      "ruff": {
+        "exit": 0,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r7\\receipt.json",
+        "receipt_sha256": "1af901f71317a07378663fe209d8c86460824423e753fd475ab5b20e22a34b73"
+      }
+    },
+    "tests/architecture/rules/scope.py": {
+      "format": {
+        "exit": 0,
+        "log_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "mypy": {
+        "exit": 0,
+        "log_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "ruff": {
+        "exit": 0,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\receipt.json",
+        "receipt_sha256": "3c4f95c53b3384b9208d99bdfcdab1d791ef8402c903bfdd7115688ba9ea5070"
+      }
+    },
+    "tests/architecture/test_exec_static.py": {
+      "format": {
+        "exit": 0,
+        "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r6\\receipt.json",
+        "receipt_sha256": "db6870a886dad053c406c404c2791aa3cf8b2490f93f9b67b3025622182b9d3b"
+      },
+      "mypy": {
+        "exit": 0,
+        "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r6\\receipt.json",
+        "receipt_sha256": "db6870a886dad053c406c404c2791aa3cf8b2490f93f9b67b3025622182b9d3b"
+      },
+      "ruff": {
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-m",
+          "ruff",
+          "check",
+          "tests/architecture/test_exec_static.py"
+        ],
+        "exit": 0,
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\final\\test-exec-final-ruff.log",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      }
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "format": {
+        "exit": 0,
+        "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\receipt.json",
+        "receipt_sha256": "3c4f95c53b3384b9208d99bdfcdab1d791ef8402c903bfdd7115688ba9ea5070"
+      },
+      "mypy": {
+        "exit": 0,
+        "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\receipt.json",
+        "receipt_sha256": "3c4f95c53b3384b9208d99bdfcdab1d791ef8402c903bfdd7115688ba9ea5070"
+      },
+      "ruff": {
+        "exit": 0,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\receipt.json",
+        "receipt_sha256": "3c4f95c53b3384b9208d99bdfcdab1d791ef8402c903bfdd7115688ba9ea5070"
+      }
+    },
+    "tests/architecture/test_tripwires.py": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\tripwire-frozen\\receipt.json",
+      "sha256": "da9388b738b4e4b5b15633b8ddb6d68850cc372d1897b64526e167bf71e3c56f",
+      "status": "PASS"
+    },
+    "tests/security/test_no_withdraw_path.py": {
+      "format": {
+        "exit": 0,
+        "log_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "mypy": {
+        "exit": 0,
+        "log_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "ruff": {
+        "exit": 0,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\receipt.json",
+        "receipt_sha256": "3c4f95c53b3384b9208d99bdfcdab1d791ef8402c903bfdd7115688ba9ea5070"
+      }
+    },
+    "tests/security/test_write_path_confinement.py": {
+      "format": {
+        "exit": 0,
+        "log_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "mypy": {
+        "exit": 0,
+        "log_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r2\\receipt.json",
+        "receipt_sha256": "24f6a6c7e899cbb15da65f735e8f610828be301521f6dcecbcd24a4e64a58a1b"
+      },
+      "ruff": {
+        "exit": 0,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r4\\receipt.json",
+        "receipt_sha256": "3c4f95c53b3384b9208d99bdfcdab1d791ef8402c903bfdd7115688ba9ea5070"
+      }
+    }
+  },
+  "status": "SOURCE_FROZEN_STATIC_PASS_NATIVE_AND_MUTATION_ACCEPTANCE_PENDING",
+  "sync": "43211 EXIT0 ROOT confirmed",
+  "toml": {
+    "added_ids": [
+      "AR-P-05-DISPATCH",
+      "AR-P-05-GUARD",
+      "AR-P-05-INV03",
+      "AR-P-05-TRADEFACE",
+      "AR-P-05-VENUES"
+    ],
+    "all_noncontract_configuration_and_locks_unchanged": true,
+    "existing_delta": {},
+    "new_contracts": 27,
+    "old_contracts": 22
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails"
+}

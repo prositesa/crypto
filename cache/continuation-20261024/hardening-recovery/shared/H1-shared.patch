@@ -1,0 +1,73 @@
+--- a/src/trader_domain/risk_evaluate.py
++++ b/src/trader_domain/risk_evaluate.py
+@@ -1953,22 +1953,24 @@
+         codes.append(RiskCode.CALC_FAILURE)
+     else:
+         held = _held(intent, inputs)
++        key = intent.instrument_key
++        positioned = any(row.key == key for row in account.positions)
++        working = tuple(row.client_order_id for row in account.working_entries if row.key == key)
++        reserved = any(row.key == key for row in inputs.reservations)
+         if intent.action in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
+-            if (
+-                any(row.key == intent.instrument_key for row in account.positions)
+-                or any(row.key == intent.instrument_key for row in account.working_entries)
+-                or any(row.key == intent.instrument_key for row in inputs.reservations)
+-            ):
++            if positioned or working or reserved:
+                 codes.append(RiskCode.POSITION_CONFLICT)
+-        elif (
+-            intent.action in {IntentAction.ADD, IntentAction.MOVE_PROTECTION} and held is None
+-        ) or (
+-            intent.action is IntentAction.REPLACE_ENTRY
+-            and not any(
+-                row.key == intent.instrument_key and row.client_order_id == intent.target_ref
+-                for row in account.working_entries
+-            )
++        elif intent.action in {IntentAction.ADD, IntentAction.MOVE_PROTECTION}:
++            # RK-46 judges the whole trade as the held position plus this one leg (an ADD) or the
++            # held position at its new stop (a widening): another entry of the symbol still
++            # working or reserved would join that trade unjudged (H1 ADD splitting).
++            if held is None or working or reserved:
++                codes.append(RiskCode.POSITION_CONFLICT)
++        elif intent.action is IntentAction.REPLACE_ENTRY and (
++            working != (intent.target_ref,) or positioned or reserved
+         ):
++            # RK-S4a: an ADD is the only way to add to a held symbol (RK-46); a replacement is
++            # sized as the whole trade only while its target is the symbol's one pending entry.
+             codes.append(RiskCode.POSITION_CONFLICT)
+     return codes
+ 
+--- a/src/trader_domain/risk_verify.py
++++ b/src/trader_domain/risk_verify.py
+@@ -1851,8 +1851,22 @@
+             lower = max(lower, _f(spec.min_notional) / unit)
+         _require(self.q == max(1, ceil(lower / step)) * step)
+ 
++    def _sole_pending(self) -> None:
++        """RK-46 with RK-S4a, independently (H1): an ADD or a widening is judged as the held
++        position plus itself, so nothing else of the symbol may be working or reserved; a
++        replacement adds to no position and its target is the symbol's one working entry."""
++        key, action = self.intent.instrument_key, self.intent.action
++        account = next(item for item in self.inputs.accounts if item.venue_id is self.venue)
++        working = [entry.client_order_id for entry in account.working_entries if entry.key == key]
++        _require(not any(item.key == key for item in self.inputs.reservations))
++        if action is IntentAction.REPLACE_ENTRY:
++            _require(self.held is None and working == [self.intent.target_ref])
++        elif self.management or action is IntentAction.ADD:
++            _require(not working)
++
+     def run(self) -> None:
+         self._shape()
++        self._sole_pending()
+         if self.minimum_query:
+             self._minimum_quantity()
+         intent, approval, verdict, spec = self.intent, self.approval, self.answer.verdict, self.spec
+@@ -2525,6 +2539,7 @@
+ 
+     def run(self) -> None:
+         self._management_shape()
++        self._sole_pending()
+         held = _known(self.held)
+         loss, phi, next_payment = self._management_loss()
+         _require(loss <= self._budget(loss / self.q))

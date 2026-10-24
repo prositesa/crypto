@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="11" time="3.325" timestamp="2026-10-24T03:04:19.058577+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_a_market_add_is_held_to_rk55_at_the_limit_it_becomes_not_at_one_step_at_the_mark" time="0.055"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_a_market_add_is_held_to_rk55_at_the_limit_it_becomes_not_at_one_step_at_the_mark() -&gt; None:
+        # Held 1.8 at 99.90, mark 100: the MARKET ADD becomes a LIMIT at 100.20 (20 bp). RK-55 keeps
+        # the combined entry at or below the mark: 1.8 x (100 - 99.90) + q (100 - 100.20) &gt;= 0, so
+        # q &lt;= .9 exactly; R9 checked one step at the mark and verify refused its 5.6 (CALC_FAILURE).
+        case = _add_case(held_entry=D("99.90"), held_stop=D(99), intent_update=_MARKET)
+        answer = evaluate(*case)
+&gt;       _approved(answer)
+
+tests\unit\risk\test_hardening_arithmetic.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _approved(answer: GateAnswer) -&gt; None:
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_hardening_arithmetic.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_a_limit_add_above_the_mark_is_clipped_where_its_combined_entry_reaches_the_mark" time="0.046"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_a_limit_add_above_the_mark_is_clipped_where_its_combined_entry_reaches_the_mark() -&gt; None:
+        # Held 1.8 at 99.90, a LIMIT ADD at 100.25 above the mark 100: q &lt;= 1.8 x .10 / .25 = .72.
+        case = _add_case(held_entry=D("99.90"), held_stop=D(99), intent_update={"entry_price": "100.25"})
+        answer = evaluate(*case)
+&gt;       _approved(answer)
+
+tests\unit\risk\test_hardening_arithmetic.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _approved(answer: GateAnswer) -&gt; None:
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_hardening_arithmetic.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_an_add_whose_first_step_already_passes_the_mark_is_refused_with_rk55" time="0.018" /><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_a_declared_stop_beyond_the_combined_entry_is_measured_not_a_calc_failure" time="0.021"><failure message="AssertionError: assert &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; not in (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10; +  where &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; = RiskCode.CALC_FAILURE&#10; +  and   (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) = RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes&#10; +    where RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict">def test_a_declared_stop_beyond_the_combined_entry_is_measured_not_a_calc_failure() -&gt; None:
+        # Held 1.8 at 95 under a profit-locking stop at 99; the ADD buys at 100. The combined entry
+        # stays below 99 for q &lt; 7.2: the (B + 1) d_x term of the requirement has no loss-side stop
+        # distance there, and the other terms (sigma, the minimum distance) decide; R9 raised.
+        draw = replace(_ADD, held=replace(_P9_BINDING["add-held-leg"][0].held, leverage=5))
+        case = _add_case(held_entry=D(95), held_stop=D(99), intent_update={}, draw=draw)
+        answer = evaluate(*case)
+&gt;       assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes
+E       AssertionError: assert &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; not in (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E        +  where &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; = RiskCode.CALC_FAILURE
+E        +  and   (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) = RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes
+E        +    where RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests\unit\risk\test_hardening_arithmetic.py:131: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_the_open_position_row_counts_instruments_not_quantity" time="0.057"><failure message="AssertionError: assert Fraction(17, 1) == 3&#10; +  where Fraction(17, 1) = Fraction(Decimal('17.00000000'))&#10; +    where Decimal('17.00000000') = LimitUse(code=&lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;, used=Decimal('17.00000000'), limit=Decimal('6'), headroom_after=Decimal('-11.00000000'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;).used">def test_the_open_position_row_counts_instruments_not_quantity() -&gt; None:
+        # The golden book holds ETH and XRP (each also reserved) and asks for 15 BTC: three
+        # instruments of the limit of six, never 2 + 15 x 1 = 17.
+        case = pinned.golden_case()
+        answer = evaluate(*case)
+        _approved(answer)
+        held = {p.key for a in case[1].accounts for p in a.positions}
+        held |= {row.key for row in case[1].reservations}
+        expected = len(held | {case[0].instrument_key})
+        (row,) = (use for use in answer.verdict.utilization if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
+        assert expected == 3
+&gt;       assert Fraction(row.used) == expected
+E       AssertionError: assert Fraction(17, 1) == 3
+E        +  where Fraction(17, 1) = Fraction(Decimal('17.00000000'))
+E        +    where Decimal('17.00000000') = LimitUse(code=&lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;, used=Decimal('17.00000000'), limit=Decimal('6'), headroom_after=Decimal('-11.00000000'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;).used
+
+tests\unit\risk\test_hardening_arithmetic.py:159: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_an_rk54_clip_that_ties_a_cap_is_named_before_the_caps" time="0.038"><failure message="AssertionError: assert &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt; is &lt;RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'&gt;&#10; +  where &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt; = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).binding_constraint&#10; +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='9515dfdeb43716269c49808664670fe485243e4dd0584752f7fd999a21d0480d'), protection_approval=None).verdict&#10; +  and   &lt;RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'&gt; = RiskCode.INV_LOSS_CHASING">def test_an_rk54_clip_that_ties_a_cap_is_named_before_the_caps() -&gt; None:
+        # The golden request (stress-clipped to 15 at leverage 5) after a BTC loss of 15 ten minutes
+        # ago: RK-54 (R9 step 6) caps the quantity at 15 too. The plan orders RK-54 before the step 8
+        # caps, so the tie names INV_LOSS_CHASING, as one more stress unit at leverage 6 shows.
+        case = pinned.golden_case()
+        loss = make_outcome(
+            quantity=D(15),
+            risk_fraction=D(".05"),
+            r_net=D(-1),
+            pnl_net=D(-150),
+            closed_utc_ns=pinned.CLOSED_UTC_NS,
+            opened_utc_ns=pinned.CLOSED_UTC_NS - 3_600_000_000_000,
+        )
+        case = (case[0], case[1].model_copy(update={"outcomes": (loss,)}), *case[2:])
+        answer = evaluate(*case)
+        _approved(answer)
+        assert answer.verdict.approved_quantity == D(15)
+&gt;       assert answer.verdict.binding_constraint is RiskCode.INV_LOSS_CHASING
+E       AssertionError: assert &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt; is &lt;RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'&gt;
+E        +  where &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt; = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).binding_constraint
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='9515dfdeb43716269c49808664670fe485243e4dd0584752f7fd999a21d0480d'), protection_approval=None).verdict
+E        +  and   &lt;RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'&gt; = RiskCode.INV_LOSS_CHASING
+
+tests\unit\risk\test_hardening_arithmetic.py:183: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes" time="0.064"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes() -&gt; None:
+        # The MARKET short becomes a LIMIT sell at 249.50; Binance prices a LIMIT short's margin at
+        # max(P, mark, last x 1.0015) plus the open loss, which R9 priced as a MARKET at the last
+        # (CALC_FAILURE in verify's pool check). The oracle: n CS / min(assumed, mark) coins.
+        case = _fence_case(_POOL)
+        answer = evaluate(*case)
+&gt;       _approved(answer)
+
+tests\unit\risk\test_hardening_arithmetic.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _approved(answer: GateAnswer) -&gt; None:
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_hardening_arithmetic.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_the_lowest_leverage_is_judged_exactly_not_on_per_unit_rounded_stress" time="0.139"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_BMFB86X4NDZTYK836V92WPRGXV', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_the_lowest_leverage_is_judged_exactly_not_on_per_unit_rounded_stress() -&gt; None:
+        # A COIN-M short where the position-stress cap decides the size: R9 rounded the stress of one
+        # contract away from zero, so at the lowest feasible leverage its cap fell one step short and
+        # R9 chose a higher leverage, which verify's exact lowest-leverage search refused.
+        draw = replace(
+            _POOL,
+            entry=EntryDraw(
+                family=ContractFamily.COIN_M_PERPETUAL,
+                side=SHORT,
+                price=D(100),
+                offset_bp=21,
+                stop=D("0.00427"),
+                notional=D("0.47"),
+                predicted_rate=D("0.00142"),
+                last_rate=D("-0.00300"),
+            ),
+            ceiling=CeilingDraw(
+                risk_per_trade=D("0.046"),
+                leverage=49,
+                buffer=D("2.9"),
+                open_positions=8,
+                fee=D("0.0007"),
+                slippage=D(0),
+                m_min=D("0.0171"),
+                gap_budget_on=True,
+                max_slippage_bps=D(20),
+            ),
+            guard=PaperGuardDraw(
+                day_start_usd=D(7107),
+                daily=D("0.200"),
+                day_used=48,
+                drawdown=D("0.083"),
+                peak_used=40,
+                reference=96,
+                fast=D("0.086"),
+                fast_used=93,
+                step=D("0.086"),
+                pending=(),
+                canary=None,
+            ),
+            fence_margin=D(0),
+            m_eff_over_floor=D("0.0088"),
+            guard_l_max=32,
+            leverage_cap=49,
+            book=RiskBook.BACKTEST,
+        )
+        intent, inputs, limits, state, derived, policy = _fence_case(draw)
+        from tests.unit.risk.input_support import make_pool  # noqa: PLC0415
+    
+        spec = inputs.instruments[0]
+        half = D(5000)
+        pools = (
+            make_pool(wallet_balance=half, margin_balance=half, available_balance=half),
+            make_pool(
+                venue=spec.venue,
+                asset=spec.margin_asset,
+                wallet_balance=half / D(100),
+                margin_balance=half / D(100),
+                available_balance=half / D(100),
+            ),
+        )
+        account = inputs.accounts[0].model_copy(update={"pools": pools})
+        inputs = inputs.model_copy(update={"accounts": (account,)})
+        case = (intent, inputs, limits, state, derived, policy)
+        answer = evaluate(*case)
+&gt;       _approved(answer)
+
+tests\unit\risk\test_hardening_arithmetic.py:328: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_BMFB86X4NDZTYK836V92WPRGXV', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _approved(answer: GateAnswer) -&gt; None:
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_BMFB86X4NDZTYK836V92WPRGXV', book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, venue=... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_hardening_arithmetic.py:64: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_a_fast_add_charges_its_whole_risk_to_the_fast_budget_of_a_non_fast_position" time="0.035"><failure message="AssertionError: assert (Fraction(59283, 25000) + Fraction(59283, 6250)) &lt;= (Fraction(10, 1) * Fraction(49, 50))&#10; +  where Fraction(10, 1) = Fraction(10)&#10; +  and   Fraction(49, 50) = Fraction(Decimal('0.98'))&#10; +    where Decimal('0.98') = D('0.98')">def test_a_fast_add_charges_its_whole_risk_to_the_fast_budget_of_a_non_fast_position() -&gt; None:
+        # The held 1.8 BTC long was not opened on the fast path, so the fast budget's F_used never
+        # held its X_pos of -2.376 USD: a fast ADD charges G10 the whole trade (si-design G10,
+        # F_used + W &lt;= FAST x E_day), 2.37132 + 1.3174 q &lt;= 10 x .98 gives q &lt;= 5.638, not the 7.44
+        # that crediting the published loss allowed.
+        draw = replace(_ADD, guard=replace(_ADD.guard, step=D("0.1"), fast=D("0.001")), fast=False)
+        intent, inputs, limits, state, derived, policy = _fence_case(draw)
+        policy = replace(policy, fast=True)
+        case = (intent, inputs, limits, state, derived, policy)
+        answer = evaluate(*case)
+        _approved(answer)
+        approval = answer.approval
+        assert approval is not None
+        q = Fraction(approval.quantity)
+        w_held = Fraction(D("1.8")) * (1 + Fraction(D("0.0006")) * 199 + Fraction(D("0.002")) * 99)
+        w_new = q * (1 + Fraction(D("0.0006")) * 199 + Fraction(D("0.002")) * 99)
+&gt;       assert w_held + w_new &lt;= Fraction(10) * Fraction(D("0.98"))
+E       AssertionError: assert (Fraction(59283, 25000) + Fraction(59283, 6250)) &lt;= (Fraction(10, 1) * Fraction(49, 50))
+E        +  where Fraction(10, 1) = Fraction(10)
+E        +  and   Fraction(49, 50) = Fraction(Decimal('0.98'))
+E        +    where Decimal('0.98') = D('0.98')
+
+tests\unit\risk\test_hardening_arithmetic.py:367: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_the_verifier_holds_a_market_entry_to_his_max_slippage_ceiling" time="0.350"><failure message="AssertionError: assert not True&#10; +  where True = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...e.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='4c596a7601a6156c98ca6e5be95f1c7a8221e232acf1f0738d1d9a99590bf3b5'), protection_approval=None))&#10; +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='4c596a7601a6156c98ca6e5be95f1c7a8221e232acf1f0738d1d9a99590bf3b5'), protection_approval=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='3908ead6fb1859c90feadee00ac4d03a9e83dbce2...2acba850bf1f51591677dd20240a9f1033'), approval_hash='4c596a7601a6156c98ca6e5be95f1c7a8221e232acf1f0738d1d9a99590bf3b5'))">def test_the_verifier_holds_a_market_entry_to_his_max_slippage_ceiling() -&gt; None:
+        # A MARKET entry approved at 20 bp (the policy's cap and his) is re-presented under his 5 bp
+        # exec.entry.max_slippage_bps with every seal repaired: the verifier must refuse the price.
+        draw = replace(_P9_QUIET, entry=replace(_P9_QUIET.entry, offset_bp=None))
+        intent, inputs, limits, state, derived, policy = _fence_case(draw)
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        _approved(answer)
+        approval = answer.approval
+        assert approval is not None
+        assert approval.entry_price == D("100.20")
+        assert policy.ceiling is not None
+        tighter = replace(
+            policy,
+            ceiling=replace(
+                policy.ceiling, max_slippage_bps=dict.fromkeys(policy.ceiling.max_slippage_bps, D(5))
+            ),
+        )
+        verdict = answer.verdict.model_copy(update={"policy_hash": tighter.policy_hash})
+        forged = approval.model_copy(update={"verdict_hash": verdict.verdict_hash}).sealed()
+&gt;       assert not verify_approval(
+            intent,
+            inputs,
+            limits,
+            state,
+            derived,
+            tighter,
+            GateAnswer(verdict=verdict, approval=forged),
+        )
+E       AssertionError: assert not True
+E        +  where True = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...e.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='4c596a7601a6156c98ca6e5be95f1c7a8221e232acf1f0738d1d9a99590bf3b5'), protection_approval=None))
+E        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='4c596a7601a6156c98ca6e5be95f1c7a8221e232acf1f0738d1d9a99590bf3b5'), protection_approval=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='3908ead6fb1859c90feadee00ac4d03a9e83dbce2...2acba850bf1f51591677dd20240a9f1033'), approval_hash='4c596a7601a6156c98ca6e5be95f1c7a8221e232acf1f0738d1d9a99590bf3b5'))
+
+tests\unit\risk\test_hardening_arithmetic.py:394: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_the_g8_open_count_refuses_with_the_open_positions_code" time="0.301"><failure message="AssertionError: assert (&lt;RiskCode.CE...G_HEADROOM'&gt;,) == (&lt;RiskCode.LI..._POSITIONS'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt; != &lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;&#10;  Use -v to get more diff">def test_the_g8_open_count_refuses_with_the_open_positions_code() -&gt; None:
+        # P4:1736: G8 gives RISK.LIMIT_OPEN_POSITIONS (G9 and G10 give RISK.CEILING_HEADROOM).
+        full = replace(_P9_QUIET, book=RiskBook.LIVE, guard=replace(_P9_LIVE, open_count=10))
+        answer = evaluate(*_fence_case(full))
+        assert answer.approval is None
+&gt;       assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E       AssertionError: assert (&lt;RiskCode.CE...G_HEADROOM'&gt;,) == (&lt;RiskCode.LI..._POSITIONS'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt; != &lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;
+E         Use -v to get more diff
+
+tests\unit\risk\test_hardening_arithmetic.py:413: AssertionError</failure></testcase></testsuite></testsuites>

@@ -161,6 +161,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 repair extends exact ownership
+  by ONE path tests/architecture/rules/linter.py. Native048321PASS/7FAIL established Grimp**
+  one-or-more; exact optional-source customcontract in ownedexec_static replaces two failed
+  futureleaf patterns, keeping original ForbiddenContract forbidden/indirect behavior and all
+  seven BROKEN oracles. No productplaceholder or widerroot exception.
+  The linter fixture seam may append PROJECT_ROOT AFTER fixture/src in childPYTHONPATH solely
+  to load the actual pinned testpolicyplugin (never PROJECT_ROOT/src). Everyproducer root stays
+  regular mirroredfixture first; add origin/graph controls in ownedtest_import_contracts.
+  Also cover TRADEFACE parent__init__ correctly without admitting adapters or banning the exact
+  allowedsys.servicecomposition. Native produceredge/origin proof required, not syntax alone.
+  Prior9paths stay owned except releasedE0test_tripwires stays frozen7ed9d6a0; ROOTPaperdoconly.
+  Original linter preimage pinned in cache; afterclaim+sync allow this exacttest-infrastructure
+  seam, no lockbreak or timeoutoverride. OriginalRED/removalmutants0 are preserved.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 coherent source checkpoint.
   Exact9owned guardrail paths + ROOT PaperVenue docstring C07 frozen; scoped source-matched
   Ruff/format/strictmypy GREEN. Finalreceipt c1e86b4f2ec5e31099a72e162d153b945b4bbe827f6b323f53022f1880b1b189.

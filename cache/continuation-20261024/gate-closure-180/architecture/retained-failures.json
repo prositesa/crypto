@@ -1,0 +1,145 @@
+{
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\failures.json",
+  "source_sha256": "602dc8128f2fbb4752fc599f524d34ad8664d8cbd4328a7ca1f473d6ffc04aa1",
+  "rows": [
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "leg": "A",
+      "fingerprint": "a45338d0dc4ab3136bc24c8ad6eb0cbfb0aa611c9f6c6c1559db305eb64060d2",
+      "lines": [
+        "E       AssertionError: assert ['src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in approval_pool_requirement_usd'] == []",
+        "E",
+        "E         Left contains one more item: 'src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in approval_pool_requirement_usd'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in '",
+        "E         +     'approval_pool_requirement_usd',",
+        "E         + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "leg": "B",
+      "fingerprint": "a45338d0dc4ab3136bc24c8ad6eb0cbfb0aa611c9f6c6c1559db305eb64060d2",
+      "lines": [
+        "E       AssertionError: assert ['src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in approval_pool_requirement_usd'] == []",
+        "E",
+        "E         Left contains one more item: 'src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in approval_pool_requirement_usd'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in '",
+        "E         +     'approval_pool_requirement_usd',",
+        "E         + ]"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+      "kind": "failed",
+      "leg": "A",
+      "fingerprint": "f49bcaafd23088d408bcfb3b8628a5a8aa422ee3319fd2a7ef232112d602835e",
+      "lines": [
+        "E       assert [Violation(path='src/trader/adapters/okx/settings.py', line=21, rule='SCOPE-URL', detail=\"literal 'wss://ws.okx.com:443'\")] == []",
+        "E",
+        "E         Left contains one more item: Violation(path='src/trader/adapters/okx/settings.py', line=21, rule='SCOPE-URL', detail=\"literal 'wss://ws.okx.com:443'\")",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     Violation(",
+        "E         +         path='src/trader/adapters/okx/settings.py',",
+        "E         +         line=21,",
+        "E         +         rule='SCOPE-URL',",
+        "E         +         detail=\"literal 'wss://ws.okx.com:443'\",",
+        "E         +     ),",
+        "E         + ]"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+      "kind": "failed",
+      "leg": "B",
+      "fingerprint": "f49bcaafd23088d408bcfb3b8628a5a8aa422ee3319fd2a7ef232112d602835e",
+      "lines": [
+        "E       assert [Violation(path='src/trader/adapters/okx/settings.py', line=21, rule='SCOPE-URL', detail=\"literal 'wss://ws.okx.com:443'\")] == []",
+        "E",
+        "E         Left contains one more item: Violation(path='src/trader/adapters/okx/settings.py', line=21, rule='SCOPE-URL', detail=\"literal 'wss://ws.okx.com:443'\")",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     Violation(",
+        "E         +         path='src/trader/adapters/okx/settings.py',",
+        "E         +         line=21,",
+        "E         +         rule='SCOPE-URL',",
+        "E         +         detail=\"literal 'wss://ws.okx.com:443'\",",
+        "E         +     ),",
+        "E         + ]"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+      "kind": "failed",
+      "leg": "A",
+      "fingerprint": "3569f1b04cc69797bc492d6a7e799146b5010e3b22d169c661f49eeaba6ff047",
+      "lines": [
+        "E       assert [('src/trader/adapters/okx/settings.py', \"literal 'wss://ws.okx.com:443'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")] == [('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py",
+        "E",
+        "E         At index 0 diff: ('src/trader/adapters/okx/settings.py', \"literal 'wss://ws.okx.com:443'\") != ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\")",
+        "E         Left contains one more item: ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")",
+        "E",
+        "E         Full diff:",
+        "E           [",
+        "E         +     (",
+        "E         +         'src/trader/adapters/okx/settings.py',",
+        "E         +         \"literal 'wss://ws.okx.com:443'\",",
+        "E         +     ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://dstream.binance.com'\",",
+        "E               ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://fstream.binance.com'\",",
+        "E               ),",
+        "E           ]"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+      "kind": "failed",
+      "leg": "B",
+      "fingerprint": "3569f1b04cc69797bc492d6a7e799146b5010e3b22d169c661f49eeaba6ff047",
+      "lines": [
+        "E       assert [('src/trader/adapters/okx/settings.py', \"literal 'wss://ws.okx.com:443'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")] == [('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py",
+        "E",
+        "E         At index 0 diff: ('src/trader/adapters/okx/settings.py', \"literal 'wss://ws.okx.com:443'\") != ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\")",
+        "E         Left contains one more item: ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")",
+        "E",
+        "E         Full diff:",
+        "E           [",
+        "E         +     (",
+        "E         +         'src/trader/adapters/okx/settings.py',",
+        "E         +         \"literal 'wss://ws.okx.com:443'\",",
+        "E         +     ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://dstream.binance.com'\",",
+        "E               ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://fstream.binance.com'\",",
+        "E               ),",
+        "E           ]"
+      ]
+    }
+  ],
+  "unique_nodes": 3,
+  "leg_findings": 6,
+  "new_tests_executed": 0
+}

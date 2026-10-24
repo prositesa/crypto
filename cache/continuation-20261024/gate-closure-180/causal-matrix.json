@@ -1,0 +1,1401 @@
+{
+  "status": "READ_ONLY_NATIVE_RED_126_UNIQUE_CAUSES_MAPPED_NO_RERUN_OR_FIX",
+  "created_utc": "2026-10-24T03:22:08.584063+00:00",
+  "head": "180f343dbf50cae8c6415616fb59f71cc9b9ab42",
+  "wrapper": {
+    "head": "180f343dbf50cae8c6415616fb59f71cc9b9ab42",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "8b799130ef363dd13e2ff20291a157cfa65430c37f4f980d327f83e90a7339cc"
+  },
+  "native_summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\summary.json",
+  "raw_paths_sha256_before": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\gate-P4-INTEGRATED-COUNT.log": "8b799130ef363dd13e2ff20291a157cfa65430c37f4f980d327f83e90a7339cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\gate-P4-INTEGRATED-COUNT-result.json": "327a0e8784dddeb5cd8f67b66bb2c967ef1954f764d8058ff629c7b450f208c9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\failures.json": "602dc8128f2fbb4752fc599f524d34ad8664d8cbd4328a7ca1f473d6ffc04aa1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\summary.json": "ef6f39f3b19fe2e7bc0bc1b935650ecc3311c314e35c9ebf27ad119ae80e4910",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\pytest-A.log": "c3c547e6b9c1b26f8db7b283b63bcb479d4bd6d031353dc6463a4896be596733",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\pytest-B.log": "30789a351c40ac80a3624df4edc93d0552b4b122f1b95639c2aa1629baf4b207"
+  },
+  "raw_paths_sha256_after": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\gate-P4-INTEGRATED-COUNT.log": "8b799130ef363dd13e2ff20291a157cfa65430c37f4f980d327f83e90a7339cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\gate-P4-INTEGRATED-COUNT-result.json": "327a0e8784dddeb5cd8f67b66bb2c967ef1954f764d8058ff629c7b450f208c9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\failures.json": "602dc8128f2fbb4752fc599f524d34ad8664d8cbd4328a7ca1f473d6ffc04aa1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\summary.json": "ef6f39f3b19fe2e7bc0bc1b935650ecc3311c314e35c9ebf27ad119ae80e4910",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\pytest-A.log": "c3c547e6b9c1b26f8db7b283b63bcb479d4bd6d031353dc6463a4896be596733",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\pytest-B.log": "30789a351c40ac80a3624df4edc93d0552b4b122f1b95639c2aa1629baf4b207"
+  },
+  "native_counts": {
+    "pytest-B": {
+      "collect": 3,
+      "failed": 131,
+      "passed": 32819,
+      "skipped": 115
+    },
+    "pytest-A": {
+      "collect": 3,
+      "failed": 131,
+      "passed": 32819,
+      "skipped": 115
+    }
+  },
+  "native_verdict": "RED",
+  "actual_new_findings": 252,
+  "new_unique_failures": 126,
+  "A_B_same_new_nodeids_and_fingerprints": true,
+  "accepted_ledger_rows_exact": [
+    {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L7",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+    },
+    {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L7",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+    },
+    {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "leg": "A",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "leg": "B",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect",
+      "leg": "A",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect",
+      "leg": "B",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect",
+      "leg": "A",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect",
+      "leg": "B",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+      "kind": "failed",
+      "leg": "A",
+      "owner": "L6",
+      "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+    },
+    {
+      "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+      "kind": "failed",
+      "leg": "B",
+      "owner": "L6",
+      "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+    }
+  ],
+  "accepted_known_debt": "Exactly16pytest ledger rows (5fail+3collect perleg) remain accepted, distinct from252newfindings. Tools raw has onlythe6previouslyacceptedL6/L7mypyerrors. No ledger changes/waivers.",
+  "cluster_counts": {
+    "GLOSSARY_MERGE_TRUNCATION": 122,
+    "VENUE_BINARY_BRANCH_REGISTRY": 1,
+    "OKX_EXACT_STREAM_HOST_ACCOUNTING": 2,
+    "STANDALONE_R10_COUNT_GOLDEN": 1
+  },
+  "clusters": {
+    "GLOSSARY_MERGE_TRUNCATION": [
+      {
+        "id": "tests/unit/brain/test_catalog.py::test_the_removal_note_check_fails_on_a_changed_document[note-moved-to-another-table]",
+        "fingerprint_both_legs": "efe67a1602ee48c103bff32de37c0c173dc43a15ec73cee45894322a3e5c5335",
+        "native_assertion_lines": [
+          "E           assert 0 == 1",
+          "E            +  where 0 = <built-in method count of str object at 0x?>('| NEVER | enable flag,')",
+          "E            +    where <built-in method count of str object at 0x?> = '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is "
+        ]
+      },
+      {
+        "id": "tests/unit/brain/test_catalog.py::test_the_removal_note_check_fails_on_a_changed_document[second-glossary-line]",
+        "fingerprint_both_legs": "993c5683669a7cc2f458680f25785824a5f35a752a7e0dfdde26eb9411e78379",
+        "native_assertion_lines": [
+          "E           assert 0 == 1",
+          "E            +  where 0 = <built-in method count of str object at 0x?>('| NEVER | enable flag,')",
+          "E            +    where <built-in method count of str object at 0x?> = '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[ai.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[ai_outage.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[bench.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[book.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[budget.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[data.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[deadman.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[debate.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[ensemble.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[episode.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[exchange.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[exec.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[inv.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[lab.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[learn.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[map.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[notify.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[paper.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[phase.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[privacy.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[promo.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[protect.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[provider.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[rate.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[recon.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.guard.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.inv.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.inv.settlement.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[router.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[routing.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[runtime.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[sec.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[setup.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[sim.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[strategy.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[stream.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[time.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[ui.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[universe.active_set]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[universe.eligible.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[venue.]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[venue.kraken.collar_margin]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[venue.kraken.funding_reserve_h]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[venue.kraken.funding_risk_h]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[venue.kraken.trailing_max]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[venue.kraken.ws_ping_s]",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_the_gl_2_14_table_was_found_and_is_not_empty",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_the_namespaces_that_step_1b_added_to_the_vocabulary_are_class_h_and_never_ai",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_defined_in_the_market_intelligence_document[trigger.session_filter.enabled]",
+        "fingerprint_both_legs": "21c57d43f497841c581e21b38326b8c4bcce4e0c419c567daa414dd3073938c9",
+        "native_assertion_lines": [
+          "E       assert 'trigger.session_filter.enabled' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-",
+          "E        +  where '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at the end). Author role: "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_defined_in_the_market_intelligence_document[trigger.session_filter.windows_utc]",
+        "fingerprint_both_legs": "eee148d274fa3c7df1167182bbf33996423f3bf2de1ce50df0987bc844046a8a",
+        "native_assertion_lines": [
+          "E       assert 'trigger.session_filter.windows_utc' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2",
+          "E        +  where '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at the end). Author role: "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_history_keys.py::test_every_history_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-intel.history.concurrency]",
+        "fingerprint_both_legs": "a08de00dbaf6ffbadde7caf6f20dd2dae667c398089c46761ad7e6e2553f8d38",
+        "native_assertion_lines": [
+          "E       AssertionError: intel.history.concurrency is not in GLOSSARY.md",
+          "E       assert '`intel.history.concurrency`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_history_keys.py::test_every_history_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-intel.history.min_days]",
+        "fingerprint_both_legs": "f102dc578691bdc3485f135127b598c7a3fe5a23f1fc090e5d1352991acd5a9d",
+        "native_assertion_lines": [
+          "E       AssertionError: intel.history.min_days is not in GLOSSARY.md",
+          "E       assert '`intel.history.min_days`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_history_keys.py::test_every_history_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-intel.history.weight_per_min]",
+        "fingerprint_both_legs": "0c604dd99c35cfe4154c487e7f92fe126b19fed498ba6addce46850f231f8a9b",
+        "native_assertion_lines": [
+          "E       AssertionError: intel.history.weight_per_min is not in GLOSSARY.md",
+          "E       assert '`intel.history.weight_per_min`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_history_keys.py::test_the_decision_frames_stay_a_documented_constant_as_the_registry_has_no_list_key",
+        "fingerprint_both_legs": "58bfc881bdaf87fc4a6b401d7763aca252a3bcc721d923d413bc340ea6273eaa",
+        "native_assertion_lines": [
+          "E       assert '`intel.critical.timeframes` (15m, 1h, 4h) stay a documented constant' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.align_deadline_s]",
+        "fingerprint_both_legs": "2774ce77553b9f17a480eb09836209f107cf1ba31dd1c3c58bdade7b951c8d0e",
+        "native_assertion_lines": [
+          "E       AssertionError: book.align_deadline_s is not in GLOSSARY.md",
+          "E       assert '`book.align_deadline_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.max_resyncs_per_hour]",
+        "fingerprint_both_legs": "9fecf3804fd5560b9f4b7d3e0c7de082c2531569d42a50f375badcb63196a7e4",
+        "native_assertion_lines": [
+          "E       AssertionError: book.max_resyncs_per_hour is not in GLOSSARY.md",
+          "E       assert '`book.max_resyncs_per_hour`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.max_symbols]",
+        "fingerprint_both_legs": "6e1788264d35b70a1e889929ae8a2185167e939ad1abceeedee9380948584493",
+        "native_assertion_lines": [
+          "E       AssertionError: book.max_symbols is not in GLOSSARY.md",
+          "E       assert '`book.max_symbols`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at th"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.min_levels]",
+        "fingerprint_both_legs": "f64b132d0b58f11f7bf548fc62843274ab3f4efa4f322999e00daf8e599e61bf",
+        "native_assertion_lines": [
+          "E       AssertionError: book.min_levels is not in GLOSSARY.md",
+          "E       assert '`book.min_levels`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at the"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.resync_cooloff_s]",
+        "fingerprint_both_legs": "af89dc7f2514afc7f13a1cf742694bcc23ac36a5a800129dc1a6058da35c9365",
+        "native_assertion_lines": [
+          "E       AssertionError: book.resync_cooloff_s is not in GLOSSARY.md",
+          "E       assert '`book.resync_cooloff_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.snapshot_limit]",
+        "fingerprint_both_legs": "df7ad76664f7180a2823f3d2f2e9187994009af044b76b27c215b808876c4e43",
+        "native_assertion_lines": [
+          "E       AssertionError: book.snapshot_limit is not in GLOSSARY.md",
+          "E       assert '`book.snapshot_limit`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.verify_max_age_s]",
+        "fingerprint_both_legs": "9a1f16558c4e6b7bcb914c99a7dd4b641eccb1731e4ea4f8411d1d304f3b93c5",
+        "native_assertion_lines": [
+          "E       AssertionError: book.verify_max_age_s is not in GLOSSARY.md",
+          "E       assert '`book.verify_max_age_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-book.watch_symbols]",
+        "fingerprint_both_legs": "c8b55ccf56d7de1bc29e4ecf2d4bcbdee049e0c0d7d61b0fdca7d86dbb2659cb",
+        "native_assertion_lines": [
+          "E       AssertionError: book.watch_symbols is not in GLOSSARY.md",
+          "E       assert '`book.watch_symbols`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.exchange_info.refresh_s]",
+        "fingerprint_both_legs": "bf52e7ae57c3418eade54f294f73bb2b69ad3e4cabb4ff37f198f8475d735b92",
+        "native_assertion_lines": [
+          "E       AssertionError: data.exchange_info.refresh_s is not in GLOSSARY.md",
+          "E       assert '`data.exchange_info.refresh_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.coinm_host]",
+        "fingerprint_both_legs": "d583322beeeede94fed36ff1f24407e54d5957a658e87d98e42bce6e745d645f",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.coinm_host is not in GLOSSARY.md",
+          "E       assert '`stream.coinm_host`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at t"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.compression]",
+        "fingerprint_both_legs": "6fdd4e77bfec69fd3dc96306a28ed443aebd98d77fd88deebdfded287e3fc04d",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.compression is not in GLOSSARY.md",
+          "E       assert '`stream.compression`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.depth_speed_ms]",
+        "fingerprint_both_legs": "077283443c8571d11b5a3cec61edb4961617254b10ffcccf139e63cd39fa0ab4",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.depth_speed_ms is not in GLOSSARY.md",
+          "E       assert '`stream.depth_speed_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.markprice_speed_s]",
+        "fingerprint_both_legs": "758e15f5bead3beb63a84df9940d96d0d0043867ce62b96aac6722810da27c5d",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.markprice_speed_s is not in GLOSSARY.md",
+          "E       assert '`stream.markprice_speed_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-0"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.reconnect.backoff_initial_ms]",
+        "fingerprint_both_legs": "ff45e50fb8fe66a8fe7aaafd3dab09fb0ad5bbc7a23d8ea8fd997bf98471956f",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.reconnect.backoff_initial_ms is not in GLOSSARY.md",
+          "E       assert '`stream.reconnect.backoff_initial_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendment"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.reconnect.backoff_max_ms]",
+        "fingerprint_both_legs": "10c3058a7eb1dbe14d98c54cab1f5ef2ecc2d72c262844b8e36a4628e7d18084",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.reconnect.backoff_max_ms is not in GLOSSARY.md",
+          "E       assert '`stream.reconnect.backoff_max_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 20"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.reconnect.max_per_h]",
+        "fingerprint_both_legs": "bd8305a8b1c5379219107d78a15fa2b72e33d445a330446c4bd941a137dd4e5b",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.reconnect.max_per_h is not in GLOSSARY.md",
+          "E       assert '`stream.reconnect.max_per_h`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.rotate_after_h]",
+        "fingerprint_both_legs": "515d5bc93ff19a74d5bd02fa2fd1a3bb2427f84cc387cb15b065b1c40dce40ab",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.rotate_after_h is not in GLOSSARY.md",
+          "E       assert '`stream.rotate_after_h`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_every_hub_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-stream.silence_abort_s]",
+        "fingerprint_both_legs": "cf684e1fefdff3a3476533fddbabd09dcace9e55445ae356f33b7f3bb517b566",
+        "native_assertion_lines": [
+          "E       AssertionError: stream.silence_abort_s is not in GLOSSARY.md",
+          "E       assert '`stream.silence_abort_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_the_rename_and_the_new_default_are_written_down",
+        "fingerprint_both_legs": "1c2e5dd948f9c6e95d9ea3e854c707a877b2a26b41e198d7f85ee30af9c0872f",
+        "native_assertion_lines": [
+          "E       assert '`exchange_info.refresh_s` of BX-CFG-17' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendmen"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_hub_keys.py::test_the_user_stream_silence_key_is_not_registered_here",
+        "fingerprint_both_legs": "376cd5ab3f43ea4ce8632eab4d20a837cf53e91212d3a86d08bc696e1d1e6801",
+        "native_assertion_lines": [
+          "E       assert '`stream.silence_timeout_s` of BX-CFG-10 belongs to the user stream' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.activity_window_s]",
+        "fingerprint_both_legs": "d8842db1cd69ff55a5cbdb49c04edc6c4d9cc075f16e39ce9f2333875e0f2618",
+        "native_assertion_lines": [
+          "E       AssertionError: data.activity_window_s is not in GLOSSARY.md",
+          "E       assert '`data.activity_window_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.backfill_deadline_s]",
+        "fingerprint_both_legs": "ceb52c07eeede5270c500492789c4dabb6d84da49d33c849a0900acdf3687193",
+        "native_assertion_lines": [
+          "E       AssertionError: data.backfill_deadline_s is not in GLOSSARY.md",
+          "E       assert '`data.backfill_deadline_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-0"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.candle_vol_tol_frac]",
+        "fingerprint_both_legs": "22fabdaf50f8059bd6f32134d75518006adca0230f052ea9b7bf7b2254a7ef60",
+        "native_assertion_lines": [
+          "E       AssertionError: data.candle_vol_tol_frac is not in GLOSSARY.md",
+          "E       assert '`data.candle_vol_tol_frac`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-0"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.clear_hold_s]",
+        "fingerprint_both_legs": "a02e9a13a9cb2cf1bab2e526a655ca2be69197f3e53bcaf4c8fbf71231234190",
+        "native_assertion_lines": [
+          "E       AssertionError: data.clear_hold_s is not in GLOSSARY.md",
+          "E       assert '`data.clear_hold_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at t"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.conn_silence_ms]",
+        "fingerprint_both_legs": "d0b0221b1702841d292230ef354e3ea30613cc6cef01c54876d2a2f6c487c383",
+        "native_assertion_lines": [
+          "E       AssertionError: data.conn_silence_ms is not in GLOSSARY.md",
+          "E       assert '`data.conn_silence_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" a"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.enter_hold_ms.dev]",
+        "fingerprint_both_legs": "27d731b4977348e71cd3b2bc76624b0e6234a382fd9d43d302c0346a81860f01",
+        "native_assertion_lines": [
+          "E       AssertionError: data.enter_hold_ms.dev is not in GLOSSARY.md",
+          "E       assert '`data.enter_hold_ms.dev`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.enter_hold_ms.lag]",
+        "fingerprint_both_legs": "5e41c9eaef9293c33f97ce66fc9bbb8115b5784a3b116dc84019fb8cc1350cbc",
+        "native_assertion_lines": [
+          "E       AssertionError: data.enter_hold_ms.lag is not in GLOSSARY.md",
+          "E       assert '`data.enter_hold_ms.lag`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.first_msg_deadline_ms]",
+        "fingerprint_both_legs": "f30dcd7257d85142eee9f5ccee5e7cc357306abb9407fd5ab1a610d4543254a5",
+        "native_assertion_lines": [
+          "E       AssertionError: data.first_msg_deadline_ms is not in GLOSSARY.md",
+          "E       assert '`data.first_msg_deadline_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.global_stale_frac]",
+        "fingerprint_both_legs": "7f42ca32eb986ea2b8adf24985fe732f1c922c67fc66858e46f7bc631bf3fad4",
+        "native_assertion_lines": [
+          "E       AssertionError: data.global_stale_frac is not in GLOSSARY.md",
+          "E       assert '`data.global_stale_frac`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.global_warn_frac]",
+        "fingerprint_both_legs": "23101475ff8a2979db9ac686dab47e97e65b363538da971a1f0b8f0fb3d60783",
+        "native_assertion_lines": [
+          "E       AssertionError: data.global_warn_frac is not in GLOSSARY.md",
+          "E       assert '`data.global_warn_frac`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.lag_baseline_s]",
+        "fingerprint_both_legs": "bd71924e301e8031cb615a5b3399e710cbd0c8c3689dbbc8f975f8019e0bb671",
+        "native_assertion_lines": [
+          "E       AssertionError: data.lag_baseline_s is not in GLOSSARY.md",
+          "E       assert '`data.lag_baseline_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.lag_excess_fail_ms]",
+        "fingerprint_both_legs": "423dcc274db874d0bdc5098f08aa5bad79278b40e359d2d73e050d5393a69b67",
+        "native_assertion_lines": [
+          "E       AssertionError: data.lag_excess_fail_ms is not in GLOSSARY.md",
+          "E       assert '`data.lag_excess_fail_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.lag_excess_warn_ms]",
+        "fingerprint_both_legs": "86ae740051be55a285cf0507bdadf6207f241d5e5694fa664ccea04ce860047c",
+        "native_assertion_lines": [
+          "E       AssertionError: data.lag_excess_warn_ms is not in GLOSSARY.md",
+          "E       assert '`data.lag_excess_warn_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.lag_warn_ms]",
+        "fingerprint_both_legs": "f8b5cc94d0771690a06bb0c40442cbb5f611526788e51fffc980bbca2f7d7795",
+        "native_assertion_lines": [
+          "E       AssertionError: data.lag_warn_ms is not in GLOSSARY.md",
+          "E       assert '`data.lag_warn_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at th"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.lag_window_s]",
+        "fingerprint_both_legs": "36ee8788a52ecdd0fe5e93e8a4dfe21efaf9940d92dae6d0a678a83c4515b5d3",
+        "native_assertion_lines": [
+          "E       AssertionError: data.lag_window_s is not in GLOSSARY.md",
+          "E       assert '`data.lag_window_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at t"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.loop_lag_fail_ms]",
+        "fingerprint_both_legs": "0d8ada9f48c48aad9462cdad223db37033be481e2a7d358117a9624e97d53b59",
+        "native_assertion_lines": [
+          "E       AssertionError: data.loop_lag_fail_ms is not in GLOSSARY.md",
+          "E       assert '`data.loop_lag_fail_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.loop_lag_warn_ms]",
+        "fingerprint_both_legs": "31dd12e1bcca5c4be344ee7edca6d4e9271e36128856168993f592ed2d30bdf2",
+        "native_assertion_lines": [
+          "E       AssertionError: data.loop_lag_warn_ms is not in GLOSSARY.md",
+          "E       assert '`data.loop_lag_warn_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_age_ms.bar_close]",
+        "fingerprint_both_legs": "2a124466fc8d17dfb2e1aaa1af548c33ec2d9891f4d68c0d5d6744e83a70029a",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_age_ms.bar_close is not in GLOSSARY.md",
+          "E       assert '`data.max_age_ms.bar_close`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_age_ms.book_top]",
+        "fingerprint_both_legs": "e8c4c1424b3e85afdd669a2a77fcf5e699d5e3ef55d4f47a7668a2a907299895",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_age_ms.book_top is not in GLOSSARY.md",
+          "E       assert '`data.max_age_ms.book_top`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-0"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_age_ms.book_top_throttled]",
+        "fingerprint_both_legs": "218f845a76b2d392582d34f5b786d0058ded0a22881ef8b99c71115ceece2e18",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_age_ms.book_top_throttled is not in GLOSSARY.md",
+          "E       assert '`data.max_age_ms.book_top_throttled`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_age_ms.mark]",
+        "fingerprint_both_legs": "10cac5076d6578a401cc180a50e5550c0f24d746560e24463b9bd2c61c151267",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_age_ms.mark is not in GLOSSARY.md",
+          "E       assert '`data.max_age_ms.mark`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" a"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_age_ms.mark_rest]",
+        "fingerprint_both_legs": "dac8b768ee30f6975eec0c7297ae2d2bb0d585163cb90ab7c1cd68a64a8a5203",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_age_ms.mark_rest is not in GLOSSARY.md",
+          "E       assert '`data.max_age_ms.mark_rest`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_dev_bps]",
+        "fingerprint_both_legs": "13fd697ec5c12af8c72b1315096bc550b73bdcaba7671d2fd10d27e6482f7c94",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_dev_bps is not in GLOSSARY.md",
+          "E       assert '`data.max_dev_bps`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at th"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_lag_ms]",
+        "fingerprint_both_legs": "54df0eba1c2c4ac31698630dfca9bcef0e91ce58a36a2d9cbaf9f36e08cf531a",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_lag_ms is not in GLOSSARY.md",
+          "E       assert '`data.max_lag_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at the"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.max_msg_age_ms]",
+        "fingerprint_both_legs": "c396dcddf8c53f5ca91481435c2bc3c26c21ee216cdd3cdcf96ddbd024ce58e1",
+        "native_assertion_lines": [
+          "E       AssertionError: data.max_msg_age_ms is not in GLOSSARY.md",
+          "E       assert '`data.max_msg_age_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.reconnect_storm_n]",
+        "fingerprint_both_legs": "f65760077e67e09a83fb4b691c5d297ffed919da68a914232a4af1a6e7214b5c",
+        "native_assertion_lines": [
+          "E       AssertionError: data.reconnect_storm_n is not in GLOSSARY.md",
+          "E       assert '`data.reconnect_storm_n`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.reconnect_storm_window_s]",
+        "fingerprint_both_legs": "7657918272b5d49992277b08a4253356bf8b235e28b3ff69b327d087136d7852",
+        "native_assertion_lines": [
+          "E       AssertionError: data.reconnect_storm_window_s is not in GLOSSARY.md",
+          "E       assert '`data.reconnect_storm_window_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.rest_rtt_fail_ms]",
+        "fingerprint_both_legs": "035613561e610fe47b11d001cb39f804c67d96b976297c05a84212911106456e",
+        "native_assertion_lines": [
+          "E       AssertionError: data.rest_rtt_fail_ms is not in GLOSSARY.md",
+          "E       assert '`data.rest_rtt_fail_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.rest_rtt_warn_ms]",
+        "fingerprint_both_legs": "2f640f9790ef2d1e36286695e5671c285d75e810bc44d4512bb02efce5156fa7",
+        "native_assertion_lines": [
+          "E       AssertionError: data.rest_rtt_warn_ms is not in GLOSSARY.md",
+          "E       assert '`data.rest_rtt_warn_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.silence_cap_s]",
+        "fingerprint_both_legs": "eba621c4c63c9f09fa77a47a287fff2652c72801c28e84f009e34c51fbc62496",
+        "native_assertion_lines": [
+          "E       AssertionError: data.silence_cap_s is not in GLOSSARY.md",
+          "E       assert '`data.silence_cap_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.silence_k]",
+        "fingerprint_both_legs": "a5caedb54f0ebbfefc1384f2ace1d1a518e1ae19869ea553a4eaaa10cc3a6e20",
+        "native_assertion_lines": [
+          "E       AssertionError: data.silence_k is not in GLOSSARY.md",
+          "E       assert '`data.silence_k`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at the "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.verify_grace_ms]",
+        "fingerprint_both_legs": "ddaf9857a89107c21e7498d34de00c45cfd759facb36e4849557b2d28cc6998a",
+        "native_assertion_lines": [
+          "E       AssertionError: data.verify_grace_ms is not in GLOSSARY.md",
+          "E       assert '`data.verify_grace_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" a"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.verify_grace_throttled_ms]",
+        "fingerprint_both_legs": "035d797fdcc84566843f103cc7eba498ddc62d6a228fee37f6c06e7f80cdf93b",
+        "native_assertion_lines": [
+          "E       AssertionError: data.verify_grace_throttled_ms is not in GLOSSARY.md",
+          "E       assert '`data.verify_grace_throttled_ms`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 202"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.verify_interval_s]",
+        "fingerprint_both_legs": "cd2261dc01517e16fe6399fc93be34daf160c373577b2c8f9ca5c8b51289cd6c",
+        "native_assertion_lines": [
+          "E       AssertionError: data.verify_interval_s is not in GLOSSARY.md",
+          "E       assert '`data.verify_interval_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\""
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.verify_max_age_s]",
+        "fingerprint_both_legs": "42fe91f32d6aa83cd6af3f205b37636c68d6993f94ba9907f84a88030a5a27da",
+        "native_assertion_lines": [
+          "E       AssertionError: data.verify_max_age_s is not in GLOSSARY.md",
+          "E       assert '`data.verify_max_age_s`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" "
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_every_data_key_is_named_in_the_documents_that_own_it[GLOSSARY.md-data.warn_dev_bps]",
+        "fingerprint_both_legs": "e1250d598b9d9d47cb0266fd1699272b7d2b969e1eccaaa60d9deaaf13df7eb6",
+        "native_assertion_lines": [
+          "E       AssertionError: data.warn_dev_bps is not in GLOSSARY.md",
+          "E       assert '`data.warn_dev_bps`' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at t"
+        ]
+      },
+      {
+        "id": "tests/unit/config/test_market_data_keys.py::test_the_changed_defaults_are_listed_in_both_documents",
+        "fingerprint_both_legs": "83c19857e098e2a02f434a8783285e71de5ad2040b922eab35446579cf422e32",
+        "native_assertion_lines": [
+          "E           assert 'Phase 3, task T9' in '# GLOSSARY - binding vocabulary and decisions\\n\\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision 3: 2026-10-09 (the user\\'s recorded answers of `spec/readme-answers.md` are applied; every changed passage carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row, and the list is in \"Amendments 2026-10-09\" at "
+        ]
+      },
+      {
+        "id": "tests/unit/risk/test_reason_codes.py::test_c6_every_phase_4_line_of_the_glossary_is_a_code_with_its_kind",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/risk/test_reason_codes.py::test_c6_the_phase_4_lines_are_exactly_the_risk_codes_the_older_row_lacks",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/risk/test_reason_codes.py::test_c7_every_code_is_documented_in_glossary_2_12",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/risk/test_reason_codes.py::test_c7_every_glossary_risk_code_is_a_member_or_named_as_not_given",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      },
+      {
+        "id": "tests/unit/risk/test_reason_codes.py::test_c8_the_glossary_kind_of_every_older_risk_code_is_its_kind",
+        "fingerprint_both_legs": "403dabb1c26453a225cdcbf4d6e878ceffb93dabc665273ee2e11a713d39632d",
+        "native_assertion_lines": [
+          "E       ValueError: substring not found"
+        ]
+      }
+    ],
+    "VENUE_BINARY_BRANCH_REGISTRY": [
+      {
+        "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "fingerprint_both_legs": "a45338d0dc4ab3136bc24c8ad6eb0cbfb0aa611c9f6c6c1559db305eb64060d2",
+        "native_assertion_lines": [
+          "E       AssertionError: assert ['src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in approval_pool_requirement_usd'] == []",
+          "E",
+          "E         Left contains one more item: 'src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in approval_pool_requirement_usd'",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     'src/trader_domain/risk_verify.py:N [VEN-1] unlisted branch in '",
+          "E         +     'approval_pool_requirement_usd',",
+          "E         + ]"
+        ]
+      }
+    ],
+    "OKX_EXACT_STREAM_HOST_ACCOUNTING": [
+      {
+        "id": "tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "fingerprint_both_legs": "f49bcaafd23088d408bcfb3b8628a5a8aa422ee3319fd2a7ef232112d602835e",
+        "native_assertion_lines": [
+          "E       assert [Violation(path='src/trader/adapters/okx/settings.py', line=21, rule='SCOPE-URL', detail=\"literal 'wss://ws.okx.com:443'\")] == []",
+          "E",
+          "E         Left contains one more item: Violation(path='src/trader/adapters/okx/settings.py', line=21, rule='SCOPE-URL', detail=\"literal 'wss://ws.okx.com:443'\")",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     Violation(",
+          "E         +         path='src/trader/adapters/okx/settings.py',",
+          "E         +         line=21,",
+          "E         +         rule='SCOPE-URL',",
+          "E         +         detail=\"literal 'wss://ws.okx.com:443'\",",
+          "E         +     ),",
+          "E         + ]"
+        ]
+      },
+      {
+        "id": "tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+        "fingerprint_both_legs": "3569f1b04cc69797bc492d6a7e799146b5010e3b22d169c661f49eeaba6ff047",
+        "native_assertion_lines": [
+          "E       assert [('src/trader/adapters/okx/settings.py', \"literal 'wss://ws.okx.com:443'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")] == [('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py",
+          "E",
+          "E         At index 0 diff: ('src/trader/adapters/okx/settings.py', \"literal 'wss://ws.okx.com:443'\") != ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\")",
+          "E         Left contains one more item: ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")",
+          "E",
+          "E         Full diff:",
+          "E           [",
+          "E         +     (",
+          "E         +         'src/trader/adapters/okx/settings.py',",
+          "E         +         \"literal 'wss://ws.okx.com:443'\",",
+          "E         +     ),",
+          "E               (",
+          "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+          "E                   \"literal 'wss://dstream.binance.com'\",",
+          "E               ),",
+          "E               (",
+          "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+          "E                   \"literal 'wss://fstream.binance.com'\",",
+          "E               ),",
+          "E           ]"
+        ]
+      }
+    ],
+    "STANDALONE_R10_COUNT_GOLDEN": [
+      {
+        "id": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "fingerprint_both_legs": "749844b5c551988062ba9fd5990f82c72e158b81d896f8b88672a9d3221c58e5",
+        "native_assertion_lines": [
+          "E       AssertionError: assert '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+          "E",
+          "E         - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+          "E         + 0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d"
+        ]
+      }
+    ]
+  },
+  "glossary_cause": {
+    "source_fact": "Frozen input itself truncates afterKR1code table, missing2.13/2.14andalllatersections. Not a pytest-order mutation or runtime cache leak.",
+    "provenance": [
+      {
+        "ref": "0525a5d58",
+        "resolved_head": "0525a5d58c96d1daa97ba9b26aceec191d2fb4e8",
+        "bytes": 250139,
+        "sha256": "2ce162fe2b5b69a0898c708af33f0939d196413749e1e8fa87b8f7dfc8c71a9a",
+        "line_count": 1527,
+        "has_section_2_13": true,
+        "has_section_2_14": true,
+        "has_KR1_five_code_append": false,
+        "last_line": "8. C8, other documents' wording. AI_PROVIDERS AP-40 and its steps, DEPLOYMENT_DESKTOP (TOTP enrolment DP-W1, L1 branches, off-PC adapters), README (its limits RD-L-03, RD-L-05, RD-L-06 and RD-L-10 as read on 2026-10-09 describe a demo-proven armed stop, off-PC alerts, a terms gate closed by default and GO LIVE at L2 or L3) and ARCHITECTURE name things this file now marks NOT_APPLICABLE or departed from; each owner aligns its own text. CLOSED 2026-10-09 (review finding DA-07) except for the not-built off-PC adapters of DEPLOYMENT_DESKTOP (now section 7.1, NOT BUILT IN v1, review finding DA-09): README RD-L-03, RD-L-05, RD-L-06 and RD-L-10 now carry the departures (demo-free armed stop UNPROVEN, no off-PC alerts, terms accepted from the start, GO LIVE at L1), AI_PROVIDERS AP-40 and DEPLOYMENT_DESKTOP DP-W1 carry the departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only."
+      },
+      {
+        "ref": "68bdaa5a7^",
+        "resolved_head": "915614ab63b71bb7884ac462267c81f50f7a1f05",
+        "bytes": 248858,
+        "sha256": "548ee5975e74f9849deb150a7fdb7183dbb4d7688b8e0d5df7977028fab109bd",
+        "line_count": 1513,
+        "has_section_2_13": true,
+        "has_section_2_14": true,
+        "has_KR1_five_code_append": false,
+        "last_line": "8. C8, other documents' wording. AI_PROVIDERS AP-40 and its steps, DEPLOYMENT_DESKTOP (TOTP enrolment DP-W1, L1 branches, off-PC adapters), README (its limits RD-L-03, RD-L-05, RD-L-06 and RD-L-10 as read on 2026-10-09 describe a demo-proven armed stop, off-PC alerts, a terms gate closed by default and GO LIVE at L2 or L3) and ARCHITECTURE name things this file now marks NOT_APPLICABLE or departed from; each owner aligns its own text. CLOSED 2026-10-09 (review finding DA-07) except for the not-built off-PC adapters of DEPLOYMENT_DESKTOP (now section 7.1, NOT BUILT IN v1, review finding DA-09): README RD-L-03, RD-L-05, RD-L-06 and RD-L-10 now carry the departures (demo-free armed stop UNPROVEN, no off-PC alerts, terms accepted from the start, GO LIVE at L1), AI_PROVIDERS AP-40 and DEPLOYMENT_DESKTOP DP-W1 carry the departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only."
+      },
+      {
+        "ref": "68bdaa5a7",
+        "resolved_head": "68bdaa5a73227d1e83c9801b54261cf1e8498ca0",
+        "bytes": 252008,
+        "sha256": "0103e0a4ca8f69683a78c8fd67163f76112b33c32377931d7a5d5ff20470d6d1",
+        "line_count": 1530,
+        "has_section_2_13": true,
+        "has_section_2_14": true,
+        "has_KR1_five_code_append": true,
+        "last_line": "8. C8, other documents' wording. AI_PROVIDERS AP-40 and its steps, DEPLOYMENT_DESKTOP (TOTP enrolment DP-W1, L1 branches, off-PC adapters), README (its limits RD-L-03, RD-L-05, RD-L-06 and RD-L-10 as read on 2026-10-09 describe a demo-proven armed stop, off-PC alerts, a terms gate closed by default and GO LIVE at L2 or L3) and ARCHITECTURE name things this file now marks NOT_APPLICABLE or departed from; each owner aligns its own text. CLOSED 2026-10-09 (review finding DA-07) except for the not-built off-PC adapters of DEPLOYMENT_DESKTOP (now section 7.1, NOT BUILT IN v1, review finding DA-09): README RD-L-03, RD-L-05, RD-L-06 and RD-L-10 now carry the departures (demo-free armed stop UNPROVEN, no off-PC alerts, terms accepted from the start, GO LIVE at L1), AI_PROVIDERS AP-40 and DEPLOYMENT_DESKTOP DP-W1 carry the departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only."
+      },
+      {
+        "ref": "d9fd1e4f9^1",
+        "resolved_head": "d8bd3f3131347dc12a7fcff0e61e40ae5ef12b89",
+        "bytes": 250139,
+        "sha256": "2ce162fe2b5b69a0898c708af33f0939d196413749e1e8fa87b8f7dfc8c71a9a",
+        "line_count": 1527,
+        "has_section_2_13": true,
+        "has_section_2_14": true,
+        "has_KR1_five_code_append": false,
+        "last_line": "8. C8, other documents' wording. AI_PROVIDERS AP-40 and its steps, DEPLOYMENT_DESKTOP (TOTP enrolment DP-W1, L1 branches, off-PC adapters), README (its limits RD-L-03, RD-L-05, RD-L-06 and RD-L-10 as read on 2026-10-09 describe a demo-proven armed stop, off-PC alerts, a terms gate closed by default and GO LIVE at L2 or L3) and ARCHITECTURE name things this file now marks NOT_APPLICABLE or departed from; each owner aligns its own text. CLOSED 2026-10-09 (review finding DA-07) except for the not-built off-PC adapters of DEPLOYMENT_DESKTOP (now section 7.1, NOT BUILT IN v1, review finding DA-09): README RD-L-03, RD-L-05, RD-L-06 and RD-L-10 now carry the departures (demo-free armed stop UNPROVEN, no off-PC alerts, terms accepted from the start, GO LIVE at L1), AI_PROVIDERS AP-40 and DEPLOYMENT_DESKTOP DP-W1 carry the departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only."
+      },
+      {
+        "ref": "d9fd1e4f9^2",
+        "resolved_head": "bf04515562ba938253059fdbf9c054141bba4cf6",
+        "bytes": 252008,
+        "sha256": "0103e0a4ca8f69683a78c8fd67163f76112b33c32377931d7a5d5ff20470d6d1",
+        "line_count": 1530,
+        "has_section_2_13": true,
+        "has_section_2_14": true,
+        "has_KR1_five_code_append": true,
+        "last_line": "8. C8, other documents' wording. AI_PROVIDERS AP-40 and its steps, DEPLOYMENT_DESKTOP (TOTP enrolment DP-W1, L1 branches, off-PC adapters), README (its limits RD-L-03, RD-L-05, RD-L-06 and RD-L-10 as read on 2026-10-09 describe a demo-proven armed stop, off-PC alerts, a terms gate closed by default and GO LIVE at L2 or L3) and ARCHITECTURE name things this file now marks NOT_APPLICABLE or departed from; each owner aligns its own text. CLOSED 2026-10-09 (review finding DA-07) except for the not-built off-PC adapters of DEPLOYMENT_DESKTOP (now section 7.1, NOT BUILT IN v1, review finding DA-09): README RD-L-03, RD-L-05, RD-L-06 and RD-L-10 now carry the departures (demo-free armed stop UNPROVEN, no off-PC alerts, terms accepted from the start, GO LIVE at L1), AI_PROVIDERS AP-40 and DEPLOYMENT_DESKTOP DP-W1 carry the departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only."
+      },
+      {
+        "ref": "d9fd1e4f9",
+        "resolved_head": "d9fd1e4f9663e049c2a15a5ab47caa0eed17e216",
+        "bytes": 173502,
+        "sha256": "41a0c983cfe271a7c1fbdc392bd4ed0e77d261e0ddc359bdc1a26913d2d91e51",
+        "line_count": 1047,
+        "has_section_2_13": false,
+        "has_section_2_14": false,
+        "has_KR1_five_code_append": true,
+        "last_line": "| `RISK.VENUE_POSITION_CAP` | R/C | the venue's position, market open-interest or share cap clips or refuses the quantity |"
+      },
+      {
+        "ref": "180f343db",
+        "resolved_head": "180f343dbf50cae8c6415616fb59f71cc9b9ab42",
+        "bytes": 173502,
+        "sha256": "41a0c983cfe271a7c1fbdc392bd4ed0e77d261e0ddc359bdc1a26913d2d91e51",
+        "line_count": 1047,
+        "has_section_2_13": false,
+        "has_section_2_14": false,
+        "has_KR1_five_code_append": true,
+        "last_line": "| `RISK.VENUE_POSITION_CAP` | R/C | the venue's position, market open-interest or share cap clips or refuses the quantity |"
+      },
+      {
+        "ref": "b9096e80e",
+        "resolved_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+        "bytes": 173502,
+        "sha256": "41a0c983cfe271a7c1fbdc392bd4ed0e77d261e0ddc359bdc1a26913d2d91e51",
+        "line_count": 1047,
+        "has_section_2_13": false,
+        "has_section_2_14": false,
+        "has_KR1_five_code_append": true,
+        "last_line": "| `RISK.VENUE_POSITION_CAP` | R/C | the venue's position, market open-interest or share cap clips or refuses the quantity |"
+      }
+    ],
+    "damaging_merge": "d9fd1e4f9663e049c2a15a5ab47caa0eed17e216 d8bd3f3131347dc12a7fcff0e61e40ae5ef12b89 bf04515562ba938253059fdbf9c054141bba4cf6",
+    "conclusion": "Bothmergeparentscomplete. KR1commit68bdaa andd9secondparentpreservealltail+KR1append. d9mergefirstcreates1047line truncatedblob. Reconcilecomplete0525 firstparentwith17lineKR1delta plusapprovedR14latertext; rootownsclaimedrestore, not this audit.",
+    "focused_evidence": {
+      "windows_catalogue_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\windows-catalogue.log",
+      "sha256": "d2b68ac3a237b82b8bb43352eb72894431e1e01ae5a95f72e990bb45a920b01e",
+      "result": "545PASS validoncompleteKR1branch; laterd9mergechangedGLOSSARYbytes,so oldcheckdoesnotcertifytruncatedintegration. Itisnotrelabelledasfalseorrefreshed."
+    }
+  },
+  "standalone_golden_cause": {
+    "fixture": "tests/fixtures/risk/r10-approved-check-v1.json",
+    "fixture_sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "test": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+    "native_assertion_line": 57,
+    "native_pre_hash_assertions_passed": [
+      "POLICY_HASH",
+      "DERIVED_HASH",
+      "INPUTS_HASH"
+    ],
+    "original_record_hash": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+    "native_actual_record_hash": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+    "literal_count_row_before": {
+      "binding_scope": "VENUE",
+      "code": "RISK.LIMIT_OPEN_POSITIONS",
+      "headroom_after": "5.999",
+      "limit": "6",
+      "used": "0.001"
+    },
+    "in_memory_counterfactual_only": {
+      "used": "1",
+      "headroom_after": "5",
+      "limit_unchanged": "6"
+    },
+    "stdlib_hash_after_only_two_literal_leaf_changes": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+    "explanation": "Atquantity0.001,a newinstrumentcounts1. SameapprovedH2count-use semantics alreadyreviewed fortest_determinism75cases,but standaloneD6literalfixture/test remainedold. No financial source or fixture was modified here; raw actualhashmatches thetwo-literal-leaf independentcounterfactual exactly. Finalpin/fixtureupdate requires rootreview/claim, neverblindhashrefresh."
+  },
+  "assembled_b909_same_causal_inputs": {
+    "head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+    "source_paths": [
+      {
+        "path": "docs/GLOSSARY.md",
+        "180": "41a0c983cfe271a7c1fbdc392bd4ed0e77d261e0ddc359bdc1a26913d2d91e51",
+        "b909": "41a0c983cfe271a7c1fbdc392bd4ed0e77d261e0ddc359bdc1a26913d2d91e51",
+        "same": true
+      },
+      {
+        "path": "tests/unit/brain/test_catalog.py",
+        "180": "6e808b53ccdfd1d063d00e8882e0316c509ef50c3c9de9635af22ff80559792e",
+        "b909": "6e808b53ccdfd1d063d00e8882e0316c509ef50c3c9de9635af22ff80559792e",
+        "same": true
+      },
+      {
+        "path": "tests/unit/config/test_documented_names.py",
+        "180": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+        "b909": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+        "same": true
+      },
+      {
+        "path": "tests/unit/config/test_history_keys.py",
+        "180": "8fd253d3ef0a4af789d7511acdeb9f92df79076ca4ec4669e6bdae321cff113a",
+        "b909": "8fd253d3ef0a4af789d7511acdeb9f92df79076ca4ec4669e6bdae321cff113a",
+        "same": true
+      },
+      {
+        "path": "tests/unit/config/test_hub_keys.py",
+        "180": "85f5556529a14c5beab8eb35c3f0cd6f06333633d804a693704083a1e0f35233",
+        "b909": "85f5556529a14c5beab8eb35c3f0cd6f06333633d804a693704083a1e0f35233",
+        "same": true
+      },
+      {
+        "path": "tests/unit/config/test_market_data_keys.py",
+        "180": "6fe200c36b73072ae8ca8f67d714c74c66e88abd77742c98199046bbe4b1c83e",
+        "b909": "6fe200c36b73072ae8ca8f67d714c74c66e88abd77742c98199046bbe4b1c83e",
+        "same": true
+      },
+      {
+        "path": "tests/unit/risk/test_reason_codes.py",
+        "180": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+        "b909": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046",
+        "same": true
+      },
+      {
+        "path": "tests/unit/ctl/test_market_scope.py",
+        "180": "41a24e99d70019b0985ef88087e8469d7238ac913e5f172e870cdb119236889e",
+        "b909": "41a24e99d70019b0985ef88087e8469d7238ac913e5f172e870cdb119236889e",
+        "same": true
+      },
+      {
+        "path": "src/trader/adapters/okx/settings.py",
+        "180": "97f3603925db24750fca5ab14cdad0248826d5db6d262d6593efe215a5a9af23",
+        "b909": "97f3603925db24750fca5ab14cdad0248826d5db6d262d6593efe215a5a9af23",
+        "same": true
+      },
+      {
+        "path": "tests/architecture/test_venue_static.py",
+        "180": "7b538adab3ecb9900347f86e6b516cb1fa0f1e5883085f1b780eece2ab62fb2c",
+        "b909": "7b538adab3ecb9900347f86e6b516cb1fa0f1e5883085f1b780eece2ab62fb2c",
+        "same": true
+      },
+      {
+        "path": "tests/unit/risk/test_r10_record_golden.py",
+        "180": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+        "b909": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+        "same": true
+      },
+      {
+        "path": "tests/fixtures/risk/r10-approved-check-v1.json",
+        "180": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+        "b909": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+        "same": true
+      }
+    ],
+    "critical_functions": {
+      "src/trader_domain/risk_verify.py::approval_pool_requirement_usd": {
+        "180": {
+          "line": 196,
+          "end_line": 247,
+          "ast_sha256": "9f0471bcd5b43e8ea18cf2c16b79a11a28e4b2524b2820f304b447ec9ad690f1"
+        },
+        "b909": {
+          "line": 201,
+          "end_line": 252,
+          "ast_sha256": "9f0471bcd5b43e8ea18cf2c16b79a11a28e4b2524b2820f304b447ec9ad690f1"
+        },
+        "same_ast": true
+      },
+      "src/trader_domain/risk_evaluate.py::_cap_use": {
+        "180": {
+          "line": 1878,
+          "end_line": 1888,
+          "ast_sha256": "fdaebdd78fa52cb797235468336a46ed9efa772f04f12c5eb45420aaab8e61c1"
+        },
+        "b909": {
+          "line": 1911,
+          "end_line": 1921,
+          "ast_sha256": "fdaebdd78fa52cb797235468336a46ed9efa772f04f12c5eb45420aaab8e61c1"
+        },
+        "same_ast": true
+      }
+    },
+    "conclusion": "All4causalclustersremaininb909; H3/R14sixexpectedpathassemblydoesnotrepairtheseindependentinputs. No freshrepro neededtoestablishthatbyte/AST identity."
+  },
+  "remaining_architecture_ownership": "kr4_reviewread-onlydiagnosesVEN1guardedbranchandexactOKXhostpair; no duplicatefixes by thisagent.",
+  "limits": "Readrawtracesandfrozenfiles/Gitobjects only. Actualnative traceback pathsare/work/tests/...andgate snapshot1255files; fullgate didnotrecordper-testmodule__file__proof,so no stronger import-originclaim invented. No tests/mutants/product/docs/Gitmutations or wholegatereruns."
+}

@@ -1,0 +1,115 @@
+{
+  "status": "READ_ONLY_DIAGNOSIS_COMPLETE_REPAIR_CLAIM_REQUIRED",
+  "full_gate_source_head": "180f343dbf50cae8c6415616fb59f71cc9b9ab42",
+  "current_assembly_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+  "raw_failures": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\failures.json",
+    "sha256": "602dc8128f2fbb4752fc599f524d34ad8664d8cbd4328a7ca1f473d6ffc04aa1",
+    "unique_nodes": 3,
+    "leg_findings": 6
+  },
+  "source_pins_file": "source-pins.json",
+  "VEN1": {
+    "node": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "scanner_contract": {
+      "file": "tests/architecture/test_venue_static.py",
+      "member_detection_lines": [
+        263,
+        277,
+        311,
+        319
+      ],
+      "scanner_lines": [
+        343,
+        353
+      ],
+      "listed_branch_pin_lines": [
+        876,
+        883
+      ],
+      "rule": "Binary ContractVenue member branches require exact listed function + preceding same-operand require_binance_segment guard. String member spellings count even when untyped."
+    },
+    "cause": "The new independent cash helper branches on validated MarginModel.value. BYBIT_LINEAR and OKX_SWAP strings overlap ContractVenue member names, so the lexical scanner misclassifies the intentional modeled-margin whitelist as an unlisted ContractVenue branch.",
+    "actual_subject": "spec.margin_model.value",
+    "type_validation": "if type(spec.margin_model) is not MarginModel: raise TypeError(...) before model assignment and branch",
+    "actual_branch": "model in {'BYBIT_LINEAR', 'OKX_SWAP'}",
+    "branch_line_full180": 245,
+    "branch_scope_ast_unchanged_180_to_b909": true,
+    "current_native_contract": "Binance native quantity arithmetic retained; ONLY BYBIT_LINEAR and OKX_SWAP modeled n*(1+fee); every other margin model raises ValueError.",
+    "invalid_shortcuts": [
+      "Do not add this helper to ordinary GUARDED_BRANCHES then invent a require_binance_segment runtime call; that rejects supported modeled rows.",
+      "Do not exempt entire helper/file or all MarginModel/string branches.",
+      "Do not change new primitive financial implementation, defaults, limits or URL grants to pass static test."
+    ],
+    "minimal_test_only_repair": {
+      "exclusive_file": "tests/architecture/test_venue_static.py",
+      "registration": "One exact typed-margin-model discriminator row for (risk_verify.py,approval_pool_requirement_usd), operand model, exact set BYBIT_LINEAR/OKX_SWAP, bound earlier once from spec.margin_model.value with exact MarginModel validation before binding; match exactly one registered branch. Genuine ContractVenue branches remain governed by original15-site table.",
+      "assertion_pins": [
+        "Original GUARDED_BRANCHES set/count15 unchanged",
+        "New row exists exactly once and is not stale",
+        "Compared operand has the specified unique preceding typed-model binding and guard",
+        "Only exact modeled literal set is skipped; a changed/extra branch remains VEN-1"
+      ],
+      "negative_controls": [
+        "Same exact text copied to another file",
+        "Same exact text copied to another function",
+        "model bound from spec.venue or raw input instead of spec.margin_model.value",
+        "Exact MarginModel validation missing or placed after branch",
+        "Model binding after branch or overwritten before comparison",
+        "Wrong/extra value, including KRAKEN_PF or USD_M",
+        "Additional real ContractVenue member comparison in the same registered function remains VEN-1",
+        "Duplicate registered comparison is rejected by exact-occurrence pin"
+      ]
+    }
+  },
+  "market_scope": {
+    "nodes": [
+      "tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+      "tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file"
+    ],
+    "cause": "Prior closed Binance test subtracts only existing exact Bybit grant. MV8 already introduced one exact OKX stream origin grant; full180 source has exactly that settings.py21 occurrence.",
+    "actual_native_literal": {
+      "path": "src/trader/adapters/okx/settings.py",
+      "line": 21,
+      "value": "wss://ws.okx.com:443"
+    },
+    "already_existing_grant": {
+      "path": "tests/architecture/rules/scope_mv.py",
+      "line": 98,
+      "match_path": "src/trader/adapters/okx/settings.py",
+      "rule": "SCOPE-URL",
+      "detail": "literal 'wss://ws.okx.com:443'",
+      "document": ".cache/mv-design/PLAN.md task MV8",
+      "reason": "unsigned public REST reads and the existing public/business stream routes, port443"
+    },
+    "PR9_local_source_comparison": "The OKX settings.py and scope_mv.py bytes are identical in MV8/PR9 worktree, full180, assembledb909 and integrationWT.",
+    "minimal_test_only_repair": {
+      "exclusive_file": "tests/unit/ctl/test_market_scope.py",
+      "change": "Account for exact existing Bybit and OKX stream-grant rows only, assert each native finding occurs once, then preserve exactly two Binance host findings in market_real_wiring and each literal count1.",
+      "unchanged": "Original Phase3 grant count3 and exact Binance2 rows/location; prior Bybit negative controls and private-path double rule expectation remain.",
+      "negative_controls": [
+        "OKX literal copied to ctl market_real_wiring or market_wiring is ungranted",
+        "OKX literal copied to okx/market_client.py or nested/settings.py is ungranted",
+        "OKX literal copied to Bybit settings.py is ungranted",
+        "At OKX settings exact owner, no port, retired8443, anotherhost, and Binance/Bybit literals remain ungranted",
+        "At OKX settings exact owner, private path yields both SCOPE-STREAM and SCOPE-URL and neither is granted"
+      ],
+      "do_not_change": [
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/rules/scope_mv.py",
+        "runtime OKX settings or route policy",
+        "URL grants",
+        "global adapter exemption"
+      ]
+    }
+  },
+  "proposed_source_scope": [
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/ctl/test_market_scope.py"
+  ],
+  "tests_run": 0,
+  "source_or_test_edits": 0,
+  "git_operations": 0,
+  "H4_mutant_executions": 0,
+  "own24_pack": "Preserved frozen at h4-execution/packs/own20/pack-finalization.json; OWN08 BLOCKED, no credit."
+}

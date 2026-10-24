@@ -1,0 +1,112 @@
+{
+  "status": "CAUSAL_DIAGNOSIS_CLOSED_LITERAL_V2_PROPOSAL_ONLY_NO_TRACKED_EDITS",
+  "source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+  "finding": "Stale complete-record golden reports quantity 0.001 as a count; H2 repaired RK-S4b instrument reporting to one. No financial approval value changed.",
+  "spec": [
+    {
+      "path": "docs/RISK_PORTFOLIO.md",
+      "line": 130,
+      "sha256": "653cb929474220951819fd19332cbc6c53c69c90b70fbaeea9aa2f42cbbb2617",
+      "rule": "RK-S4b: ENTER adds one symbol; ADD adds none"
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "line": 864,
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "rule": "position_count distinct symbols including positions/entries/reservations"
+    }
+  ],
+  "source_lineage": {
+    "path": ".cache/continuation-20261024/hardening-recovery/shared/H2-shared.patch",
+    "sha256": "b10fc1a87867442d5ea928767b0b1b53c590813414b7d82ea377242b2ecaaaeb",
+    "change": "Adds _cap_use count-special-case and replaces cap.unit_use*quantity in used/headroom reports."
+  },
+  "baseline_failure_evidence": {
+    "path": ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-COUNT\\source\\.cache\\linux-gate\\P4-INTEGRATED-COUNT\\run-0001\\failures.json",
+    "sha256": "602dc8128f2fbb4752fc599f524d34ad8664d8cbd4328a7ca1f473d6ffc04aa1",
+    "rows": [
+      {
+        "id": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "kind": "failed",
+        "leg": "A",
+        "fingerprint": "749844b5c551988062ba9fd5990f82c72e158b81d896f8b88672a9d3221c58e5",
+        "lines": [
+          "E       AssertionError: assert '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+          "E",
+          "E         - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+          "E         + 0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d"
+        ]
+      },
+      {
+        "id": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "kind": "failed",
+        "leg": "B",
+        "fingerprint": "749844b5c551988062ba9fd5990f82c72e158b81d896f8b88672a9d3221c58e5",
+        "lines": [
+          "E       AssertionError: assert '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+          "E",
+          "E         - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+          "E         + 0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d"
+        ]
+      }
+    ],
+    "new_pytest_runs": 0
+  },
+  "proof": {
+    "native_probe": "probe-receipt.json",
+    "full_leaf_diff": "leaf-diff.json",
+    "only_nonhash_leaf_changes": [
+      "$.verdict.utilization[12].used:0.001->1",
+      "$.verdict.utilization[12].headroom_after:5.999->5"
+    ],
+    "stdlib_replacing_only_two_leaves_yields_exact_full_native_bytes": true,
+    "input_policy_derived_hashes_preserved": true,
+    "all_other_json_leaves_preserved": true,
+    "explicit_oracle": {
+      "code": "RISK.LIMIT_OPEN_POSITIONS",
+      "binding_scope": "VENUE",
+      "limit": 6,
+      "used": 1,
+      "headroom_after": 5
+    },
+    "approval": {
+      "decision": "APPROVED",
+      "quantity": "0.001",
+      "notional_usd": "82.76"
+    }
+  },
+  "proposed_paths": [
+    "tests/unit/risk/test_r10_record_golden.py",
+    "tests/fixtures/risk/r10-approved-check-v2.json"
+  ],
+  "preserved_fixture": {
+    "path": "tests/fixtures/risk/r10-approved-check-v1.json",
+    "bytes": 4015,
+    "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "record_hash": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011"
+  },
+  "new_literal_fixture": {
+    "path": "tests/fixtures/risk/r10-approved-check-v2.json",
+    "bytes": 4007,
+    "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+    "record_hash": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+    "newline": false
+  },
+  "test_plan": {
+    "existing_file_node_count_before": 3,
+    "proposed_node_count": 5,
+    "preserve_legacy_literal_hash_and_typed_readback": true,
+    "current_compare_uses_literal_v2": true,
+    "explicit_count_oracle_before_hashes": true,
+    "expected_values_generated_at_test_runtime": false
+  },
+  "proposal_patch_sha256": "4fd42e1489f459c4ef332156c142ffdf8ede56dd20294faeb88b350ce6b271eb",
+  "pending": [
+    "Root claim extension and sync before edits",
+    "Root review of exact two-path proposal",
+    "Focused static and native Linux five nodes after source freeze"
+  ],
+  "fresh_mutants": 0,
+  "source_edits": 0,
+  "git_mutations": 0
+}

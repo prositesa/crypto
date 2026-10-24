@@ -51,9 +51,12 @@ from trader_domain.risk_aggregate import (
     FastBudget,
     FastUse,
     aggregate_equity,
+    aggregate_exposures,
+    aggregate_valuation,
     aggregate_refusals,
     candidate_of,
     refusal_codes,
+    settlement_reading,
     venue_standings,
 )
 from trader_domain.risk_book import (
@@ -166,6 +169,7 @@ from trader_domain.risk_sizing import (
     vol_multiplier,
 )
 from trader_domain.risk_state import RiskState, StateStatus, TripKind
+from trader_domain.settlement import SettlementLimits, entry_code, quote_is_fresh
 from trader_domain.risk_stats import (
     RATIO_QUANTUM,
     AtrEstimate,
@@ -366,6 +370,8 @@ class EvaluationPolicy:
     guard_origin: GuardOrigin | None = None
     paper_fee_selection: PaperFeeSelection | None = None
     paper_fee_effective_at_utc_ns: int | None = None
+    settlement_limits: SettlementLimits | None = None
+    settlement_total_loss_fraction: Decimal | None = None
 
     @property
     def policy_hash(self) -> str:
@@ -415,9 +421,19 @@ class EvaluationPolicy:
             fields["paper_fee_model"] = paper_fee_model_record(
                 _present(self.paper_fee_selection), _present(self.paper_fee_effective_at_utc_ns)
             )
+        if self.settlement_limits is not None or self.settlement_total_loss_fraction is not None:
+            fields["settlement_limits"] = self.settlement_limits
+            fields["settlement_total_loss_fraction"] = self.settlement_total_loss_fraction
         return content_hash(fields)
 
     def __post_init__(self) -> None:
+        if self.settlement_limits is not None and type(self.settlement_limits) is not SettlementLimits:
+            raise TypeError("settlement limits are the existing exact KR1 limits")
+        if self.settlement_total_loss_fraction is not None and (
+            not _finite_ratio(self.settlement_total_loss_fraction)
+            or not 0 < self.settlement_total_loss_fraction < 1
+        ):
+            raise ValueError("settlement total-loss fraction is the current native RiskPolicy fraction")
         if (self.paper_fee_selection is None) != (self.paper_fee_effective_at_utc_ns is None):
             raise ValueError(
                 "a paper fee model requires its selection and original effect together"

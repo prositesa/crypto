@@ -167,6 +167,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 CODEX CORPUS DELIVERED (9fb874d37 on
+  PR #13). codex_cli joined the S01-S26 fixture matrix + K01/K02 controls: CAPTURED S01 (success,
+  n=5840), S02 (schema-constrained n=0 — semantic mismatch is B2 grounding's, expectation honestly
+  OK at the CLI layer), S10 (dead-token call, NOT_SIGNED_IN via the captured 401 row), S11
+  (case1b), S24 (case4); quota/throttle cells stay CLI_ERROR (no codex quota text captured —
+  fail-closed is the evidence); S25 NOT_APPLICABLE (no API-key surface). Conformance 272 PASS;
+  full focused Windows 2327 PASS; ruff/mypy clean. RUNNING: focused Linux leg B
+  (P6-CHATGPT-CORPUS) on the updated branch. Phase 6 codex build work is now exhausted except the
+  FULL gate (3 slots, queued behind H4) and a future real quota capture. CLAIMED NEXT (balance
+  rule, B13 continuation): the Grok slice (captures/grok hold status/success/schema/invalid-flag
+  and version transcripts) — spec, parsers, corpus; Copilot's captures are only a README, its
+  capture rerun is noted for the next router session. No acceptance, no merge.
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: the user re-logged-in KIMI on the router to
   his dedicated account ("Logged in to managed:kimi-code"); re-verified with a fixed-number
   canary (`~/ai-probe/runs/kimi-fixed/`): exact echo, exit 0, no tool calls. The six-brain

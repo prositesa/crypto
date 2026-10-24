@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.407" timestamp="2026-10-24T03:23:12.749622+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_hardening_arithmetic" name="test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin" time="0.009"><failure message="AssertionError: assert Decimal('2') == 3&#10; +  where Decimal('2') = CapHeadroom(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, key='pool.available_balance', used=Decima...=Decimal('299.99999997'), unit_use=Decimal('100.00000002'), max_quantity=Decimal('2'), exact_unit_use=Fraction(100, 1)).max_quantity">def test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin() -&gt; None:
+        # One contract needs 100/3 BTC, not a whole 1e-8 BTC quantum; three need exactly 100 BTC.
+        # Reserving an unconditional quantum underfills at two; only whole-order rounding is valid.
+        case = _third_coin_case()
+        pool = _third_coin_pool_cap(case)
+        assert _third_coin_pool_oracle(case, D(3)) == 300
+        assert _third_coin_pool_oracle(case, D(4)) &gt; 300
+&gt;       assert pool.max_quantity == 3
+E       AssertionError: assert Decimal('2') == 3
+E        +  where Decimal('2') = CapHeadroom(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, key='pool.available_balance', used=Decima...=Decimal('299.99999997'), unit_use=Decimal('100.00000002'), max_quantity=Decimal('2'), exact_unit_use=Fraction(100, 1)).max_quantity
+
+tests\unit\risk\test_hardening_arithmetic.py:493: AssertionError</failure></testcase></testsuite></testsuites>

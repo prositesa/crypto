@@ -1,0 +1,367 @@
+{
+  "author": "/root/handoff_audit",
+  "authority_extracts": {
+    "path": ".cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/transaction-owner-proposal/authority-extracts.json",
+    "sha256": "13499c9d114bccab8fc5f06bbf57cb62bc60572261439fef6ba63574d66c15e2"
+  },
+  "closed_publication_outcomes": {
+    "COMMITTED": "Required returned commit+directory barriers and no owner/kernel cleanup failure. Syscall model evidence, not power-loss/latest/antirollback guarantee.",
+    "COMMITTED_CLEANUP_FAILED": "Fixed explicit committed-cleanup refusal/receipt preserving committed=True and safe stage facts; never an ordinary safe-to-retry Storage error. Backup/purge failure after publication belongs this state.",
+    "COMMIT_UNCERTAIN": "Primary attempted with unknown completion or replace returned without final directory barrier; fixed VaultCommitUncertainError plus closed stage facts. No automatic retry/rollback.",
+    "REFUSED": "Primary not attempted. Actual safe precommit reason retained; do not claim every namespace unchanged."
+  },
+  "exact_proposed_owned_paths": [
+    {
+      "action": "NEW",
+      "owner": "handoff_audit after ROOT claim+sync release",
+      "path": "src/trader/admin/vault/filevault.py",
+      "role": "sole CORE filesystem writer and public FileVault/assessment/transaction owner"
+    },
+    {
+      "action": "CHANGE",
+      "owner": "handoff_audit after ROOT claim+sync release",
+      "path": "src/trader/admin/vault/errors.py",
+      "role": "append fixed L6 file states/refusals and truthful possible/committed publication outcomes; platform-neutralize only obsolete error docstrings"
+    },
+    {
+      "action": "NEW",
+      "owner": "handoff_audit after ROOT claim+sync release",
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "role": "native POSIX owner/transaction/init/CRUD/lock/crash/rotation/backup/restore/privacy controls"
+    },
+    {
+      "action": "NEW",
+      "owner": "handoff_audit after ROOT claim+sync release",
+      "path": "tests/unit/vault/test_vault_states.py",
+      "role": "all ten assessment states, exact key role handling, never-echo fail-closed behavior"
+    }
+  ],
+  "focused_meaningful_native_controls_planned_not_executed": [
+    "Retained reader/auth/atomic mechanism tests selectively ported with original assertions and pins; before/after AST proof for any parent-open extraction. Reuse old historical evidence only where bytes/dependencies truly unchanged; adapted CORE imports require fresh applicable native execution.",
+    "umask0/077; unsafe UID/mode/ancestor/symlink/FIFO/directory/hardlink/locksize; lock creation vs existing malformed inode; descriptor/name substitution; all descriptors closed once and no retained plaintext/secret canary/error context.",
+    "Real independent forked writers open separate lock OFDs; two transforms are serialized with g+2 and no lost update. Real5s busy and release-before-deadline success; deterministic native-type/backward/wake/EINTR budget controls do not substitute for actual duration proof.",
+    "No implicit creation; explicit init existing refusal; CRUD exact Protocol; no entry decrypt for names/exists/delete, one for fetch; caller Secret unchanged;512/64KiB/1MiB caps and generation exhaustion refuse before publication.",
+    "Fail each syscall stage including performed-then-raised replace, fsync and close; assert genuine exact committed/uncertain/precommit outcomes. Native kill9 loop50gate/200H1 retained requirement, no claim from mocked power failure or old private-kernel tests alone.",
+    "Automatic prev+ten hardlinked backups; restore authenticated old data as a new generation; corrupt/tampered/wrong-key/unknown-name/symlink backup refusal; rotation preserves values, old-key files no longer open, managed cleanup failures keep committed facts; off-device old-key exports remain explicit.",
+    "All ten assess states including current-only/next-only/same-key roles, malformed-not-missing and foreign derive failure; random/corrupt bounded files never leak or produce an OPEN health; only authenticated OPEN states permit ROOT signer wiring.",
+    "Shared data-only KAT is consumed by both implementations without import edges; full x64 official gate and ARM acceptance/known ledger closure are later ROOT integration obligations, not Windows development proof."
+  ],
+  "format_and_backup_bounds": {
+    "create": "Exclusive first-primary publication needs its own no-replace path; retained replacement kernel requires an existing old FD and cannot be falsely reused as an implicit init API.",
+    "names": "backup/vault.tv1.g<generation,minimum12 decimal digits>, canonical native u64 generation; .vault.tv1.<16lowerhex>.tmp and prev temp only as owned by returned exclusive creation. No artificial12-digit maximum on an authenticated u64.",
+    "retention": "Last ten managed generation backups by authenticated generation, not mtime or UTC. Validate fixed managed entries before operation; no broad deletion of unknown directory members.",
+    "rotation": "All entries resealed to next, new complete index verified with next before commit; old-key managed prev/backups removed only under the lock with explicit stage accounting. Exported old-key ciphertext remains outside owner cleanup authority and is reported honestly.",
+    "unchanged": "1MiB file;512 entries;64KiB value;64-byte authenticated header;AES256GCM/HKDF format unchanged;vault.tv1/prev/lock;directory0700/files0600;hard links allowed for primary/backups but lock nlink1."
+  },
+  "kind": "CORE_L6_FILEVAULT_TRANSACTION_OWNER_CLAIM_PROPOSAL",
+  "minimal_decisions_for_ROOT_before_code": [
+    {
+      "id": "CORE_DURATION_COMPOSITION",
+      "proposal": "Use trusted existing trader_domain.Clock/SystemClock monotonic_ns (not SB imports or new host timer owner) and a native local Event.wait bounded by min(remaining, reviewed short poll cadence). Recheck the original5s deadline after each return. ROOT selects/reviews exact cadence and architecture findings; historical SB helper is reference only, not code adoption."
+    },
+    {
+      "id": "RESTORE_CORRUPT_PRIMARY_GENERATION",
+      "proposal": "Explicit restore must work for FILE_CORRUPT/ABSENT, yet normal mutation requires authenticated current. Keep restore a distinct authority path: authenticate selected backup first; choose generation only from authenticated available current/source metadata, never corrupted header. Exact rule when current cannot authenticate needs ROOT approval, with no antirollback/latest claim. Do not silently restrict restore to OPEN or invent a trusted generation."
+    },
+    {
+      "id": "PUBLIC_POSTCOMMIT_SIGNAL",
+      "proposal": "Approve fixed CommitUncertain and CommittedCleanupFailure subclasses/closed facts while preserving the existing Vault methods' return ABI. Existing VaultStorageError alone is too coarse after possible publication."
+    },
+    {
+      "id": "INTEGRATION_PATHS",
+      "proposal": "ROOT separately owns vault.py DEFAULT_NAMESPACE='trader'/platform docs, existing test_vault_contract+conftest file fixture, CLI/process_guard/commands, real_wiring locked-state tests, scope/contracts/ledger. Owner's four files are a complete transaction component, not full L6/L7 acceptance without those integrations."
+    }
+  ],
+  "next": "ROOT reviews exact4 owner scope + coordinated KR4 key/format scope, chooses listed operational semantics, commits/pushes claim and successful sync, then explicitly releases tracked source. Continue saved mechanics selectively; no source edits before release.",
+  "out_of_scope_and_no_credit": [
+    "No source/Git/HANDOFF/MANIFEST/scope edits, credential files, transcript reads, keys/canaries from actual users, runtime/provider calls, deployment or tests performed by this proposal.",
+    "No SAFE_BOX owner implementation or adoption, no SI9 relocation, no arbitrary subprocess/socket/backend, no new crypto algorithm, no financial knobs/limits or frozen INVARIANT bypass.",
+    "No fullL6/L7/phase acceptance; no duplicate old1429 campaign, no fabricated new count or unsupported ARM/power-loss proof.",
+    "E0 diagnostic eb93 remains frozen/unapplied/native0; independent task, not folded into vault source claim."
+  ],
+  "owner_lifecycle": [
+    "Capture validated typed configuration/key roles before callbacks; resolve/check ancestor and final parent once into an immediately registered FD lifetime.",
+    "Open a fresh vault.lock OFD under the held parent. Exclusive-create distinguishes a new inode; register, fchmod0600, validate. Existing lock is never chmod-repaired. Require regular empty expected-UID0600 nlink1, no-follow/nonblocking/canonical parent, and verify current name identity after flock success.",
+    "LOCK_EX|LOCK_NB under the original single5s monotonic contention budget beginning before first attempt after lock validation. Only genuine contention retries; EINTR/wakes never reset it. Wait at most remaining duration and recheck native nondecreasing readings. No count approximation, wall-UTC timer, unbounded blocking flock or new product knob.",
+    "Under the actual lock, open primary once through the retained helper, authenticate exactly its stable bounded bytes while retaining the original FD. No read_index-then-reopen gap, previous fallback or implicit create.",
+    "Apply one internal native CRUD operation to the authenticated current index. Missing delete is a no-op, no entry value decryption for exists/names/delete. Store never wipes/consumes caller Secret. Validate new graph and seal once at generation+1, preserving record creation times and updating only actual modified records.",
+    "Call retained _replace_complete_at only with this owner's actual held parent/oldFD, lock lifetime and captured candidate bytes. Keep separate index nonce and temp-token entropy sources. Preserve previous/primary/barrier facts and never rollback/reapply/reseal on uncertain publication.",
+    "Complete managed backup/prune/rotation cleanup while still holding the same lock. Every metadata/name operation is under held parent/backup descriptors, with owner/mode/no-follow/identity validation. Never sweep arbitrary stale names, follow user paths, delete unowned files or infer ownership after a syscall performed then raised.",
+    "Close old FD, lock FD and directory FDs in reverse owned order, once each. Keep publication facts if cleanup fails; clear reference-bearing locals before outward fixed exceptions/health/receipts. No path/key/blob/index/callback/foreign-exception retention in own outward error frames."
+  ],
+  "path_preimages": [
+    {
+      "exists": false,
+      "path": "src/trader/admin/vault/filevault.py",
+      "sha256": null
+    },
+    {
+      "exists": true,
+      "path": "src/trader/admin/vault/errors.py",
+      "sha256": "ef412390d06e43cb4af8c6a652c9f89dca58d8d64ac487b582abb91dd99c1100"
+    },
+    {
+      "exists": false,
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "sha256": null
+    },
+    {
+      "exists": false,
+      "path": "tests/unit/vault/test_vault_states.py",
+      "sha256": null
+    }
+  ],
+  "preservation": {
+    "A3": "Q-SI3-1 readme-answers800-809 + decisions179-199 authorizes program-side Linux Vault/current KeyManager and raw-key custody until SI9. Separate CORE and SAFE_BOX code share authenticated file format/public KAT data only; no cross-import.",
+    "duration_correction": "Newest42 contains _duration.py/test_duration.py. Old held-owner absence blocker is historical. Its narrow CLK policy files remain unmerged and duration ARM RED remains retained. It is no flock owner or cadence implementation.",
+    "existing_evidence": "SI3 candidate1429 per leg is retained historical qualified x64 evidence, status pending independent review/not adopted; no owner/CORE/ARM/new execution credit donated.",
+    "no_recreation": "Reuse exact newest42 candidate authenticated read and private atomic mechanics; adapt import ownership to CORE, not copy a superseded whole module. Existing algorithms and data KAT remain KR4's format/key ownership.",
+    "unchanged_contracts": "Existing Vault Protocol, CORE Secret, KeyManager, Masker, entry-name/prefix rules and financial controls remain unchanged. Only fileformat imports AEAD/HKDF. No environment reads or implicit creation."
+  },
+  "public_surface_proposal": {
+    "FileVault": "Explicit trusted composition of directory + FileKeys + namespace + expected native UID + existing Clock + held native nonce/token/wait implementation. No raw master, environment lookup, borrowed FD, arbitrary filesystem path/transform callback or request-supplied authentication token.",
+    "Vault_protocol": [
+      "namespace",
+      "target_name(name)",
+      "store(name, Secret)->None",
+      "fetch(name)->new Secret",
+      "exists(name)->bool",
+      "delete(name)->bool",
+      "names(prefix='')->sorted tuple[str,...]"
+    ],
+    "extra_operations": [
+      "create/init explicitly refuses any existing primary; ordinary open/store never creates storage implicitly",
+      "assess/status returns a redacted typed VaultHealth with one of the ten native states; no unrelated exception text",
+      "check decrypts each entry only in this explicit operation, returns counts only",
+      "rotate uses explicitly delivered current/next roles, decrypts/reseals each entry under the new key and validates the full new candidate before publication",
+      "backup retains authenticated generation metadata under fixed backup/ names, last ten retained; export is ciphertext-only and ROOT command composition owns destination authority",
+      "restore accepts a typed prev/generation selector, authenticates a bounded held backup and publishes a new generation under an explicit restore operation; confirmation belongs ROOT command layer"
+    ],
+    "generation": "Authenticated native u64 controls writer sequencing; max refuses before transform/nonce. Raw header generation is diagnostic untrusted data until authenticated; UTC metadata never establishes version order or latest authority.",
+    "health": "ABSENT, KEY_MISSING, KEY_MALFORMED, KEY_WRONG, FILE_CORRUPT, FORMAT_UNSUPPORTED, PERMISSIONS, STORAGE_UNAVAILABLE, OPEN, OPEN_UNDER_NEXT_KEY. Only the two OPEN states permit signer composition. Candidate crypto/framing/native refusal order retained; assess never raises ordinary operational/input failures and never echoes input. Process-control BaseExceptions remain exceptional, not fabricated health."
+  },
+  "retained_filevault_ast_anchors": {
+    "_ReplaceOutcome": {
+      "ast_sha256": "30dca4b3d932c0d6767fe2ca0efd6554434fe8b1303187c7d36aa3e39a952952",
+      "end_line": 338,
+      "line": 330
+    },
+    "_close_once": {
+      "ast_sha256": "f81f9b5a03e832f761b79abc76dc64c4f7f29467e57ddc68c5631cf19128c1b1",
+      "end_line": 259,
+      "line": 245
+    },
+    "_components": {
+      "ast_sha256": "852079cdb0f18338e7abbfc7d86ed5e3899ee9e07cb0f80fb0a904965f3b5205",
+      "end_line": 76,
+      "line": 63
+    },
+    "_directory_ok": {
+      "ast_sha256": "10332901dd7c375be418bbaf2abf8e3bd0c69afd59656c0b376060c19fd6a776",
+      "end_line": 94,
+      "line": 89
+    },
+    "_file_ok": {
+      "ast_sha256": "f29b0baae28e4ce2ef40862f330abee2479aafd3831c349eb6451d835495c257",
+      "end_line": 102,
+      "line": 97
+    },
+    "_io_closed": {
+      "ast_sha256": "2bd8c0026c3834fa80ec93e82f30f051b51f182162e709c7ee636e071990dfd6",
+      "end_line": 276,
+      "line": 262
+    },
+    "_open_authenticated_at": {
+      "ast_sha256": "fa246dbda1cbfad96aadd6be96f10d28ec5d665cf4fefbfe44959e8676d54dc4",
+      "end_line": 218,
+      "line": 192
+    },
+    "_perform": {
+      "ast_sha256": "1a98027104a6bca8a46c1eb1d5aad24e984fa57bc1ef7bb8ec160ba49cc8067e",
+      "end_line": 242,
+      "line": 221
+    },
+    "_perform_write_at": {
+      "ast_sha256": "8365270f16592e80aeef720397368425e2555b435e48fa73d11d5a59a5e406c1",
+      "end_line": 513,
+      "line": 479
+    },
+    "_read_authenticated_fd": {
+      "ast_sha256": "9b132e6e4c87ac80d9e43f8408265d3f2f797722e16368180b749e881fdb6774",
+      "end_line": 189,
+      "line": 160
+    },
+    "_replace_complete_at": {
+      "ast_sha256": "9a9a62186ef1ae6805eb9b79b7640f75fb71f1db02ace2b487cc3a183bff685a",
+      "end_line": 612,
+      "line": 565
+    },
+    "_write_preflight": {
+      "ast_sha256": "5f818e7cfecead7aa69b717a7aaa383a65bdff5f4910229d0ef950fb63a3dc27",
+      "end_line": 398,
+      "line": 384
+    },
+    "read_index": {
+      "ast_sha256": "ba28908bead826cefff1e86ac1e9e5574dacff0df6e30bfeb8df8c203473ba62",
+      "end_line": 313,
+      "line": 289
+    }
+  },
+  "reused_format_interface": {
+    "FileKeys": "current: Subkeys|None; next: Subkeys|None; problems: tuple[IntakeProblem,...]; derive_intake(exact KeyIntake) once at trusted composition. Original masters remain caller-owned and are wiped by that composition.",
+    "accepted_by_owner_as_proposal": true,
+    "authority": "format-key-proposal/proposal.json ec2701f6cdeba87f52928c0ff4f041681c2bb206a3b2188564369e9f5c4c22e9",
+    "error_coordination": "errors.py candidate fixed FileAbsent/Corrupt/Format/KeyMissing/KeyWrong/Permission/Storage classes must be present before format imports become runnable; ROOT coordinates this shared checkpoint rather than each author editing errors.py.",
+    "malformed": "Do not collapse malformed intake or derive faults to missing/wrong. Preserve vaultkey.VaultKeyMalformedError/KeyMalformedReason in its stdlib key module; no errors.py reverse import or duplicate class. Health may carry only safe typed reasons, never original payload text.",
+    "native_types": "VaultHeader/Subkeys/EntryRecord/VaultIndex aliases and original capture helpers, no duplicate donor types.",
+    "role_handling": "Capture current then next genuine opaque holders. Same key present in both is OPEN current-first, not an automatic rotation. OPEN_UNDER_NEXT_KEY only when the selected original holder is the next role and no current route authenticated."
+  },
+  "source_pins": [
+    {
+      "bytes": 75802,
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1"
+    },
+    {
+      "bytes": 214776,
+      "path": ".cache/linux-design/result.json",
+      "sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad"
+    },
+    {
+      "bytes": 188279,
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "4aec988f4cf8c8e4f41f95c7eda593785817ecc9041fe365097db53e86495772"
+    },
+    {
+      "bytes": 56698,
+      "path": ".cache/si-impl/SI3/decisions.md",
+      "sha256": "c04e4b01875be629f1498ad7b4cc866c16fe9f8ab0c9cf88f24f0601c523e533"
+    },
+    {
+      "bytes": 31112,
+      "path": ".cache/si-impl/SI3/candidate/results.json",
+      "sha256": "f5b39f93559d9f9719ea7c0241e007afa6c9f6bf5a6ceeedc40fcd2f1e212d5f"
+    },
+    {
+      "bytes": 62511,
+      "path": ".cache/si-impl/SI3/candidate/provenance.json",
+      "sha256": "8e531ec0e7a5669d61cf1a9dd2ab1aeeaeeaeac1cb9991cd5c36f12b237e3e1d"
+    },
+    {
+      "bytes": 4568,
+      "path": ".cache/si-impl/SI3/candidate/tree-pins.json",
+      "sha256": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2"
+    },
+    {
+      "bytes": 28444,
+      "path": ".cache/si-design/linux-vault-key-20261021/held-transaction-owner-next-contract-worker-01a16039-v1.json",
+      "sha256": "f1027fe926b800c6a0800515d1a1cd2cdcffb832c136199a5c27e4c0602a4ed9"
+    },
+    {
+      "bytes": 27189,
+      "path": ".cache/continuation-20261024/windows-runtime-audit/linux-vault-recovery/format-key-proposal/proposal.json",
+      "sha256": "ec2701f6cdeba87f52928c0ff4f041681c2bb206a3b2188564369e9f5c4c22e9"
+    },
+    {
+      "bytes": 132028,
+      "path": ".cache/continuation-20261024/windows-runtime-audit/secondary-docs-proposal/proposal.json",
+      "sha256": "418dcea01d7f3245330ce0d75effa0ac16ee94b9a0eef5ef8939360674ef24b5"
+    },
+    {
+      "bytes": 7028,
+      "path": ".cache/continuation-20261024/windows-runtime-audit/secondary-docs-proposal/qsi3-a3-addendum.json",
+      "sha256": "cea07f91b159e31c837fcada5059ded8b326b77f9578b4b8e0dc1c57b0564f61"
+    },
+    {
+      "bytes": 22923,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/vault/filevault.py",
+      "sha256": "333ecd0ca6f3ae08f86a02894ff002abfffd3a09d6131bb686f6ab1aad9f0396"
+    },
+    {
+      "bytes": 8275,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/vault/composition.py",
+      "sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a"
+    },
+    {
+      "bytes": 2259,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/vault/fileformat.py",
+      "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454"
+    },
+    {
+      "bytes": 13884,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/vault/index_codec.py",
+      "sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e"
+    },
+    {
+      "bytes": 4234,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/vault/errors.py",
+      "sha256": "b7f36e8d516d179ec3d2e9e04be57cbf04649102acf3170946c0653b7f1c75b7"
+    },
+    {
+      "bytes": 4382,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/vault/subkeys.py",
+      "sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed"
+    },
+    {
+      "bytes": 11990,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/vault/vaultkey.py",
+      "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102"
+    },
+    {
+      "bytes": 1064,
+      "path": ".cache/si-impl/SI3/candidate/tree/src/trader_safebox/_duration.py",
+      "sha256": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092"
+    },
+    {
+      "bytes": 25668,
+      "path": ".cache/si-impl/SI3/candidate/tree/tests/safebox/vault/test_file_vault_read.py",
+      "sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de"
+    },
+    {
+      "bytes": 17613,
+      "path": ".cache/si-impl/SI3/candidate/tree/tests/safebox/vault/test_held_index_auth.py",
+      "sha256": "713e401e45b9b6d432335b26f48413c2a562f76c644c9512b0599cafb437a28d"
+    },
+    {
+      "bytes": 28785,
+      "path": ".cache/si-impl/SI3/candidate/tree/tests/safebox/vault/test_atomic_file_replace.py",
+      "sha256": "ddadc7db2e8c1fb412204946e1d7dc11c9d301c17047cb8924760fa798e6ad88"
+    },
+    {
+      "bytes": 3701,
+      "path": ".cache/si-impl/SI3/candidate/tree/tests/safebox/test_duration.py",
+      "sha256": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25"
+    },
+    {
+      "bytes": 47659,
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "bytes": 5376,
+      "path": "src/trader/admin/vault/vault.py",
+      "sha256": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce"
+    },
+    {
+      "bytes": 2854,
+      "path": "src/trader/admin/vault/errors.py",
+      "sha256": "ef412390d06e43cb4af8c6a652c9f89dca58d8d64ac487b582abb91dd99c1100"
+    },
+    {
+      "bytes": 6181,
+      "path": "src/trader/admin/vault/secret.py",
+      "sha256": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e"
+    },
+    {
+      "bytes": 7204,
+      "path": "tests/unit/vault/test_vault_contract.py",
+      "sha256": "7b7e561023c686d620ec2ff0a471d65ff31f9545ebf58829619427318821d4da"
+    },
+    {
+      "bytes": 2419,
+      "path": "tests/unit/vault/conftest.py",
+      "sha256": "0a690e95c0bba9839a24be8f2727fd7629ad26e170c0f28fb17878e681fe6223"
+    }
+  ],
+  "status": "CACHE_ONLY_SOURCE_PROPOSAL_NOT_IMPLEMENTED_NOT_CLAIMED_NOT_TESTED"
+}

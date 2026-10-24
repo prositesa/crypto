@@ -1,0 +1,405 @@
+{
+  "authority": {
+    "bytes": 214776,
+    "path": ".cache/linux-design/result.json",
+    "sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad"
+  },
+  "excerpts": [
+    {
+      "line": 121,
+      "text": "6. FILE I/O, PATHS AND THE SINGLE WRITER"
+    },
+    {
+      "line": 122,
+      "text": "- Paths:"
+    },
+    {
+      "line": 123,
+      "text": "  - /data/vault/ (traderd 0700)"
+    },
+    {
+      "line": 124,
+      "text": "  - vault.tv1 (0600)"
+    },
+    {
+      "line": 125,
+      "text": "  - vault.tv1.prev (0600, the previous generation)"
+    },
+    {
+      "line": 126,
+      "text": "  - vault.lock (0600, empty, flock)"
+    },
+    {
+      "line": 127,
+      "text": "  - .vault.tv1.<16hex>.tmp (transient)"
+    },
+    {
+      "line": 128,
+      "text": "  - backup/ (0700): vault.tv1.g<generation, 12 digits>, the last 10 kept, as hard links (cheap and immutable, because the main file is only ever replaced, never edited in place)"
+    },
+    {
+      "line": 129,
+      "text": "  - lost/ (archive kept by init --replace)"
+    },
+    {
+      "line": 130,
+      "text": "- Write procedure, at most one writer at a time:"
+    },
+    {
+      "line": 131,
+      "text": "  1. os.open(vault.lock, O_RDWR|O_CREAT|O_NOFOLLOW|O_CLOEXEC, 0o600), then fcntl.flock(LOCK_EX|LOCK_NB) with retries for 5 s, else VaultBusyError."
+    },
+    {
+      "line": 132,
+      "text": "  2. Remove stale .tmp files."
+    },
+    {
+      "line": 133,
+      "text": "  3. Re-read the current file, check the key id, and apply the mutation (a function, not a snapshot, so no update is lost)."
+    },
+    {
+      "line": 134,
+      "text": "  4. Seal with generation+1."
+    },
+    {
+      "line": 135,
+      "text": "  5. Write the tmp file with O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC, fchmod 0600 (independent of umask), write all, fsync, close."
+    },
+    {
+      "line": 136,
+      "text": "  6. os.link(vault.tv1, prev.tmp) then os.replace(prev.tmp, vault.tv1.prev)."
+    },
+    {
+      "line": 137,
+      "text": "  7. os.replace(tmp, vault.tv1), then fsync the directory."
+    },
+    {
+      "line": 138,
+      "text": "  8. Hard-link the backup, prune, fsync backup/. Unlock."
+    },
+    {
+      "line": 139,
+      "text": "- Readers take no lock, because rename is atomic. The service caches by (st_ino, st_size, st_mtime_ns) and re-reads on any change. The generation, not the clock, orders versions: NTP jumps after power cuts are logged on this router."
+    },
+    {
+      "line": 140,
+      "text": "- Every open checks:"
+    },
+    {
+      "line": 141,
+      "text": "  - lstat of the file and directory: not a symlink, regular file or directory, owner equals the expected uid, (mode & 0o077) == 0;"
+    },
+    {
+      "line": 142,
+      "text": "  - the parent /data is not group- or other-writable;"
+    },
+    {
+      "line": 143,
+      "text": "  - size within the limit."
+    },
+    {
+      "line": 144,
+      "text": "  Any failure gives PERMISSIONS (fail closed). A link count above 1 is allowed because of the backup links."
+    },
+    {
+      "line": 145,
+      "text": "- The writers are the admin command process (root wrapper, then traderd) and, later, the service when the portal drives a change. Both run as traderd and are serialised by the flock."
+    },
+    {
+      "line": 146,
+      "text": ""
+    },
+    {
+      "line": 147,
+      "text": "7. STATES AND FAIL-CLOSED BEHAVIOUR (VaultState; assess() never raises)"
+    },
+    {
+      "line": 148,
+      "text": "- ABSENT: no file. The vault is never created implicitly, so a missing or unmounted /data cannot silently produce a second vault."
+    },
+    {
+      "line": 149,
+      "text": "- KEY_MISSING; KEY_MALFORMED(reason: prefix, length, charset or check); KEY_WRONG (shows file key id versus delivered key id, 8 hex each); FILE_CORRUPT (AEAD failure, bad length, bad index); FORMAT_UNSUPPORTED; PERMISSIONS (found mode and owner versus expected); STORAGE_UNAVAILABLE (I/O error, for example a USB reset)."
+    },
+    {
+      "line": 150,
+      "text": "- OPEN, and OPEN_UNDER_NEXT_KEY (a WARN: finish the rotation)."
+    },
+    {
+      "line": 151,
+      "text": "- Only the two OPEN states allow signing."
+    },
+    {
+      "line": 166,
+      "text": "8. FIRST SETUP AND ROTATION (all from RouterOS /container/shell)"
+    },
+    {
+      "line": 167,
+      "text": "- First setup:"
+    },
+    {
+      "line": 168,
+      "text": "  1. `trader-vault vault new-key` prints a fresh tvk1 key and the instruction \"add TRADER_VAULT_KEY to the container's environment list, then restart the container\". It writes nothing."
+    },
+    {
+      "line": 169,
+      "text": "  2. The user sets the value in RouterOS and restarts the container."
+    },
+    {
+      "line": 170,
+      "text": "  3. `trader-vault vault init` creates an empty vault with the key the router DELIVERED (read from /proc/1/environ). A copy mistake therefore can never create a vault the router cannot open. It refuses if a file exists or no key was delivered."
+    },
+    {
+      "line": 171,
+      "text": "  4. `trader-vault key generate binance`, paste the public key at Binance, then `trader-vault key set-id binance`."
+    },
+    {
+      "line": 172,
+      "text": "- Rotation:"
+    },
+    {
+      "line": 173,
+      "text": "  1. new-key gives K2; the user sets TRADER_VAULT_KEY_NEXT=K2 and restarts."
+    },
+    {
+      "line": 174,
+      "text": "  2. `trader-vault vault rotate`, under the lock: verify the current file under K1, re-seal everything under K2 (one atomic write), verify it opens with K2, delete .prev and backup/ made under K1, make a fresh backup, and report that exported backups under K1 still exist."
+    },
+    {
+      "line": 175,
+      "text": "  3. The service accepts the file under NEXT (OPEN_UNDER_NEXT_KEY)."
+    },
+    {
+      "line": 176,
+      "text": "  4. At the next maintenance the user sets TRADER_VAULT_KEY=K2, removes NEXT and restarts."
+    },
+    {
+      "line": 177,
+      "text": "  - Do this during STOP LIVE: a container restart is unavoidable because RouterOS applies environment changes only at start."
+    },
+    {
+      "line": 178,
+      "text": "- Exchange-key rotation is separate and unchanged: key generate binance2, set-id, switch sec.target, key delete."
+    },
+    {
+      "line": 179,
+      "text": "- There is no import from Windows: the laptop key is replaced, never copied. Before windows.py is deleted, revoke the old API key at Binance and remove the laptop entries with the old command, or with `cmdkey /delete:trader-desktop/key_<label>_private` and `.._meta`."
+    },
+    {
+      "line": 180,
+      "text": ""
+    },
+    {
+      "line": 181,
+      "text": "9. BACKUPS AND RECOVERY"
+    },
+    {
+      "line": 182,
+      "text": "- Backups are ciphertext only, so under the threat model they are as safe as the file itself."
+    },
+    {
+      "line": 183,
+      "text": "- Automatic: .prev plus 10 generation backups on the same disk."
+    },
+    {
+      "line": 184,
+      "text": "- Off-device: `trader-vault vault backup --export` copies the ciphertext to /home/trader/vault-backups/ for scp. Giving trader ciphertext is acceptable because the 256-bit key is unreachable; it reveals the key id and the entry count."
+    },
+    {
+      "line": 185,
+      "text": "- `vault restore prev|g<N>` takes a typed confirmation, verifies the backup opens with the delivered key, and writes it as a new generation."
+    },
+    {
+      "line": 186,
+      "text": "- `vault check` decrypts every entry and prints counts only."
+    },
+    {
+      "line": 187,
+      "text": "- Losing the key (RouterOS reset or netinstall) makes the vault unrecoverable. Recovery: `vault init --replace` (archives to lost/), then a new Binance key pair. Advise the user to keep the tvk1 string in his phone's password manager."
+    },
+    {
+      "line": 188,
+      "text": "- Never save a RouterOS backup or export onto usb1: it contains the key and would break \"disk alone is safe\"."
+    },
+    {
+      "line": 203,
+      "text": "11. API SURFACE (src/trader/admin/vault/)"
+    },
+    {
+      "line": 204,
+      "text": "- vaultkey.py (stdlib only: secrets, hashlib, hmac, base64, os, stat):"
+    },
+    {
+      "line": 205,
+      "text": "  - `VaultKey`: slots, a zeroisable buffer, repr \"***\", no pickle or copy. `generate()`, `parse(text) -> VaultKey` (raises VaultKeyMalformedError(reason) without echoing the input), `render_text()` (called only by vault new-key; statically pinned), `wipe()`."
+    },
+    {
+      "line": 206,
+      "text": "  - `KeyIntake`, a frozen dataclass: current, next, problems."
+    },
+    {
+      "line": 207,
+      "text": "  - `read_key_intake(fd: int) -> KeyIntake`: FIFO check, at most 1 KiB, closes the fd, never raises for bad content."
+    },
+    {
+      "line": 208,
+      "text": "  - `register_with(masker)` registers the tvk1 text and the raw b64, b64url and hex forms before anything is printed."
+    },
+    {
+      "line": 209,
+      "text": "- fileformat.py (pure; the ONLY module that imports cryptography's AEAD and HKDF):"
+    },
+    {
+      "line": 210,
+      "text": "  - `Subkeys` (key_id: bytes; index and entry AEADs), `derive(key: VaultKey) -> Subkeys`."
+    },
+    {
+      "line": 211,
+      "text": "  - `VaultHeader` dataclass, `VaultIndex` and `EntryRecord` (pydantic, strict, frozen)."
+    },
+    {
+      "line": 212,
+      "text": "  - `seal_file(subkeys, index, generation, now_ns, nonce_source) -> bytes`; `read_header(data) -> VaultHeader`; `open_file(data, candidates: Sequence[Subkeys]) -> tuple[VaultHeader, VaultIndex, Subkeys]`."
+    },
+    {
+      "line": 213,
+      "text": "  - `seal_entry(subkeys, namespace, name, value: Secret, nonce_source) -> EntryRecord`; `open_entry(subkeys, namespace, record) -> Secret`."
+    },
+    {
+      "line": 214,
+      "text": "  - Constants MAGIC, FORMAT_VERSION, AEAD_AES_256_GCM, HEADER_BYTES, MAX_FILE_BYTES, MAX_ENTRIES, MAX_VALUE_BYTES."
+    },
+    {
+      "line": 215,
+      "text": "- filevault.py (the ONLY module that writes files):"
+    },
+    {
+      "line": 216,
+      "text": "  - `FileVault(path, subkeys_current, subkeys_next=None, *, namespace=DEFAULT_NAMESPACE, clock, expected_uid=os.geteuid())` implements Vault exactly (store, fetch, exists, delete, names, target_name, namespace)."
+    },
+    {
+      "line": 217,
+      "text": "  - Class methods `create(path, key, namespace, clock)` (O_EXCL, raises VaultExistsError) and `open(...)` (raises the errors below)."
+    },
+    {
+      "line": 218,
+      "text": "  - Extras: `generation()` (header only, no decryption), `status() -> VaultStatus`, `check() -> VaultCheck`, `rotate(to: Subkeys)`, `backup() -> Path`, `export_backup(dest_dir) -> Path`, `restore(source) -> int`. Private `_commit(mutator)` and `_read()`."
+    },
+    {
+      "line": 219,
+      "text": "  - `VaultState` (StrEnum), `VaultHealth` (state, message, key ids, generation, entry count, allows_signing), and `assess(path, intake, *, expected_uid, namespace) -> VaultHealth` (never raises)."
+    },
+    {
+      "line": 220,
+      "text": "- errors.py additions under VaultUnavailableError: VaultFileAbsentError, VaultKeyMissingError, VaultKeyMalformedError(reason), VaultKeyWrongError, VaultFileCorruptError, VaultFormatError, VaultPermissionError, VaultExistsError, VaultBusyError, VaultStorageError. Remove the Windows wording from SecretTooLargeError (:31-32) and VaultUnavailableError (:43-47)."
+    },
+    {
+      "line": 221,
+      "text": "- vault_commands.py: the `vault` group (new-key, init, status, check, rotate, backup, restore), registered into command_registry."
+    },
+    {
+      "line": 222,
+      "text": "- __main__.py: composition root `python -I -m trader.admin.vault --vault-key-fd N <group> <command>`. Path constant /data/vault/vault.tv1. In a locked state only vault new-key, init, status and restore run."
+    },
+    {
+      "line": 223,
+      "text": "- ctl/entry.py:28,61: the same intake builds FileVault for the key, secret and exchange groups. The market group stays without a vault."
+    },
+    {
+      "line": 224,
+      "text": "- Unchanged: KeyManager (its Windows docstring paragraphs :14-18 and :29-46 rewritten), Secret, Masker and the Vault Protocol. InMemoryVault stays for tests."
+    },
+    {
+      "line": 225,
+      "text": "- console.py: drop the Windows branch; `_fd_is_console = os.isatty`; message \"run it at the container shell\"."
+    },
+    {
+      "line": 248,
+      "text": "- test_vault_key.py:"
+    },
+    {
+      "line": 249,
+      "text": "  - valid parse; every malformed form (prefix, length, charset, check, whitespace, newline, empty) refused, and the exception text, repr and `traceback.TracebackException(capture_locals=True)` contain no fragment of the input (tests/unit/vault/support.py leaked_fragments, 10-character window);"
+    },
+    {
+      "line": 250,
+      "text": "  - repr/str/format give \"***\"; pickle and copy refused;"
+    },
+    {
+      "line": 251,
+      "text": "  - key_id is stable and distinct from every rendering of the key;"
+    },
+    {
+      "line": 252,
+      "text": "  - read_key_intake: pipe accepted; regular file refused; EBADF gives KEY_MISSING; the fd is closed afterwards (fstat raises EBADF); more than 1 KiB refused."
+    },
+    {
+      "line": 253,
+      "text": "- test_file_vault_io.py:"
+    },
+    {
+      "line": 254,
+      "text": "  - mode 0600 and 0700 under umask 0 and 077; owner is euid;"
+    },
+    {
+      "line": 255,
+      "text": "  - refused: group or other bits, a symlinked file or directory, wrong owner, a writable parent;"
+    },
+    {
+      "line": 256,
+      "text": "  - crash injection: monkeypatch os.write, fsync, link and replace to raise at each step; afterwards the vault opens at generation n or n+1, never otherwise; the next write removes the stale tmp file; .prev equals generation n;"
+    },
+    {
+      "line": 257,
+      "text": "  - a spy asserts fsync of the file and of the directory;"
+    },
+    {
+      "line": 258,
+      "text": "  - a real crash loop: kill -9 a writer subprocess at random points 200 times, and the vault always opens;"
+    },
+    {
+      "line": 259,
+      "text": "  - the lock: a second writer gets VaultBusyError; two forked writers lose no update;"
+    },
+    {
+      "line": 260,
+      "text": "  - create refuses an existing file; open of a missing file raises Absent and never creates one;"
+    },
+    {
+      "line": 261,
+      "text": "  - rotate: the old key gives KEY_WRONG, entries are intact, old backups are deleted;"
+    },
+    {
+      "line": 262,
+      "text": "  - backup and restore."
+    },
+    {
+      "line": 263,
+      "text": "- test_private_half.py, rewritten: a spy on fileformat.open_entry proves that exists, names, key list, public, set-id and delete decrypt no _private entry, and that verify and signer decrypt exactly one."
+    },
+    {
+      "line": 264,
+      "text": "- test_vault_states.py: every state comes from assess(); every message is free of key fragments; random bytes as the file never make it raise."
+    },
+    {
+      "line": 265,
+      "text": "- Fail-closed tests:"
+    },
+    {
+      "line": 266,
+      "text": "  - in tests/unit/ctl/test_real_wiring.py, each locked state makes read_adapter refuse, and a recording loopback exchange sees zero signed requests;"
+    },
+    {
+      "line": 267,
+      "text": "  - the service, when it exists, keeps market data running and reports health FAIL."
+    }
+  ],
+  "line_number_domain": "1-based lines in the decoded report string, not physical JSON file lines",
+  "precedence_limits": [
+    "Historical environment/proc1 key-delivery instructions are NOT proposed for adoption; current delivered FIFO intake and A3/SI9 authority govern.",
+    "Historical Windows import/revocation and uid descriptions do not authorize credential access or change current custody.",
+    "The later held-owner contract supersedes a broad stale-temp sweep: only owned, identity-proven names are cleaned while the actual lock is held.",
+    "Candidate authenticated reader metadata/error precedence is retained; no mechanical relaxation to the older report's looser mode wording."
+  ],
+  "section": "research[1].report"
+}

@@ -17,7 +17,28 @@ EXPECTED_HEAD = "0431127aa1b6b7889d03898bb63f9b39ac77c50a"
 EXPECTED_BUNDLE = "d78496fecab2420bc5ea8797eb6ecdfaddf53233b8bb00248bc6daa89963a755"
 # Populated only after independent read of actual terminal primary failures.
 # Empty means the audit must explicitly retain pending causal review/zero credit.
-MANUAL_PRIMARY_REVIEWS = {}
+MANUAL_PRIMARY_REVIEWS = {
+    "H4-OWN-01": {"file": "test_hardening_bypass.py", "line": 253, "statement": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)", "witness": "CALC_FAILURE", "causality": "Removing evaluator working-entry exclusion loses the exact POSITION_CONFLICT admission contract; independent verifier still safely refuses as CALC_FAILURE. Contract kill only, not an unsafe-approval claim."},
+    "H4-OWN-02": {"file": "test_hardening_bypass.py", "line": 253, "statement": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)", "witness": "CALC_FAILURE", "causality": "Removing evaluator reserved-leg exclusion loses the exact POSITION_CONFLICT admission contract; independent verifier still safely refuses as CALC_FAILURE. Contract kill only."},
+    "H4-OWN-03": {"file": "test_hardening_bypass.py", "line": 271, "statement": "assert caught.verdict.decision is VerdictDecision.REJECTED", "witness": "APPROVED_CLIPPED", "causality": "The test deliberately bypasses evaluator target checks after an approved positive. Removing verifier reserved-leg check admits the split leg; actual decision becomes APPROVED_CLIPPED at the designated REJECTED assertion."},
+    "H4-OWN-04": {"file": "test_hardening_bypass.py", "line": 271, "statement": "assert caught.verdict.decision is VerdictDecision.REJECTED", "witness": "APPROVED_CLIPPED", "causality": "Same independent-verifier control isolates the working-entry exclusion. Actual split working leg becomes APPROVED_CLIPPED when its verifier check is replaced by True."},
+    "H4-OWN-05": {"file": "test_hardening_bypass.py", "line": 362, "statement": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)", "witness": "CALC_FAILURE", "causality": "Evaluator held-position replacement exclusion omission loses exact POSITION_CONFLICT while verifier retains safe CALC_FAILURE refusal. Exact admission-contract kill."},
+    "H4-OWN-06": {"file": "test_hardening_bypass.py", "line": 373, "statement": "assert _codes(caught) == (RiskCode.CALC_FAILURE,)", "witness": "LIMIT_RISK_PER_TRADE", "causality": "With evaluator intentionally bypassed, removing only verifier held-is-None predicate loses its independent CALC_FAILURE refusal; actual reasons become sizing/limit codes. Direct verifier-boundary contract assertion."},
+    "H4-OWN-07": {"file": "test_hardening_bypass.py", "line": 362, "statement": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)", "witness": "CALC_FAILURE", "causality": "Changing sole target equality to membership permits another resting entry through evaluator, losing its exact POSITION_CONFLICT contract; independent safe refusal remains. No unsafe-approval claim."},
+    "H4-OWN-09": {"file": "test_hardening_bypass.py", "line": 362, "statement": "assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)", "witness": "CALC_FAILURE", "causality": "Removing reserved replacement exclusion loses exact POSITION_CONFLICT for a second reserved replacement; verifier still safely refuses. Contract kill."},
+    "H4-OWN-10": {"file": "test_hardening_arithmetic.py", "line": 521, "statement": "assert pool.pool_cost.use(D(2)) == expected", "witness": "Fraction(999999999901, 5000000000)", "causality": "Whole inverse margin floor undercharges the native quantum. Actual199.9999999802 differs from independent literal200.0000000102, before any audit formatting assertion."},
+    "H4-OWN-11": {"file": "test_hardening_arithmetic.py", "line": 506, "statement": "assert pool.max_quantity == 3", "witness": "assert Decimal('2') == 3", "causality": "Ceiling each unit before multiplication overcharges three exactly funded inverse contracts; actual pool maximum2 instead of literal3. Precise resource accounting, not an unsafe-admission claim."},
+    "H4-OWN-12": {"file": "test_hardening_arithmetic.py", "line": 521, "statement": "assert pool.pool_cost.use(D(2)) == expected", "witness": "Fraction(5000000001, 25000000)", "causality": "Rounding the fee together with native margin overcharges required cost; actual200.00000004 violates independently derived200.0000000102."},
+    "H4-OWN-13": {"file": "test_hardening_arithmetic.py", "line": 521, "statement": "assert pool.pool_cost.use(D(2)) == expected", "witness": "Fraction(2000000000101, 10000000000)", "causality": "Charging the fee once instead of per amount undercharges two-contract cost by1e-10, caught by exact Fraction/literal cost assertion."},
+    "H4-OWN-14": {"file": "test_hardening_arithmetic.py", "line": 521, "statement": "assert pool.pool_cost.use(D(2)) == expected", "witness": "Fraction(1000000000001, 5000000000)", "causality": "Omitting collateral index from USD native quantum changes exact whole-margin charge; source index3 and literal expected cost isolate this conversion fault."},
+    "H4-OWN-15": {"file": "test_hardening_arithmetic.py", "line": 506, "statement": "assert pool.max_quantity == 3", "witness": "assert Decimal('9') == 3", "causality": "Omitting margin collateral-index conversion undercharges each inverse contract and reports maximum9 instead of exactly funded3."},
+    "H4-OWN-16": {"file": "test_hardening_arithmetic.py", "line": 506, "statement": "assert pool.max_quantity == 3", "witness": "assert Decimal('2') == 3", "causality": "Strict affordability comparison excludes the exact equality at three contracts; direct maximum2 versus3 assertion isolates the search boundary."},
+    "H4-OWN-17": {"file": "test_hardening_arithmetic.py", "line": 506, "statement": "assert pool.max_quantity == 3", "witness": "assert Decimal('4') == 3", "causality": "Returning one grid step beyond the affordable lower frontier reports4 instead of3; independent same test proves cost at4 exceeds300."},
+    "H4-OWN-21": {"file": "test_hardening_arithmetic.py", "line": 504, "statement": "assert _third_coin_pool_oracle(case, D(3)) == 300", "witness": "Fraction(15000000003, 50000000)", "causality": "Independent approval cash helper is called by the test wrapper with raw inputs. Per-contract rather than whole-order ceiling returns300.00000006 instead of literal300."},
+    "H4-OWN-22": {"file": "test_hardening_arithmetic.py", "line": 520, "statement": "assert _third_coin_pool_oracle(case, D(2)) == expected", "witness": "Fraction(5000000001, 25000000)", "causality": "Rounding fee into collateral quantum in the independent approval helper overcharges cost200.00000004 versus independent literal200.0000000102."},
+    "H4-OWN-23": {"file": "test_cash_verifier_cost.py", "line": 191, "statement": "with pytest.raises((TypeError, ValueError), match=r\"exact|constraint\"):", "witness": "DID NOT RAISE any of (TypeError, ValueError)", "causality": "Removing original Fraction gcd canonicality check admits deliberately unreduced2/2 before copying. Actual call-phase DID NOT RAISE witnesses lost validation; no import/runtime exception credit."},
+    "H4-OWN-24": {"file": "test_cash_verifier_cost.py", "line": 191, "statement": "with pytest.raises((TypeError, ValueError), match=r\"exact|constraint\"):", "witness": "DID NOT RAISE any of (TypeError, ValueError)", "causality": "Removing exact integer slot type check admits a deliberately bool numerator before copying. Actual call-phase DID NOT RAISE isolates strict original-field validation."},
+}
 
 
 def sha(raw):
@@ -222,11 +243,22 @@ def main():
             assert raw(evidence(recovery["backup"])) == original
             assert recovery["restored"] and recovery["whole_inventory_restored"] and entry["byte_exact_restored"] and entry["whole_private_inventory_restored"]
             actual.update(id=row["id"], harness_classification=entry["status"], current_source_and_mutant_pins_match=True, original_backup_byte_exact=True, restore_proofs_valid=True, manual_primary_causal_review=MANUAL_PRIMARY_REVIEWS.get(row["id"], "PENDING_ZERO_ACCEPTED_CREDIT"))
+            if row["id"] in MANUAL_PRIMARY_REVIEWS:
+                manual = MANUAL_PRIMARY_REVIEWS[row["id"]]
+                assert len(actual.get("primary_failures", [])) == 1
+                failed = actual["primary_failures"][0]
+                assert manual["statement"] in failed["longrepr"] and manual["witness"] in failed["message"]
+                file = failed["nodeid"].split("::", 1)[0]
+                assert file.endswith("/" + manual["file"])
+                assert file + ":" + str(manual["line"]) + ":" in failed["longrepr"]
+                assert (source / file).read_text(encoding="utf-8").splitlines()[manual["line"] - 1].strip() == manual["statement"]
             actual["independently_qualified_assertion_kill"] = actual["classification"] == "ASSERTION_CANDIDATE_MANUAL_REVIEW_REQUIRED" and row["id"] in MANUAL_PRIMARY_REVIEWS
             if actual["classification"] == "ASSERTION_CANDIDATE_MANUAL_REVIEW_REQUIRED":
                 assert entry["status"] == "KILLED_CANDIDATE"
             elif actual["classification"] == "SURVIVED_ZERO_CREDIT":
                 assert entry["status"] == "SURVIVED"
+            actual["failures"] = [{"nodeid": item["nodeid"], "when": item["when"], "exception_type": item["exception_type"], "message_excerpt": item["message"][:800], "longrepr_sha256": sha(item["longrepr"].encode())} for item in actual["failures"]]
+            actual["primary_failures"] = [{"nodeid": item["nodeid"], "exception_type": item["exception_type"], "message_excerpt": item["message"][:800], "longrepr_sha256": item["longrepr_sha256"], "actual_assertion_lines": [line for line in item["longrepr"].splitlines() if line.startswith(">")], "failure_location": item["longrepr"].splitlines()[-1]} for item in actual.get("primary_failures", [])]
             results.append(actual)
         assert len(results) == len(selected) and {row["id"] for row in results} == set(selected)
         assert len(pids) == len(set(pids))

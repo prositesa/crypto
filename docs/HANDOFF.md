@@ -594,6 +594,130 @@ commit. History stays in git; this file says only what is true now.
   Source guards/filters/history unchanged; worktrees moved intact to .claude/worktrees/.
   sync-path-repair/result.json records hashes; mass deletions remain refused, never authorized.
 
+- 2026-10-24, Codex01a16a93 / win-naji: original full gate RED/source-unchanged:
+  MV8c414 eachA/B32366PASS12FAIL3collect115skip;14newlegfindings. Known5pytest/6mypy debts are separate; new findings are not waived.
+  Reused EXISTING adf1c6eb6 two-row KR4 ping coverage patch byte-exact, not reimplemented.
+  test_defaults.py/test_properties.py now equal current canonical bytes; strict key/default/
+  range/runtime registration unchanged. Existing4PASS receipt is reused, no repeated config
+  tests. This closes missing decision/type rows and their downstream fixed-seed failures.
+  Shared native/hostscope repair belongs newer canonical PR4; do not copy isolated newer tests
+  into this older dependency graph. NEXT assemble published task source with PR4 in isolated
+  integration review copy, then one coherent whole gate. No whole rerun on obsolete source,
+  no main merge or acceptance claim. Saved native task tests/mutations remain bounded evidence.
+
+- 2026-10-24, Codex 01a16a93 / win-naji: exact running acceptance checkpoint, DO NOT
+  restart these processes or rerun already completed focused cohorts. Immutable R14 source
+ 0525a5d58c96d1daa97ba9b26aceec191d2fb4e8,1185files, ZIP72d53ae9014edda4975c058de6e6e17122c1926a37227cbaeef5a4d3f8d8aab1.
+  Combined whole gate PID24696/exec95598; ARM PID46084/exec11785; thorough PID22320/exec80035.
+  All3 queued behind existing6slots, source/logs under linux-archives/P4-R14. Thorough targets
+  exactly3existing propertyfiles/36@givenfunctions with unchanged7200s pytest budget; rawstats
+  must prove10000each (metadata proof is not execution). Separate raw logs/process/result
+  JSONs retained for every job. No acceptance or userapproval resultrows written.
+  Active whole gates: KR1source336f8432f PID46756/exec69186; MV8sourcec41430baf PID21556/
+  exec31832; KR5sourcebf377c03f PID39176/exec90055. Docker verified6actualA/Bcontainers;
+  no resource expansion or duplicate jobs. Known6mypy tool debts only so far, pytest outcomes
+  not final. Current PR4/5/6/7 remain unmerged; user merges main. Root and reviewers now only
+  inventory existing H1/H2 partial deltas while these immutable sources run, no new code edits
+  or fresh hardening campaigns started. Reuse existing review artifacts, no repeated research.
+  R12 Linux299distinct accepted focused union, R14registration10controls and profilemetadata
+  proofs are finished. Production3input sources/publicusercheck, SI1frozen guard adoption,
+  full R14/ARM/thorough and H1-H4/V remain OPEN. Read terminal resultfiles first at takeover.
+
+- 2026-10-24, Codex 01a16a93 / win-naji: the sole independent MV8 source finding is FIXED.
+  Explicit candle prefix is required for both admission and timeframe;8bare interval names
+  cannot construct/parse/plan/decode as vendor channels. All8valid prefixed controls retain
+  native selector encoding and BUSINESS routing. Before8causalFAIL, after36PASS (8new+28affected)
+  on Windows. Other103OKXcases reused unchanged:139distinct cases total, not131+36 credit.
+  Ruff/strictmypy2files PASS; Ruff requested only formatting, applied with unchanged behavior.
+  Independent reviewer CLOSED exact repair without rerunning tests. No REST/financial changes.
+  NEXT commit repaired source, immutable Linux36case focus, then required full MV8 gate on
+  that corrected pin. Preserve original deb3ae4bd1199LinuxPASS and explicitly cancelled gate
+  logs; they are original-source evidence, not final acceptance. PR6 remains draft/dependsPR4.
+
+- 2026-10-24, Codex 01a16a93 / win-naji ROOT CLAIM: minimal MV8 review repair in
+  src/trader/adapters/okx/stream_catalog.py and tests/unit/adapters/okx/test_streams.py ONLY.
+  Independent peer found bare intervals (1m without candle prefix) admitted as vendor topics;
+  source review otherwise closed. Fix explicit candle predicate and prove direct/parse/control/
+  decode refusal plus valid prefixed routes. No REST/financial source changes.
+  Stop old full gate deliberately before wasting more suite time on known-incomplete source:
+  only exact MV8-labelled/mounted2containers5a10c48de4cb/c2a1ea220e5a stopped, KR1 untouched.
+  Original logs kept: exit143, hostEXIT3 INFRA, no whole-gate acceptance or rerun credit.
+  Linux1199PASS on deb3ae4bd remains bounded original-source evidence, not final gate.
+
+- 2026-10-24, Codex 01a16a93 / win-naji, bounded parallel close-out:
+  MV8 source deb3ae4bd is published in DRAFT PR6 (https://github.com/prositesa/crypto/pull/6),
+  dependent on PR4; user merges main. Root independent source review found no concrete extra
+  defect in endpoint windows/refunds, contract values, tiers, timestamps or stream routing.
+  Linux B1199 PASS/0fail/0skip on the same immutable1233-file source, source hashes unchanged.
+  Two earlier selections named nonexistent test files and ran ZERO tests; RED logs retained,
+  zero credit, corrected runner now validates selected paths before starting. Existing successful
+  Windows checks remain reused; no source reconstruction. Full unchanged MV8 gate started on
+  deb3ae4bd: PID24844, exec30726, tools+pytestA/B, labelMV8/run-0001. Logs/manifests under
+  continuation-20261024/linux-archives/MV8-FOCUSED-r2; stdout inside cache only. Gate still RUNNING;
+  ARM and later verifier campaigns remain OPEN. Rich union adoption belongs to MV12.
+  KR1 gate deliberately NOT started on bfd937098: independent review found typed-flow SET-1
+  omissions (try/match/destructuring/nested helpers/sum start/known outer aliases); owner fixes
+  only this declared contract before final pin + independent required mutants. Financial source
+  review found no concrete new arithmetic defect. Old archives untouched, no duplicate full gate.
+  R12 real native command now has PAPER and SIMULATION approval plus actual4-position refusal
+  on measured offline fixtures. Production missing24h volume/last trade/independent funding stays
+  UNKNOWN and refuses honestly; final scoped checks/source freeze and Linux are next.
+  User asked why progress was slow/repeated: ROADMAP's old2026-10-15 R2/5%/ETA/single-lane summary
+  is historical, not current acceptance. Close these existing slices before opening further work;
+  reuse valid saved evidence, rerun only affected source/new failures or explicit verifier rows.
+
+- 2026-10-24, Codex 01a16a93 / win-naji / handoff_audit, MV8 branch checkpoint:
+  public REST, stream codec/catalogue and finite tier capacity are FOCUSED GREEN;
+  full task acceptance remains PENDING root review and coordinated Linux(a)/ARM64(b).
+  Evidence: canonical .cache/continuation-20261024/mv8/result.json and final-checks.json.
+  131 distinct OKX cases pass across saved focused runs (failed originals preserved;
+  exact failed/changed scopes retested),1065 boundary cases reused,42 existing Binance/
+  shared-bracket goldens and3 global scope checks pass;4 named MV8 mutations killed,
+  each with one assertion failure, zero errors and byte-exact source restoration.
+  Ruff/format/mypy pass for24 owned/associated files; final source/test pins unchanged.
+  All40 fixture bytes match the saved LA-MV1 captures; no new capture, credentials,
+  canonical product edit, shared transport identity change, financial ceiling or ledger edit.
+  Native tiers retain every one of99 raw inclusive boundaries, IM/MM/max-leverage values;
+  actual quantity_step is REQUIRED. The conservative native table switches one lot early
+  and refuses the final inclusive cap; Fraction controls prove no favourable boundary borrow.
+  REST/capacity commit162653b06 is pushed; this checkpoint adds the public stream slice
+  with all9 saved channel types, control encoding, route separation and native MV6 replay.
+  NEXT: root reviews this pushed branch and coordinates Linux(a)/ARM64(b); create no PR
+  until that review. Do not repeat completed Windows/boundary checks without a new concern.
+  Explicit later seam: MV12 consumes OkxDecodedFrame batches/native MV6 cursor frames
+  and OkxPositionTiers.table plus raw_tiers; bind quantity_step from the SAME instrument
+  risk spec and keep raw maxLmtAmt/maxMktAmt for later consumers. Compose ONE shared
+  RequestBudget for all OKX origins; admit_connect before either public/business connect.
+  This branch deliberately retains its original shared transport imports; canonical R12
+  public extraction is independently owned by root and must be integrated once, not copied.
+
+- 2026-10-24, Codex 01a16a93 / win-naji / agent handoff_audit: CLAIM MV8 on
+  codex/mv8-public-read, isolated review worktree under canonical .claude/worktrees/.
+  Implement the existing MV8 public OKX read plan using saved vendor captures/fixtures;
+  inspect for prior partials before writing. Scope: src/trader/adapters/okx/* NEW public
+  modules, tests/unit/adapters/okx/* and tests/fixtures/okx/*; exact OKX settings URL grant
+  rows in tests/architecture/rules/scope_mv.py and owner/negative pins in
+  tests/unit/boundary/test_scope_rule.py and test_scope_mv_rule.py (scope correction
+  authorized by root after normal sync EXIT0, 2026-10-24). Report additional
+  shared paths before editing. Preserve native transport identities, all financial decimals,
+  explicit unknown/refusal states, budget/source provenance and no signed/write endpoint.
+  Finish current canonical public-composition tests and hand off those stable files BEFORE
+  entering this worktree. No other active writer owns these files in THIS worktree. Evidence
+  goes in the canonical cache. No main merge, credentials or live exchange probe.
+  Read-only preflight: old Claude worktree still has only OKX __init__.py; no MV8 partial
+  source or completed review to restore. Reuse the 40 LA-MV1 captures and saved official
+  documentation; no recapture. Preserve status cadence 1/5s, other endpoint windows and
+  the public/business stream route split. Canonical public extraction is handed off.
+  Engineering scope extension authorized by root 2026-10-24: this branch ONLY may raise
+  src/trader_domain/risk_inputs.py MAX_BRACKET_TIERS from64 to128, a finite resource
+  capacity (saved OKX BTC has99 tiers), with dedicated99/128/129 controls. No financial
+  ceiling, value or ledger rule changes. Preserve all raw tiers; validate the actual
+  instrument quantity step at inclusive minSz boundaries and project conservatively to
+  native half-open tiers (MM nondecreasing and leverage nonincreasing). MV12 receives raw
+  limits, source and read time. First Windows focused run:1113pass/4fail in rest-r1.xml;
+  three incorrect new test expectations and one real64-tier capacity/inclusive seam.
+  Correct four failed nodes first; do not repeat successful shared boundary tests.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;
   do not move or discard them. Additional claimed review branches from0d3f753f:

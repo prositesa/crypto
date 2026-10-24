@@ -1,0 +1,1008 @@
+{
+  "status": "IDENTIFIED_CHANGED_SCOPE_CONDITIONAL_APPLICABILITY_CLOSED_ROOT_FINAL_REBIND_PENDING",
+  "integrated_source_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+  "first991_sha256": "67e66c4f469155bb7fdd697e2c022158ce4f64b65369344da7c13a294cd8bfce",
+  "proofs": {
+    "inventory-frozen13-r5.json": "d52e712b92b773883890e796c27bd4ae8e9b63fb90f154985f16e556ecb9d624",
+    "integrated-a70-inventory.json": "d5084038f3e2e1fc08c361c6870d197898240366e59fed0ecd84865decb71cb9",
+    "default-path-and-constants-proof.json": "d66596d7f16422f752ac236e339d075d8ce2d7adce1fb8379fa02308a0250f9a",
+    "collector-indep-mv0-fixture-review.json": "f31f7b8e3cc803a68d76cc49223299548c7a3d4ae5cec740439f378302caddf8",
+    "aggregate-fixture-review.json": "b71977fb252d74779e32f47b2fd4da8ad75950783ce20fb3422c843db77fa2c2",
+    "remaining21-fixture-review.json": "33d0b86cc3339b876c2abede6a4f5b5e8d1b44bc32687b68b8698549406b94c7",
+    "outside13-loaded-dependency-proof.json": "f14fb3a84b696063cc322cb4a939bdc2562e95c7997d8afafa2fc02b925c375e"
+  },
+  "counts": {
+    "historical_payloads": 991,
+    "complete_target_edits": 1000,
+    "target_whole_file_exact": 560,
+    "KR12_target_scoped_AST_exact": 368,
+    "KR12_changed_scoped_targets_reviewed": 63,
+    "exact_module_global_constant_anchors": 5,
+    "transient_source_scanner_faults": 4,
+    "named_oracle_AST_exact": 829,
+    "fixture_groups": 52,
+    "unique_primary_functions": 49,
+    "collector_groups": 20,
+    "aggregate_groups": 11,
+    "remaining_groups": 21
+  },
+  "changed_scope_payloads": [
+    {
+      "id": "H4-OWN-14",
+      "native_pack": "OWN20-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_book.py",
+          "scope": "_pool_cost_exact"
+        }
+      ],
+      "group_keys": [
+        "OWN20-0431127|tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-14-807ed9d93831.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-OWN-15",
+      "native_pack": "OWN20-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_book.py",
+          "scope": "_pool_cost_exact"
+        }
+      ],
+      "group_keys": [
+        "OWN20-0431127|tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\OWN20-0431127\\row-H4-OWN-15-e19b10bb047f.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R10-R10-M36-E",
+      "native_pack": "R10-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_GateRun.run"
+        }
+      ],
+      "group_keys": [
+        "R10-0431127|tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M36-E-69a2ac201dfb.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R10-R10-M43-SCHEMA",
+      "native_pack": "R10-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_inputs.py",
+          "scope": "RiskInputs"
+        }
+      ],
+      "group_keys": [
+        "R10-0431127|tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-M43-SCHEMA-516f4f9d97b8.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R10-R10-POLICY-GATES-HASH",
+      "native_pack": "R10-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "EvaluationPolicy.policy_hash"
+        }
+      ],
+      "group_keys": [
+        "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-POLICY-GATES-HASH-920a0f47e385.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R10-R10-POLICY-ORIGIN-HASH",
+      "native_pack": "R10-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "EvaluationPolicy.policy_hash"
+        }
+      ],
+      "group_keys": [
+        "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-POLICY-ORIGIN-HASH-8708e0005ba5.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R10-R10-BRAKE-DEDUP",
+      "native_pack": "R10-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "EvaluationPolicy.__post_init__"
+        }
+      ],
+      "group_keys": [
+        "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-BRAKE-DEDUP-44fed93def7e.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R10-R10-BRAKE-TIE",
+      "native_pack": "R10-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "EvaluationPolicy.__post_init__"
+        }
+      ],
+      "group_keys": [
+        "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+        "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R10-0431127\\row-H4-R10-R10-BRAKE-TIE-1d06a701aee4.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R9-R9-A9-collateral-in-cluster",
+      "native_pack": "R9-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._book_context"
+        }
+      ],
+      "group_keys": [
+        "R9-0431127|tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-0431127\\row-H4-R9-R9-A9-collateral-in-cluster-ddc82d106f4b.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R9-R9-A9-hedge-delta",
+      "native_pack": "R9-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._book_context"
+        }
+      ],
+      "group_keys": [
+        "R9-0431127|tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-0431127\\row-H4-R9-R9-A9-hedge-delta-67ed45ef9331.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R9-R9-Q24-reserve-in-G6",
+      "native_pack": "R9-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._reservations"
+        }
+      ],
+      "group_keys": [
+        "R9-0431127|tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-0431127\\row-H4-R9-R9-Q24-reserve-in-G6-dda1d932463e.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14-M14-2",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_context"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_adds_no_equity_to_the_aggregate_caps",
+        "REMAINING-0431127|tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+        "REMAINING-0431127|tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14-M14-2-e103fa3c737b.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14-M14-3",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_context"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_another_venues_reservation_counts_in_the_aggregate_layer",
+        "REMAINING-0431127|tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14-M14-3-d64b55edc640.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-M14-1b",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_capped"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-M14-1b-3ac91fc3d8f6.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-M14-2b",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._aggregate_book"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-M14-2b-f976ddfffa62.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-M14-3b",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._rows"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_verifier_refuses_an_approval_the_aggregate_layer_refuses"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-M14-3b-9b15a6578d88.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-MV0-floor-a",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_context"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-MV0-floor-a-444a222c3561.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-MV0-floor-b",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._row"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-MV0-floor-b-9ec536d21025.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-TIE",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_capped"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-TIE-881157a991a7.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-CVAR",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_capped"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_portfolio_cvar_binds_on_the_aggregate_book"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-CVAR-6a31e9b75de3.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-PROTECTION-ROWS",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._aggregate_book"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_a_protection_widening_is_judged_on_both_layers"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-PROTECTION-ROWS-1e2c00180b82.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-RV-3",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_capped"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-RV-3-2e6e01874002.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-RV-3b",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_capped"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-RV-3b-49555734a867.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-RV-6b",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._rows"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-RV-6b-e03261e28af4.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-MV14b-RV-7",
+      "native_pack": "REMAINING-0431127",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._aggregate_capped"
+        }
+      ],
+      "group_keys": [
+        "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-MV14b-RV-7-141048f6dd0d.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M02",
+      "native_pack": "R11-SINGLES-11-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-SINGLES-11-CEF|tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SINGLES-11-CEF\\row-H4-R11-C5-M02-46e0d5f3c08e.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-RV-M08",
+      "native_pack": "R11-SINGLES-11-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-SINGLES-11-CEF|tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SINGLES-11-CEF\\row-H4-R11-RV-M08-7cb5f46e5756.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-R-M02",
+      "native_pack": "R11-SEMANTIC-42-OBSERVATION",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-SEMANTIC-42-OBSERVATION|tests/unit/risk/test_collector.py::test_a_reduction_is_answered_without_a_usable_owned_clock"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SEMANTIC-42-OBSERVATION\\row-H4-R11-R-M02-a1ccaf822484.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-UNAVAILABLE",
+      "native_pack": "R11-SEMANTIC-42-OBSERVATION",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-SEMANTIC-42-OBSERVATION|tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SEMANTIC-42-OBSERVATION\\row-H4-R11-C9A-G3-UNAVAILABLE-fc6c09327095.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-MOMENT",
+      "native_pack": "R11-SEMANTIC-42-OBSERVATION",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-SEMANTIC-42-OBSERVATION|tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+        "R11-SEMANTIC-42-OBSERVATION|tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SEMANTIC-42-OBSERVATION\\row-H4-R11-C9A-G3-MOMENT-3535022959fd.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-CONFIGURED",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+        "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-CONFIGURED-48c571ce1f57.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-NO-SOURCE",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics",
+        "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-NO-SOURCE-8150e0f6b876.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-TYPE",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-TYPE-54b54341c470.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-METHOD",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-METHOD-4c4ae2f52951.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-GRAPH-METHOD",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-GRAPH-METHOD-a2de1e97bd8f.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-MOVED",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads",
+        "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-MOVED-926a526884f4.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-MAPPINGS",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-MAPPINGS-0a5ff641dd1c.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C9A-G3-CTOR",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.__init__"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-C9A-G3-CTOR-28c207bafbbd.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-AMD3-M15",
+      "native_pack": "R11-V5-170-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_GateRun.run"
+        }
+      ],
+      "group_keys": [
+        "R11-V5-170-CEF|tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-V5-170-CEF\\row-H4-R11-AMD3-M15-45f166fc433d.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M05",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M05-34a2a6dc9a68.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M32",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M32-693677ec3e7d.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M33",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin",
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M33-b4f202e2e708.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M34",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M34-015b8e0fa850.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-R-M01",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-R-M01-e336e190b624.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-R-M03",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-R-M03-3183769b4a0d.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-RV-M01",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-RV-M01-18e8a908825c.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-RV-M02",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._read"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_the_outcomes_of_the_book_are_collected_from_their_reader"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-RV-M02-3f0f36cc8269.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-F-M01",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row",
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-F-M01-c02f9ef069b4.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-F-M05",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-F-M05-66d507df2e62.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M01",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M01-ddac88f602af.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M03",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures",
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M03-d854b12607db.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M04",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_working_value_above_his_ceiling_is_routed_into_the_verdict"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M04-1a63e0632c70.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M11",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._read"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_a_virtual_book_never_reads_the_live_switches"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M11-faec5068acc9.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M12",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_the_canary_policy_of_the_terms_scopes_the_canary_paper_copies"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M12-45fdde43553e.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M13",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M13-06e2a0724971.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M24",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M24-a8b39bb4c281.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M25",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M25-b6cf9f12002a.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M26",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M26-1b8c8a1822ae.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C5-M31",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "_inputs"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C5-M31-4c0ca3b9afb5.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "H4-R11-C6-M01",
+      "native_pack": "R11-165-SCRATCH",
+      "changed_scopes": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect"
+        }
+      ],
+      "group_keys": [
+        "R11-165-SCRATCH|tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics",
+        "R11-165-SCRATCH|tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-165-SCRATCH\\row-H4-R11-C6-M01-bea1452054ad.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "R7.R7-O8",
+      "native_pack": "R0-R8-205-ALL-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_book.py",
+          "scope": null
+        }
+      ],
+      "group_keys": [
+        "R0-R8-205-ALL-CEF|tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R0-R8-205-ALL-CEF\\row-R7_R7-O8-4f3e8a84f907.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "R8.R8-M60",
+      "native_pack": "R0-R8-205-ALL-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_state.py",
+          "scope": null
+        }
+      ],
+      "group_keys": [
+        "R0-R8-205-ALL-CEF|tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R0-R8-205-ALL-CEF\\row-R8_R8-M60-45f24fbcec72.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    },
+    {
+      "id": "R8.R8-M72",
+      "native_pack": "R0-R8-205-ALL-CEF",
+      "changed_scopes": [
+        {
+          "path": "src/trader_domain/risk_state.py",
+          "scope": null
+        }
+      ],
+      "group_keys": [
+        "R0-R8-205-ALL-CEF|tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive"
+      ],
+      "original_native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R0-R8-205-ALL-CEF\\row-R8_R8-M72-d90351b6a7e4.log",
+      "source_applicability": "Concrete original fixture domain excludes new KrakenUSD branches, or uses exact None/default AST reduction. Original named oracle AST remains exact. No new execution or rewrite of native status."
+    }
+  ],
+  "conclusions": [
+    "All63 identified changed producer scopes now have the original selected primary and actual fixture/strategy/helper domain explicitly reviewed. None is inferred from mere module loading or absence of a literal venue name.",
+    "Five unscoped constant anchors are AST-exact separately; the4 transient source faults retain exact scanner/union semantics; INDEP02 retains both target producer functions and all18 protected oracles/manifest bytes.",
+    "Old no-component serialization and policy hashes, old default NavLedger/RiskObservation/_observe, and owner-aware non-Kraken currency branches have exact conditional executable AST reductions. Existing original settlement/basis fields are preserved.",
+    "The829 original named oracle function ASTs are exact. Actual loaded dependency changes outside13 are only appended test definitions and the two extra ARM safebox test paths; original executable script/profile functions are unchanged."
+  ],
+  "acceptance_boundary": [
+    "This is a source applicability/reuse proposal forroot. Every historical native acceptance remains on its original frozen source, original outcomes and manual qualifications. No old trial is relabeled as executed onA70.",
+    "The368 unchanged scoped targets and560 exact whole-file targets retain their original injected edits/oracles. Common changed imports are not per-branch runtime coverage; the explicit KR12 source deltas/default boundaries and original failure contracts are the reason for bounded reuse, not the84 functional current passes alone.",
+    "Fourteen newly executed KR12 faults are separately reviewed on0691, nowfirst1005; all13 domain pins exactly matchA70. No extra own20 or duplicate payload credit is created.",
+    "Final R12 clock/telemetry changes are outside13; rebind their final pins and authoritative gate/ARM evidence throughroot. This receipt does not claim Phase4 formal exit."
+  ],
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "docker": 0,
+    "tracked_writes": 0,
+    "new_kill_credit": 0
+  }
+}

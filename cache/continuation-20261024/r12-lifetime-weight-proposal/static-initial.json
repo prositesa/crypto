@@ -1,0 +1,26 @@
+[
+  {
+    "check": "ruff",
+    "chunk_id": "2ffaac",
+    "wall_time_seconds": 0.0000141,
+    "exit_code": 1,
+    "original_token_count": 495,
+    "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nprivate-member-access: Private member accessed: `_refund`\n   --> src\\trader\\adapters\\binance\\budget.py:238:19\n    |\n236 |     def refund(self, ticket: Ticket) -> None:\n237 |         \"\"\"Give a reservation back: the request was never sent (CONNECT fault, local refusal).\"\"\"\n238 |         receipt = ticket._refund\n    |                   ^^^^^^^^^^^^^^\n239 |         if (\n240 |             receipt is not None\n    |\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\binance_read\\test_budget.py:13:1\n   |\n11 |   \"\"\"\n12 |\n13 | / import asyncio\n14 | | from dataclasses import replace\n15 | |\n16 | | import pytest\n17 | | from hypothesis import given, settings\n18 | | from hypothesis import strategies as st\n19 | |\n20 | | from tests.unit.binance_market.rest_support import raw_body, scripted_market\n21 | | from tests.unit.binance_read.scripted import fault, response\n22 | |\n23 | | from trader.adapters.base.transport import (\n24 | |     FaultPhase,\n25 | |     HttpResponse,\n26 | |     RateLimitHeaders,\n27 | |     extract_rate_limit_headers,\n28 | | )\n29 | | from trader.adapters.binance import budget as budget_module\n30 | | from trader.adapters.binance.budget import (\n31 | |     BudgetRefusal,\n32 | |     Lane,\n33 | |     RefusalReason,\n34 | |     Ticket,\n35 | |     WeightBudget,\n36 | |     lane_cap,\n37 | | )\n38 | | from trader.adapters.binance.endpoints import HostKind\n39 | | from trader_domain.clock import NS_PER_S, ManualClock\n40 | | from trader_domain.contract_family import ContractVenue\n41 | | from trader_domain.outcomes import ExchangeReadError\n   | |____________________________________________________^\n42 |\n43 |   POOL = 2400\n   |\nhelp: Organize imports\n   |\n21 | from tests.unit.binance_read.scripted import fault, response\n   -\n22 | from trader.adapters.base.transport import (\n   |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n"
+  },
+  {
+    "check": "format",
+    "chunk_id": "ecde9e",
+    "wall_time_seconds": 0.0000117,
+    "exit_code": 1,
+    "original_token_count": 254,
+    "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nunformatted: File would be reformatted\n   --> src\\trader\\adapters\\binance\\budget.py:221:31\n    |\n220 |         ticket = Ticket(\n    -             self._next_number, lane, weight, now,\n221 +             self._next_number,\n222 +             lane,\n223 +             weight,\n224 +             now,\n225 |             _refund=_RefundReceipt(self._lifetime_owner, self._next_number, weight),\n    |\n\nunformatted: File would be reformatted\n   --> tests\\unit\\binance_read\\test_budget.py:412:1\n    |\n411 |\n    -\n412 | # Lifetime telemetry observes the existing native admissions/refunds; it never sets a quota.\n--------------------------------------------------------------------------------\n478 | def test_native_client_lifetime_weight_refunds_only_a_proved_never_sent_request(\n    -     phase: FaultPhase, charged: int,\n479 +     phase: FaultPhase,\n480 +     charged: int,\n481 | ) -> None:\n    |\n\n2 files would be reformatted\n"
+  },
+  {
+    "check": "mypy",
+    "chunk_id": "c0be14",
+    "wall_time_seconds": 0.0000155,
+    "exit_code": 0,
+    "original_token_count": 11,
+    "output": "Success: no issues found in 2 source files\r\n"
+  }
+]

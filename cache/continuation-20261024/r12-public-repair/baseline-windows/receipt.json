@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "class": "",
+      "name": "tests.unit.ctl.test_risk_command",
+      "outcomes": [
+        "error"
+      ]
+    }
+  ],
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-o",
+    "addopts=",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-repair\\baseline-windows\\basetemp",
+    "--junitxml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-repair\\baseline-windows\\results.xml",
+    "-q",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
+  "elapsed_ns": 4840148300,
+  "executed_case_count": 1,
+  "exit": 4,
+  "no_network_or_native_fact_substitution": true,
+  "raw_sha256": "05398a3e87ba85311409a202617e0e01c3edc421511a4c29a69afe977a347ddd",
+  "selected_nodes": [
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run"
+  ],
+  "source_after": {
+    "src/trader/admin/ctl/risk_wiring.py": "9799ca8b87f3c2cef01e573977073d759ac56f240dffcd35ecf9b6157f8cb67b",
+    "tests/unit/ctl/risk_support.py": "851d34c49af96da3a848c5edcad99464628d397b7fd163b747a4770653cb6a78",
+    "tests/unit/ctl/test_risk_command.py": "864f1d7dc455e4286255ffd489578f5a62287e7ef959ef40f063f76ac51938cc"
+  },
+  "source_before": {
+    "src/trader/admin/ctl/risk_wiring.py": "9799ca8b87f3c2cef01e573977073d759ac56f240dffcd35ecf9b6157f8cb67b",
+    "tests/unit/ctl/risk_support.py": "851d34c49af96da3a848c5edcad99464628d397b7fd163b747a4770653cb6a78",
+    "tests/unit/ctl/test_risk_command.py": "864f1d7dc455e4286255ffd489578f5a62287e7ef959ef40f063f76ac51938cc"
+  },
+  "source_unchanged_during_run": true,
+  "status": "WINDOWS_OFFLINE_TERMINAL",
+  "xml_sha256": "1532694a7a1432fc8137a37315e396f0a30c9366fe46e1791834f7e1dff66d94"
+}

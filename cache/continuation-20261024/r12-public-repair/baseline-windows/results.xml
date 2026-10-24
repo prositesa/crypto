@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="3.442" timestamp="2026-10-24T16:02:56.499516+03:00" hostname="NAJI"><testcase classname="" name="tests.unit.ctl.test_risk_command" time="0.000"><error message="collection failure">ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-phase4-integration\tests\unit\ctl\test_risk_command.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Python314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\ctl\test_risk_command.py:29: in &lt;module&gt;
+    from trader.admin.ctl import app, market, risk, risk_render
+src\trader\admin\ctl\app.py:28: in &lt;module&gt;
+    from trader.admin.ctl import exchange, market, risk
+src\trader\admin\ctl\exchange.py:128: in &lt;module&gt;
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:64: in &lt;module&gt;
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in &lt;module&gt;
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in &lt;module&gt;
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in &lt;module&gt;
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in &lt;module&gt;
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'</error></testcase></testsuite></testsuites>

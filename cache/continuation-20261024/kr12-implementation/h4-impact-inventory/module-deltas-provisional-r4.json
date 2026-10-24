@@ -1,0 +1,336 @@
+{
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source|src/trader_domain/risk_evaluate.py": {
+    "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "r4_sha256": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+    "changed_declarations": [
+      "EvaluationPolicy",
+      "EvaluationPolicy.__post_init__",
+      "EvaluationPolicy.policy_hash",
+      "_EntryCase",
+      "_EntryCase._aggregate_capped",
+      "_EntryCase._aggregate_context",
+      "_EntryCase._usd_fraction",
+      "_GateRun",
+      "_GateRun.run"
+    ],
+    "added_declarations": [
+      "EvaluationPolicy._validate_settlement_policy",
+      "_GateRun.settlement"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 110,
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source|src/trader_domain/risk_verify.py": {
+    "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "r4_sha256": "0286b2b237dbfc5d9ede62399fb7d6dd0fb3b4ab5a80fc5cee2d5afcea40b303",
+    "changed_declarations": [
+      "_Check",
+      "_Check._aggregate_book",
+      "_Check._collateral",
+      "_Check._usd",
+      "_RawGates",
+      "_RawGates.run"
+    ],
+    "added_declarations": [
+      "_RawGates._settlement",
+      "_settlement_account_current",
+      "_settlement_equity",
+      "_settlement_factor",
+      "_settlement_fresh",
+      "_settlement_plain_equity",
+      "_settlement_state"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 106,
+    "path": "src/trader_domain/risk_verify.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source|src/trader_domain/risk_book.py": {
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "r4_sha256": "ea5c529bb6ea365f45770867248c9715a37d8ef353c8de8a3548bbf5f66645b3",
+    "changed_declarations": [
+      "_asset_usd",
+      "_collateral"
+    ],
+    "added_declarations": [],
+    "removed_declarations": [],
+    "top_level_imports_changed": false,
+    "unchanged_declaration_count": 90,
+    "path": "src/trader_domain/risk_book.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source|src/trader_domain/risk_inputs.py": {
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "r4_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "changed_declarations": [
+      "AccountState",
+      "AccountState._one_venue_one_of_each",
+      "RiskInputs"
+    ],
+    "added_declarations": [
+      "SettlementCollateral",
+      "SettlementCollateral._currency_row",
+      "SettlementHistory",
+      "SettlementHistory._history",
+      "SettlementPool",
+      "SettlementPool._totals",
+      "SettlementSourceView"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": false,
+    "unchanged_declaration_count": 141,
+    "path": "src/trader_domain/risk_inputs.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source|src/trader_domain/risk_state.py": {
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "r4_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+    "changed_declarations": [
+      "NavLedger",
+      "NavLedger.flow",
+      "RiskObservation",
+      "_observe"
+    ],
+    "added_declarations": [
+      "_absent"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": false,
+    "unchanged_declaration_count": 72,
+    "path": "src/trader_domain/risk_state.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source|src/trader_domain/risk_aggregate.py": {
+    "base_sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd",
+    "r4_sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+    "changed_declarations": [
+      "venue_standings"
+    ],
+    "added_declarations": [
+      "SettlementValuation",
+      "_money_away",
+      "_money_down",
+      "activate_settlement_venue",
+      "aggregate_exposures",
+      "aggregate_valuation",
+      "pool_equity_agg",
+      "pool_equity_last",
+      "settlement_last_price",
+      "settlement_reading"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 47,
+    "path": "src/trader_domain/risk_aggregate.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source|src/trader/risk/inputs.py": {
+    "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "r4_sha256": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+    "changed_declarations": [
+      "PolicyTerms",
+      "PolicyTerms.policy",
+      "RiskCollector",
+      "RiskCollector.__init__",
+      "RiskCollector._collect",
+      "RiskCollector._read",
+      "RiskCollector.collect_book",
+      "_Read",
+      "_inputs"
+    ],
+    "added_declarations": [
+      "RiskCollector.settlement_view",
+      "SettlementReader",
+      "SettlementReader.settlement"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 99,
+    "path": "src/trader/risk/inputs.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source|src/trader_domain/risk_evaluate.py": {
+    "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "r4_sha256": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+    "changed_declarations": [
+      "EvaluationPolicy",
+      "EvaluationPolicy.__post_init__",
+      "EvaluationPolicy.policy_hash",
+      "_EntryCase",
+      "_EntryCase._aggregate_capped",
+      "_EntryCase._aggregate_context",
+      "_EntryCase._usd_fraction",
+      "_GateRun",
+      "_GateRun.run"
+    ],
+    "added_declarations": [
+      "EvaluationPolicy._validate_settlement_policy",
+      "_GateRun.settlement"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 110,
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source|src/trader/risk/inputs.py": {
+    "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "r4_sha256": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+    "changed_declarations": [
+      "PolicyTerms",
+      "PolicyTerms.policy",
+      "RiskCollector",
+      "RiskCollector.__init__",
+      "RiskCollector._collect",
+      "RiskCollector._read",
+      "RiskCollector.collect_book",
+      "_Read",
+      "_inputs"
+    ],
+    "added_declarations": [
+      "RiskCollector.settlement_view",
+      "SettlementReader",
+      "SettlementReader.settlement"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 99,
+    "path": "src/trader/risk/inputs.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source|src/trader_domain/risk_verify.py": {
+    "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "r4_sha256": "0286b2b237dbfc5d9ede62399fb7d6dd0fb3b4ab5a80fc5cee2d5afcea40b303",
+    "changed_declarations": [
+      "_Check",
+      "_Check._aggregate_book",
+      "_Check._collateral",
+      "_Check._usd",
+      "_RawGates",
+      "_RawGates.run"
+    ],
+    "added_declarations": [
+      "_RawGates._settlement",
+      "_settlement_account_current",
+      "_settlement_equity",
+      "_settlement_factor",
+      "_settlement_fresh",
+      "_settlement_plain_equity",
+      "_settlement_state"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 106,
+    "path": "src/trader_domain/risk_verify.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source|src/trader_domain/risk_state.py": {
+    "base_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "r4_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+    "changed_declarations": [
+      "NavLedger",
+      "NavLedger.flow",
+      "RiskObservation",
+      "_observe"
+    ],
+    "added_declarations": [
+      "_absent"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": false,
+    "unchanged_declaration_count": 72,
+    "path": "src/trader_domain/risk_state.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source|src/trader_domain/risk_inputs.py": {
+    "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "r4_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "changed_declarations": [
+      "AccountState",
+      "AccountState._one_venue_one_of_each",
+      "RiskInputs"
+    ],
+    "added_declarations": [
+      "SettlementCollateral",
+      "SettlementCollateral._currency_row",
+      "SettlementHistory",
+      "SettlementHistory._history",
+      "SettlementPool",
+      "SettlementPool._totals",
+      "SettlementSourceView"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": false,
+    "unchanged_declaration_count": 141,
+    "path": "src/trader_domain/risk_inputs.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source|src/trader_domain/risk_book.py": {
+    "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "r4_sha256": "ea5c529bb6ea365f45770867248c9715a37d8ef353c8de8a3548bbf5f66645b3",
+    "changed_declarations": [
+      "_asset_usd",
+      "_collateral"
+    ],
+    "added_declarations": [],
+    "removed_declarations": [],
+    "top_level_imports_changed": false,
+    "unchanged_declaration_count": 90,
+    "path": "src/trader_domain/risk_book.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-MAPPING-V2\\source|src/trader_domain/risk_evaluate.py": {
+    "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "r4_sha256": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+    "changed_declarations": [
+      "EvaluationPolicy",
+      "EvaluationPolicy.__post_init__",
+      "EvaluationPolicy.policy_hash",
+      "_EntryCase",
+      "_EntryCase._aggregate_capped",
+      "_EntryCase._aggregate_context",
+      "_EntryCase._usd_fraction",
+      "_GateRun",
+      "_GateRun.run"
+    ],
+    "added_declarations": [
+      "EvaluationPolicy._validate_settlement_policy",
+      "_GateRun.settlement"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 110,
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-MAPPING-V2\\source"
+  },
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-MAPPING-V2\\source|src/trader_domain/risk_verify.py": {
+    "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "r4_sha256": "0286b2b237dbfc5d9ede62399fb7d6dd0fb3b4ab5a80fc5cee2d5afcea40b303",
+    "changed_declarations": [
+      "_Check",
+      "_Check._aggregate_book",
+      "_Check._collateral",
+      "_Check._usd",
+      "_RawGates",
+      "_RawGates.run"
+    ],
+    "added_declarations": [
+      "_RawGates._settlement",
+      "_settlement_account_current",
+      "_settlement_equity",
+      "_settlement_factor",
+      "_settlement_fresh",
+      "_settlement_plain_equity",
+      "_settlement_state"
+    ],
+    "removed_declarations": [],
+    "top_level_imports_changed": true,
+    "unchanged_declaration_count": 106,
+    "path": "src/trader_domain/risk_verify.py",
+    "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-MAPPING-V2\\source"
+  }
+}

@@ -1,0 +1,39 @@
+{
+ "label": "P4-RESIDUAL-CLOSURE-FOCUSED",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-24T03:53:09.351452+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 129468,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.8,
+   "tail": "{\"files\": 1257, \"directories\": 132, \"skipped\": 0}",
+   "files": 1257,
+   "directories": 132,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 31.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 234
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

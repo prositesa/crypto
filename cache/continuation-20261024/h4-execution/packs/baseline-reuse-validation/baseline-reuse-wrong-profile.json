@@ -1,0 +1,44 @@
+{
+  "H4_credit": 0,
+  "mutations": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "import math\n# H4 baseline-reuse validation only; no executable change.",
+        "old": "import math",
+        "scope": null
+      },
+      "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "description": "Reuse a pinned native pristine baseline and run a comment-only survivor and restored recheck",
+      "disposition": "Parent source review/release required; purpose harness-validation only. Never replay an accepted/original financial fault.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "H4-VALIDATION-REUSED-BASELINE-COMMENT",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v3-proposal\\validation-control-source.json",
+        "id": "COMMENT-SURVIVOR",
+        "row_index": 0,
+        "sha256": "6973411ac0e43af7c00f2b063d22b9bc327795e7f0cf913d545c7549f630d130",
+        "task": "H4 harness-v3 validation only"
+      },
+      "path": "src/trader_domain/risk_book.py",
+      "primary_nodes": [
+        "tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity"
+      ],
+      "recheck_restored": true,
+      "requirement": "Harness validation; source/group/runtime/import integrity and honest reuse accounting; no H4 kill",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity"
+      ]
+    }
+  ],
+  "pack_id": "BASELINE-REUSE-WRONG-PROFILE",
+  "schema": "h4-pack-v1",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+}

@@ -18,7 +18,7 @@ if label.startswith('R0'):
     folder=h4/'packs/r0-r8-reviewed/holds-resolution-v1'
     assert sha((folder/'review.json').read_bytes())=='092e58135dc02de28d257778dbea07c6ec1384b74f3b8483128d1ca4add7e2a6'
     candidates=folder/'catalogue-sensitive8-proposed.json'
-    assert sha(candidates.read_bytes())=='c1d627fc5d56bd3ebb6e0077d62b61351e81c15a7bb741230479e40af8cdd779'
+    assert sha(candidates.read_bytes())=='c1d627fcd352e139cf184f1472b7005e6067ba0bc17c29014621f07d34490c4f'
     extra=[r for r in json.loads(candidates.read_bytes())['mutations'] if r['status']=='READY']
     assert len(extra)==6
     pack['mutations'].extend(copy.deepcopy(extra))

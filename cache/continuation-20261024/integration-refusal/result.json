@@ -1,0 +1,82 @@
+{
+  "status": "REFUSAL_REPAIRED_FROZEN_WINDOWS7_GREEN_INDEPENDENT_REVIEW_AND_PARENT_LINUX_PENDING",
+  "base_head": "6b6c829cb (parent-supplied integration head; no git operation by owner)",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
+  "owned_files": [
+    "src/trader_domain/risk_book.py",
+    "src/trader_domain/risk_verify.py",
+    "tests/unit/risk/test_cash_pool_cost.py",
+    "tests/unit/risk/test_cash_verifier_cost.py"
+  ],
+  "hashes": {
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "src/trader_domain/risk_verify.py": "8c84b9c535e3fe1dde05b7778250ecd23af8cd4a272a1466978f9775f220bde5",
+    "tests/unit/risk/test_cash_pool_cost.py": "1bdc8a53220de04289b8c90617c08cb7f7b9b3b525c8a6bfe2c418a17d76abf6",
+    "tests/unit/risk/test_cash_verifier_cost.py": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91"
+  },
+  "confirmed_defect": "All non-Binance margin models inherited the Bybit/OKX notional-plus-fee model budget, including KRAKEN_PF with no documented opening pool cash row.",
+  "repair": "Whitelist ONLY BYBIT_LINEAR and OKX_SWAP for the existing modeled budget. Both book helpers explicitly raise BookError with CALC_FAILURE for unsupported models. Independent verifier separately raises plain ValueError. Binance native cash arithmetic unchanged. No Kraken cash, valuation, account or entry authority was added.",
+  "baseline": {
+    "total": 3,
+    "passed": 0,
+    "failure": 3,
+    "error": 0,
+    "skipped": 0
+  },
+  "after": {
+    "total": 7,
+    "passed": 7,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "within_check_source_pins_unchanged": true,
+  "case_credit": "5newdistinct cases (3unsupported-path negatives+2modeledbook positives) and2existing independentverifier positives rechecked. No duplicate credit for baseline/recheck.",
+  "test_sources": "Kraken spec constructor and fresh same-key fee/mark/last facts built and validated before the refusal assertion; no account needed or created for these arithmetic-only helpers. Each API exercised separately so a public-helper guard cannot mask raw-helper fallback.",
+  "positive_oracles": "Bybit BASE at100 withfee.0005: rawmargin100,fee.05,Q0, legacy100.05. OKX capturedcv.01: rawmargin1,fee.0005,Q0,legacy1.0005. Existing2verifier literaloracles retained.",
+  "numerical_body_preservation": {
+    "legacy_Binance_AST_exact": true,
+    "raw_Binance_AST_exact": true,
+    "independent_verifier_Binance_AST_exact": true,
+    "only_book_functions_changed": [
+      "pool_cost_per_unit_usd",
+      "_pool_cost_exact"
+    ],
+    "only_verifier_function_changed": [
+      "approval_pool_requirement_usd"
+    ],
+    "all_other_top_level_functions_and_classes_AST_exact": true,
+    "prior_root_native_Linux11": "Parent reported e9 11PASS1255pins unchanged; causal reuse warranted by exact preserved numerical bodies. Not rerun here."
+  },
+  "test_cleanup": {
+    "test_cash_pool_cost.py": {
+      "tested_before_style_sha256": "2cd288ba96b4cbaeaab0ce74e5385e3de5a212dddf926a18afe7c38e0e827e71",
+      "final_sha256": "1bdc8a53220de04289b8c90617c08cb7f7b9b3b525c8a6bfe2c418a17d76abf6",
+      "only_assert_and_decomposition_and_noqa_removal": true,
+      "normalized_full_AST_equal": true
+    },
+    "test_cash_verifier_cost.py": {
+      "tested_before_style_sha256": "ef6fbdd46d53017e55fa82350f54462da44231a0bf8c904c55d2fc8e017f2175",
+      "final_sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+      "only_assert_and_decomposition_and_noqa_removal": true,
+      "normalized_full_AST_equal": true
+    }
+  },
+  "static": {
+    "ruff4": "PASS;ruff-final.log",
+    "format4": "PASS;format-final.log",
+    "strict_mypy4": "PASS;mypy-final.log",
+    "initial_style_failures_preserved": "ruff.log six routine composite-assertion/unused-noqa findings; no production failure or threshold relaxation"
+  },
+  "raw_evidence": [
+    "baseline.log",
+    "baseline.xml",
+    "baseline-result.json",
+    "repaired7.log",
+    "repaired7.xml",
+    "repaired7-result.json",
+    "production.patch"
+  ],
+  "next_step": "handoff_audit final read-only diff closure; root commit/archive, native Linux exact7, then parent fullgate. Source remains frozen.",
+  "scope": "No other source/docs/git/sync changes, no broad tests or legacy fullcost replay."
+}

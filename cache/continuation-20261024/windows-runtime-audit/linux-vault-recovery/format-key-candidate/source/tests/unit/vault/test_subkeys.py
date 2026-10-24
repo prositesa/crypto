@@ -265,13 +265,15 @@ def test_different_masters_have_different_ids_and_domains() -> None:
 
 def test_new_module_has_only_the_closed_derivation_dependencies_and_no_io() -> None:
     source = ast.parse(Path(m.__file__).read_text(encoding="utf-8"))
-    names = ["Subkeys", "derive"]
-    selected = [
+    function_names = ["Subkeys", "derive"]
+    selected: list[ast.stmt] = [
         node
         for node in source.body
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in function_names
     ]
-    assert {node.name for node in selected} == set(names)
+    assert {
+        node.name for node in selected if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    } == set(function_names)
     tree = ast.Module(body=selected, type_ignores=[])
     calls = {
         node.func.id

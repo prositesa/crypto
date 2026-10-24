@@ -1,0 +1,149 @@
+{
+  "status": "FROZEN_V3_AFTER_ACTIONABLE_INDEPENDENT_REVIEW_ROOT_APPLY_PENDING",
+  "v2_proposal_sha256": "ca5c4f932ca34179b37f602ca593409030c6088e8591bbd9222c96575b22f8c5",
+  "records": [
+    {
+      "path": "docs/AI_AGENT.md",
+      "before_sha256": "8287c2cf246463119786c9eb612a4a6d3ca07fd98c2fcd65d9f9429c56da5c82",
+      "after_sha256": "862bd7768b011c711ad89327c31fbbffdf1f664bc2972060af4cd88b9bd5a2e8",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/AI_PROVIDERS.md",
+      "before_sha256": "97fbeeaed6d2c6a19d4d23270120bb476a63eefa3d29ee758026f6715ef9e711",
+      "after_sha256": "5e7654f21b21d0f28f08cf3b66ceff95fcea377a09383ce8740d718a4ec63508",
+      "v2_review_corrections": [
+        {
+          "before": "| Provider | Historical quota windows [V] | Readable by the app |",
+          "after": "| Provider | Quota windows [V] | Readable by the app |",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/EXECUTION.md",
+      "before_sha256": "39ede700c4b5bd678bab68833b0d6e1b282b0ebb9a26b533b928118e8630e01e",
+      "after_sha256": "5e3831a350b967da3ad2ebf76467be3f406d1c82b05ac99ff71aff0812b07295",
+      "v2_review_corrections": [
+        {
+          "before": "| EX-RV-08 | `EmergencyJournal` durability on this PC: whether `FlushFileBuffers` is honest on this SSD (V runtime.md DB-10: consumer storage may misreport sync); appends into a zero-filled preallocated file on a full NTFS volume; torn-write behaviour after a forced power cut | EX-PRB-02 (new): small quota volume or VHD, fill it, append, kill the process, read back; measure latency only to set `exec.journal.db_timeout_ms`, not as a performance claim |",
+          "after": "| EX-RV-08 | **Historical Windows storage target (retired).** Current durability/flush and filesystem behavior must be proved on the actual Linux router storage; NTFS/FlushFileBuffers/VHD/laptop observations below are historical only, with no transferred Linux pass.  `EmergencyJournal` durability on this PC: whether `FlushFileBuffers` is honest on this SSD (V runtime.md DB-10: consumer storage may misreport sync); appends into a zero-filled preallocated file on a full NTFS volume; torn-write behaviour after a forced power cut | EX-PRB-02 (new): small quota volume or VHD, fill it, append, kill the process, read back; measure latency only to set `exec.journal.db_timeout_ms`, not as a performance claim |"
+        }
+      ]
+    },
+    {
+      "path": "docs/MARKET_INTELLIGENCE.md",
+      "before_sha256": "24f25e07689a00be4e2f95464676c4416010fb4525ecc3e5b12ace457dba9dea",
+      "after_sha256": "81365288d6ae4967f0aa358d55d324cb808732eae0508316b707777b1ece7f57",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/README.md",
+      "before_sha256": "e84211bdc36c3947c11991b5e3917656eb71652d1b4941de89475ae186f4be56",
+      "after_sha256": "079019978cd86e3553b4b934ae24a3fb4bb2c9e1666e781a74587f1e6243c3b4",
+      "v2_review_corrections": [
+        {
+          "before": "**الفكرة.** تطبيق سطح مكتب لنظام Windows 11 يعمل على حاسوبك دون VPS.",
+          "after": "**الفكرة.** منصة تعمل بالكامل على Linux داخل حاويات الراوتر CCR2116؛ اللابتوب للتطوير والفحوص والمزامنة والتصفح فقط.",
+          "count": 1
+        },
+        {
+          "before": "أي برنامج يعمل بحساب Windows الخاص بك يستطيع قراءة مفتاح التداول واستدعاء GO LIVE",
+          "after": "أي برنامج يخترق هوية Linux المخولة للوصول إلى خزنة CORE وقناة الإدارة قد يستطيع الوصول إلى المفتاح واستدعاء GO LIVE؛ ويحتاج هذا الحد إلى إثبات فعلي على Linux",
+          "count": 1
+        },
+        {
+          "before": "والحاسوب المحمول ليس خادمًا دائمًا: النوم أو إغلاق الغطاء أو تحديث Windows يوقف التطبيق، ولا يعمل شيء بين إعادة تشغيل Windows وتسجيل دخولك التالي.",
+          "after": "استمرارية المنتج تخص الراوتر وحاوياته وخدمات Linux؛ نوم اللابتوب أو إغلاقه أو تسجيل الخروج منه لا يوقف المنتج. انقطاع الراوتر أو الخدمة أو الشبكة يستدعي الاستعادة الآمنة والمطابقة قبل استئناف المسار المسموح.",
+          "count": 1
+        },
+        {
+          "before": "<div dir=\"rtl\" lang=\"ar\">",
+          "after": "<div dir=\"rtl\" lang=\"ar\">\n\n**التشغيل المعتمد الآن (2026-10-25).** كل مكونات المنتج تعمل على Linux في حاويات الراوتر، واللابتوب عميل للتطوير والفحوص والمزامنة والتصفح. اكتمل تصحيح وصف المكان؛ اعتماد CLI القديم على خزنة ويندوز ما زال إصلاحًا تقنيًا مفتوحًا في HANDOFF.\n\n**سجل تاريخي (2026-10-09).** الفقرات التالية تحفظ ملخص المسودة والأجوبة القديمة. أوصاف المرحلة الأولى وملكية الحدود والتأكيد والعزل والتنبيهات فيها ليست الحالة الحالية أو تفويضًا جديدًا؛ المواصفة وقواعد الأولوية وتعديلاتها اللاحقة تحكم، وHANDOFF يسجل التقدم الحالي.",
+          "count": 1
+        },
+        {
+          "before": "Job Object supervisor",
+          "after": "native Linux IMAGE/supervisor",
+          "count": 1
+        },
+        {
+          "before": "(items 1 and 2 are the user's exact sentences, item 3 is the existing sentence, items 4 to 7 are fixed by content, not by wording)",
+          "after": "(historical package record: item 1 below is a Linux-platform adaptation of the retired Windows disclosure, not a verbatim user quotation; current package and authorization requirements are governed by RULES-PRECEDENCE and later amendments)",
+          "count": 1
+        },
+        {
+          "before": "| RD-F-01 | Install | user | Per-user install without administrator, then the 10-step wizard: local encryption key, exchange, AI providers (including the provider-terms risk acceptance, RD-F-02), risk acknowledgement, mode and start-up, health check. USER DEPARTURE 2026-10-09 (RD-Q-19, RD-Q-17/18/19 resolution): no TOTP or passkey and no second factor anywhere, and no second Windows user (L2) or WSL2 (L3) is required for GO LIVE, so those wizard steps are not required. Optional elevated steps that remain (Windows Time, power) are shown with exact commands and approved one by one (RD-Q-45 default). ARCHITECTURE AR-P-18 keeps L2 and L3 as optional hardening (PROPOSED; follow-up RD-Q-50) | DP 3 |",
+          "after": "| RD-F-01 | Install | user | Approved Linux router/container deployment, then the same 10-step wizard: local encryption key, exchange, AI providers (including the provider-terms risk acceptance, RD-F-02), risk acknowledgement, mode and start-up, health check. USER DEPARTURE 2026-10-09 (RD-Q-19, RD-Q-17/18/19 resolution): no TOTP or passkey and no second factor anywhere, and no second Windows user (L2) or WSL2 (L3) is required for GO LIVE, so those wizard steps are not required. The original Windows Time/power/elevation and L2/WSL recipes are retired historical mechanisms; use the approved Linux deployment/time/profile operations. Non-platform authorization follows RULES-PRECEDENCE and later amendments. | DP 3 |"
+        },
+        {
+          "before": "| RD-L-05 | Linux runtime continuity | Router power, container/service failure or network loss can stop product decisions and management; laptop sleep, logoff and shutdown must not stop the product. During a complete runtime outage only exchange-side protection and human exchange access remain; a resting entry may fill before a stop exists, and silence is never evidence of health. | Linux supervised restart and protect-first recovery: mark cached state STALE, resync clock, reconnect streams, full REST reconciliation, verify protection and provider readiness before reopening the entry gate. Current authorization follows RULES-PRECEDENCE and P5, not the old laptop-logon rule. Notification delivery follows the Linux deployment/required-email amendment; historical off-PC-alert wording is superseded. These are requirements, not completed-deployment evidence. | GL 1.9, DP, current Linux amendments |",
+          "after": "| RD-L-05 | Linux runtime continuity | Router power, container/service failure or network loss can stop product decisions and management; laptop sleep, logoff and shutdown must not stop the product. The existing recorded non-platform limitation is retained: the exchange dead-man switch stays off until BX-PROBE-05 passes; USER DEPARTURE 2026-10-09 (RD-Q-29): BX-PROBE-05 places orders and no demo account exists, so it is NOT_APPLICABLE (ARCHITECTURE AR-DEMO-02) and the switch stays off (BX-DC-15; RD-Q-53 accepted 2026-10-09). During a complete runtime outage only exchange-side protection and human exchange access remain; a resting entry may fill before a stop exists, and silence is never evidence of health. | Linux supervised restart and protect-first recovery: mark cached state STALE, resync clock, reconnect streams, full REST reconciliation, verify protection and provider readiness before reopening the entry gate. Current authorization follows RULES-PRECEDENCE and P5, not the old laptop-logon rule. Notification delivery follows the Linux deployment/required-email amendment; historical off-PC-alert wording is superseded. These are requirements, not completed-deployment evidence. | GL 1.9, DP, current Linux amendments |",
+          "retained_original_deadman_clause": "the exchange dead-man switch stays off until BX-PROBE-05 passes; USER DEPARTURE 2026-10-09 (RD-Q-29): BX-PROBE-05 places orders and no demo account exists, so it is NOT_APPLICABLE (ARCHITECTURE AR-DEMO-02) and the switch stays off (BX-DC-15; RD-Q-53 accepted 2026-10-09)."
+        }
+      ]
+    },
+    {
+      "path": "docs/RECONCILIATION.md",
+      "before_sha256": "bc1bf3f04e1dffd0fec2e5f482c7d33795631d7b3567f31209eacbe99f6b0c4e",
+      "after_sha256": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59",
+      "v2_review_corrections": [
+        {
+          "before": "| RC-A14 | Slot durability on NTFS and consumer SSDs follows the DB-10 caveat (sync can be misreported). Two slots with checksums limit a torn or lost write to one change; they do not prove survival of a power cut. Not verified: whether a flush of the slot file is honoured on this laptop's SSD | phase 19 power-cut test; FT29 torn-slot variants |",
+          "after": "| RC-A14 | **Historical Windows storage assumption (retired).** Current slot durability requires actual native Linux router/filesystem/storage evidence; NTFS/laptop measurements below do not establish it.  Slot durability on NTFS and consumer SSDs follows the DB-10 caveat (sync can be misreported). Two slots with checksums limit a torn or lost write to one change; they do not prove survival of a power cut. Not verified: whether a flush of the slot file is honoured on this laptop's SSD | phase 19 power-cut test; FT29 torn-slot variants |"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/binance.md",
+      "before_sha256": "55f7020a8819dfda2d9a93f08a2e7a84334cb8a5669ecf58bbf0d446466d45b5",
+      "after_sha256": "07e03509de495882cfe7a436fc4bf6a1f6b5c7b2809d71207cc90d0b6166074c",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/research/providers.md",
+      "before_sha256": "6f6ee063357b6882c88bbd63d5768aca8ff4316abe2d158e155dd86426281d8b",
+      "after_sha256": "3f4b8afc719890b3a400d0e95cf89305810c481122d8cf4e601cb140df541f89",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/research/runtime.md",
+      "before_sha256": "5a3d96aba1560ce7a477c4e0ca5b347ea721ec9c714fc413f3bb6b809a34d117",
+      "after_sha256": "5cde7dad308ed2f2a5e69bb5bdd11acc54570c142810749473cd13574a6e8855",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/RISK_PORTFOLIO.md",
+      "before_sha256": "653cb929474220951819fd19332cbc6c53c69c90b70fbaeea9aa2f42cbbb2617",
+      "after_sha256": "8149f28876436290e9653178f67476001d9ae89d3d84faaed3c5f3f001f2338d",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/spec/ai-native-spec.md",
+      "before_sha256": "c737a33a9c5561cc192933e5a829117867593961ef34613aa0938407846e4b83",
+      "after_sha256": "00a7c79d71a894506571c1093f7cfc7583dc51606af014d338870612f6829eaa",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/spec/user-decisions.md",
+      "before_sha256": "3a60cb4a466a8f3a525985214ea7ae6fe54529afcace10d6c02296f830a8401c",
+      "after_sha256": "c7c02e350ec8c35bd512246ebd1d14d7a846ac9f654c9440e21df85c3f3a48fc",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "docs/TOOLS.md",
+      "before_sha256": "61daed23b082baf9727acb833b642043c7cd59bed18fc5012a8205faa83e45d5",
+      "after_sha256": "fbf8871637879f9ded02d664cb1d001ceb270f00b64d2cf663b7d39e2874c2c9",
+      "v2_review_corrections": []
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "before_sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+      "after_sha256": "1c3af5f88c74d259678c3dad2e7a63f25d12161c24eaaa0419e1f155d83c864b",
+      "v2_review_corrections": []
+    }
+  ],
+  "patch_sha256": "89a0cde1e63b3b52ed17795106f98a4adbc3b8083554b8b675d33563b8013bfd",
+  "contract_fixture_ast_exact_except_display_name": true,
+  "runtime_code_or_tests_executed": 0
+}

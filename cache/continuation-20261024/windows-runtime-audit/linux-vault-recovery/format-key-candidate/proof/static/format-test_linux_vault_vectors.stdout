@@ -214,7 +214,7 @@ def test_native_intake_problems_are_preserved_without_derivation(
 )
 def test_non_native_or_inconsistent_intake_is_not_relabelled_missing(bad: object) -> None:
     with pytest.raises(
-        VaultUnavailableError, match="^vault key intake derivation refused$"
+        VaultUnavailableError, match=r"^vault key intake derivation refused$"
     ) as caught:
         subject.derive_intake(cast("KeyIntake", bad))
     assert caught.value.__cause__ is caught.value.__context__ is None

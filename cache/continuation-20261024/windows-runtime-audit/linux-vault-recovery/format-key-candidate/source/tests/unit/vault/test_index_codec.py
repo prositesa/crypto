@@ -201,7 +201,7 @@ def test_entry_native_object_only(bad: object) -> None:
 
 
 @pytest.mark.parametrize("field", ["name", "namespace"])
-@pytest.mark.parametrize("bad", [None, False, 13, "a", "Aname", "a\0b", "a-é", PUBLIC_CANARY])
+@pytest.mark.parametrize("bad", [None, False, 13, "a", "Aname", "a\0b", "a-أ©", PUBLIC_CANARY])
 def test_existing_ascii_patterns_and_no_echo(field: str, bad: object) -> None:
     item = plain_record()
     value = plain_index([item])
@@ -246,7 +246,7 @@ def test_expected_namespace_mismatch_is_corrupt_and_not_key_routing() -> None:
 
 @pytest.mark.parametrize("field", ["nonce", "sealed"])
 @pytest.mark.parametrize(
-    "bad", [None, False, 5, [], "=", "+///", "/w", "_w=", "_x", "A", "AA A", "é"]
+    "bad", [None, False, 5, [], "=", "+///", "/w", "_w=", "_x", "A", "AA A", "أ©"]
 )
 def test_binary_tokens_strict_url_unpadded_and_padbits(field: str, bad: object) -> None:
     item = plain_record()
@@ -669,7 +669,7 @@ def test_foreign_errors_never_escape_text_context_or_own_raw_refs(
 
 def test_only_four_functions_and_no_crypto_secret_io_clock_wire_registry() -> None:
     source = ast.parse(Path(subject.__file__).read_text(encoding="utf-8"))
-    names = [
+    function_names = [
         "_CodecRefusalError",
         "_EntryRecord",
         "_Redacted",
@@ -700,12 +700,14 @@ def test_only_four_functions_and_no_crypto_secret_io_clock_wire_registry() -> No
         "make_index",
         "make_record",
     ]
-    selected = [
+    selected: list[ast.stmt] = [
         node
         for node in source.body
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in function_names
     ]
-    assert {node.name for node in selected} == set(names)
+    assert {
+        node.name for node in selected if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    } == set(function_names)
     tree = ast.Module(body=selected, type_ignores=[])
     public = {
         node.name

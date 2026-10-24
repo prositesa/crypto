@@ -7,7 +7,7 @@ from typing import cast
 
 import pytest
 
-from trader.admin.vault import fileformat as fileformat
+from trader.admin.vault import fileformat
 from trader.admin.vault.errors import VaultFileCorruptError, VaultFormatError
 from trader.admin.vault.fileformat import VaultHeader, read_header
 

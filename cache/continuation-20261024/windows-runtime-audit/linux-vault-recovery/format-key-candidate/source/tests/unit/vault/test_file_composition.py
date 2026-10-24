@@ -730,7 +730,7 @@ def test_native_inputs_refuse_donated_protocols_before_nonce() -> None:
 
 def test_only_four_wrappers_no_crypto_io_clock_plaintext_copy_or_consume() -> None:
     source = ast.parse(Path(subject.__file__).read_text(encoding="utf-8"))
-    names = [
+    function_names = [
         "_failure",
         "_held_index",
         "_held_keys",
@@ -741,12 +741,14 @@ def test_only_four_wrappers_no_crypto_io_clock_plaintext_copy_or_consume() -> No
         "seal_entry_record",
         "seal_index_file",
     ]
-    selected = [
+    selected: list[ast.stmt] = [
         node
         for node in source.body
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in function_names
     ]
-    assert {node.name for node in selected} == set(names)
+    assert {
+        node.name for node in selected if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    } == set(function_names)
     tree = ast.Module(body=selected, type_ignores=[])
     assert {
         node.name

@@ -18,7 +18,7 @@ from urllib.parse import quote
 
 import pytest
 
-from trader.admin.vault import vaultkey as vaultkey
+from trader.admin.vault import vaultkey
 from trader.admin.vault.scrub import Emitter, Masker
 from trader.admin.vault.vaultkey import (
     MAX_KEY_INTAKE_BYTES,

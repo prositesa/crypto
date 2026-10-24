@@ -423,7 +423,7 @@ def test_preallocation_value_refusals(monkeypatch: pytest.MonkeyPatch, state: st
     assert_private(caught.value)
 
 
-@pytest.mark.parametrize("bad", [None, 7, b"public", "Aname", "a", "a" * 42, "a\0b", "a-é"])
+@pytest.mark.parametrize("bad", [None, 7, b"public", "Aname", "a", "a" * 42, "a\0b", "a-أ©"])
 def test_invalid_name_never_echoed(bad: object) -> None:
     keys = bundle()
     with pytest.raises(InvalidNameError) as caught:
@@ -434,7 +434,7 @@ def test_invalid_name_never_echoed(bad: object) -> None:
         open_value(keys, NAMESPACE, cast("str", bad), SealedValue(NONCE, GOLDEN))
 
 
-@pytest.mark.parametrize("bad", [None, 7, b"public", "aa", "Aspace", "a" * 65, "a\0b", "a-é"])
+@pytest.mark.parametrize("bad", [None, 7, b"public", "aa", "Aspace", "a" * 65, "a\0b", "a-أ©"])
 def test_invalid_namespace_never_echoed(bad: object) -> None:
     keys = bundle()
     with pytest.raises(InvalidNameError) as caught:
@@ -573,7 +573,7 @@ def test_opaque_output_frozen_slots_and_redaction() -> None:
 
 def test_module_has_closed_imports_and_no_io_json_clock_reveal() -> None:
     source = ast.parse(Path(subject.__file__).read_text(encoding="utf-8"))
-    names = [
+    function_names = [
         "SealedValue",
         "_names",
         "_snapshot",
@@ -582,12 +582,14 @@ def test_module_has_closed_imports_and_no_io_json_clock_reveal() -> None:
         "open_value",
         "seal_value",
     ]
-    selected = [
+    selected: list[ast.stmt] = [
         node
         for node in source.body
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in function_names
     ]
-    assert {node.name for node in selected} == set(names)
+    assert {
+        node.name for node in selected if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    } == set(function_names)
     tree = ast.Module(body=selected, type_ignores=[])
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
     assert not names & {

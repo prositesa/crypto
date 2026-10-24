@@ -1,0 +1,22 @@
+src\trader\admin\vault\console.py:78: error: Statement is unreachable  [unreachable]
+src\trader\admin\vault\console.py:79: error: Name "msvcrt" is not defined  [name-defined]
+tests\unit\vault\test_subkeys.py:275: error: Argument "body" to "Module" has incompatible type "list[FunctionDef | ClassDef]"; expected "list[stmt]"  [arg-type]
+tests\unit\vault\test_subkeys.py:275: note: "list" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\vault\test_subkeys.py:275: note: Consider using "Sequence" instead, which is covariant
+tests\unit\vault\test_index_codec.py:709: error: Argument "body" to "Module" has incompatible type "list[FunctionDef | ClassDef]"; expected "list[stmt]"  [arg-type]
+tests\unit\vault\test_index_codec.py:709: note: "list" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\vault\test_index_codec.py:709: note: Consider using "Sequence" instead, which is covariant
+tests\unit\vault\test_index_codec.py:716: error: Incompatible types in assignment (expression has type "set[str]", variable has type "list[str]")  [assignment]
+tests\unit\vault\test_index_codec.py:717: error: Unsupported left operand type for & ("list[str]")  [operator]
+tests\unit\vault\test_file_composition.py:750: error: Argument "body" to "Module" has incompatible type "list[FunctionDef | ClassDef]"; expected "list[stmt]"  [arg-type]
+tests\unit\vault\test_file_composition.py:750: note: "list" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\vault\test_file_composition.py:750: note: Consider using "Sequence" instead, which is covariant
+tests\unit\vault\test_entry_payload.py:591: error: Argument "body" to "Module" has incompatible type "list[FunctionDef | ClassDef]"; expected "list[stmt]"  [arg-type]
+tests\unit\vault\test_entry_payload.py:591: note: "list" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\vault\test_entry_payload.py:591: note: Consider using "Sequence" instead, which is covariant
+tests\unit\vault\test_entry_payload.py:592: error: Incompatible types in assignment (expression has type "set[str]", variable has type "list[str]")  [assignment]
+tests\unit\vault\test_entry_payload.py:593: error: Unsupported left operand type for & ("list[str]")  [operator]
+tests\unit\vault\test_authenticated_payload.py:411: error: Argument "body" to "Module" has incompatible type "list[FunctionDef | ClassDef]"; expected "list[stmt]"  [arg-type]
+tests\unit\vault\test_authenticated_payload.py:411: note: "list" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\vault\test_authenticated_payload.py:411: note: Consider using "Sequence" instead, which is covariant
+Found 11 errors in 6 files (checked 11 source files)

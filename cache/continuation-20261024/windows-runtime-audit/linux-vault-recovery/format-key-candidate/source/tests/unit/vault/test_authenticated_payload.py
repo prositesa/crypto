@@ -394,7 +394,7 @@ def test_all_bits_of_generation_time_nonce_body_authenticate(start: int, end: in
 
 def test_no_clock_io_json_environment_export_or_other_project_imports() -> None:
     source = ast.parse(Path(m.__file__).read_text(encoding="utf-8"))
-    names = [
+    function_names = [
         "_callable",
         "_payload_uint64",
         "_refuse_open",
@@ -402,12 +402,14 @@ def test_no_clock_io_json_environment_export_or_other_project_imports() -> None:
         "open_payload",
         "seal_payload",
     ]
-    selected = [
+    selected: list[ast.stmt] = [
         node
         for node in source.body
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in function_names
     ]
-    assert {node.name for node in selected} == set(names)
+    assert {
+        node.name for node in selected if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    } == set(function_names)
     tree = ast.Module(body=selected, type_ignores=[])
     calls = {
         n.func.id

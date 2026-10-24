@@ -407,3 +407,17 @@ beforemerge, continue fromexistingwork withoutnewpeerwait/oldpassedcampaignrepla
 Userauthorizes VERIFIEDassistantmerge withoutnewpermission; permanentAllowauto-merge readback
 false/privateplan, so directverifiedmergewhenGREEN. PR9DRAFT; main270653e7; duplicate5/6/7/8/11/12
 closedpreserved; PR10partialKR6/PR13KimiPhase6 independentopen. No router/LIVE. See newestHANDOFF.
+
+
+2026-10-24 FOLLOW-UP ACTIVE id automation, heartbeat10min SAMEthread/project/memory only.
+CurrentfinalsourceDDD/PR9 and gates74198/88293/thorough23033 persist; neverrestart knownjobs.
+Automaticapproval rejected obsoleteA70 stop beforeexecution, zeroactions;93bd1d65cached.
+LeaveA70 oldgate52697 naturallyfinish, no workaround/newstop. Userclarifies productionrouter
+trader-vps, Windowsdevelopment/sync only, laptoptests IN DockerLinux, notWindowsproduction.
+Root H4source-bound-obligations96821046 accepts1031resolved/1005distinct with0newexec/credit;
+fullphase/H4gateflagsFALSE untilactualfinalchecks. Finalbatchindex37d65d4a, reportdraft5ca194d2,
+docs audit5efcbf65 canonical57d18→PR9ONLYHANDOFF/readme (4userdecisionblocks missing), AGENTSexact.
+Preservebothdocs histories/Phase6Kimi onpublication, prove non-docsource exactddd afterwards.
+Heartbeatstaysquiet unchanged, finishesfinalpair/thorough40x10000/report/formalexit/verifiedPR9merge,
+syncscanonical+sharedmemory, disablesitself oncomplete, startsnonewphase. Actualpublic56>expected40
+remainsreported. Lastmanualsync51597 EXIT0/state2up0conflict, massdeletionsrefused, noallow-deletions.

@@ -47,20 +47,29 @@ Production command line for cases 2 and 3 (not run yet; `<run>` = `~/ai-probe/ca
 - **Prompt (stdin) for both:** `Reply with only a JSON object that has exactly two keys: "ok" with the boolean value true, and "n" with the integer <N>. Do not use any tool and do not read or write files. No other text.`
 - **Model:** `-m gpt-6-luna`. PLAN 5.2 leaves `<model>` to configuration. docs/research/ai-providers.md:45 uses gpt-6-luna, and it is in the binary's bundled catalog (`codex debug models --bundled`).
 
-## Why cases 1b, 2 and 3 are missing
+## Cases 1b, 2 and 3 on 2026-10-24
 
-This session's permission classifier denied the capture script ("Remote Shell Writes"), because it writes on the router:
-- a raw-output dir (mode 700);
-- the schema file;
-- the `-o` file;
-- TMPDIR.
+The earlier session's permission classifier had denied these captures ("Remote Shell Writes"). On
+2026-10-24 the user authorized the assistants to run them over the standing SSH path (his words:
+«موجوده الملفات بالجهاز للراوتر ليش ماتدخل لها مثل البقيه»; readme-answers, same day). Kimi ran
+`codex-run1b.sh`, `codex-runB.sh` and the no-write variant (which re-captured case 1 the same day):
 
-Any `codex exec` model call also writes Codex's own state under `~/.codex`. I did not work around the denial. The three remaining cases are ready to run once the user allows writes on the router for this capture:
-- `../../capture-kit/codex/codex-run1b.sh` (case 1b)
-- `../../capture-kit/codex/codex-runB.sh` (case 2)
-- `../../capture-kit/codex/codex-runC.sh` (case 3)
+- **1b CAPTURED**: signed-out status is stderr `Not logged in`, exit 1, empty stdout. The fresh
+  empty CODEX_HOME was found afterwards holding `tmp/arg0/codex-arg0*/` with the four extracted
+  helper binaries (apply_patch, applypatch, codex-execve-wrapper, codex-linux-sandbox, ~255 MB
+  each) — codex unpacks its sandbox helpers into CODEX_HOME on any start (finding 9).
+- **2 CAPTURED AS A FAILURE, NOT A SUCCESS**: the stored OAuth token turned out to be revoked
+  (stderr: `token_revoked`, `refresh_token_invalidated`, "Your session has ended. Please log in
+  again."). The call streamed reconnect error events and died with
+  `turn.failed {"error":{"message":"workspace routing discovery unauthorized (401)"}}`, exit 1,
+  before any model use. This file is the signed-out CALL evidence (the plan's S10 shape); the
+  success call (S01) is still not captured.
+- **3 NOT RUN**: with the token dead it would have died exactly like case 2. It waits for the
+  user's re-login (`codex login --device-auth`, ai-tools runbook step 3 — his phone, his account),
+  then cases 2 AND 3 are rerun together for the success and schema shapes.
 
-Each is `../../capture-kit/codex/codex-cap-body.sh` with a `CASES='<case>'` first line (self-contained). The no-write variant that produced cases 1, 4 and 5 is `../../capture-kit/codex/codex-nowrite.sh`. (The kits were moved out of `captures/tmp/` when tmp/ was cleaned up.) Each one is sent with the standard prefix (`ssh.exe ... trader@172.31.0.2 'bash -s' < <file>`). Each prints only redacted case files (plain text, then a base64 tar). The raw outputs stay under `~/ai-probe/captures/codex/<UTC>/` on the router.
+Raw (unredacted) run dirs stay on the router under `~/ai-probe/captures/codex/<UTC>/`; the local
+run outputs are `run1b-out.txt`, `runB-out.txt`, `nowrite-20261024-out.txt` here.
 
 ## Findings
 
@@ -96,6 +105,17 @@ Each is `../../capture-kit/codex/codex-cap-body.sh` with a `CASES='<case>'` firs
    - The commands here finish in under 0.1 s, faster than /proc VmHWM sampling can catch codex, so peak RSS comes from `getrusage(RUSAGE_CHILDREN).ru_maxrss`: about 74 MB for `--version` and about 132 MB for `login status`.
    - The helper for cases 2 and 3 now samples every 0.05 s, ignores wrapper-only samples, and takes the wall time from a waiter thread.
    - The trader user had about 61 threads, far below `--nproc=512`.
+8. **The status probe cannot see a revoked token (2026-10-24).** The same morning, case 1 printed
+   `Logged in using ChatGPT` (exit 0) while case 2 died on `token_revoked`: `login status` reads
+   the local `auth.json`, not the server. The anchored call texts (the 401 line) and the L2
+   canary are the backstop; a status PASS is necessary but never sufficient for codex.
+9. **CODEX_HOME side effect (2026-10-24, case 1b).** Any codex start unpacks four helper binaries
+   (~255 MB each: apply_patch, applypatch, codex-execve-wrapper, codex-linux-sandbox) into
+   `CODEX_HOME/tmp/arg0/codex-arg0*/`, even for `login status`. The runner's account-dir hygiene
+   and disk accounting must expect it; it is not a credential write.
+10. **`turn.failed` carries `error` as an object** (`{"error":{"message": ...}}`, case 2), and
+    error ITEMS (`item.completed` with `type` `error`) may appear before `turn.started`. The
+    brain_cli parser reads both (task B13).
 
 ## Redaction
 

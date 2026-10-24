@@ -1681,9 +1681,7 @@ def test_r12_optional_public_read_failure_reaches_the_native_verdict(
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
-    code, stdout, stderr = run_risk_check(
-        wiring, ["check", "--intent", str(path), "--wait-s", "1"]
-    )
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
     assert wiring.http is not None
     assert operation in wiring.http.failed_operations
     assert stderr == "", (code, stdout, stderr)
@@ -1704,7 +1702,8 @@ def test_r12_optional_public_read_failure_reaches_the_native_verdict(
     assert snapshot.ledger.items == ()
     assert repository._capture_root().records == ()
     assert wiring.http.closed
-    assert wiring.streams is not None and wiring.streams.closed
+    assert wiring.streams is not None
+    assert wiring.streams.closed
 
 
 def test_r12_nontrading_symbol_is_refused_without_requesting_its_depth(tmp_path: Path) -> None:
@@ -1717,9 +1716,7 @@ def test_r12_nontrading_symbol_is_refused_without_requesting_its_depth(tmp_path:
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring(nontrading_symbol=True)
-    code, stdout, stderr = run_risk_check(
-        wiring, ["check", "--intent", str(path), "--wait-s", "1"]
-    )
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
     assert stderr == "", (code, stdout, stderr)
     assert len(wiring.results) == 1
     verdict = wiring.results[0].verdict
@@ -1743,9 +1740,7 @@ def test_r12_required_clock_and_unexpected_errors_remain_not_run(
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring(optional_failure=operation)
-    code, stdout, stderr = run_risk_check(
-        wiring, ["check", "--intent", str(path), "--wait-s", "1"]
-    )
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
     assert code == EXIT_NOT_RUN
     assert wiring.results == []
     assert stdout == ""

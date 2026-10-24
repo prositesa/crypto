@@ -165,6 +165,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 concrete public boundary repair frozen.
+  Native original4e6a59ac6 produced7callAssertionFAIL/2PASS, zeroINFRA and all1275unchanged,
+  log78fc09edec93f7563a99b767d640d2b2b25af15e3cd8159ce12b0631103ae961. Six failures
+  actualMarketRestError, one nontradingdepth actualValueError; original externalValueError
+  still NOT attributed to that path. New2fe94185 catches only declared public-read absence,
+  retains None/original facts and computes actual dry_run verdict; local argument refusal,
+  unavailable native clock/guard/book/internal faults remainEXIT4. No synthetic result/exit3.
+  Depth now requires native TRADING. Exact listing-loop extraction retains deadlines/budgets/
+  sequential native authority; test routing extracted and ANDasserts split with ASTproof.
+  ScopedRuff/format/strictmypy GREEN after saved firstRuffRED. Reviewdraft only; NEXT native13
+  (new9 plus affected original3listingrecovery/1PAPERpositive), independent source review.
+  KR12 source0691 final6selectors native84PASS/0FAIL/0SKIP, all1260unchanged;
+  logfd8faa10df847dec926195e5a03ede4cc02e0c66eae97e97b92b407217479c7c.14mutants pending.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 nine native boundary regressions frozen.
   Original risk_wiring9799ca8b unchanged. New2testfiles864f1d7d/851d34c4 cover6 optional
   declared public-read faults,1 nontrading-depth precondition,2 clock/internal-fault controls.

@@ -85,6 +85,39 @@ class PublicScenarioHttp:
         self.failed_operations.append(operation)
         return response(b"CANARY-R12-PUBLIC-FAILURE", status=self.failure_status)
 
+    def failure_for_path(self, path: str) -> HttpResponse | None:
+        if path.endswith("/exchangeInfo"):
+            self.catalog_reads += 1
+            return None if self.catalog_reads <= 2 else self.optional_response("risk_listing")
+        operations = (
+            ("/fapi/v1/time", "clock"),
+            ("/tradingSchedule", "schedule"),
+            ("/depth", "depth"),
+            ("/klines", "klines"),
+        )
+        return next(
+            (
+                self.optional_response(operation)
+                for suffix, operation in operations
+                if path.endswith(suffix)
+            ),
+            None,
+        )
+
+    def catalog_response(self, label: str) -> HttpResponse:
+        document = json.loads(_raw_body(f"exchange_info_{label}.json"))
+        wanted = (
+            {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
+        )
+        document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+        if self.nontrading_symbol:
+            for row in document["symbols"]:
+                if row["symbol"] == "BTCUSDT":
+                    row["status"] = "PENDING_TRADING"
+        if self.missing_risk_symbol and self.catalog_reads > 2:
+            document["symbols"] = [row for row in document["symbols"] if row["symbol"] != "BTCUSDT"]
+        return response(document)
+
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
         del deadlines
         assert request.method == "GET"
@@ -93,36 +126,16 @@ class PublicScenarioHttp:
         self.requests.append(request)
         path = request.path
         now_ms = self.clock.now_utc_ns() // NS_PER_MS
+        if (failed := self.failure_for_path(path)) is not None:
+            return failed
         if path == "/fapi/v1/time":
-            if (failed := self.optional_response("clock")) is not None:
-                return failed
             return response({"serverTime": now_ms})
         label = "dapi" if path.startswith("/dapi/") else "fapi"
         if path.endswith("/exchangeInfo"):
-            self.catalog_reads += 1
-            if self.catalog_reads > 2 and (
-                failed := self.optional_response("risk_listing")
-            ) is not None:
-                return failed
             if self.catalog_boundary is not None:
                 await self.catalog_boundary()
-            document = json.loads(_raw_body(f"exchange_info_{label}.json"))
-            wanted = (
-                {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
-            )
-            document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
-            if self.nontrading_symbol:
-                for row in document["symbols"]:
-                    if row["symbol"] == "BTCUSDT":
-                        row["status"] = "PENDING_TRADING"
-            if self.missing_risk_symbol and self.catalog_reads > 2:
-                document["symbols"] = [
-                    row for row in document["symbols"] if row["symbol"] != "BTCUSDT"
-                ]
-            return response(document)
+            return self.catalog_response(label)
         if path.endswith("/tradingSchedule"):
-            if (failed := self.optional_response("schedule")) is not None:
-                return failed
             return response(_raw_body("trading_schedule.json"))
         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
         if path.endswith("/premiumIndex"):
@@ -157,8 +170,6 @@ class PublicScenarioHttp:
                 ]
             )
         if path.endswith("/depth"):
-            if (failed := self.optional_response("depth")) is not None:
-                return failed
             symbol = query_of(request)["symbol"]
             update_id = self.depth_ids.get(symbol, 1)
             self.depth_snapshots.append((symbol, update_id))
@@ -178,8 +189,6 @@ class PublicScenarioHttp:
                 }
             )
         assert path.endswith("/klines"), path
-        if (failed := self.optional_response("klines")) is not None:
-            return failed
         # History pages yield so the real stream readers can publish while bootstrap runs.
         # Small captured catalog answers complete atomically in this zero-latency scenario:
         # a forced yield there can correctly invalidate the native read's captured root when

@@ -13,7 +13,7 @@ WT = ROOT / ".claude/worktrees/codex-kr1-risk"
 OUT = ROOT / ".cache/continuation-20261024/kr1/failed-only-repair"
 PYTHON = ROOT / ".venv/Scripts/python.exe"
 stage = sys.argv[1]
-assert stage in {"before", "after"}
+assert stage in {"before", "after", "property-gate", "guard-after-lint"}
 OUT.mkdir(exist_ok=True)
 environment = {
     **os.environ,
@@ -41,9 +41,14 @@ if stage == "after":
         "tests/unit/risk/test_kraken_rows.py::test_new_optional_fields_preserve_legacy_risk_input_bytes",
         "tests/unit/risk/test_settlement.py::test_without_usd_every_legacy_amount_is_returned_byte_identically",
     ]
+if stage == "property-gate":
+    nodes = nodes[-1:]
+if stage == "guard-after-lint":
+    nodes = nodes[:1]
 command = [
     str(PYTHON), "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
-    "--hypothesis-profile=dev", "--hypothesis-seed=2026102403",
+    "--hypothesis-profile=" + ("gate" if stage == "property-gate" else "dev"),
+    "--hypothesis-seed=" + ("2026102404" if stage == "property-gate" else "2026102403"),
     f"--basetemp={OUT / (stage + '-temp')}",
     f"--junitxml={OUT / (stage + '.xml')}",
     *nodes,

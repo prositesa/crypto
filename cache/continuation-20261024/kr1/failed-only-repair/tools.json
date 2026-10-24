@@ -1,0 +1,42 @@
+{
+  "ruff": {
+    "exit": 0,
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_risk_math_properties.py"
+    ],
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\failed-only-repair\\ruff-final.log"
+  },
+  "format": {
+    "exit": 0,
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_risk_math_properties.py"
+    ],
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\failed-only-repair\\format-final.log"
+  },
+  "mypy": {
+    "exit": 0,
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_risk_math_properties.py"
+    ],
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\failed-only-repair\\mypy-final.log"
+  },
+  "initial_tools": {
+    "format": 0,
+    "mypy": 0,
+    "ruff": 1,
+    "ruff_failure": "FBT003 test_inputs.py1047: exclude_if(False) positional literal; replaced equivalent checks with iteration over present values"
+  }
+}

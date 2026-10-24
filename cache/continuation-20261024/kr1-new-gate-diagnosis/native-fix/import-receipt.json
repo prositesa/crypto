@@ -1,0 +1,18 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-I",
+    "-c",
+    "import hashlib,json,sys\nfrom pathlib import Path\nimport trader.adapters.base.transport as t\np=Path(t.__file__).resolve()\nexpected=Path('C:/Users/NSDAA/CRYPTO/src/trader/adapters/base/transport/__init__.py').resolve()\nassert p==expected,(p,expected)\nprint(json.dumps({'module':t.__name__,'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'signing_loaded':'trader.adapters.base.transport.signing' in sys.modules}))\n"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"module\": \"trader.adapters.base.transport\", \"path\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\adapters\\\\base\\\\transport\\\\__init__.py\", \"sha256\": \"7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677\", \"signing_loaded\": false}\n",
+  "stderr": "",
+  "import": {
+    "module": "trader.adapters.base.transport",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\adapters\\base\\transport\\__init__.py",
+    "sha256": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "signing_loaded": false
+  }
+}

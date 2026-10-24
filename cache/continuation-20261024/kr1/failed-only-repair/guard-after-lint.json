@@ -1,0 +1,26 @@
+{
+  "stage": "guard-after-lint",
+  "pytest_exit": 0,
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--hypothesis-profile=dev",
+    "--hypothesis-seed=2026102403",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\failed-only-repair\\guard-after-lint-temp",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\failed-only-repair\\guard-after-lint.xml",
+    "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float"
+  ],
+  "imported_source": {
+    "inputs": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk\\src\\trader_domain\\risk_inputs.py",
+    "money": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk\\src\\trader_domain\\risk_money.py"
+  },
+  "test_sha256": {
+    "tests/unit/risk/test_inputs.py": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "tests/unit/risk/test_risk_math_properties.py": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf"
+  }
+}

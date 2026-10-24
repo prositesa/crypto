@@ -1,0 +1,14 @@
+{
+  "before_proof": "Existing fullgate c414 A/B2unique FAIL reused; no baseline execution",
+  "raw_gate_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\gate-MV8.log",
+  "original_archive_sha256": "9188eb2e3f4bcbab0c21bb18fd4e2751f8eb7abe0e6b2e9af24f9d101d395f4a",
+  "saved_canonical_before_sha256": "addca9afca148469ba904b5f5b4ea1b6527364a6f97eb66b4702b0bed2478ea9",
+  "affected_two_functions_and_scan_helper_AST_equal": {
+    "test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group": true,
+    "test_the_two_stream_hosts_are_written_once_each_and_in_one_file": true,
+    "findings_in_src": true
+  },
+  "whole_file_bytes_equal": false,
+  "bounded_unrelated_difference": "--- c414\n+++ saved-canonical\n@@ -198,11 +198,11 @@\n         assert forbidden not in modules\n \n \n-def test_the_composition_root_takes_only_hosts_and_helpers_from_the_exchange_wiring() -> None:\n+def test_the_composition_root_takes_only_hosts_and_helpers_from_public_settings() -> None:\n     names = {\n         alias.name\n         for node in ast.walk(ast.parse(source_of(\"market_real_wiring\")))\n-        if isinstance(node, ast.ImportFrom) and node.module == \"trader.admin.ctl.real_wiring\"\n+        if isinstance(node, ast.ImportFrom) and node.module == \"trader.admin.ctl.public_settings\"\n         for alias in node.names\n     }\n     assert names == {\n@@ -210,6 +210,7 @@\n         \"PRODUCTION_FUTURES_ORIGIN\",\n         \"ConfigValues\",\n         \"RegistryDefaults\",\n+        \"production_read_settings\",\n         \"read_settings\",\n     }\n     assert \"trader.admin.vault\" not in \" \".join(imported(\"market_real_wiring\"))\n",
+  "initial_inventory": "An initial whole-file byte-identity assumption failed before any tests ran. Whole-file equality is not claimed; exact affected AST equality checked. The sole unrelated native public-settings test update is preserved."
+}

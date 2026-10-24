@@ -96,21 +96,24 @@ R14registeredphase4exitnames(no default/acceptance/userapproval), ARMappend3exis
 reportdocs/evidence/phase-4/report.md +missingglossarylines.10targetedcontrolsPASS, static4files
 PASS.5actualMVdecorators thorough2500->10000, dev/ci/gate unchanged,0examplesexecutedbyprobe.
 Source0525immutable1185files ZIP72d53ae9014edda4975c058de6e6e17122c1926a37227cbaeef5a4d3f8d8aab1.
-R14wholegate24696/exec95598, ARM46084/exec11785, thorough22320/exec80035 queued6slotbound.
-Original3wholegates stillactive: KR1 46756/exec69186 source336f; MV8 21556/exec31832 sourcec414;
-KR5 39176/exec90055 sourcebf377. Read resultJSONs in canonicalcache beforepolling/restarting.
+R14oldWHOLE24696 explicitlyCANCELLED4294967295/sourceunchanged/noacceptance after exactPID/
+onlypytestA/Bcontainerproof; preserved whole-cancellation receipts. ARM46084/exec11785 and
+thorough22320/exec80035 continued unchanged under6slotbound. No new limits or duplicatejobs.
+KR1wholeRED source336f A/B32568PASS15FAIL3collect115skip,20newlegfindings; MV8wholeREDc414
+A/B32366PASS12FAIL3collect115skip,14newlegfindings.34leg observations/13distinctnodeIDs/sixcauses
+mapped in kr1/red-causal-overlap-matrix.json. KR5whole39176/exec90055 stillrunning aslastsample.
+Use savedadf1config2row repair forMV8config+seed failures; no implementationredo. Read actual
+resultJSONs beforepolling/restarting; known5fail/6mypy debt does not cover these new failures.
 No duplicatejob/repeatedsuccessfulcohort. HANDOFFNow has exactpaths+NEXT, branchdocsupdated.
-H1/H2savedpartial recovery now CLAIMED before edits in f6424c666, separate branch
-codex/p4-hardening-recovery under canonical .claude/worktrees/codex-p4-hardening.
-Root owns shared evaluate/verify; handoff_audit owns state+bypass test, kr4_review owns
-book/money/sizing+arithmetic test. Frozen baselines H1 44PASS15actualFAIL, H2 1PASS10actualFAIL,
-zero collection/import errors. Selective fixes now H1 64distinctPASS + H2 11PASS. H1cleanup
-20affected rechecks no new unique credit, Ruff/format/strictmypyPASS. Shared compatibility
-300PASS5FAIL + owned368PASS1FAIL expose saved unconditional moneyquantum reservation bug;
-inverse100/3asset-per-contract counterexample also causally reproduced (2 allowed,3 valid).
-Native PoolCost whole-order rounded-margin+exact-fee inversion under implementation/review,
-no limit/default relaxation. Read newest HANDOFF/actual source pins before continuing;
-6oldboundaryFAIL and originalINFRA/staticRED preserved, full Linux hardening acceptanceOPEN.
-Canonical docs checkpoint4e124f10d publishedPR4; gate sources/archives unchanged.
+H1/H2 saved recovery source5851492d1 published draftPR8, same canonical worktree family.
+755distinct Windows causal union independently audited via rawXML; original RED/INFRA kept.
+First focused native LinuxB GREEN1007PASS/0fail/skip,1187sourcepins unchanged; exact archive
+linux-archives/P4-HARDENING-FOCUSED. No full gate/ARM/phase acceptance. Bounded H1/H2 reviews
+closed, code/math frozen; do not recreate/retest accepted native work without dependencychange.
+Shared full-gate repairs CLAIM44d0f6c1f published/synced BEFORE edits. H1reviewer owns canonical
+transport/__init__ + public_compositionUTF8; kr4review owns market_scope exactMVgrant checks;
+mv14review owns KR1input LEGACY-BYTES4fields +nativeKrakenP5property oracle. Rootgit/docs only.
+Root will assemble finished task branches on a REVIEW integration branch for one coherent
+whole gate, rather than rerun separate obsolete whole sources. User still merges main only.
 SI1frozenguardfileexistsinsavedpartialandneedsadoption; don'tinventoraddmissingARMpath.
-All PR4/5/6/7 unmerged; user'smainmerge. Existingsharedmemory ONLY. No allow-deletions.
+All PR4/5/6/7/8 unmerged; user'smainmerge. Existingsharedmemory ONLY. No allow-deletions.

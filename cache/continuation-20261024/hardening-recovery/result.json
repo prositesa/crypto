@@ -1,5 +1,5 @@
 {
-  "status": "FOCUSED_WINDOWS_GREEN_LINUX_PENDING",
+  "status": "FOCUSED_LINUX_GREEN_FULL_GATE_PENDING",
   "branch": "codex/p4-hardening-recovery",
   "base_claim_commit": "f6424c666da69ef8b39bfb40fa7799dfc5b1d755",
   "key_pins": {
@@ -34,5 +34,50 @@
   ],
   "authoritative_gate": "PENDING",
   "arm64": "PENDING",
-  "main_merge": "USER_ONLY"
+  "main_merge": "USER_ONLY",
+  "pr": "https://github.com/prositesa/crypto/pull/8",
+  "linux": {
+    "source": "5851492d17d01f1d238c0f55bebb20d346bf930f",
+    "passed": 1007,
+    "failed": 0,
+    "skipped": 0,
+    "source_unchanged": true,
+    "files": 1187,
+    "report": {
+      "started_utc": "2026-10-24T00:48:19.128695+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 128296,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 11.8,
+          "tail": "{\"files\": 1187, \"directories\": 129, \"skipped\": 0}",
+          "files": 1187,
+          "directories": 129,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 3.8,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 26.3,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 1007
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "result_sha256": "88bdee46d08296f21411f30f046c9ae912428350c7eaa96e6e8de35b30f4cb3e"
+  }
 }

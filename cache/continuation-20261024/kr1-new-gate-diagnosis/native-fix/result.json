@@ -1,0 +1,141 @@
+{
+  "status": "SHARED_NATIVE_FIX_FOCUSED_GREEN_LINUX_PENDING",
+  "created_utc": "2026-10-24T00:54:46.415114+00:00",
+  "claim": "44d0f6c1f",
+  "scope": [
+    "src/trader/adapters/base/transport/__init__.py",
+    "tests/unit/ctl/test_public_composition.py"
+  ],
+  "changes": [
+    "Lazy export factory now uses normal function-local import of the same native immutable-capsule factory; cached mapping and held type resolver closures unchanged. importlib is removed entirely.",
+    "Existing _fresh subprocess text decoding explicitly uses UTF8. No child program, assertion or expected value changes."
+  ],
+  "causal_before": {
+    "source": "../static.json",
+    "sha256": "1d9f5b1aa659690755690640668c765794d4276735189e366dbf9aa10357c99e",
+    "unique_failed_controls": 3,
+    "A_B_failed_observations": 6,
+    "raw_original_gate_retained": true,
+    "new_baseline_not_repeated": true,
+    "gate_verdict": "RED"
+  },
+  "functional_after": {
+    "platform": "Windows canonical .venv Python3.14",
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "identity": "tests.architecture.test_tripwires::test_every_text_open_and_decode_names_utf8",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.architecture.test_tripwires::test_step_1b_scope_law_holds_in_src",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.transport.test_surface::test_only_the_documented_libraries_are_imported[__init__.py]",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.ctl.test_public_composition::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.public_settings]",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.ctl.test_public_composition::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.market_wiring]",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.ctl.test_public_composition::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.market_real_wiring]",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.ctl.test_public_composition::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.clock_service]",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.ctl.test_public_composition::test_signing_exports_remain_lazy_and_keep_the_original_class_identity",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.ctl.test_public_composition::test_late_public_signer_replacement_never_receives_native_client_trust",
+        "outcome": "passed"
+      },
+      {
+        "identity": "tests.unit.ctl.test_public_composition::test_signed_factory_holds_original_constructor_before_a_key_callback_replaces_exports",
+        "outcome": "passed"
+      }
+    ],
+    "evidence": [
+      "results.xml",
+      "pytest.log",
+      "pytest-result.json"
+    ],
+    "composition": "Three actual failed architecture/surface checks plus four fresh public dependency imports and three lazy/native identity/callback controls.",
+    "no_broad_old_cohort_replay": true
+  },
+  "static_after": {
+    "ruff": "PASS owned2 files",
+    "format_check": "PASS owned2 files",
+    "strict_mypy": "PASS owned2 files",
+    "evidence": [
+      "ruff-result.json",
+      "ruff.log",
+      "format-result.json",
+      "format.log",
+      "mypy-result.json",
+      "mypy.log"
+    ]
+  },
+  "source_pins_before": {
+    "src/trader/adapters/base/transport/__init__.py": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661",
+    "tests/unit/ctl/test_public_composition.py": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b"
+  },
+  "source_pins_final": {
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "tests/unit/ctl/test_public_composition.py": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3",
+    "src/trader/adapters/base/transport/signing.py": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+    "src/trader/adapters/binance/client.py": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+    "src/trader/adapters/binance/adapter.py": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3",
+    "src/trader/admin/ctl/clock_service.py": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57",
+    "tests/unit/transport/test_surface.py": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e"
+  },
+  "all_nine_related_pins_unchanged_during_checks_and_at_finalization": true,
+  "native_behavior_preservation": {
+    "only_product_ast_changes": "Remove importlib importer; replace dynamic signing module load/member call with ordinary local native factory import and same cached mapping assignment. All closure/cache/type resolvers/public exports unchanged.",
+    "only_test_ast_change": "Explicit encoding=utf-8 keyword on existing _fresh subprocess.run; no assertions, cases, child programs, inputs or thresholds changed.",
+    "scanners_allowlists_unchanged": true,
+    "owned_source_pins": {
+      "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+      "tests/unit/ctl/test_public_composition.py": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3"
+    }
+  },
+  "isolated_import_receipt": {
+    "evidence": "import-receipt.json",
+    "canonical_path_verified": true,
+    "signing_loaded": false,
+    "sha256": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677"
+  },
+  "unchanged_rules": "No scope grants, surface allowlists, native signing capsule, signer/time-source identity checks or credential/callback sequencing changed.",
+  "remaining": "Root owns commits/sync and bringing this shared canonical repair into dependent branch snapshots. Authoritative Linux repair/full-gate acceptance remains PENDING; original KR1 gate RED is not relabelled.",
+  "evidence_sha256": {
+    "before.json": "7e9df90bab253d02c2387a04c12b22ec5ca067c39b48e8e9e80762b6cfaae924",
+    "change-proof.json": "7a4d12afb84f437b1c6a9a3259e14a021dd88f5d1f3b3a97e3a6ad53cc929af1",
+    "format-result.json": "aef4d032e45f32d0c7e83eb5afce2f51d9a1c21e42a5a820a08d8c16b45d3e79",
+    "format.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "import-receipt.json": "cf29d5f96a867902d79eb603109e789c4ae6abdfbb53c1d21dc60e518b7bc13c",
+    "mypy-result.json": "df0cc6bc9b895b9d15944a907d8c75927c28f5457f2915ad7d6346d4e1d0f576",
+    "mypy.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "pytest-result.json": "63d78f76a85e091424f15665803d7e8647ed3179d9e1cd4bf2ec8a315478000e",
+    "pytest.log": "72bb37cc960b0a86cd22e25634fa83a4bbbd21d69c7ea57daabc87a8da4ad9c9",
+    "results.xml": "3e9bbb1277b885ca536e9778d8a2c1244173d4cd7e5cf36046bd07ee5ed325b6",
+    "ruff-result.json": "e34ff965efc7ebc6eeeec3f8b702f7666bb895477ca499e2cf146e09063c6653",
+    "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "run.py": "c591e6bbc1a41dbf8920730319b5681a0085fba13523ebd4e7b2d109201c4dfd",
+    "selection.json": "2539e93994eb262240730618037862bc9c4ca0448af832082cba0a5657cf60ca",
+    "stable-source-pins.json": "f6c24ef5735c64a1ef84e63de96f2379b00fef5e7cb6d870f693077ef3ad2d27"
+  }
+}

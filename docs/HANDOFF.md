@@ -165,6 +165,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: first1005 CLOSED bounded receipts; publicclock blocker pinned.
+  Rootaccepted14KR12 actual primary causal kills/32assertions,41PIDs/137caseexec, all1260
+  source/private/backups restored. first100508504c291856909b146217f0ed161202fc059021c637bf12c1deb097aebaad7f;
+  peerf9052e52, originalproposalsbadaliases0/ownextra0. Originalfirst991 unchanged.
+  Actual A70publiccheck EXIT4/119.4s/noverdict/no metric, result21b5e344. One diagnostic
+  79ac09ce pinsnativeclockNone atHubRiskInputs.now202 from_bootstrap_market424; NOT a
+  reason to inventhostUTC/raiseclockage/normalize3. kr4_review owns existing3paths for
+  legitimate native-refresh repair/new expiry regression; no freshnetworkretry withoutfix.
+  A70gateV1/ARM/thorough3files running; exactlogs/process/result inP4-INTEGRATED-A70.
+  Rootadopted accurate OPEN report, limitstable exact; currentclaims underphase4-report-proposal.
+  LATEST shared userdecision readme895 cancels per-slice independent-review blocking:
+  continue source work withoutpeerwait, retainreviewdebt for ONE finalbatch beforemerge.
+  Existingcompletedreviewsremainvalid; no repeatedoldcampaigns. NEXT nativeclockrepair,
+  final sourceimpact/batchreview/publicweight andrequiredexits. Still noPhase4acceptance.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: KR12 reviewed branch integrated into PR9, NOT main acceptance.
   Ordinary merge preserves complete0691ca070 source/history and HANDOFF parent. Source13
   exact api-r5 pins0143927a; reviews418341ce/0ed89c38/edee578d. Focused native84PASS,

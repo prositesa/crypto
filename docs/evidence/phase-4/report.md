@@ -1,29 +1,31 @@
-# Phase 4 report: risk engine and public diagnostic commands
+# Phase 4 report: risk engine and public diagnostics
 
-2026-10-24 checkpoint on PR #4. **Phase 4 acceptance remains OPEN.** This report records
-implemented behavior and the remaining exit evidence; it is not a passed phase-gate record.
+2026-10-24 review checkpoint: integrated source `a70bb5ec662869300df12c7ccb26ac5d44cfc024`
+(KR12 `0691ca070`, R12 boundary repair `709822d407`). **Phase 4 remains OPEN.** These are scoped implementation and evidence
+checkpoints; acceptance must bind the final integrated source and its actual gate results.
 
-## Implemented scope
+## What is implemented
 
-The pure `trader_domain.risk_*` kernels cover limit sets, instrument filters, statistics,
-position and portfolio loss, sizing, leverage, liquidity, state transitions, reservations,
-gate checks, independent approval verification and deterministic replay records. Venue and
-aggregate scopes retain their own state. Reducing and protective actions retain their
-separate safety path when entry inputs are unavailable.
+Pure risk kernels cover limits, inputs, statistics, portfolio loss, sizing, leverage,
+liquidity, state, reservations and independent approval verification. Venue and aggregate
+state stay separate; reductions retain their own path. `RiskEngine` supplies `evaluate`,
+`recheck`, `dry_run` and minimum-size `feasibility`, with serialized book admission and
+audited publication. Its risk-store/audit composition is memory-backed, without prohibiting
+existing durable virtual-account infrastructure.
 
-`trader.risk.RiskEngine` supplies `evaluate`, `recheck`, `dry_run` and minimum-size
-`feasibility`. The application serializes increasing decisions per book, writes the risk
-record before returning, and owns reservation lifecycle transitions. `Portfolio.metrics`
-uses the same repository. Phase 4 repositories, audit sinks and emergency journals are
-memory implementations; durable restoration remains Phase 5 work.
+KR12 adds original Kraken component/FX facts and venue-scoped USD conversion. USDT haircut
+quantities do not borrow FX factors. Stale FX tightens entry headroom; total-loss decisions
+use the last fresh price or par. Reference flow uses adverse valuation; trip NAV units use
+last-price valuation. Their neutrality laws differ: stored trip-ledger R−E can change.
+Financial activation grants no state slot or trading authority. Missing accounts remain
+estimated, held faults remain held, and fixed-template mail is an injected port.
 
-`ctl risk check` builds the native Phase 3 public hub, virtual account, owned market sources
-and R11 engine over one repository/clock bundle. A supplied static book is validated before
-virtual genesis. The command calls `dry_run`; it returns no executable approval or
-reservation. A stale instrument-listing publication triggers at most three fresh native
-reads per segment, using the shared budget and original bootstrap deadline for retries.
-Missing rows and persistent conflicts remain refusals; consumed publications are never
-rebased or restamped.
+`ctl risk check` composes the native public hub, virtual account, owned sources and R11 engine
+over one repository/clock bundle, then calls `dry_run`, creating no executable approval or
+reservation. Static books validate before genesis. Listing recovery allows three fresh reads
+per segment within the original deadline/shared budget, never rebasing publications. Optional
+read failures stay missing for native judgment; nontrading symbols skip depth. Unexpected
+faults or missing required clock data remain not-run failures.
 
 ## Limit label and shipped values
 
@@ -56,79 +58,73 @@ COIN-M delivery. Their risk caps are 1.5%, 0.5%, 0.75%, 0.75%, 0.5%; leverage ca
 5, 5, 3, 3, 3; spread caps are 15, 25, 30, 20, 20 bps. This remains the existing five-family
 scope; later FV expansion is outside this checkpoint.
 
-## Ceiling guard split
+## Ceiling authority and bounded proof
 
-Core works inside the minimum of the working limit, guard step and published ceiling,
-with the guard fence and independently verified approval arithmetic. The configured fence
-margin is 2%, facts maximum age 3000 ms and authority margin 2000 ms. P9
-`test_p9_every_approval_lies_inside_the_guard_fence` and its binding controls already exist
-with an independent Fraction oracle; this report does not replace them.
+Core uses the minimum working limit, guard step and published ceiling, with the independent
+approval verifier and a 2% fence, 3000 ms facts age and 2000 ms authority margin. Guard
+dependency controls passed **174 native cases**. Literal INDEP02 omitted both HUMAN ceiling
+checks, emitted quantity 15, and was caught by unchanged independent FakeGuard; baseline
+and restored control passed. This grants no future safe-box publisher, router deployment
+or LIVE runtime acceptance. Public preview guard facts remain labelled
+**"OFFLINE (dry run)"** and confer no LIVE authority.
 
-The safe box remains the authority for LIVE ceilings, facts and write enforcement.
-The public command labels its pinned selection **"guard facts: OFFLINE (dry run)"**.
-That offline copy grants no LIVE authority and writes no ceiling. Non-LIVE books use their
-virtual guard facts; LIVE-source latches cannot be cleared through core's resume path.
-SI1's saved guard implementation and frozen property test still require canonical adoption.
+Accepted **first1005** retains distinct, scoped mutation proofs on recorded snapshots
+(root receipt `08504c291856909b146217f0ed161202fc059021c637bf12c1deb097aebaad7f`).
+Aliases/rechecks add no credit; raw errors and unsuccessful trials remain saved. Current-source
+impact and H4 acceptance remain open. KR12's focused Linux run passed **84 cases**, all 1260
+source files unchanged. All fourteen original KR12 mutations were caught at their real
+assertions: 41 fresh processes, 137 case executions, zero errors/skips, exact source/private
+restoration; each complete payload is distinct and adds no own-mutation extra credit.
 
-## Running the deliverable and its exit checks
+R12's earlier **299-case union** is retained. The public-boundary baseline has **7 assertion
+failures and 2 passes**; its repair passed **13 native cases**, with all 1275 files unchanged.
+Existing property
+and ARM evidence remains bounded to its source, including the earlier 10,000-example proofs.
+Final-tree applicability must cover KR12's four appended properties.
 
-From the project root, these public-data commands need no API key. Their actual user-run
-results and measured request weight remain OPEN; a refusal is expected while required
-production observations are missing.
+## Run commands and open exit evidence
+
+Run from the project root; these diagnostics use public data without an API key:
 
 ```powershell
 C:/Python314/python.exe -I scripts/linux_gate.py run -- python -m trader.admin.ctl risk limits
 C:/Python314/python.exe -I scripts/linux_gate.py run -- python -m trader.admin.ctl risk check --intent tests/integration/risk/data/intent_btc_long.json
-```
-
-`check` accepts PAPER or SIMULATION, optional `--book`, `--limits`, `--equity` and `--wait-s`.
-Explicit LIVE input is refused. Exit codes are 0 approved/clipped, 1 risk rejection, 3 only
-unverifiable inputs, 2 usage and 4 not run.
-
-Required R14 checks, **not yet completed**, are:
-
-```powershell
 C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R14
 C:/Python314/python.exe -I scripts/linux_gate.py arm64 --label P4-R14
 C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_engine_limit_properties.py tests/unit/risk/test_engine_gate_properties.py
 ```
 
-Statistics must prove 10,000 examples per property. The five MV properties now retain the
-full thorough count; collected settings prove 2500 to 10000, while dev/ci/gate shares stay
-unchanged. That metadata check executed no property examples. The exit evidence must cover
-INV-02, INV-05, INV-06, INV-17 and GUARD-FENCE. Phase 4 exit-name metadata and the three
-existing risk ARM64 spot paths are now registered. The AMD8 frozen guard path still waits
-for SI1 adoption. Under the existing phase-gate API, `property_cases` is a boolean evidence
-result: `true` requires statistics proving the numeric target 10,000; the integer 10000 is
-not an accepted result value. That evidence remains UNVERIFIED, and no acceptance or user
-approval rows have been written. H1-H4 and final verifier V also remain OPEN; V includes two
-gates on the same tree, ARM64, the thorough run and its scope/report review.
+`check` accepts PAPER or SIMULATION and optional `--book`, `--limits`, `--equity`, `--wait-s`;
+LIVE is refused. Exit codes remain 0 approved/clipped, 1 risk rejection, 3 only unverifiable
+inputs, 2 usage, and 4 not run. Actual `limits` exited 0. The original public `check` exited 4
+with `ValueError` and no verdict; a separate diagnostic encountered `MarketRestError` and
+does not establish the first cause. The actual integrated public check also exited 4, with
+no verdict/weight (119.4 s). One bounded diagnostic pinned this run to an unavailable native
+corrected clock at `risk_wiring.py:202`, consumed by the history bootstrap. A legitimate
+native refresh is being investigated; host-time fallback, age relaxation and exit remapping
+remain forbidden. Current public completion and measured weight below 40 remain open.
+Unprinted weight is UNKNOWN, not zero.
+A rolling-window snapshot alone is not a cumulative-weight measurement.
 
-## Evidence and open production observations
-
-The R12 Linux union is **299 distinct passing cases**: the original 291 passes plus the
-eight repaired/new cases on immutable `8b4fe8e755b6d104036a1b319c3979f3f7e39ca4`.
-The original five failures remain saved. This focused union is not a whole R14 gate.
-The production projection still reports three missing observations: rolling 24h quote
-volume, last trade price, and an independent predicted/last-settled funding pair. The engine
-refuses missing facts. Positive fixtures provide explicit measured observations; they are
-not proof that these production sources exist or that the public command meets its
-expected request weight below 40.
-
-Reused design/evidence: `.cache/p4-design/PLAN.md` R14, amendments 8/FV and H5 handoffs;
-`.cache/claude-85437152/slices.json` P4-24/P4-25/P4-26; saved
-`batch2/P4-08-P9-guard-fence.json`; and
-`.cache/continuation-20261024/linux-archives/R12-{FOCUSED,REPAIRED}/` manifests, logs and
-results. R12 diagnostics and source pins remain under `continuation-20261024/r12-check/`.
-These cache paths are mirrored evidence, not new tracked source. No prior passing campaign
-is rerun for this documentation checkpoint.
+Three production observations remain missing: rolling 24h quote volume, last trade price,
+and an independent predicted/last-settled funding pair. Explicit positive fixtures do not
+prove those sources exist. Final V still requires two gates on the same integrated tree,
+ARM64, actual thorough statistics proving 10,000 examples per property, current scope/impact
+review and a report consistent with the code. INV-02/05/06/17 and GUARD-FENCE need final
+evidence. The phase-gate `property_cases` result is boolean evidence, not a truthy integer
+10000. No current whole-gate GREEN or formal phase-closure record is asserted here.
 
 ## Phase 5 handoff
 
-Reuse H5-01's domain types; bind H5-02's gate/recheck at dispatch and H5-03's reservation
-lifecycle to execution and restart reconciliation. H5-04 supplies reconciled durable
-accounts. H5-05 checks leverage/margin setting changes; H5-06 connects guard kill commands;
-H5-07 verifies protection and exchange liquidation after fills. H5-08 provides durable
-risk/audit storage and outage recovery, H5-09 signed bracket/fee reads, H5-10 audited runtime
-limits/resume/LIVE authorization, and H5-12 dashboard metrics. R13's preflight leverage-cap
-implementation is already present; H5-11 is the fallback only if R13 were skipped.
+Reuse H5-01 domain types; bind H5-02 gate/recheck at dispatch, H5-03 reservation lifecycle and
+H5-04 reconciled durable accounts. H5-05 checks setting changes; H5-06 connects kill commands;
+H5-07 verifies protection and exchange liquidation after fills. H5-08 supplies durable risk
+storage/audit/outage recovery, preserving the later virtual-account durability amendment;
+H5-09 signed reads, H5-10 audited runtime limits/resume/LIVE authorization and H5-12 dashboard
+metrics remain explicit integration work. R13 already supplies the preflight leverage cap;
+H5-11 is only its fallback. This is a handoff, not Phase 5 or LIVE acceptance.
+
+Evidence index: `.cache/continuation-20261024/phase4-report-proposal/root-current-claims.json`.
+The user cancelled per-slice peer-review blocking (readme-answers, 2026-10-24); completed
+reviews remain saved, and one final batch review must cover the integrated delivery before
+merge. Plans, raw evidence and unsuccessful runs remain at their existing paths.

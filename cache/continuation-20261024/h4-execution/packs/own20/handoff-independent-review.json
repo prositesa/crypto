@@ -1,0 +1,632 @@
+{
+  "status": "CLOSED_STATIC_REVIEW_RUNTIME_EXECUTION_PENDING",
+  "issues": [],
+  "reviewer": "/root/handoff_audit independent of catalogue author /root/kr4_review",
+  "scope": "Exactly strict20 IDs only. Read-only source/oracle/fixture/legacy deltas. No project imports, tests, mutants, source/catalogue/followup/Git changes; only this new JSON written.",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "strict20_ids": [
+    "H4-OWN-01",
+    "H4-OWN-02",
+    "H4-OWN-03",
+    "H4-OWN-04",
+    "H4-OWN-05",
+    "H4-OWN-06",
+    "H4-OWN-07",
+    "H4-OWN-09",
+    "H4-OWN-10",
+    "H4-OWN-11",
+    "H4-OWN-12",
+    "H4-OWN-13",
+    "H4-OWN-14",
+    "H4-OWN-15",
+    "H4-OWN-16",
+    "H4-OWN-17",
+    "H4-OWN-21",
+    "H4-OWN-22",
+    "H4-OWN-23",
+    "H4-OWN-24"
+  ],
+  "reviewed_count": 20,
+  "per_row": [
+    {
+      "id": "H4-OWN-01",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "Held trade+working ADD only: deleting working loses evaluator POSITION_CONFLICT. Later safe CALC_FAILURE is distinct; no unsafe-approval claim.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-02",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "Held trade+reserved ADD only: deleting reserved loses evaluator POSITION_CONFLICT independently of working predicate.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-03",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._sole_pending",
+      "source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "Reserved-only attack; test first bypasses evaluator target gate and proves clean approval. Removing reservation requirement defeats caught CALC_FAILURE assertion BEFORE later whole-method bypass.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-04",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._sole_pending",
+      "source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[working]",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "Working-only attack; evaluator is bypassed first. _require(not working) is sole independent pending refusal; rejection/code assertions precede deliberate whole-verifier bypass.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-05",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "Held4 plus sole target working, no reservation. Removing positioned loses REPLACE_ENTRY target conflict; exact reason oracle distinguishes later independent safe refusal.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-06",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_Check._sole_pending",
+      "source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "Evaluator targets bypassed; sole target/no reservation/held4. Removing held-is-None removes remaining independent replacement refusal. CALC_FAILURE assertion comes before later complete bypass.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-07",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "working=(target,other), no held/reservation. Membership is true but exact tuple equality false; target reason-code oracle catches weakened cardinality.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-09",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_target_codes",
+      "source_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]",
+      "test_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+      "independent_causal_reasoning": "Sole target, no held, earlier replacement reserved. Removing reserved loses only evaluator pending-refusal predicate.",
+      "novelty": "H1 new same-key sole-pending ADD/REPLACE admission predicate. Distinct from old portfolio reservation exposure, one-bet aggregation and superseded-reservation lifecycle accounting.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-10",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Direct PoolCost q2 literal200.0000000102 changes to199.9999999802 by rational algebra; unmodified verifier oracle passes first, book-use assertion then fails.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-11",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Per-unit ceiling makes q3 cost300.00000006, so returned pool cap2 contradicts pinned3; independent q3==300/q4>300 controls stay intact.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-12",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Rounding exact fee again gives200.00000004 instead200.0000000102 at direct book-use assertion; unmodified independent oracle is not co-mutated.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-13",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "PoolCost.use",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Charging one fee instead of quantity2 gives200.0000000101 versus200.0000000102; direct exact-value assertion.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-14",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_cost_exact",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Using1e-8USD quantum instead of3e-8USD gives200.0000000002; native-index conversion differs from flooring mutation, with direct literal cost oracle.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-15",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_cost_exact",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Omitting index converts neither100/3BTC nor room currency correctly: pool cap by rational algebra becomes9 instead3. The test reads that cap directly, without engine rejection masking.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-16",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_room",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "q3 cash equals300 exactly. Strict < makes native bisection return2 instead3; oracle pins equality and next-step excess.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-17",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_room",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Correct lower3 becomes returned4; independent q4 oracle already proves cost>300, so max-quantity assertion is decisive; no timeout/loop witness.",
+      "novelty": "H2 new whole-order native cash cost/grid primitive. R4-O13/O14 maintenance/leveraged initial margin and old R9 pool-row omission/generic linear _room boundaries are different contract stages.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-21",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Independent verifier per-unit rounding yields300.00000006 at first q3==300 oracle assertion, while book remains unchanged; distinct executable consumer from OWN11.",
+      "novelty": "New independent full-quantity cash implementation, not old loss/funding/maintenance arithmetic; independent consumer paired with OWN11.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-22",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "test_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "independent_causal_reasoning": "Independent verifier rounds fee+margin into200.00000004 instead200.0000000102 at oracle assertion; distinct consumer from OWN12, no paired mutation.",
+      "novelty": "New independent full-quantity fee handling, distinct executable consumer paired with OWN12.",
+      "expected_primary_failure_kind": "CALL_ASSERTION",
+      "numeric_values_are_static_rational_inferences_not_executions": true,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-23",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]",
+      "test_sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+      "independent_causal_reasoning": "Unreduced originalFraction2/2 is forged outside raises. Removing gcd reducedness lets copying normalize to1 and valid cash math return: explicit DID NOT RAISE, not construction/import failure.",
+      "novelty": "Original collateral-Fraction reducedness before copying in newly exposed independent primitive; no old raw/local/delta payload targets this fence.",
+      "expected_primary_failure_kind": "DID_NOT_RAISE",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    },
+    {
+      "id": "H4-OWN-24",
+      "status": "STATIC_WITNESS_AND_NOVELTY_REVIEWED_RUNTIME_PENDING",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "approval_pool_requirement_usd",
+      "source_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "anchor_matches": 1,
+      "selector": "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]",
+      "test_sha256": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+      "independent_causal_reasoning": "Original numeratorTrue is forged outside raises. Without exact-int check, positivity/gcd and Fraction copying normalize it to index1. Complete remaining cash inputs yield DID NOT RAISE.",
+      "novelty": "Original collateral-Fraction exact-field type before copying; distinct from reducedness and old Decimal/context kernels.",
+      "expected_primary_failure_kind": "DID_NOT_RAISE",
+      "numeric_values_are_static_rational_inferences_not_executions": false,
+      "new_H4_kill_credit": 0
+    }
+  ],
+  "novelty_review": {
+    "legacy_raw_rows": 982,
+    "legacy_table_pins": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R0\\mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "rows": 17
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R1\\mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "rows": 16
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R2\\mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "rows": 16
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R3\\mutations.json",
+        "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+        "rows": 18
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "rows": 54
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R5\\mutations.json",
+        "sha256": "e470ef5e19a15f46f316ebdd52f49f98feb4fe095d61e2214e1119c2130a9518",
+        "rows": 24
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R6\\mutations.json",
+        "sha256": "292e4ca1bc2130ced9415b6cbe0cab54b21c333bd9402c73dabc4b1a08791caf",
+        "rows": 18
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+        "sha256": "c60820ffad68b7f407c57381435f69394f6454eb56b2ccc4e40fb99de405b6d3",
+        "rows": 16
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutations.json",
+        "sha256": "70a2aa628db4881138e59f39fddd194d7ae12feb07dfc819d88d079be6e2ea9b",
+        "rows": 18
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R8\\mutation-final\\mutations.json",
+        "sha256": "0158cf3669563601c80f27fd75140b3f2c3e5840e30050637359ba728d04f207",
+        "rows": 27
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+        "sha256": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+        "rows": 142
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0",
+        "rows": 58
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "rows": 468
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "rows": 22
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\mv-impl\\MV14\\mutations.json",
+        "sha256": "cffa80364f47d32e213db930a3bf3e82f4fc78e1ef95d46b4fec3550160bc0c4",
+        "rows": 8
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+        "sha256": "eab52916055ececb830f5cbfbb9d9782bc797f431addaa6fa414dc2e84e95818",
+        "rows": 52
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14c\\mutations-report.json",
+        "sha256": "4228c960de9a29ac975667572137286dec2959d7fd4838592b885aacc46c8187",
+        "rows": 8
+      }
+    ],
+    "exact_whitespace_normalized_full_local_or_delta_patch_collisions": [],
+    "semantic_duplicates_found": [],
+    "KR1_second20": "Compared preserved exact20 CASES: FX/basis/hourly funding/wallet/liquidation/context contracts differ from these pending-admission and new cash/originalFraction seams.",
+    "H3_seven": "Held-spec age/future/proxy/underlying/session-brake controls are different and retain old H3 credit only.",
+    "closest_relevant_legacy_rows": [
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json",
+        "row_index": 29,
+        "id": "R4-O13",
+        "path": "src/trader_domain/risk_money.py",
+        "scope": null,
+        "description": "own: inverse maintenance margin rounded down",
+        "delta_hunks": [
+          {
+            "old": "    return _exact_decimal(margin) if cs is None else _up(margin)",
+            "new": "    return _exact_decimal(margin) if cs is None else _snap(margin, MONEY_QUANTUM, ROUND_FLOOR)"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R4\\mutations.json",
+        "row_index": 30,
+        "id": "R4-O14",
+        "path": "src/trader_domain/risk_money.py",
+        "scope": null,
+        "description": "own: initial margin rounded down",
+        "delta_hunks": [
+          {
+            "old": "    return _up(notional / _leverage(leverage))",
+            "new": "    return _snap(notional / _leverage(leverage), MONEY_QUANTUM, ROUND_FLOOR)"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+        "row_index": 2,
+        "id": "R7-M07",
+        "path": "src/trader_domain/risk_book.py",
+        "scope": null,
+        "description": "reservations ignored",
+        "delta_hunks": [
+          {
+            "old": "        if item.reservation_id not in skip_reservations",
+            "new": "        if False"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+        "row_index": 8,
+        "id": "R7-O2",
+        "path": "src/trader_domain/risk_book.py",
+        "scope": null,
+        "description": "a missing pool treated as plenty of margin",
+        "delta_hunks": [
+          {
+            "old": "            _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available),",
+            "new": "            Fraction(10**9) if candidate.pool_available is None else Fraction(candidate.pool_available),"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R7\\mutations.json",
+        "row_index": 9,
+        "id": "R7-O3",
+        "path": "src/trader_domain/risk_book.py",
+        "scope": null,
+        "description": "an ADD and a new symbol counted the same (no +1 for a new symbol)",
+        "delta_hunks": [
+          {
+            "old": "    after = count if key in metrics.counted else count + 1",
+            "new": "    after = count"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+        "row_index": 12,
+        "id": "R9-M01-pool",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "scope": null,
+        "description": "Drop every pool headroom row",
+        "delta_hunks": [
+          {
+            "old": "",
+            "new": "            if cap.code is RiskCode.INSUFFICIENT_MARGIN:\n                continue"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+        "row_index": 101,
+        "id": "R9-M02-070",
+        "path": "src/trader_domain/risk_book.py",
+        "scope": null,
+        "description": "_room: change <= to < at source line 1307",
+        "delta_hunks": [
+          {
+            "old": "    if unit_use <= 0:",
+            "new": "    if unit_use < 0:"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutation-catalogue-linux.json",
+        "row_index": 102,
+        "id": "R9-M02-071",
+        "path": "src/trader_domain/risk_book.py",
+        "scope": null,
+        "description": "_room: change > to >= at source line 1310",
+        "delta_hunks": [
+          {
+            "old": "    count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
+            "new": "    count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room >= 0 else 0"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "row_index": 148,
+        "id": "RV-D-G8-reserved-pairs",
+        "path": "src/trader_domain/risk_ceilings.py",
+        "scope": null,
+        "description": "reviewer double site: reserved new pairs dropped from G8; also in src/trader_domain/risk_verify.py 'self.guard.open_count + len(own_new) + addition' -> 'self.guard.open_count + addition'",
+        "delta_hunks": [
+          {
+            "old": "    remaining = case.open_count_max - case.open_count - case.reserved_new_positions",
+            "new": "    remaining = case.open_count_max - case.open_count"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "row_index": 150,
+        "id": "RV-D-G9-reserved-risk",
+        "path": "src/trader_domain/risk_ceilings.py",
+        "scope": null,
+        "description": "reviewer double site: own undispatched reservations not subtracted from G9; also the matching '- reserved' removed in risk_verify._guard_headrooms",
+        "delta_hunks": [
+          {
+            "old": "        * factor\n        - Fraction(case.reserved_risk_usd),",
+            "new": "        * factor,"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "row_index": 278,
+        "id": "C8-NOT-EXCLUDED",
+        "path": "src/trader/risk/engine.py",
+        "scope": null,
+        "description": "the replacement is judged with the prior's own reservation still counted",
+        "delta_hunks": [
+          {
+            "old": "        kept = tuple(view for view in stored if view.reservation_id != under.superseded)",
+            "new": "        kept = stored"
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+        "row_index": 33,
+        "id": "RV-1",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "scope": null,
+        "description": "another venue's entries and reservations dropped from the one-bet rule (L0)",
+        "delta_hunks": [
+          {
+            "old": "    keys.update(row.key for account in inputs.accounts for row in account.working_entries)\n    keys.update(row.key for row in inputs.reservations)",
+            "new": ""
+          }
+        ]
+      },
+      {
+        "table": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+        "row_index": 34,
+        "id": "RV-2",
+        "path": "src/trader_domain/risk_verify.py",
+        "scope": null,
+        "description": "another venue's entries and reservations dropped from the one-bet rule (verifier)",
+        "delta_hunks": [
+          {
+            "old": "            held.update(\n                row.key for account in self.inputs.accounts for row in account.working_entries\n            )\n            held.update(row.key for row in self.inputs.reservations)",
+            "new": ""
+          }
+        ]
+      }
+    ],
+    "paired_E_V_consumers": "OWN11/21 andOWN12/22 must execute one-at-a-time; independent consumer mutations are distinct and must never be paired into one changed source."
+  },
+  "limits": [
+    "Static review establishes plausible named causal witnesses, not actual kills.",
+    "OWN01/02/05/07/09 can preserve safe verifier refusal; exact POSITION_CONFLICT admission contract is the witness, never claim unsafe approval.",
+    "OWN08 blocked andOWN18/19/20 conditional reserves excluded from strict20 review/count.",
+    "No arbitrary exception/error-only witness is substituted. Original Fraction forgeries happen before raises; selected unreduced/bool outcomes must be DID NOT RAISE.",
+    "Require fresh same-source GREEN selector baseline, primary call failure, exact origins, full restoration/inventory and independent runtime causal review before20new kills/phase acceptance."
+  ],
+  "pins_unchanged": {
+    "catalogue.json": "2aab716df6ddce0d876fc8e2de31a7f81aa76cee686bef8fac41c8b64fddc975",
+    "reviewer-followup.json": "f5e206af53e5a86d21696827efd06f5f22a3931cd6a8ad0ca4c689bfa955ec52",
+    "reviewer-followup-legacy-notes.json": "3a7eeb3f3135794c473a947e516617bee58b3e3557fdfbe64339f687a7f56b2a"
+  },
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "new_H4_kills": 0
+  },
+  "H4_complete": false
+}

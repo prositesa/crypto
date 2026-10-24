@@ -69,7 +69,12 @@ def analyze():
             if len(changes) == 1 and changes[0]["old"] and body.count(changes[0]["old"]) == 1:
                 options.append({"scope": scope, "old": changes[0]["old"], "new": changes[0]["new"], "method": "minimal_original_delta", "scope_first_line": node.lineno})
         # A nested scope may appear in its parent's source: select the smallest enclosing function.
-        if len(options) > 1 and len({x["old"] for x in options}) == 1:
+        positions = {
+            sum(len(line) for line in lines[:current_scopes[x["scope"]].lineno - 1])
+            + "".join(lines[current_scopes[x["scope"]].lineno - 1:current_scopes[x["scope"]].end_lineno]).index(x["old"])
+            for x in options
+        }
+        if len(options) > 1 and len(positions) == 1:
             sizes = {x["scope"]: current_scopes[x["scope"]].end_lineno - current_scopes[x["scope"]].lineno for x in options}
             minimum = min(sizes.values())
             smallest = [x for x in options if sizes[x["scope"]] == minimum]

@@ -1,5 +1,15 @@
 from pathlib import Path
 import json
+import sys
+
+if sys.argv[1:] == ['R10']:
+    pack = json.loads(Path('C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/h4-execution/packs/r10-reviewed/catalogue.json').read_bytes())
+    for item in pack['mutations']:
+        print(json.dumps({'id': item['id'], 'status': item['status'], 'path': item['path'],
+                          'scope': item['application']['scope'], 'old': item['application']['old'],
+                          'new': item['application']['new'], 'primary': item.get('primary_nodes', []),
+                          'disposition': item['disposition']}), flush=True)
+    raise SystemExit(0)
 
 root = Path('C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/h4-execution/packs/own20')
 catalogue = json.loads((root / 'catalogue-0431127.json').read_bytes())

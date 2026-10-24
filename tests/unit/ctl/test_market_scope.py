@@ -20,6 +20,7 @@ from tests.architecture.rules.scope import (
     apply_grants,
     scan_scope_law,
 )
+from tests.architecture.rules.scope_mv import MV_GRANTS
 from tests.architecture.rules.sources import Violation
 from trader.admin.ctl import (
     market,
@@ -55,6 +56,14 @@ MARKET_MODULES: Final = {
 PURE_MARKET_MODULES: Final = tuple(name for name in MARKET_MODULES if name != "market_real_wiring")
 FSTREAM_LITERAL: Final = "literal 'wss://fstream.binance.com'"
 DSTREAM_LITERAL: Final = "literal 'wss://dstream.binance.com'"
+BYBIT_SETTINGS: Final = "src/trader/adapters/bybit/settings.py"
+BYBIT_STREAM_LITERAL: Final = "literal 'wss://stream.bybit.com'"
+BYBIT_STREAM_GRANTS: Final = tuple(
+    grant
+    for grant in MV_GRANTS
+    if (grant.path, grant.rule, grant.detail)
+    == (BYBIT_SETTINGS, "SCOPE-URL", BYBIT_STREAM_LITERAL)
+)
 
 
 def source_of(name: str) -> str:
@@ -116,11 +125,18 @@ def findings_in_src() -> list[Violation]:
 
 
 def test_the_two_stream_hosts_are_written_once_each_and_in_one_file() -> None:
-    wss = [
-        (finding.path, finding.detail)
+    streams = [
+        finding
         for finding in findings_in_src()
         if "wss://" in finding.detail or "ws://" in finding.detail
     ]
+    assert len(BYBIT_STREAM_GRANTS) == 1
+    assert [
+        (finding.path, finding.detail)
+        for finding in streams
+        if BYBIT_STREAM_GRANTS[0].matches(finding)
+    ] == [(BYBIT_SETTINGS, BYBIT_STREAM_LITERAL)]
+    wss = [(finding.path, finding.detail) for finding in apply_grants(streams, BYBIT_STREAM_GRANTS)]
     assert sorted(wss) == [(ROOT_REAL_WIRING, DSTREAM_LITERAL), (ROOT_REAL_WIRING, FSTREAM_LITERAL)]
     text = source_of("market_real_wiring")
     assert text.count('"wss://fstream.binance.com"') == 1
@@ -128,13 +144,44 @@ def test_the_two_stream_hosts_are_written_once_each_and_in_one_file() -> None:
 
 
 def test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group() -> None:
-    for path in sorted(SRC_ROOT.rglob("*.py")):
-        if path.name == "market_real_wiring.py":
-            continue
-        body = path.read_text(encoding="utf-8")
-        for code_line in (line for line in body.splitlines() if not line.lstrip().startswith("#")):
-            assert '"wss://' not in code_line, path
-            assert "'wss://" not in code_line, path
+    other_streams = [
+        finding
+        for finding in findings_in_src()
+        if finding.path != ROOT_REAL_WIRING
+        and ("wss://" in finding.detail or "ws://" in finding.detail)
+    ]
+    assert apply_grants(other_streams, BYBIT_STREAM_GRANTS) == []
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        ROOT_REAL_WIRING,
+        "src/trader/admin/ctl/market_wiring.py",
+        "src/trader/adapters/bybit/market_client.py",
+        "src/trader/adapters/bybit/nested/settings.py",
+        "src/trader/adapters/okx/settings.py",
+    ],
+)
+def test_a_copy_of_the_bybit_stream_origin_outside_its_exact_grant_is_refused(label: str) -> None:
+    found = scan_scope_law(ast.parse('HOST = "wss://stream.bybit.com"\n'), label)
+    assert [finding.rule for finding in found] == ["SCOPE-URL"]
+    assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found
+
+
+@pytest.mark.parametrize(
+    "literal",
+    [
+        "wss://fstream.binance.com",
+        "wss://dstream.binance.com",
+        "wss://other.bybit.com",
+        "wss://stream.bybit.com/private",
+    ],
+)
+def test_another_stream_origin_in_bybit_settings_is_not_covered(literal: str) -> None:
+    found = scan_scope_law(ast.parse(f'HOST = "{literal}"\n'), BYBIT_SETTINGS)
+    assert [finding.rule for finding in found] == ["SCOPE-URL"]
+    assert apply_grants(found, PHASE_2_GRANTS + PHASE_3_GRANTS + MV_GRANTS) == found
 
 
 @pytest.mark.parametrize("literal", ["wss://fstream.binance.com", "wss://dstream.binance.com"])

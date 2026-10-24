@@ -131,3 +131,17 @@ book2helpers+independentverifier; completeKrakenentry NOT demonstrated. kr4_revi
 book/verify+2cash testfiles for minimal explicitrefusal; handoff_audit independentlyreviews;
 root owns git/HANDOFF/probes; mv14c_review auditsoldknown debts/monitors. NEXT fix+focusednative,
 draftcombinedPR thenONEcoherent unchangedfullgate. Follow HANDOFFlatest; no completedcampaignredo.
+
+
+2026-10-24 LATEST source1f9706a76 immutable1255pins inlinux-archives/P4-INTEGRATED, PR9DRAFT
+https://github.com/prositesa/crypto/pull/9, allPR4..8 parentspreserved; main75694d7unchanged.
+ConfirmedunsupportedKrakenpoolbudget repaired narrowly,3actualbaselineFAIL->7Windows+7nativeLinuxPASS,
+independentdiffCLOSED. BinanceandmodeledrowarithmeticASTexact, mergedmath11LinuxPASS causallyreused.
+ONEcombinedunchangedgatePID34204/exec95644, currentARMPID1008/exec73517,
+changedP5thorough10000PID41992/exec42632 RUNNING. OriginaloldR14thorough22320stillseparate,
+no restart/repeated36campaign. Process/log/resultJSONinP4-INTEGRATED; readterminalbeforedoinganything.
+Known5pytest/3collect/6mypy/115skip EXACTLYacceptedB1ledger owner/fingerprints,9sourcefilesunchanged,
+proofknown-linux-ledger/accepted-proof.json; no vaultfix/ledgerrelaxation. OldARM925source0525only.
+NEXT readcurrentgate/ARM/P5+oldthoroughresults/rawstats, repaironlynewfailed/affected, keepallRED/INFRA.
+Userconcern: oldphase2statuswasstale, somebranchduplicationrootcauseswerenowfixed; noETA/%invented.
+Allreviewersread-onlyuntilnewdisjointclaim; fullphaseacceptance remainsOPEN.

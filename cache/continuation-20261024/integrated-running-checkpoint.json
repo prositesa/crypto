@@ -1,0 +1,58 @@
+{
+  "head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+  "files": 1255,
+  "archive_sha256": "01c0412a73d5fdaff669f081d70bce84a08041c61519d48f564c682068952fcb",
+  "native7": {
+    "head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "10d797eec16fd2b0e73e5fde26ec3f6daaad02b8176f6f7fdce46f91e257efb9"
+  },
+  "processes": {
+    "gate": {
+      "pid": 34204,
+      "head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\scripts\\linux_gate.py",
+        "gate",
+        "--label",
+        "P4-INTEGRATED"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\gate-P4-INTEGRATED.log"
+    },
+    "arm64": {
+      "pid": 1008,
+      "head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\scripts\\linux_gate.py",
+        "arm64",
+        "--label",
+        "P4-INTEGRATED-ARM"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\arm64-P4-INTEGRATED-ARM.log"
+    },
+    "p5": {
+      "pid": 41992,
+      "head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\scripts\\linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "P4-INTEGRATED-P5-THOROUGH",
+        "--",
+        "--hypothesis-profile=thorough",
+        "--hypothesis-show-statistics",
+        "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+      ]
+    }
+  },
+  "main_merged": false
+}

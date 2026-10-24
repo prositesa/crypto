@@ -743,7 +743,43 @@ PHASE_5_PACKAGES = frozenset(
         "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
     }
 )  # fmt: skip
-PHASE_5_GRANTS: tuple[Grant, ...] = ()
+PHASE_5_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+)
 
 
 def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:

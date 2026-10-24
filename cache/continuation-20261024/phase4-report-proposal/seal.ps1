@@ -30,6 +30,7 @@ $evidence = @{
     public_check_original = Get-Pin '.cache/continuation-20261024/r12-public-smoke/runs/check/result.json'
     public_diagnostic = Get-Pin '.cache/continuation-20261024/r12-public-smoke/diagnostic/actual/result.json'
     historical_thorough3 = Get-Pin '.cache/continuation-20261024/linux-archives/R14-PROPERTY-DOMAINS/source/.cache/linux-gate/R14-PROPERTY-DOMAINS-THOROUGH3/run-0001/summary.json'
+    historical_thorough3_statistics = Get-Pin '.cache/continuation-20261024/linux-archives/R14-PROPERTY-DOMAINS/source/.cache/linux-gate/R14-PROPERTY-DOMAINS-THOROUGH3/run-0001/pytest-B.log'
     phase4_plan = Get-Pin '.cache/p4-design/PLAN.md'
     kr12_plan = Get-Pin '.cache/kr-design/PLAN.md'
 }
@@ -44,12 +45,12 @@ $claims = @(
     @{ id='r12_original299'; state='RETAINED_HISTORICAL_UNION'; distinct_passes=299; replaces_new_repair_proof=$false; evidence='Existing report/r12-check source-indexed union; never added again as fresh cases' },
     @{ id='r12_boundary_baseline'; state='ACTUAL_RED_RETAINED'; passed=2; assertion_failures=7; infrastructure_credit=0; head='4e6a59ac6'; evidence='r12_repair' },
     @{ id='r12_boundary_repair13'; state='PENDING_NATIVE'; expected_selected=13; actual_passed=$null; actual_failed=$null; actual_skipped=$null; head='709822d407da57fb85cb2c743109b6d99e068f94'; evidence=@('r12_source','r12_repair'); acceptance=$null },
-    @{ id='public_limits_actual'; state='ACTUAL_EXIT0'; evidence='public_limits'; network_weight_inferred=0; weight_zero_claim=$false; comment='Local limits route has no native network budget; not a check-weight measurement' },
+    @{ id='public_limits_actual'; state='ACTUAL_EXIT0'; evidence='public_limits'; network_weight_inferred=$null; network_budget_instantiated=$false; weight_zero_claim=$false; comment='Local limits route has no native network budget; not a check-weight measurement' },
     @{ id='public_check_original'; state='ACTUAL_EXIT4_NO_VERDICT'; evidence='public_check_original'; cause='ValueError remains original observation'; weight='UNKNOWN'; accepted_smoke=$false },
     @{ id='public_diagnostic'; state='SEPARATE_ACTUAL_MARKET_REST_ERROR'; evidence='public_diagnostic'; explains_original_value_error=$false; accepted_smoke=$false },
     @{ id='public_check_current'; state='PENDING_POST_REPAIR'; source_head=$null; actual_exit=$null; verdict=$null; native_budget_metric=$null; metric_scope=$null; cumulative_weight_lt40=$null; accepted_result=$null },
     @{ id='production_observations'; state='OPEN_GAPS'; missing=@('rolling 24h quote volume','last trade price','independent predicted/last-settled funding pair'); positive_fixtures_prove_production=$false },
-    @{ id='historical_property_evidence'; state='RETAINED_SOURCE_BOUNDED'; evidence='historical_thorough3'; current_all_property_10000_claim=$false; final_tree_impact='PENDING'; includes_new_kr12_properties=$false },
+    @{ id='historical_property_evidence'; state='RETAINED_SOURCE_BOUNDED'; evidence=@('historical_thorough3','historical_thorough3_statistics'); current_all_property_10000_claim=$false; final_tree_impact='PENDING'; includes_new_kr12_properties=$false },
     @{ id='final_v_gate1'; state='PENDING'; source_head=$null; result=$null; raw_sha256=$null },
     @{ id='final_v_gate2_same_tree'; state='PENDING'; source_head=$null; same_tree_as_gate1=$null; result=$null; raw_sha256=$null },
     @{ id='final_v_arm64'; state='PENDING_CURRENT_TREE'; source_head=$null; result=$null; evidence=$null },

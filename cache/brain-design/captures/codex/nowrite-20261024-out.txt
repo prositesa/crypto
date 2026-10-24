@@ -1,0 +1,113 @@
+=====BEGIN-VIEW case5-version.txt
+# codex_cli capture: case5-version
+purpose: version command (no model call)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T13:34:24Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited; TMPDIR=/tmp because this no-write variant creates no <run>/tmp):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 30 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex --version
+stdin: /dev/null
+exit: 0
+wall_s: 0.103
+peak_rss: VmHWM 800 kB (process timeout), /proc/<pid>/status of the whole process tree sampled every 0.1 s, 1 samples; tree VmRSS-sum peak 800 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 84152 kB (launcher itself 16684 kB); /usr/bin/time is not installed
+processes seen in the tree: timeout
+trader threads before/after (prlimit --nproc=512 counts them): 8 / 8
+===== stdout (18 bytes after redaction) =====
+codex-cli 0.162.1
+===== stderr (0 bytes after redaction) =====
+
+===== end =====
+redactions applied: none
+=====END-VIEW case5-version.txt
+=====BEGIN-B64 case5-version.txt
+IyBjb2RleF9jbGkgY2FwdHVyZTogY2FzZTUtdmVyc2lvbgpwdXJwb3NlOiB2ZXJzaW9uIGNvbW1hbmQgKG5vIG1vZGVsIGNhbGwpCmhvc3Q6IHRyYWRlci12cHMgcm91dGVyIGNvbnRhaW5lciwgTGludXggNS42LjMgYWFyY2g2NCwgdXNlciB0cmFkZXIKYmluYXJ5OiAvaG9tZS90cmFkZXIvLmxvY2FsL29wdC9jb2RleC0wLjE2Mi4xL2NvZGV4CnN0YXJ0ZWRfdXRjOiAyMDI2LTEwLTI0VDEzOjM0OjI0Wgpjd2Q6IC9ob21lL3RyYWRlci9haS1wcm9iZS9lbXB0eSAoZW50cmllcyBiZWZvcmU6IDAsIGFmdGVyOiAwKQplbnYgKHRoZSBQTEFOLm1kIDUuMiBhbGxvdy1saXN0LCBidWlsdCBmcm9tIGNvbnN0YW50czsgbm90aGluZyBpbmhlcml0ZWQ7IFRNUERJUj0vdG1wIGJlY2F1c2UgdGhpcyBuby13cml0ZSB2YXJpYW50IGNyZWF0ZXMgbm8gPHJ1bj4vdG1wKToKICBQQVRIPS9ob21lL3RyYWRlci8ubG9jYWwvb3B0L2NvZGV4LTAuMTYyLjE6L3Vzci9iaW46L2JpbgogIEhPTUU9L2hvbWUvdHJhZGVyCiAgTEFORz1DLlVURi04CiAgTENfQUxMPUMuVVRGLTgKICBUWj1VVEMKICBURVJNPWR1bWIKICBOT19DT0xPUj0xCiAgVE1QRElSPS90bXAKICBDT0RFWF9IT01FPS9ob21lL3RyYWRlci8uY29kZXgKY29tbWFuZCAoUG9wZW4gYXJndiwgc3RhcnRfbmV3X3Nlc3Npb249VHJ1ZSwgY2xvc2VfZmRzPVRydWU7IG91dGVyIHRpbWVvdXQgPSAvdXNyL2Jpbi90aW1lb3V0IC1rIDUpOgogIC91c3IvYmluL3RpbWVvdXQgLWsgNSAzMCAvdXNyL2Jpbi9zZXRwcml2IC0tcGRlYXRoc2lnIEtJTEwgLS1uby1uZXctcHJpdnMgLS0gL3Vzci9iaW4vcHJsaW1pdCAtLWNvcmU9MCAtLW5vZmlsZT0xMDI0IC0tbnByb2M9NTEyIC0tZnNpemU9NjcxMDg4NjQgLS0gL2hvbWUvdHJhZGVyLy5sb2NhbC9vcHQvY29kZXgtMC4xNjIuMS9jb2RleCAtLXZlcnNpb24Kc3RkaW46IC9kZXYvbnVsbApleGl0OiAwCndhbGxfczogMC4xMDMKcGVha19yc3M6IFZtSFdNIDgwMCBrQiAocHJvY2VzcyB0aW1lb3V0KSwgL3Byb2MvPHBpZD4vc3RhdHVzIG9mIHRoZSB3aG9sZSBwcm9jZXNzIHRyZWUgc2FtcGxlZCBldmVyeSAwLjEgcywgMSBzYW1wbGVzOyB0cmVlIFZtUlNTLXN1bSBwZWFrIDgwMCBrQjsgY3Jvc3MtY2hlY2sgZ2V0cnVzYWdlKFJVU0FHRV9DSElMRFJFTikucnVfbWF4cnNzIDg0MTUyIGtCIChsYXVuY2hlciBpdHNlbGYgMTY2ODQga0IpOyAvdXNyL2Jpbi90aW1lIGlzIG5vdCBpbnN0YWxsZWQKcHJvY2Vzc2VzIHNlZW4gaW4gdGhlIHRyZWU6IHRpbWVvdXQKdHJhZGVyIHRocmVhZHMgYmVmb3JlL2FmdGVyIChwcmxpbWl0IC0tbnByb2M9NTEyIGNvdW50cyB0aGVtKTogOCAvIDgKPT09PT0gc3Rkb3V0ICgxOCBieXRlcyBhZnRlciByZWRhY3Rpb24pID09PT09CmNvZGV4LWNsaSAwLjE2Mi4xCj09PT09IHN0ZGVyciAoMCBieXRlcyBhZnRlciByZWRhY3Rpb24pID09PT09Cgo9PT09PSBlbmQgPT09PT0KcmVkYWN0aW9ucyBhcHBsaWVkOiBub25lCg==
+=====END-B64 case5-version.txt
+=====BEGIN-VIEW case1-login-status.txt
+# codex_cli capture: case1-login-status
+purpose: status command, signed in (no model call)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T13:34:24Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited; TMPDIR=/tmp because this no-write variant creates no <run>/tmp):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 60 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex login status
+stdin: /dev/null
+exit: 0
+wall_s: 0.103
+peak_rss: VmHWM 800 kB (process timeout), /proc/<pid>/status of the whole process tree sampled every 0.1 s, 1 samples; tree VmRSS-sum peak 800 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 132352 kB (launcher itself 16684 kB); /usr/bin/time is not installed
+processes seen in the tree: timeout
+trader threads before/after (prlimit --nproc=512 counts them): 8 / 8
+===== stdout (0 bytes after redaction) =====
+
+===== stderr (24 bytes after redaction) =====
+Logged in using ChatGPT
+===== end =====
+redactions applied: none
+=====END-VIEW case1-login-status.txt
+=====BEGIN-B64 case1-login-status.txt
+IyBjb2RleF9jbGkgY2FwdHVyZTogY2FzZTEtbG9naW4tc3RhdHVzCnB1cnBvc2U6IHN0YXR1cyBjb21tYW5kLCBzaWduZWQgaW4gKG5vIG1vZGVsIGNhbGwpCmhvc3Q6IHRyYWRlci12cHMgcm91dGVyIGNvbnRhaW5lciwgTGludXggNS42LjMgYWFyY2g2NCwgdXNlciB0cmFkZXIKYmluYXJ5OiAvaG9tZS90cmFkZXIvLmxvY2FsL29wdC9jb2RleC0wLjE2Mi4xL2NvZGV4CnN0YXJ0ZWRfdXRjOiAyMDI2LTEwLTI0VDEzOjM0OjI0Wgpjd2Q6IC9ob21lL3RyYWRlci9haS1wcm9iZS9lbXB0eSAoZW50cmllcyBiZWZvcmU6IDAsIGFmdGVyOiAwKQplbnYgKHRoZSBQTEFOLm1kIDUuMiBhbGxvdy1saXN0LCBidWlsdCBmcm9tIGNvbnN0YW50czsgbm90aGluZyBpbmhlcml0ZWQ7IFRNUERJUj0vdG1wIGJlY2F1c2UgdGhpcyBuby13cml0ZSB2YXJpYW50IGNyZWF0ZXMgbm8gPHJ1bj4vdG1wKToKICBQQVRIPS9ob21lL3RyYWRlci8ubG9jYWwvb3B0L2NvZGV4LTAuMTYyLjE6L3Vzci9iaW46L2JpbgogIEhPTUU9L2hvbWUvdHJhZGVyCiAgTEFORz1DLlVURi04CiAgTENfQUxMPUMuVVRGLTgKICBUWj1VVEMKICBURVJNPWR1bWIKICBOT19DT0xPUj0xCiAgVE1QRElSPS90bXAKICBDT0RFWF9IT01FPS9ob21lL3RyYWRlci8uY29kZXgKY29tbWFuZCAoUG9wZW4gYXJndiwgc3RhcnRfbmV3X3Nlc3Npb249VHJ1ZSwgY2xvc2VfZmRzPVRydWU7IG91dGVyIHRpbWVvdXQgPSAvdXNyL2Jpbi90aW1lb3V0IC1rIDUpOgogIC91c3IvYmluL3RpbWVvdXQgLWsgNSA2MCAvdXNyL2Jpbi9zZXRwcml2IC0tcGRlYXRoc2lnIEtJTEwgLS1uby1uZXctcHJpdnMgLS0gL3Vzci9iaW4vcHJsaW1pdCAtLWNvcmU9MCAtLW5vZmlsZT0xMDI0IC0tbnByb2M9NTEyIC0tZnNpemU9NjcxMDg4NjQgLS0gL2hvbWUvdHJhZGVyLy5sb2NhbC9vcHQvY29kZXgtMC4xNjIuMS9jb2RleCBsb2dpbiBzdGF0dXMKc3RkaW46IC9kZXYvbnVsbApleGl0OiAwCndhbGxfczogMC4xMDMKcGVha19yc3M6IFZtSFdNIDgwMCBrQiAocHJvY2VzcyB0aW1lb3V0KSwgL3Byb2MvPHBpZD4vc3RhdHVzIG9mIHRoZSB3aG9sZSBwcm9jZXNzIHRyZWUgc2FtcGxlZCBldmVyeSAwLjEgcywgMSBzYW1wbGVzOyB0cmVlIFZtUlNTLXN1bSBwZWFrIDgwMCBrQjsgY3Jvc3MtY2hlY2sgZ2V0cnVzYWdlKFJVU0FHRV9DSElMRFJFTikucnVfbWF4cnNzIDEzMjM1MiBrQiAobGF1bmNoZXIgaXRzZWxmIDE2Njg0IGtCKTsgL3Vzci9iaW4vdGltZSBpcyBub3QgaW5zdGFsbGVkCnByb2Nlc3NlcyBzZWVuIGluIHRoZSB0cmVlOiB0aW1lb3V0CnRyYWRlciB0aHJlYWRzIGJlZm9yZS9hZnRlciAocHJsaW1pdCAtLW5wcm9jPTUxMiBjb3VudHMgdGhlbSk6IDggLyA4Cj09PT09IHN0ZG91dCAoMCBieXRlcyBhZnRlciByZWRhY3Rpb24pID09PT09Cgo9PT09PSBzdGRlcnIgKDI0IGJ5dGVzIGFmdGVyIHJlZGFjdGlvbikgPT09PT0KTG9nZ2VkIGluIHVzaW5nIENoYXRHUFQKPT09PT0gZW5kID09PT09CnJlZGFjdGlvbnMgYXBwbGllZDogbm9uZQo=
+=====END-B64 case1-login-status.txt
+=====BEGIN-VIEW case4-exec-invalid-flag.txt
+# codex_cli capture: case4-exec-invalid-flag
+purpose: production exec flag set plus one invalid flag --no-such-flag (rejected by the argument parser; no model call). The --output-schema and -o paths point to a run dir that is NOT created (no-write variant): the parser fails before any file is opened.
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T13:34:24Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited; TMPDIR=/tmp because this no-write variant creates no <run>/tmp):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 60 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex exec - --json --ephemeral --skip-git-repo-check --sandbox read-only -c features.shell_tool=false -c features.unified_exec=false -c web_search=disabled -c check_for_update_on_startup=false -m gpt-6-luna --output-schema /nonexistent-codex-capture-run/in/schema.json -o /nonexistent-codex-capture-run/out/last.json --no-such-flag
+stdin (piped from memory):
+  Reply with only a JSON object that has exactly two keys: "ok" with the boolean value true, and "n" with the integer 4821. Do not use any tool and do not read or write files. No other text.
+exit: 2
+wall_s: 0.103
+peak_rss: VmHWM 800 kB (process timeout), /proc/<pid>/status of the whole process tree sampled every 0.1 s, 1 samples; tree VmRSS-sum peak 800 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 132352 kB (launcher itself 16684 kB); /usr/bin/time is not installed
+processes seen in the tree: timeout
+trader threads before/after (prlimit --nproc=512 counts them): 8 / 8
+===== stdout (0 bytes after redaction) =====
+
+===== stderr (239 bytes after redaction) =====
+error: unexpected argument '--no-such-flag' found
+
+  tip: to pass '--no-such-flag' as a value, use '-- --no-such-flag'
+
+Usage: codex exec [OPTIONS] [PROMPT]
+       codex exec [OPTIONS] <COMMAND> [ARGS]
+
+For more information, try '--help'.
+===== end =====
+redactions applied: none
+=====END-VIEW case4-exec-invalid-flag.txt
+=====BEGIN-B64 case4-exec-invalid-flag.txt
+IyBjb2RleF9jbGkgY2FwdHVyZTogY2FzZTQtZXhlYy1pbnZhbGlkLWZsYWcKcHVycG9zZTogcHJvZHVjdGlvbiBleGVjIGZsYWcgc2V0IHBsdXMgb25lIGludmFsaWQgZmxhZyAtLW5vLXN1Y2gtZmxhZyAocmVqZWN0ZWQgYnkgdGhlIGFyZ3VtZW50IHBhcnNlcjsgbm8gbW9kZWwgY2FsbCkuIFRoZSAtLW91dHB1dC1zY2hlbWEgYW5kIC1vIHBhdGhzIHBvaW50IHRvIGEgcnVuIGRpciB0aGF0IGlzIE5PVCBjcmVhdGVkIChuby13cml0ZSB2YXJpYW50KTogdGhlIHBhcnNlciBmYWlscyBiZWZvcmUgYW55IGZpbGUgaXMgb3BlbmVkLgpob3N0OiB0cmFkZXItdnBzIHJvdXRlciBjb250YWluZXIsIExpbnV4IDUuNi4zIGFhcmNoNjQsIHVzZXIgdHJhZGVyCmJpbmFyeTogL2hvbWUvdHJhZGVyLy5sb2NhbC9vcHQvY29kZXgtMC4xNjIuMS9jb2RleApzdGFydGVkX3V0YzogMjAyNi0xMC0yNFQxMzozNDoyNFoKY3dkOiAvaG9tZS90cmFkZXIvYWktcHJvYmUvZW1wdHkgKGVudHJpZXMgYmVmb3JlOiAwLCBhZnRlcjogMCkKZW52ICh0aGUgUExBTi5tZCA1LjIgYWxsb3ctbGlzdCwgYnVpbHQgZnJvbSBjb25zdGFudHM7IG5vdGhpbmcgaW5oZXJpdGVkOyBUTVBESVI9L3RtcCBiZWNhdXNlIHRoaXMgbm8td3JpdGUgdmFyaWFudCBjcmVhdGVzIG5vIDxydW4+L3RtcCk6CiAgUEFUSD0vaG9tZS90cmFkZXIvLmxvY2FsL29wdC9jb2RleC0wLjE2Mi4xOi91c3IvYmluOi9iaW4KICBIT01FPS9ob21lL3RyYWRlcgogIExBTkc9Qy5VVEYtOAogIExDX0FMTD1DLlVURi04CiAgVFo9VVRDCiAgVEVSTT1kdW1iCiAgTk9fQ09MT1I9MQogIFRNUERJUj0vdG1wCiAgQ09ERVhfSE9NRT0vaG9tZS90cmFkZXIvLmNvZGV4CmNvbW1hbmQgKFBvcGVuIGFyZ3YsIHN0YXJ0X25ld19zZXNzaW9uPVRydWUsIGNsb3NlX2Zkcz1UcnVlOyBvdXRlciB0aW1lb3V0ID0gL3Vzci9iaW4vdGltZW91dCAtayA1KToKICAvdXNyL2Jpbi90aW1lb3V0IC1rIDUgNjAgL3Vzci9iaW4vc2V0cHJpdiAtLXBkZWF0aHNpZyBLSUxMIC0tbm8tbmV3LXByaXZzIC0tIC91c3IvYmluL3BybGltaXQgLS1jb3JlPTAgLS1ub2ZpbGU9MTAyNCAtLW5wcm9jPTUxMiAtLWZzaXplPTY3MTA4ODY0IC0tIC9ob21lL3RyYWRlci8ubG9jYWwvb3B0L2NvZGV4LTAuMTYyLjEvY29kZXggZXhlYyAtIC0tanNvbiAtLWVwaGVtZXJhbCAtLXNraXAtZ2l0LXJlcG8tY2hlY2sgLS1zYW5kYm94IHJlYWQtb25seSAtYyBmZWF0dXJlcy5zaGVsbF90b29sPWZhbHNlIC1jIGZlYXR1cmVzLnVuaWZpZWRfZXhlYz1mYWxzZSAtYyB3ZWJfc2VhcmNoPWRpc2FibGVkIC1jIGNoZWNrX2Zvcl91cGRhdGVfb25fc3RhcnR1cD1mYWxzZSAtbSBncHQtNi1sdW5hIC0tb3V0cHV0LXNjaGVtYSAvbm9uZXhpc3RlbnQtY29kZXgtY2FwdHVyZS1ydW4vaW4vc2NoZW1hLmpzb24gLW8gL25vbmV4aXN0ZW50LWNvZGV4LWNhcHR1cmUtcnVuL291dC9sYXN0Lmpzb24gLS1uby1zdWNoLWZsYWcKc3RkaW4gKHBpcGVkIGZyb20gbWVtb3J5KToKICBSZXBseSB3aXRoIG9ubHkgYSBKU09OIG9iamVjdCB0aGF0IGhhcyBleGFjdGx5IHR3byBrZXlzOiAib2siIHdpdGggdGhlIGJvb2xlYW4gdmFsdWUgdHJ1ZSwgYW5kICJuIiB3aXRoIHRoZSBpbnRlZ2VyIDQ4MjEuIERvIG5vdCB1c2UgYW55IHRvb2wgYW5kIGRvIG5vdCByZWFkIG9yIHdyaXRlIGZpbGVzLiBObyBvdGhlciB0ZXh0LgpleGl0OiAyCndhbGxfczogMC4xMDMKcGVha19yc3M6IFZtSFdNIDgwMCBrQiAocHJvY2VzcyB0aW1lb3V0KSwgL3Byb2MvPHBpZD4vc3RhdHVzIG9mIHRoZSB3aG9sZSBwcm9jZXNzIHRyZWUgc2FtcGxlZCBldmVyeSAwLjEgcywgMSBzYW1wbGVzOyB0cmVlIFZtUlNTLXN1bSBwZWFrIDgwMCBrQjsgY3Jvc3MtY2hlY2sgZ2V0cnVzYWdlKFJVU0FHRV9DSElMRFJFTikucnVfbWF4cnNzIDEzMjM1MiBrQiAobGF1bmNoZXIgaXRzZWxmIDE2Njg0IGtCKTsgL3Vzci9iaW4vdGltZSBpcyBub3QgaW5zdGFsbGVkCnByb2Nlc3NlcyBzZWVuIGluIHRoZSB0cmVlOiB0aW1lb3V0CnRyYWRlciB0aHJlYWRzIGJlZm9yZS9hZnRlciAocHJsaW1pdCAtLW5wcm9jPTUxMiBjb3VudHMgdGhlbSk6IDggLyA4Cj09PT09IHN0ZG91dCAoMCBieXRlcyBhZnRlciByZWRhY3Rpb24pID09PT09Cgo9PT09PSBzdGRlcnIgKDIzOSBieXRlcyBhZnRlciByZWRhY3Rpb24pID09PT09CmVycm9yOiB1bmV4cGVjdGVkIGFyZ3VtZW50ICctLW5vLXN1Y2gtZmxhZycgZm91bmQKCiAgdGlwOiB0byBwYXNzICctLW5vLXN1Y2gtZmxhZycgYXMgYSB2YWx1ZSwgdXNlICctLSAtLW5vLXN1Y2gtZmxhZycKClVzYWdlOiBjb2RleCBleGVjIFtPUFRJT05TXSBbUFJPTVBUXQogICAgICAgY29kZXggZXhlYyBbT1BUSU9OU10gPENPTU1BTkQ+IFtBUkdTXQoKRm9yIG1vcmUgaW5mb3JtYXRpb24sIHRyeSAnLS1oZWxwJy4KPT09PT0gZW5kID09PT09CnJlZGFjdGlvbnMgYXBwbGllZDogbm9uZQo=
+=====END-B64 case4-exec-invalid-flag.txt

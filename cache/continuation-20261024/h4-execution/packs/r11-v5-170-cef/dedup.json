@@ -1,0 +1,440 @@
+{
+  "status": "ROOT_EXACT_PAYLOAD_AND_NAMED_ORACLE_UNION_REVIEW",
+  "ready_original_rows": 180,
+  "selected_payload_trials": 170,
+  "new_unique_faults": 166,
+  "same_payload_alias_groups": [
+    {
+      "canonical": "H4-R11-P415-STORE-RELEASES",
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "88a41b2a5d9a8e7cbcd08995367b4671b0505ed0a24cea9128dcb1d40da0bf43"
+      ],
+      "aliases": [
+        {
+          "id": "H4-R11-P415-STORE-RELEASES",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "P415-STORE-RELEASES",
+            "row_index": 382,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-RELEASES-KEPT-TRIP",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "P415-STORE-RELEASES-KEPT-TRIP",
+            "row_index": 384,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-RELEASES-PHANTOM-RELEASE",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "P415-STORE-RELEASES-PHANTOM-RELEASE",
+            "row_index": 385,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-RELEASES-DOUBLE-RELEASE",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "P415-STORE-RELEASES-DOUBLE-RELEASE",
+            "row_index": 386,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    },
+    {
+      "canonical": "H4-R11-P415-STORE-ENGAGES",
+      "target_key": [
+        "src/trader/risk/memory_store.py",
+        "7890a9114c8a0f13c37a88b7e108b15a111b503e64112dcaec8bf10425a2733c"
+      ],
+      "aliases": [
+        {
+          "id": "H4-R11-P415-STORE-ENGAGES",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "P415-STORE-ENGAGES",
+            "row_index": 383,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-ENGAGES-ENGAGE-STANDING",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "P415-STORE-ENGAGES-ENGAGE-STANDING",
+            "row_index": 387,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage standing]"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage standing]"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-ENGAGES-ENGAGE-ABSENT",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "P415-STORE-ENGAGES-ENGAGE-ABSENT",
+            "row_index": 388,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage absent]"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage absent]"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    },
+    {
+      "canonical": "H4-R11-G1-M01",
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "736fd119afc2a70960ce7ad636b5530194b8e3f0661c4d6ee77e6f42cab71277"
+      ],
+      "aliases": [
+        {
+          "id": "H4-R11-G1-M01",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G1-M01",
+            "row_index": 399,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+            "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+            "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+          ]
+        },
+        {
+          "id": "H4-R11-G1-M01-E2E",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G1-M01-E2E",
+            "row_index": 442,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+          ],
+          "primary_nodes": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    },
+    {
+      "canonical": "H4-R11-G1-M13",
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617"
+      ],
+      "aliases": [
+        {
+          "id": "H4-R11-G1-M13",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G1-M13",
+            "row_index": 411,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        },
+        {
+          "id": "H4-R11-G1-M13-E2E",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G1-M13-E2E",
+            "row_index": 443,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ],
+          "primary_nodes": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    },
+    {
+      "canonical": "H4-R11-G1-M17",
+      "target_key": [
+        "src/trader/risk/paper_leverage.py",
+        "2cb91e6f4553d4adf4dffe9125c520e50a44bb159d0b2ddd386a62d03b958536"
+      ],
+      "aliases": [
+        {
+          "id": "H4-R11-G1-M17",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G1-M17",
+            "row_index": 420,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh",
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh",
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+          ]
+        },
+        {
+          "id": "H4-R11-G1-M17-WIRE",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G1-M17-WIRE",
+            "row_index": 447,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+          ],
+          "primary_nodes": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    },
+    {
+      "canonical": "H4-R11-G2-M08",
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "e334401530461841b5be7e61af6ae81d19dbdd8e900ba47ad01d8eb39d690b83"
+      ],
+      "aliases": [
+        {
+          "id": "H4-R11-G2-M08",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G2-M08",
+            "row_index": 435,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ],
+          "primary_nodes": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        },
+        {
+          "id": "H4-R11-G2-M08-E2E",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G2-M08-E2E",
+            "row_index": 445,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ],
+          "primary_nodes": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    },
+    {
+      "canonical": "H4-R11-G2-M11",
+      "target_key": [
+        "src/trader/admin/ctl/virtual_account.py",
+        "ba0fb0408a31bf825d0671964b095d2795679cb580fa0a4f1bad2a570a851ad6"
+      ],
+      "aliases": [
+        {
+          "id": "H4-R11-G2-M11",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G2-M11",
+            "row_index": 438,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ],
+          "primary_nodes": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        },
+        {
+          "id": "H4-R11-G2-M11-E2E",
+          "origin": {
+            "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+            "id": "G2-M11-E2E",
+            "row_index": 446,
+            "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+            "task": "R11"
+          },
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ],
+          "primary_nodes": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    }
+  ],
+  "pending_original_exact_witness_aliases_skipped": [],
+  "new_named_witness_extensions_zero_extra_credit": [
+    {
+      "id": "H4-R11-R8-M51",
+      "target_key": [
+        "src/trader_domain/risk_state.py",
+        "5336821a034fd1a2dee9719d1c254face8f24f173262e925331f56ed31b4f126"
+      ],
+      "prior": [
+        [
+          "R0-R8-169-CEF",
+          "R8.R8-M51"
+        ]
+      ],
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record",
+        "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]"
+      ],
+      "extra_distinct_credit": 0,
+      "reason": "Same full fault, but this original row names a different witness not previously executed under that fault; execute only those additional named witnesses."
+    },
+    {
+      "id": "H4-R11-R8-M54",
+      "target_key": [
+        "src/trader_domain/risk_state.py",
+        "92f781643e17cdddf871b76f7ae579c5565a4ad9b462e1998a8f8df2af6b6780"
+      ],
+      "prior": [
+        [
+          "R0-R8-169-CEF",
+          "R8.R8-M54"
+        ]
+      ],
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_resume_app.py::test_a_guard_source_trip_is_never_cleared_by_the_driver"
+      ],
+      "extra_distinct_credit": 0,
+      "reason": "Same full fault, but this original row names a different witness not previously executed under that fault; execute only those additional named witnesses."
+    },
+    {
+      "id": "H4-R11-AMD3-M3",
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "6db3ed77845fc612d957d8b31bba5f7e9634a61ee6b43966642173f1a98aa8ee"
+      ],
+      "prior": [
+        [
+          "R9-0431127",
+          "H4-R9-R9-M02-028"
+        ]
+      ],
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+      ],
+      "extra_distinct_credit": 0,
+      "reason": "Same full fault, but this original row names a different witness not previously executed under that fault; execute only those additional named witnesses."
+    },
+    {
+      "id": "H4-R11-AMD3-M15",
+      "target_key": [
+        "src/trader_domain/risk_evaluate.py",
+        "3da6194038807ad621077048bb26fce0c341d6b2eb59c04ef5fb9e7819223253"
+      ],
+      "prior": [
+        [
+          "R11-165-CEF",
+          "H4-R11-H5A-M2"
+        ]
+      ],
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+      ],
+      "extra_distinct_credit": 0,
+      "reason": "Same full fault, but this original row names a different witness not previously executed under that fault; execute only those additional named witnesses."
+    }
+  ],
+  "all_201_raw_frozen_rows_preserved": true,
+  "acceptance_complete": false
+}

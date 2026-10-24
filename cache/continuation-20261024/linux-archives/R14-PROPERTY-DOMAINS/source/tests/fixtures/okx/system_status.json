@@ -1,0 +1,30 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/system/status",
+  "params": {},
+  "captured_utc": "2026-10-15T23:08:22.064Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:21 GMT",
+   "Content-Type": "application/json;charset=UTF-8",
+   "Content-Length": "31",
+   "Connection": "close",
+   "CF-Ray": "a4b27c36fcd28702-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "HK"
+  },
+  "trimmed": false,
+  "note": "GET /api/v5/system/status keyless: code '0', data EMPTY (no maintenance scheduled).",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105702064,
+  "local_recv_ms": 1792105702734,
+  "rtt_ms": 669.3,
+  "original_body_bytes": 31,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"code":"0","data":[],"msg":""}
+}

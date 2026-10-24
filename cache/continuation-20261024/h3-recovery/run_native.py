@@ -20,7 +20,11 @@ def sha(path):
 
 if sys.argv[1] == '--pytest-child':
     sys.dont_write_bytecode = True
-    sys.path[:0] = [str(WT / 'src'), str(WT)]
+    overlay_raw = os.environ.get('H3_DOMAIN_OVERLAY')
+    overlay = Path(overlay_raw).resolve() if overlay_raw else None
+    if overlay is not None and not overlay.is_relative_to(EVIDENCE / 'mutations'):
+        raise RuntimeError('domain overlay must stay inside this task mutation cache')
+    sys.path[:0] = ([str(overlay / 'src')] if overlay is not None else []) + [str(WT / 'src'), str(WT)]
     import pytest
     class OriginProof:
         def pytest_collection_finish(self, session):
@@ -30,7 +34,8 @@ if sys.argv[1] == '--pytest-child':
                     raw = getattr(module, '__file__', None)
                     if raw is not None:
                         path = Path(raw).resolve()
-                        if not path.is_relative_to(WT):
+                        expected = overlay / 'src/trader_domain' if overlay is not None and name.split('.')[0] == 'trader_domain' else WT
+                        if not path.is_relative_to(expected):
                             raise RuntimeError('unexpected project import origin: ' + name + '=' + str(path))
                         origins[name] = {'path': str(path), 'sha256': sha(path)}
             Path(sys.argv[2]).write_text(json.dumps(origins, indent=2) + '\n', encoding='utf-8')

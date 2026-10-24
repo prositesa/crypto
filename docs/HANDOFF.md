@@ -167,6 +167,13 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: the user re-logged-in KIMI on the router to
+  his dedicated account ("Logged in to managed:kimi-code"); re-verified with a fixed-number
+  canary (`~/ai-probe/runs/kimi-fixed/`): exact echo, exit 0, no tool calls. The six-brain
+  install/connection record (.cache/brain-design/provider-status-20261024.md) is updated. If he
+  switches the other providers next, each gets the same one-call re-verification. Phase 6 codex
+  corpus work resumes next (S01/S02 now captured).
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: final coherent Phase4 source dddaf3b505 frozen; gates running.
   Delivery PR9 .claude/worktrees/codex-phase4-integration / codex/phase4-integration is CLEAN,
   dddaf3b50576d68acd9c160b73c90c92e42835b2 pushed. ImmutableP4-R12-FINAL1278 files,

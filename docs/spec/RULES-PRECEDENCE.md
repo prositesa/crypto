@@ -40,7 +40,7 @@ explicit LIVE authorization. Traceability distinguishes working code from future
 
 The user explicitly changed his own specification on 2026-10-15 (answers recorded in `readme-answers.md`, section "Linux VPS and added techniques, 2026-10-15"). Where these amendments and the master prompt differ, the amendment wins.
 
-| Master prompt text (where) | Amendment |
+| Original supplied master text (superseded where amended) | Binding amendment |
 |---|---|
 | "desktop application for Windows ... Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS" (M§1 preamble) | The program runs on **Linux only**, as an unattended service; the runtime host is the user's MikroTik CCR2116 (a container that works as a private VPS). The laptop is only the screen for development sessions; nothing of the product runs on or depends on Windows. Everything else in that paragraph stays: connection monitoring, crash recovery, automatic restart, exchange reconciliation, persistent state, safe recovery after a restart or an internet interruption |
 | "use Windows Credential Manager, DPAPI, encrypted local vault" (M§56) | The **encrypted local vault** option of the same sentence is used. Windows is dropped entirely (user, 2026-10-15: "I do not want Windows at all any more"): the Windows Credential Manager vault and every other Windows-only part are replaced by Linux ones, not kept beside them. The AI still never receives secrets; withdrawals stay disabled |

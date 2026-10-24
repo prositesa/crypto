@@ -12,6 +12,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-24; owners remain on the work board)
 
+- **Linux runtime primary docs corrected on review branch.** Exact2 MV-owned files
+  master-prompt.md/ARCHITECTURE.md applied after successfulsync53225 EXIT0 and independent
+  ROOT review (proposal5b750ee3/patchcaf4908a). All operative Windows OS/deployment/UI and7AR
+  clusters now point at routerLinux; originalbytes retainedGit/cache,33targetedreplacements.
+  RULES table now labels its quoted old master text explicitly superseded. Nofinancial/gate
+  requirement changed. Q-SI3-1/A3interimCOREvault remains binding, nofictionalkeylessclaim.
+  These edits are source-branch corrections, not a completed runtime migration or publication.
+  Secondary SECURITY/DEPLOYMENT/Glossary/pyproject text and actual WindowsVaultCLI/L6-L7
+  remain OPEN. NEXT claimsecondarydocs/exactsource paths after recoveredVaultABI, then
+  review/publishcurrentdocs and execute meaningfulLinux checks for realcode fixes.
+
 - **Linux vault authority correction:** Q-SI3-1/readme800-808 and existingSI3decisions179-199
   explicitly authorize the program's Linux vault/KeyManager untilSI9 plus the separateSB
   vault, sharedformatKAT/no crossimports. ROOT's initial broad duplication ban was corrected
@@ -89,7 +100,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | OPEN actualCLI WindowsVault/Win32 defect and7current ARCH clusters/originalmasterOS. CLAIMED MV ONLY docs/spec/master-prompt.md+docs/ARCHITECTURE.md after successful sync; ROOTGit/docs/metadata; KR4existingSI3recovery read-only; handoffsecondarydoc/CLI proposals read-only. No credential access or placeholder completion; honor authorizedA3temporarydual-vault/sharedKAT; exactsource claims follow recovery. |
+| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | Primary2docs corrected/reviewed oncodex/linux-runtime-reconciliation aftersync53225 EXIT0: master1b971976/ARCH404d6caf; oldquotesRULESlabelledsuperseded; originalsGit/cache. Secondarydocs+actualCLIWindowsVault/L6L7 remainOPEN. A3authorizedCORELinuxvaultuntilSI9/sharedKAT/noCrossImport. No deployment/fullmigration claim. |
 | KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only5c918ba6 actual6LinuxPASS/1291pins unchanged/rawda5b9e7a; original whole-gate6failures NOT REPRODUCED. Failure-only context did not fire; cause/product fix/fullgateGREEN NOT proved. OriginalRED/raw02377b77 retained. ROOT causal-diagnosis next; no extra replay. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | ACTIVE mv14c_review ONLY2claimed paths afterda812/successsync68147 EXIT0; proposal133fcb39. Eight strict frozen scoped projections, honest native nullable timestamps/receiverstamp. Source/static/freeze NEXT; no normalizer/runtime authority. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |

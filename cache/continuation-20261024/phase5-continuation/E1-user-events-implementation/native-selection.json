@@ -1,0 +1,173 @@
+{
+  "selectors": [
+    "tests/unit/execution/test_user_events.py"
+  ],
+  "static_expected_cases": 133,
+  "static_named_tests": 25,
+  "case_accounting": [
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_user_event_union_has_eight_real_discriminated_variants",
+      "param_dimensions": [
+        8
+      ],
+      "static_expected_cases": 8
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_every_event_field_is_required_closed_frozen_and_keyword_only",
+      "param_dimensions": [
+        8
+      ],
+      "static_expected_cases": 8
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_unknown_event_tag_never_becomes_an_order_or_success",
+      "param_dimensions": [
+        6
+      ],
+      "static_expected_cases": 6
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_documented_order_fields_keep_raw_execution_status_ids_and_distinct_times",
+      "param_dimensions": [
+        2
+      ],
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_unknown_native_states_survive_beside_their_raw_text",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_algo_child_absence_is_not_zero_execution_or_normal_store_adoption",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_funding_only_account_delta_never_flattens_omitted_positions_or_books_a_flow",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_changed_position_keeps_signed_native_values_and_unknown_fields",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_config_symbol_and_mode_are_independent_partial_facts",
+      "param_dimensions": [
+        3
+      ],
+      "static_expected_cases": 3
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_notifications_have_scope_and_observed_times_without_synthetic_financial_facts",
+      "param_dimensions": [
+        2
+      ],
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_trade_lite_is_a_hint_without_confirmed_fill_or_cumulative_order_state",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_stream_state_is_an_explicit_local_observation_without_exchange_time",
+      "param_dimensions": [
+        5
+      ],
+      "static_expected_cases": 5
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_local_stream_state_cannot_invent_a_native_time",
+      "param_dimensions": [
+        2
+      ],
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_stamps_refuse_coercion_and_negative_times",
+      "param_dimensions": [
+        4,
+        4
+      ],
+      "static_expected_cases": 16
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_nullable_native_stamp_is_required_and_never_copied_from_other_times",
+      "param_dimensions": [
+        2
+      ],
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_event_money_is_native_finite_decimal_without_coercion",
+      "param_dimensions": [
+        4,
+        6
+      ],
+      "static_expected_cases": 24
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_unsigned_order_facts_refuse_negative_values",
+      "param_dimensions": [
+        9
+      ],
+      "static_expected_cases": 9
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_native_flags_are_booleans_or_unknown_not_truthy_values",
+      "param_dimensions": [
+        4,
+        4
+      ],
+      "static_expected_cases": 16
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_normalized_identifiers_are_nonempty_native_strings",
+      "param_dimensions": [
+        4,
+        4
+      ],
+      "static_expected_cases": 16
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_instrument_event_cannot_cross_listing_scope",
+      "param_dimensions": [
+        3
+      ],
+      "static_expected_cases": 3
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_partial_account_and_config_rows_cannot_cross_their_parent_scope",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_partial_collections_are_immutable_tuples_without_list_coercion",
+      "param_dimensions": [
+        2
+      ],
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_events_detach_scope_instrument_and_nested_changed_rows",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_stream_close_information_is_detached_and_native_invariants_are_rechecked",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/execution/test_user_events.py::test_the_vocabulary_has_no_decoder_io_clock_or_state_application_stub",
+      "param_dimensions": [],
+      "static_expected_cases": 1
+    }
+  ],
+  "execution_policy": "ROOT checkpoint/archive first; unchanged run_pinned_linux.py, only this new unit module. Record actual native collection/results/origins/full-source pins. No earlier IDs94/models132/outcomes/property cohort replay.",
+  "hypothesis": "No property tests introduced here; no new thorough count claim.",
+  "executed": false
+}

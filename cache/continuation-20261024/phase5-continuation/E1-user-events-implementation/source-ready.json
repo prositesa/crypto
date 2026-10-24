@@ -1,0 +1,109 @@
+{
+  "status": "FROZEN_TWO_NEW_EVENT_PATHS_STATIC_PASS_FIRST_NATIVE_PENDING",
+  "owner": "/root/mv14c_review",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "claim": "da812693acaffc5bcca7988d0b088d1bc0fbd43c",
+  "release": "manual sync68147 EXIT0/up20/down0/conflicts0; canonical8a8fca15",
+  "preimages": {
+    "src/trader_domain/user_events.py": {
+      "existed": false,
+      "evidence": "Both Test-Path reads returned False immediately before source edits in release turn."
+    },
+    "tests/unit/execution/test_user_events.py": {
+      "existed": false,
+      "evidence": "Both Test-Path reads returned False immediately before source edits in release turn."
+    }
+  },
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-proposal\\ownership-abi-proposal.json",
+    "sha256": "133fcb397f1f358acd9c8fae01560cc5c1855c43076dd1648c7945db78c93f47"
+  },
+  "owned_pins": {
+    "src/trader_domain/user_events.py": {
+      "bytes": 9434,
+      "sha256": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3"
+    },
+    "tests/unit/execution/test_user_events.py": {
+      "bytes": 21092,
+      "sha256": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+    }
+  },
+  "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\source",
+  "direct_dependency_pins": {
+    "src/trader_domain/venue_models.py": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/stream_seam.py": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+  },
+  "public_record_classes_and_local_cause_enum": [
+    "EventStamp",
+    "AccountBalanceUpdate",
+    "AccountPositionUpdate",
+    "SymbolConfigUpdate",
+    "OrderEvent",
+    "AlgoEvent",
+    "AccountEvent",
+    "ConfigEvent",
+    "MarginCallEvent",
+    "TradeLiteHint",
+    "ListenKeyExpired",
+    "StreamStateCause",
+    "StreamState"
+  ],
+  "strict_eight_variants": [
+    "OrderEvent",
+    "AlgoEvent",
+    "AccountEvent",
+    "ConfigEvent",
+    "MarginCallEvent",
+    "TradeLiteHint",
+    "ListenKeyExpired",
+    "StreamState"
+  ],
+  "static": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\static-r2\\receipt.json",
+    "sha256": "fd9ee3bd467fa73f391d180f81bfdd7439268034ad7850d63dbda263b979860f",
+    "status": "STATIC_PASS",
+    "ruff": 0,
+    "format": 0,
+    "strict_mypy": 0,
+    "initial_static_failures_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\static-r1\\receipt.json"
+  },
+  "native_selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\native-selection.json",
+    "sha256": "9e85cabb7f1b4c59544d63a7832493c3124afa5f7c75902f2bbfe726484d0bf0",
+    "static_expected_cases": 133,
+    "actual_executions": 0
+  },
+  "implementation": [
+    "Required explicit native E/T nullable times and actual receiver stamps; no defaults, clock read or ordering invention.",
+    "Frozen/closed/strict discriminated eight-variant union. Existing enums/scalars/scope/keys reused; tuple partial updates preserve None versus empty and signed native amounts.",
+    "Raw declared fields and native InstrumentKey remain native input types; inherited revalidate_instances always and key/CloseInfo validators detach nested objects, without serializing keys through strict dataclass input.",
+    "Order normal store versus algo/child identifiers and own trade T remain distinct. Unknown enum plus raw text retained; provisional commission has no booking meaning.",
+    "Margin call/expiry are scoped notifications; TradeLiteHint has no cumulative/fill authority; local StreamState cannot carry native E/T or reconciliation state.",
+    "No normalize_event stub, Any field, raw frame/body, credential, backend, transport, reconciliation, journal or financial write."
+  ],
+  "native_evidence_and_definition_debt": [
+    "Documentation-shaped field vectors are not live captures. UM commission per-fill/cumulative interpretation remains F20a unverified; CM algo/TradeLite delivery not asserted.",
+    "Config ai.j decoding/requiredness and margin-call financial schema remain deferred to genuine normalizer/native evidence; no guessed detail fields.",
+    "VenueEvents port not edited by this owner; add a real def events()->AsyncIterator[UserEvent] only under its separate claim after this union is frozen.",
+    "Scope metadata integration: source.py regex inspection shows mandatory ListenKeyExpired/its kind literal will require precise type-only SCOPE-STREAM ownership and guard. No scanner run or grant added under this two-file claim."
+  ],
+  "scope_metadata_expected_unique_details_from_read_only_regex_source": [
+    "identifier ListenKeyExpired",
+    "literal 'ListenKeyExpired'",
+    "literal 'listenKeyExpired'"
+  ],
+  "actions": {
+    "tests": 0,
+    "native": 0,
+    "project_imports": 0,
+    "Git": 0,
+    "docs": 0,
+    "other_source_paths_edited": 0
+  },
+  "acceptance": false,
+  "exact_NEXT": "ROOT record current Now/row/summary and checkpoint these two pins; independently review source and run only the new module via immutable native archive once. Separately claim precise type-only scope metadata and actual VenueEvents iterator; E3 normalize/reconciliation/E9/full E1 remain explicit."
+}

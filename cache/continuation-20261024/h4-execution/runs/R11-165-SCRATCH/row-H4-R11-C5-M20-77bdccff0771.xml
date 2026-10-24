@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.828" timestamp="2026-10-24T08:56:55.800534+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_a_port_answering_another_instrument_or_venue_is_refused[account-another venue]" time="0.012"><failure message="Failed: DID NOT RAISE CollectorUnavailable">port = 'account', message = 'another venue'
+
+    @pytest.mark.parametrize(
+        ("port", "message"),
+        [
+            ("instrument", "another instrument"),
+            ("brackets", "another instrument"),
+            ("fees", "another instrument"),
+            ("funding", "another instrument"),
+            ("account", "another venue"),
+            ("operating", "another venue"),
+            ("activation", "another venue"),
+            ("authorization", "another venue"),
+        ],
+    )
+    def test_a_port_answering_another_instrument_or_venue_is_refused(port: str, message: str) -&gt; None:
+        """A port's answer must name what it was asked: a row of another instrument, or a fact of
+        another venue, is refused rather than filed under the asked key (the engine then answers
+        CALC_FAILURE), never silently dropped or kept."""
+        case, sources, consent = _foreign_entry(port)
+        repository = _repository(case)
+        guards = None
+        if case[0].book is RiskBook.LIVE:
+            live = StaticGuard(view=case[5].ceiling, snapshot=case[5].guard)
+            guards = GuardSources(live_ceilings=live, live_facts=live, live_leverage=_bounds(case))
+        collector = _collector(
+            repository, case, venues={BINANCE: sources}, guards=guards, authorization=consent
+        )
+&gt;       with pytest.raises(CollectorUnavailable, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:1298: Failed</failure></testcase></testsuite></testsuites>

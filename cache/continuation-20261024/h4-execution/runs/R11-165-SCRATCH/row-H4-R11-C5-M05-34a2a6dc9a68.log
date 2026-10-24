@@ -1,0 +1,44 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports _
+
+    def test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports() -> None:
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        sources = venue_sources_of(case[1], BINANCE, case[5].funding)
+        collector = _collector(repository, case, venues={BINANCE: sources})
+        packet = _collect(repository, collector, case[0])
+        candidate = case[0].instrument_key
+        keys = sorted({candidate, ETH, SOL, XRP})
+        quotes = sources.quotes
+        assert isinstance(quotes, FakeQuoteReader)
+>       assert quotes.asked == keys
+E       AssertionError: assert [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')]
+E         
+E         At index 1 diff: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT') != InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT')
+E         Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')
+E         
+E         Full diff:
+E           [
+E               InstrumentKey(
+E                   segment=<ContractVenue.USD_M: 'USD_M'>,
+E                   symbol='BTCUSDT',
+E         -     ),
+E         -     InstrumentKey(
+E         -         segment=<ContractVenue.USD_M: 'USD_M'>,
+E         -         symbol='ETHUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=<ContractVenue.USD_M: 'USD_M'>,
+E                   symbol='SOLUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=<ContractVenue.USD_M: 'USD_M'>,
+E                   symbol='XRPUSDT',
+E               ),
+E           ]
+
+tests/unit/risk/test_collector.py:643: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports
+1 failed in 2.58s

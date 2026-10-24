@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin",
+   "kind": "failed",
+   "fingerprint": "069335d10301e34e2b1d53889e96a0f18876d47a0299990a252831a588ec3102",
+   "lines": [
+    "E       assert 3 == 2",
+    "E        +  where 3 = FixedClock(readings=(1791619201000000000, 1791619201001000000), reads=3).reads"
+   ]
+  }
+ ],
+ "skips": {}
+}

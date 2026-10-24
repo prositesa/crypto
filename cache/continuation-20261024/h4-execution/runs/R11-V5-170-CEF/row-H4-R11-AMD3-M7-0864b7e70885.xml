@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="18" time="6.887" timestamp="2026-10-24T08:56:03.573860+00:00" hostname="2e444fdc5106"><properties><property name="hypothesis-statistics-tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved" value="dGVzdHMvdW5pdC9yaXNrL3Rlc3RfZW5naW5lX2dhdGVfcHJvcGVydGllcy5weTo6dGVzdF9hbWQzX25vX2FpX2VudHJ5X3dpdGhvdXRfYV92YWxpZF9yZWdpc3RlcmVkX2F1dGhvcml0eV9pc19ldmVyX2FwcHJvdmVkOgoKICAtIGR1cmluZyBnZW5lcmF0ZSBwaGFzZSAoMS4yOSBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiA1MC0yMjEgbXMsIG9mIHdoaWNoIH4gMC0xNCBtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gOSBwYXNzaW5nLCAxIGZhaWxpbmcsIGFuZCAwIGludmFsaWQgdGVzdCBjYXNlcwogICAgLSBGb3VuZCAxIGRpc3RpbmN0IGVycm9yIGluIHRoaXMgcGhhc2UKICAgIC0gRXZlbnRzOgogICAgICAqIDMwLjAwJSwgbWFsZm9ybWVkCiAgICAgICogMjAuMDAlLCBtaXNzaW5nCiAgICAgICogMjAuMDAlLCB1bnJlZ2lzdGVyZWQ6IG90aGVyIGlkcyBvbmx5CiAgICAgICogMTAuMDAlLCBsYWIgYXNzdW1lZAogICAgICAqIDEwLjAwJSwgdW5yZWdpc3RlcmVkOiBhbm90aGVyIGlkCiAgICAgICogMTAuMDAlLCB1bnJlZ2lzdGVyZWQ6IGFub3RoZXIga2luZAoKICAtIGR1cmluZyBzaHJpbmsgcGhhc2UgKDMuOTUgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gMi0yMDQgbXMsIG9mIHdoaWNoIH4gMC0zIG1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAxNyBwYXNzaW5nLCA1IGZhaWxpbmcsIGFuZCA0IGludmFsaWQgdGVzdCBjYXNlcwogICAgLSBUcmllZCAyNiBzaHJpbmtzIG9mIHdoaWNoIDQgd2VyZSBzdWNjZXNzZnVsCgogIC0gU3RvcHBlZCBiZWNhdXNlIG5vdGhpbmcgbGVmdCB0byBkbw==" /></properties><testcase classname="tests.unit.risk.test_engine_gate_properties" name="test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved" time="5.396"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )&#10;Failing test case: test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(&#10;    entry=FlawedEntry(action='ENTER',&#10;     side=&lt;PositionDirection.LONG: 'LONG'&gt;,&#10;     book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;     kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;,&#10;     flaw=(lambda item: Flaw('unregistered: another kind', row=(('kind', item),)))(&#10;         &lt;AuthorityKind.ARMING: 'ARMING'&gt;,&#10;     )),&#10;)&#10;Explanation:&#10;    These lines were always and only run by failing test cases:&#10;        /work/src/trader_domain/risk_verify.py:158&#10;&#10;You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEECQQBBAEEAQQJBAEEA') as a decorator on your test function">@given(entry=flawed_entries())
+&gt;   def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+                   ^^^
+        entry: FlawedEntry,
+    ) -&gt; None:
+
+tests/unit/risk/test_engine_gate_properties.py:795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entry = FlawedEntry(action='ENTER', side=&lt;PositionDirection.LONG: 'LONG'&gt;, book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, kind=&lt;Authori...nother kind', intent=(), row=(('kind', &lt;AuthorityKind.ARMING: 'ARMING'&gt;),), keys=None, margin_ns=None, guard_age_ns=0))
+
+    @given(entry=flawed_entries())
+    def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+        entry: FlawedEntry,
+    ) -&gt; None:
+        """AMENDMENT 3 with AMD8 M2: an AI ENTER_LONG, ENTER_SHORT, ADD, REPLACE_ENTRY or widening
+        MOVE_PROTECTION on any book is REJECTED with exactly RISK.NO_BRAIN_AUTHORITY when its
+        authority is missing, malformed, absent from registered_authorities, expired (now, whatever
+        the age of the fresh guard facts, at or after valid_until minus the margin), out of scope or
+        registered for another scope (wider or narrower), or the lab's assumption on PAPER or LIVE. The
+        control with a valid registered authority is approved, and the user's own order (MANUAL, no
+        authority) over the same flawed registry and margin is exempt."""
+        event(entry.flaw.condition)
+        control = ai_entry(entry.action, entry.side, entry.book, entry.kind)
+        approved = decide(*control)
+        assert approved.verdict.decision in APPROVALS, approved.verdict.reason_codes
+        assert (approved.approval or approved.protection_approval) is not None
+        case = flawed(control, entry.flaw)
+        intent = case[0]
+        if entry.flaw.condition == "malformed":
+            assert intent.authority_ref is not None
+            assert not (
+                intent.authority_ref.startswith(PREFIX[entry.kind])
+                and WELL_FORMED.fullmatch(intent.authority_ref) is not None
+            )
+        answer = decide(*case)
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+E       Failing test case: test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+E           entry=FlawedEntry(action='ENTER',
+E            side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+E            book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E            kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;,
+E            flaw=(lambda item: Flaw('unregistered: another kind', row=(('kind', item),)))(
+E                &lt;AuthorityKind.ARMING: 'ARMING'&gt;,
+E            )),
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /work/src/trader_domain/risk_verify.py:158
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEECQQBBAEEAQQJBAEEA') as a decorator on your test function
+
+tests/unit/risk/test_engine_gate_properties.py:821: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[side outside]" time="0.037" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[symbol outside]" time="0.037" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[cluster without it]" time="0.038" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[excluded]" time="0.041" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[family outside]" time="0.035" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[venue excluded]" time="0.063" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered symbols differ]" time="0.063" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered families differ]" time="0.064" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered exclusions differ]" time="0.060" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered sides differ]" time="0.062" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered as an arming]" time="0.053"><failure message="AssertionError: assert {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}} == {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}}&#10;  &#10;  Common items:&#10;  {'approved_notional_fraction': None,&#10;   'approved_notional_usd': None,&#10;   'approved_quantity': None,&#10;   'binding_constraint': None,&#10;   'binding_scope': None,&#10;   'book': 'PAPER',&#10;   'cvar_contribution_fraction': None,&#10;   'decision': 'REJECTED',&#10;   'dry_run': False,&#10;   'effect': 'RISK_INCREASING',&#10;   'effective_leverage': None,&#10;   'engine_version': 'p4-r10',&#10;   'gates': {'codes': [],&#10;             'notes': ['guard facts: PAPER',&#10;                       'guard facts: PAPER (sbox unavailable)',&#10;                       'market integrity: INACTIVE (explicit HUMAN policy)']},&#10;   'limit_set_status': 'REGISTRY_DEFAULT',&#10;   'liq_distance_fraction': None,&#10;   'liq_price_estimate': None,&#10;   'liq_required_fraction': None,&#10;   'margin_asset': None,&#10;   'margin_type': None,&#10;   'max_loss_fraction': None,&#10;   'reservation_id': None,&#10;   'risk_reward_net': None,&#10;   'utilization': [],&#10;   'valid_until_utc_ns': None,&#10;   'venue': 'USD_M',&#10;   'worst_case_loss_r': None}&#10;  Differing items:&#10;  {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']}&#10;  &#10;  Full diff:&#10;    {&#10;        'book': 'PAPER',&#10;        'venue': 'USD_M',&#10;        'effect': 'RISK_INCREASING',&#10;        'decision': 'REJECTED',&#10;        'reason_codes': [&#10;  -         'RISK.NO_BRAIN_AUTHORITY',&#10;  +         'RISK.CALC_FAILURE',&#10;        ],&#10;        'binding_constraint': None,&#10;        'approved_quantity': None,&#10;        'approved_notional_usd': None,&#10;        'approved_notional_fraction': None,&#10;        'effective_leverage': None,&#10;        'margin_type': None,&#10;        'margin_asset': None,&#10;        'max_loss_fraction': None,&#10;        'worst_case_loss_r': None,&#10;        'risk_reward_net': None,&#10;        'liq_price_estimate': None,&#10;        'liq_distance_fraction': None,&#10;        'liq_required_fraction': None,&#10;        'cvar_contribution_fraction': None,&#10;        'utilization': [],&#10;        'limit_set_status': 'REGISTRY_DEFAULT',&#10;        'valid_until_utc_ns': None,&#10;        'engine_version': 'p4-r10',&#10;        'dry_run': False,&#10;        'reservation_id': None,&#10;        'binding_scope': None,&#10;        'gates': {&#10;            'codes': [],&#10;            'notes': [&#10;                'guard facts: PAPER',&#10;                'guard facts: PAPER (sbox unavailable)',&#10;                'market integrity: INACTIVE (explicit HUMAN policy)',&#10;            ],&#10;        },&#10;    }">part = 'registered as an arming'
+
+    @pytest.mark.parametrize("part", SCOPE_PARTS)
+    def test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover(part: str) -&gt; None:
+        """AMENDMENT 3 and AMD8 M2: the symbol, side, family and venue must be inside the scope, and
+        the scope, side and kind must be the registered ones. Each part alone gives the golden
+        refusal; when the part is in the registered row, the same scope registered as written
+        approves."""
+        scope, row = SCOPE_PARTS[part]
+        case = _authority_case(NOW_UTC_NS + HOUR_NS, scope=scope, row=row)
+&gt;       _assert_refused(case, decide(*case))
+
+tests/unit/risk/test_engine_mutation_guards.py:687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.AI: 'AI'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+
+    def _assert_refused(case: FamilyCase, answer: GateAnswer) -&gt; None:
+        """``answer`` is exactly the golden refusal. Its identity and snapshot hashes are those of the
+        same entry approved under a registered authority valid for another hour."""
+        control = decide(*_authority_case(NOW_UTC_NS + HOUR_NS))
+        assert control.approval is not None
+        dump = answer.verdict.model_dump(mode="json")
+        approved = control.verdict.model_dump(mode="json")
+        snapshot = {name: dump.pop(name) for name in SNAPSHOT}
+        assert snapshot == {name: approved[name] for name in SNAPSHOT}
+        assert dump.pop("policy_hash") == case[5].policy_hash
+&gt;       assert dump == NO_AUTHORITY_VERDICT
+E       AssertionError: assert {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}} == {'book': 'PAPER', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.NO_BRAIN_AUTHORITY'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_status': 'REGISTRY_DEFAULT', 'valid_until_utc_ns': None, 'engine_version': 'p4-r10', 'dry_run': False, 'reservation_id': None, 'binding_scope': None, 'gates': {'codes': [], 'notes': ['guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}}
+E         
+E         Common items:
+E         {'approved_notional_fraction': None,
+E          'approved_notional_usd': None,
+E          'approved_quantity': None,
+E          'binding_constraint': None,
+E          'binding_scope': None,
+E          'book': 'PAPER',
+E          'cvar_contribution_fraction': None,
+E          'decision': 'REJECTED',
+E          'dry_run': False,
+E          'effect': 'RISK_INCREASING',
+E          'effective_leverage': None,
+E          'engine_version': 'p4-r10',
+E          'gates': {'codes': [],
+E                    'notes': ['guard facts: PAPER',
+E                              'guard facts: PAPER (sbox unavailable)',
+E                              'market integrity: INACTIVE (explicit HUMAN policy)']},
+E          'limit_set_status': 'REGISTRY_DEFAULT',
+E          'liq_distance_fraction': None,
+E          'liq_price_estimate': None,
+E          'liq_required_fraction': None,
+E          'margin_asset': None,
+E          'margin_type': None,
+E          'max_loss_fraction': None,
+E          'reservation_id': None,
+E          'risk_reward_net': None,
+E          'utilization': [],
+E          'valid_until_utc_ns': None,
+E          'venue': 'USD_M',
+E          'worst_case_loss_r': None}
+E         Differing items:
+E         {'reason_codes': ['RISK.CALC_FAILURE']} != {'reason_codes': ['RISK.NO_BRAIN_AUTHORITY']}
+E         
+E         Full diff:
+E           {
+E               'book': 'PAPER',
+E               'venue': 'USD_M',
+E               'effect': 'RISK_INCREASING',
+E               'decision': 'REJECTED',
+E               'reason_codes': [
+E         -         'RISK.NO_BRAIN_AUTHORITY',
+E         +         'RISK.CALC_FAILURE',
+E               ],
+E               'binding_constraint': None,
+E               'approved_quantity': None,
+E               'approved_notional_usd': None,
+E               'approved_notional_fraction': None,
+E               'effective_leverage': None,
+E               'margin_type': None,
+E               'margin_asset': None,
+E               'max_loss_fraction': None,
+E               'worst_case_loss_r': None,
+E               'risk_reward_net': None,
+E               'liq_price_estimate': None,
+E               'liq_distance_fraction': None,
+E               'liq_required_fraction': None,
+E               'cvar_contribution_fraction': None,
+E               'utilization': [],
+E               'limit_set_status': 'REGISTRY_DEFAULT',
+E               'valid_until_utc_ns': None,
+E               'engine_version': 'p4-r10',
+E               'dry_run': False,
+E               'reservation_id': None,
+E               'binding_scope': None,
+E               'gates': {
+E                   'codes': [],
+E                   'notes': [
+E                       'guard facts: PAPER',
+E                       'guard facts: PAPER (sbox unavailable)',
+E                       'market integrity: INACTIVE (explicit HUMAN policy)',
+E                   ],
+E               },
+E           }
+
+tests/unit/risk/test_engine_mutation_guards.py:557: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent symbols wider]" time="0.061" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent cluster wider]" time="0.062" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[registered symbols empty]" time="0.063" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent families wider]" time="0.061" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent excludes more]" time="0.060" /><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover[intent sides wider]" time="0.060" /></testsuite></testsuites>

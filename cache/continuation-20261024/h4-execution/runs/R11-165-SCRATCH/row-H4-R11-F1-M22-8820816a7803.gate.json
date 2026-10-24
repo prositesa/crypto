@@ -1,0 +1,55 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.49999999-False]",
+   "kind": "failed",
+   "fingerprint": "4aac948c607bf90e5971ed29bb36fe3827ff157707abbf144422f0ba5e79a6b2",
+   "lines": [
+    "E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'",
+    "E",
+    "E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance",
+    "E         + full original cash holds plus new opening cost exceed raw available balance"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1000.5-False]",
+   "kind": "failed",
+   "fingerprint": "4aac948c607bf90e5971ed29bb36fe3827ff157707abbf144422f0ba5e79a6b2",
+   "lines": [
+    "E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'",
+    "E",
+    "E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance",
+    "E         + full original cash holds plus new opening cost exceed raw available balance"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold",
+   "kind": "failed",
+   "fingerprint": "4aac948c607bf90e5971ed29bb36fe3827ff157707abbf144422f0ba5e79a6b2",
+   "lines": [
+    "E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'",
+    "E",
+    "E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance",
+    "E         + full original cash holds plus new opening cost exceed raw available balance"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.74999999-False]",
+   "kind": "failed",
+   "fingerprint": "4aac948c607bf90e5971ed29bb36fe3827ff157707abbf144422f0ba5e79a6b2",
+   "lines": [
+    "E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'",
+    "E",
+    "E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance",
+    "E         + full original cash holds plus new opening cost exceed raw available balance"
+   ]
+  }
+ ],
+ "skips": {}
+}

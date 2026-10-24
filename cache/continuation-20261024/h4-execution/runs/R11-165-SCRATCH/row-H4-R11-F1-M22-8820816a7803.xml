@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="6" time="32.805" timestamp="2026-10-24T08:56:04.800124+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]" time="4.296" /><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.49999999-False]" time="3.792"><failure message="AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'&#10;  &#10;  - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance&#10;  + full original cash holds plus new opening cost exceed raw available balance">available = '1005.49999999', binds = False
+
+    @pytest.mark.parametrize(
+        ("available", "binds"), [("1005.5", True), ("1005.49999999", False), ("1000.5", False)]
+    )
+    def test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary(
+        available: str, *, binds: bool
+    ) -&gt; None:
+        """The mark fell below the held long's price (99 &lt; 100): its cash rises to 505.25.
+    
+        On ONE read, 1000.5 holds both entries exactly (500.25 + 500.25). On the later
+        read the re-derived hold alone refuses the same new entry.
+        """
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        case = _reread(case, price=D(99), available=D(available))
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.native_amount == D("500.25")
+        assert rederived_native_amount(first.requirement, new) == D("505.25")
+        stored = _snapshot(repo).cash_holds
+        before = repo._root
+        result = repo.commit(unit)
+        if binds:
+            assert isinstance(result, Committed)
+            cash = result.receipt.cash
+            assert cash is not None
+            assert cash.held_native == Fraction(2021, 4)
+            assert cash.total_native == Fraction(D(available)) == Fraction(2011, 2)
+            assert cash.prior_holds == (replace(stored[0], native_amount=D("505.25")),)
+            _exact(cash)
+            # The stored hold itself is never rewritten by a later read.
+            assert _snapshot(repo).cash_holds[:1] == stored
+            assert stored[0].native_amount == D("500.25")
+            return
+        assert isinstance(result, CashBudgetRejected)
+        assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+&gt;       assert result.detail == _SHORT
+E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'
+E         
+E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance
+E         + full original cash holds plus new opening cost exceed raw available balance
+
+tests/unit/risk/test_cash_memory.py:369: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1000.5-False]" time="4.100"><failure message="AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'&#10;  &#10;  - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance&#10;  + full original cash holds plus new opening cost exceed raw available balance">available = '1000.5', binds = False
+
+    @pytest.mark.parametrize(
+        ("available", "binds"), [("1005.5", True), ("1005.49999999", False), ("1000.5", False)]
+    )
+    def test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary(
+        available: str, *, binds: bool
+    ) -&gt; None:
+        """The mark fell below the held long's price (99 &lt; 100): its cash rises to 505.25.
+    
+        On ONE read, 1000.5 holds both entries exactly (500.25 + 500.25). On the later
+        read the re-derived hold alone refuses the same new entry.
+        """
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        case = _reread(case, price=D(99), available=D(available))
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.native_amount == D("500.25")
+        assert rederived_native_amount(first.requirement, new) == D("505.25")
+        stored = _snapshot(repo).cash_holds
+        before = repo._root
+        result = repo.commit(unit)
+        if binds:
+            assert isinstance(result, Committed)
+            cash = result.receipt.cash
+            assert cash is not None
+            assert cash.held_native == Fraction(2021, 4)
+            assert cash.total_native == Fraction(D(available)) == Fraction(2011, 2)
+            assert cash.prior_holds == (replace(stored[0], native_amount=D("505.25")),)
+            _exact(cash)
+            # The stored hold itself is never rewritten by a later read.
+            assert _snapshot(repo).cash_holds[:1] == stored
+            assert stored[0].native_amount == D("500.25")
+            return
+        assert isinstance(result, CashBudgetRejected)
+        assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+&gt;       assert result.detail == _SHORT
+E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'
+E         
+E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance
+E         + full original cash holds plus new opening cost exceed raw available balance
+
+tests/unit/risk/test_cash_memory.py:369: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_later_read_never_lowers_a_retained_hold" time="4.052"><failure message="AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'&#10;  &#10;  - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance&#10;  + full original cash holds plus new opening cost exceed raw available balance">def test_a_later_read_never_lowers_a_retained_hold() -&gt; None:
+        """Cheaper at the later read (BTC fee 0: 500), the hold still charges its original 500.25."""
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        case = _reread(case, taker=D(0), available=D("1000.25"))
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        lower = rederived_native_amount(first.requirement, new)
+        assert lower == D(500) &lt; first.requirement.native_amount
+        # With the lower amount the entry would fit exactly; with the original it does not.
+        assert Fraction(lower) + Fraction(new.native_amount) == Fraction(D("1000.25"))
+        before = repo._root
+        result = repo.commit(unit)
+        assert isinstance(result, CashBudgetRejected)
+        assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+&gt;       assert result.detail == _SHORT
+E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'
+E         
+E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance
+E         + full original cash holds plus new opening cost exceed raw available balance
+
+tests/unit/risk/test_cash_memory.py:300: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.75-True]" time="8.515" /><testcase classname="tests.unit.risk.test_cash_memory" name="test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.74999999-False]" time="7.352"><failure message="AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'&#10;  &#10;  - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance&#10;  + full original cash holds plus new opening cost exceed raw available balance">available = '1505.74999999', binds = False
+
+    @pytest.mark.parametrize(("available", "binds"), [("1505.75", True), ("1505.74999999", False)])
+    def test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once(
+        available: str, *, binds: bool
+    ) -&gt; None:
+        """Only the SECOND hold's row moved against it (ETH 99): both holds are derived again.
+    
+        BTC stays 500.25 and ETH rises to 505.25; each is charged once, in ledger order.
+        """
+        repo, held = _two_holds()
+        stored = _snapshot(repo).cash_holds
+        case = _reread(
+            _pool_case("SOL", available=D("1505.75"), identity=13),
+            held="ETHUSDT",
+            price=D(99),
+            available=D(available),
+        )
+        unit = _on_book(repo, case)
+        new = _cash(unit)
+        assert new.native_amount == D("500.25")
+        assert all(new.financial_projection != hold.financial_projection for hold in held)
+        assert tuple(rederived_native_amount(hold, new) for hold in held) == (
+            D("500.25"),
+            D("505.25"),
+        )
+        charged = Fraction(D("500.25")) + Fraction(D("505.25"))
+        assert charged == Fraction(2011, 2)
+        before = repo._root
+        result = repo.commit(unit)
+        if binds:
+            assert isinstance(result, Committed)
+            cash = result.receipt.cash
+            assert cash is not None
+            assert cash.held_native == charged
+            assert cash.total_native == charged + Fraction(D("500.25")) == Fraction(D(available))
+            assert cash.prior_holds == (stored[0], replace(stored[1], native_amount=D("505.25")))
+            _exact(cash)
+            # The stored holds themselves are never rewritten by a later read.
+            assert _snapshot(repo).cash_holds[:2] == stored
+            return
+        assert isinstance(result, CashBudgetRejected)
+        assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+&gt;       assert result.detail == _SHORT
+E       AssertionError: assert 'full original cash holds plus new opening cost exceed raw available balance' == 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'
+E         
+E         - retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance
+E         + full original cash holds plus new opening cost exceed raw available balance
+
+tests/unit/risk/test_cash_memory.py:505: AssertionError</failure></testcase></testsuite></testsuites>

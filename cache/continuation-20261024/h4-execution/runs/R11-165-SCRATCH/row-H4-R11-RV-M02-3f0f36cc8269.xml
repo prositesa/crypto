@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.703" timestamp="2026-10-24T08:57:51.212057+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_the_outcomes_of_the_book_are_collected_from_their_reader" time="0.036"><failure message="AssertionError: assert () == (TradeOutcome(trade_ref='trd_00000000000000000000000002', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000002, closed_utc_ns=1791619141000000002), TradeOutcome(trade_ref='trd_00000000000000000000000001', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000001, closed_utc_ns=1791619141000000001))&#10;  &#10;  Right contains 2 more items, first extra item: TradeOutcome(trade_ref='trd_00000000000000000000000002', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@...'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000002, closed_utc_ns=1791619141000000002)&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     TradeOutcome(trade_ref='trd_00000000000000000000000002', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000002, closed_utc_ns=1791619141000000002),&#10;  -     TradeOutcome(trade_ref='trd_00000000000000000000000001', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000001, closed_utc_ns=1791619141000000001),&#10;  - )">def test_the_outcomes_of_the_book_are_collected_from_their_reader() -&gt; None:
+        """The closed trades the re-entry, loss-streak and Kelly rules read come from the injected
+        OutcomeReader, asked for the intent's book (a SIMULATION trade is not PAPER's), in the
+        reader's order. Two recent BTC losses risking less than the entry would make it a loss
+        chase (INV_LOSS_CHASING); without them it is APPROVED. An answer of another type is
+        refused."""
+        case = _referenced(entry_case())
+        intent, inputs = case[0], case[1]
+        repository = _repository(case)
+        alone = _preview(repository, _collector(repository, case), intent)
+        assert alone.verdict.decision in APPROVED
+        losses = tuple(
+            make_outcome(
+                trade_ref=f"trd_{index:026d}",
+                symbol=intent.symbol,
+                venue=intent.venue,
+                quantity=D("0.0005"),
+                risk_fraction=D("0.00001"),
+                r_net=D(-1),
+                pnl_net=D("-0.1"),
+                opened_utc_ns=inputs.now_utc_ns - 120 * 1_000_000_000 + index,
+                closed_utc_ns=inputs.now_utc_ns - 60 * 1_000_000_000 + index,
+            )
+            for index in (2, 1)
+        )
+        elsewhere = make_outcome(trade_ref=f"trd_{9:026d}", book=RiskBook.SIMULATION)
+        reader = FakeOutcomeReader((losses[0], elsewhere, losses[1]))
+        collector = _collector(repository, case, outcomes=reader)
+        packet = _collect(repository, collector, intent)
+&gt;       assert packet.inputs.outcomes == losses
+E       AssertionError: assert () == (TradeOutcome(trade_ref='trd_00000000000000000000000002', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000002, closed_utc_ns=1791619141000000002), TradeOutcome(trade_ref='trd_00000000000000000000000001', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000001, closed_utc_ns=1791619141000000001))
+E         
+E         Right contains 2 more items, first extra item: TradeOutcome(trade_ref='trd_00000000000000000000000002', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@...'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000002, closed_utc_ns=1791619141000000002)
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     TradeOutcome(trade_ref='trd_00000000000000000000000002', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000002, closed_utc_ns=1791619141000000002),
+E         -     TradeOutcome(trade_ref='trd_00000000000000000000000001', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=Decimal('-0.1'), opened_utc_ns=1791619081000000001, closed_utc_ns=1791619141000000001),
+E         - )
+
+tests/unit/risk/test_collector.py:1359: AssertionError</failure></testcase></testsuite></testsuites>

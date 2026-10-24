@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin ___
+
+    def test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin() -> None:
+        """A producer that stamps its bound at its own read of the advancing owned clock: read
+        before the pin, the bound is current at the moment and selected; read after it, it would
+        lie in the decision's future and be refused (guard_leverage None closes the entry)."""
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        later = NOW_UTC_NS + 1_000_000
+        clock = FixedClock((NOW_UTC_NS, later))
+        bound = case[5].guard_leverage
+        assert bound is not None
+        collector = _collector(
+            repository,
+            case,
+            clock=clock,
+            stage_a=_stage_a(case, unavailable=True),
+            guards=_guards(case, leverage=StampingLeverage(bound, clock)),
+        )
+        packet = _collect(repository, collector, case[0])
+>       assert clock.reads == 2
+E       assert 3 == 2
+E        +  where 3 = FixedClock(readings=(1791619201000000000, 1791619201001000000), reads=3).reads
+
+tests/unit/risk/test_collector.py:1163: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin
+1 failed in 3.39s

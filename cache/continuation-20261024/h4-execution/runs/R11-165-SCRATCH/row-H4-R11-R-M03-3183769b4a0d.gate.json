@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CANCEL_ENTRY]",
+   "kind": "failed",
+   "fingerprint": "8980211f69ab4a398e87f1db8bb82bbbc31647f5d6dd7dd9dd7969f13964ef29",
+   "lines": [
+    "E       AssertionError: a reduction read the stored book (<RiskBook.PAPER: 'PAPER'>,) {}"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="8" time="43.809" timestamp="2026-10-24T08:55:17.130946+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]" time="4.292"><failure message="assert False&#10; +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b4524c80&gt;)">available = '1005.5', binds = True
+
+    @pytest.mark.parametrize(
+        ("available", "binds"), [("1005.5", True), ("1005.49999999", False), ("1000.5", False)]
+    )
+    def test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary(
+        available: str, *, binds: bool
+    ) -&gt; None:
+        """The mark fell below the held long's price (99 &lt; 100): its cash rises to 505.25.
+    
+        On ONE read, 1000.5 holds both entries exactly (500.25 + 500.25). On the later
+        read the re-derived hold alone refuses the same new entry.
+        """
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        case = _reread(case, price=D(99), available=D(available))
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.native_amount == D("500.25")
+        assert rederived_native_amount(first.requirement, new) == D("505.25")
+        stored = _snapshot(repo).cash_holds
+        before = repo._root
+        result = repo.commit(unit)
+        if binds:
+            assert isinstance(result, Committed)
+            cash = result.receipt.cash
+            assert cash is not None
+            assert cash.held_native == Fraction(2021, 4)
+            assert cash.total_native == Fraction(D(available)) == Fraction(2011, 2)
+            assert cash.prior_holds == (replace(stored[0], native_amount=D("505.25")),)
+&gt;           _exact(cash)
+
+tests/unit/risk/test_cash_memory.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cash = CashPublication(before=AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=1, audit_head='2c5dc2dd38eafa15a4463371...raction(2021, 4)),), available_native=Decimal('1005.5'), held_native=Fraction(2021, 4), total_native=Fraction(2011, 2))
+
+    def _exact(cash: CashPublication) -&gt; None:
+        """House types: each charged amount an exact Decimal, every sum an exact Fraction."""
+&gt;       assert all(type(view.native_amount) is Decimal for view in cash.prior_holds)
+E       assert False
+E        +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b4524c80&gt;)
+
+tests/unit/risk/test_cash_memory.py:106: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.49999999-False]" time="4.830" /><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1000.5-False]" time="4.562" /><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp]" time="4.761"><failure message="assert False&#10; +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b4578ba0&gt;)">changed = 'fee_timestamp'
+
+    @pytest.mark.parametrize("changed", ["fee_timestamp", "account_timestamp", "available"])
+    def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str) -&gt; None:
+        """R11 F1 replaces the one-epoch refusal: each read is its own financial epoch."""
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        if changed == "available":
+            case = _reread(case, available=D("1001.5"))
+        else:
+            case = _reread(case, stamp="fee" if changed == "fee_timestamp" else "account")
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.financial_projection != first.requirement.financial_projection
+        stored = _snapshot(repo).cash_holds
+        result = repo.commit(unit)
+        assert isinstance(result, Committed)
+        cash = result.receipt.cash
+        assert cash is not None
+        assert cash.available_native == (D("1001.5") if changed == "available" else D("1000.5"))
+        # Counted once, at its unchanged original amount; no other pool or hold is added.
+        assert cash.held_native == Fraction(first.requirement.native_amount) == Fraction(2001, 4)
+        assert cash.total_native == cash.held_native + Fraction(new.native_amount)
+        assert cash.prior_holds == stored
+&gt;       _exact(cash)
+
+tests/unit/risk/test_cash_memory.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cash = CashPublication(before=AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=1, audit_head='2c5dc2dd38eafa15a4463371...raction(2001, 4)),), available_native=Decimal('1000.5'), held_native=Fraction(2001, 4), total_native=Fraction(2001, 2))
+
+    def _exact(cash: CashPublication) -&gt; None:
+        """House types: each charged amount an exact Decimal, every sum an exact Fraction."""
+&gt;       assert all(type(view.native_amount) is Decimal for view in cash.prior_holds)
+E       assert False
+E        +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b4578ba0&gt;)
+
+tests/unit/risk/test_cash_memory.py:106: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_later_read_rederives_the_retained_hold_and_binds_it_once[account_timestamp]" time="4.520"><failure message="assert False&#10; +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b44e6ea0&gt;)">changed = 'account_timestamp'
+
+    @pytest.mark.parametrize("changed", ["fee_timestamp", "account_timestamp", "available"])
+    def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str) -&gt; None:
+        """R11 F1 replaces the one-epoch refusal: each read is its own financial epoch."""
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        if changed == "available":
+            case = _reread(case, available=D("1001.5"))
+        else:
+            case = _reread(case, stamp="fee" if changed == "fee_timestamp" else "account")
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.financial_projection != first.requirement.financial_projection
+        stored = _snapshot(repo).cash_holds
+        result = repo.commit(unit)
+        assert isinstance(result, Committed)
+        cash = result.receipt.cash
+        assert cash is not None
+        assert cash.available_native == (D("1001.5") if changed == "available" else D("1000.5"))
+        # Counted once, at its unchanged original amount; no other pool or hold is added.
+        assert cash.held_native == Fraction(first.requirement.native_amount) == Fraction(2001, 4)
+        assert cash.total_native == cash.held_native + Fraction(new.native_amount)
+        assert cash.prior_holds == stored
+&gt;       _exact(cash)
+
+tests/unit/risk/test_cash_memory.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cash = CashPublication(before=AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=1, audit_head='2c5dc2dd38eafa15a4463371...raction(2001, 4)),), available_native=Decimal('1000.5'), held_native=Fraction(2001, 4), total_native=Fraction(2001, 2))
+
+    def _exact(cash: CashPublication) -&gt; None:
+        """House types: each charged amount an exact Decimal, every sum an exact Fraction."""
+&gt;       assert all(type(view.native_amount) is Decimal for view in cash.prior_holds)
+E       assert False
+E        +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b44e6ea0&gt;)
+
+tests/unit/risk/test_cash_memory.py:106: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_later_read_rederives_the_retained_hold_and_binds_it_once[available]" time="5.484"><failure message="assert False&#10; +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b44a8f20&gt;)">changed = 'available'
+
+    @pytest.mark.parametrize("changed", ["fee_timestamp", "account_timestamp", "available"])
+    def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str) -&gt; None:
+        """R11 F1 replaces the one-epoch refusal: each read is its own financial epoch."""
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        if changed == "available":
+            case = _reread(case, available=D("1001.5"))
+        else:
+            case = _reread(case, stamp="fee" if changed == "fee_timestamp" else "account")
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.financial_projection != first.requirement.financial_projection
+        stored = _snapshot(repo).cash_holds
+        result = repo.commit(unit)
+        assert isinstance(result, Committed)
+        cash = result.receipt.cash
+        assert cash is not None
+        assert cash.available_native == (D("1001.5") if changed == "available" else D("1000.5"))
+        # Counted once, at its unchanged original amount; no other pool or hold is added.
+        assert cash.held_native == Fraction(first.requirement.native_amount) == Fraction(2001, 4)
+        assert cash.total_native == cash.held_native + Fraction(new.native_amount)
+        assert cash.prior_holds == stored
+&gt;       _exact(cash)
+
+tests/unit/risk/test_cash_memory.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cash = CashPublication(before=AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=1, audit_head='2c5dc2dd38eafa15a4463371...raction(2001, 4)),), available_native=Decimal('1001.5'), held_native=Fraction(2001, 4), total_native=Fraction(2001, 2))
+
+    def _exact(cash: CashPublication) -&gt; None:
+        """House types: each charged amount an exact Decimal, every sum an exact Fraction."""
+&gt;       assert all(type(view.native_amount) is Decimal for view in cash.prior_holds)
+E       assert False
+E        +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b44a8f20&gt;)
+
+tests/unit/risk/test_cash_memory.py:106: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.75-True]" time="7.252"><failure message="assert False&#10; +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b46203c0&gt;)">available = '1505.75', binds = True
+
+    @pytest.mark.parametrize(("available", "binds"), [("1505.75", True), ("1505.74999999", False)])
+    def test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once(
+        available: str, *, binds: bool
+    ) -&gt; None:
+        """Only the SECOND hold's row moved against it (ETH 99): both holds are derived again.
+    
+        BTC stays 500.25 and ETH rises to 505.25; each is charged once, in ledger order.
+        """
+        repo, held = _two_holds()
+        stored = _snapshot(repo).cash_holds
+        case = _reread(
+            _pool_case("SOL", available=D("1505.75"), identity=13),
+            held="ETHUSDT",
+            price=D(99),
+            available=D(available),
+        )
+        unit = _on_book(repo, case)
+        new = _cash(unit)
+        assert new.native_amount == D("500.25")
+        assert all(new.financial_projection != hold.financial_projection for hold in held)
+        assert tuple(rederived_native_amount(hold, new) for hold in held) == (
+            D("500.25"),
+            D("505.25"),
+        )
+        charged = Fraction(D("500.25")) + Fraction(D("505.25"))
+        assert charged == Fraction(2011, 2)
+        before = repo._root
+        result = repo.commit(unit)
+        if binds:
+            assert isinstance(result, Committed)
+            cash = result.receipt.cash
+            assert cash is not None
+            assert cash.held_native == charged
+            assert cash.total_native == charged + Fraction(D("500.25")) == Fraction(D(available))
+            assert cash.prior_holds == (stored[0], replace(stored[1], native_amount=D("505.25")))
+&gt;           _exact(cash)
+
+tests/unit/risk/test_cash_memory.py:499: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cash = CashPublication(before=AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=2, audit_head='49cf8a0f5060208881f2269f...raction(2021, 4))), available_native=Decimal('1505.75'), held_native=Fraction(2011, 2), total_native=Fraction(6023, 4))
+
+    def _exact(cash: CashPublication) -&gt; None:
+        """House types: each charged amount an exact Decimal, every sum an exact Fraction."""
+&gt;       assert all(type(view.native_amount) is Decimal for view in cash.prior_holds)
+E       assert False
+E        +  where False = all(&lt;generator object _exact.&lt;locals&gt;.&lt;genexpr&gt; at 0x7da3b46203c0&gt;)
+
+tests/unit/risk/test_cash_memory.py:106: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.74999999-False]" time="7.080" /></testsuite></testsuites>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.505" timestamp="2026-10-24T08:56:41.782057+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports" time="0.015"><failure message="AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]&#10;  &#10;  At index 1 diff: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT') != InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT')&#10;  Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')&#10;  &#10;  Full diff:&#10;    [&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='BTCUSDT',&#10;  -     ),&#10;  -     InstrumentKey(&#10;  -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;  -         symbol='ETHUSDT',&#10;        ),&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='SOLUSDT',&#10;        ),&#10;        InstrumentKey(&#10;            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;            symbol='XRPUSDT',&#10;        ),&#10;    ]">def test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports() -&gt; None:
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        sources = venue_sources_of(case[1], BINANCE, case[5].funding)
+        collector = _collector(repository, case, venues={BINANCE: sources})
+        packet = _collect(repository, collector, case[0])
+        candidate = case[0].instrument_key
+        keys = sorted({candidate, ETH, SOL, XRP})
+        quotes = sources.quotes
+        assert isinstance(quotes, FakeQuoteReader)
+&gt;       assert quotes.asked == keys
+E       AssertionError: assert [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')] == [InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')]
+E         
+E         At index 1 diff: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT') != InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT')
+E         Right contains one more item: InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT')
+E         
+E         Full diff:
+E           [
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='BTCUSDT',
+E         -     ),
+E         -     InstrumentKey(
+E         -         segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E         -         symbol='ETHUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='SOLUSDT',
+E               ),
+E               InstrumentKey(
+E                   segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                   symbol='XRPUSDT',
+E               ),
+E           ]
+
+tests/unit/risk/test_collector.py:643: AssertionError</failure></testcase></testsuite></testsuites>

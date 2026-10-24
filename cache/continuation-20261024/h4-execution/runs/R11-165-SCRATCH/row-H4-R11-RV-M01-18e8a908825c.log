@@ -1,0 +1,62 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-MOVE_PROTECTION] _
+
+book = <RiskBook.PAPER: 'PAPER'>, action = 'MOVE_PROTECTION'
+spies = Spies(calls=[])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bcb81f488a0>
+
+    @pytest.mark.parametrize("action", REDUCTIONS)
+    @pytest.mark.parametrize("book", ALL_BOOKS)
+    def test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits(
+        book: RiskBook, action: str, spies: Spies, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """C4 open item E, re-proven on the production collector: with every market, guard,
+        Stage A, operating and authorization port forbidden, a second venue that must not be read
+        at all, and the stored book and its ledger forbidden too (P4:268: the position and
+        reduce-only validity only), a CLOSE, REDUCE, protective stop move or CANCEL_ENTRY on every
+        book is APPROVED and neither read_guard, select_guard, GuardRead.select nor
+        assemble_limits runs."""
+        case = _reduction(book, action)
+        repository = _repository(case)
+        snapshot = repository.read(book)
+        assert snapshot is not None
+        clock = FixedClock((NOW_UTC_NS,))
+        collector = _reducing_collector(repository, case, clock)
+        monkeypatch.setattr(repository, "read", _never("read the stored book"))
+        monkeypatch.setattr(collector_module, "reservation_views", _never("read the ledger"))
+>       packet = asyncio.run(collector.collect(case[0], snapshot.stamp))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_collector.py:1047: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1496: in _collect
+    snapshot = self._snapshot(book, expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1642: in _snapshot
+    snapshot = self._repository.read(book)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<RiskBook.PAPER: 'PAPER'>,), kwargs = {}
+
+    def refuse(*args: object, **kwargs: object) -> Any:
+>       raise AssertionError(f"a reduction {what} {args} {kwargs}")
+E       AssertionError: a reduction read the stored book (<RiskBook.PAPER: 'PAPER'>,) {}
+
+tests/unit/risk/test_collector.py:987: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-MOVE_PROTECTION]
+1 failed in 2.62s

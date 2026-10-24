@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.423" timestamp="2026-10-24T08:57:03.487661+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_a_moved_book_or_an_unusable_clock_is_refused" time="0.008"><failure message="Failed: DID NOT RAISE CollectorUnavailable">def test_a_moved_book_or_an_unusable_clock_is_refused() -&gt; None:
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        moved = AdmissionStamp(RiskBook.PAPER, snapshot.stamp.revision + 1, snapshot.stamp.audit_head)
+        collector = _collector(repository, case)
+&gt;       with pytest.raises(CollectorUnavailable, match="moved"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:1199: Failed</failure></testcase></testsuite></testsuites>

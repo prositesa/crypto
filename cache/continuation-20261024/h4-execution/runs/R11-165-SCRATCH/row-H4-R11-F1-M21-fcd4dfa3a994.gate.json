@@ -1,0 +1,56 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 5,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]",
+   "kind": "failed",
+   "fingerprint": "3bf3cb5df45a299ee80aec52b1ae471b5cbc1deab0ac509fc4326b3e0e604071",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object _exact.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp]",
+   "kind": "failed",
+   "fingerprint": "3bf3cb5df45a299ee80aec52b1ae471b5cbc1deab0ac509fc4326b3e0e604071",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object _exact.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[account_timestamp]",
+   "kind": "failed",
+   "fingerprint": "3bf3cb5df45a299ee80aec52b1ae471b5cbc1deab0ac509fc4326b3e0e604071",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object _exact.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[available]",
+   "kind": "failed",
+   "fingerprint": "3bf3cb5df45a299ee80aec52b1ae471b5cbc1deab0ac509fc4326b3e0e604071",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object _exact.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.75-True]",
+   "kind": "failed",
+   "fingerprint": "3bf3cb5df45a299ee80aec52b1ae471b5cbc1deab0ac509fc4326b3e0e604071",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object _exact.<locals>.<genexpr> at 0x?>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

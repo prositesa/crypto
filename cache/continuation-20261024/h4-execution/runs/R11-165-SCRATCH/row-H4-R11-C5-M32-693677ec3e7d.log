@@ -1,0 +1,74 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE] _
+
+book = <RiskBook.PAPER: 'PAPER'>, action = 'CLOSE', spies = Spies(calls=[])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x790fdbe488a0>
+
+    @pytest.mark.parametrize("action", REDUCTIONS)
+    @pytest.mark.parametrize("book", ALL_BOOKS)
+    def test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits(
+        book: RiskBook, action: str, spies: Spies, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """C4 open item E, re-proven on the production collector: with every market, guard,
+        Stage A, operating and authorization port forbidden, a second venue that must not be read
+        at all, and the stored book and its ledger forbidden too (P4:268: the position and
+        reduce-only validity only), a CLOSE, REDUCE, protective stop move or CANCEL_ENTRY on every
+        book is APPROVED and neither read_guard, select_guard, GuardRead.select nor
+        assemble_limits runs."""
+        case = _reduction(book, action)
+        repository = _repository(case)
+        snapshot = repository.read(book)
+        assert snapshot is not None
+        clock = FixedClock((NOW_UTC_NS,))
+        collector = _reducing_collector(repository, case, clock)
+        monkeypatch.setattr(repository, "read", _never("read the stored book"))
+        monkeypatch.setattr(collector_module, "reservation_views", _never("read the ledger"))
+>       packet = asyncio.run(collector.collect(case[0], snapshot.stamp))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_collector.py:1047: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1491: in _collect
+    book, self._reduction_moment(), self._accounts(book, own), (), _Read(), ()
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1667: in _accounts
+    return tuple(account for account in found if account is not None)
+           ^^^^^
+src/trader/risk/inputs.py:1667: in <genexpr>
+    return tuple(account for account in found if account is not None)
+                                        ^^^^^
+src/trader/risk/inputs.py:1665: in <genexpr>
+    known[venue] if venue in known else self._account(book, venue) for venue in self._venues
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1653: in _account
+    account = None if sources is None else sources.account.account(book, venue)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/test_collector.py:255: in account
+    return self._fail(f"account {args}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.risk.test_collector._Forbidden object at 0x790fdc2c2e40>
+name = "account (<RiskBook.PAPER: 'PAPER'>, <VenueId.BYBIT: 'BYBIT'>)"
+
+    def _fail(self, name: str) -> Any:
+>       raise AssertionError(f"a reduction read {name}")
+E       AssertionError: a reduction read account (<RiskBook.PAPER: 'PAPER'>, <VenueId.BYBIT: 'BYBIT'>)
+
+tests/unit/risk/test_collector.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]
+1 failed in 2.55s

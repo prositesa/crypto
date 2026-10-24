@@ -1,0 +1,40 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin",
+   "kind": "failed",
+   "fingerprint": "28e1176c2594e141c117388258f1e6308c148aab0ce58b44cd5416ef95874d09",
+   "lines": [
+    "E       AssertionError: assert 1791619201000000000 == 1791619201001000000",
+    "E        +  where 1791619201000000000 = RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=De",
+    "E        +    where RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), p"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+   "kind": "failed",
+   "fingerprint": "50aea808422777c7dd7ba034cae3533cdeb1731ede7c49264146525ccc5db9b3",
+   "lines": [
+    "E           AssertionError: assert ['depth', 'guard', 'stage-a', 'pin', 'bound'] == ['depth', 'guard', 'bound', 'stage-a', 'pin']",
+    "E",
+    "E             At index 2 diff: 'stage-a' != 'bound'",
+    "E",
+    "E             Full diff:",
+    "E               [",
+    "E                   'depth',",
+    "E                   'guard',",
+    "E             -     'bound',",
+    "E                   'stage-a',",
+    "E                   'pin',",
+    "E             +     'bound',",
+    "E               ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

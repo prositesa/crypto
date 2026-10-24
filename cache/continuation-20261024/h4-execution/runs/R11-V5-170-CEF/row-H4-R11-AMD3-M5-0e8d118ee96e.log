@@ -1,0 +1,74 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved __
+
+    @given(entry=flawed_entries())
+>   def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+                   ^^^
+        entry: FlawedEntry,
+    ) -> None:
+
+tests/unit/risk/test_engine_gate_properties.py:795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entry = FlawedEntry(action='ENTER', side=<PositionDirection.LONG: 'LONG'>, book=<RiskBook.BACKTEST: 'BACKTEST'>, kind=<Authori...ed', intent=(('authority_ref', 'arm_00000000000000000000000000'),), row=(), keys=None, margin_ns=None, guard_age_ns=0))
+
+    @given(entry=flawed_entries())
+    def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+        entry: FlawedEntry,
+    ) -> None:
+        """AMENDMENT 3 with AMD8 M2: an AI ENTER_LONG, ENTER_SHORT, ADD, REPLACE_ENTRY or widening
+        MOVE_PROTECTION on any book is REJECTED with exactly RISK.NO_BRAIN_AUTHORITY when its
+        authority is missing, malformed, absent from registered_authorities, expired (now, whatever
+        the age of the fresh guard facts, at or after valid_until minus the margin), out of scope or
+        registered for another scope (wider or narrower), or the lab's assumption on PAPER or LIVE. The
+        control with a valid registered authority is approved, and the user's own order (MANUAL, no
+        authority) over the same flawed registry and margin is exempt."""
+        event(entry.flaw.condition)
+        control = ai_entry(entry.action, entry.side, entry.book, entry.kind)
+        approved = decide(*control)
+        assert approved.verdict.decision in APPROVALS, approved.verdict.reason_codes
+        assert (approved.approval or approved.protection_approval) is not None
+        case = flawed(control, entry.flaw)
+        intent = case[0]
+        if entry.flaw.condition == "malformed":
+            assert intent.authority_ref is not None
+            assert not (
+                intent.authority_ref.startswith(PREFIX[entry.kind])
+                and WELL_FORMED.fullmatch(intent.authority_ref) is not None
+            )
+        answer = decide(*case)
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+E       Failing test case: test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+E           entry=FlawedEntry(action='ENTER',
+E            side=<PositionDirection.LONG: 'LONG'>,
+E            book=<RiskBook.BACKTEST: 'BACKTEST'>,
+E            kind=<AuthorityKind.PLAN: 'PLAN'>,
+E            flaw=Flaw('malformed', intent=(('authority_ref', 'arm_00000000000000000000000000'),))),
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /work/src/trader_domain/risk_evaluate.py:942
+E               /work/src/trader_domain/risk_evaluate.py:1184
+E               /work/src/trader_domain/risk_verdict.py:375
+E               /work/tests/unit/risk/test_engine_gate_properties.py:190
+E               /work/tests/unit/risk/test_engine_gate_properties.py:194
+E               (and 2 more with settings.verbosity >= verbose)
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AXicc2R0ZIDAWQY4gSMDAIpABwI=') as a decorator on your test function
+
+tests/unit/risk/test_engine_gate_properties.py:821: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved
+1 failed in 4.05s

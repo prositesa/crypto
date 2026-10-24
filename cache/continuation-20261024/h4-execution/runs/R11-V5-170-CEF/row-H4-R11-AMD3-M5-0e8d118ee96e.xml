@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.983" timestamp="2026-10-24T08:55:46.289046+00:00" hostname="2e444fdc5106"><properties><property name="hypothesis-statistics-tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved" value="dGVzdHMvdW5pdC9yaXNrL3Rlc3RfZW5naW5lX2dhdGVfcHJvcGVydGllcy5weTo6dGVzdF9hbWQzX25vX2FpX2VudHJ5X3dpdGhvdXRfYV92YWxpZF9yZWdpc3RlcmVkX2F1dGhvcml0eV9pc19ldmVyX2FwcHJvdmVkOgoKICAtIGR1cmluZyBnZW5lcmF0ZSBwaGFzZSAoMi4wMyBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiA1MC0yMzkgbXMsIG9mIHdoaWNoIH4gMC0yNiBtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gOCBwYXNzaW5nLCA4IGZhaWxpbmcsIGFuZCAwIGludmFsaWQgdGVzdCBjYXNlcwogICAgLSBGb3VuZCAxIGRpc3RpbmN0IGVycm9yIGluIHRoaXMgcGhhc2UKICAgIC0gRXZlbnRzOgogICAgICAqIDUwLjAwJSwgbWFsZm9ybWVkCiAgICAgICogMTguNzUlLCBtaXNzaW5nCiAgICAgICogMTIuNTAlLCB1bnJlZ2lzdGVyZWQ6IG90aGVyIGlkcyBvbmx5CiAgICAgICogNi4yNSUsIGxhYiBhc3N1bWVkCiAgICAgICogNi4yNSUsIHVucmVnaXN0ZXJlZDogYW5vdGhlciBpZAogICAgICAqIDYuMjUlLCB1bnJlZ2lzdGVyZWQ6IGFub3RoZXIga2luZAoKICAtIGR1cmluZyBzaHJpbmsgcGhhc2UgKDEuMzAgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gMTQ2LTIxNCBtcywgb2Ygd2hpY2ggfiAwLTIgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDYgcGFzc2luZywgMSBmYWlsaW5nLCBhbmQgMCBpbnZhbGlkIHRlc3QgY2FzZXMKICAgIC0gVHJpZWQgNyBzaHJpbmtzIG9mIHdoaWNoIDAgd2VyZSBzdWNjZXNzZnVsCgogIC0gU3RvcHBlZCBiZWNhdXNlIG5vdGhpbmcgbGVmdCB0byBkbw==" /></properties><testcase classname="tests.unit.risk.test_engine_gate_properties" name="test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved" time="3.504"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )&#10;Failing test case: test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(&#10;    entry=FlawedEntry(action='ENTER',&#10;     side=&lt;PositionDirection.LONG: 'LONG'&gt;,&#10;     book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;     kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;,&#10;     flaw=Flaw('malformed', intent=(('authority_ref', 'arm_00000000000000000000000000'),))),&#10;)&#10;Explanation:&#10;    These lines were always and only run by failing test cases:&#10;        /work/src/trader_domain/risk_evaluate.py:942&#10;        /work/src/trader_domain/risk_evaluate.py:1184&#10;        /work/src/trader_domain/risk_verdict.py:375&#10;        /work/tests/unit/risk/test_engine_gate_properties.py:190&#10;        /work/tests/unit/risk/test_engine_gate_properties.py:194&#10;        (and 2 more with settings.verbosity &gt;= verbose)&#10;&#10;You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AXicc2R0ZIDAWQY4gSMDAIpABwI=') as a decorator on your test function">@given(entry=flawed_entries())
+&gt;   def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+                   ^^^
+        entry: FlawedEntry,
+    ) -&gt; None:
+
+tests/unit/risk/test_engine_gate_properties.py:795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entry = FlawedEntry(action='ENTER', side=&lt;PositionDirection.LONG: 'LONG'&gt;, book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;, kind=&lt;Authori...ed', intent=(('authority_ref', 'arm_00000000000000000000000000'),), row=(), keys=None, margin_ns=None, guard_age_ns=0))
+
+    @given(entry=flawed_entries())
+    def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+        entry: FlawedEntry,
+    ) -&gt; None:
+        """AMENDMENT 3 with AMD8 M2: an AI ENTER_LONG, ENTER_SHORT, ADD, REPLACE_ENTRY or widening
+        MOVE_PROTECTION on any book is REJECTED with exactly RISK.NO_BRAIN_AUTHORITY when its
+        authority is missing, malformed, absent from registered_authorities, expired (now, whatever
+        the age of the fresh guard facts, at or after valid_until minus the margin), out of scope or
+        registered for another scope (wider or narrower), or the lab's assumption on PAPER or LIVE. The
+        control with a valid registered authority is approved, and the user's own order (MANUAL, no
+        authority) over the same flawed registry and margin is exempt."""
+        event(entry.flaw.condition)
+        control = ai_entry(entry.action, entry.side, entry.book, entry.kind)
+        approved = decide(*control)
+        assert approved.verdict.decision in APPROVALS, approved.verdict.reason_codes
+        assert (approved.approval or approved.protection_approval) is not None
+        case = flawed(control, entry.flaw)
+        intent = case[0]
+        if entry.flaw.condition == "malformed":
+            assert intent.authority_ref is not None
+            assert not (
+                intent.authority_ref.startswith(PREFIX[entry.kind])
+                and WELL_FORMED.fullmatch(intent.authority_ref) is not None
+            )
+        answer = decide(*case)
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+E       Failing test case: test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
+E           entry=FlawedEntry(action='ENTER',
+E            side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+E            book=&lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E            kind=&lt;AuthorityKind.PLAN: 'PLAN'&gt;,
+E            flaw=Flaw('malformed', intent=(('authority_ref', 'arm_00000000000000000000000000'),))),
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /work/src/trader_domain/risk_evaluate.py:942
+E               /work/src/trader_domain/risk_evaluate.py:1184
+E               /work/src/trader_domain/risk_verdict.py:375
+E               /work/tests/unit/risk/test_engine_gate_properties.py:190
+E               /work/tests/unit/risk/test_engine_gate_properties.py:194
+E               (and 2 more with settings.verbosity &gt;= verbose)
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AXicc2R0ZIDAWQY4gSMDAIpABwI=') as a decorator on your test function
+
+tests/unit/risk/test_engine_gate_properties.py:821: AssertionError</failure></testcase></testsuite></testsuites>

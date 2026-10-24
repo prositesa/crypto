@@ -1,0 +1,134 @@
+{
+ "label": "P4-R12-PUBLIC-RED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth"
+ ],
+ "started_utc": "2026-10-24T13:06:12.010410+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 149432,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.6,
+   "tail": "{\"files\": 1275, \"directories\": 135, \"skipped\": 0}",
+   "files": 1275,
+   "directories": 135,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 31.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]",
+      "kind": "failed",
+      "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected MarketRestError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]",
+      "kind": "failed",
+      "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected MarketRestError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]",
+      "kind": "failed",
+      "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected MarketRestError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]",
+      "kind": "failed",
+      "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected MarketRestError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]",
+      "kind": "failed",
+      "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected MarketRestError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]",
+      "kind": "failed",
+      "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected MarketRestError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+      "kind": "failed",
+      "fingerprint": "8975552f13fd95004b46891095375cab7ad4bde125667b8f1ad63ee4218832e4",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected ValueError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected ValueError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected ValueError; nothing was stored or sent"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

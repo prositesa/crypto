@@ -1,0 +1,296 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run
+FFFFFFF..                                                                [100%]
+=================================== FAILURES ===================================
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_0')
+operation = 'risk_listing', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+        )
+        assert wiring.http is not None
+        assert operation in wiring.http.failed_operations
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected MarketRestError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected MarketRestError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1689: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_1')
+operation = 'schedule', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+        )
+        assert wiring.http is not None
+        assert operation in wiring.http.failed_operations
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected MarketRestError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected MarketRestError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1689: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_2')
+operation = 'klines', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+        )
+        assert wiring.http is not None
+        assert operation in wiring.http.failed_operations
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected MarketRestError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected MarketRestError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1689: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_3')
+operation = 'depth', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+        )
+        assert wiring.http is not None
+        assert operation in wiring.http.failed_operations
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected MarketRestError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected MarketRestError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1689: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_4')
+operation = 'depth', status = 429
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+        )
+        assert wiring.http is not None
+        assert operation in wiring.http.failed_operations
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected MarketRestError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected MarketRestError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1689: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_5')
+operation = 'schedule', status = 200
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+        )
+        assert wiring.http is not None
+        assert operation in wiring.http.failed_operations
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected MarketRestError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected MarketRestError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1689: AssertionError
+______ test_r12_nontrading_symbol_is_refused_without_requesting_its_depth ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_nontrading_symbol_is_0')
+
+    def test_r12_nontrading_symbol_is_refused_without_requesting_its_depth(tmp_path: Path) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(nontrading_symbol=True)
+        code, stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "1"]
+        )
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected ValueError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected ValueError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected ValueError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1723: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth
+7 failed, 2 passed in 29.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T13:06:12.010410+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 149432, "steps": {"snapshot": {"exit": 0, "seconds": 10.6, "tail": "{\"files\": 1275, \"directories\": 135, \"skipped\": 0}", "files": 1275, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 31.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]", "kind": "failed", "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f", "lines": ["E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected MarketRestError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]", "kind": "failed", "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f", "lines": ["E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected MarketRestError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]", "kind": "failed", "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f", "lines": ["E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected MarketRestError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]", "kind": "failed", "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f", "lines": ["E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected MarketRestError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]", "kind": "failed", "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f", "lines": ["E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected MarketRestError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]", "kind": "failed", "fingerprint": "ac3a4b46e00dd78b8d763e9e483d2db6ef8e5ee31fdc9b282c58aa6c38dc921f", "lines": ["E       AssertionError: (4, '', 'error: unexpected MarketRestError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected MarketRestError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected MarketRestError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth", "kind": "failed", "fingerprint": "8975552f13fd95004b46891095375cab7ad4bde125667b8f1ad63ee4218832e4", "lines": ["E       AssertionError: (4, '', 'error: unexpected ValueError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected ValueError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected ValueError; nothing was stored or sent"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth
+RED P4-R12-PUBLIC-RED: pytest-B: 8 finding(s)

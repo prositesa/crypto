@@ -20,9 +20,11 @@ from tests.architecture.rules.scope import Grant
 BRAIN_PLAN = ".cache/brain-design/PLAN.md"
 """The owner document every grant of this table cites."""
 
-EARLY_BRAIN_PACKAGES = frozenset({"trader_harness.providers.chatgpt"})
+EARLY_BRAIN_PACKAGES = frozenset(
+    {"trader_harness.providers.chatgpt", "trader_harness.providers.grok"}
+)
 """The packages whose docstring names the brain plan and that may therefore hold code (the plan,
-task B6: B13 and B14 add one row per provider; this is the ChatGPT row of B13's Codex slice)."""
+task B6: B13 and B14 add one row per provider; B13 owns the ChatGPT and Grok rows)."""
 
 EARLY_BRAIN_GRANTS: tuple[Grant, ...] = ()
 """The scope findings the brain tasks own, one exact row each. Empty until task B6 lands."""

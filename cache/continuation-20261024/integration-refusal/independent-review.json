@@ -1,0 +1,139 @@
+{
+  "status": "INDEPENDENT_REFUSAL_DIFF_REVIEW_CLOSED",
+  "created_utc": "2026-10-24T01:30:44.155826+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
+  "final_pins": {
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "src/trader_domain/risk_verify.py": "8c84b9c535e3fe1dde05b7778250ecd23af8cd4a272a1466978f9775f220bde5",
+    "tests/unit/risk/test_cash_pool_cost.py": "1bdc8a53220de04289b8c90617c08cb7f7b9b3b525c8a6bfe2c418a17d76abf6",
+    "tests/unit/risk/test_cash_verifier_cost.py": "cc897d8bb9bd90b93b7dea5316e16825996cb34699cdf865e514fef7ddfe2d91",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/risk_evaluate.py": "6acb6508b06bd227d8397ffb0d99db995813127fe597b1301e2ecb6f7c395191",
+    "src/trader_domain/ws_book.py": "315eabd920106815553f30679275ed9c8c201631c4dd4b7ef4c44d54964de0c6",
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677"
+  },
+  "source_and_test_pins_stable_during_review": true,
+  "only_changed_production_functions": {
+    "risk_book": [
+      "_pool_cost_exact",
+      "pool_cost_per_unit_usd"
+    ],
+    "risk_verify": [
+      "approval_pool_requirement_usd"
+    ]
+  },
+  "independent_math_and_guard_proof": {
+    "pool_cost_per_unit_usd": {
+      "old_native_math_and_all_other_ast_preserved": true,
+      "only_change": "Explicit two-row modeled whitelist followed by unsupported BookError/CALC_FAILURE guard",
+      "final_line": 1406
+    },
+    "_pool_cost_exact": {
+      "old_native_math_and_all_other_ast_preserved": true,
+      "only_change": "Explicit two-row modeled whitelist followed by unsupported BookError/CALC_FAILURE guard",
+      "final_line": 1452
+    },
+    "approval_pool_requirement_usd": {
+      "old_entire_native_prefix_and_modeled_return_preserved": true,
+      "only_change": "Independent exact two-row string whitelist then unsupported ValueError; no book arithmetic import/call",
+      "final_line": 196
+    }
+  },
+  "modeled_rows_exactly": [
+    "BYBIT_LINEAR",
+    "OKX_SWAP"
+  ],
+  "test_strength": "Three complete-input native Kraken negatives exercise both book paths separately and independent helper; constructor/source assertions occur before exception handling. Two modeled book rows verify raw+legacy independent literals; two existing verifier positives prevent blanket non-Binance refusal. No native Kraken authority or settlement/cost support invented.",
+  "raw_before": [
+    {
+      "identity": "tests.unit.risk.test_cash_pool_cost::test_kraken_has_no_documented_legacy_pool_cost_even_with_complete_sources",
+      "outcome": "failure",
+      "actual_assertion_failure": true
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_pool_cost::test_kraken_has_no_documented_raw_pool_cost_even_with_complete_sources",
+      "outcome": "failure",
+      "actual_assertion_failure": true
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_verifier_cost::test_kraken_has_no_documented_independent_pool_budget_even_with_complete_arguments",
+      "outcome": "failure",
+      "actual_assertion_failure": true
+    }
+  ],
+  "producer_after_reused": [
+    {
+      "identity": "tests.unit.risk.test_cash_pool_cost::test_kraken_has_no_documented_legacy_pool_cost_even_with_complete_sources",
+      "outcome": "passed",
+      "actual_assertion_failure": false
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_pool_cost::test_kraken_has_no_documented_raw_pool_cost_even_with_complete_sources",
+      "outcome": "passed",
+      "actual_assertion_failure": false
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_verifier_cost::test_kraken_has_no_documented_independent_pool_budget_even_with_complete_arguments",
+      "outcome": "passed",
+      "actual_assertion_failure": false
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_pool_cost::test_documented_model_budget_preserves_raw_and_legacy_pool_rows[bybit]",
+      "outcome": "passed",
+      "actual_assertion_failure": false
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_pool_cost::test_documented_model_budget_preserves_raw_and_legacy_pool_rows[okx]",
+      "outcome": "passed",
+      "actual_assertion_failure": false
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_verifier_cost::test_contract_linear_uses_captured_cv_for_modeled_non_binance_row_only",
+      "outcome": "passed",
+      "actual_assertion_failure": false
+    },
+    {
+      "identity": "tests.unit.risk.test_cash_verifier_cost::test_bybit_base_budget_has_no_binance_last_assumption",
+      "outcome": "passed",
+      "actual_assertion_failure": false
+    }
+  ],
+  "after_passes": 7,
+  "after_errors": 0,
+  "after_skips": 0,
+  "style_equivalence": {
+    "test_cash_pool_cost": {
+      "assertion_conjunctions_operands_defaults_decorators_equal": true,
+      "only_ignored_changes": "Formatting/comment/noqa changes and splitting assert conjunctions, no threshold/input/control change."
+    },
+    "test_cash_verifier_cost": {
+      "assertion_conjunctions_operands_defaults_decorators_equal": true,
+      "only_ignored_changes": "Formatting/comment/noqa changes and splitting assert conjunctions, no threshold/input/control change."
+    }
+  },
+  "producer_static_logs": {
+    "ruff-final.log": "All checks passed!",
+    "format-final.log": "4 files already formatted",
+    "mypy-final.log": "Success: no issues found in 4 source files"
+  },
+  "prior_merged_function_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integration-merged-source-review.json",
+    "sha256": "813e57b02e2fab32ee44cec0dee7b0093f73324f6fd74226076bfe3aef3a4cd1",
+    "other_five_source_files_unchanged": true,
+    "retained": "KR1/mv8 input schema128, costkernel single rounding/typed contracts, canonical transport and KR5 ws_book remain pinned."
+  },
+  "owner_result_sha256": "b82593e4886862a296fb3f77e94c85945b69cf39b9542ed71252556ab6dd15a4",
+  "evidence_sha256": {
+    "baseline.xml": "00811f2dd92becf5af381c8c25d19308069737f60a09ac9fbb376b7ec0a723a9",
+    "baseline-result.json": "68f8a2807077a969eecc3b65805c557e5e635f3e8cf51001de97418adf216520",
+    "repaired7.xml": "b8a0679fc1b96c49d6d99cbfc728bd69179b36265c10e0975534a6c0cc9464cc",
+    "repaired7-result.json": "6f96b5516d093618510020ba4af26db08ad4b84946a9dbf9d4f4aca66f3daa17",
+    "risk_book.before.py": "4407bf5a42ff673c1b24ac05dc4dc01819bd3fa5214a2fb83166a7bb65aaf603",
+    "risk_verify.before.py": "4b1a23f8d16dd63a57a1a1555d0f2a0f2ca9837eb015c7dfeb399f6561257794",
+    "test_cash_pool_cost.before-style.py": "2cd288ba96b4cbaeaab0ce74e5385e3de5a212dddf926a18afe7c38e0e827e71",
+    "test_cash_verifier_cost.before-style.py": "ef6fbdd46d53017e55fa82350f54462da44231a0bf8c904c55d2fc8e017f2175"
+  },
+  "limitations": "This independent review ran no tests/checks/imports or git commands. Reuses producer7 exact-case results with independently proven style equivalence; full Linux integration acceptance remains root-owned and pending.",
+  "issues": []
+}

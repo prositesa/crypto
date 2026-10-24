@@ -1750,6 +1750,54 @@ def test_r12_required_clock_and_unexpected_errors_remain_not_run(
         assert "unexpected ValueError;" in stderr
 
 
+@pytest.mark.parametrize(
+    "clock_endpoint_fails", [False, True], ids=["native-refresh", "unavailable"]
+)
+def test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time(
+    tmp_path: Path, clock_endpoint_fails: bool
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(
+        expire_clock_after_schedule=True, fail_clock_after_expiry=clock_endpoint_fails
+    )
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+    assert wiring.clock_expired
+    assert wiring.clock_was_unavailable_after_expiry
+    assert wiring.http is not None
+    assert wiring.http.time_requests_after_expiry >= 1
+    if clock_endpoint_fails:
+        assert code == EXIT_NOT_RUN
+        assert wiring.results == []
+        assert stdout == ""
+        assert stderr.startswith("error: unexpected ")
+    else:
+        assert stderr == "", (code, stdout, stderr)
+        assert len(wiring.results) == 1
+        verdict = wiring.results[0].verdict
+        assert code == exit_code_for_verdict(verdict)
+        assert verdict.dry_run
+        assert verdict.reservation_id is None
+        assert "request weight used:" in stdout
+        # Advancing the real test clock can expire the intent; this does not force approval.
+        assert wiring.runtime is not None
+        repository = wiring.runtime.clock_bundle.repository
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        assert snapshot.ledger.items == ()
+        assert repository._capture_root().records == ()
+    assert "CANARY-R12-PUBLIC-TIME-UNAVAILABLE" not in stdout + stderr
+    assert wiring.http.closed
+    assert wiring.streams is not None
+    assert wiring.streams.closed
+
+
 def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
     tmp_path: Path,
 ) -> None:

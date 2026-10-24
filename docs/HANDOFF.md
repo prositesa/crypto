@@ -165,6 +165,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: test-only clock-expiry checkpoint.
+  A70 exact public CLI4/119.4s/no verdict/no weight is retained21b5e344; diagnostic79ac09ce
+  pins HubRiskInputs.now202 from history end_ms424: native corrected clock is unavailable.
+  Existing13 native PASS87d53260 and source2fe94185 remain unchanged. Added exactly2
+  parametrized regressions in test_risk_command/risk_support: actual native sample expiry
+  between schedule/public reads, fresh public-time recovery, unavailable clock endpoint stays4.
+  Fixture advances both observed UTC/monotonic beyond the unchanged native max_sample_age;
+  no policy/source snapshot/guard facts are forged, and actual native service/publication runs.
+  Ruff/format/strictmypy2 PASS; first fixture statement-count RED retained and extracted.
+  Native2 baseline P4-R12-CLOCK-BASELINE/RED is NEXT, not yet a functional RED/PASS claim.
+  Windows fcntl collectionINFRA0 reused, no retry. Production risk_wiring2fe9 is untouched
+  until causal baseline. Native refresh_once helper uses same owned clock/shared budget;
+  no hostUTC fallback, raised age, old-fact retimestamp, or no-verdict3 normalization.
+  ROOT additionally CLAIMS whole-run charged-weight metric BEFORE edits: handoff_audit/ROOT
+  owns ONLY binance/budget.py + tests/unit/binance_read/test_budget.py; read-only
+  lifetime_charged_weight must retain quota/Snapshot and native admit/refund/expiry/duplicate
+  semantics. kr4_review coordinates one-line risk_wiring consumption after property exists.
+  Budget edits wait canonical+PR9 claim commits and sync. No runtime weight credit yet.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: first1005 CLOSED bounded receipts; publicclock blocker pinned.
   Rootaccepted14KR12 actual primary causal kills/32assertions,41PIDs/137caseexec, all1260
   source/private/backups restored. first100508504c291856909b146217f0ed161202fc059021c637bf12c1deb097aebaad7f;
@@ -7684,7 +7703,8 @@ also answers U-KR-4 and half of U-KR-1).
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first991 bounded. Guard174GREEN; literalINDEP02 causal proof CLOSED. KR12 finalnative/14mutations/impact, publicriskcheckEXIT4, finalH4/V/ARM/thorough/report OPEN. |
 | P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md. Cache proposal only until synced; limits unchanged, source/evidence accurate, no acceptance before final exits. |
-| P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | CLAIMED risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py only. PubliccheckEXIT4; concrete declared-read/nontrading-depth boundaries. Real native verdict required; no generic catch/exit relaxation. |
+| R12 whole-run charged-weight metric | win-naji; Codex01a16a93 ROOT / handoff_audit; PR9 | CLAIMED BEFORE edit: ONLY src/trader/adapters/binance/budget.py + tests/unit/binance_read/test_budget.py, read-only lifetime_charged_weight with unchanged quota/Snapshot/native admit-refund semantics incl expiry+duplicate. Coordinate one-line consumer with kr4_review; code waits canonical+PR9 committed synced claim. No weight acceptance. |
+| P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | Existing3pathclaim ACTIVE: risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py. Native13 bounded PASS; A70public4 clockNone. New2 expiry/clockendpoint controls test-only checkpoint, native baseline NEXT; genuine native refresh only, no clock/store/policy/default/exit relaxation. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |

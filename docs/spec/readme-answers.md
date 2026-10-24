@@ -920,3 +920,29 @@ closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is a
 - Unchanged: router files tracked by `.cache/sync-router/manifest.json` still change only through
   `sync_state.py deploy`; no credential file is ever opened, listed or copied (the scripts redact
   on the router before anything leaves it); the portal sign-in at acceptance stays the user's act.
+
+
+## 2026-10-24 — Install all agreed AI providers on the router and hand him the sign-ins
+
+- User: «يوم تخلص ثبت كل الذكاء الاصطناعي على الراوتر وعطني اسجل دخول فيهم كل العقول اللي
+  اتفقنا عليها».
+- When the current Phase 6 work settles: verify/install on the router every brain the plan
+  agreed on — the official CLIs of the brain plan's provider table (Claude, Gemini agy, ChatGPT
+  codex, Grok, Copilot, Kimi) plus the local model — via the existing ai-tools install path, and
+  hand him one sign-in runbook so he can sign in to each. Mistral and DeepSeek stay UNAVAILABLE
+  until his explicit opt-in (brain plan B15); Qwen stays out (needs an API key he refuses).
+- Unchanged: no API keys, no secrets in chat or files, router service files change only through
+  the sync deploy, sign-in itself is always his own act on his accounts.
+
+
+## 2026-10-24 — One dedicated account per provider, and the router status record
+
+- User: «اذا موجود شئ عالراوتر غير كوديكس فقط عطني اوامر تغيير تسجيل الدخول الحساب يعني لاني
+  بخلي حساب واحد مخصص لهم» و«تأكد ان كل العقول على الراوتر».
+- Every provider on the router is signed in with the user's ONE dedicated account per vendor;
+  he switches accounts himself with the runbook commands (recorded in
+  .cache/brain-design/provider-status-20261024.md). Brain plan C13 unchanged: one switch per 24 h
+  per provider except BLOCKED, journaled.
+- Verified 2026-10-24: all six CLIs installed at the pinned versions, all sign-in files present
+  (0600, owner trader), and a real headless canary answer from each of the six (codex via O2
+  case2). The shared status file is the reference for every assistant.

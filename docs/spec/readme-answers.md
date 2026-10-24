@@ -946,3 +946,12 @@ closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is a
 - Verified 2026-10-24: all six CLIs installed at the pinned versions, all sign-in files present
   (0600, owner trader), and a real headless canary answer from each of the six (codex via O2
   case2). The shared status file is the reference for every assistant.
+
+### 2026-10-24: let the two development gates finish naturally
+
+User answer to the exact P4-V1-FINAL/P4-V2-FINAL cancellation question:
+«اتركهما ينتهيان طبيعيًا». Leave BOTH original Windows development launchers and
+their Linux test containers running to their natural results. Do not stop them,
+route cancellation through another executor, or ask the same question again.
+The router and the current thorough property run remain untouched. Production
+continues to belong on trader-vps; Windows hosts development/sync and Docker Linux tests.

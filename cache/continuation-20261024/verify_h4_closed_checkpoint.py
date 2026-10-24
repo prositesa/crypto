@@ -27,5 +27,17 @@ for label in ['OWN20-0431127', 'R10-0431127', 'R9-0431127', 'REMAINING-0431127',
     native.append({'label': label, 'terminal_exit': data['exit'], 'summary': data['summary']})
 prs = json.loads(subprocess.check_output(['C:/Program Files/GitHub CLI/gh.exe', 'pr', 'list', '--repo', 'prositesa/crypto', '--state', 'open', '--json', 'number,headRefName,baseRefName,isDraft'], cwd=root, text=True))
 main = subprocess.check_output(['git', '-c', 'core.fsmonitor=false', 'rev-parse', 'origin/main'], cwd=root, text=True).strip()
+mirrors = []
+for rel, local in [
+    ('cache/continuation-20261024/h4-execution/acceptance/first302.json', h4 / 'acceptance/first302.json'),
+    ('cache/continuation-20261024/h4-execution/obligations/current-inventory.json', h4 / 'obligations/current-inventory.json'),
+    ('cache/continuation-20261024/h4-execution/obligations/acceptance-overlay302.json', h4 / 'obligations/acceptance-overlay302.json'),
+    ('claude-memory/project_pr-workflow.md', Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_pr-workflow.md')),
+]:
+    response = subprocess.run(['git', '-c', 'core.fsmonitor=false', 'show', 'origin/sync-state:' + rel], cwd=root, capture_output=True)
+    local_pin = sha(local.read_bytes())
+    remote_pin = sha(response.stdout) if response.returncode == 0 else None
+    mirrors.append({'path': rel, 'local_sha256': local_pin, 'remote_sha256': remote_pin, 'matches': remote_pin == local_pin})
 print(json.dumps({'checkpoints': states, 'source_since_CEF': delta, 'native_terminal': native,
-                  'open_prs': prs, 'origin_main': main, 'accepted': 302, 'H4_full_acceptance': False}))
+                  'open_prs': prs, 'origin_main': main, 'sync_state_critical_receipts': mirrors,
+                  'accepted': 302, 'H4_full_acceptance': False}))

@@ -237,6 +237,74 @@
         "raw_text": "\n  - during generate phase (12.05 seconds):\n    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 0 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 12.98s\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 8,
+      "log_sha256": "63b7ff7e794834b88f00ebab00037710b313825bf9747d7dc966d239cc6ca510",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P08\\run-0001\\summary.json",
+      "native_summary_sha256": "ab4382afa691818f177d6f8dcf2836357f6409d670bd823801d62b560c1b3d1b",
+      "node": "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          941
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (33.39 seconds):\n    - Typical runtimes: ~ 0-4 ms, of which ~ 0-2 ms in data generation\n    - 10000 passing, 0 failing, and 941 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 34.24s\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 9,
+      "log_sha256": "f0ea5c3f57e1f568df5673a31f00c4851e50f0e27cf8f63e93c12c5eb0a68ab2",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P09\\run-0001\\summary.json",
+      "native_summary_sha256": "8ff1eaad950402c50d901190bf45c32925f62e2f6cc162bec8b4d5c56578ad21",
+      "node": "tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          1087
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (36.23 seconds):\n    - Typical runtimes: ~ 1-4 ms, of which ~ 0-2 ms in data generation\n    - 10000 passing, 0 failing, and 1087 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 37.08s\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

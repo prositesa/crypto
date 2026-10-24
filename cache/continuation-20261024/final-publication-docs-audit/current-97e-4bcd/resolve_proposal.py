@@ -70,11 +70,9 @@ def main() -> None:
                 item['exact_diff'] = diff
             now_mappings.append(item)
     all_canonical = (P / 'canonical-HANDOFF.md').read_text(encoding='utf-8')
-    kimi_blocks = [b for b in blocks(all_canonical) if b.startswith('- 2026-10-24, Kimi Code session kimi-p6')]
-    # Only blocks wholly inside Now (before the next section) are relevant here.
-    now_start = all_canonical.index('## Now (')
-    now_end = all_canonical.find('\n## ', now_start + 1)
-    kimi_blocks = [b for b in blocks(all_canonical[now_start:now_end]) if b.startswith('- 2026-10-24, Kimi Code session kimi-p6')]
+    # Scope is the incoming conflicting additions. Do not resurrect an old base-only
+    # claim intentionally removed by an earlier PR9 cleanup outside these conflicts.
+    kimi_blocks = [b for b in theirs if b.startswith('- 2026-10-24, Kimi Code session kimi-p6')]
     kimi = [{'heading': b.splitlines()[0], 'source': location(all_canonical, b),
              'proposed': location(resolved, b)} for b in kimi_blocks]
     readme_text = canonical_readme.decode('utf-8')

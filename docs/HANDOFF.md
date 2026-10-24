@@ -167,6 +167,27 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 exact-pair fixture correction checkpoint.
+  Source5a596759 native repair TERMINAL28PASS/1callAssertionFAIL/0errors/skip;1261unchanged,
+  rawlog7c24c0dd3f47f4ecc0c47487ba71b1af29e4e01ff01e36844a82d9808fb586a6,
+  verificationbb1a1ffde0867786938e1e4fd31af402e95f41939a47ed20bdd5e5acead21969.
+  All7original048 failures nowPASS; one new execution-parent fixture correctly broke BOTH
+  TRADEFACE and pre-existing AR-R-01-ENG. Only exact expectedset corrected for that param,
+  allother4parent params still exactTRADEFACE; no subset/policy/source/oldoracle changes.
+  Root reviewed actual3line diff; staticGREEN and ASTdelta pinned dfe1a0340a35c00437bbde458b7d6c3a826270cd6369d2c6aee3d2700ba74639.
+  Native next ONLY failednode[execution], qualifyingunchanged28; do not replay28or321.
+  Five strictactualmutants pending0 untilGREEN; no E0/fullPhase5acceptance.
+
+- 2026-10-24, Codex01a16a93 ROOT / mv14c_review / win-naji: E1 IDs source checkpoint.
+  Exact3newpaths staticRuff/format/strictmypyGREEN; readyreceipt4b4a959b441cb5170ccddc482aae91bd71424f298477b566de9563054156d051.
+  Reused canonical_json/ContractVenue bytes unchanged; 32char deterministic segment+book
+  binding, original15+drl/lgu mintable and gps/gfl/gfd classify-only. OWNshape grants no send/
+  guard-SENT/adoption authority; adapter nativeexchangefacts separate. Three literalgoldens
+  checked by independentstdlibcodec, plaininteger and frozen/revalidatedkey controls.
+  Native94static-expectedcases pending actualLinux, not reportedPASS yet. Source peer/finalgate
+  pending; E0integration/fullE1/propertyOP4/outcomes/24codes/models/ports remain explicit.
+  User-directed pureparallelprep only; no clock/entropy/financialwrites/providercalls.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: SAME Phase6 B6/SI6A protocol-profile CLAIM.
   Existing B6component8paths sourcea81 native70GREEN retained; no repeated145/97/70 cohorts.
   Readonly inventory51926731 plus qualifiedsync missingcache ownershipproposala7406f92 found

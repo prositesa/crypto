@@ -2,3 +2,39 @@ gate P4-H4-V1: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P4-H
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'P4-H4-V1' is not a task label (L<n>)
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]
+  - new pytest failed in leg A: tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits
+  - new pytest failed in leg B: tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits
+  - new pytest failed in leg A: tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]
+  - new pytest failed in leg B: tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]
+  - new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float
+  - new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float
+  - new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs
+  - new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs
+  - new pytest failed in leg A: tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction
+  - new pytest failed in leg B: tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction
+  - new pytest failed in leg A: tests/unit/risk/test_risk_aggregate.py::test_the_layer_never_sizes_on_the_aggregate_equity
+  - new pytest failed in leg B: tests/unit/risk/test_risk_aggregate.py::test_the_layer_never_sizes_on_the_aggregate_equity
+  - new pytest failed in leg A: tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports
+  - new pytest failed in leg B: tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports
+  - new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_every_source_directory_is_a_regular_package
+  - new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_every_source_directory_is_a_regular_package
+RED P4-H4-V1: 34 finding(s) against the ledger; pytest-B {'collect': 3, 'failed': 22, 'passed': 33429, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 22, 'passed': 33429, 'skipped': 115}; .cache/linux-gate/P4-H4-V1/run-0001

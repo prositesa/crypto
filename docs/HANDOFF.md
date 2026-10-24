@@ -167,6 +167,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / mv14c_review / kr4_review / win-naji: E1 outcomes6 checkpoint.
+  Writeclassifier/NOT_SENTlast/24codes/OP4+ROOTGlossary sourcefrozen-v2 e8ed89f0de1768d156429aac75ece730a31ff927bd12fe3eebf117d7a009ad1d;
+  ROOTreview caught HTTP418 banmetadata loss and malformed success; narrowrepair preservesvalidated
+  status evenwhenuncertain, nativeTrue only, ack/errorcontradictionsunknown. Original522d retained,
+  no execution/mutationcredit fromreview. Oldread14definitions/22tables/32testdefinitions andall92
+  oldcodevalues/messages retained; KR1exact5oracle anchoredforappend. Static6plusnarrow2GREEN.
+  Models4WIP paused/preservedseparately, not staged. NEXT ordinaryreviewedE0source1b1de34c merge
+  into thisworkbranch forreal tokenowner scanner; itsrunninggate53913 untouched/noacceptance.
+  Then ONEfocusednative7selectors withONLY2newOP4thorough10k each, no default/old40/IDs94replay.
+  FullE1/Phase5 staysOPEN; E0formalLX-V/B12 prerequisites andactualUserEvent port remain explicit.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: SAME PR15 E1 models/ports4 CLAIM.
   Exact4NEW agentpaths src/trader_domain/{venue_models.py,venue_ports.py};
   tests/unit/execution/{test_venue_models.py,test_venue_ports.py}. DisjointfromMVoutcomes6paths

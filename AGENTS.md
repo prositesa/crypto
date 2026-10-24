@@ -189,6 +189,20 @@ and ask for access to the existing source, rather than claiming automatic contin
   version of a `.cache` file; a code conflict leaves your tree untouched and names the commit).
 - No secret ever goes into a file, a commit, a prompt or the chat (SECURITY.md, M§56, M§57).
   If the user pastes a key, do not use it: tell him to delete it and use the vault prompt.
+- Production runtime is Linux ONLY on the user's MikroTik CCR2116 (user reaffirmed
+  2026-10-25; RULES-PRECEDENCE.md M1/M56 amendment, lines45-49). This includes core, risk,
+  execution, storage, provider coordination/official CLIs and the web portal, in the planned
+  separate RouterOS containers (vps/brain/sbox/workshop), not one compulsory container.
+  Windows is only a development/build/test/sync host and browser client; the deployed product
+  must keep working when the laptop is off. Partial router deployment does not imply a
+  Windows production architecture. Obsolete Windows runtime text AND reachable Windows-only
+  code must be corrected with evidence; do not merely rename a Windows backend, install
+  Win32 packages on Linux or copy/read existing credentials. Honor the later Q-SI3-1/A3
+  decision (readme-answers800-808): the program keeps its own Linux vault/KeyManager until
+  SI9 alongside the separate safe-box vault, with a shared known-answer format fixture and
+  no cross-import/TMP-SB-L6/LOCKED assertion change. Reuse retained vault work; this authorized
+  interim duplication is not a reason to invent another vault design or block L6.
+
 - The router is the server: container `trader-vps` on the user's MikroTik CCR2116,
   `trader@172.31.0.2`, reachable only from the laptop (his home network), never from the cloud.
   Router files change ONLY through `python -I scripts/sync_state.py deploy`: it runs each file's

@@ -1,0 +1,83 @@
+{
+  "acceptance_credit": 0,
+  "final_archive_binding_pending": true,
+  "mutations": [
+    {
+      "complete_payload_sha256": "dc7bbd9eb5716d874bd90420b153a8570e9159b4626f0fe723542b74c32e9276",
+      "description": "Complete native entry-core conceptual fault: both independent evaluator and verifier replace the HUMAN risk operand by the still-enforced guard ladder step. Two real source files; no fake return/monkeypatch/new test assertion/approval reseal.",
+      "disposition": "Exact current producer anchors and syntax validated only. Root must apply/review three new files, pass the actual baseline, bind a new complete source manifest/archive, review both-target proof and release. No native or kill credit yet.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "guard code=GUARD.RISK_PER_TRADE kind=CATEGORICAL"
+        ]
+      },
+      "forecast": {
+        "actual_result": null,
+        "native_fault_expected": "Existing _EntryCase._fences participates in both sizing bisection and final evaluator checks; modified _Check._guard_trade removes the independent verifier entry ceiling too. Other native limits can then choose size up to about10, exceeding owned .001 G6 boundary7.590, so FakeGuard rejects categorically.",
+        "not_a_single_function_fault": true,
+        "phase": "call",
+        "reject_as_kill": [
+          "setup/collection/import error",
+          "core rejection or native verifier CALC_FAILURE before an approval",
+          "wrong snapshot/authority/mark/ceiling refusal",
+          "only one target applied",
+          "unrelated primary assertion or fixed expected-size assertion"
+        ],
+        "required_baseline": "Actual native APPROVED_CLIPPED then independent guardPASS, with unchanged original hard limits and .001 HUMAN world mirrored BEFORE evaluate."
+      },
+      "id": "H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\prepare_implementation.py",
+        "id": "INDEP02-ENTRY-HUMAN-OMISSION-EV",
+        "row_index": 0,
+        "sha256": "630772940d5272d2423bee84b88fbbea57b7bab5bb3a1cd376bbd7b325f067bc",
+        "task": "P4 AMENDMENT8 INDEP-02 new native entry-core counterfactual"
+      },
+      "primary_nodes": [
+        "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]"
+      ],
+      "recheck_restored": true,
+      "requirement": ".cache/p4-design/PLAN.md1749 INDEP-02: a decide() omitting a ceiling is caught by the frozen FakeGuard.",
+      "status": "BLOCKED",
+      "targets": [
+        {
+          "application": {
+            "expected_matches": 1,
+            "kind": "scoped_replace",
+            "new": "        value = self.facts.steps.risk_per_trade\n",
+            "old": "        value = self.ceiling.values[CeilingKey.RISK_PER_TRADE]\n",
+            "scope": "_EntryCase._fences"
+          },
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_mutant_sha256": "f911fdab8e7b947fc7c72ebde77a6f1a286448053944873110e85b26fd449529",
+          "path": "src/trader_domain/risk_evaluate.py",
+          "target_kind": "python_module"
+        },
+        {
+          "application": {
+            "expected_matches": 1,
+            "kind": "scoped_replace",
+            "new": "        r_value = facts.steps.risk_per_trade\n",
+            "old": "        r_value = ceiling.values[CeilingKey.RISK_PER_TRADE]\n",
+            "scope": "_Check._guard_trade"
+          },
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_mutant_sha256": "d0f0ae940dc86d28e3560647ec74d88465b0d1c5bf2ff9f3b8f73f1e28663f44",
+          "path": "src/trader_domain/risk_verify.py",
+          "target_kind": "python_module"
+        }
+      ],
+      "tests": [
+        "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]"
+      ],
+      "unchanged_controls": "Owned SI1 kernel/world/publication and the .001 ceiling mirrors/consent remain unchanged throughout the actual trial. The distinct .005 small-world boundary37.953/37.954 remains an ordinary raw simulation."
+    }
+  ],
+  "native_runs": 0,
+  "pack_id": "INDEP02-NATIVE-ENTRY-OMISSION-PROPOSAL",
+  "root_reported_current_checkpoint": "f6a2364f",
+  "schema": "h4-composite-pack-v1",
+  "source_archive_sha256": null,
+  "source_head": null,
+  "source_manifest_sha256": null
+}

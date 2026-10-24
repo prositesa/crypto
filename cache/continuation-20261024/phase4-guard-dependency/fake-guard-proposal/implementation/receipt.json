@@ -1,0 +1,138 @@
+{
+  "INDEP02_literal": {
+    "authority": {
+      "line": 1749,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "text": "  - INDEP-02: a decide() that omits a ceiling is caught by the frozen FakeGuard."
+    },
+    "current_completion": false,
+    "exact_two_real_entry_producer_targets_proposed": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\implementation\\native-core-omission-proposal.json",
+      "sha256": "cf26cfcd8699b201f0dc4bea97195963ab929ccc48fd41dce51133c60ae96452"
+    },
+    "management_only_verifier_ceiling_untouched": "_ProtectionCheck._guard_trade is outside this entry fault; the complete native entry evaluator and its entry verifier are both targeted.",
+    "needs": "Root-run actual native baseline, both real target mutations at pinned imports, actual emitted approval, named call AssertionError identifying categorical G6 from unchanged FakeGuard, then complete restorationGREEN. No monkeypatch/fakeapproval/donated gate result.",
+    "raw_output_simulation_is_insufficient_alone": true
+  },
+  "acceptance_credit": 0,
+  "generator": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\prepare_implementation.py",
+    "sha256": "630772940d5272d2423bee84b88fbbea57b7bab5bb3a1cd376bbd7b325f067bc"
+  },
+  "helper_has_no_core_or_test_import_or_arithmetic_callback": true,
+  "helper_imports": [
+    "collections.abc",
+    "dataclasses",
+    "hashlib",
+    "types",
+    "trader_safebox",
+    "trader_safebox.guard",
+    "trader_safebox.guard.steps"
+  ],
+  "implementation": {
+    "tests/integration/risk/test_guard_independence.py": {
+      "actual_root_file_absent_at_freeze": true,
+      "cache_file": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\implementation\\tests\\integration\\risk\\test_guard_independence.py",
+        "sha256": "5763e81de864cb7e0f204e772bcf0980a1b7e32f0280aa993bac6e4b56e402d8"
+      },
+      "syntax_only": true
+    },
+    "tests/invariants/fakes/__init__.py": {
+      "actual_root_file_absent_at_freeze": true,
+      "cache_file": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\implementation\\tests\\invariants\\fakes\\__init__.py",
+        "sha256": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4"
+      },
+      "syntax_only": true
+    },
+    "tests/invariants/fakes/fake_guard.py": {
+      "actual_root_file_absent_at_freeze": true,
+      "cache_file": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\implementation\\tests\\invariants\\fakes\\fake_guard.py",
+        "sha256": "3a72a0f86753ea768daaa662db1cac6c6a53b54df1f5b5082b95bb5b247f0deb"
+      },
+      "syntax_only": true
+    }
+  },
+  "input_legitimacy": "Both worlds fix the HUMAN mirror before native evaluate with a distinct fixture-owned ceiling identity and matching native consent hashes; all original exposure/stress/Kelly/cash/other limits unchanged. Explicit two-level synthetic measured book around100, volume9e9 and cash10000 are stated inputs, not invented native verdicts.",
+  "new_manifest_rows_root_only": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase4-guard-dependency\\fake-guard-proposal\\implementation\\MANIFEST-append-proposed.toml",
+    "sha256": "af48f669b3975fc07ee68e6b6def12f70d61bb203b5552da715d477820ded7ad"
+  },
+  "ordinary_adapter": "Explicit USD_M/BASE/BTC/BUY/LIMIT/ISOLATED1/MANUAL typed mapping; published mark event NOW, raw bracket table hash computed before approval. Fresh independent manual session and cited manual snapshot; no brain authority invention.",
+  "original_frozen_property_sha256_preserved": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+  "publication_contract": "SI1 canonical facts enroll only owned (sha256(raw),facts_seq) before evaluate; core output never donates a registry key. The fixture mirrors exactly those owned bytes into core input and checks equality before evaluation.",
+  "root_next": "Independent source review, root applies exact3 paths and appends only two new MANIFEST rows. First run two actual native baseline nodes/scopedtools; report genuine RED instead of relaxing any gate. Then bind/review/release exact two-target native entry omission once baseline and source archives are final.",
+  "source_checkpoint_reported_by_root": "f6a2364f",
+  "source_pins": {
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+    "src/trader_safebox/data/MANIFEST.toml": "23eacef1105ecb5568299252da26d45fd55d66acf87d142063c3cecf491d8fcd",
+    "src/trader_safebox/data/ceilings.default.json": "0e2fe27da1bb8d23aabb6bfccff43f3d5732973c985e8deaf1fe170fcfdacd36",
+    "src/trader_safebox/data/ladders.json": "808139701e549f66a06d42744317236dc39d9d781c181ab7ead6284edd5d5041",
+    "src/trader_safebox/guard/accounting.py": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77",
+    "src/trader_safebox/guard/cover.py": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+    "src/trader_safebox/guard/latches.py": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+    "src/trader_safebox/guard/money.py": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+    "src/trader_safebox/guard/nav.py": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+    "src/trader_safebox/guard/rules.py": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8",
+    "src/trader_safebox/guard/staleness.py": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+    "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "tests/invariants/pytest.ini": "82da7a5c67564037d96a2192bbf476521038fa32dec3740eee99facff6464b0c",
+    "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+    "tests/safebox/guard_support.py": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+    "tests/safebox/samples.py": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+  },
+  "status": "CACHE_ONLY_EXACT3_FAKEGUARD_IMPLEMENTATION_FROZEN_SYNTAX_ONLY_NATIVE_AND_INDEP02_PROOF_OPEN",
+  "syntax_in_memory_only": {
+    "future_mutant_files": 2,
+    "implementation_files": 3,
+    "no_import_or_execution": true
+  },
+  "tests": {
+    "Ruff_mypy_or_native_execution": 0,
+    "actual_guard_catch_is_call_phase_not_fixture_setup": true,
+    "functions": [
+      "test_native_approved_entry_passes_frozen_fake_guard",
+      "test_human_ceiling_raw_output_counterfactual_is_refused",
+      "test_fake_guard_never_adopts_an_unpublished_core_citation"
+    ],
+    "native_collected_cases": null,
+    "sequence": "Actual approval+owned guardPASS before each control; raw counterfactual lastPASS/nextcategoricalG6; three unknown-citation identities rejected as ENVELOPE_MISMATCH, not counted as financial catches.",
+    "source_parametrized_cases": 10
+  },
+  "tracked_writes_tests_native_mutants_Docker_Git_manifest_or_frozen_existing_edits": 0,
+  "worlds": [
+    {
+      "G6_last": "37.953",
+      "G6_next": "37.954",
+      "documented_guard_step": ".10",
+      "equity_usd": "10000",
+      "human_risk": ".005",
+      "id": "human005-small",
+      "requested_quantity": "1"
+    },
+    {
+      "G6_last": "7.590",
+      "G6_next": "7.591",
+      "documented_guard_step": ".10",
+      "equity_usd": "10000",
+      "human_risk": ".001",
+      "id": "human001-large",
+      "native_inner_budget": "9.8",
+      "native_quantity_forecast_only": "7.438",
+      "requested_quantity": "100"
+    }
+  ]
+}

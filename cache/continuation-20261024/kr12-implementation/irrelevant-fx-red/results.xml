@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.947" timestamp="2026-10-24T15:29:59.125960+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_kr12_composition" name="test_no_kraken_collection_never_calls_an_irrelevant_unavailable_fx_port[raises]" time="0.010"><failure message="RuntimeError: offline FX port unavailable">fault = 'raises'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001B7971910F0&gt;
+
+    @pytest.mark.parametrize("fault", ["raises", "malformed"])
+    def test_no_kraken_collection_never_calls_an_irrelevant_unavailable_fx_port(
+        fault: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        case = entry_case()
+        aggregate = RiskState.start(book=case[1].book, scope=RiskScope.aggregate(), equity=D(10_000), durable=False, now_ns=case[1].now_utc_ns)
+        scope = AggregateContext(policy=agg_policy(), venues=(VenueId.BINANCE,), states=(case[3], aggregate))
+        _, repository, configured, _, fx = native_driver(case, scope)
+        calls: list[RiskBook] = []
+    
+        def unavailable(book: RiskBook) -&gt; object:
+            calls.append(book)
+            if fault == "raises":
+                raise RuntimeError("offline FX port unavailable")
+            return object()
+    
+        monkeypatch.setattr(fx, "settlement", unavailable)
+        original = _collect(repository, _collector(repository, case), case[0])
+&gt;       observed = _collect(repository, configured, case[0])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_kr12_composition.py:613: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1505: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1554: in _collect
+    read = await self._read(book, _book_keys(accounts, reservations, intent.instrument_key))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1832: in _read
+    settlement = self.settlement_view(book)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1499: in settlement_view
+    view = None if self._settlement is None else self._settlement.settlement(book)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    def unavailable(book: RiskBook) -&gt; object:
+        calls.append(book)
+        if fault == "raises":
+&gt;           raise RuntimeError("offline FX port unavailable")
+E           RuntimeError: offline FX port unavailable
+
+tests\unit\risk\test_kr12_composition.py:608: RuntimeError</failure></testcase><testcase classname="tests.unit.risk.test_kr12_composition" name="test_no_kraken_collection_never_calls_an_irrelevant_unavailable_fx_port[malformed]" time="0.009"><failure message="trader.risk.inputs.CollectorUnavailable: settlement source answered another type">fault = 'malformed'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001B798312650&gt;
+
+    @pytest.mark.parametrize("fault", ["raises", "malformed"])
+    def test_no_kraken_collection_never_calls_an_irrelevant_unavailable_fx_port(
+        fault: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        case = entry_case()
+        aggregate = RiskState.start(book=case[1].book, scope=RiskScope.aggregate(), equity=D(10_000), durable=False, now_ns=case[1].now_utc_ns)
+        scope = AggregateContext(policy=agg_policy(), venues=(VenueId.BINANCE,), states=(case[3], aggregate))
+        _, repository, configured, _, fx = native_driver(case, scope)
+        calls: list[RiskBook] = []
+    
+        def unavailable(book: RiskBook) -&gt; object:
+            calls.append(book)
+            if fault == "raises":
+                raise RuntimeError("offline FX port unavailable")
+            return object()
+    
+        monkeypatch.setattr(fx, "settlement", unavailable)
+        original = _collect(repository, _collector(repository, case), case[0])
+&gt;       observed = _collect(repository, configured, case[0])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_kr12_composition.py:613: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1505: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1554: in _collect
+    read = await self._read(book, _book_keys(accounts, reservations, intent.instrument_key))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1832: in _read
+    settlement = self.settlement_view(book)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\inputs.py:1500: in settlement_view
+    _require(_optional(view, SettlementSourceView), "settlement source answered another type")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+condition = False, what = 'settlement source answered another type'
+
+    def _require(condition: bool, what: str) -&gt; None:  # noqa: FBT001 - one checked condition
+        if not condition:
+&gt;           raise CollectorUnavailable(what)
+E           trader.risk.inputs.CollectorUnavailable: settlement source answered another type
+
+src\trader\risk\inputs.py:1302: CollectorUnavailable</failure></testcase></testsuite></testsuites>

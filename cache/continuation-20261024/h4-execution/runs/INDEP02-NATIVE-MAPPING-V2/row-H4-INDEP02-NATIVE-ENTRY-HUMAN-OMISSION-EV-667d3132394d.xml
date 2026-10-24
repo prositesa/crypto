@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.267" timestamp="2026-10-24T12:30:12.719212+00:00" hostname="e452369d4b1f"><testcase classname="tests.integration.risk.test_guard_independence" name="test_native_approved_entry_passes_frozen_fake_guard[human001-large]" time="0.030"><failure message="AssertionError: INDEP-02 native quantity=15.000 guard code=GUARD.RISK_PER_TRADE kind=CATEGORICAL&#10;assert &lt;Verdict.REFUSED: 'REFUSED'&gt; is &lt;Verdict.PASS: 'PASS'&gt;&#10; +  where &lt;Verdict.REFUSED: 'REFUSED'&gt; = GuardDecision(verdict=&lt;Verdict.REFUSED: 'REFUSED'&gt;, code=&lt;GuardCode.RISK_PER_TRADE: 'GUARD.RISK_PER_TRADE'&gt;, kind=&lt;RefusalKind.CATEGORICAL: 'CATEGORICAL'&gt;, effect=&lt;GateEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, retry_after_ms=None).verdict&#10; +  and   &lt;Verdict.PASS: 'PASS'&gt; = &lt;enum 'Verdict'&gt;.PASS&#10; +    where &lt;enum 'Verdict'&gt; = rules.Verdict">human_risk = Decimal('0.001'), notional = Decimal('10000')
+
+    @pytest.mark.parametrize(("human_risk", "notional"), WORLDS, ids=WORLD_IDS)
+    def test_native_approved_entry_passes_frozen_fake_guard(
+        human_risk: Decimal, notional: Decimal
+    ) -&gt; None:
+&gt;       bridge = _bridge(human_risk, notional)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/risk/test_guard_independence.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+human_risk = Decimal('0.001'), notional = Decimal('10000')
+
+    def _bridge(human_risk: Decimal, notional: Decimal) -&gt; Bridge:
+        """Native approval must succeed before the independent guard or any counterfactual runs."""
+        case = on_book(
+            family_case(
+                family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL),
+                price=D(100),
+                notional=notional,
+            ),
+            RiskBook.LIVE,
+        )
+        case = _measured_depth(case)
+        bracket_sha = canonical_sha256(case[1].brackets[0].model_dump())
+        guard, ceilings, facts = _owned_world(bracket_sha, human_risk)
+        case = _mirror_owned_inputs(case, ceilings, facts)
+        _assert_raw_fixture(case, bracket_sha)
+        answer = evaluate(*case)
+        assert answer.verdict.decision in {
+            VerdictDecision.APPROVED,
+            VerdictDecision.APPROVED_CLIPPED,
+        }, answer.verdict.reason_codes
+        approval = answer.approval
+        assert isinstance(approval, ApprovedOrderIntent)
+        emitted, envelope = _raw_output(approval)
+        assert (emitted.price, envelope.declared_stop) == (D(100), D(99))
+        assert envelope.guard_facts_sha256 == sha256(wire.encode(facts)).hexdigest()
+        assert envelope.facts_seq == facts.facts_seq
+        assert envelope.ceiling_set_sha256 == _human_identity(human_risk)
+        assert (envelope.mark_event_ms, envelope.bracket_sha256) == (
+            NOW_UTC_NS // 1_000_000,
+            bracket_sha,
+        )
+        decision = guard.check(emitted, envelope=envelope)
+&gt;       assert decision.verdict is rules.Verdict.PASS, (
+            f"INDEP-02 native quantity={emitted.size} guard code={decision.code} kind={decision.kind}"
+        )
+E       AssertionError: INDEP-02 native quantity=15.000 guard code=GUARD.RISK_PER_TRADE kind=CATEGORICAL
+E       assert &lt;Verdict.REFUSED: 'REFUSED'&gt; is &lt;Verdict.PASS: 'PASS'&gt;
+E        +  where &lt;Verdict.REFUSED: 'REFUSED'&gt; = GuardDecision(verdict=&lt;Verdict.REFUSED: 'REFUSED'&gt;, code=&lt;GuardCode.RISK_PER_TRADE: 'GUARD.RISK_PER_TRADE'&gt;, kind=&lt;RefusalKind.CATEGORICAL: 'CATEGORICAL'&gt;, effect=&lt;GateEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, retry_after_ms=None).verdict
+E        +  and   &lt;Verdict.PASS: 'PASS'&gt; = &lt;enum 'Verdict'&gt;.PASS
+E        +    where &lt;enum 'Verdict'&gt; = rules.Verdict
+
+tests/integration/risk/test_guard_independence.py:320: AssertionError</failure></testcase></testsuite></testsuites>

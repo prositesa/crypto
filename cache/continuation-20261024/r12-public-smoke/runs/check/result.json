@@ -1,0 +1,78 @@
+{
+  "actual_cli_exit": 4,
+  "agent_ran_actual_command": true,
+  "bootstrap_unchanged_sha256": "646dfc6711285bf281581481cbd54f0bc961ed75ebd03bdc771f5561a4c6ae19",
+  "command": [
+    "python",
+    "-m",
+    "trader.admin.ctl",
+    "risk",
+    "check",
+    "--intent",
+    "tests/integration/risk/data/intent_btc_long.json"
+  ],
+  "container": "trader-linux-slot-0",
+  "container_exit": 1,
+  "entire_raw_log_is_ASCII": true,
+  "error": null,
+  "host_unrounded_monotonic_elapsed_ns_including_slot_wait_setup_install": 59887447800,
+  "limits_route_is_local_no_budget_instantiated": false,
+  "metric_scope": "Actual native FUTURES WeightBudget own_in_window rolling60s, no donated weight or native instrumentation.",
+  "native_cli_seconds_rounded": 45.3,
+  "native_gate_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 162032,
+    "python": "3.14.8",
+    "started_utc": "2026-10-24T12:28:08.459739+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "run": {
+        "exit": 4,
+        "seconds": 45.3,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 135,
+        "exit": 0,
+        "files": 1275,
+        "seconds": 10.7,
+        "skipped": 0,
+        "tail": "{\"files\": 1275, \"directories\": 135, \"skipped\": 0}"
+      }
+    }
+  },
+  "no_weight_printed_is_unknown_not_zero": true,
+  "phase4_acceptance": false,
+  "printed_own_in_window": null,
+  "printed_weight_matches": [],
+  "raw_log": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runs\\check\\raw.log",
+    "sha256": "7bd412207a6a4eba9e6d90927dcd09b13723d59cf20a1105b6fad2020e70af7a"
+  },
+  "sealed_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\launch-plan-v2.json",
+    "sha256": "d8de57c853b3005b0fe7f1bfd46ce7a65fdf5e46f0d6d7916375655af2918f54"
+  },
+  "source_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runs\\check\\source-after.json",
+    "sha256": "1a51d76f0e06d0c8fe3067880652ec50d6d81c5be3d6d624085ffa2bdd3f458f"
+  },
+  "source_before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runs\\check\\source-before.json",
+    "sha256": "1a51d76f0e06d0c8fe3067880652ec50d6d81c5be3d6d624085ffa2bdd3f458f"
+  },
+  "source_files_unchanged": true,
+  "source_gate_defaults_limits_router_or_resource_monkeypatches": 0,
+  "source_head": "59ac6ae2515365fbd17cb19191cd3c356742e8d4",
+  "source_manifest_sha256": "734ca39ea3440ba233c93efc56ed031593c0514b081596baf92f2dd8f8660d86",
+  "source_module_file_pin_provenance": "Full immutable source files before/after + native gate snapshot/install. Exact CLI is unwrapped; actual child sys.modules was not exported.",
+  "status": "ACTUAL_NATIVE_CLI_TERMINAL",
+  "timed_out": false,
+  "user_personally_ran_or_accepted_phase": false,
+  "whole_run_below40_supported": null,
+  "whole_run_cumulative_own_weight_supported_by_host_elapsed_upper_bound": false
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.887" timestamp="2026-10-24T15:28:43.350272+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_kr12_composition" name="test_missing_other_connected_account_is_estimated_and_never_proves_total_loss" time="0.019"><failure message="AssertionError: assert False is True&#10; +  where False = NavLedger(equity=Decimal('200'), reference_capital=Decimal('10200'), units=Rational(numerator=10200, denominator=1), n...1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).estimated&#10; +    where NavLedger(equity=Decimal('200'), reference_capital=Decimal('10200'), units=Rational(numerator=10200, denominator=1), n...1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), durabl..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).ledger">def test_missing_other_connected_account_is_estimated_and_never_proves_total_loss() -&gt; None:
+        case, scope = settlement_case(price="1", usd="200")
+        driver, repository, collector, mail, _ = native_driver(case, scope)
+        reader = collector._venues[VenueId.BINANCE].account  # noqa: SLF001 - offline native read port
+        assert isinstance(reader, FakeAccountReader)
+        reader.accounts = {}
+        publication = asyncio.run(driver.observe(case[1].book))
+        aggregate = next(s for s in publication.committed.states_after if s.scope.venue is None)
+&gt;       assert aggregate.ledger.estimated is True
+E       AssertionError: assert False is True
+E        +  where False = NavLedger(equity=Decimal('200'), reference_capital=Decimal('10200'), units=Rational(numerator=10200, denominator=1), n...1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).estimated
+E        +    where NavLedger(equity=Decimal('200'), reference_capital=Decimal('10200'), units=Rational(numerator=10200, denominator=1), n...1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), durabl..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).ledger
+
+tests\unit\risk\test_kr12_composition.py:588: AssertionError</failure></testcase></testsuite></testsuites>

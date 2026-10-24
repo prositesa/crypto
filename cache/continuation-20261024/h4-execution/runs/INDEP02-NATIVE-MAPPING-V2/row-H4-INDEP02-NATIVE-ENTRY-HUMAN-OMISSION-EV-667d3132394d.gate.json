@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]",
+   "kind": "failed",
+   "fingerprint": "33ff2af0f1ca23c660eb5fac1307ebd34dd4c431deb24af9616c316fdb1f7eb6",
+   "lines": [
+    "E       AssertionError: INDEP-02 native quantity=15.000 guard code=GUARD.RISK_PER_TRADE kind=CATEGORICAL",
+    "E       assert <Verdict.REFUSED: 'REFUSED'> is <Verdict.PASS: 'PASS'>",
+    "E        +  where <Verdict.REFUSED: 'REFUSED'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.RISK_PER_TRADE: 'GUARD.RISK_PER_TRADE'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict",
+    "E        +  and   <Verdict.PASS: 'PASS'> = <enum 'Verdict'>.PASS",
+    "E        +    where <enum 'Verdict'> = rules.Verdict"
+   ]
+  }
+ ],
+ "skips": {}
+}

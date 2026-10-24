@@ -1,0 +1,24 @@
+{"module": "trader_domain.risk_aggregate", "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_aggregate.py", "sha256": "94bbbd0e22f1e6ba7d01f14ad3f8b86ad7fb710859d31673c3b68e75541df582"}
+{"module": "trader_domain.risk_evaluate", "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_evaluate.py", "sha256": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278"}
+{"module": "trader_domain.risk_verify", "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_verify.py", "sha256": "0286b2b237dbfc5d9ede62399fb7d6dd0fb3b4ab5a80fc5cee2d5afcea40b303"}
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_missing_other_connected_account_is_estimated_and_never_proves_total_loss _
+
+    def test_missing_other_connected_account_is_estimated_and_never_proves_total_loss() -> None:
+        case, scope = settlement_case(price="1", usd="200")
+        driver, repository, collector, mail, _ = native_driver(case, scope)
+        reader = collector._venues[VenueId.BINANCE].account  # noqa: SLF001 - offline native read port
+        assert isinstance(reader, FakeAccountReader)
+        reader.accounts = {}
+        publication = asyncio.run(driver.observe(case[1].book))
+        aggregate = next(s for s in publication.committed.states_after if s.scope.venue is None)
+>       assert aggregate.ledger.estimated is True
+E       AssertionError: assert False is True
+E        +  where False = NavLedger(equity=Decimal('200'), reference_capital=Decimal('10200'), units=Rational(numerator=10200, denominator=1), n...1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).estimated
+E        +    where NavLedger(equity=Decimal('200'), reference_capital=Decimal('10200'), units=Rational(numerator=10200, denominator=1), n...1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durabl..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).ledger
+
+tests\unit\risk\test_kr12_composition.py:588: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_kr12_composition.py::test_missing_other_connected_account_is_estimated_and_never_proves_total_loss
+1 failed in 0.89s

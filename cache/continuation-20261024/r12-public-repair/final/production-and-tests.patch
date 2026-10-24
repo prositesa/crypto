@@ -1,0 +1,383 @@
+--- a/src/trader/admin/ctl/risk_wiring.py
++++ b/src/trader/admin/ctl/risk_wiring.py
+@@ -9,7 +9,7 @@
+ The resource and projection factories are offline test seams, never verdict providers.
+ """
+ 
+-from collections.abc import AsyncIterator, Callable, Mapping
++from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+ from contextlib import AbstractAsyncContextManager, asynccontextmanager
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -65,7 +65,7 @@
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, SystemClock
+ from trader_domain.contract_family import SessionGroup
+ from trader_domain.market_models import StreamHost, TradingSchedule
+-from trader_domain.market_ports import Waiter
++from trader_domain.market_ports import MarketRestError, MarketRestFault, Waiter
+ from trader_domain.risk_inputs import (
+     DEPTH_BAND_FRACTION,
+     DepthSample,
+@@ -194,6 +194,7 @@
+         self.owned_clock = RepositoryClock(runtime.clock_bundle.repository)
+         self.schedule: TradingSchedule | None = None
+         self.depths: dict[InstrumentKey, DepthSample | None] = {}
++        self.public_read_gaps: list[str] = []
+ 
+     def now(self) -> int:
+         now = self.owned_clock.now_utc_ns()
+@@ -321,6 +322,50 @@
+ 
+     def as_of_utc_ns(self) -> int | None:
+         return None if self.schedule is None else self.schedule.fetched_utc_ns
++
++
++async def _optional_public[T](
++    inputs: HubRiskInputs, operation: str, read: Awaitable[T]
++) -> T | None:
++    """Keep declared public failures unknown; never manufacture a verdict or input."""
++    try:
++        return await read
++    except MarketRestError as error:
++        # A native local argument refusal is a programming/precondition fault, not an
++        # exchange outage. Keep that and unrelated ValueError/TypeError on the exit4 path.
++        if error.fault is MarketRestFault.REJECTED and error.http_status is None:
++            raise
++        inputs.public_read_gaps.append(f"{operation}: {error.fault.value}")
++        return None
++
++
++async def _bootstrap_risk_listings(
++    keys: set[InstrumentKey],
++    deadline: int,
++    resources: CheckResources,
++    runtime: VirtualAccountRuntime,
++    inputs: HubRiskInputs,
++) -> None:
++    rest = runtime.clock_bundle.market
++    owned = OwnedInstruments(runtime.clock_bundle.repository.market_source())
++    for venue in sorted({key.segment for key in keys}):
++        required = tuple(key for key in keys if key.segment is venue)
++        for _attempt in range(MAX_RISK_LISTING_READ_ATTEMPTS):
++            listing = await _optional_public(
++                inputs, "risk_listing", rest.fetch_instrument_risk(venue)
++            )
++            if listing is None:
++                break
++            if all(owned.instrument(key) is not None for key in required):
++                break
++            # A concurrent native publication may consume this read as STALE. Its parsed
++            # rows are not authority: only a fresh read can reopen the owned scope. Missing
++            # vendor rows cannot be repaired by retrying, and every attempt spends the same
++            # shared pool. Never carry retries beyond the original bootstrap deadline.
++            if any(listing.spec(key.symbol) is None for key in required):
++                break
++            if resources.clock.monotonic_ns() >= deadline:
++                break
+ 
+ 
+ async def _bootstrap_market(
+@@ -357,23 +402,9 @@
+         await resources.waiter.wait_until(
+             min(deadline, resources.clock.monotonic_ns() + CHECK_POLL_NS)
+         )
++    await _bootstrap_risk_listings(keys, deadline, resources, runtime, inputs)
+     rest = runtime.clock_bundle.market
+-    owned = OwnedInstruments(runtime.clock_bundle.repository.market_source())
+-    for venue in sorted({key.segment for key in keys}):
+-        required = tuple(key for key in keys if key.segment is venue)
+-        for _attempt in range(MAX_RISK_LISTING_READ_ATTEMPTS):
+-            listing = await rest.fetch_instrument_risk(venue)
+-            if all(owned.instrument(key) is not None for key in required):
+-                break
+-            # A concurrent native publication may consume this read as STALE. Its parsed
+-            # rows are not authority: only a fresh read can reopen the owned scope. Missing
+-            # vendor rows cannot be repaired by retrying, and every attempt spends the same
+-            # shared pool. Never carry retries beyond the original bootstrap deadline.
+-            if any(listing.spec(key.symbol) is None for key in required):
+-                break
+-            if resources.clock.monotonic_ns() >= deadline:
+-                break
+-    inputs.schedule = await rest.fetch_trading_schedule()
++    inputs.schedule = await _optional_public(inputs, "schedule", rest.fetch_trading_schedule())
+     for key in keys:
+         store = hub.candles
+         coverage = None if store is None else store.coverage(key.symbol, Timeframe.D1)
+@@ -382,31 +413,38 @@
+             and coverage is not None
+             and coverage.count < resources.market.history.min_days
+         ):
+-            bars = await rest.fetch_klines(
+-                key.segment,
+-                key.symbol,
+-                Timeframe.D1,
+-                resources.market.history.min_days,
+-                end_ms=inputs.now() // NS_PER_MS - 1,
+-            )
+-            store.add_history(
+-                key.symbol,
+-                Timeframe.D1,
+-                tuple(
+-                    Candle.from_bar(
+-                        symbol=key.symbol,
+-                        timeframe=Timeframe.D1,
+-                        bar=bar,
+-                        kind=CandleKind.TRADE,
+-                        source=CandleSource.REST,
+-                        closed=True,
+-                    )
+-                    for bar in bars.bars
++            bars = await _optional_public(
++                inputs,
++                "klines",
++                rest.fetch_klines(
++                    key.segment,
++                    key.symbol,
++                    Timeframe.D1,
++                    resources.market.history.min_days,
++                    end_ms=inputs.now() // NS_PER_MS - 1,
+                 ),
+             )
++            if bars is not None:
++                store.add_history(
++                    key.symbol,
++                    Timeframe.D1,
++                    tuple(
++                        Candle.from_bar(
++                            symbol=key.symbol,
++                            timeframe=Timeframe.D1,
++                            bar=bar,
++                            kind=CandleKind.TRADE,
++                            source=CandleSource.REST,
++                            closed=True,
++                        )
++                        for bar in bars.bars
++                    ),
++                )
+         snapshot = hub.view.symbol(key.symbol)
+-        if snapshot is not None:
+-            read = await hub.depth_snapshot(key.symbol, 1000)
++        if snapshot is not None and snapshot.record.is_trading:
++            read = await _optional_public(inputs, "depth", hub.depth_snapshot(key.symbol, 1000))
++            if read is None:
++                continue
+             inputs.depths[key] = depth_sample(
+                 key.symbol,
+                 inputs.moment(read.taken_mono_ns),
+@@ -543,7 +581,7 @@
+         return CheckResult(
+             verdict=answer.verdict,
+             used_request_weight=pool.snapshot().own_in_window,
+-            public_data_gaps=inputs.public_data_gaps,
++            public_data_gaps=(*inputs.public_data_gaps, *inputs.public_read_gaps),
+         )
+ 
+ 
+--- a/tests/unit/ctl/test_risk_command.py
++++ b/tests/unit/ctl/test_risk_command.py
+@@ -1658,6 +1658,98 @@
+     assert "public input gap" in stdout
+ 
+ 
++@pytest.mark.parametrize(
++    ("operation", "status"),
++    [
++        ("risk_listing", 503),
++        ("schedule", 503),
++        ("klines", 503),
++        ("depth", 503),
++        ("depth", 429),
++        ("schedule", 200),
++    ],
++)
++def test_r12_optional_public_read_failure_reaches_the_native_verdict(
++    tmp_path: Path, operation: str, status: int
++) -> None:
++    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
++        ScenarioRiskWiring,
++        run_risk_check,
++        scenario_intent,
++    )
++
++    path = tmp_path / "intent.json"
++    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
++    wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
++    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
++    assert wiring.http is not None
++    assert operation in wiring.http.failed_operations
++    assert stderr == "", (code, stdout, stderr)
++    assert len(wiring.results) == 1
++    result = wiring.results[0]
++    assert code == exit_code_for_verdict(result.verdict)
++    assert result.verdict.dry_run
++    assert result.verdict.reservation_id is None
++    assert result.used_request_weight > 0
++    assert any(operation in gap for gap in result.public_data_gaps)
++    assert "request weight used:" in stdout
++    assert "CANARY-R12-PUBLIC-FAILURE" not in stdout + stderr
++    assert stdout.isascii()
++    assert wiring.runtime is not None
++    repository = wiring.runtime.clock_bundle.repository
++    snapshot = repository.read(RiskBook.PAPER)
++    assert snapshot is not None
++    assert snapshot.ledger.items == ()
++    assert repository._capture_root().records == ()
++    assert wiring.http.closed
++    assert wiring.streams is not None
++    assert wiring.streams.closed
++
++
++def test_r12_nontrading_symbol_is_refused_without_requesting_its_depth(tmp_path: Path) -> None:
++    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
++        ScenarioRiskWiring,
++        run_risk_check,
++        scenario_intent,
++    )
++
++    path = tmp_path / "intent.json"
++    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
++    wiring = ScenarioRiskWiring(nontrading_symbol=True)
++    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
++    assert stderr == "", (code, stdout, stderr)
++    assert len(wiring.results) == 1
++    verdict = wiring.results[0].verdict
++    assert verdict.decision is VerdictDecision.REJECTED
++    assert code == exit_code_for_verdict(verdict)
++    assert code != EXIT_OK
++    assert wiring.http is not None
++    assert not any(symbol == "BTCUSDT" for symbol, _ in wiring.http.depth_snapshots)
++
++
++@pytest.mark.parametrize("operation", ["clock", "unexpected"])
++def test_r12_required_clock_and_unexpected_errors_remain_not_run(
++    tmp_path: Path, operation: str
++) -> None:
++    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
++        ScenarioRiskWiring,
++        run_risk_check,
++        scenario_intent,
++    )
++
++    path = tmp_path / "intent.json"
++    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
++    wiring = ScenarioRiskWiring(optional_failure=operation)
++    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
++    assert code == EXIT_NOT_RUN
++    assert wiring.results == []
++    assert stdout == ""
++    assert stderr.startswith("error: unexpected ")
++    assert "CANARY-R12-PUBLIC-FAILURE" not in stderr
++    if operation == "unexpected":
++        assert "unexpected ValueError;" in stderr
++
++
+ def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
+     tmp_path: Path,
+ ) -> None:
+--- a/tests/unit/ctl/risk_support.py
++++ b/tests/unit/ctl/risk_support.py
+@@ -71,7 +71,52 @@
+     catalog_boundary: Callable[[], Awaitable[None]] | None = None
+     catalog_reads: int = 0
+     missing_risk_symbol: bool = False
++    optional_failure: str | None = None
++    failure_status: int = 503
++    nontrading_symbol: bool = False
++    failed_operations: list[str] = field(default_factory=list)
+     closed: bool = False
++
++    def optional_response(self, operation: str) -> HttpResponse | None:
++        if self.optional_failure == "unexpected" and operation == "risk_listing":
++            raise ValueError("unexpected public fixture implementation")
++        if self.optional_failure != operation:
++            return None
++        self.failed_operations.append(operation)
++        return response(b"CANARY-R12-PUBLIC-FAILURE", status=self.failure_status)
++
++    def failure_for_path(self, path: str) -> HttpResponse | None:
++        if path.endswith("/exchangeInfo"):
++            self.catalog_reads += 1
++            return None if self.catalog_reads <= 2 else self.optional_response("risk_listing")
++        operations = (
++            ("/fapi/v1/time", "clock"),
++            ("/tradingSchedule", "schedule"),
++            ("/depth", "depth"),
++            ("/klines", "klines"),
++        )
++        return next(
++            (
++                self.optional_response(operation)
++                for suffix, operation in operations
++                if path.endswith(suffix)
++            ),
++            None,
++        )
++
++    def catalog_response(self, label: str) -> HttpResponse:
++        document = json.loads(_raw_body(f"exchange_info_{label}.json"))
++        wanted = (
++            {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
++        )
++        document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
++        if self.nontrading_symbol:
++            for row in document["symbols"]:
++                if row["symbol"] == "BTCUSDT":
++                    row["status"] = "PENDING_TRADING"
++        if self.missing_risk_symbol and self.catalog_reads > 2:
++            document["symbols"] = [row for row in document["symbols"] if row["symbol"] != "BTCUSDT"]
++        return response(document)
+ 
+     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
+         del deadlines
+@@ -81,23 +126,15 @@
+         self.requests.append(request)
+         path = request.path
+         now_ms = self.clock.now_utc_ns() // NS_PER_MS
++        if (failed := self.failure_for_path(path)) is not None:
++            return failed
+         if path == "/fapi/v1/time":
+             return response({"serverTime": now_ms})
+         label = "dapi" if path.startswith("/dapi/") else "fapi"
+         if path.endswith("/exchangeInfo"):
+-            self.catalog_reads += 1
+             if self.catalog_boundary is not None:
+                 await self.catalog_boundary()
+-            document = json.loads(_raw_body(f"exchange_info_{label}.json"))
+-            wanted = (
+-                {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
+-            )
+-            document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+-            if self.missing_risk_symbol and self.catalog_reads > 2:
+-                document["symbols"] = [
+-                    row for row in document["symbols"] if row["symbol"] != "BTCUSDT"
+-                ]
+-            return response(document)
++            return self.catalog_response(label)
+         if path.endswith("/tradingSchedule"):
+             return response(_raw_body("trading_schedule.json"))
+         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
+@@ -262,6 +299,9 @@
+     measured: bool = True
+     catalog_conflicts: int = 0
+     missing_risk_symbol: bool = False
++    optional_failure: str | None = None
++    failure_status: int = 503
++    nontrading_symbol: bool = False
+     opened: int = 0
+     http: PublicScenarioHttp | None = None
+     streams: FakeStreamTransport | None = None
+@@ -347,7 +387,13 @@
+     async def resources(self) -> AsyncIterator[CheckResources]:
+         self.opened += 1
+         clock = SystemClock()
+-        self.http = PublicScenarioHttp(clock, missing_risk_symbol=self.missing_risk_symbol)
++        self.http = PublicScenarioHttp(
++            clock,
++            missing_risk_symbol=self.missing_risk_symbol,
++            optional_failure=self.optional_failure,
++            failure_status=self.failure_status,
++            nontrading_symbol=self.nontrading_symbol,
++        )
+         catalog_open: asyncio.Queue[asyncio.Event] = asyncio.Queue()
+ 
+         async def catalog_boundary() -> None:

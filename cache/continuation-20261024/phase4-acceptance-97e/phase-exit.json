@@ -1,0 +1,61 @@
+{
+  "tested_head": "97e636807182ccfc19058232b848c98509e4faf6",
+  "native_archive_sha256": "6957b2f92d0960a31b8b7c155364e985c6fcc7364d8c865366160a7085d4e6b7",
+  "api": "trader.config.phase_gate.evaluate_phase_exit(4, results)",
+  "actual_inputs": {
+    "invariants_green": true,
+    "property_cases": true,
+    "regression_green": true,
+    "docs_updated": true,
+    "user_approval": true
+  },
+  "actual_verdict": {
+    "phase": 4,
+    "passed": true,
+    "missing": [],
+    "failed": [],
+    "unexpected": []
+  },
+  "pure_api_runtime": {
+    "python": "3.14.8",
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "literal_api_log_sha256": "e377aef44047818a5caea3c7c9f48447760b614742a48ae7c4911cd1f40d8145",
+  "candidate_report_sha256": "d7dde517f5e104ff52868cb0a7dd2dc2ae9cc87fd3a8bf3c6924499ee942b535",
+  "final_report_review_sha256": "7e77004bd95498263ed779804771a6ea80372c1805c2ed463a975ee3b2de90a7",
+  "evidence": {
+    "gate_pair": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\sequential-final-pair\\pair-verified.json",
+      "sha256": "2fa786ca9f3937752c969ff1bebc5480aad7214720e9735dc86b8f375f7f14c4"
+    },
+    "properties40": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\thorough-A70-diagnosis\\thorough40-final-evidence.json",
+      "sha256": "2cafb852a5756aa98a5ba38eae93f69d740f89b8876670087435187a47ccf48f"
+    },
+    "H4_source_binding": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\source-bound-obligations-final-97e.json",
+      "sha256": "7a64518b99e48d14aadf35b97f63f62a1729914cb3883802af428122a4d96814"
+    },
+    "ARM_applicability": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\arm64-applicability-97e\\review.json",
+      "sha256": "5a239c4c84240fe2f470d50e5fc09c7007a9f2ae5aa5f46d2673a78b024c91c0"
+    },
+    "independent_evidence_batch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\97e6368071\\handoff-evidence-review.json",
+      "sha256": "5f1a624c00a95595eb1ca71050c6493a9cce0ac3af6ff7a8485618b766ac10e2"
+    }
+  },
+  "user_approval_basis": "Existing explicit phase4 close/publish instruction and responsible-agent merge authorization, recorded in AGENTS PR workflow and existing readme-answers.",
+  "recorded_decision_sha256": "0aa0810a740c5f19efe51f9408fc2d3279db6f99a50311c4fada81414a94d878",
+  "native_known_debt_per_leg": {
+    "failed": 5,
+    "collect": 3,
+    "skipped": 115,
+    "new_findings": 0
+  },
+  "new_test_runs_by_publication": 0,
+  "new_mutation_credit": 0,
+  "runtime_database_written": false,
+  "LIVE_unlock": false
+}

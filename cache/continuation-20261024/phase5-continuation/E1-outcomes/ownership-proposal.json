@@ -1,0 +1,352 @@
+{
+  "status": "READONLY_MINIMAL_E1_WRITE_OUTCOMES_CODES_OP4_OWNERSHIP_PROPOSAL_ROOT_CLAIM_SYNC_REQUIRED",
+  "same_branch": "codex/p5-e1-vocabulary; existingIDs foundation94native/peer retained",
+  "agent_exact_paths": [
+    "src/trader_domain/outcomes.py",
+    "src/trader_domain/risk_codes.py",
+    "tests/unit/execution/test_write_outcome.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/exchange_core/test_outcomes.py",
+    "tests/unit/risk/test_reason_codes.py"
+  ],
+  "preimages": {
+    "src/trader_domain/outcomes.py": "bf6c073d636ae9f22a601ec15b794cd34bb0496bf3019ac573fc1515e466ab57",
+    "src/trader_domain/risk_codes.py": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+    "tests/unit/execution/test_write_outcome.py": null,
+    "tests/unit/execution/test_oms_properties.py": null,
+    "tests/unit/exchange_core/test_outcomes.py": "bef43ee1fc5a0356377411e7a9bbad0db75bc89346dcb644faba8dc24553b62b",
+    "tests/unit/risk/test_reason_codes.py": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046"
+  },
+  "root_separate_docs_path": "docs/GLOSSARY.md",
+  "pure_scope": "Append-only vocabulary and total fail-closed classification; no write endpoint/transport/backend, credentials, signedheader, journal, orderstate/send/retry producer, financialriskbehavior or existingreadclassifierchange.",
+  "authority": {
+    "PLAN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12"
+    },
+    "P2README": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\README.md",
+      "sha256": "2c9d089554f4efe645cb1ea7d2ea6575d886d46c340b45d8a448eea47ac9988e"
+    },
+    "wire_facts": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\wire_facts.json",
+      "sha256": "24561b9737bf7cafcc1add640b5da26a604f8348e4a123ecc53708b1d5ffa353"
+    },
+    "original_inventory_retained": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-inventory\\receipt.json",
+      "sha256": "22484f4fe772d827d9044ab6940b8ecfb6652fc57bd818e7a780935f6839d767"
+    },
+    "anchors": [
+      {
+        "segment": "USD_M",
+        "code": -4087,
+        "name": "REDUCE_ONLY_ORDER_PERMISSION",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-um-error-code.md",
+        "line": 633,
+        "source_sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+        "message_lines": [
+          "- User can only place reduce only order"
+        ]
+      },
+      {
+        "segment": "USD_M",
+        "code": -4088,
+        "name": "NO_PLACE_ORDER_PERMISSION",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-um-error-code.md",
+        "line": 637,
+        "source_sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+        "message_lines": [
+          "- User can not place order currently"
+        ]
+      },
+      {
+        "segment": "USD_M",
+        "code": -5024,
+        "name": "MOVE_ORDER_NOT_ALLOWED_SYMBOL_REASON",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-um-error-code.md",
+        "line": 856,
+        "source_sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+        "message_lines": [
+          "- Symbol is not in trading status. Order amendment is not permitted."
+        ]
+      },
+      {
+        "segment": "USD_M",
+        "code": -5025,
+        "name": "LIMIT_ORDER_ONLY",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-um-error-code.md",
+        "line": 860,
+        "source_sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+        "message_lines": [
+          "- Only limit order is supported."
+        ]
+      },
+      {
+        "segment": "USD_M",
+        "code": -5026,
+        "name": "Exceed_Maximum_Modify_Order_Limit",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-um-error-code.md",
+        "line": 864,
+        "source_sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+        "message_lines": [
+          "- Exceed maximum modify order limit."
+        ]
+      },
+      {
+        "segment": "USD_M",
+        "code": -5027,
+        "name": "SAME_ORDER",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-um-error-code.md",
+        "line": 868,
+        "source_sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+        "message_lines": [
+          "- No need to modify the order."
+        ]
+      },
+      {
+        "segment": "USD_M",
+        "code": -5028,
+        "name": "ME_RECVWINDOW_REJECT",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-um-error-code.md",
+        "line": 872,
+        "source_sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+        "message_lines": [
+          "- Timestamp for this request is outside of the ME recvWindow."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4087,
+        "name": "INVALID_PAIR",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 535,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Invalid pair."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4088,
+        "name": "INVALID_TIME_INTERVAL",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 539,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Invalid time interval.",
+          "- Maximum time interval is %s days."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4089,
+        "name": "REDUCE_ONLY_ORDER_PERMISSION",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 544,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- User can only place reduce only order."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4090,
+        "name": "NO_PLACE_ORDER_PERMISSION",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 548,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- User can not place order currently."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4112,
+        "name": "REDUCE_ONLY_MARGIN_CHECK_FAILED",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 566,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- ReduceOnly Order Failed. Please check your existing position and open orders.",
+          "- This indicates that the new reduce-only order, combined with an existing same-side open order,",
+          "  would create an opposite-side position and lead to insufficient margin; please cancel the open"
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4113,
+        "name": "MARKET_ORDER_REJECT",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 573,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- The counterparty's best price does not meet the PERCENT_PRICE filter limit."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4150,
+        "name": "ISOLATED_LEVERAGE_REJECT_WITH_POSITION",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 601,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Leverage reduction is not supported in Isolated Margin Mode with open positions."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4178,
+        "name": "MIN_NOTIONAL",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 625,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Order's notional must be no smaller than one (unless you choose reduce only)",
+          "- Order's notional must be no smaller than %s (unless you choose reduce only)"
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4196,
+        "name": "LIMIT_ORDER_ONLY",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 642,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Only limit order is supported."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4197,
+        "name": "SAME_ORDER",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 646,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- No need to modify the order."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4198,
+        "name": "EXCEED_MAX_MODIFY_ORDER_LIMIT",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 650,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Exceed maximum modify order limit."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4199,
+        "name": "MOVE_ORDER_NOT_ALLOWED_SYMBOL_REASON",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 654,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Symbol is not in trading status. Order amendment is not permitted."
+        ]
+      },
+      {
+        "segment": "COIN_M",
+        "code": -4188,
+        "name": "ME_INVALID_TIMESTAMP",
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\binance-orders\\src-cm-error-code.md",
+        "line": 677,
+        "source_sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+        "message_lines": [
+          "- Timestamp for this request is outside of the ME recvWindow."
+        ]
+      }
+    ]
+  },
+  "minimum_source_delta": {
+    "outcomes.py": [
+      "AppendOutcomeClass.NOT_SENT after alloriginalseven in unchangedorder/values.",
+      "Add pure classify_write_outcome and WRITE_REJECTED_EXTRA/WRITE_INDETERMINATE_EXTRA/EXCH_CODE_BY_RULE. Segment context is mandatory for nativeBinancecode interpretation; never applyBinanceintegercodes toBybit/OKX/Kraken. Otheradapterwriteclassifiers remain futureE8 consumers.",
+      "Preserve classify_read_outcome and every oldreadhelper/table/ClassifiedOutcome AST/ABI. Prefer an additive write-only outcome record/subclass to hold typedsegment/EXCH/guard/refusal/race metadata andDAPIclock-resync without changing oldreadresults. It must not offer automatic same-dispatch retry; N2/N4 belongOMS.",
+      "AMEND5 nativeGateOutcome mapping: categoricalguardrefusalNOT_SENT/EXCH.GATE_REFUSED+actualguardcode; raceNOT_SENT+actualkind/retry_after_ms; NOT_READYCLOCK/CONNECT/not-fullywrittenframeNOT_SENT; WRITE/READ/after-frame-noanswerINDETERMINATE; SENT usesnativevenueadapterresponsefacts. Reuse existingL0guard_wire/guard_codes, no trader_safebox import or caller-judgedsendfact.",
+      "Whole-input contradictions/malformedbody/unknowncode stayINDETERMINATE. ACCEPTED only clean200/noerror; code200 is theexistingBinancepositiveack, not arbitrarycode0. Keep errorcode precedence explicit forwrites, not inheritedreadHTTPprecedence. HTTP418 stillalwaysstopall irrespectiveofcodeclass."
+    ],
+    "risk_codes.py": [
+      "Append CodeDomain.EXCH last; appendexact24newRiskCodevalues below preserving every oldmember/value/order/kind/message.",
+      "Add fixed value-free messages and explicit rejectkind provenance fornewcodes; no evaluator/limit/hash behavior change.",
+      "Reuse existingRISK.STOP_ALREADY_CROSSED andNTC.ABNORMAL_LATENCY, do not duplicate them."
+    ]
+  },
+  "new_code_values_in_order": [
+    "RISK.SYMBOL_LOCKED_MANUAL",
+    "RISK.STOP_LOOSENING_REFUSED",
+    "NTC.MISSING_PROTECTION",
+    "NTC.SYMBOL_FROZEN",
+    "NTC.STOP_LIVE_ACTIVE",
+    "NTC.EMERGENCY_ACTIVE",
+    "NTC.EXCESSIVE_SLIPPAGE",
+    "EXCH.REJECTED_FILTER",
+    "EXCH.REJECTED_MARGIN",
+    "EXCH.REJECTED_REDUCE_ONLY",
+    "EXCH.REJECTED_OTHER",
+    "EXCH.RETRYABLE_FAILURE",
+    "EXCH.RATE_LIMITED",
+    "EXCH.AUTH_OR_CLOCK",
+    "EXCH.STATE_CONFLICT",
+    "EXCH.INDETERMINATE",
+    "EXCH.SYMBOL_RESTRICTED",
+    "EXCH.ACCOUNT_RESTRICTED",
+    "MODE.WIND_DOWN_REDUCE_ONLY",
+    "EXCH.GATE_REFUSED",
+    "NTC.GATE_DOWN",
+    "NTC.SAFEBOX_KEY_MISSING",
+    "NTC.GUARD_BACKSTOP",
+    "NTC.RELAY_PATH"
+  ],
+  "minimal_existing_test_delta": {
+    "tests/unit/exchange_core/test_outcomes.py": "ONLY test_the_seven_classes_of_the_table_in_order orderedliteral gets NOT_SENT appended last. Preserveoriginalsevenliteralprefix and all otherreadoraclefunctions/expectedsets. Its2derived all-enum iteration tests naturally classifyNOT_SENT as no trustworthydata/no readretry; no relaxation required.",
+    "tests/unit/risk/test_reason_codes.py": "Append24PINNEDvalues; expandCODE_RE with exactlyEXCH domain and addEXCHrow to_documented. Preserve oldprefix, alloldRISK/kind/message/order assertions. Add independentnewEXCHcatalogue/kind/docsclosure, never weaken oldnot_given/disjoint assertions."
+  },
+  "new_test_oracles": [
+    "test_write_outcome.py: literaldocumentedrows with per-rowDOCsource; code/statusprecedence, listed4xxrejects only, unknowncodes/5xx/bodyfailure; -4116STATE_CONFLICT, -5028/-1016INDETERMINATE; per-segmentDAPIclocks/rejectioncategories.",
+    "Native typedGateOutcome inputs for allAMEND5outcomes; categorical/race/refusal kind and retry field preserved, no inventedGuardapproval or sendfact.",
+    "test_oms_properties.py created as plannedP-file1; OP4 independent implication: ACCEPTED implies nativeclean200/noerror/no fault/refusal/unknownbody, and classifier totality over malformed statuses/codes/messages/phases/contradictions. No monetaryfloat or automaticretry authority."
+  ],
+  "P2_resolution": {
+    "correct_earlier_inventory_error": "The frozen22484 saved_P2_debt sentence about-4188 FAPIrejected/DAPIaccountrestricted was wrong; preserve itas history and use this correction.",
+    "DAPI_4087_4088": "ActualcachedCM-ERR535/539 saysINVALID_PAIR/INVALID_TIME_INTERVAL. They are definitive4xxREJECTED_OTHER under5.6rest, notACCOUNT_RESTRICTED. Actualpermissions areCM-ERR544/548 -4089/-4090, mappedACCOUNT_RESTRICTED bynative meaning/FAPI4087/4088 counterparts.",
+    "DAPI_4188": "CM-ERR677 ME_INVALID_TIMESTAMP is recvWindow twinofUM-ERR872 -5028; C10/WF-ERR14 explicitlycannotprovenoorder. PreserveINDETERMINATE+clockresync. No UM-4188heading is present in the retainedUMcapture: failclosedunknown/no automaticDAPImeaning.",
+    "other_native_twins": "DAPI-4112/-4113/-4150/-4178 and-4196..-4199 are source-pinned above. Use exactnativecategories only wheredocumented: reduce-only/filter/other/stateconflict; no omittedDAPIcode borrowed fromaFAPIrange or aclaimedACCEPTEDerrorcode.",
+    "HTTP200_REJECTED": "WF-ORD07/README388 remainsUNVERIFIEDnativebehavior (NEVER/BODY_REJECTED fakevariants are notcaptureproof). Recommendedexplicitimplementationpolicy: nativebodyREJECTED is INDETERMINATE/UNKNOWN viaO15, neverACCEPTED and never assertdefinitive nofill fromundocumentedshape orscriptedfakeexecuted=false. LaterE3query/horizon can establishstate. This resolves failclosedpolicy, not the missingnativefact."
+  },
+  "root_GLOSSARY_coordination": [
+    "Many EXCH11names, MODE.WIND_DOWN andRISK.STOP_LOOSENING are alreadydocumented. Do not duplicate their existingrows; appendonly missingnames/meaning/kind context.",
+    "Existing test_c7 asserts not_given and catalogue members disjoint. When STOP_LOOSENING_REFUSED becomes aP5member, remove ONLY thatname fromthe not_given parsedblock; retain an explicitoutside-blocknote thatPhase4engine itselfstilldoesnotemit it. Do not weaken test_c7.",
+    "RISK.SYMBOL_LOCKED_MANUAL needs its newdocumentedR row; othernewNTC andGATE_REFUSED fields mustbedocumented, EXCHdomain parser closesbothdirections.",
+    "KeepGLexistingoldrows/kinds/frozenmeaning, citeE1/AMEND5newappend separately."
+  ],
+  "later_focused_selection_proposal": {
+    "new": [
+      "tests/unit/execution/test_write_outcome.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "affected_existing": [
+      "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+      "tests/unit/exchange_core/test_outcomes.py::test_only_accepted_carries_trustworthy_data",
+      "tests/unit/exchange_core/test_outcomes.py::test_when_a_read_may_be_repeated",
+      "tests/unit/exchange_core/test_outcomes.py::test_clock_resync_is_required_only_for_a_timestamp_refusal",
+      "tests/unit/risk/test_reason_codes.py"
+    ],
+    "reuse": "IDs94native/peer and unrelatedoldread/adaptersourceoracles retained; no2327/broadread/fullgate replay merelyfornewlabel. ScopedRuff/mypy thenROOTimmutablecheckpoint/native release. FormalE1 stillrequiresE0integration/acceptance andremainingmodels/ports/crossbookproperty."
+  },
+  "remaining_outside_this_claim": [
+    "venue_models.py/venue_ports.py andtheirnativegate/result ABI",
+    "cross-bookCIDproperty inplannedP-file1 (OP4filemayhostit later, but do notclaimCIDpropertydone fromunit94)",
+    "Adapterwriteclients/classifiers for3nonBinancevenues andactualsend/recon/retention semantics",
+    "E0integration/fullE1formalacceptance; no account/subscription/nativecapture fixes"
+  ],
+  "project_imports": 0,
+  "tests_or_native_or_mutants": 0,
+  "Git": 0,
+  "tracked_edits": 0
+}

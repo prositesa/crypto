@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+PHASE4_EXIT_RESULT {"inputs": {"invariants_green": true, "property_cases": true, "regression_green": true, "docs_updated": true, "user_approval": true}, "verdict": {"phase": 4, "passed": true, "missing": [], "failed": [], "unexpected": []}, "runtime": {"python": "3.14.8", "system": "Linux", "machine": "x86_64"}}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T19:12:19.639677+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55680, "steps": {"snapshot": {"exit": 0, "seconds": 22.2, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "run": {"exit": 0, "seconds": 0.7, "tail": ""}}}
+GREEN run: run

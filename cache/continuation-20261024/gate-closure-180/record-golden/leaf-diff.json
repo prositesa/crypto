@@ -1,0 +1,28 @@
+{
+  "status": "READ_ONLY_LEAF_DIFF_COMPLETE",
+  "expected_fixture": ".cache\\continuation-20261024\\linux-archives\\P4-H4-ASSEMBLED\\source\\tests\\fixtures\\risk\\r10-approved-check-v1.json",
+  "expected_fixture_sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+  "expected_fixture_bytes": 4015,
+  "expected_record_hash": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+  "independent_expected_body_hash": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+  "leaf_differences": [
+    {
+      "path": "$.record_hash",
+      "expected": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+      "actual": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+      "kind": "VALUE"
+    },
+    {
+      "path": "$.verdict.utilization[12].headroom_after",
+      "expected": "5.999",
+      "actual": "5",
+      "kind": "VALUE"
+    },
+    {
+      "path": "$.verdict.utilization[12].used",
+      "expected": "0.001",
+      "actual": "1",
+      "kind": "VALUE"
+    }
+  ]
+}

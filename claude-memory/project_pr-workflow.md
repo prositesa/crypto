@@ -210,3 +210,15 @@ batch pattern avoids repeated source/install work, with fresh processes and exac
 No import/collection/fixture faults counted as kills, old results not fresh H4 credit.
 Source180 whole gate14096/76400 still separate (last66%/67%), ARM926 boundedGREEN. Read its
 terminal receipt before any new whole gate. Final H4/V/SI1/three production facts remain open.
+
+
+2026-10-24 LATEST source180 TERMINAL RED126newunique/252legfindings, exec76400closed.
+Each leg32819P131F3collect115skip; exact oldledger5F3collect.122glossarydependent nodes from
+truncated docs/GLOSSARY.md (ends2.12), plus VEN1 registration1/OKXscope2/R10recordgolden1.
+ROOT acknowledges prior merge error; recover preserved full glossary plus all new additions.
+Residual closure claimed on PR9 before edits: root glossary/Git; kr4 two architecture/scope
+tests; handoff one recordgolden test after semanticproof; mv14 independent causal audit.
+No product/ledger/profile/grant relaxation. H4 catalogues/harness partial saved, execution
+UNRELEASED until baseline causes closed and source refreshed. H3 native177/R14three10000
+proofs remain bounded; main unchanged. NEXT sync claim, narrow causal fixes/failed-only
+Linux and independent review, preserve all raw RED. No full gate currently running.

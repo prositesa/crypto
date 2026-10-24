@@ -1,0 +1,82 @@
+{
+  "H4_credit": 0,
+  "author_source_review_sha256": "43dd231bbb58125dabb527142ca07225e91693544f59b70e78a7208b66f66f3f",
+  "dataset_integrity_review": {
+    "all700_per_group_artifact_copies_byte_equal_to_original_raw_files": true,
+    "combined_index_sha256": "2ec8ebbbbd097e253c2f099e2d6712627d7d4eac67382b6d7a6b583ce65b26fc",
+    "datafiles_hash_checked": 721,
+    "each_group_exact_native_profile_PID_effective_settings_target_and_selector_key_checked": true,
+    "groups": 140,
+    "groups_by_origin": {
+      "R0-R8-169-CEF": 33,
+      "R11-165-CEF": 107
+    },
+    "offline_check_reuse": "The first read-only audit completed script/delta and all721file/140group/700raw-copy checks before encountering the additional informational control_only label in the wrong-profile JSON. Final targeted validation accounts for that label; unchanged frozen4script and combined-index hashes bind those already completed offline checks. No native baseline was run.",
+    "old_native_failure_runs_not_relabelled_GREEN": true,
+    "root_recovery_all_recorded_evidence_pins_checked_against_current_files": true,
+    "root_recovery_attestation_sha256": "5f0563ef80ddc5b997ee02a1b4ad29858bd5976687cca9c3decec49fec48b760",
+    "run_metadata_and_preparation_copies_equal_originals": true,
+    "source_files": 1257,
+    "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+    "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+  },
+  "existing_independent_evidence_reused": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\scratch-parent-validation\\mv14-runtime-review.json",
+      "sha256": "17336ae7452e138dced07a9ee7f29d9be295f5110bc2111950d797147f40a20c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-165-cef\\interruption-audit\\receipt.json",
+      "sha256": "65ea69ebbb23b63a4617e3af21302c86de29468d69435d4928d5ddb3399dcdd9"
+    }
+  ],
+  "full_H4_acceptance": false,
+  "independent_exact_delta_review": {
+    "actual_generated_diff_equals_frozen_source_patch": true,
+    "changed_source_policy": "New host.reuse_inputs and inner.reused_baselines, explicit opt-in bundle/index binding, and baseline loop reuse provenance/counts. No changes to resource/container execute, native classifier or fresh import/origin runner.",
+    "classify_AST_equal_v2": true,
+    "common_and_fresh_bytes_equal_v2": true,
+    "gate_classification_resource_profile_restoration_policy_relaxed": false,
+    "host_execute_AST_equal_v2": true,
+    "run_pytest_AST_equal_validated_scratch_only": true
+  },
+  "old_or_author_source_artifacts_edited": false,
+  "phase_acceptance": false,
+  "protocol_review": [
+    "Reuse is explicit --baseline-reuse-index at prepare; no reference returns empty reuse, so fresh baselines remain the default. Old data is copied into the frozen SHA-bound read-only bundle, not imported/executed.",
+    "Host validates bounded flat SHA-pinned data files; native bounds2048files/8runs/256groups and verifies every artifact pin. Full source head/archive/manifest, exact group/path/kind/selector key and originating run must match.",
+    "Prior native terminal restoration, whole source/private inventories, locks, image, native runtime, leg-B environment/container policy and exact offline setup log bytes are checked against current preparation.",
+    "Missing R11 wrapper is allowed only for hard-pinned attestation5f0563/bundleb4cad915/result6dcd and exact0-mutant/source/private/process recovery assertions. It does not fabricate host success/exit or mark the old run GREEN.",
+    "Each reused baseline must be actual BASELINE_PASS under the unchanged classifier. Raw imports/gate/XML/request/commands, target source/sha, declared gate500/profile/effective settings/PID, project module origins/namespace containment, and XML/named-primary collection must match.",
+    "All selected reuse data validates before the mutation section. Reused evidence retains original names/commands with reused=True/fresh_execution=False and originating bundle/results/index/PID/artifact pins; current mutations/restored rechecks remain fresh native children.",
+    "No baseline reuse itself grants fresh execution, mutation kill or phase credit. Failed/incomplete groups are absent. Old RED outputs stay retained and unchanged."
+  ],
+  "schema": "h4-harness-v3-independent-source-review-v1",
+  "scope_limits": "Source and current sealed-index review only. Root must run bounded good-reuse and wrong-profile native controls and audit actual outputs before full-pack reuse release. No140 baseline repeat, no old code execution, and no semantic-call policy widening in this proposal.",
+  "script_sha256": {
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "host.py": "ac0a9fd3a7ba4ce607d1ce855babb41495fe0db4d919d65b39f026c3aa12915b",
+    "inner.py": "215b8b9846b7c86786399fe9aeabc9e2f35ed55828cc1847a359d16c3503e8ae"
+  },
+  "source_patch_sha256": "1204a25bdb6f03f1b9ffb9d8772bb5fdf4dee79d069761ef95b7f70ff50c72dc",
+  "status": "SOURCE_REVIEW_CLOSED_NATIVE_GOOD_AND_WRONG_PROFILE_CONTROLS_PENDING",
+  "tests_project_imports_harness_mutants_Docker_Git_executions_by_reviewer": 0,
+  "validation_readiness": {
+    "accepted_or_original_fault_replayed": false,
+    "bad_expected": "Prior profile/settings/target/PID declaration differs before any fresh baseline/mutant;0H4credit/source-private restored",
+    "good_catalogue_sha256": "d06dd87b32a30084afb729a19346779fb2bf19fde5f4b7b240618e59f5573831",
+    "good_expected": "reused baseline1/fresh baseline0, harmless SURVIVED1, restored fresh1PASS; source/private1257 exact;0H4credit",
+    "good_index_sha256": "57decda4d7d68a6863d9fc7c9d1f65b96fee5873dc301c3589d2969617f2b1be",
+    "harmless_control_whole_module_AST_equal": true,
+    "native_controls_executed_by_reviewer": 0,
+    "one_selected_reusable_group": "08125439592fa4b69d7787fa",
+    "original_green_case_count": 1,
+    "recheck_restored_required": true,
+    "wrong_index_additional_information_only": {
+      "control_only": "Deliberately wrong declaration; raw producer files remain exact. Native inner must reject before mutation. Zero credit."
+    },
+    "wrong_index_protocol_leaf_change": "selected081254 profile.max_examples500->499; files/raw proofs unchanged",
+    "wrong_index_sha256": "795b11ee8261f9b82ef779dc8757b9962fcf5af0bf57c6cf74ec33bdce696912"
+  }
+}

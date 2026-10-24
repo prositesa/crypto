@@ -4,8 +4,8 @@
 come back, and what may its sign-in screen show?" One frozen ``ProviderSpec`` per provider holds
 the answer as data. The runner in the trader-brain container (task B6) builds every command line
 and every child environment from it; core never sends a command line (brain plan section 5.2).
-``SPECS`` holds Claude and Gemini now (brain plan wave 1, readme row "start with Claude and
-Gemini"); tasks B13 to B15 add one row per provider.
+``SPECS`` holds Claude, Gemini and ChatGPT now (brain plan wave 1, readme row "start with Claude
+and Gemini", plus wave 2.1 by task B13's Codex slice); tasks B14 and B15 add one row per provider.
 
 What a spec pins, and the evidence for it (CAPTURED: the redacted O2 transcripts of 2026-10-15,
 ``.cache/brain-design/captures/<provider>/``; DOC: a vendor page the plan cites; UNVERIFIED: not
@@ -119,12 +119,19 @@ class OutputKind(StrEnum):
     """One JSON event per line; the last ``result`` event carries ``structured_output``."""
     AGY_JSON_ENVELOPE = "AGY_JSON_ENVELOPE"
     """One JSON object: ``status``, ``response``, ``structured_output``, ``usage``, ``error``."""
-
+    CODEX_JSONL = "CODEX_JSONL"
+    """Codex ``exec --json``: one JSON event per line; the last completed ``agent_message`` item
+    of a completed turn carries the schema answer as its text (brain plan B13; the item model of
+    the O2 kit: only agent_message, reasoning and error items may appear in a call)."""
 
 class StatusParser(StrEnum):
     """How the CLI's status command is read (the L1 probe)."""
 
     CLAUDE_AUTH_STATUS_JSON = "CLAUDE_AUTH_STATUS_JSON"
+    CODEX_LOGIN_STATUS = "CODEX_LOGIN_STATUS"
+    """``codex login status``: the status line is on standard error, standard out stays empty and
+    exit 0 means signed in (O2 case1, CAPTURED); the signed-out text is not captured (O2 case 1b),
+    so any other text is UNKNOWN."""
     NONE = "NONE"
     """No status command is documented: the canary call (L2) is the only check."""
 
@@ -180,8 +187,11 @@ class ProviderSpec:
     schema_mode: SchemaMode
     env_required: tuple[tuple[str, str], ...]
     """The provider's own child environment, after ``BASE_ENV``; values may hold ``{name}``."""
-    autoupdate_env: tuple[str, str]
-    """The name and value that switch the CLI's self-update off (also in ``env_required``)."""
+    autoupdate_env: tuple[str, str] | None
+    """The name and value that switch the CLI's self-update off (also in ``env_required``), or
+    ``None`` when the CLI has no environment switch: codex's update check is switched off in the
+    argument vector instead (O2 case4, CAPTURED: ``-c check_for_update_on_startup=false``), and
+    its pinned musl binary does not self-update (ai-tools plan, the codex install correction)."""
     status_argv: tuple[str, ...] | None
     status_parser: StatusParser
     login_argv: tuple[str, ...]
@@ -577,10 +587,125 @@ AGY_SPEC: Final = ProviderSpec(
 04-invalid-flag, s10-signed-out; plain pipes work, no PTY needed)."""
 
 
-SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(
-    {ProviderId.CLAUDE_CLI: CLAUDE_SPEC, ProviderId.AGY_CLI: AGY_SPEC}
+# --- ChatGPT (codex_cli) --------------------------------------------------------------------------
+
+_O2_CODEX: Final = "CAPTURED .cache/brain-design/captures/codex"
+
+CODEX_VERSION_PIN: Final = "0.162.1"
+"""Brain plan section 4 (Codex rust-v0.162.1); O2 case5: ``codex-cli 0.162.1`` (CAPTURED)."""
+
+CODEX_ARGV: Final[tuple[str, ...]] = (
+    "exec",
+    "-",
+    "--json",
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "-c",
+    "features.shell_tool=false",
+    "-c",
+    "features.unified_exec=false",
+    "-c",
+    "web_search=disabled",
+    "-c",
+    "check_for_update_on_startup=false",
+    "-m",
+    "{model}",
+    "--output-schema",
+    "{schema_file}",
+    "-o",
+    "{last_file}",
 )
-"""The providers the runner can call now (brain plan wave 1); B13 to B15 add one row each."""
+"""The production exec flag set of O2 case4 (CAPTURED: 0.162.1 accepts every one of these flags,
+and rejects an unknown one with exit 2 before any file is opened); ``exec -`` reads the prompt
+from standard input. Brain plan C14: the sandbox is read-only and is never widened. O2 README
+finding 2: ``-c features.unified_exec=false`` does not take effect in 0.162.1 and other
+tool-bearing features stay on, so the JSONL item-type lockdown is the real guard; the capture
+author's ``--disable``/``--ignore-user-config`` suggestions stay OUT of the argv until a capture
+of the pinned binary proves them."""
+
+CODEX_ERROR_TEXTS: Final[tuple[ErrorText, ...]] = (
+    ErrorText(
+        r"unexpected argument",
+        BrainReason.CLI_ERROR,
+        Provenance.CAPTURED,
+        _O2_CODEX + "/case4-exec-invalid-flag.txt (stderr; exit 2, empty stdout; the leading "
+        "'error:' prefix is stripped before matching)",
+    ),
+)
+"""Only the captured usage error is anchored. No codex quota or signed-out text is captured (O2
+cases 1b/2/3 are BLOCKED on router writes), so any of them is CLI_ERROR, never a guessed QUOTA
+or sign-in (the plan's evidence order)."""
+
+_NEVER_MATCH: Final = r"(?!)"
+"""A pattern that matches nothing: the fail-closed value of a field whose shape no capture shows."""
+
+CODEX_SPEC: Final = ProviderSpec(
+    provider=ProviderId.CODEX_CLI,
+    binary_name="codex",
+    version_pin=CODEX_VERSION_PIN,
+    version_argv=("--version",),
+    version_regex=r"codex-cli (\d+\.\d+\.\d+)",
+    tree_sha256=None,
+    argv_template=CODEX_ARGV,
+    prompt_via=PromptVia.STDIN,
+    system_via=SystemVia.PROMPT,
+    prompt_max_bytes=MAX_USER_TEXT_BYTES,
+    io_mode=IoMode.PIPE,
+    output_kind=OutputKind.CODEX_JSONL,
+    schema_mode=SchemaMode.NATIVE,
+    env_required=(("CODEX_HOME", "{home}/.codex"),),
+    autoupdate_env=None,
+    status_argv=("login", "status"),
+    status_parser=StatusParser.CODEX_LOGIN_STATUS,
+    login_argv=("login", "--device-auth"),
+    login_kind=LoginKind.DEVICE_CODE,
+    login_url_hosts=frozenset(),
+    code_regex=_NEVER_MATCH,
+    menu_keys=(),
+    paste_prompts=(),
+    sign_in_prompts=(),
+    success_detector=None,
+    logout_argv=None,
+    logout_menu_key=None,
+    model_regex=r"gpt-[a-z0-9][a-z0-9.-]{0,62}",
+    lockdown_tools=frozenset(),
+    lockdown_init_required=False,
+    error_texts=CODEX_ERROR_TEXTS,
+    unverified=(
+        "the JSONL event and item shapes of a call: never captured end to end (O2 codex cases "
+        "2/3 are BLOCKED on router writes, the kit is ready); the parser fails closed on anything"
+        " outside the kit's documented item model (B13)",
+        "login_url_hosts: the device-auth screen and its URL host (the plan expects"
+        " auth.openai.com, B13) are not captured; the empty set refuses every sign-in URL until"
+        " the transcript exists (B13)",
+        "code_regex: the shape of the one-time code 'codex login --device-auth' prints is not"
+        " captured, so no code is ever extracted from a sign-in screen (B13)",
+        "the sign-out command (logout_argv, logout_menu_key): not captured (B13)",
+        "quota, throttle and signed-out texts: not captured; they classify as CLI_ERROR until"
+        " O2 sees them (O2 cases 1b/2/3)",
+        "the schema enforcement of --output-schema: not captured (O2 case 3 settles it); core"
+        " validates the answer against the schema in any case (B2)",
+        "the read-only sandbox start and the musl segfault of issue #14474 in the container:"
+        " unsettled (O2 case 2; brain plan C14; SANDBOX_UNAVAILABLE keeps the provider disabled"
+        " if it cannot start)",
+        "tree_sha256: pinned by the release channel (B10)",
+    ),
+)
+"""ChatGPT via the Codex CLI 0.162.1 (brain plan wave 2.1, task B13; O2 CAPTURED of 2026-10-15:
+version, ``login status`` signed in, invalid-flag rejection; the prompt is piped on stdin)."""
+
+
+SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(
+    {
+        ProviderId.CLAUDE_CLI: CLAUDE_SPEC,
+        ProviderId.AGY_CLI: AGY_SPEC,
+        ProviderId.CODEX_CLI: CODEX_SPEC,
+    }
+)
+"""The providers the runner can call now (brain plan wave 1, plus ChatGPT of wave 2 by task
+B13); B14 and B15 add one row each."""
 
 
 def spec_of(provider: ProviderId) -> ProviderSpec:

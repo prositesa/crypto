@@ -147,6 +147,27 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: CLAIM KR6 public-read foundation BEFORE source edits,
+  codex/kr6-public-foundation inside .claude/worktrees/codex-kr6-public-foundation, base5c3b877fb
+  (same source1f9706). Genuinely absent modules, confirmed no separate active KR6 owner; existing
+  broad MV/KR continuation belongs to this root. This is independent OFFLINE implementation and
+  review preparation, NOT full KR6 acceptance/adoption: MV8/KR4/KR5/LA-KR1 acceptance gates remain
+  dependencies (KR plan1306-1317). Full integrated1f source stays immutable while its gate/ARM run.
+  kr4_review owns ONLY new kraken/outcomes.py, budget.py and new tests/unit/adapters/kraken/
+  test_outcomes.py,test_budget.py plus exact captured fixture copies/dataREADME/package init if
+  needed. Native five REST error shapes, charts text/WS alert, fail-closed unknown/malformed,
+  history rate-limit-reset seconds; venue public_rps policy2 and shared600s public REST stop on
+  429/1015/403, using L0 OutcomeClass/Clock. No network, auth/signing/private/write paths or URLs;
+  no grants, settings, other adapters, risk or frozen1f changes. Existing keyless error fixtures
+  reused byte-exact, with trim/source labels retained; not full46960book replay evidence.
+  Root owns all git/HANDOFF, handoff_audit independent semantic review; focused tests and causal
+  K6-5 mutation before publishing a draft. No duplicate fullgate for this preparatory slice.
+  P5 on integrated1f is terminal nativeGREEN10000 generated cases/0failure/0invalid; wrapper1
+  was ONLY old 'passing examples' statistics syntax. Saved raw uses '10000 passing'; original
+  parser result preserved, corrected offline with zero test reruns,1255pins reverified.
+  Combined full gate/ARM still running; old R14 thorough continues separately. NEXT finish
+  bounded foundation+review while monitoring existing jobs, then source-scoped draft and sync.
+
 - 2026-10-24, Codex01a16a93 / win-naji: coherent source1f9706a7666978f5f98541f7e7b81dfb96670860
   FROZEN1255trackedpins, ZIP01c0412a73d5fdaff669f081d70bce84a08041c61519d48f564c682068952fcb,
   linux-archives/P4-INTEGRATED. NativeLinux7PASS/0fail/skip,1255pinsunchanged; refusaldiff
@@ -6891,6 +6912,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation | CLAIMED before edits; two new modules and new native tests/fixtures only. Error classifier + shared public REST governor; full KR6 dependencies/acceptance still pending, no runtime adoption. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source1f9706/1255pins frozen; newrefusal independentlyclosed,7LinuxPASS+11mathPASS reused. ONEcombinedgate95644/currentARM73517/changedP5thorough42632 RUNNING. ReadP4-INTEGRATED receipts before anyrun; main usermerge only. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.119" timestamp="2026-10-24T08:43:29.094633+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it" time="1.856"><failure message="assert None is not None">def test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it() -&gt; None:
+        """The owned exchange-corrected time is past valid_until while the collected moment is not:
+        the expiry tombstones the prior first (at the owned time), so it cannot be dispatched and is
+        decided afresh; the replacement's unit finds it already tombstoned."""
+        rig, intent, prior = _approved(owned_ms=OWNED_MS + VALIDITY_NS // 1_000_000)
+        evaluation = _evaluation(rig, intent)
+        owned = RepositoryClock(rig.repository).now_utc_ns()
+        assert owned is not None
+        assert prior.verdict.valid_until_utc_ns is not None
+        assert owned &gt;= prior.verdict.valid_until_utc_ns &gt; NOW_UTC_NS
+        answer = _recheck(rig, intent, prior)
+        receipt = _successor(rig, intent, evaluation)
+&gt;       assert receipt is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_recheck.py:922: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write",
+   "kind": "failed",
+   "fingerprint": "8705aaf63774ac7a0c3d823b487e6423ee9fc15612e23c9dadb199867f5efafd",
+   "lines": [
+    "E       AssertionError: assert <ReservationPhase.RESERVED: 'RESERVED'> is <ReservationPhase.EXPIRED: 'EXPIRED'>",
+    "E        +  where <ReservationPhase.RESERVED: 'RESERVED'> = ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_cc68c7cea9f60741e1575bef822edcffdc4f1e32', intent_id='ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV', book=<RiskBook.SIMULATION: 'SIMULATION'>, symbol='CBUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decima",
+    "E        +  and   <ReservationPhase.EXPIRED: 'EXPIRED'> = ReservationPhase.EXPIRED"
+   ]
+  }
+ ],
+ "skips": {}
+}

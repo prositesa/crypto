@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="10.289" timestamp="2026-10-24T08:43:47.742539+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write" time="8.796"><failure message="AssertionError: assert &lt;ReservationPhase.RESERVED: 'RESERVED'&gt; is &lt;ReservationPhase.EXPIRED: 'EXPIRED'&gt;&#10; +  where &lt;ReservationPhase.RESERVED: 'RESERVED'&gt; = ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_cc68c7cea9f60741e1575bef822edcffdc4f1e32', intent_id='ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, symbol='CBUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, trade_ref=None, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('15'), entry_price=Decimal('100'), stop_price=Decimal('99'), margin_asset='USDT', margin=Decimal('300'), valid_until_utc_ns=1791619202000000000, dispatched=False), scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)), binding=None, events=(), expired_at_ns=None, conflicts=()).phase&#10; +  and   &lt;ReservationPhase.EXPIRED: 'EXPIRED'&gt; = ReservationPhase.EXPIRED">def test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write() -&gt; None:
+        """No trigger writes nothing, not even the expiry of another intent's reservation that is
+        due at the owned time; a recheck with a trigger tombstones it first, as evaluate does."""
+        rig = _rig(_simulation_world(2), owned_ms=OWNED_MS)
+        intent, other = rig.world.intents
+        _policy(rig, verdict_max_age_ns=VALIDITY_NS // 5)  # the other coin's approval: 1 s
+        early = asyncio.run(rig.engine.evaluate(other))
+        assert early.approval is not None, _codes(early)
+        rig.source.world = replace(rig.source.world, policy=rig.world.policy)
+        prior = asyncio.run(rig.engine.evaluate(intent))
+        assert prior.approval is not None, _codes(prior)
+        clock = rig.repository.clock_source()._clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(VALIDITY_NS // 2)  # the owned time moves on; the provider's moment stays
+        owned = RepositoryClock(rig.repository).now_utc_ns()
+        assert owned is not None
+        assert early.verdict.valid_until_utc_ns is not None
+        assert prior.verdict.valid_until_utc_ns is not None
+        assert early.verdict.valid_until_utc_ns &lt;= owned &lt; prior.verdict.valid_until_utc_ns
+        root, records = rig.repository._capture_root(), list(rig.tap.records)
+        assert _recheck(rig, intent, prior) is prior
+        assert rig.repository._capture_root() is root
+        assert rig.tap.records == records
+        assert _item(rig, _held(early)).phase is ReservationPhase.RESERVED
+        _other_limit_set(rig, intent, prior)
+        answer = _recheck(rig, intent, prior)
+        assert answer.approval is not None, _codes(answer)
+        tombstoned = _item(rig, _held(early))
+&gt;       assert tombstoned.phase is ReservationPhase.EXPIRED
+E       AssertionError: assert &lt;ReservationPhase.RESERVED: 'RESERVED'&gt; is &lt;ReservationPhase.EXPIRED: 'EXPIRED'&gt;
+E        +  where &lt;ReservationPhase.RESERVED: 'RESERVED'&gt; = ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_cc68c7cea9f60741e1575bef822edcffdc4f1e32', intent_id='ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, symbol='CBUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, trade_ref=None, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('15'), entry_price=Decimal('100'), stop_price=Decimal('99'), margin_asset='USDT', margin=Decimal('300'), valid_until_utc_ns=1791619202000000000, dispatched=False), scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)), binding=None, events=(), expired_at_ns=None, conflicts=()).phase
+E        +  and   &lt;ReservationPhase.EXPIRED: 'EXPIRED'&gt; = ReservationPhase.EXPIRED
+
+tests/unit/risk/test_engine_recheck.py:864: AssertionError</failure></testcase></testsuite></testsuites>

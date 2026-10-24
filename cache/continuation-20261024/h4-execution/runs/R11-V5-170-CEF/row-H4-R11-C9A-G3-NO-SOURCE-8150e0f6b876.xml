@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="2.922" timestamp="2026-10-24T08:44:19.202482+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_refuses_a_book_without_its_own_statistics[lookalike]" time="0.016" /><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_refuses_a_book_without_its_own_statistics[no-source]" time="0.016"><failure message="Failed: DID NOT RAISE CollectorUnavailable">fault = 'no-source'
+
+    @pytest.mark.parametrize("fault", sorted(_BOOK_STATISTICS_FAULTS))
+    def test_collect_book_refuses_a_book_without_its_own_statistics(fault: str) -&gt; None:
+        """No producer of the book's statistics (none is wired yet), an unavailable one, a record
+        of another method, a graph built under another method while its record names the
+        configured one (its clusters would be cut at another cluster_rho; L0 refuses that graph on
+        an entry) or a record that only looks like Stage A: the collection is refused, never
+        answered with the configured terms. Without a producer nothing is read at all."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        log: list[str] = []
+        stage = _book_stage_a(case, unavailable=fault == "unavailable")
+        producer: Callable[[RiskBook], NativeStageA] | None = stage
+        other = case[5].method.model_copy(update={"cluster_rho": D("0.95")})
+        assert other != case[5].method == case[4].cvar_model.method
+        if fault == "no-source":
+            producer = None
+        elif fault == "other-method":
+            producer = _book_stage_a(case, method=other)
+        elif fault == "other-graph-method":
+            graph = replace(case[4], cvar_model=replace(case[4].cvar_model, method=other))
+            producer = _book_stage_a(case, derived=graph)
+        elif fault == "lookalike":
+    
+            def lookalike(book: RiskBook) -&gt; NativeStageA:
+                return cast("NativeStageA", _LookalikeStageA(stage(book)))
+    
+            producer = lookalike
+        collector = _collector(
+            repository, case, venues={BINANCE: _logged(case, log)}, book_stage_a=producer
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+&gt;       with pytest.raises(CollectorUnavailable, match=_BOOK_STATISTICS_FAULTS[fault]):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:1888: Failed</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_refuses_a_book_without_its_own_statistics[other-graph-method]" time="0.014" /><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_refuses_a_book_without_its_own_statistics[other-method]" time="0.015" /><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_refuses_a_book_without_its_own_statistics[unavailable]" time="0.013" /><testcase classname="tests.unit.risk.test_portfolio" name="test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row" time="0.013"><failure message="Failed: DID NOT RAISE CollectorUnavailable">def test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row() -&gt; None:
+        """Without a producer of the book's statistics (none is wired yet) the read is refused; a
+        graph without XRP's stress moves refuses the book STATS_UNAVAILABLE instead of dropping
+        the XRP position or pricing it at a configured move."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+&gt;       with pytest.raises(CollectorUnavailable, match="no statistics source"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_portfolio.py:369: Failed</failure></testcase></testsuite></testsuites>

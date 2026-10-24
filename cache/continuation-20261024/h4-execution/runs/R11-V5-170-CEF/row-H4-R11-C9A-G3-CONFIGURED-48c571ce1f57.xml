@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="3.397" timestamp="2026-10-24T08:44:11.346665+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[none]" time="0.020"><failure message="AssertionError: assert BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({}), clusters=()) == BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}), clusters=(('BTC',), ('ETH', 'SOL'), ('XRP',)))&#10;  &#10;  Matching attributes:&#10;  ['max_account_age_ns', 'max_price_age_ns']&#10;  Differing attributes:&#10;  ['stress_moves', 'clusters']&#10;  &#10;  Drill down into differing attribute stress_moves:&#10;    stress_moves: mappingproxy({}) != mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')})&#10;    Right contains 8 more items:&#10;    {('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;     ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;     ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;     ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;     ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;     ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;     ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;     ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}&#10;    &#10;    Full diff:&#10;    - mappingproxy({&#10;    + mappingproxy({})&#10;    ?               ++&#10;    -     ('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    -     ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    -     ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    -     ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    -     ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    -     ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    -     ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    -     ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    - })&#10;  &#10;  Drill down into differing attribute clusters:&#10;    clusters: () != (('BTC',), ('ETH', 'SOL'), ('XRP',))&#10;    Right contains 3 more items, first extra item: ('BTC',)&#10;    &#10;    Full diff:&#10;    + ()&#10;    - (&#10;    -     (&#10;    -         'BTC',&#10;    -     ),&#10;    -     (&#10;    -         'ETH',&#10;    -         'SOL',&#10;    -     ),&#10;    -     (&#10;    -         'XRP',&#10;    -     ),&#10;    - )">spies = Spies(calls=[]), configured = 'none'
+
+    @pytest.mark.parametrize("configured", ["none", "other"])
+    def test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry(
+        spies: Spies, configured: str
+    ) -&gt; None:
+        """Every instrument of the book is read without a candidate, guard or limits, and the book
+        terms carry the statistics of the book's own Stage A graph: its stress moves (0.25) and its
+        clusters at the method's cluster_rho (ETH with SOL), with the configured ages. The
+        configured statistics (none, as the composition root configures them, or other ones) are
+        never returned; an entry collected over the same graph carries the same book terms."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        base = case[5].book_terms
+        statistics = replace(base, stress_moves={}, clusters=())
+        if configured == "other":
+            everything = (("BTC", "ETH", "SOL", "XRP"),)
+            statistics = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D(".9")))
+            statistics = replace(statistics, clusters=everything)
+        graph = _book_graph(case)
+        clock = FixedClock((NOW_UTC_NS,))
+        entry = FixedStageA(
+            derived=graph,
+            mappings=case[1].coin_mappings,
+            method=case[5].method,
+            now_utc_ns=case[1].now_utc_ns,
+        )
+        stage = _book_stage_a(case, derived=graph)
+        collector = _collector(
+            repository,
+            case,
+            clock=clock,
+            stage_a=entry,
+            terms=_terms(replace(case[5], book_terms=statistics)),
+            book_stage_a=stage,
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        inputs, terms = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+&gt;       assert terms == BookTerms(
+            max_account_age_ns=base.max_account_age_ns,
+            max_price_age_ns=base.max_price_age_ns,
+            stress_moves=dict.fromkeys(base.stress_moves, D(".25")),
+            clusters=(("BTC",), ("ETH", "SOL"), ("XRP",)),
+        )
+E       AssertionError: assert BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({}), clusters=()) == BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}), clusters=(('BTC',), ('ETH', 'SOL'), ('XRP',)))
+E         
+E         Matching attributes:
+E         ['max_account_age_ns', 'max_price_age_ns']
+E         Differing attributes:
+E         ['stress_moves', 'clusters']
+E         
+E         Drill down into differing attribute stress_moves:
+E           stress_moves: mappingproxy({}) != mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')})
+E           Right contains 8 more items:
+E           {('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E            ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E            ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E            ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E            ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E            ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E            ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E            ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}
+E           
+E           Full diff:
+E           - mappingproxy({
+E           + mappingproxy({})
+E           ?               ++
+E           -     ('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           -     ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           -     ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           -     ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           -     ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           -     ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           -     ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           -     ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           - })
+E         
+E         Drill down into differing attribute clusters:
+E           clusters: () != (('BTC',), ('ETH', 'SOL'), ('XRP',))
+E           Right contains 3 more items, first extra item: ('BTC',)
+E           
+E           Full diff:
+E           + ()
+E           - (
+E           -     (
+E           -         'BTC',
+E           -     ),
+E           -     (
+E           -         'ETH',
+E           -         'SOL',
+E           -     ),
+E           -     (
+E           -         'XRP',
+E           -     ),
+E           - )
+
+tests/unit/risk/test_collector.py:1747: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[other]" time="0.022"><failure message="AssertionError: assert BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')}), clusters=(('BTC', 'ETH', 'SOL', 'XRP'),)) == BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}), clusters=(('BTC',), ('ETH', 'SOL'), ('XRP',)))&#10;  &#10;  Matching attributes:&#10;  ['max_account_age_ns', 'max_price_age_ns']&#10;  Differing attributes:&#10;  ['stress_moves', 'clusters']&#10;  &#10;  Drill down into differing attribute stress_moves:&#10;    stress_moves: mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')}) != mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')})&#10;    Differing items:&#10;    {('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}&#10;    {('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}&#10;    {('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}&#10;    {('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}&#10;    {('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}&#10;    {('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}&#10;    {('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}&#10;    {('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}&#10;    &#10;    Full diff:&#10;      mappingproxy({&#10;    -     ('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    ?                                                           ^^&#10;    +     ('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),&#10;    ?                                                           ^&#10;    -     ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    ?                                                             ^^&#10;    +     ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),&#10;    ?                                                             ^&#10;    -     ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    ?                                                           ^^&#10;    +     ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),&#10;    ?                                                           ^&#10;    -     ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    ?                                                             ^^&#10;    +     ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),&#10;    ?                                                             ^&#10;    -     ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    ?                                                           ^^&#10;    +     ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),&#10;    ?                                                           ^&#10;    -     ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    ?                                                             ^^&#10;    +     ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),&#10;    ?                                                             ^&#10;    -     ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),&#10;    ?                                                           ^^&#10;    +     ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),&#10;    ?                                                           ^&#10;    -     ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),&#10;    ?                                                             ^^&#10;    +     ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),&#10;    ?                                                             ^&#10;      })&#10;  &#10;  Drill down into differing attribute clusters:&#10;    clusters: (('BTC', 'ETH', 'SOL', 'XRP'),) != (('BTC',), ('ETH', 'SOL'), ('XRP',))&#10;    At index 0 diff: ('BTC', 'ETH', 'SOL', 'XRP') != ('BTC',)&#10;    Right contains 2 more items, first extra item: ('ETH', 'SOL')&#10;    &#10;    Full diff:&#10;      (&#10;          (&#10;              'BTC',&#10;    -     ),&#10;    -     (&#10;              'ETH',&#10;              'SOL',&#10;    -     ),&#10;    -     (&#10;              'XRP',&#10;          ),&#10;      )">spies = Spies(calls=[]), configured = 'other'
+
+    @pytest.mark.parametrize("configured", ["none", "other"])
+    def test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry(
+        spies: Spies, configured: str
+    ) -&gt; None:
+        """Every instrument of the book is read without a candidate, guard or limits, and the book
+        terms carry the statistics of the book's own Stage A graph: its stress moves (0.25) and its
+        clusters at the method's cluster_rho (ETH with SOL), with the configured ages. The
+        configured statistics (none, as the composition root configures them, or other ones) are
+        never returned; an entry collected over the same graph carries the same book terms."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        base = case[5].book_terms
+        statistics = replace(base, stress_moves={}, clusters=())
+        if configured == "other":
+            everything = (("BTC", "ETH", "SOL", "XRP"),)
+            statistics = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D(".9")))
+            statistics = replace(statistics, clusters=everything)
+        graph = _book_graph(case)
+        clock = FixedClock((NOW_UTC_NS,))
+        entry = FixedStageA(
+            derived=graph,
+            mappings=case[1].coin_mappings,
+            method=case[5].method,
+            now_utc_ns=case[1].now_utc_ns,
+        )
+        stage = _book_stage_a(case, derived=graph)
+        collector = _collector(
+            repository,
+            case,
+            clock=clock,
+            stage_a=entry,
+            terms=_terms(replace(case[5], book_terms=statistics)),
+            book_stage_a=stage,
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        inputs, terms = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+&gt;       assert terms == BookTerms(
+            max_account_age_ns=base.max_account_age_ns,
+            max_price_age_ns=base.max_price_age_ns,
+            stress_moves=dict.fromkeys(base.stress_moves, D(".25")),
+            clusters=(("BTC",), ("ETH", "SOL"), ("XRP",)),
+        )
+E       AssertionError: assert BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')}), clusters=(('BTC', 'ETH', 'SOL', 'XRP'),)) == BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}), clusters=(('BTC',), ('ETH', 'SOL'), ('XRP',)))
+E         
+E         Matching attributes:
+E         ['max_account_age_ns', 'max_price_age_ns']
+E         Differing attributes:
+E         ['stress_moves', 'clusters']
+E         
+E         Drill down into differing attribute stress_moves:
+E           stress_moves: mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')}) != mappingproxy({('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')})
+E           Differing items:
+E           {('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}
+E           {('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}
+E           {('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}
+E           {('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}
+E           {('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}
+E           {('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}
+E           {('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9')} != {('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25')}
+E           {('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9')} != {('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25')}
+E           
+E           Full diff:
+E             mappingproxy({
+E           -     ('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           ?                                                           ^^
+E           +     ('BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),
+E           ?                                                           ^
+E           -     ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           ?                                                             ^^
+E           +     ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),
+E           ?                                                             ^
+E           -     ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           ?                                                           ^^
+E           +     ('ETH', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),
+E           ?                                                           ^
+E           -     ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           ?                                                             ^^
+E           +     ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),
+E           ?                                                             ^
+E           -     ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           ?                                                           ^^
+E           +     ('SOL', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),
+E           ?                                                           ^
+E           -     ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           ?                                                             ^^
+E           +     ('SOL', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),
+E           ?                                                             ^
+E           -     ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.25'),
+E           ?                                                           ^^
+E           +     ('XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.9'),
+E           ?                                                           ^
+E           -     ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.25'),
+E           ?                                                             ^^
+E           +     ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.9'),
+E           ?                                                             ^
+E             })
+E         
+E         Drill down into differing attribute clusters:
+E           clusters: (('BTC', 'ETH', 'SOL', 'XRP'),) != (('BTC',), ('ETH', 'SOL'), ('XRP',))
+E           At index 0 diff: ('BTC', 'ETH', 'SOL', 'XRP') != ('BTC',)
+E           Right contains 2 more items, first extra item: ('ETH', 'SOL')
+E           
+E           Full diff:
+E             (
+E                 (
+E                     'BTC',
+E           -     ),
+E           -     (
+E                     'ETH',
+E                     'SOL',
+E           -     ),
+E           -     (
+E                     'XRP',
+E                 ),
+E             )
+
+tests/unit/risk/test_collector.py:1747: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_portfolio" name="test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones" time="0.021"><failure message="AssertionError: assert BookMetrics(scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('117.00000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'BTC': Decimal('1.30000000')}), families=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))}), counted=frozenset({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')})) == BookMetrics(scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='XRP', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('32.50000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}), families=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}), counted=frozenset({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')}))&#10;  &#10;  Matching attributes:&#10;  ['scope',&#10;   'equity',&#10;   'gross',&#10;   'net',&#10;   'long_side',&#10;   'short_side',&#10;   'open_risk',&#10;   'margin',&#10;   'underlyings',&#10;   'families',&#10;   'sectors',&#10;   'counted']&#10;  Differing attributes:&#10;  ['exposures', 'stress', 'clusters', 'instruments']&#10;  &#10;  Drill down into differing attribute exposures:&#10;    exposures: (Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'), margin=Decimal('10.00000000'))) != (Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='XRP', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000')))&#10;    At index 0 diff: Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')) != Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='XRP', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000'))&#10;    &#10;    Full diff:&#10;      (&#10;          Exposure(&#10;              kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;,&#10;              venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;              segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;              symbol='XRPUSDT',&#10;              side=&lt;PositionDirection.LONG: 'LONG'&gt;,&#10;              underlying='XRP',&#10;    -         cluster='XRP',&#10;    ?                  ^^^&#10;    +         cluster='BTC',&#10;    ?                  ^^^&#10;              family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,&#10;              sectors=(),&#10;              margin_asset='USDT',&#10;              notional=Decimal('100.00000000'),&#10;              delta=Decimal('100.00000000'),&#10;              risk=Decimal('1.00000000'),&#10;    -         stress=Decimal('25.00000000'),&#10;    ?                         ^^&#10;    +         stress=Decimal('90.00000000'),&#10;    ?                         ^^&#10;              margin=Decimal('100.00000000'),&#10;          ),&#10;          Exposure(&#10;              kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;,&#10;              venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;              segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;              symbol='SOLUSDT',&#10;              side=&lt;PositionDirection.LONG: 'LONG'&gt;,&#10;              underlying='SOL',&#10;    -         cluster='ETH',&#10;    ?                  ^ ^&#10;    +         cluster='BTC',&#10;    ?                  ^ ^&#10;              family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,&#10;              sectors=(),&#10;              margin_asset='USDT',&#10;              notional=Decimal('10.00000000'),&#10;              delta=Decimal('10.00000000'),&#10;              risk=Decimal('0.10000000'),&#10;    -         stress=Decimal('2.50000000'),&#10;    ?                         ^ ^&#10;    +         stress=Decimal('9.00000000'),&#10;    ?                         ^ ^&#10;              margin=Decimal('10.00000000'),&#10;          ),&#10;          Exposure(&#10;              kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;,&#10;              venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;              segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;              symbol='ETHUSDT',&#10;              side=&lt;PositionDirection.LONG: 'LONG'&gt;,&#10;              underlying='ETH',&#10;    -         cluster='ETH',&#10;    ?                  ^ ^&#10;    +         cluster='BTC',&#10;    ?                  ^ ^&#10;              family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,&#10;              sectors=(),&#10;              margin_asset='USDT',&#10;              notional=Decimal('20.00000000'),&#10;              delta=Decimal('20.00000000'),&#10;              risk=Decimal('0.20000000'),&#10;    -         stress=Decimal('5.00000000'),&#10;    ?                         ^&#10;    +         stress=Decimal('18.00000000'),&#10;    ?                         ^^&#10;              margin=Decimal('10.00000000'),&#10;          ),&#10;      )&#10;  &#10;  Drill down into differing attribute stress:&#10;    stress: Decimal('117.00000000') != Decimal('32.50000000')&#10;  &#10;  Drill down into differing attribute clusters:&#10;    clusters: mappingproxy({'BTC': Decimal('1.30000000')}) != mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')})&#10;    Left contains 1 more item:&#10;    {'BTC': Decimal('1.30000000')}&#10;    Right contains 2 more items:&#10;    {'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}&#10;    &#10;    Full diff:&#10;      mappingproxy({&#10;    -     'ETH': Decimal('0.30000000'),&#10;    ?      ^ ^            ^&#10;    +     'BTC': Decimal('1.30000000'),&#10;    ?      ^ ^            ^&#10;    -     'XRP': Decimal('1.00000000'),&#10;      })&#10;  &#10;  Drill down into differing attribute instruments:&#10;    instruments: mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))}) != mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))})&#10;    Differing items:&#10;    {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'))} != {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'))}&#10;    {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))} != {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}&#10;    {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'))} != {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'))}&#10;    &#10;    Full diff:&#10;      mappingproxy({&#10;          InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(&#10;              notional=Decimal('20.00000000'),&#10;              risk=Decimal('0.20000000'),&#10;    -         stress=Decimal('5.00000000'),&#10;    ?                         ^&#10;    +         stress=Decimal('18.00000000'),&#10;    ?                         ^^&#10;          ),&#10;          InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(&#10;              notional=Decimal('10.00000000'),&#10;              risk=Decimal('0.10000000'),&#10;    -         stress=Decimal('2.50000000'),&#10;    ?                         ^ ^&#10;    +         stress=Decimal('9.00000000'),&#10;    ?                         ^ ^&#10;          ),&#10;          InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(&#10;              notional=Decimal('100.00000000'),&#10;              risk=Decimal('1.00000000'),&#10;    -         stress=Decimal('25.00000000'),&#10;    ?                         ^^&#10;    +         stress=Decimal('90.00000000'),&#10;    ?                         ^^&#10;          ),&#10;      })">def test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones() -&gt; None:
+        """The configured statistics (a move of 0.9 and one cluster of every coin) differ from the
+        book's own graph (a move of 0.25; ETH with SOL): the metrics are L0's with the graph's terms,
+        not with the configured ones. The ETH reservation and the SOL entry share one cluster, named
+        by its first coin, with their 0.2 and 0.1 of risk to the stop beside XRP's 1; the stress is
+        the 130 of gross at the graph's 0.25."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        base = case[5].book_terms
+        configured = replace(
+            base,
+            stress_moves=dict.fromkeys(base.stress_moves, D(".9")),
+            clusters=(("BTC", "ETH", "SOL", "XRP"),),
+        )
+        collector = _collector(
+            repository,
+            case,
+            terms=_terms(replace(case[5], book_terms=configured)),
+            book_stage_a=_book_stage_a(case, derived=_book_graph(case)),
+        )
+        scope = RiskScope.aggregate()
+        metrics = _metrics(Portfolio(repository, collector), scope)
+        own = replace(
+            base,
+            stress_moves=dict.fromkeys(base.stress_moves, D(".25")),
+            clusters=(("BTC",), ("ETH", "SOL"), ("XRP",)),
+        )
+&gt;       assert metrics == _oracle(case[1], own, scope)
+E       AssertionError: assert BookMetrics(scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('117.00000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'BTC': Decimal('1.30000000')}), families=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))}), counted=frozenset({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')})) == BookMetrics(scope=RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='XRP', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000'))), gross=Decimal('130.00000000'), net=Decimal('130.00000000'), long_side=Decimal('130.00000000'), short_side=Decimal('0'), open_risk=Decimal('1.30000000'), stress=Decimal('32.50000000'), margin=Decimal('120.00000000'), underlyings=mappingproxy({'ETH': CoinUse(gross=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000')), 'SOL': CoinUse(gross=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000')), 'XRP': CoinUse(gross=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'))}), clusters=mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}), families=mappingproxy({&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;: Decimal('1.30000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}), counted=frozenset({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT')}))
+E         
+E         Matching attributes:
+E         ['scope',
+E          'equity',
+E          'gross',
+E          'net',
+E          'long_side',
+E          'short_side',
+E          'open_risk',
+E          'margin',
+E          'underlyings',
+E          'families',
+E          'sectors',
+E          'counted']
+E         Differing attributes:
+E         ['exposures', 'stress', 'clusters', 'instruments']
+E         
+E         Drill down into differing attribute exposures:
+E           exposures: (Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'), margin=Decimal('10.00000000'))) != (Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='XRP', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000')), Exposure(kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='SOL', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('10.00000000'), delta=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'), margin=Decimal('10.00000000')), Exposure(kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='ETH', cluster='ETH', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('20.00000000'), delta=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'), margin=Decimal('10.00000000')))
+E           At index 0 diff: Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='BTC', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'), margin=Decimal('100.00000000')) != Exposure(kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT', side=&lt;PositionDirection.LONG: 'LONG'&gt;, underlying='XRP', cluster='XRP', family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'), margin=Decimal('100.00000000'))
+E           
+E           Full diff:
+E             (
+E                 Exposure(
+E                     kind=&lt;ExposureKind.POSITION: 'POSITION'&gt;,
+E                     venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E                     segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                     symbol='XRPUSDT',
+E                     side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+E                     underlying='XRP',
+E           -         cluster='XRP',
+E           ?                  ^^^
+E           +         cluster='BTC',
+E           ?                  ^^^
+E                     family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,
+E                     sectors=(),
+E                     margin_asset='USDT',
+E                     notional=Decimal('100.00000000'),
+E                     delta=Decimal('100.00000000'),
+E                     risk=Decimal('1.00000000'),
+E           -         stress=Decimal('25.00000000'),
+E           ?                         ^^
+E           +         stress=Decimal('90.00000000'),
+E           ?                         ^^
+E                     margin=Decimal('100.00000000'),
+E                 ),
+E                 Exposure(
+E                     kind=&lt;ExposureKind.WORKING_ENTRY: 'WORKING_ENTRY'&gt;,
+E                     venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E                     segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                     symbol='SOLUSDT',
+E                     side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+E                     underlying='SOL',
+E           -         cluster='ETH',
+E           ?                  ^ ^
+E           +         cluster='BTC',
+E           ?                  ^ ^
+E                     family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,
+E                     sectors=(),
+E                     margin_asset='USDT',
+E                     notional=Decimal('10.00000000'),
+E                     delta=Decimal('10.00000000'),
+E                     risk=Decimal('0.10000000'),
+E           -         stress=Decimal('2.50000000'),
+E           ?                         ^ ^
+E           +         stress=Decimal('9.00000000'),
+E           ?                         ^ ^
+E                     margin=Decimal('10.00000000'),
+E                 ),
+E                 Exposure(
+E                     kind=&lt;ExposureKind.RESERVATION: 'RESERVATION'&gt;,
+E                     venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E                     segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                     symbol='ETHUSDT',
+E                     side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+E                     underlying='ETH',
+E           -         cluster='ETH',
+E           ?                  ^ ^
+E           +         cluster='BTC',
+E           ?                  ^ ^
+E                     family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,
+E                     sectors=(),
+E                     margin_asset='USDT',
+E                     notional=Decimal('20.00000000'),
+E                     delta=Decimal('20.00000000'),
+E                     risk=Decimal('0.20000000'),
+E           -         stress=Decimal('5.00000000'),
+E           ?                         ^
+E           +         stress=Decimal('18.00000000'),
+E           ?                         ^^
+E                     margin=Decimal('10.00000000'),
+E                 ),
+E             )
+E         
+E         Drill down into differing attribute stress:
+E           stress: Decimal('117.00000000') != Decimal('32.50000000')
+E         
+E         Drill down into differing attribute clusters:
+E           clusters: mappingproxy({'BTC': Decimal('1.30000000')}) != mappingproxy({'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')})
+E           Left contains 1 more item:
+E           {'BTC': Decimal('1.30000000')}
+E           Right contains 2 more items:
+E           {'ETH': Decimal('0.30000000'), 'XRP': Decimal('1.00000000')}
+E           
+E           Full diff:
+E             mappingproxy({
+E           -     'ETH': Decimal('0.30000000'),
+E           ?      ^ ^            ^
+E           +     'BTC': Decimal('1.30000000'),
+E           ?      ^ ^            ^
+E           -     'XRP': Decimal('1.00000000'),
+E             })
+E         
+E         Drill down into differing attribute instruments:
+E           instruments: mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))}) != mappingproxy({InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000')), InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))})
+E           Differing items:
+E           {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('18.00000000'))} != {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(notional=Decimal('20.00000000'), risk=Decimal('0.20000000'), stress=Decimal('5.00000000'))}
+E           {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('90.00000000'))} != {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(notional=Decimal('100.00000000'), risk=Decimal('1.00000000'), stress=Decimal('25.00000000'))}
+E           {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('9.00000000'))} != {InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(notional=Decimal('10.00000000'), risk=Decimal('0.10000000'), stress=Decimal('2.50000000'))}
+E           
+E           Full diff:
+E             mappingproxy({
+E                 InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='ETHUSDT'): InstrumentUse(
+E                     notional=Decimal('20.00000000'),
+E                     risk=Decimal('0.20000000'),
+E           -         stress=Decimal('5.00000000'),
+E           ?                         ^
+E           +         stress=Decimal('18.00000000'),
+E           ?                         ^^
+E                 ),
+E                 InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='SOLUSDT'): InstrumentUse(
+E                     notional=Decimal('10.00000000'),
+E                     risk=Decimal('0.10000000'),
+E           -         stress=Decimal('2.50000000'),
+E           ?                         ^ ^
+E           +         stress=Decimal('9.00000000'),
+E           ?                         ^ ^
+E                 ),
+E                 InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XRPUSDT'): InstrumentUse(
+E                     notional=Decimal('100.00000000'),
+E                     risk=Decimal('1.00000000'),
+E           -         stress=Decimal('25.00000000'),
+E           ?                         ^^
+E           +         stress=Decimal('90.00000000'),
+E           ?                         ^^
+E                 ),
+E             })
+
+tests/unit/risk/test_portfolio.py:155: AssertionError</failure></testcase></testsuite></testsuites>

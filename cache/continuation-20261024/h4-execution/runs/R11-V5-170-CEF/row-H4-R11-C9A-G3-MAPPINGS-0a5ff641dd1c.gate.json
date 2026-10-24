@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[none]",
+   "kind": "failed",
+   "fingerprint": "24bc7e657c6bd0549dfbc729dcc60ed2264eda48c5ee89ecd2ee36c64a35c5f3",
+   "lines": [
+    "E       AssertionError: assert RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10",
+    "E",
+    "E         Full diff:",
+    "E         - RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     ",
+    "E         + RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     "
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[other]",
+   "kind": "failed",
+   "fingerprint": "24bc7e657c6bd0549dfbc729dcc60ed2264eda48c5ee89ecd2ee36c64a35c5f3",
+   "lines": [
+    "E       AssertionError: assert RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10",
+    "E",
+    "E         Full diff:",
+    "E         - RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     ",
+    "E         + RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     "
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="3.158" timestamp="2026-10-24T08:44:52.485149+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_collector" name="test_collect_book_refuses_a_book_that_moves_during_its_reads" time="0.022"><failure message="Failed: DID NOT RAISE CollectorUnavailable">def test_collect_book_refuses_a_book_that_moves_during_its_reads() -&gt; None:
+        """The ledger and the accounts are read at the stamp before the awaited reads; when the
+        book moves during them (the ETH reservation expires) the collection is refused after every
+        read, never answered with the older ledger joined to the later facts and statistics.
+        Collected again at the new stamp, the book no longer holds the reservation."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        log: list[str] = []
+        stage = _book_stage_a(case, log=log)
+        venues = {BINANCE: _expiring(case, repository, log)}
+        collector = _collector(repository, case, venues=venues, book_stage_a=stage)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+&gt;       with pytest.raises(CollectorUnavailable, match="moved during the collection"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:1828: Failed</failure></testcase><testcase classname="tests.unit.risk.test_portfolio" name="test_metrics_refuse_a_book_that_moves_during_the_collection" time="0.017"><failure message="Failed: DID NOT RAISE CollectorUnavailable">def test_metrics_refuse_a_book_that_moves_during_the_collection() -&gt; None:
+        """The held ETH reservation expires during the collection's awaited reads: the metrics are
+        refused (CollectorUnavailable), never computed from the older ledger with the later facts.
+        Read again, they are L0's of the book without the reservation."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        venues = {BINANCE: _expiring(case, repository, [])}
+        collector = _collector(repository, case, venues=venues, book_stage_a=_book_stage_a(case))
+        portfolio = Portfolio(repository, collector)
+        scope = RiskScope.aggregate()
+&gt;       with pytest.raises(CollectorUnavailable, match="moved during the collection"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_portfolio.py:351: Failed</failure></testcase></testsuite></testsuites>

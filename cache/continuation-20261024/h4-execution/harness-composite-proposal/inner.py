@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import check_manifest, changed_bytes, clean_private_bytecode, encoded, inside, inventory, label_for, node_matches, read, save, sha, validate_pack
+from common import check_manifest, changed_bytes, clean_private_bytecode, complete_identity, encoded, inside, inventory, label_for, module_name, node_matches, read, save, sha, validate_pack
 
 SOURCE, WORK, HARNESS, EVIDENCE = map(Path, ("/src", "/work", "/harness", "/evidence"))
 

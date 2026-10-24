@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it _
+
+    def test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it() -> None:
+        """The owned exchange-corrected time is past valid_until while the collected moment is not:
+        the expiry tombstones the prior first (at the owned time), so it cannot be dispatched and is
+        decided afresh; the replacement's unit finds it already tombstoned."""
+        rig, intent, prior = _approved(owned_ms=OWNED_MS + VALIDITY_NS // 1_000_000)
+        evaluation = _evaluation(rig, intent)
+        owned = RepositoryClock(rig.repository).now_utc_ns()
+        assert owned is not None
+        assert prior.verdict.valid_until_utc_ns is not None
+        assert owned >= prior.verdict.valid_until_utc_ns > NOW_UTC_NS
+        answer = _recheck(rig, intent, prior)
+        receipt = _successor(rig, intent, evaluation)
+>       assert receipt is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_recheck.py:922: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it
+1 failed in 3.19s

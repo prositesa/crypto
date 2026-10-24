@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked",
+   "kind": "failed",
+   "fingerprint": "7a7eebbf83d1be3d0424b337d641fd805eb7cc184fad4dc0cf4026c8040be703",
+   "lines": [
+    "E       AssertionError: assert ApprovedOrderIntent(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', verdict_hash='d34a59a69a8c137166eb6af8fffb19c654bc50dd7f97f22e26293ee3719ef637', book=<RiskBook.SIMULATION: 'SIMULATION'>, symbol='CAUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('15'), quantity_step=Deci",
+    "E        +  where ApprovedOrderIntent(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', verdict_hash='d34a59a69a8c137166eb6af8fffb19c654bc50dd7f97f22e26293ee3719ef637', book=<RiskBook.SIMULATION: 'SIMULATION'>, symbol='CAUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('15'), quantity_step=Decimal('0.001'),"
+   ]
+  }
+ ],
+ "skips": {}
+}

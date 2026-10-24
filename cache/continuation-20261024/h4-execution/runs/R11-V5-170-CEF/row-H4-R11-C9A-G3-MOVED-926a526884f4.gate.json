@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads",
+   "kind": "failed",
+   "fingerprint": "1a8b8090a52529898f08922ea24df8d64b33033736efd95937837980a789db5e",
+   "lines": [
+    "E       Failed: DID NOT RAISE CollectorUnavailable"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection",
+   "kind": "failed",
+   "fingerprint": "1a8b8090a52529898f08922ea24df8d64b33033736efd95937837980a789db5e",
+   "lines": [
+    "E       Failed: DID NOT RAISE CollectorUnavailable"
+   ]
+  }
+ ],
+ "skips": {}
+}

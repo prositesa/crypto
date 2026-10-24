@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id ____
+
+    def test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id() -> None:
+        """The store's own guard (the engine refuses earlier, RequestConflict): a recheck names a
+        committed answer of exactly its own request content, never another request's under the
+        same intent id; the same unit for the evaluated request itself is taken."""
+        rig, intent, prior = _approved()
+        other = TradeIntent.model_validate(
+            {**plain_object(intent), "sizing": {"basis": "NOTIONAL_FRACTION", "value": "0.01"}}
+        )
+        assert other.intent_id == intent.intent_id
+        assert other != intent
+        evaluation = _final_hash(_evaluation(rig, intent))
+>       with pytest.raises(InvalidCommit, match="names a committed answer of its own intent"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/risk/test_engine_recheck.py:1616: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id
+1 failed in 4.06s

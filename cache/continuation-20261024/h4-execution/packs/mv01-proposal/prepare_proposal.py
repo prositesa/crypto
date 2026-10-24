@@ -85,11 +85,17 @@ def witness(selector):
     assert name.startswith('test_')
     assertions = [ast.get_source_segment(text, item) for item in ast.walk(node) if isinstance(item, ast.Assert)]
     raises = [ast.get_source_segment(text, item) for item in ast.walk(node) if isinstance(item, ast.Call) and isinstance(item.func, ast.Attribute) and item.func.attr == 'raises']
-    assert assertions or raises, selector
+    helper_contracts = []
+    if path == 'tests/unit/venues/test_segment_guards.py' and name == 'test_the_host_of_a_segment':
+        helper = definitions(text)['refused']
+        helper_contracts = [ast.get_source_segment(text, helper)]
+        assert 'pytest.raises(ValueError, match=REFUSED)' in helper_contracts[0]
+        assert 'refused(lambda: endpoints._host_of(segment))' in ast.get_source_segment(text, node)
+    assert assertions or raises or helper_contracts, selector
     return {'selector': selector, 'test_path_sha256': MANIFEST['files'][path],
             'line': node.lineno, 'end_line': node.end_lineno,
             'function_ast_sha256': sha(ast.dump(node, include_attributes=False).encode()),
-            'assertions': assertions, 'raises_contracts': raises,
+            'assertions': assertions, 'raises_contracts': raises, 'called_native_test_helper_contracts': helper_contracts,
             'decorators': [ast.get_source_segment(text, item) for item in node.decorator_list]}
 
 
@@ -140,7 +146,7 @@ SCOPES = {
     'M1-5': 'RiskInputs._one_per_instrument_and_venue',
 }
 FORECASTS = {
-    'M1-1': {'class': 'pydantic_core.ValidationError', 'message_fragment': 'repeats an instrument',
+    'M1-1': {'class': 'pydantic_core.ValidationError', 'message_fragment': 'an instrument repeats',
               'call': 'test fixture make_inputs -> RiskInputs validator -> _one_per_instrument_and_venue -> _distinct',
               'policy': 'Native observation only; no assertion or automatic semantic acceptance forecast. Exact actual message/class/valid baseline need future raw review.'},
     'M1-4': {'class': 'builtins.KeyError', 'message_fragment': 'OKX_SWAP',

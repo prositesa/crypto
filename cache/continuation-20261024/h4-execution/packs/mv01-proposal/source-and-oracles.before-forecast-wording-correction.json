@@ -1,0 +1,409 @@
+{
+  "authority": {
+    "plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md",
+      "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619"
+    },
+    "bounded_plan_excerpts": [
+      {
+        "first_line": 572,
+        "last_line": 584,
+        "lines": [
+          "",
+          "**P4 AMENDMENT 5 (binds R4-R14, H1-H4).** \"ONE RISK ENGINE OVER THREE VENUES (readme :156-159; .cache/mv-design/PLAN.md 4.4, MV0, MV1, MV14)\":",
+          "- MV0 and MV1 run between R3 and R4. From R4 on, nothing is keyed by a bare symbol.",
+          "- Every R4-R11 function that reads equity, positions, pools, reservations or the risk state takes a RiskScope (VENUE(v) or AGGREGATE) and its inputs explicitly. There is no module-level singleton state. The venue layer is the P4 design applied to one venue's account with E = E_v.",
+          "- R4:",
+          "  - liquidation_price, cost_to_open and funding_estimate take a MarginModel;",
+          "  - R4 implements the Binance rows as planned and the Bybit and OKX rows of 4.4, marked ESTIMATE;",
+          "  - CONTRACT_LINEAR notional = qty x contract_value x price;",
+          "  - the funding interval always comes from data, never a constant 8 h.",
+          "- R5: statistics per CoinKey from the reference instrument's bars. A venue-only coin uses its own venue's bars, and fewer than 720 complete 1 h bars gives STATS_UNAVAILABLE.",
+          "- R7: metrics are pure functions over a set of venues with a scope filter (per venue, and summed per CoinKey).",
+          "- R8:",
+          "  - the risk state per scope uses the NavLedger (units, NAV, HWM, day-start NAV, R) and flows never change NAV, drawdown or R \u2212 E;"
+        ]
+      },
+      {
+        "first_line": 815,
+        "last_line": 829,
+        "lines": [
+          "  - notional() and coin_value() branch on quantity_unit_of(segment);",
+          "  - is_inverse.",
+          "- The 14 binary-branch sites of K1 (all but the contract_family.py and risk_inputs.py lines) each call require_binance_segment(venue) first. Iterations use BINANCE_SEGMENTS (market_render_observe.py:435, checks_hub.py:126).",
+          "- Tests: test_market_endpoints.py:89, :121, :127, :134; test_market_client_loopback.py:97; the member pin test_contract_family.py:412 (now four members).",
+          "- NEW tests/architecture/test_venue_static.py.",
+          "- tests/architecture/rules/scope.py:",
+          "  - _PROVIDER_HOST adds `bybit|bytick|okx`;",
+          "  - _STREAM_STRING adds `\\border\\.(create|amend|create-batch|amend-batch|cancel-batch)\\b`;",
+          "  - (AMENDED 2026-10-16 by the fix of mutation finding MUT-MV-01; the enumerated list below let 117 of the 142 \"POST /api/v5/...\" paths of the saved OKX doc copy through: sub-account transfers, fiat withdrawals, convert, loans, spread and bot orders, API key changes.) The venue rule DENIES BY DEFAULT. Every constant without white space that holds a path of the two V5 APIs, `(?i)(?<![\\w.-])(?:(?:api|ws)/)?v5(?:/[\\w.-]*)*` (Bybit `v5/...`, OKX REST `api/v5/...`, OKX WebSocket `ws/v5/...`; also inside a full URL, in upper case or with a query string), is a SCOPE-STREAM finding unless it is a listed READ: a read group (Bybit market, public; OKX REST public, market, support; OKX WebSocket public) or an exact read endpoint (Bybit announcements/index, system/status, position/list, account/wallet-balance, account/fee-rate, account/info, user/query-api; OKX system/status, account/balance, account/positions, account/config, account/trade-fee, trade/orders-pending, trade/orders-history, trade/orders-algo-pending, trade/fills, asset/balances). A bare base path (/api/v5, /v5/), a `..` segment and ws/v5/business (it carries the private algo-order channels too) are findings. The tables are scope.py VENUE_READ_GROUPS and VENUE_READS. A later task adds a read row only when this plan names that read for it (for example MV10 api/v5/account/subtypes), never a write. The reads that share a path with a write (v5/order/realtime, v5/order/history, GET api/v5/trade/order) stay flagged and need exact grants. The earlier enumerated write paths (Bybit v5/order/..., v5/position/set-leverage and the rest; OKX api/v5/trade/order and the rest) are all covered by the default and are no longer listed in _STREAM_WRITE_PATH. tests/unit/boundary/test_scope_mv_rule.py checks each of the 142 OKX doc POST paths (tests/unit/boundary/data, README there) and a property over any unlisted path. No Bybit doc copy exists in .cache, so the Bybit side was not checked against a doc list: when one is saved, its POST paths are added to that test the same way;",
+          "  - _STREAM_WRITE_NAME adds cancel-all, mass-cancel, cancel-all-after, disconnected-cancel-all, create-batch, batch-orders;",
+          "  - LATER_PHASE_CLASSES reserves VenueRouter, VenueRegistry, VenueSupervisor, LinearVenueHub, BybitTradeFace, OkxTradeFace, TwoLegCoordinator and VenueEventReader.",
+          "- NEW tests/architecture/rules/scope_mv.py:",
+          "  - MV_PACKAGES = {\"trader.adapters.bybit\", \"trader.adapters.okx\"};",
+          "  - MV_GRANTS = () (EMPTY);",
+          "  - PINNED_MV_RESTRICTED = ()."
+        ]
+      },
+      {
+        "first_line": 872,
+        "last_line": 880,
+        "lines": [
+          "Mutations, each killed:",
+          "- M0-1 drop the guard at market_endpoints.py:253;",
+          "- M0-2 venue_of(OKX_SWAP) = BINANCE;",
+          "- M0-3 notional ignores contract_value;",
+          "- M0-4 USD_M accepts a contract_value;",
+          "- M0-5 drop `bybit` from _PROVIDER_HOST;",
+          "- M0-6 drop the OKX trade/order path from the write regex (AMENDED by MUT-MV-01: put trade/order on the OKX read list VENUE_READS[\"api/\"], or let the venue rule allow every path; test_scope_mv_rule must go red);",
+          "- M0-7 delete AR-MV-INDEP;",
+          "- M0-8 an unguarded new binary branch in a scratch file passes test_venue_static (AMENDED by MUT-MV-02: also by a value string `venue == \"USD_M\"`, through an alias `segment = ContractVenue`, and by `match venue.value: case \"USD_M\"`; test_venue_static treats every spelling of a member as a member)."
+        ]
+      },
+      {
+        "first_line": 891,
+        "last_line": 904,
+        "lines": [
+          "### MV1 Risk L0 across venues: instrument keys, per-venue accounts and facts, intent segment and reference symbol, VenueAuthorization, new codes (M; gate a; main tree)",
+          "Slot: right after MV0, before P4 R4. LA-MV4 appends P4 AMENDMENT 5 at the same time.",
+          "",
+          "Files: src/trader_domain/risk_inputs.py, risk_intent.py, risk_codes.py, risk_verdict.py, risk_ports.py; tests/unit/risk/*; tests/architecture/test_risk_static.py.",
+          "",
+          "Behaviour:",
+          "- InstrumentRiskSpec gains quantity_unit and contract_value. _FAMILIES_OF_VENUE and the contract-size and min-notional rules become one TOTAL per-segment table:",
+          "  - BYBIT_LINEAR families {CRYPTO_PERPETUAL, UNKNOWN} with a min notional;",
+          "  - OKX_SWAP families {CRYPTO_PERPETUAL, UNKNOWN} with contract_value and no min notional (the minimum is minSz x contract_value).",
+          "- FeeRates, MarketFacts, SymbolQuality and BracketTable carry the segment. Every _distinct uses (segment, symbol). Accessors take an InstrumentKey.",
+          "- AccountState:",
+          "  - gains venue_id, and its pools, positions and entries must belong to that venue's segments;",
+          "  - RiskInputs.account becomes accounts: tuple[AccountState, ...], distinct by venue_id, with account(venue_id).",
+          "- AccountModes replaces the Binance-only flags. Each of one_way, single_asset_ok and trading_locked is bool | None:"
+        ]
+      }
+    ],
+    "original_tables": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef"
+      }
+    ],
+    "original_table_counts": {
+      "MV0": 8,
+      "MV1": 5
+    },
+    "runner_note": "Both retained table literals are read through AST only. M0-6 retains obsolete pre-MUT-MV-01 regex payload and M0-8 only direct-enum create; amendment obligations are separately explicit, not presumed historically executed.",
+    "scope": "Only Phase4 MV0/MV1 originals named by P4AMEND5; no inference that all later MV tasks enter this obligation list."
+  },
+  "oracles": [
+    {
+      "selector": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment",
+      "test_path_sha256": "48d015817cadc015f4485bc3b1d7e08fc761cfbc42819fe3ac9eea2393ca0158",
+      "line": 97,
+      "end_line": 98,
+      "function_ast_sha256": "a75e742be7b3879851e0e942de682bb64713c167306eb1bee7f2229acdce5f20",
+      "assertions": [],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [
+        "def refused(call: Callable[[], object]) -> None:\n    with pytest.raises(ValueError, match=REFUSED):\n        call()"
+      ],
+      "decorators": []
+    },
+    {
+      "selector": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "test_path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "line": 1045,
+      "end_line": 1046,
+      "function_ast_sha256": "bf590d1cb49a6c79a42daefcd344ea7abb5acf64305b3b751692972f00f0a4eb",
+      "assertions": [
+        "assert _render(scan_files(scan_branches, SRC_CODE)) == []"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+      "test_path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "line": 125,
+      "end_line": 126,
+      "function_ast_sha256": "052b6dbddf370ab5def8fea63008446387a9ca2becbf7d43aaf13b2e3b488462",
+      "assertions": [
+        "assert venue_of(segment) is venue"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": [
+        "pytest.mark.parametrize((\"segment\", \"venue\"), sorted(VENUE_OF.items()))"
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+      "test_path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "line": 1305,
+      "end_line": 1314,
+      "function_ast_sha256": "ed67d23c937c0b83f1dc6efec205cf9c288047780bc58542457e25ebe10d197d",
+      "assertions": [
+        "assert set(SEGMENTS_OF) == set(VenueId)",
+        "assert sorted(listed) == sorted(ContractVenue)",
+        "assert SEGMENTS_OF[VenueId.BINANCE] == BINANCE_SEGMENTS",
+        "assert set(VENUE_DESCRIPTORS) == set(VenueId)",
+        "assert {margin_model_of(segment) for segment in ContractVenue} == set(MarginModel)",
+        "assert {quantity_unit_of(segment) for segment in ContractVenue} == set(QuantityUnit)",
+        "assert all(venue_of(segment) is venue for segment in segments)"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price",
+      "test_path_sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4",
+      "line": 250,
+      "end_line": 257,
+      "function_ast_sha256": "40120ca5f93f15a923f9fac1dbc075b22d9867e3162fe73fa2908dbc19775b2d",
+      "assertions": [
+        "assert Fraction(record.notional(Decimal(price), Decimal(contracts))) == coins * Fraction(price)",
+        "assert Fraction(record.coin_value(Decimal(price), Decimal(contracts))) == coins"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"inst_id\", \"contracts\", \"price\"),\n    [\n        (\"BTC-USDT-SWAP\", \"0.01\", \"81220.95\"),  # the plan's K6: the OKX minimum at the LIVE mark\n        (\"BTC-USDT-SWAP\", \"0.06\", \"81220.95\"),  # 0.0006 BTC = 48.73 USD (plan K6)\n        (\"ETH-USDT-SWAP\", \"0.01\", \"4000.37\"),\n        (\"PEPE-USDT-SWAP\", \"0.1\", \"0.000009871\"),\n        (\"YFI-USDT-SWAP\", \"3\", \"5321.5\"),\n    ],\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx",
+      "test_path_sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4",
+      "line": 260,
+      "end_line": 264,
+      "function_ast_sha256": "1258f007f226cf3ec309fdd333b23a5ed6f210f58d7cc69131c417ab0de4a155",
+      "assertions": [
+        "assert notional == Decimal(\"48.732570\")",
+        "assert round(notional, 2) == Decimal(\"48.73\")"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields",
+      "test_path_sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4",
+      "line": 203,
+      "end_line": 207,
+      "function_ast_sha256": "6bf47b19485cfccd115d435c0fa05445aacd6cbd6437e7a25ef40c6af1e91be1",
+      "assertions": [],
+      "raises_contracts": [
+        "pytest.raises(ValidationError, match=message)"
+      ],
+      "called_native_test_helper_contracts": [],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"build\", \"changes\", \"message\"),\n    [\n        (\n            make_record,\n            {\"contract_value\": Decimal(\"0.01\")},\n            \"a USD-M contract has no contract value\",\n        ),\n        (make_record, {\"contract_size\": Decimal(10)}, \"a USD-M contract has no contract size\"),\n        (make_coin_m_record, {\"contract_size\": None}, \"a COIN-M contract needs its contract size\"),\n        (\n            make_coin_m_record,\n            {\"contract_value\": Decimal(1)},\n            \"a COIN-M contract has no contract value\",\n        ),\n        (\n            bybit_record,\n            {\"contract_size\": Decimal(1)},\n            \"a Bybit linear contract has no contract size\",\n        ),\n        (\n            bybit_record,\n            {\"contract_value\": Decimal(1)},\n            \"a Bybit linear contract has no contract value\",\n        ),\n        (okx_record, {\"contract_value\": None}, \"an OKX swap contract needs its contract value\"),\n        (okx_record, {\"contract_size\": Decimal(100)}, \"an OKX swap contract has no contract size\"),\n        (\n            kraken_record,\n            {\"contract_size\": Decimal(1)},\n            \"a Kraken perpetual contract has no contract size\",\n        ),\n        (\n            kraken_record,\n            {\"contract_value\": Decimal(1)},\n            \"a Kraken perpetual contract has no contract value\",\n        ),\n    ],\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding",
+      "test_path_sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a",
+      "line": 145,
+      "end_line": 146,
+      "function_ast_sha256": "bb74961cc21dc88baa6ef4d97b288de23679383cbf6f5d0c58772c4ca2a5c643",
+      "assertions": [
+        "assert rules_of(scan_text(scan_scope_law, f\"HOST = {host!r}\\n\")) == {\"SCOPE-URL\"}"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": [
+        "pytest.mark.parametrize(\"host\", HOSTS)"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding",
+      "test_path_sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a",
+      "line": 150,
+      "end_line": 157,
+      "function_ast_sha256": "f1804ab66bc9936df19a362d2f1cde35eca7b97df64d3fb4b43ccf48a1028f80",
+      "assertions": [
+        "assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\")) == {\"SCOPE-STREAM\"}",
+        "assert rules_of(scan_text(scan_scope_law, f\"PATH = {path.lstrip('/').upper()!r}\\n\")) == {\n        \"SCOPE-STREAM\"\n    }"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": [
+        "pytest.mark.parametrize(\"path\", BYBIT_WRITE_PATHS + OKX_WRITE_PATHS + READS_NEEDING_A_GRANT)"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+      "test_path_sha256": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a",
+      "line": 283,
+      "end_line": 318,
+      "function_ast_sha256": "ec67764cd7790f4cedaa6244f33a56fb264b0ae1b3a44dc16aa63ebeba6d6dfb",
+      "assertions": [
+        "assert dict(VENUE_READ_GROUPS) == {\n        \"\": {\"market\", \"public\"},\n        \"api/\": {\"public\", \"market\", \"support\"},\n        \"ws/\": {\"public\"},\n    }",
+        "assert dict(VENUE_READS) == {\n        \"\": {\n            \"announcements/index\",\n            \"system/status\",\n            \"position/list\",\n            \"account/wallet-balance\",\n            \"account/fee-rate\",\n            \"account/info\",\n            \"user/query-api\",\n        },\n        \"api/\": {\n            \"system/status\",\n            \"account/balance\",\n            \"account/positions\",\n            \"account/config\",\n            \"account/trade-fee\",\n            \"trade/orders-pending\",\n            \"trade/orders-history\",\n            \"trade/orders-algo-pending\",\n            \"trade/fills\",\n            \"asset/balances\",\n        },\n        \"ws/\": {\"business\"},\n    }",
+        "assert VENUE_READS[\"api/\"].isdisjoint(okx_posts)",
+        "assert not {path.split(\"/\", 1)[0] for path in okx_posts} & VENUE_READ_GROUPS[\"api/\"]"
+      ],
+      "raises_contracts": [
+        "pytest.raises(TypeError)"
+      ],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+      "test_path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+      "line": 90,
+      "end_line": 95,
+      "function_ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+      "assertions": [
+        "assert set(configured) == {spec.contract_id for spec in CONTRACTS}",
+        "assert configured[spec.contract_id][\"name\"] == spec.name",
+        "assert configured[spec.contract_id][\"type\"] == spec.kind"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "test_path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "line": 1045,
+      "end_line": 1046,
+      "function_ast_sha256": "bf590d1cb49a6c79a42daefcd344ea7abb5acf64305b3b751692972f00f0a4eb",
+      "assertions": [
+        "assert _render(scan_files(scan_branches, SRC_CODE)) == []"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+      "test_path_sha256": "0dc211dab79a2f20b076a6e0c8d022bda29203ed0466ee36ba239deba1f675e2",
+      "line": 95,
+      "end_line": 111,
+      "function_ast_sha256": "875ddba59a7433b1ebb00429a74816841cd236d39f6a18d6c129ee76d5ffc5da",
+      "assertions": [
+        "assert inputs.instrument(BTC_USD_M) == make_spec()",
+        "assert inputs.instrument(BTC_BYBIT) == make_bybit_spec()",
+        "assert inputs.instrument(BTC_OKX) == make_okx_spec()",
+        "assert make_spec().key != make_bybit_spec().key",
+        "assert make_spec().symbol == make_bybit_spec().symbol == \"BTCUSDT\"",
+        "assert inputs.fee_rates(BTC_BYBIT) == make_fees(venue=BYBIT)",
+        "assert inputs.market(BTC_BYBIT) == make_market(venue=BYBIT)",
+        "assert inputs.market(BTC_OKX) is None",
+        "assert inputs.bracket_tables(BTC_BYBIT) == (_table(BTC_BYBIT),)",
+        "assert content_hash(inputs) != content_hash(make_inputs())"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol",
+      "test_path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+      "line": 576,
+      "end_line": 619,
+      "function_ast_sha256": "e4a4ebcd962f941c8a1e70776a55f1e03b0cf8b5f70696dae5e2bf2f9b2fab4a",
+      "assertions": [
+        "assert okx.authority_covers(crypto, long)",
+        "assert not okx.authority_covers(crypto, short)",
+        "assert not by_venue_symbol.authority_covers(crypto, long)",
+        "assert bybit.authority_covers(crypto, long)",
+        "assert not bybit_by_venue_symbol.authority_covers(crypto, long)",
+        "assert not excluded.authority_covers(crypto, long)",
+        "assert not manual.authority_covers(crypto, long)"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+      "test_path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+      "line": 481,
+      "end_line": 488,
+      "function_ast_sha256": "36642a972f53fb134b730603e681ef1a7f91c05d0ec00dc990f00116ab15f49d",
+      "assertions": [
+        "assert text == GOLDEN_KEY_TEXT",
+        "assert _oracle_id(key) == GOLDEN_ID",
+        "assert make_intent().intent_id == GOLDEN_ID",
+        "assert trade_intent_id(make_intent().intent_key) == GOLDEN_ID",
+        "assert make_intent().intent_id != RETIRED_V1_ID"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents",
+      "test_path_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+      "line": 544,
+      "end_line": 554,
+      "function_ast_sha256": "83eed249a2e0e7f56279899a38d35361244a2625867e3e6ec28d00011a8b319a",
+      "assertions": [
+        "assert len({usd_m.intent_id, bybit.intent_id, okx.intent_id}) == 3",
+        "assert usd_m.instrument_key == InstrumentKey(ContractVenue.USD_M, \"BTCUSDT\")",
+        "assert bybit.instrument_key == InstrumentKey(ContractVenue.BYBIT_LINEAR, \"BTCUSDT\")",
+        "assert okx.instrument_key == InstrumentKey(ContractVenue.OKX_SWAP, \"BTC-USDT-SWAP\")",
+        "assert {usd_m.reference_symbol, bybit.reference_symbol, okx.reference_symbol} == {\"BTCUSDT\"}",
+        "assert okx.intent_id == _oracle_id(_key_fields(okx))"
+      ],
+      "raises_contracts": [],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error",
+      "test_path_sha256": "0dc211dab79a2f20b076a6e0c8d022bda29203ed0466ee36ba239deba1f675e2",
+      "line": 256,
+      "end_line": 272,
+      "function_ast_sha256": "4502498003cb842d52549fe3dd95e755229391ea6f49ba97257472ef82120e79",
+      "assertions": [
+        "assert segment_families(OKX) == frozenset()",
+        "assert synthetic_paper_table(BTC_OKX, CRYPTO) is None",
+        "assert make_bybit_spec().key == BTC_BYBIT"
+      ],
+      "raises_contracts": [
+        "pytest.raises(ValidationError, match=\"no instrument rule\")"
+      ],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue",
+      "test_path_sha256": "0dc211dab79a2f20b076a6e0c8d022bda29203ed0466ee36ba239deba1f675e2",
+      "line": 310,
+      "end_line": 330,
+      "function_ast_sha256": "776b73ac961ffafae40d7e479034ac7371cbb2fa365c12b78431523672c2e5f2",
+      "assertions": [
+        "assert inputs.account(VenueId.BYBIT) == bybit",
+        "assert inputs.account(VenueId.BINANCE) == make_account()",
+        "assert inputs.account(VenueId.OKX) is None",
+        "assert inputs.operating_of(VenueId.BYBIT) == make_venue_operating(venue_id=VenueId.BYBIT)",
+        "assert inputs.venue_authorization(VenueId.BINANCE) == make_vau()",
+        "assert inputs.venue_authorization(VenueId.BYBIT) is None"
+      ],
+      "raises_contracts": [
+        "pytest.raises(ValidationError, match=\"repeats\")"
+      ],
+      "called_native_test_helper_contracts": [],
+      "decorators": []
+    }
+  ],
+  "original_logs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+      "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutations.log",
+      "sha256": "8b953161cf83a650c7e64d400e80ace2c71f3b09c9a183c5cf4e6ad0fabe4e3f"
+    }
+  ],
+  "no_project_imports_or_tests_or_mutants_executed": true
+}

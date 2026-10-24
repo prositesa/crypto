@@ -1,0 +1,864 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "mv01-current-proposal",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "mutations": [
+    {
+      "id": "H4-MV0-M0-1",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-1",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 0
+      },
+      "description": "drop the guard at market_endpoints.py _host_of (K1 line 253)",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "tests": [
+        "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment",
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "primary_nodes": [
+        "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment",
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "original_tests": [
+        "tests/unit/venues/test_segment_guards.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "original_row": {
+        "id": "M0-1",
+        "edit": "drop the guard at market_endpoints.py _host_of (K1 line 253)",
+        "path": "src/trader/adapters/binance/market_endpoints.py",
+        "old": "    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm\n",
+        "new": "",
+        "tests": [
+          "tests/unit/venues/test_segment_guards.py",
+          "tests/architecture/test_venue_static.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Original foreign-segment parameter cases expect ValueError(not to Binance); native AST test independently requires this site to retain its guard.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-1 | drop the guard at market_endpoints.py _host_of (K1 line 253) | KILLED | exit 1 | failed: tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]; failed: tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]; failed: tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[BYBIT_LINEAR]; failed: tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[OKX_SWAP]; failed: tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[BYBIT_LINEAR]; failed: tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[OKX_SWAP]; failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_host_of",
+        "old": "    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "_host_of",
+        "line": 266,
+        "end_line": 268,
+        "sha256": "2b6f349b53d4cd3f039559f84f29409470911e1bb451ca6c033569c9125fd972"
+      },
+      "candidate_mutant_sha256": "93acff82309ec6f794b4861d3d4176eb7d91cf1f590ea5e0705c8a1cfda4120d",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-2",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-2",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 1
+      },
+      "description": "venue_of(OKX_SWAP) = BINANCE",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/venues.py",
+      "tests": [
+        "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+        "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+      ],
+      "primary_nodes": [
+        "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+        "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+      ],
+      "original_tests": [
+        "tests/unit/domain/test_venues.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "original_row": {
+        "id": "M0-2",
+        "edit": "venue_of(OKX_SWAP) = BINANCE",
+        "path": "src/trader_domain/venues.py",
+        "old": "        ContractVenue.OKX_SWAP: VenueId.OKX,\n",
+        "new": "        ContractVenue.OKX_SWAP: VenueId.BINANCE,\n",
+        "tests": [
+          "tests/unit/domain/test_venues.py",
+          "tests/architecture/test_venue_static.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Literal OKX_SWAP->OKX param and independent inverse SEGMENTS_OF enumeration disagree with changed table; no invented venue data.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-2 | venue_of(OKX_SWAP) = BINANCE | KILLED | exit 1 | failed: tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]; failed: tests/unit/domain/test_venues.py::test_segments_of_is_the_inverse_of_venue_of_in_member_order; failed: tests/unit/domain/test_venues.py::test_the_guard_refuses_the_segment_of_another_venue_and_names_it[OKX_SWAP-OKX]; failed: tests/unit/domain/test_venues.py::test_the_text_form_of_an_instrument_key_and_its_parse[OKX_SWAP-BTC-USDT-SWAP-OKX_SWAP:BTC-USDT-SWAP]; failed: tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "        ContractVenue.OKX_SWAP: VenueId.OKX,\n",
+        "new": "        ContractVenue.OKX_SWAP: VenueId.BINANCE,\n",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": null,
+      "candidate_mutant_sha256": "87f726f36997febea504e8ac1ebc8f5435207a139f2ccb05577685dc245c0da5",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-3",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-3",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 2
+      },
+      "description": "the notional ignores contract_value (OKX priced like a base quantity)",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/contract_family.py",
+      "tests": [
+        "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price",
+        "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx"
+      ],
+      "primary_nodes": [
+        "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price",
+        "tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx"
+      ],
+      "original_tests": [
+        "tests/unit/domain/test_contract_segments.py"
+      ],
+      "original_row": {
+        "id": "M0-3",
+        "edit": "the notional ignores contract_value (OKX priced like a base quantity)",
+        "path": "src/trader_domain/contract_family.py",
+        "old": "            coins = _ARITHMETIC.multiply(qty, self.contract_value)\n            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+        "new": "            return _ARITHMETIC.multiply(price, qty)\n",
+        "tests": [
+          "tests/unit/domain/test_contract_segments.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Captured OKX ctVal/ctMult and quantities/prices feed the real ContractRecord.notional; literal K6 48.73257 and independent multiplication reject base-quantity pricing.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-3 | the notional ignores contract_value (OKX priced like a base quantity) | KILLED | exit 1 | failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.01-81220.95]; failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[BTC-USDT-SWAP-0.06-81220.95]; failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[ETH-USDT-SWAP-0.01-4000.37]; failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[PEPE-USDT-SWAP-0.1-0.000009871]; failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_contracts_times_contract_value_times_price[YFI-USDT-SWAP-3-5321.5]; failed: tests/unit/domain/test_contract_segments.py::test_the_plans_k6_figure_for_btc_on_okx; failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_exact_for_every_number_of_forty_digits"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ContractRecord.notional",
+        "old": "            coins = _ARITHMETIC.multiply(qty, self.contract_value)\n            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+        "new": "            return _ARITHMETIC.multiply(price, qty)\n",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "ContractRecord.notional",
+        "line": 607,
+        "end_line": 628,
+        "sha256": "e0d7cd2194467f2f33d209cac22a7a9d06bcce0374b8b8c17d2f10210593f50b"
+      },
+      "candidate_mutant_sha256": "70570fff634bce9ab211b4e807a9f1c8b767a56af0119dc1dfea308e03ac3909",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-4",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-4",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 3
+      },
+      "description": "USD_M accepts a contract_value",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/contract_family.py",
+      "tests": [
+        "tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields"
+      ],
+      "primary_nodes": [
+        "tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields"
+      ],
+      "original_tests": [
+        "tests/unit/domain/test_contract_segments.py"
+      ],
+      "original_row": {
+        "id": "M0-4",
+        "edit": "USD_M accepts a contract_value",
+        "path": "src/trader_domain/contract_family.py",
+        "old": "        (\"contract value\", sizes.contract_value, record.contract_value),\n",
+        "new": "        (\"contract value\", sizes.contract_value,\n         None if record.venue is ContractVenue.USD_M else record.contract_value),\n",
+        "tests": [
+          "tests/unit/domain/test_contract_segments.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Existing USD_M record with an extra contract_value must raise ValueError. Omitting only this field comparison permits the fixture and violates the original pytest.raises contract.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-4 | USD_M accepts a contract_value | KILLED | exit 1 | failed: tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields[make_record-changes0-a USD-M contract has no contract value]"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_size_problem",
+        "old": "        (\"contract value\", sizes.contract_value, record.contract_value),\n",
+        "new": "        (\"contract value\", sizes.contract_value,\n         None if record.venue is ContractVenue.USD_M else record.contract_value),\n",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "_size_problem",
+        "line": 474,
+        "end_line": 485,
+        "sha256": "9a9f8dc00f6268d5070dfea538fe1b511915ff4828db61d1d88169522f27fbd3"
+      },
+      "candidate_mutant_sha256": "13e7207866a2477fff6dfc129cdd05218bfca8d3059e7f01c04961b251066e85",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-5",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-5",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 4
+      },
+      "description": "drop bybit from _PROVIDER_HOST",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "tests/architecture/rules/scope.py",
+      "tests": [
+        "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding"
+      ],
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding"
+      ],
+      "original_tests": [
+        "tests/unit/boundary/test_scope_mv_rule.py"
+      ],
+      "original_row": {
+        "id": "M0-5",
+        "edit": "drop bybit from _PROVIDER_HOST",
+        "path": "tests/architecture/rules/scope.py",
+        "old": "    r\"|bybit|bytick|okx)",
+        "new": "    r\"|bytick|okx)",
+        "tests": [
+          "tests/unit/boundary/test_scope_mv_rule.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Existing api.bybit.com and stream.bybit.com host strings pass through actual scan_scope_law and must produce exactly SCOPE-URL; only Bybit provider token is removed.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-5 | drop bybit from _PROVIDER_HOST | KILLED | exit 1 | failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]; failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "    r\"|bybit|bytick|okx\"\n",
+        "new": "    r\"|bytick|okx\"\n",
+        "expected_matches": 1
+      },
+      "target_kind": "source_text",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Same original Bybit provider-token deletion on current concatenated regex; Kraken and every other provider token remain byte-identical.",
+      "scope_pin": null,
+      "candidate_mutant_sha256": "a60247f3f77f7cc6517b7febe080fc5d2bda3f0927797cb88a4f900b6f16e034",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-6",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-6",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 5
+      },
+      "description": "drop the OKX trade/order path from the write regex",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "tests/architecture/rules/scope.py",
+      "tests": [
+        "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+      ],
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+      ],
+      "original_tests": [
+        "tests/unit/boundary/test_scope_mv_rule.py"
+      ],
+      "original_row": {
+        "id": "M0-6",
+        "edit": "drop the OKX trade/order path from the write regex",
+        "path": "tests/architecture/rules/scope.py",
+        "old": "    r\"|\\bapi/v5/(?:trade/(?:order|batch-orders|",
+        "new": "    r\"|\\bapi/v5/(?:trade/(?:batch-orders|",
+        "tests": [
+          "tests/unit/boundary/test_scope_mv_rule.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "MUT-MV-01 explicitly requires the current read-table fault. Existing /api/v5/trade/order path and uppercase spellings must remain SCOPE-STREAM; independent pinned read set and captured POST disjointness forbid this insertion.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-6 | drop the OKX trade/order path from the write regex | KILLED | exit 1 | failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]; failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "        \"api/\": frozenset(\n            {\n                \"system/status\", \"account/balance\", \"account/positions\", \"account/config\",\n",
+        "new": "        \"api/\": frozenset(\n            {\n                \"trade/order\", \"system/status\", \"account/balance\", \"account/positions\", \"account/config\",\n",
+        "expected_matches": 1
+      },
+      "target_kind": "source_text",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Explicit MUT-MV-01 current amendment, not obsolete removed write regex: add only trade/order to current OKX VENUE_READS[api/]. No runtime grant or scanner source is edited; candidate exists only as sealed mutation bytes.",
+      "scope_pin": null,
+      "candidate_mutant_sha256": "1808f73c932a1f194118982c7330dde3c11541f79f6ea9e798a1a2227dab0432",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-7",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-7",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 6
+      },
+      "description": "delete the contract AR-MV-INDEP from pyproject.toml",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "pyproject.toml",
+      "tests": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set"
+      ],
+      "original_tests": [
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_import_contracts_mv.py"
+      ],
+      "original_row": {
+        "id": "M0-7",
+        "edit": "delete the contract AR-MV-INDEP from pyproject.toml",
+        "path": "pyproject.toml",
+        "between": [
+          "[[tool.importlinter.contracts]]\nid = \"AR-MV-INDEP\"\n",
+          "# END IMPORT-LINTER CONTRACTS"
+        ],
+        "new": "",
+        "tests": [
+          "tests/architecture/test_import_contracts.py",
+          "tests/architecture/test_import_contracts_mv.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "TOML configuration is read as data; configured contract-ID set must equal literal documented CONTRACTS, so deleting only AR-MV-INDEP creates a direct named assertion without relying on an importlinter subprocess or incidental KeyError.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-7 | delete the contract AR-MV-INDEP from pyproject.toml | INFRA | exit 1 | ",
+        "M0-7 | delete the contract AR-MV-INDEP from pyproject.toml | KILLED | exit 1 | failed: tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set; failed: tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-MV-INDEP]; failed: tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-MV-INDEP]; failed: tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-MV-INDEP]; failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-IND]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-L0]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[SW-4]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-NOCRED]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-ENG]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-SQL]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-VAULT]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-ACYC]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-08-MD]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-T-NOKEYRING]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-04-RISK]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM-MV]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS-MV]; failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-MV-INDEP]; failed: tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources; failed: tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it[okx imports the bybit adapter]; failed: tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it[the binance adapter imports okx]; failed: tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it[bybit reaches binance through the shared base package]"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "[[tool.importlinter.contracts]]\nid = \"AR-MV-INDEP\"\nname = \"AR-MV: the four venue adapters do not import each other\"\ntype = \"independence\"\nmodules = [\n  \"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\",\n  \"trader.adapters.kraken\",\n]\nbroken_contract_guidance = \"Multi-venue plan (task MV0, section 4.2) and Kraken plan (task KR0): each venue adapter stands alone. What two venues share lives in trader.adapters.base (transport, signing, licence) or in trader_domain (the venue vocabulary), never in another venue's adapter, directly or through a third module.\"\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "target_kind": "source_text",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Delete only the current AR-MV-INDEP contract. Original broad between-to-END would additionally erase later Kraken/safebox contracts and is intentionally not transplanted.",
+      "scope_pin": null,
+      "candidate_mutant_sha256": "0a0c0769005bd4d0fd7c0f75ae8c1f444d7991e7a78ad7d4064a51163d124dae",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-8",
+      "origin": {
+        "task": "MV0",
+        "id": "M0-8",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "row_index": 7
+      },
+      "description": "an unguarded new binary branch in a scratch file of src",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader/marketdata/scratch_mv0.py",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "original_tests": [
+        "tests/architecture/test_venue_static.py"
+      ],
+      "original_row": {
+        "id": "M0-8",
+        "edit": "an unguarded new binary branch in a scratch file of src",
+        "path": "src/trader/marketdata/scratch_mv0.py",
+        "create": "\"\"\"Scratch file of the MV0 mutation M0-8 (deleted after the run).\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    \"\"\"A new two-way branch without the guard.\"\"\"\n    return \"fapi\" if venue is ContractVenue.USD_M else \"dapi\"\n",
+        "tests": [
+          "tests/architecture/test_venue_static.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Native source-tree AST test calls scan_branches over every real SRC_CODE file; absence baseline and each unlisted member spelling are a source-text contract, not a module import contract.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutations.log",
+        "sha256": "2e4bdb1c53657d6f85777baf4e6c7a071038a47f45a3b78ce57981074d3f396f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M0-8 | an unguarded new binary branch in a scratch file of src | KILLED | exit 1 | failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "status": "BLOCKED",
+      "target_kind": "new_source_text",
+      "base_sha256": null,
+      "application": null,
+      "disposition": "CREATE_DRIVER_AND_NATIVE_CONTROLS_PENDING; four sealed current/amended spellings in create-variants.json, one original obligation with four required spellings; root authorized absent src/trader_domain/scratch_mv0.py rather than copying an old producer into an existing module."
+    },
+    {
+      "id": "H4-MV1-M1-1",
+      "origin": {
+        "task": "MV1",
+        "id": "M1-1",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "row_index": 0
+      },
+      "description": "_distinct of the instruments by the bare symbol",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/risk_inputs.py",
+      "tests": [
+        "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key"
+      ],
+      "original_tests": [
+        "tests/unit/risk/test_venue_inputs.py",
+        "tests/architecture/test_risk_static.py"
+      ],
+      "original_row": {
+        "id": "M1-1",
+        "edit": "_distinct of the instruments by the bare symbol",
+        "path": "src/trader_domain/risk_inputs.py",
+        "old": "        _distinct((spec.key for spec in self.instruments), \"an instrument\")\n",
+        "new": "        _distinct((spec.symbol for spec in self.instruments), \"an instrument\")\n",
+        "tests": [
+          "tests/unit/risk/test_venue_inputs.py",
+          "tests/architecture/test_risk_static.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Valid coexisting USD_M+Bybit BTCUSDT instruments are distinct by InstrumentKey. Replacing key by bare symbol rejects this valid fixture while constructing RiskInputs before later equality assertions.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutations.log",
+        "sha256": "8b953161cf83a650c7e64d400e80ace2c71f3b09c9a183c5cf4e6ad0fabe4e3f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M1-1 | _distinct of the instruments by the bare symbol | KILLED | exit 1 | failed: tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key; failed: tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskInputs._one_per_instrument_and_venue",
+        "old": "        _distinct((spec.key for spec in self.instruments), \"an instrument\")\n",
+        "new": "        _distinct((spec.symbol for spec in self.instruments), \"an instrument\")\n",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_NATIVE_OBSERVATION_ONLY",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "RiskInputs._one_per_instrument_and_venue",
+        "line": 2047,
+        "end_line": 2063,
+        "sha256": "29d144a51729c5651577f4ea1b45f20729227a289916fcfaddce0c4ec1f31094"
+      },
+      "candidate_mutant_sha256": "84708f374c89cbc2d5db7ce49ed899f993a37575e9e35486e9267ad830c17c04",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true,
+      "semantic_forecast_not_observed": {
+        "class": "pydantic_core.ValidationError",
+        "message_fragment": "repeats an instrument",
+        "call": "test fixture make_inputs -> RiskInputs validator -> _one_per_instrument_and_venue -> _distinct",
+        "policy": "Native observation only; no assertion or automatic semantic acceptance forecast. Exact actual message/class/valid baseline need future raw review."
+      }
+    },
+    {
+      "id": "H4-MV1-M1-2",
+      "origin": {
+        "task": "MV1",
+        "id": "M1-2",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "row_index": 1
+      },
+      "description": "covers() asked with the venue symbol",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/risk_intent.py",
+      "tests": [
+        "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol"
+      ],
+      "original_tests": [
+        "tests/unit/risk/test_intent_schema.py"
+      ],
+      "original_row": {
+        "id": "M1-2",
+        "edit": "covers() asked with the venue symbol",
+        "path": "src/trader_domain/risk_intent.py",
+        "old": "        return scope is not None and scope.covers(self.reference_symbol, family, side)\n",
+        "new": "        return scope is not None and scope.covers(self.symbol, family, side)\n",
+        "tests": [
+          "tests/unit/risk/test_intent_schema.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Existing OKX BTC-USDT-SWAP and Bybit SHIB1000USDT intents are covered by reference BTCUSDT/1000SHIBUSDT; source test checks positive and excluded venue-symbol scopes through TradeIntent.authority_covers.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutations.log",
+        "sha256": "8b953161cf83a650c7e64d400e80ace2c71f3b09c9a183c5cf4e6ad0fabe4e3f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M1-2 | covers() asked with the venue symbol | KILLED | exit 1 | failed: tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "TradeIntent.authority_covers",
+        "old": "        return scope is not None and scope.covers(self.reference_symbol, family, side)\n",
+        "new": "        return scope is not None and scope.covers(self.symbol, family, side)\n",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "TradeIntent.authority_covers",
+        "line": 804,
+        "end_line": 813,
+        "sha256": "71b4825676646d63b323d4881e6d6f3c154c73e26d11a7d41cc37f98d1935f74"
+      },
+      "candidate_mutant_sha256": "fc30b4bd550da9fb55d8140226176c8dc355e865cd345edfa6564e4a85468537",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV1-M1-3",
+      "origin": {
+        "task": "MV1",
+        "id": "M1-3",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "row_index": 2
+      },
+      "description": "the segment dropped from the intent id",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/risk_intent.py",
+      "tests": [
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents"
+      ],
+      "original_tests": [
+        "tests/unit/risk/test_intent_schema.py"
+      ],
+      "original_row": {
+        "id": "M1-3",
+        "edit": "the segment dropped from the intent id",
+        "path": "src/trader_domain/risk_intent.py",
+        "old": "        \"venue\": key.venue.value,\n",
+        "new": "",
+        "tests": [
+          "tests/unit/risk/test_intent_schema.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Golden intent ID literal and same decision on USD_M/Bybit/OKX native intents require segment in sealed key payload. No hash/oracle implementation is changed.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutations.log",
+        "sha256": "8b953161cf83a650c7e64d400e80ace2c71f3b09c9a183c5cf4e6ad0fabe4e3f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M1-3 | the segment dropped from the intent id | KILLED | exit 1 | failed: tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id; failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[strategy_version_id-brk_vol@v1.3#9f3a1c22]; failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[book-LIVE]; failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[symbol-ETHUSDT]; failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-BYBIT_LINEAR]; failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-COIN_M]; failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[action-ENTER_SHORT]; failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[trigger_ref-evt_01JC0000000000000000000000]; failed: tests/unit/risk/test_intent_schema.py::test_leg_trade_ref_and_target_ref_change_the_id; failed: tests/unit/risk/test_intent_schema.py::test_size_prices_decision_and_time_do_not_change_the_id; failed: tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents; failed: tests/unit/risk/test_intent_schema.py::test_a_non_ascii_symbol_is_hashed_escaped"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "trade_intent_id",
+        "old": "        \"venue\": key.venue.value,\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "trade_intent_id",
+        "line": 649,
+        "end_line": 670,
+        "sha256": "5d3234f578150e34793ccaf43c1c2ffc953f35df0ba588f9c437d631053d8ec7"
+      },
+      "candidate_mutant_sha256": "d17238b3cc81dfdc246191026a66760e5a0a8d45605689b068daeef1d766116a",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    },
+    {
+      "id": "H4-MV1-M1-4",
+      "origin": {
+        "task": "MV1",
+        "id": "M1-4",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "row_index": 3
+      },
+      "description": "a missing segment row raises KeyError instead of a refusal",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/risk_inputs.py",
+      "tests": [
+        "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error"
+      ],
+      "original_tests": [
+        "tests/unit/risk/test_venue_inputs.py"
+      ],
+      "original_row": {
+        "id": "M1-4",
+        "edit": "a missing segment row raises KeyError instead of a refusal",
+        "path": "src/trader_domain/risk_inputs.py",
+        "old": "        rule = _SEGMENT_RULES.get(self.venue)\n        if rule is None:\n            return [\"the listing segment has no instrument rule\"]\n",
+        "new": "        rule = _SEGMENT_RULES[self.venue]\n",
+        "tests": [
+          "tests/unit/risk/test_venue_inputs.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Existing monkeypatch removes only OKX from native _SEGMENT_RULES; make_okx_spec must raise ValidationError(no instrument rule), never raw KeyError. This is the intentionally exercised API refusal boundary.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutations.log",
+        "sha256": "8b953161cf83a650c7e64d400e80ace2c71f3b09c9a183c5cf4e6ad0fabe4e3f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M1-4 | a missing segment row raises KeyError instead of a refusal | KILLED | exit 1 | failed: tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "InstrumentRiskSpec._segment_problems",
+        "old": "        rule = _SEGMENT_RULES.get(self.venue)\n        if rule is None:\n            return [\"the listing segment has no instrument rule\"]\n",
+        "new": "        rule = _SEGMENT_RULES[self.venue]\n",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_NATIVE_OBSERVATION_ONLY",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "InstrumentRiskSpec._segment_problems",
+        "line": 556,
+        "end_line": 582,
+        "sha256": "4d3c3fd72a4ab6d0c91bb8b556deba30bef31b374fe55e972cb837ba142a5b12"
+      },
+      "candidate_mutant_sha256": "d6065c1dcbceb083fafcffee373bb4bc65915d91f88d4993112853214b850c4c",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true,
+      "semantic_forecast_not_observed": {
+        "class": "builtins.KeyError",
+        "message_fragment": "OKX_SWAP",
+        "call": "test monkeypatch _SEGMENT_RULES (only OKX removed) -> make_okx_spec -> InstrumentRiskSpec._segment_problems -> _SEGMENT_RULES[self.venue]",
+        "policy": "Native observation only; expected ValidationError boundary is deliberately replaced by KeyError, not setup/import failure. Strict classifier unchanged."
+      }
+    },
+    {
+      "id": "H4-MV1-M1-5",
+      "origin": {
+        "task": "MV1",
+        "id": "M1-5",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutate.py",
+        "sha256": "c6f7bb138e629924446e1201b8bada397bd18ea48dc640fa46b9eee28bdd54ef",
+        "row_index": 4
+      },
+      "description": "accounts not distinct by venue",
+      "requirement": ".cache/mv-design/PLAN.md:573-574 (P4 AMENDMENT 5), MV0:872-880 / MV1 mutation table",
+      "path": "src/trader_domain/risk_inputs.py",
+      "tests": [
+        "tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue"
+      ],
+      "original_tests": [
+        "tests/unit/risk/test_venue_inputs.py"
+      ],
+      "original_row": {
+        "id": "M1-5",
+        "edit": "accounts not distinct by venue",
+        "path": "src/trader_domain/risk_inputs.py",
+        "old": "        _distinct((account.venue_id for account in self.accounts), \"an account venue\")\n",
+        "new": "",
+        "tests": [
+          "tests/unit/risk/test_venue_inputs.py"
+        ]
+      },
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "oracle_rationale": "Baseline native accounts contain separate Binance/Bybit rows; same-venue duplicates in existing negative loop must raise ValidationError(repeats), independently of operating/auth duplicates.",
+      "original_log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV1\\mutations.log",
+        "sha256": "8b953161cf83a650c7e64d400e80ace2c71f3b09c9a183c5cf4e6ad0fabe4e3f"
+      },
+      "historical_lines_selection_rationale_only": [
+        "M1-5 | accounts not distinct by venue | KILLED | exit 1 | failed: tests/unit/risk/test_venue_inputs.py::test_the_inputs_hold_one_account_one_set_of_facts_and_one_authorization_per_venue"
+      ],
+      "historical_kill_credit_donated": 0,
+      "selectors_note": "Original runner selected modules; bounded named functions are surviving original named failed witnesses, except amended M0-6 additionally uses the current pinned read-table assertion. Parameterization is retained by selecting the full named function.",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskInputs._one_per_instrument_and_venue",
+        "old": "        _distinct((account.venue_id for account in self.accounts), \"an account venue\")\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_STRICT_NAMED_ASSERTION_PENDING_NATIVE_BASELINE_AND_TRIAL",
+      "application_mapping": "Exact retained original payload in an explicit current qualified scope.",
+      "scope_pin": {
+        "scope": "RiskInputs._one_per_instrument_and_venue",
+        "line": 2047,
+        "end_line": 2063,
+        "sha256": "29d144a51729c5651577f4ea1b45f20729227a289916fcfaddce0c4ec1f31094"
+      },
+      "candidate_mutant_sha256": "a95d5a1bbf31fc0403be764b64b9c99df95450ece8ca5647a7904932a70f2cd5",
+      "static_anchor_matches": 1,
+      "compile_or_toml_parse_without_execution": true
+    }
+  ]
+}

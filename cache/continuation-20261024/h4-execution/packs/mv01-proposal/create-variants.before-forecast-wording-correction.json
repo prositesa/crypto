@@ -1,0 +1,92 @@
+{
+  "schema": "h4-create-source-proposal-v1",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "path_allowlist_exact": [
+    "src/trader_domain/scratch_mv0.py"
+  ],
+  "variants": [
+    {
+      "id": "H4-MV0-M0-8-enum-member",
+      "origin_id": "M0-8",
+      "spelling": "enum-member",
+      "path": "src/trader_domain/scratch_mv0.py",
+      "base_absent": true,
+      "target_kind": "new_source_text",
+      "candidate": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue is ContractVenue.USD_M else \"dapi\"\n",
+      "candidate_mutant_sha256": "b01e5dcf11d7db7da882984a785af052b5c08411ef94f80a7407474acc55f1aa",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "status": "BLOCKED",
+      "disposition": "CREATE_DRIVER_NATIVE_CONTROLS_PENDING",
+      "source_authority": "Original runner M0-8 + MUT-MV-02 PLAN:880; root explicitly selected absent domain scratch path for sealed source-text-only driver proposal.",
+      "syntax_compiles_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-8-value-string",
+      "origin_id": "M0-8",
+      "spelling": "value-string",
+      "path": "src/trader_domain/scratch_mv0.py",
+      "base_absent": true,
+      "target_kind": "new_source_text",
+      "candidate": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue == \"USD_M\" else \"dapi\"\n",
+      "candidate_mutant_sha256": "4186f7454283ee61d7a0f5bd24cb68ba54119b9eaf6b022cc436727ece9925c5",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "status": "BLOCKED",
+      "disposition": "CREATE_DRIVER_NATIVE_CONTROLS_PENDING",
+      "source_authority": "Original runner M0-8 + MUT-MV-02 PLAN:880; root explicitly selected absent domain scratch path for sealed source-text-only driver proposal.",
+      "syntax_compiles_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-8-enum-alias",
+      "origin_id": "M0-8",
+      "spelling": "enum-alias",
+      "path": "src/trader_domain/scratch_mv0.py",
+      "base_absent": true,
+      "target_kind": "new_source_text",
+      "candidate": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\nsegment = ContractVenue\n\ndef host(venue: ContractVenue) -> str:\n    return \"fapi\" if venue is segment.USD_M else \"dapi\"\n",
+      "candidate_mutant_sha256": "b5b2c55062941ad1ebcab2726f81e60808ebd2d5cbb1cdd160375961626c62f2",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "status": "BLOCKED",
+      "disposition": "CREATE_DRIVER_NATIVE_CONTROLS_PENDING",
+      "source_authority": "Original runner M0-8 + MUT-MV-02 PLAN:880; root explicitly selected absent domain scratch path for sealed source-text-only driver proposal.",
+      "syntax_compiles_without_execution": true
+    },
+    {
+      "id": "H4-MV0-M0-8-match-value",
+      "origin_id": "M0-8",
+      "spelling": "match-value",
+      "path": "src/trader_domain/scratch_mv0.py",
+      "base_absent": true,
+      "target_kind": "new_source_text",
+      "candidate": "\"\"\"Sealed MV0 M0-8 source-text fault; never imported by the proof.\n\"\"\"\n\nfrom trader_domain.contract_family import ContractVenue\n\n\ndef host(venue: ContractVenue) -> str:\n    match venue.value:\n        case \"USD_M\":\n            return \"fapi\"\n        case _:\n            return \"dapi\"\n",
+      "candidate_mutant_sha256": "fe623c6c4342d9a946d331a1c11684bb6e0b79185691d0448ab1bb287aab27b2",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      ],
+      "status": "BLOCKED",
+      "disposition": "CREATE_DRIVER_NATIVE_CONTROLS_PENDING",
+      "source_authority": "Original runner M0-8 + MUT-MV-02 PLAN:880; root explicitly selected absent domain scratch path for sealed source-text-only driver proposal.",
+      "syntax_compiles_without_execution": true
+    }
+  ],
+  "four_variants_are_not_four_original_list_rows": true,
+  "driver_pending": true,
+  "runtime_credit": 0
+}

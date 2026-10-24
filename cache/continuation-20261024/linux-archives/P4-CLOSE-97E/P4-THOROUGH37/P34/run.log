@@ -5,3 +5,43 @@ Timeout (0:02:00)!
 Thread 0x000072b0f84a6380 [python] (most recent call first):
   File "/usr/local/lib/python3.14/fractions.py", line 1032 in _richcmp
   <invalid frame>
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved:
+
+  - during generate phase (406.22 seconds):
+    - Typical runtimes: ~ 27-54 ms, of which ~ 0-2 ms in data generation
+    - 10000 passing, 0 failing, and 47 invalid test cases
+    - Events:
+      * 13.42%, expired: registry
+      * 12.84%, expired: intent
+      * 12.69%, expired: both
+      * 12.06%, malformed
+      * 10.04%, lab assumed
+      * 9.56%, missing
+      * 9.30%, unregistered: other ids only
+      * 4.24%, unregistered: another id
+      * 1.90%, unregistered: another kind
+      * 1.47%, out of scope: intent symbols wider
+      * 1.41%, out of scope: registered symbols
+      * 1.33%, out of scope: intent cluster wider
+      * 1.24%, out of scope: intent excludes more
+      * 1.08%, out of scope: intent families wider
+      * 0.93%, out of scope: excluded
+      * 0.79%, out of scope: intent sides wider
+      * 0.76%, out of scope: cluster
+      * 0.73%, out of scope: registered excluded
+      * 0.69%, out of scope: registered families
+      * 0.66%, out of scope: family
+      * 0.65%, out of scope: venue
+      * 0.64%, out of scope: symbol
+      * 0.61%, out of scope: registered sides
+      * 0.51%, out of scope: side
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 407.38s (0:06:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T18:18:35.824852+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 156680, "steps": {"snapshot": {"exit": 0, "seconds": 10.0, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 410.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P4-THOROUGH37-P34: pytest-B

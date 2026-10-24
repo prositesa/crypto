@@ -1,0 +1,34 @@
+{
+  "status": "INDEPENDENT_DELTA_REVIEW_ONE_CONCRETE_SYS_FRONTIER_GAP_REPAIR_REQUIRED",
+  "reviewer": "/root/mv14c_review",
+  "source_receipt": ".cache/continuation-20261024/phase5-continuation/E0/repair-v2/final-source-review.json",
+  "scope": "Only five-path048CEF-to-repair-v2 delta; no repeated original nine-file source approval or test execution.",
+  "reviewed_pins": {
+    "pyproject.toml": "e6985113e5a6e576304255ae92a0cff06e5c5af2d471c34df308b13ddb691a6e",
+    "tests/architecture/rules/contracts.py": "ba86aa703af0cbd06ce829e0600fe3a3cfdeb35144e51967c316e4daec06e66c",
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+    "tests/architecture/rules/linter.py": "301ca91abf2de157421e45f1f637247ca29ddda764eae4082d3cc71cade2aad0",
+    "tests/architecture/test_import_contracts.py": "ffef9fd950d0242fd34ed02c4d06a7901a0747023ee71e0950c13c81836747eb"
+  },
+  "findings": [
+    {
+      "id": "E0-TRADEFACE-SYS-PARENT-INIT",
+      "files": ["pyproject.toml AR-P-05-TRADEFACE.source_modules", "tests/architecture/rules/contracts.py P5_TRADE_FACE_SOURCES"],
+      "cause": "Adding CORE_PACKAGES parent literals fixes their own initializers, but the three separately listed Sys subtrees still have only .** descendants. One-or-more wildcard semantics exclude each subtree's own __init__ module.",
+      "actual_current_uncovered_modules": ["trader.sys.marketcheck", "trader.sys.preflight"],
+      "actual_paths": ["src/trader/sys/marketcheck/__init__.py (2201bytes)", "src/trader/sys/preflight/__init__.py (2084bytes)"],
+      "consequence": "The independently corrected real frontier test will reject these modules, and their own initializer imports are otherwise outside the TRADEFACE source list.",
+      "minimal_repair": "Append only the two existing exact parent literals trader.sys.preflight and trader.sys.marketcheck alongside their descendant patterns in TOML/ContractSpec and independent policy pin. trader.sys.control.__init__ is absent: registering that required builtin literal now would fail native missing-source validation. Do not create a placeholder or widen the six optional dispatch sources. The future control parent remains fail-closed through the frontier assertion until its real creation and explicit literal registration. Keep service excluded, as_packages=false, all27 forbidden lists/indirect flags and all original seven native call assertions unchanged.",
+      "evidence_method": "Inert pathlib existence/byte-size reads and TOML source-list coverage calculation only; no project imports, linter, pytest or producer execution.",
+      "reported_to": ["/root", "/root/kr4_review"]
+    }
+  ],
+  "other_delta_assessment": {
+    "exact_optional_sources": "Only six hard-coded absent future source literals are omitted; present leaves are passed to a fresh native ForbiddenContract, including its complete indirect check. Missing typo/required sources still reach native missing-source validation. Wildcards are rejected rather than silently optional. _get_field_names delegation matches the installed2.15 class-dictionary behavior.",
+    "test_strength": "Original seven failing native call assertions remain unchanged; new required/misspelled-source, wildcard-refusal, parent-initializer and current-native-module provenance controls add evidence rather than accepting old KEPT results.",
+    "generic_fixture_seam": "PYTHONPATH contains fixture/src before real PROJECT_ROOT, with no PROJECT_ROOT/src fallback. The real tested test-side plugin is explicitly identified and hashed; all configured regular product package roots are required to resolve to the complete fixture mirror. Producer source text stays in that mirror and Grimp parses its actual edge. Installed lint_imports returns a status normally, allowing the post-call provenance record without replacing native verdicts. No test-side plugin product donor was found in this read.",
+    "earlier_review_correction": "Original599b731 was source eligibility with native pending. Reading that recursive wildcard syntax parses does not prove zero-segment matching. Actual048CEF321PASS/7callFAIL is retained and is the authoritative counterevidence to the original wildcard assumption; no GREEN or kill credit is donated."
+  },
+  "native_acceptance": false,
+  "actions": {"project_imports": 0, "source_edits": 0, "tests_or_statics_runs": 0, "native_or_mutant_runs": 0, "git_writes": 0}
+}

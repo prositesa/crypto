@@ -1,0 +1,105 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH] tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD] tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency] tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal] tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile] tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode] tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-DISPATCH] tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-GUARD] tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-TRADEFACE] tests/architecture/test_import_contracts.py::test_phase_5_dispatch_patterns_pin_every_named_future_source tests/architecture/test_import_contracts.py::test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service tests/architecture/test_import_contracts.py::test_the_exact_optional_contract_names_only_the_six_owned_future_leaves tests/architecture/test_import_contracts.py::test_a_missing_required_or_misspelled_source_still_raises_the_native_error tests/architecture/test_import_contracts.py::test_the_optional_source_contract_cannot_accept_a_wildcard tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_import_contracts.py::test_the_empty_mirror_keeps_every_contract tests/architecture/test_import_contracts.py::test_phase_5_service_can_compose_the_private_face_without_a_global_exemption tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P5 recon to risk]
+....................F........                                            [100%]
+=================================== FAILURES ===================================
+_ test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution] _
+
+package = 'execution'
+tmp_path = PosixPath('/scratch/basetemp/test_phase_5_core_parent_initi2')
+
+    @pytest.mark.parametrize(
+        "package", ["adapters", "admin", "execution", "sys/preflight", "sys/marketcheck"]
+    )
+    def test_phase_5_core_parent_initializers_cannot_import_a_private_face(
+        package: str,
+        tmp_path: Path,
+    ) -> None:
+        files = {
+            f"trader/{package}/__init__.py": "import trader.adapters.binance.license\n",
+            "trader/adapters/binance/license.py": "",
+        }
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+>       assert run.broken() == {_contract_name("AR-P-05-TRADEFACE")}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters BROKEN
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces BROKEN
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 25 kept, 2 broken.
+E         
+E         
+E         ----------------
+E         Broken contracts
+E         ----------------
+E         
+E         AR-R-01: engines never import adapters
+E         --------------------------------------
+E         
+E         trader.execution is not allowed to import trader.adapters:
+E         
+E         -   trader.execution -> trader.adapters.binance.license (l.1)
+E         
+E         
+E         AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).
+E         
+E         AR-P-05: only the service composes the private Binance faces
+E         ------------------------------------------------------------
+E         
+E         trader.execution is not allowed to import trader.adapters.binance.license:
+E         
+E         -   trader.execution -> trader.adapters.binance.license (l.1)
+E         
+E         
+E         P5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module.
+E         
+E         LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d"}, "pythonpath": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src", "/work"], "roots": {"trader": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_ctl": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_ctl"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_ctl/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_dash": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_dash"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_dash/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_domain": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_domain"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_domain/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_harness": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_harness"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_harness/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_lab": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_lab"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_lab/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_safebox": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_safebox"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_safebox/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_shim": {"locations": ["/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_shim"], "origin": "/scratch/basetemp/test_phase_5_core_parent_initi2/src/trader_shim/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}}}
+E         
+E       assert {'AR-R-01: engines never import adapters', 'AR-P-05: only the service composes the private Binance faces'} == {'AR-P-05: only the service composes the private Binance faces'}
+E         
+E         Extra items in the left set:
+E         'AR-R-01: engines never import adapters'
+E         
+E         Full diff:
+E           {
+E               'AR-P-05: only the service composes the private Binance faces',
+E         +     'AR-R-01: engines never import adapters',
+E           }
+
+tests/architecture/test_import_contracts.py:502: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution]
+1 failed, 28 passed in 22.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T18:29:12.474774+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81296, "steps": {"snapshot": {"exit": 0, "seconds": 19.7, "tail": "{\"files\": 1261, \"directories\": 132, \"skipped\": 0}", "files": 1261, "directories": 132, "skipped": 0}, "install": {"exit": 0, "seconds": 5.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 28}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution]", "kind": "failed", "fingerprint": "00a09fc7152cf19dc4874b6042479e54533ad2c0f10b903bc0d32fb64d91673d", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 44 files, 1 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters BROKEN", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces BROKEN", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 25 kept, 2 broken.", "E", "E", "E         ----------------", "E         Broken contracts", "E         ----------------", "E", "E         AR-R-01: engines never import adapters", "E         --------------------------------------", "E", "E         trader.execution is not allowed to import trader.adapters:", "E", "E         -   trader.execution -> trader.adapters.binance.license (l.1)", "E", "E", "E         AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).", "E", "E         AR-P-05: only the service composes the private Binance faces", "E         ------------------------------------------------------------", "E", "E         trader.execution is not allowed to import trader.adapters.binance.license:", "E", "E         -   trader.execution -> trader.adapters.binance.license (l.1)", "E", "E", "E         P5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module.", "E", "E         LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d\"}, \"pythonpath\": [\"<tmp>\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"<tmp>\"], \"origin\": \"<tmp>\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_ctl\": {\"locations\": [\"<tmp>\"], \"origin\"", "E", "E       assert {'AR-R-01: engines never import adapters', 'AR-P-05: only the service composes the private Binance faces'} == {'AR-P-05: only the service composes the private Binance faces'}", "E", "E         Extra items in the left set:", "E         'AR-R-01: engines never import adapters'", "E", "E         Full diff:", "E           {", "E               'AR-P-05: only the service composes the private Binance faces',", "E         +     'AR-R-01: engines never import adapters',", "E           }"]}], "skips": {}}}}}

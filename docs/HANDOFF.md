@@ -167,6 +167,13 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: narrow E0 plan dependency claim.
+  ROOT owns src/trader/adapters/paper/__init__.py DOCSTRING ONLY on existing E0 branch;
+  apply P5 PLAN C07: PaperVenue v1 Phase5/internal validation, Phase13 calibrated realism,
+  remove void SHADOW wording. No class, imports, grant or runtime behavior. kr4_review keeps
+  its nine guardrail paths; no concurrent edit. Preserve original six-line preimage in Git.
+  This reownership is an explicit plan change, not a new completed product or E0 acceptance.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: P6 existing claim delegated, no new lane.
   mv14c_review owns ONLY cli_fixtures.py/test_fixture_conformance.py and
   tests/fixtures/brain/README.md + new tests/fixtures/brain/grok_cli/**; grok/** in earlier

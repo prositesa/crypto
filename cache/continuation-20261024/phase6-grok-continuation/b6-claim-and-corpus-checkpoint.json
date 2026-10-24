@@ -1,0 +1,62 @@
+{
+  "heads": {
+    "kimi/p6-chatgpt-provider": "7664700b49aeb6215b243d65a86b4fbc4e2a25b6",
+    "claude/project-status-remaining-dd262f": "976237e2febe81aabac9857decb9e17aea171521"
+  },
+  "paths": [
+    "src/trader_harness/supervisor/__init__.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_harness/supervisor/env.py",
+    "tests/unit/brain/test_runner.py",
+    "tests/unit/brain/test_env.py",
+    "tests/unit/brain/test_prep_grok.py",
+    "tests/architecture/rules/scope_brain.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "corpus_pins": {
+    "tests/unit/brain/cli_fixtures.py": "507215440c658001a168f02a5b381896b51ff506b3a9075d8824fb5eddb58a1b",
+    "tests/unit/brain/test_fixture_conformance.py": "71a56c30ff83b096d782d5c1fae50d236a0ddac0ed4ecd581767a5e4b58daaa2",
+    "tests/fixtures/brain/README.md": "617dedb8c312ae14b0f9e3911f8072beb2e49fcb73fdd8e6cecc65699e4f9646",
+    "tests/fixtures/brain/grok_cli/k01-captured-signed-in-status.json": "f3218f5642f5c8f83017f97cc56261a4c7d78f225369f77b849741f4bb3c856a",
+    "tests/fixtures/brain/grok_cli/k02-captured-pinned-version.json": "451f2ea1cd2ead801862350c4b9b94ce4686e16bcf1672da2f5c2d0cb2fa7f91",
+    "tests/fixtures/brain/grok_cli/s01-schema-valid-answer.json": "9b0da9b39e52147121ad435e4b7023cb94c216919a8345b6fa6ed1ef77cd90b2",
+    "tests/fixtures/brain/grok_cli/s02-schema-constrained-answer.json": "c3283e380bde389554aa69b659bb78e35a3b4da62837d66ec9104559ca1a6d80",
+    "tests/fixtures/brain/grok_cli/s03-exit-zero-empty-output.json": "efed22bf8b8dc9379d8b5b374319c26d410797f1c261202f692bed22afa2c7ee",
+    "tests/fixtures/brain/grok_cli/s04-exit-zero-carrying-failure.json": "3b01b1863c7212bdb2b03922e89d6c0470d0494ec79066d41a749e6c190bb30d",
+    "tests/fixtures/brain/grok_cli/s05-answer-with-failing-exit.json": "d93e75224d1fb889f05d4194e4cc85ce906fb998eb7d6880d2af1a8aac778b72",
+    "tests/fixtures/brain/grok_cli/s06-answer-only-in-free-text.json": "fc1f839793c83d36d74ad49b06a7fbf746dc277a1d63883f93a29caf6c9a92ae",
+    "tests/fixtures/brain/grok_cli/s07-output-cut-in-middle.json": "986a91e0c569e26511ad5adb2df93bb95ffaf7b017a1517f05bf06266471a560",
+    "tests/fixtures/brain/grok_cli/s08-two-final-results.json": "4414a15c7d8bd2ddaad6b2ee74723f8294aa6ad8748aed3ba7b024514f555987",
+    "tests/fixtures/brain/grok_cli/s10-uncaptured-call-signout.json": "c2420ca912a9666e9ca3eb9b4c8681cb1974c6664a6d5b5b59c54636e448b43f",
+    "tests/fixtures/brain/grok_cli/s11-signed-out-status.json": "3b66a69d85c41d57b629a7d77cfc34f08fc8ece6330a63fd3ec66a3784197e50",
+    "tests/fixtures/brain/grok_cli/s12-version-mismatch.json": "1b77d34dbe8a645e77cf523b334b4fb5b54f4e8bdcd696f04983e9d2c73e5734",
+    "tests/fixtures/brain/grok_cli/s13-unknown-quota-with-reset.json": "ce3a525d007d4fb26d6daf02117422b595c85cd142ba336d068e03e05ed76baa",
+    "tests/fixtures/brain/grok_cli/s14-unknown-quota-without-reset.json": "0c55ff5c0484d1bf90510908b88b5a8d6628679649e097abbd63ffb55a4970e6",
+    "tests/fixtures/brain/grok_cli/s15-unknown-server-throttle.json": "4083196a943f83dabf61cfdd6e368ab8b25700db34629ff8c7f2cfaa691f93f8",
+    "tests/fixtures/brain/grok_cli/s16-foreign-model-refused.json": "9cb15f40ab7701a504653d0ccd20277978f9066565671f5d4bb54e2c87ba77af",
+    "tests/fixtures/brain/grok_cli/s17-unknown-overloaded-error.json": "402448e627c9cb29fbc258742c1f337a1f8bf8e7cc36092a0173b109cbb3f17e",
+    "tests/fixtures/brain/grok_cli/s18-captured-schema-timeout.json": "7846d10556d7fbc7506eaad1d227a4f84f22030888fa2d5b4e6718d14634086e",
+    "tests/fixtures/brain/grok_cli/s19-runner-cancelled.json": "95f708f8d9105501e77dee3c1ec2eac34ee5da70a4d860978c70155263ab22e3",
+    "tests/fixtures/brain/grok_cli/s20-runner-memory-cap.json": "6e4dba629ab458e8a86e18da026408b1d342887662046d66e815147c1dab9c30",
+    "tests/fixtures/brain/grok_cli/s21-runner-output-cap.json": "aea43be687fa963664d8dfab0aaeb89022554375b66b73dcc7721f6386e690bd",
+    "tests/fixtures/brain/grok_cli/s22-spawn-failed.json": "2982f2e451e76de70abb6389c5eb364e851a21ec039b83b1a11df75aeeded800",
+    "tests/fixtures/brain/grok_cli/s23-crash-by-signal.json": "bf6274650f5b280019d577582d34769f6a983d605a3281085241f84dbe7c0ee9",
+    "tests/fixtures/brain/grok_cli/s24-captured-invalid-flag.json": "3ff1208ca4c9cd40e7900dcd790e036e4fc44d8bd01587f1967c93a5a10699fb",
+    "tests/fixtures/brain/grok_cli/s25-auth-method-not-applicable.json": "d41f89ad9e0c21abc7c1a1ec64838fd8de19787bb3533c32e5cb814d546f3342",
+    "tests/fixtures/brain/grok_cli/s26-unknown-error-text.json": "d975f3e2f8822a47b823f124ea64bc596bb6f6a4753c3a8cdf3990401c44f6e4"
+  },
+  "native145": {
+    "head": "b3ab9a91dde7dcd1535a330c3bae56cd97535bab",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "35a344439c264a783772a9d9919777e07886587042707007433bce6ac719fcd3",
+    "actual_passed": 145,
+    "actual_failures": 0,
+    "actual_skips": 0,
+    "files": 1223,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "phase_acceptance": false
+  },
+  "release": "WAIT_SUCCESSFUL_SYNC_AND_E0_TEST_TRIPWIRES_FREEZE"
+}

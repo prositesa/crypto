@@ -890,3 +890,19 @@ GitHub mergeability is not verification. Reuse valid completed checks. Enable Gi
 Allow auto-merge when available; if unsupported, perform the verified merge directly.
 Do not leave a completed PR waiting for manual user action. Prove full inclusion before
 closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is authorized.
+
+### 2026-10-24: complete phases 4, 5 and 6; continue Kimi's existing work
+
+The user explicitly asks Codex to continue Kimi's unfinished Phase 6 while Phase 4 gates run,
+and to finish the programming and required verification of Phases 5 and 6 alongside closing
+Phase 4. Resume the existing branch/worktree/PR and preserve its uncommitted draft; this is a
+direct successor instruction, not a fresh provider-specific lane or permission to repeat work.
+
+The user knows that ChatGPT and other providers currently use different/unsubscribed accounts;
+he will subscribe the configured dedicated accounts near the end of the system. Current paid
+account connectivity is deferred operational setup, not a prerequisite for independent coding
+or a request to repair/sign in/switch/subscribe accounts now. Preserve honest missing-capture,
+NOT_SIGNED_IN and unknown-quota behavior; never invent captures, successful calls or quota
+causes. Default enable, capability, credentials, output and trading gates remain fail-closed.
+Required source reviews, native gates and programming acceptance still apply; deferred account
+activation is stated separately and does not grant LIVE trading or paid-service expenditure.

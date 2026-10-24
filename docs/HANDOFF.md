@@ -161,6 +161,30 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: SUCCESSOR to Kimi kimi-p6 by direct user request.
+  User now explicitly wants Phase5 AND Phase6 programming/verification complete alongside
+  Phase4 closure. Current provider subscriptions/account activation deferred until systemend;
+  do independent code now, preserve failclosed/missingcapture truth; no sign-in/account changes,
+  fabricatedrealquota/canary, paidspend or LIVE authority. Same canonical/sharedClaude memory.
+  Continue SAME PR13 kimi/p6-chatgpt-provider /.claude/worktrees/kimi-p6-chatgpt HEAD9fb874d37.
+  Preserve original SIX dirty Grok files before edit: successor-preimages ZIP+patch+pins, with
+  existing sync-WIP six blobs exact. No new branch/worktree/memory. Kimi source mtimes15:19-15:23
+  unchanged acrossreads; latest publicsession failed16:40, no projectworker found (GUI exists,
+  not inferred editing). Previous2327LinuxPASS precedesGrokwip, retained forCodex notGrokcredit.
+  CLAIM disjoint P6 paths: mv14c_review brain_cli.py/test_cli_parsers_grok.py/test_cli_parsers.py.
+  ROOT brain_specs.py/keys.py/test_specs.py/test_specs_grok.py +config test_defaults.py/
+  test_loader_fail_closed.py; exactGrokcase updates only, otherdisabledproviders remainheld.
+  handoff_audit new trader_harness/providers/grok/__init__.py+prep.py, test_prep_grok.py,
+  architecture/rules/scope_brain.py. ROOT corpus tests/fixtures/brain/grok/**+brainREADME,
+  cli_fixtures.py/test_fixture_conformance.py. Complete prep/capturedrequiredfixtures before
+  accepting Grok own-never_true removal. Label captured vsderivedARGV precisely; no newcall.
+  No source edits untilclaimcommit+sync success. ExistingCodex bytes/tests preserved where
+  untouched, no full2327rerun without changedconsumerreason. Focus new/affected only, then one
+  coherent finalsourcegate; existing no-per-slice-review-waits policy remains, finalbatch required.
+  kr4_review READONLY Phase5 existingplans/preservedE0draft audit now, successorclaim beforecode.
+  Phase4 immutable97e sequentialpair75901 +actual37property94629 continue independently;
+  PR9docs3bc1572ba/other1277entries exact97e. All three phases remain OPEN until actual acceptance.
+
 - 2026-10-24, Codex01a16a93 / win-naji: USER AUTHORIZED VERIFIED AUTOMATIC MERGES.
   Latest readme-answers and AGENTS supersede old user-only main-merge instructions.
   ROOT owns this policy/update and PR closure coordination. Each completed/reviewed/GREEN
@@ -7137,7 +7161,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice 1: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | CLAIMED 2026-10-24 by user direction «اترك خمسه ابدا ب 6». Captures case1/4/5 reused; cases 1b/2/3 BLOCKED on user router-write permission (scripts ready in capture-kit/codex). No corpus registration, no keys.py change, no B6-contract rows, no gate slot, no phase acceptance. |
+| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice 1: spec, parsers, prep module, focused tests | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME branch/worktree PR13 | SUCCESSOR CLAIMED: Codex2327 native retained; originalGrok six-file WIP preserved, exact disjoint paths in Now; pending Grok prep/corpus/affected controls and final gates.  CLAIMED 2026-10-24 by user direction «اترك خمسه ابدا ب 6». Captures case1/4/5 reused; cases 1b/2/3 BLOCKED on user router-write permission (scripts ready in capture-kit/codex). No corpus registration, no keys.py change, no B6-contract rows, no gate slot, no phase acceptance. |
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |

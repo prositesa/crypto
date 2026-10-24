@@ -1,0 +1,39 @@
+{
+ "label": "P6-GROK-CORPUS27",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-24T17:36:01.180525+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76184,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.6,
+   "tail": "{\"files\": 1250, \"directories\": 132, \"skipped\": 0}",
+   "files": 1250,
+   "directories": 132,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 97
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

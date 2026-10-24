@@ -1,0 +1,32 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\execution\test_user_events.py:174:61
+    |
+172 |             cause=ue.StreamStateCause.DISCONNECTED,
+173 |             fault_reason=StreamFaultReason.PEER_EOF,
+174 |             close_info=CloseInfo(None, CloseInitiator.PEER, False),
+    |                                                             ^^^^^
+175 |         )
+176 |     return values
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\execution\test_user_events.py:498:50
+    |
+497 | def test_stream_close_information_is_detached_and_native_invariants_are_rechecked() -> None:
+498 |     close = CloseInfo(1000, CloseInitiator.PEER, True)
+    |                                                  ^^^^
+499 |     event = ue.StreamState.model_validate({**event_values("STREAM_STATE"), "close_info": close})
+500 |     object.__setattr__(close, "code", None)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_user_events.py:504:24
+    |
+502 |     assert event.close_info is not close
+503 |     assert event.close_info.code == 1000
+504 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+505 |         ue.StreamState.model_validate({**event_values("STREAM_STATE"), "close_info": close})
+    |
+
+Found 3 errors.

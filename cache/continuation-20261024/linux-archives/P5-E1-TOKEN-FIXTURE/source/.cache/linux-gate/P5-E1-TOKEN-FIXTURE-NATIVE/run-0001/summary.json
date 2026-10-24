@@ -1,0 +1,39 @@
+{
+ "label": "P5-E1-TOKEN-FIXTURE-NATIVE",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-24T21:18:24.087018+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83536,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.5,
+   "tail": "{\"files\": 1292, \"directories\": 136, \"skipped\": 0}",
+   "files": 1292,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

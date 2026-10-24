@@ -1,0 +1,64 @@
+{
+  "before": {
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "tests/unit/execution/test_user_events.py": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+  },
+  "after": {
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "tests/unit/execution/test_user_events.py": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+  },
+  "results": [
+    {
+      "tool": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader_domain/user_events.py",
+        "tests/unit/execution/test_user_events.py"
+      ],
+      "returncode": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\static-r2\\format.log",
+      "sha256": "43affe539ba0ae8b202b306a3294d04f3b7fc062316c1c825399076d966c8f2d"
+    },
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--fix",
+        "src/trader_domain/user_events.py",
+        "tests/unit/execution/test_user_events.py"
+      ],
+      "returncode": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\static-r2\\ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\static-r2\\mypy-cache",
+        "src/trader_domain/user_events.py",
+        "tests/unit/execution/test_user_events.py"
+      ],
+      "returncode": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\static-r2\\mypy.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "tests": 0,
+  "native": 0,
+  "Git": 0,
+  "status": "STATIC_PASS"
+}

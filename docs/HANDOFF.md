@@ -157,6 +157,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji:041 test-only source checkpoint ready for native.
+  Added exactly one3case economic-depth equality test. Entire18664-byte old file is retained
+  as an exact prefix,39 original ASTs/imports/helpers/15-case test unchanged. Fixture tightens
+  BookTerms age down to existing gate5s; production/defaults/financial limits unchanged.
+  Independent source reviewd7d6f6ce CLOSED; final scoped Ruff/format/strictmypy allPASS.
+  Original format-only first failure retained in cache final-static receipt; no test run yet.
+  NEXT freeze committed source and native3 pristine baseline, exact041 assertion trial and
+  byte-exact restoration/native restored3 proof.129 prior actual primary kills remain valid
+  within source0431127 scope and unchanged named bodies; do not rerun whole130/76 campaigns.
+  R9 raw review1ce0004c accepted129, survivor041 retains0 until fresh proof.071/076 native-domain
+  equivalence proof4480e0f5 ready for root review, not arbitrary inconsistent constructor domain.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM H4 survivor041 witness BEFORE source edit.
   NativeR9 exec66056/PID23456 TERMINAL EXIT0:129candidate kills+1SURVIVED041,80green groups,
   full1257 source/private restore. Handoff raw audit pending; no survivor credit or equivalence.

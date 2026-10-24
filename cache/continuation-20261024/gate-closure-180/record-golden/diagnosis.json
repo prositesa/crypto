@@ -73,7 +73,10 @@
       "decision": "APPROVED",
       "quantity": "0.001",
       "notional_usd": "82.76"
-    }
+    },
+    "module_origin_count": 68,
+    "all_module_origin_sha_match_frozen_manifest": true,
+    "module_origin_pin_mismatches": []
   },
   "proposed_paths": [
     "tests/unit/risk/test_r10_record_golden.py",
@@ -108,5 +111,11 @@
   ],
   "fresh_mutants": 0,
   "source_edits": 0,
-  "git_mutations": 0
+  "git_mutations": 0,
+  "evidence_sha256": {
+    "probe-receipt.json": "2f28a66807eb1397c0b0635f1bc07a85af30c53b84f22da0f76222ee68545d84",
+    "leaf-diff.json": "ef5a2f0ef17e6fa6486c815fce93323a5060ec32a98fc1bce02140e6f1912462",
+    "proposal.patch": "4fd42e1489f459c4ef332156c142ffdf8ede56dd20294faeb88b350ce6b271eb",
+    "r10-approved-check-v2.proposed.json": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec"
+  }
 }

@@ -161,6 +161,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / kr4_review / win-naji: SI6A8 source checkpoint.
+  SAME PR13 frozen8pureprotocol/profile files plus ROOT8FILE manifestrows only. StaticGREEN,
+  independentpeerfbc0ac31fb58834d0054526db8f039bbea12f3a226f0bf80f97059dc1f0aba40 clean;
+  nativeNOTYET. Preserve B6actual70/Grok145/corpus97/oldCodex2327, no cohort replay. Next ordinary
+  acceptedPhase4main integration, freeze coherent source and only128new+affectedboundary/arch.
+  Missing release treepins stayHELD; no exec/server/IMAGE/custody/attestation/authority invented.
+  Codex-o B5migration explicitly next claimed4paths. Phase4 CLOSED/MERGED; Phase5/6 OPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: SAME Phase6 B6/SI6A protocol-profile CLAIM.
   Existing B6component8paths sourcea81 native70GREEN retained; no repeated145/97/70 cohorts.
   Readonly inventory51926731 plus qualifiedsync missingcache ownershipproposala7406f92 found

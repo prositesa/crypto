@@ -1,0 +1,73 @@
+{
+  "release": "BOUNDED_H4_PACK",
+  "bundle_sha256": "b4cad915343f595a0582b89aabef41f2de24c18f753d2f500b3dfaa745575e56",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "ready_rows": 165,
+  "new_unique_full_payloads": 159,
+  "original_named_witness_extension_only": [
+    {
+      "new_original_id": "H4-R11-M99",
+      "accepted_payload_id": "H4-R9-R9-M99",
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "extra_unique_kill_credit": 0,
+      "reason": "Same fault already killed by original R9 goldens; the original R11 table specifically names two P9 property witnesses not previously executed under this fault. Run these new witnesses only to close that concrete original-task coverage debt; never rerun old R9 golden witnesses or count an extra distinct payload."
+    },
+    {
+      "new_original_id": "H4-R11-M100-risk",
+      "accepted_payload_id": "H4-R9-R9-M100-fence_risk",
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "extra_unique_kill_credit": 0,
+      "reason": "Same fault already killed by original R9 goldens; the original R11 table specifically names two P9 property witnesses not previously executed under this fault. Run these new witnesses only to close that concrete original-task coverage debt; never rerun old R9 golden witnesses or count an extra distinct payload."
+    },
+    {
+      "new_original_id": "H4-R11-M100-headroom",
+      "accepted_payload_id": "H4-R9-R9-M100-fence_headroom",
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "extra_unique_kill_credit": 0,
+      "reason": "Same fault already killed by original R9 goldens; the original R11 table specifically names two P9 property witnesses not previously executed under this fault. Run these new witnesses only to close that concrete original-task coverage debt; never rerun old R9 golden witnesses or count an extra distinct payload."
+    },
+    {
+      "new_original_id": "H4-R11-M100-gap",
+      "accepted_payload_id": "H4-R9-R9-M100-fence_gap",
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "extra_unique_kill_credit": 0,
+      "reason": "Same fault already killed by original R9 goldens; the original R11 table specifically names two P9 property witnesses not previously executed under this fault. Run these new witnesses only to close that concrete original-task coverage debt; never rerun old R9 golden witnesses or count an extra distinct payload."
+    },
+    {
+      "new_original_id": "H4-R11-M103",
+      "accepted_payload_id": "H4-R9-R9-M103",
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "extra_unique_kill_credit": 0,
+      "reason": "Same fault already killed by original R9 goldens; the original R11 table specifically names two P9 property witnesses not previously executed under this fault. Run these new witnesses only to close that concrete original-task coverage debt; never rerun old R9 golden witnesses or count an extra distinct payload."
+    },
+    {
+      "new_original_id": "H4-R11-M104",
+      "accepted_payload_id": "H4-R9-R9-M104",
+      "new_primary_witnesses": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+      ],
+      "extra_unique_kill_credit": 0,
+      "reason": "Same fault already killed by original R9 goldens; the original R11 table specifically names two P9 property witnesses not previously executed under this fault. Run these new witnesses only to close that concrete original-task coverage debt; never rerun old R9 golden witnesses or count an extra distinct payload."
+    }
+  ],
+  "root_source_review": "Two disjoint current-source100-row source/oracle reviews selected76+89 strict eligible originals; raw semantic, composite double-site provenance, missing selector/anchor and empty-primary holds excluded. Root verified full payload pins, scoped anchors and original named current witnesses. Six duplicate full edits from already accepted R9 use different original R11 P9 property witnesses; this is explicit zero-extra-credit witness coverage, no old golden replay. Initial generic overlap refusal was correct and is preserved; this specific receipt resolves those six overlaps before any execution.",
+  "kill_acceptance": false,
+  "H4_full_acceptance": false,
+  "phase_acceptance": false
+}

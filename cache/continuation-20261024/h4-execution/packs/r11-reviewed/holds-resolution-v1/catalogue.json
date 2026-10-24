@@ -1,0 +1,331 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "r11-holds-resolution-v1-mapped3",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "status": "ROOT_REVIEW_PENDING_STATIC_MAPPING_PROPOSALS_ONLY",
+  "mutations": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        terms = __import__(\"dataclasses\").replace(terms, clusters=self._collector._terms.book_terms.clusters)\n        exposures = book_exposures(inputs, terms)\n",
+        "old": "        exposures = book_exposures(inputs, terms)\n",
+        "scope": "Portfolio.metrics"
+      },
+      "base_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "candidate_mutant_sha256": "e2c437ea5d9f0854400f67b856a1939c85778edaa5e1731cdb18338068bd1202",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "e2c437ea5d9f0854400f67b856a1939c85778edaa5e1731cdb18338068bd1202",
+        "scope": "Portfolio.metrics",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "Portfolio swaps in the configured clusters (review finding 3)",
+      "disposition": "PROPOSED_STATIC_ELIGIBILITY_ONLY: actual historical named assertion failures recovered; unchanged byte-exact current test and current native producer reviewed, no new execution/acceptance. Root independent approval pending.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-RV-P-CONFIGURED-CLUSTERS",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "RV-P-CONFIGURED-CLUSTERS",
+        "row_index": 338,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader/risk/portfolio.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_MAPPING_RECOVERED_ELIGIBLE_NATIVE_PROOF_PENDING",
+        "references": [
+          {
+            "selector": "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+            "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+            "line": 128,
+            "end_line": 158,
+            "definition_ast_sha256": "03025957443de2c8c880ecf3c80758e3e51b890b27acf69d8a45de5b4b76ce47",
+            "source": "def test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones() -> None:\n    \"\"\"The configured statistics (a move of 0.9 and one cluster of every coin) differ from the\n    book's own graph (a move of 0.25; ETH with SOL): the metrics are L0's with the graph's terms,\n    not with the configured ones. The ETH reservation and the SOL entry share one cluster, named\n    by its first coin, with their 0.2 and 0.1 of risk to the stop beside XRP's 1; the stress is\n    the 130 of gross at the graph's 0.25.\"\"\"\n    case, ledger = _held_case()\n    repository = _repository(case, ledger=ledger)\n    base = case[5].book_terms\n    configured = replace(\n        base,\n        stress_moves=dict.fromkeys(base.stress_moves, D(\".9\")),\n        clusters=((\"BTC\", \"ETH\", \"SOL\", \"XRP\"),),\n    )\n    collector = _collector(\n        repository,\n        case,\n        terms=_terms(replace(case[5], book_terms=configured)),\n        book_stage_a=_book_stage_a(case, derived=_book_graph(case)),\n    )\n    scope = RiskScope.aggregate()\n    metrics = _metrics(Portfolio(repository, collector), scope)\n    own = replace(\n        base,\n        stress_moves=dict.fromkeys(base.stress_moves, D(\".25\")),\n        clusters=((\"BTC\",), (\"ETH\", \"SOL\"), (\"XRP\",)),\n    )\n    assert metrics == _oracle(case[1], own, scope)\n    assert metrics != _oracle(case[1], configured, scope)\n    assert dict(metrics.clusters) == {\"ETH\": D(\".3\"), \"XRP\": D(1)}\n    assert metrics.stress == D(\"32.5\")",
+            "assertions": [
+              "assert metrics == _oracle(case[1], own, scope)",
+              "assert metrics != _oracle(case[1], configured, scope)",
+              "assert dict(metrics.clusters) == {\"ETH\": D(\".3\"), \"XRP\": D(1)}",
+              "assert metrics.stress == D(\"32.5\")"
+            ]
+          }
+        ],
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+      ],
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        terms = __import__(\"dataclasses\").replace(terms, clusters=self._collector._terms.book_terms.clusters)\n        exposures = book_exposures(inputs, terms)\n",
+          "old": "        exposures = book_exposures(inputs, terms)\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "named primary node required for module selector: tests/unit/risk/test_portfolio.py",
+        "origin": "R11:RV-P-CONFIGURED-CLUSTERS",
+        "row_index": 338,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 1,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_portfolio.py"
+      ],
+      "primary_mapping_authority": {
+        "kind": "RETAINED_ACTUAL_HISTORICAL_FAILURE_NODE_WITH_BYTE_EXACT_CURRENT_TEST_MODULE",
+        "original_empty_primary_nodes_preserved_in_frozen_overlay": [],
+        "raw_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-RV-P-CONFIGURED-CLUSTERS.log",
+        "raw_log_sha256": "e20136baf835c4538ae41784102a4e9fd8320be16f055516c43edc5f5623c158",
+        "actual_historical_failed_nodes": [
+          "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+        ],
+        "current_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\tests\\unit\\risk\\test_portfolio.py",
+        "current_and_historical_test_module_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+        "historical_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\tests\\unit\\risk\\test_portfolio.py",
+        "selector_rename": "none; exact original qualified name survives, stronger than a speculative rename",
+        "legacy_kills_donated_as_current_acceptance": false
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        terms = self._collector._terms.book_terms\n        exposures = book_exposures(inputs, terms)\n",
+        "old": "        exposures = book_exposures(inputs, terms)\n",
+        "scope": "Portfolio.metrics"
+      },
+      "base_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "candidate_mutant_sha256": "bdacec43e025b4f90390fa879bae478058003c304128e3798564dc0db69bd38c",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "bdacec43e025b4f90390fa879bae478058003c304128e3798564dc0db69bd38c",
+        "scope": "Portfolio.metrics",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "Portfolio uses every configured book term",
+      "disposition": "PROPOSED_STATIC_ELIGIBILITY_ONLY: actual historical named assertion failures recovered; unchanged byte-exact current test and current native producer reviewed, no new execution/acceptance. Root independent approval pending.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-RV-P-CONFIGURED-TERMS",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "RV-P-CONFIGURED-TERMS",
+        "row_index": 339,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader/risk/portfolio.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_MAPPING_RECOVERED_ELIGIBLE_NATIVE_PROOF_PENDING",
+        "references": [
+          {
+            "selector": "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+            "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+            "line": 128,
+            "end_line": 158,
+            "definition_ast_sha256": "03025957443de2c8c880ecf3c80758e3e51b890b27acf69d8a45de5b4b76ce47",
+            "source": "def test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones() -> None:\n    \"\"\"The configured statistics (a move of 0.9 and one cluster of every coin) differ from the\n    book's own graph (a move of 0.25; ETH with SOL): the metrics are L0's with the graph's terms,\n    not with the configured ones. The ETH reservation and the SOL entry share one cluster, named\n    by its first coin, with their 0.2 and 0.1 of risk to the stop beside XRP's 1; the stress is\n    the 130 of gross at the graph's 0.25.\"\"\"\n    case, ledger = _held_case()\n    repository = _repository(case, ledger=ledger)\n    base = case[5].book_terms\n    configured = replace(\n        base,\n        stress_moves=dict.fromkeys(base.stress_moves, D(\".9\")),\n        clusters=((\"BTC\", \"ETH\", \"SOL\", \"XRP\"),),\n    )\n    collector = _collector(\n        repository,\n        case,\n        terms=_terms(replace(case[5], book_terms=configured)),\n        book_stage_a=_book_stage_a(case, derived=_book_graph(case)),\n    )\n    scope = RiskScope.aggregate()\n    metrics = _metrics(Portfolio(repository, collector), scope)\n    own = replace(\n        base,\n        stress_moves=dict.fromkeys(base.stress_moves, D(\".25\")),\n        clusters=((\"BTC\",), (\"ETH\", \"SOL\"), (\"XRP\",)),\n    )\n    assert metrics == _oracle(case[1], own, scope)\n    assert metrics != _oracle(case[1], configured, scope)\n    assert dict(metrics.clusters) == {\"ETH\": D(\".3\"), \"XRP\": D(1)}\n    assert metrics.stress == D(\"32.5\")",
+            "assertions": [
+              "assert metrics == _oracle(case[1], own, scope)",
+              "assert metrics != _oracle(case[1], configured, scope)",
+              "assert dict(metrics.clusters) == {\"ETH\": D(\".3\"), \"XRP\": D(1)}",
+              "assert metrics.stress == D(\"32.5\")"
+            ]
+          },
+          {
+            "selector": "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row",
+            "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+            "line": 363,
+            "end_line": 376,
+            "definition_ast_sha256": "e0ac3628a345721810c6e7b3e0b2dea9a24f9fd7bb13fca3749af695ba5c142e",
+            "source": "def test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row() -> None:\n    \"\"\"Without a producer of the book's statistics (none is wired yet) the read is refused; a\n    graph without XRP's stress moves refuses the book STATS_UNAVAILABLE instead of dropping\n    the XRP position or pricing it at a configured move.\"\"\"\n    case, ledger = _held_case()\n    repository = _repository(case, ledger=ledger)\n    with pytest.raises(CollectorUnavailable, match=\"no statistics source\"):\n        _metrics(Portfolio(repository, _collector(repository, case)), RiskScope.aggregate())\n    moves = {key: move for key, move in case[4].stress_moves.items() if key[0] != \"XRP\"}\n    stage = _book_stage_a(case, derived=replace(case[4], stress_moves=moves))\n    portfolio = Portfolio(repository, _collector(repository, case, book_stage_a=stage))\n    with pytest.raises(BookError) as refused:\n        _metrics(portfolio, RiskScope.aggregate())\n    assert refused.value.code is RiskCode.STATS_UNAVAILABLE",
+            "assertions": [
+              "assert refused.value.code is RiskCode.STATS_UNAVAILABLE"
+            ]
+          }
+        ],
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+        "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+      ],
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        terms = self._collector._terms.book_terms\n        exposures = book_exposures(inputs, terms)\n",
+          "old": "        exposures = book_exposures(inputs, terms)\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "named primary node required for module selector: tests/unit/risk/test_portfolio.py",
+        "origin": "R11:RV-P-CONFIGURED-TERMS",
+        "row_index": 339,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 1,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_portfolio.py"
+      ],
+      "primary_mapping_authority": {
+        "kind": "RETAINED_ACTUAL_HISTORICAL_FAILURE_NODE_WITH_BYTE_EXACT_CURRENT_TEST_MODULE",
+        "original_empty_primary_nodes_preserved_in_frozen_overlay": [],
+        "raw_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-RV-P-CONFIGURED-TERMS.log",
+        "raw_log_sha256": "5ec391cade5a932e63c9f47f93a9d126f56a9bf7dbf0f8ae13796e9a1600e4f7",
+        "actual_historical_failed_nodes": [
+          "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+          "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+        ],
+        "current_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\tests\\unit\\risk\\test_portfolio.py",
+        "current_and_historical_test_module_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+        "historical_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\tests\\unit\\risk\\test_portfolio.py",
+        "selector_rename": "none; exact original qualified name survives, stronger than a speculative rename",
+        "legacy_kills_donated_as_current_acceptance": false
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "await self._collector.collect_book(RiskBook.PAPER, snapshot.stamp)",
+        "old": "await self._collector.collect_book(book, snapshot.stamp)",
+        "scope": "Portfolio.metrics"
+      },
+      "base_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "candidate_mutant_sha256": "f689be9210e83d879cc456074a6e0bea0f61d5fbcb0d6e20b14e51dba7de2b12",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "f689be9210e83d879cc456074a6e0bea0f61d5fbcb0d6e20b14e51dba7de2b12",
+        "scope": "Portfolio.metrics",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "Portfolio always collects PAPER (review finding 4)",
+      "disposition": "Named mapping recovered exactly; strict runtime eligibility still requires per-row semantic review. Valid SIMULATION metrics with PAPER substitution raises CollectorUnavailable before its positive assertions.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-RV-P-BOOK-CONST",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "RV-P-BOOK-CONST",
+        "row_index": 340,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader/risk/portfolio.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_MAPPING_RESOLVED_SEMANTIC_EXCEPTION_REVIEW",
+        "semantic_exception_signature": {
+          "classification": "SEMANTIC_EXCEPTION_REVIEW",
+          "exception_class": "trader.risk.inputs.CollectorUnavailable",
+          "message": "the book moved since its stamp",
+          "message_match_kind": "exact",
+          "producer_trace": {
+            "path": "src/trader/risk/inputs.py",
+            "function": "RiskCollector._snapshot",
+            "call": "Portfolio.metrics(SIMULATION) -> collect_book(PAPER,SIMULATION stamp) -> _snapshot"
+          },
+          "historical_actual_call_exception": true,
+          "current_static_expected_same_contract": true,
+          "current_native_execution": false
+        },
+        "references": [
+          {
+            "selector": "tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only",
+            "file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+            "line": 301,
+            "end_line": 338,
+            "definition_ast_sha256": "ffcd3d454706defa85be273a6869c01de8675d53e1531ecbacb12282c5088747",
+            "source": "def test_metrics_read_the_asked_book_only() -> None:\n    \"\"\"One repository holds two books: PAPER (the held book, with the ETH reservation) and\n    SIMULATION (the XRP position alone, an empty ledger). The SIMULATION metrics are L0's of\n    its own facts, with neither PAPER's reservation nor its SOL entry, and its statistics are\n    collected for SIMULATION; PAPER's metrics still hold the reservation.\"\"\"\n    case, ledger = _held_case()\n    paper = case[1].accounts[0]\n    simulation = paper.model_copy(update={\"working_entries\": ()})\n    clock = ControlledClock()\n    time_source = ControlledSource(clock)\n    repository = MemoryRiskRepository(\n        states=(case[3], case[3].model_copy(update={\"book\": RiskBook.SIMULATION})),\n        ledgers=(ledger, empty_ledger(RiskBook.SIMULATION)),\n        clock_config=_config(clock, time_source),\n    )\n    clock.forbid = time_source.forbid = True\n    accounts = FakeAccountReader(\n        {(RiskBook.PAPER, BINANCE): paper, (RiskBook.SIMULATION, BINANCE): simulation}\n    )\n    sources = replace(venue_sources_of(case[1], BINANCE, case[5].funding), account=accounts)\n    stage = _book_stage_a(case)\n    collector = _collector(repository, case, venues={BINANCE: sources}, book_stage_a=stage)\n    portfolio = Portfolio(repository, collector)\n    scope = RiskScope.aggregate()\n    metrics = _metrics(portfolio, scope, RiskBook.SIMULATION)\n    facts = case[1].model_copy(\n        update={\"book\": RiskBook.SIMULATION, \"accounts\": (simulation,), \"reservations\": ()}\n    )\n    assert metrics == _oracle(facts, case[5].book_terms, scope)\n    assert [(row.kind, row.key) for row in metrics.exposures] == [(POSITION, XRP)]\n    assert stage.books == [RiskBook.SIMULATION]\n    held = _metrics(portfolio, scope)\n    assert [(row.kind, row.key) for row in held.exposures] == [\n        (POSITION, XRP),\n        (WORKING_ENTRY, SOL),\n        (RESERVATION, ETH),\n    ]\n    assert stage.books == [RiskBook.SIMULATION, RiskBook.PAPER]",
+            "assertions": [
+              "assert metrics == _oracle(facts, case[5].book_terms, scope)",
+              "assert [(row.kind, row.key) for row in metrics.exposures] == [(POSITION, XRP)]",
+              "assert stage.books == [RiskBook.SIMULATION]",
+              "assert [(row.kind, row.key) for row in held.exposures] == [\n        (POSITION, XRP),\n        (WORKING_ENTRY, SOL),\n        (RESERVATION, ETH),\n    ]",
+              "assert stage.books == [RiskBook.SIMULATION, RiskBook.PAPER]"
+            ]
+          }
+        ],
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only"
+      ],
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "await self._collector.collect_book(RiskBook.PAPER, snapshot.stamp)",
+          "old": "await self._collector.collect_book(book, snapshot.stamp)",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "named primary node required for module selector: tests/unit/risk/test_portfolio.py",
+        "origin": "R11:RV-P-BOOK-CONST",
+        "row_index": 340,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 1,
+      "status": "BLOCKED",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_portfolio.py"
+      ],
+      "primary_mapping_authority": {
+        "kind": "RETAINED_ACTUAL_HISTORICAL_FAILURE_NODE_WITH_BYTE_EXACT_CURRENT_TEST_MODULE",
+        "original_empty_primary_nodes_preserved_in_frozen_overlay": [],
+        "raw_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-RV-P-BOOK-CONST.log",
+        "raw_log_sha256": "de9837570a9fca582cba9a16e2d178afbe79a54a5fb9d8622659e4585d0baa7d",
+        "actual_historical_failed_nodes": [
+          "tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only"
+        ],
+        "current_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source\\tests\\unit\\risk\\test_portfolio.py",
+        "current_and_historical_test_module_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+        "historical_test_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\tests\\unit\\risk\\test_portfolio.py",
+        "selector_rename": "none; exact original qualified name survives, stronger than a speculative rename",
+        "legacy_kills_donated_as_current_acceptance": false
+      }
+    }
+  ],
+  "fresh_kill_credit": 0,
+  "acceptance_complete": false
+}

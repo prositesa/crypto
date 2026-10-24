@@ -1,0 +1,108 @@
+{
+  "schema": "r11-holds-resolution-static-v1",
+  "status": "FROZEN_EXACT64_CONSOLIDATED_TWO_READY_MAPPING_PROPOSALS_ONE_MAPPING_TO_SEMANTIC_HOLD",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "inventory": {
+    "original_rows": 468,
+    "previous_source_eligible_rows_not_rereviewed": 402,
+    "accepted_C3_rows_not_replayed": 2,
+    "original_held_rows_consolidated": 64,
+    "historical_exclusion_metadata_unchanged": 41,
+    "total": 509
+  },
+  "mapping_proposals": {
+    "eligible_metadata_only": [
+      "RV-P-CONFIGURED-CLUSTERS",
+      "RV-P-CONFIGURED-TERMS"
+    ],
+    "mapping_resolved_still_semantic_review": [
+      "RV-P-BOOK-CONST"
+    ],
+    "both_original_and_current_test_modules_byte_exact": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+    "renamed_or_new_test_invented": false,
+    "frozen_catalogues_changed": false,
+    "parent_independent_approval_required_before_future_native_execution": true
+  },
+  "if_root_accepts_two_READY_mapping_proposals": {
+    "source_eligible_category": 404,
+    "separately_accepted_C3": 2,
+    "remaining_source_review_holds": 62,
+    "metadata_only": 41,
+    "runtime_credit_added": 0,
+    "three_observed_C2_runtime_exception_rows_are_separate_supplement_not_already_in_static64": true
+  },
+  "remaining_holds_disjoint_priorities": {
+    "source_anchor_missing_or_nonunique": 5,
+    "stale_original_selector_or_parameter": 4,
+    "missing_named_primary": 1,
+    "composite_payload_authority": 8,
+    "unisolated_named_oracle": 1,
+    "semantic_exception_only_without_other_mapping_anchor_debt": 43
+  },
+  "remaining_holds_semantic_memberships_including_anchor_overlap": 44,
+  "remaining_semantic_message_precision": "Inherited static forecasts remain explicitly unobserved; parameter-dependent KeyError/ValidationError/FileNotFoundError renderings are marked as such and must be pinned by future exact native cause review, never invented as an observed exact string.",
+  "bounded_observed_C2_policy_candidates": {
+    "path": "observed-c2-semantic-calls.json",
+    "sha256": "71087c1b476fba5557bb4b748542f861e8db7e0a31c8fa93cc338c04912930a1",
+    "ids": [
+      "H4-R11-C2-M11",
+      "H4-R11-C2-M13",
+      "H4-R11-C2-M18"
+    ],
+    "raw_INFRA_and_zero_credit_preserved": true
+  },
+  "inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v3\\catalogue.json": "aeefb8de5c460037a63f3c58c24d531b49e1aa5d2ece7caace46415fa001b21e",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v4a\\catalogue.json": "03115b0747ea3a6c0efb000af5a97d71d2f068516bf0b4e1d783eb6639a9483d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v4b\\catalogue.json": "c72d8e908ebf6c2ba7198c3a66af3bb7b6cb4c2d975d8969540ac91278c4ace5",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5a\\catalogue.json": "67bbdb2ed123fcf29f9973e10443b13cdc5d9a1ebb39616271a008d5b9356c2b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5b\\catalogue.json": "5bb834997bf642162529f680b1bb94ca4c786a52427c82a3f72f56afaff539bf",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\policy-review-holds.json": "88e8d9214cb55e804409f15bdf4f4a9efc4b7e058322e8ea0c1ee791c63a67d8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v3\\mapping-and-policy-blockers.json": "6e846e529311978f39808d9109f28f5e869de7e66e1ce8318fa2f9cc8f47d49c",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v4a\\mapping-and-policy-blockers.json": "91ef617cf2364dd1cc057703f0b2939b80f26493e255ffa87e205ad441dbbb7a",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v4b\\blockers.json": "626c02ce252fc63d96cb74fe3a25775173c3f3bb0c30fdf1922e8a7fad0a4ced",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5a\\mapping-and-policy-blockers.json": "a3a57c6b78ba3c177ec1064347d6942444044a7a9040839c34c164eea4e97898",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v5b\\blockers.json": "975def470f8c937c3e468d79242885ea66b70b61f7fec03c7bd2ddd45ddd637b"
+  },
+  "current_held_target_file_pins": {
+    "src/trader/risk/virtual_account.py": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+    "src/trader_domain/virtual_account.py": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader/risk/cash.py": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "src/trader/risk/memory_store.py": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+    "src/trader/risk/portfolio.py": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+    "src/trader/risk/resume.py": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+    "src/trader/risk/paper_leverage.py": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b"
+  },
+  "remaining64_sha256": "6459e594bb74a1faa16b243cb9d05a8093b6a44b301fb05210f13b6f359eaf96",
+  "three_mapping_proposals_sha256": "b7e7716bdc7bf817f2de47de13fa87ec29d980da98b54d463ed9453ee15745e7",
+  "mapped3_catalogue_sha256": "7026e7cfcee93105d159e43a32b3e458dac2516f9ede988e3b64ef8a71892b2d",
+  "no_completed_review_repeated": "Only64 frozen held rows and the explicitly assigned three mappings were consolidated.402 READY producer/oracle reviews were not repeated. Existing independently audited C2 receipt reused for exact call signatures; no raw campaign rerun or acceptance relabel.",
+  "next_priorities": [
+    "Root review the two recovered historical named assertion mappings; release future native only if approved",
+    "Root narrow per-row semantic exception contract registry/control review, beginning with already observed C2 exact InvalidCommit cause",
+    "Resolve five missing/nonunique producer anchors through explicitly claimed exact source mapping, not old producer transplant",
+    "Resolve four stale selector/parameter and one still-empty named primary mapping with retained original authority",
+    "Resolve eight declared composite payload authorities and one unisolated injection oracle without inventing producer/test edits",
+    "Keep all original exclusions and global H4/final-V obligations explicit; no Phase4 closure claim from metadata"
+  ],
+  "activity": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "Docker": 0,
+    "Git": 0,
+    "source_or_Handoff_edits": 0,
+    "frozen_catalogue_edits": 0,
+    "fresh_credit": 0
+  }
+}

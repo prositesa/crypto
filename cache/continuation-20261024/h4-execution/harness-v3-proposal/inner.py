@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import check_manifest, changed_bytes, clean_private_bytecode, encoded, inside, inventory, label_for, node_matches, read, save, sha, validate_pack
+from common import check_manifest, changed_bytes, clean_private_bytecode, encoded, inside, inventory, label_for, module_name, node_matches, read, save, sha, validate_pack
 
 SOURCE, WORK, HARNESS, EVIDENCE = map(Path, ("/src", "/work", "/harness", "/evidence"))
 
@@ -172,7 +172,7 @@ def reused_baselines(bundle: dict, manifest: dict, request: dict, report: dict, 
                     raise ValueError("Interrupted baseline-only run needs explicit restored attestation")
             elif prior.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or prior.get("completed_selected_rows") is not True or host.get("exit") != 0 or any(row.get("byte_exact_restored") is not True or row.get("whole_private_inventory_restored") is not True for row in prior.get("results", [])):
                 raise ValueError("Prior mutation phase did not finish/restored inventory is uncertain")
-            if prior.get("source_head") != bundle["source_head"] or prior_bundle.get("source_manifest_sha256") != bundle["source_manifest_sha256"] or prior_bundle.get("source_archive_sha256") != manifest["archive_sha256"] or sha(artifact(origin["bundle"]).read_bytes()) != prior.get("bundle_sha256") or prior_request.get("bundle_sha256") != prior.get("bundle_sha256"):
+            if any(value != bundle["source_head"] for value in (prior.get("source_head"), prior_bundle.get("source_head"), prior_request.get("source_head"), host.get("source_head"))) or prior_bundle.get("source_manifest_sha256") != bundle["source_manifest_sha256"] or prior_bundle.get("source_archive_sha256") != manifest["archive_sha256"] or sha(artifact(origin["bundle"]).read_bytes()) != prior.get("bundle_sha256") or prior_request.get("bundle_sha256") != prior.get("bundle_sha256") or prior_bundle.get("source_files") != inv:
                 raise ValueError("Prior bundle/source identity differs")
             if any(value != inv for value in (prior_request.get("source_files_before"), host.get("source_files_after"), prior.get("private_postinstall_inventory"))) or prior.get("locks") != report["locks"]:
                 raise ValueError("Prior/current whole inventories or locks differ")
@@ -211,7 +211,7 @@ def reused_baselines(bundle: dict, manifest: dict, request: dict, report: dict, 
             raise ValueError("Prior profile/settings/target/PID declaration differs")
         if proof.get("cwd") != "/work" or proof.get("executable") != gate.VENV_PYTHON or proof.get("version") != "3.14.8" or proof.get("platform") != "linux" or proof.get("machine") != "x86_64" or proof.get("ignore_environment") or proof.get("utf8_mode") != 1 or proof.get("hash_seed") != "1" or proof.get("bytecode_before_imports") or proof.get("bytecode_after_tests"):
             raise ValueError("Prior child runtime/import isolation differs")
-        if proof.get("target_before") != proof.get("target_after") or proof["target_before"] != {**target, "path": "/work/" + group["path"], **({"module": proof["target_before"].get("module")} if group["kind"] == "python_module" else {})}:
+        if proof.get("target_before") != proof.get("target_after") or proof["target_before"] != {**target, "path": "/work/" + group["path"], **({"module": module_name(group["path"])} if group["kind"] == "python_module" else {})}:
             raise ValueError("Prior target origin changed")
         for origins in (proof["module_origins_before"], proof["module_origins"]):
             for value in origins.values():

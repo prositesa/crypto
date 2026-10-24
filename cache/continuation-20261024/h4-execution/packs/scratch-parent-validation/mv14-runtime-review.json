@@ -1,0 +1,133 @@
+{
+  "H4_credit": 0,
+  "bundle_sha256": "436da949be4fe1ed364e472fc4be6d36b6eaf3393d1e6f69b5941689b8819d15",
+  "catalogue_sha256": "a8a4da85eb4176dd988406b16ed20b5a17fa10e420eb2671a0b75ea4ac98380c",
+  "distinct_named_cases": 38,
+  "driver_review": {
+    "delta": "--- harness-v2/inner.py\n+++ harness-v2-scratch-only/inner.py\n@@ -160,6 +160,7 @@\n         if target is not None:\n             expected[target[\"path\"]] = target[\"sha256\"]\n         save(child_request, {\"expected_private_inventory\": expected, \"target\": target, \"removed_private_bytecode\": removed, \"targets\": targets}, exclusive=True)\n+        inside(Path(\"/scratch\"), label).mkdir(parents=True, exist_ok=False)\n         # Preserve gate recorder/verbosity/leg semantics; isolate basetemp per fresh child.\n         argv = gate.leg_command(str(gate_path), [\"-p\", \"no:cacheprovider\", f\"--basetemp=/scratch/{label}/basetemp\", f\"--junitxml={xml_path}\", *targets])\n         argv = [gate.VENV_PYTHON, \"/harness/fresh_pytest.py\", str(child_request), str(proof_path), *argv[3:]]\n",
+    "exact_one_added_line": "inside(Path(\"/scratch\"), label).mkdir(parents=True, exist_ok=False)",
+    "meaning": "Create exactly the per-child parent under containment-checked /scratch before pytest uses nested basetemp; exist_ok=False refuses stale labels. Host/classifier/origins/process isolation/timeouts/profile/gate APIs unchanged.",
+    "new_inner_sha256": "23b12e2af35e3a62b986f5107574a2e121a304e59a088b1a48ac9c211a99f4b0",
+    "old_inner_sha256": "05728da0938e9fbb407c86099cc03933ecaed3673172a57b8acdb5ca0040c3f7",
+    "source_inside_helper_unchanged": true,
+    "unchanged_three_files": {
+      "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+      "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+      "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43"
+    }
+  },
+  "evidence_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\SCRATCH-PARENT-VALIDATION\\bundle.json": "436da949be4fe1ed364e472fc4be6d36b6eaf3393d1e6f69b5941689b8819d15",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\SCRATCH-PARENT-VALIDATION\\catalogue.json": "a8a4da85eb4176dd988406b16ed20b5a17fa10e420eb2671a0b75ea4ac98380c",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\SCRATCH-PARENT-VALIDATION\\source-manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\launchers\\SCRATCH-PARENT-VALIDATION-result.json": "76e3ad3e607faf93a46295a85a69699fe29aabf34e1c2dd5a59682902d5a0828",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\SCRATCH-PARENT-VALIDATION\\host-request.json": "d78bb3d51a52f8fecb49713bd11fab0735b369e03486a7001135349484c1fe82"
+  },
+  "fresh_native_processes": 3,
+  "harmless_toml_semantics_equal": true,
+  "launcher_exit": 0,
+  "native_or_mutant_processes_started_by_reviewer": 0,
+  "native_result": "SURVIVED1 expected for harmless TOML comment; actual baseline38+harmless38+restored38 all PASS",
+  "phase_acceptance": false,
+  "phases": [
+    {
+      "actual_native_module_origins": 14,
+      "effective_test_settings": {},
+      "expected_full_private_inventory_files": 1257,
+      "failures_errors_skips": 0,
+      "native_pid": 17,
+      "origins_and_target_hashes_exact": true,
+      "phase": "baseline",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "baseline-528e1dda54aa15c8c092e8f4.gate.json": "879b346f5c8e80ce2116928f703365ab193bfa3e957dd457ef93a9f2ba251c5b",
+        "baseline-528e1dda54aa15c8c092e8f4.imports.json": "6bf7b54c908a25754f2442752c5bf50c5969c7b97b23794e588965abdbac70d8",
+        "baseline-528e1dda54aa15c8c092e8f4.log": "abfc66b3fb57f61283d59df8972ec9c3dcb411f80b456398cced601dbcdf327e",
+        "baseline-528e1dda54aa15c8c092e8f4.request.json": "990c225e03c798be94a0ce5397562b2bd7f7c24c0cec5ae4108aa5cf7c275a7b",
+        "baseline-528e1dda54aa15c8c092e8f4.xml": "c72dbe767146444b0a38235d6fdcd04c06f46443b8406f598afcaf67f6b683aa"
+      },
+      "raw_cases_passed": 38,
+      "seconds": 7.790588
+    },
+    {
+      "actual_native_module_origins": 14,
+      "effective_test_settings": {},
+      "expected_full_private_inventory_files": 1257,
+      "failures_errors_skips": 0,
+      "native_pid": 440,
+      "origins_and_target_hashes_exact": true,
+      "phase": "harmless_comment",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b.gate.json": "879b346f5c8e80ce2116928f703365ab193bfa3e957dd457ef93a9f2ba251c5b",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b.imports.json": "962808d4b8b4d0abb3ff215d129d8843f062f3762d2742c1415f7cc466b13766",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b.log": "fb318e216b0213aeb1469aca568428848484c5eaad454b686c36ec13ba88539d",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b.request.json": "6b88e658ee4c82072b82bc8090cc916863d22612dbcba11efc102e1e83756c72",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b.xml": "ed941fed83892e09ad99763fb82183e988f543ce3a522369cb327c4038917a9e"
+      },
+      "raw_cases_passed": 38,
+      "seconds": 8.026888
+    },
+    {
+      "actual_native_module_origins": 14,
+      "effective_test_settings": {},
+      "expected_full_private_inventory_files": 1257,
+      "failures_errors_skips": 0,
+      "native_pid": 863,
+      "origins_and_target_hashes_exact": true,
+      "phase": "restored",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifacts_sha256": {
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b-restored.gate.json": "879b346f5c8e80ce2116928f703365ab193bfa3e957dd457ef93a9f2ba251c5b",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b-restored.imports.json": "a80085fd37aa8f92a59a5aafbfaaab0b258c0ec71586cd7175b2521a31b61c11",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b-restored.log": "e897faa694f3f473b5a19805f1ebe97c74c9529a5889d93d601e54508436aecb",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b-restored.request.json": "990c225e03c798be94a0ce5397562b2bd7f7c24c0cec5ae4108aa5cf7c275a7b",
+        "row-H4-VALIDATION-SCRATCH-PARENT-4d8a43b6de5b-restored.xml": "d2c8661fe425f2405e93eb2e27c50e73ed6c23635ab5e3c13b3dbacb2a903478"
+      },
+      "raw_cases_passed": 38,
+      "seconds": 8.480817
+    }
+  ],
+  "prior_artifacts_changed": false,
+  "prior_raw_result_sha256": "001691698869cdd9db033c9c22d53f1eef969e642efcb177d70a0cd8e26ede1f",
+  "resources": {
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "network": "none",
+    "pack_timeout": 7200,
+    "per_test_timeout": 300,
+    "pull": "never"
+  },
+  "root_scratch_review_sha256": "bf0ef4c9a277532da6bafb57feaec9b97023f6210e17964f7213bfee7eb27404",
+  "schema": "h4-scratch-parent-native-independent-review-v1",
+  "source_and_private_restore": {
+    "full_archive_audit_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-165-cef\\interruption-audit\\receipt.json",
+    "full_archive_audit_sha256": "65ea69ebbb23b63a4617e3af21302c86de29468d69435d4928d5ddb3399dcdd9",
+    "native_private_fully_restored": true,
+    "native_source_unchanged": true,
+    "original_full1257_manifest_matches_host_and_private_inventory": true,
+    "target_byte_exact_restored": true,
+    "whole_private_inventory_restored": true
+  },
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "status": "CLOSED_EXPECTED_HARMLESS_SURVIVOR_BASELINE_AND_RESTORED_GREEN_ZERO_H4_CREDIT",
+  "total_case_executions": 114
+}

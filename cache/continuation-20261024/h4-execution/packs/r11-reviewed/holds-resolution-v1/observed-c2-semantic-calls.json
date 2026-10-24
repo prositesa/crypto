@@ -1,0 +1,167 @@
+{
+  "status": "EXISTING_INDEPENDENT_RUNTIME_REVIEW_REUSED_NOT_REAUDITED_OR_RECLASSIFIED",
+  "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-57-cef\\handoff-runtime-review.json",
+  "receipt_sha256": "c399c1acdbbdbbe3db2c452362ed005846572537e3a0bb937691889605838942",
+  "supplement_outside_original_static64_holds": true,
+  "exception_class": "trader.risk.memory_store.InvalidCommit",
+  "message_exact": "invalid original H1 ledger",
+  "chained_cause_class": "trader_domain.risk_reservations.ReservationInputError",
+  "chained_cause_message_exact": "accepted event has no matching prior dispatch",
+  "native_trace": [
+    "test _snapshot(repo)",
+    "MemoryRiskRepository.read memory_store.py1624",
+    "_ledger original validation530 and wrapper raise546",
+    "_validate_item_events risk_reservations.py509"
+  ],
+  "per_row_review": [
+    {
+      "id": "H4-R11-C2-M11",
+      "status": "INFRA",
+      "exit": 1,
+      "pid": 155,
+      "baseline": "281747c5ff670ad13434a6aa",
+      "same_collection": true,
+      "origins": 84,
+      "xml": {
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "identities": [
+          "tests.unit.risk.test_memory_store::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger"
+        ]
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger"
+      ],
+      "causal_primary_failures": [],
+      "all_failures": [
+        {
+          "nodeid": "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger",
+          "when": "call",
+          "exception_type": "InvalidCommit",
+          "actual_assertion": false,
+          "message": "invalid original H1 ledger"
+        }
+      ],
+      "integrity_errors": [],
+      "restored": true,
+      "independent_manual_cause": "Removing _ledger(stored) on the duplicate answer aliases the owned ledger. Native duplicate fill and prior equality succeed; mutation of the returned Fraction/binding is followed by _snapshot -> read -> _ledger, which raises InvalidCommit chained from ReservationInputError. Equality expression is never completed. This proves a semantic detachment failure, not an import/fixture failure; strict-driver zero credit retained.",
+      "independently_eligible_strict_kill": false,
+      "raw_classification_unchanged": true,
+      "review_disposition": "SEMANTIC_EXCEPTION_REVIEW_ZERO_CREDIT",
+      "intended_exception_qualified_name": "trader.risk.memory_store.InvalidCommit",
+      "chained_cause_qualified_name": "trader_domain.risk_reservations.ReservationInputError",
+      "semantic_trace": [
+        "valid commit/duplicate read and prior snapshot",
+        "deliberate caller/answer graph mutation",
+        "test equality operand _snapshot(repo)",
+        "MemoryRiskRepository.read",
+        "_ledger original ReservationLedger validation",
+        "_validate_item_events binding mismatch",
+        "InvalidCommit('invalid original H1 ledger')"
+      ],
+      "credit": 0
+    },
+    {
+      "id": "H4-R11-C2-M13",
+      "status": "INFRA",
+      "exit": 1,
+      "pid": 159,
+      "baseline": "efbdee0b15a31423331e27b8",
+      "same_collection": true,
+      "origins": 84,
+      "xml": {
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "identities": [
+          "tests.unit.risk.test_memory_store::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]"
+        ]
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]"
+      ],
+      "causal_primary_failures": [],
+      "all_failures": [
+        {
+          "nodeid": "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]",
+          "when": "call",
+          "exception_type": "InvalidCommit",
+          "actual_assertion": false,
+          "message": "invalid original H1 ledger"
+        }
+      ],
+      "integrity_errors": [],
+      "restored": true,
+      "independent_manual_cause": "Terminal input bypasses _fact copying. Valid commit and initial snapshot succeed, then caller/answer graph mutation contaminates the internal binding. Next _snapshot fails in _ledger with InvalidCommit from mismatched prior dispatch; equality does not finish. Strict-driver zero credit retained.",
+      "independently_eligible_strict_kill": false,
+      "raw_classification_unchanged": true,
+      "review_disposition": "SEMANTIC_EXCEPTION_REVIEW_ZERO_CREDIT",
+      "intended_exception_qualified_name": "trader.risk.memory_store.InvalidCommit",
+      "chained_cause_qualified_name": "trader_domain.risk_reservations.ReservationInputError",
+      "semantic_trace": [
+        "valid commit/duplicate read and prior snapshot",
+        "deliberate caller/answer graph mutation",
+        "test equality operand _snapshot(repo)",
+        "MemoryRiskRepository.read",
+        "_ledger original ReservationLedger validation",
+        "_validate_item_events binding mismatch",
+        "InvalidCommit('invalid original H1 ledger')"
+      ],
+      "credit": 0
+    },
+    {
+      "id": "H4-R11-C2-M18",
+      "status": "INFRA",
+      "exit": 1,
+      "pid": 171,
+      "baseline": "80eef7fd162cdeb3ed824fda",
+      "same_collection": true,
+      "origins": 84,
+      "xml": {
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "identities": [
+          "tests.unit.risk.test_memory_store::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]"
+        ]
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]"
+      ],
+      "causal_primary_failures": [],
+      "all_failures": [
+        {
+          "nodeid": "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]",
+          "when": "call",
+          "exception_type": "InvalidCommit",
+          "actual_assertion": false,
+          "message": "invalid original H1 ledger"
+        }
+      ],
+      "integrity_errors": [],
+      "restored": true,
+      "independent_manual_cause": "Unknown input bypasses _fact copying. Valid dispatch/unknown commit and initial snapshot succeed; graph mutation pollutes the internal binding. _snapshot -> _ledger raises InvalidCommit chained from prior-dispatch mismatch before equality. Strict-driver zero credit retained.",
+      "independently_eligible_strict_kill": false,
+      "raw_classification_unchanged": true,
+      "review_disposition": "SEMANTIC_EXCEPTION_REVIEW_ZERO_CREDIT",
+      "intended_exception_qualified_name": "trader.risk.memory_store.InvalidCommit",
+      "chained_cause_qualified_name": "trader_domain.risk_reservations.ReservationInputError",
+      "semantic_trace": [
+        "valid commit/duplicate read and prior snapshot",
+        "deliberate caller/answer graph mutation",
+        "test equality operand _snapshot(repo)",
+        "MemoryRiskRepository.read",
+        "_ledger original ReservationLedger validation",
+        "_validate_item_events binding mismatch",
+        "InvalidCommit('invalid original H1 ledger')"
+      ],
+      "credit": 0
+    }
+  ],
+  "registry_proposal_only": "Only these exact immutable-target/primary-node/class/message/cause/call-phase contracts after root independent policy approval and same-source GREEN baseline, zero import/setup/collection errors, complete source/private/origin restoration. Never accept arbitrary InvalidCommit or relabel existing raw INFRA. Future rerun/review is root-owned.",
+  "new_execution_or_credit": 0
+}

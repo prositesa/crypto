@@ -46,7 +46,7 @@ def write(name, value):
 manifest = read(ARCHIVE / "manifest.json")
 assert sha(ARCHIVE / "manifest.json") == "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
 assert sha(ORIGINAL) == "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
-input_pins, inventory = {}, {}
+input_pins, inventory = {str(ORIGINAL): sha(ORIGINAL)}, {}
 for name, expected in OVERLAYS.items():
     path = PACK / name / "catalogue.json"
     assert sha(path) == expected
@@ -151,8 +151,11 @@ def categories(row, signature):
     return result
 
 
-rows = []
+rows, target_pins = [], {}
 for name, row in held:
+    if row["path"] not in target_pins:
+        target_pins[row["path"]] = sha(SOURCE / row["path"])
+    assert target_pins[row["path"]] == row["base_sha256"] == manifest["files"][row["path"]]
     evidence = blocks[name][row["id"]]
     signature = normalized_signature(name, row, evidence)
     cats = categories(row, signature)
@@ -320,6 +323,7 @@ review = {
     "remaining_semantic_message_precision": "Inherited static forecasts remain explicitly unobserved; parameter-dependent KeyError/ValidationError/FileNotFoundError renderings are marked as such and must be pinned by future exact native cause review, never invented as an observed exact string.",
     "bounded_observed_C2_policy_candidates": {"path": "observed-c2-semantic-calls.json", "sha256": runtime_signature_sha, "ids": sorted(semantic_ids), "raw_INFRA_and_zero_credit_preserved": True},
     "inputs": input_pins,
+    "current_held_target_file_pins": target_pins,
     "remaining64_sha256": holds_sha,
     "three_mapping_proposals_sha256": mapping_sha,
     "mapped3_catalogue_sha256": catalogue_sha,

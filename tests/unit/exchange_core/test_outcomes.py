@@ -67,6 +67,7 @@ def test_the_seven_classes_of_the_table_in_order() -> None:
         "AUTH_OR_CLOCK",
         "STATE_CONFLICT",
         "INDETERMINATE",
+        "NOT_SENT",
     ]
 
 

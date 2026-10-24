@@ -1,0 +1,145 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-BACKTEST]",
+   "kind": "failed",
+   "fingerprint": "15fbd0912f64a18d94ee9a23ca15eeb6d7316e3429f4dea9d7295cc0031bf0be",
+   "lines": [
+    "E       AssertionError: assert frozenset({<RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>}) == frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E               <RiskBook.BACKTEST: 'BACKTEST'>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E               <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E           })"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "15fbd0912f64a18d94ee9a23ca15eeb6d7316e3429f4dea9d7295cc0031bf0be",
+   "lines": [
+    "E       AssertionError: assert frozenset({<RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>}) == frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E               <RiskBook.BACKTEST: 'BACKTEST'>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E               <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E           })"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-PAPER]",
+   "kind": "failed",
+   "fingerprint": "15fbd0912f64a18d94ee9a23ca15eeb6d7316e3429f4dea9d7295cc0031bf0be",
+   "lines": [
+    "E       AssertionError: assert frozenset({<RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>}) == frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E               <RiskBook.BACKTEST: 'BACKTEST'>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E               <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E           })"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-LIVE]",
+   "kind": "failed",
+   "fingerprint": "15fbd0912f64a18d94ee9a23ca15eeb6d7316e3429f4dea9d7295cc0031bf0be",
+   "lines": [
+    "E       AssertionError: assert frozenset({<RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>}) == frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E               <RiskBook.BACKTEST: 'BACKTEST'>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E               <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E           })"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-BACKTEST]",
+   "kind": "failed",
+   "fingerprint": "15fbd0912f64a18d94ee9a23ca15eeb6d7316e3429f4dea9d7295cc0031bf0be",
+   "lines": [
+    "E       AssertionError: assert frozenset({<RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>}) == frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E               <RiskBook.BACKTEST: 'BACKTEST'>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E               <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E           })"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "15fbd0912f64a18d94ee9a23ca15eeb6d7316e3429f4dea9d7295cc0031bf0be",
+   "lines": [
+    "E       AssertionError: assert frozenset({<RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>}) == frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E               <RiskBook.BACKTEST: 'BACKTEST'>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E               <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E           })"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-PAPER]",
+   "kind": "failed",
+   "fingerprint": "28f04b828f3ce5165a90b60cff486c1d88e5ace1b2c93866df607134947e15d6",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = liquidity_input_admissible(<RiskBook.PAPER: 'PAPER'>, <LiquiditySource.LIQUIDITY_PROXY: 'LIQUIDITY_PROXY'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-LIVE]",
+   "kind": "failed",
+   "fingerprint": "15fbd0912f64a18d94ee9a23ca15eeb6d7316e3429f4dea9d7295cc0031bf0be",
+   "lines": [
+    "E       AssertionError: assert frozenset({<RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>}) == frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.BACKTEST: 'BACKTEST'>})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E               <RiskBook.BACKTEST: 'BACKTEST'>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E               <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E           })"
+   ]
+  }
+ ],
+ "skips": {}
+}

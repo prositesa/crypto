@@ -109309,6 +109309,7 @@
   },
   "bundle_sha256": "361c53321eeb98cfc0e1200af7219f84005cfc793678f12498786fa163095060",
   "catalogue_sha256": "3e68584b8d4cdc5443a6ef78d7e05d5a5191c4d5359c0393a9b1b37fec417c11",
+  "completed_selected_rows": true,
   "environment": {
     "HOME": "/home/tester",
     "HYPOTHESIS_PROFILE": "gate",
@@ -109399,7 +109400,7 @@
       "unexpected_live_processes": {}
     }
   ],
-  "private_fully_restored": false,
+  "private_fully_restored": true,
   "private_postinstall_inventory": {
     ".claude/settings.json": "55efd1821c003b5e93199400381d78a405bc6e78618e6ae7f5a84787c3278377",
     ".editorconfig": "7893985f5f6724856a8bb8d9f3a7f5086d5c987f18b178edb07fc359bccbbbba",
@@ -268380,5 +268381,10 @@
     "skipped": 0
   },
   "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
-  "status": "MUTANTS_RUNNING"
+  "source_unchanged": true,
+  "status": "COMPLETED_NEEDS_PRIMARY_REVIEW",
+  "summary": {
+    "INFRA": 1,
+    "KILLED_CANDIDATE": 164
+  }
 }

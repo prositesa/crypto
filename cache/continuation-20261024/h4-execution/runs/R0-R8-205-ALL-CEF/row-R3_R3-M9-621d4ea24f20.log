@@ -1,0 +1,88 @@
+F.F.                                                                     [100%]
+=================================== FAILURES ===================================
+______ test_a_side_reaching_past_the_band_is_complete_without_being_whole ______
+
+    def test_a_side_reaching_past_the_band_is_complete_without_being_whole() -> None:
+        sample = depth_sample(
+            "BTCUSDT",
+            NOW_UTC_NS,
+            [(Decimal(100), Decimal(1)), (Decimal("99.4"), Decimal(2))],
+            [(Decimal(101), Decimal(1)), (Decimal("101.6"), Decimal(3))],
+            bids_whole=False,
+            asks_whole=False,
+            band_fraction=DEPTH_BAND_FRACTION,
+            contract_size=None,
+            contract_value=None,
+        )
+        assert sample is not None
+>       assert (sample.bid_quantity, sample.ask_quantity) == (Decimal(1), Decimal(1))
+E       AssertionError: assert (Decimal('1'), Decimal('0')) == (Decimal('1'), Decimal('1'))
+E         
+E         At index 1 diff: Decimal('0') != Decimal('1')
+E         
+E         Full diff:
+E           (
+E               Decimal('1'),
+E         -     Decimal('1'),
+E         ?              ^
+E         +     Decimal('0'),
+E         ?              ^
+E           )
+
+tests/unit/risk/test_inputs.py:810: AssertionError
+_ test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_naverusdt_thin_l1000.json-NAVERUSDT-None-True] _
+
+name = 'depth_naverusdt_thin_l1000.json', symbol = 'NAVERUSDT', size = None
+whole = True
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -> None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+            sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+                contract_value=None,
+            )
+        assert sample is not None
+        bid_qty, ask_qty, bid_notional, ask_notional = _band_oracle(
+            bids, asks, DEPTH_BAND_FRACTION, size
+        )
+>       assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)
+E       assert (Fraction(4397, 100), Fraction(2113, 50)) == (Fraction(1887, 50), Fraction(105, 2))
+E         
+E         At index 0 diff: Fraction(4397, 100) != Fraction(1887, 50)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(1887, 50),
+E         ?              ^^^   ^
+E         +     Fraction(4397, 100),
+E         ?              ^^^   ^^
+E         -     Fraction(105, 2),
+E         ?                ----
+E         +     Fraction(2113, 50),
+E         ?              + +++++
+E           )
+
+tests/unit/risk/test_inputs.py:765: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_a_side_reaching_past_the_band_is_complete_without_being_whole
+FAILED tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_naverusdt_thin_l1000.json-NAVERUSDT-None-True]
+2 failed, 2 passed in 1.73s

@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[LONG-True-False]",
+   "kind": "failed",
+   "fingerprint": "715d5d253fff27ed5eb0ab91942505ed188e025988a11d4c666c5ee1f93b7635",
+   "lines": [
+    "E       AssertionError: assert False is True",
+    "E        +  where False = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)",
+    "E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=",
+    "E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[SHORT-False-True]",
+   "kind": "failed",
+   "fingerprint": "f0a949135f10bfacc39cae0c2beec087e55f1e646f09fe6956b2fb2728403442",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)",
+    "E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=",
+    "E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG"
+   ]
+  }
+ ],
+ "skips": {}
+}

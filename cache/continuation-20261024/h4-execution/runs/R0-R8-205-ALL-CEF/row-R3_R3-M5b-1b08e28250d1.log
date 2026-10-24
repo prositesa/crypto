@@ -1,0 +1,113 @@
+F...F...F...F...F                                                        [100%]
+=================================== FAILURES ===================================
+____ test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie _____
+
+    def test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie() -> None:
+        synthetic = _table(BracketSource.SYNTHETIC_PAPER, None)
+        read = _table(BracketSource.SIGNED_READ, NOW_UTC_NS)
+        push = _table(BracketSource.CONTRACT_INFO_PUSH, NOW_UTC_NS)
+        later_push = _table(BracketSource.CONTRACT_INFO_PUSH, NOW_UTC_NS + 1)
+>       assert best_bracket_table(RiskBook.LIVE, [synthetic]) is None
+E       AssertionError: assert BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None) is None
+E        +  where BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None) = best_bracket_table(<RiskBook.LIVE: 'LIVE'>, [BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None)])
+E        +    where <RiskBook.LIVE: 'LIVE'> = RiskBook.LIVE
+
+tests/unit/risk/test_inputs.py:390: AssertionError
+___________ test_the_bracket_admissibility_matrix[SIGNED_READ-LIVE] ____________
+
+book = <RiskBook.LIVE: 'LIVE'>
+source = <BracketSource.SIGNED_READ: 'SIGNED_READ'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(BracketSource))
+    def test_the_bracket_admissibility_matrix(book: RiskBook, source: BracketSource) -> None:
+        table = BracketTable(
+            symbol="BTCUSDT",
+            venue=ContractVenue.USD_M,
+            source=source,
+            basis=BracketBasis.NOTIONAL,
+            tiers=SYNTHETIC_PAPER_BRACKETS[ContractFamily.CRYPTO_PERPETUAL],
+            as_of_utc_ns=None if source is BracketSource.SYNTHETIC_PAPER else NOW_UTC_NS,
+        )
+        expected = not (source is BracketSource.SYNTHETIC_PAPER and book is RiskBook.LIVE)
+        assert bracket_admissible(book, table) is expected
+>       assert (book in SYNTHETIC_BRACKET_BOOKS) is (book is not RiskBook.LIVE)
+E       AssertionError: assert (<RiskBook.LIVE: 'LIVE'> in frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.LIVE: 'LIVE'>, <RiskBook.BACKTEST: 'BACKTEST'>})) is (<RiskBook.LIVE: 'LIVE'> is not <RiskBook.LIVE: 'LIVE'>)
+E        +  where <RiskBook.LIVE: 'LIVE'> = RiskBook.LIVE
+
+tests/unit/risk/test_inputs.py:366: AssertionError
+________ test_the_bracket_admissibility_matrix[VENUE_PUBLIC_READ-LIVE] _________
+
+book = <RiskBook.LIVE: 'LIVE'>
+source = <BracketSource.VENUE_PUBLIC_READ: 'VENUE_PUBLIC_READ'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(BracketSource))
+    def test_the_bracket_admissibility_matrix(book: RiskBook, source: BracketSource) -> None:
+        table = BracketTable(
+            symbol="BTCUSDT",
+            venue=ContractVenue.USD_M,
+            source=source,
+            basis=BracketBasis.NOTIONAL,
+            tiers=SYNTHETIC_PAPER_BRACKETS[ContractFamily.CRYPTO_PERPETUAL],
+            as_of_utc_ns=None if source is BracketSource.SYNTHETIC_PAPER else NOW_UTC_NS,
+        )
+        expected = not (source is BracketSource.SYNTHETIC_PAPER and book is RiskBook.LIVE)
+        assert bracket_admissible(book, table) is expected
+>       assert (book in SYNTHETIC_BRACKET_BOOKS) is (book is not RiskBook.LIVE)
+E       AssertionError: assert (<RiskBook.LIVE: 'LIVE'> in frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.LIVE: 'LIVE'>, <RiskBook.BACKTEST: 'BACKTEST'>})) is (<RiskBook.LIVE: 'LIVE'> is not <RiskBook.LIVE: 'LIVE'>)
+E        +  where <RiskBook.LIVE: 'LIVE'> = RiskBook.LIVE
+
+tests/unit/risk/test_inputs.py:366: AssertionError
+________ test_the_bracket_admissibility_matrix[CONTRACT_INFO_PUSH-LIVE] ________
+
+book = <RiskBook.LIVE: 'LIVE'>
+source = <BracketSource.CONTRACT_INFO_PUSH: 'CONTRACT_INFO_PUSH'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(BracketSource))
+    def test_the_bracket_admissibility_matrix(book: RiskBook, source: BracketSource) -> None:
+        table = BracketTable(
+            symbol="BTCUSDT",
+            venue=ContractVenue.USD_M,
+            source=source,
+            basis=BracketBasis.NOTIONAL,
+            tiers=SYNTHETIC_PAPER_BRACKETS[ContractFamily.CRYPTO_PERPETUAL],
+            as_of_utc_ns=None if source is BracketSource.SYNTHETIC_PAPER else NOW_UTC_NS,
+        )
+        expected = not (source is BracketSource.SYNTHETIC_PAPER and book is RiskBook.LIVE)
+        assert bracket_admissible(book, table) is expected
+>       assert (book in SYNTHETIC_BRACKET_BOOKS) is (book is not RiskBook.LIVE)
+E       AssertionError: assert (<RiskBook.LIVE: 'LIVE'> in frozenset({<RiskBook.PAPER: 'PAPER'>, <RiskBook.SIMULATION: 'SIMULATION'>, <RiskBook.LIVE: 'LIVE'>, <RiskBook.BACKTEST: 'BACKTEST'>})) is (<RiskBook.LIVE: 'LIVE'> is not <RiskBook.LIVE: 'LIVE'>)
+E        +  where <RiskBook.LIVE: 'LIVE'> = RiskBook.LIVE
+
+tests/unit/risk/test_inputs.py:366: AssertionError
+_________ test_the_bracket_admissibility_matrix[SYNTHETIC_PAPER-LIVE] __________
+
+book = <RiskBook.LIVE: 'LIVE'>
+source = <BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(BracketSource))
+    def test_the_bracket_admissibility_matrix(book: RiskBook, source: BracketSource) -> None:
+        table = BracketTable(
+            symbol="BTCUSDT",
+            venue=ContractVenue.USD_M,
+            source=source,
+            basis=BracketBasis.NOTIONAL,
+            tiers=SYNTHETIC_PAPER_BRACKETS[ContractFamily.CRYPTO_PERPETUAL],
+            as_of_utc_ns=None if source is BracketSource.SYNTHETIC_PAPER else NOW_UTC_NS,
+        )
+        expected = not (source is BracketSource.SYNTHETIC_PAPER and book is RiskBook.LIVE)
+>       assert bracket_admissible(book, table) is expected
+E       AssertionError: assert True is False
+E        +  where True = bracket_admissible(<RiskBook.LIVE: 'LIVE'>, BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None))
+
+tests/unit/risk/test_inputs.py:365: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie
+FAILED tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix[SIGNED_READ-LIVE]
+FAILED tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix[VENUE_PUBLIC_READ-LIVE]
+FAILED tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix[CONTRACT_INFO_PUSH-LIVE]
+FAILED tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix[SYNTHETIC_PAPER-LIVE]
+5 failed, 12 passed in 1.92s

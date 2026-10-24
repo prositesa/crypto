@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_an_unknown_hard_limit_is_refused _____________________
+
+    def test_an_unknown_hard_limit_is_refused() -> None:
+>       with pytest.raises(ValueError, match=r"risk\.limits\.max_weekly_loss_fraction"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_limit_set.py:226: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_limit_set.py::test_an_unknown_hard_limit_is_refused
+1 failed in 1.01s

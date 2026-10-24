@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.017" timestamp="2026-10-24T09:17:44.085764+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_btcusdt_golden" time="0.003"><failure message="AssertionError: assert (Decimal('0.001'), Decimal('0.001'), Decimal('1000')) == (Decimal('0.001'), Decimal('0.001'), Decimal('120'))&#10;  &#10;  At index 2 diff: Decimal('1000') != Decimal('120')&#10;  &#10;  Full diff:&#10;    (&#10;        Decimal('0.001'),&#10;        Decimal('0.001'),&#10;  -     Decimal('120'),&#10;  ?               ^&#10;  +     Decimal('1000'),&#10;  ?               ^^&#10;    )">def test_btcusdt_golden() -&gt; None:
+        found = spec("BTCUSDT")
+        assert found.venue is ContractVenue.USD_M
+        assert found.family is ContractFamily.CRYPTO_PERPETUAL
+        assert (found.base_asset, found.quote_asset, found.margin_asset) == ("BTC", "USDT", "USDT")
+        assert found.contract_size is None
+        assert found.tick == Decimal("0.10")
+        assert (found.step, found.min_qty, found.max_qty) == (
+            Decimal("0.001"),
+            Decimal("0.001"),
+            Decimal(1000),
+        )
+&gt;       assert (found.market_step, found.market_min_qty, found.market_max_qty) == (
+            Decimal("0.001"),
+            Decimal("0.001"),
+            Decimal(120),
+        )
+E       AssertionError: assert (Decimal('0.001'), Decimal('0.001'), Decimal('1000')) == (Decimal('0.001'), Decimal('0.001'), Decimal('120'))
+E         
+E         At index 2 diff: Decimal('1000') != Decimal('120')
+E         
+E         Full diff:
+E           (
+E               Decimal('0.001'),
+E               Decimal('0.001'),
+E         -     Decimal('120'),
+E         ?               ^
+E         +     Decimal('1000'),
+E         ?               ^^
+E           )
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:145: AssertionError</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_the_market_maximum_is_market_lot_size_not_lot_size" time="0.002"><failure message="AssertionError: assert Decimal('1000') == Decimal('120')&#10; +  where Decimal('1000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, quantity_unit=&lt;QuantityUnit.BASE: 'BASE'&gt;, family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('1000'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=&lt;UnderlyingKind.COIN: 'COIN'&gt;, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792040598000000000).market_max_qty&#10; +  and   Decimal('120') = Decimal(120)">def test_the_market_maximum_is_market_lot_size_not_lot_size() -&gt; None:
+        found = spec("BTCUSDT")
+&gt;       assert found.market_max_qty == Decimal(120)
+E       AssertionError: assert Decimal('1000') == Decimal('120')
+E        +  where Decimal('1000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, quantity_unit=&lt;QuantityUnit.BASE: 'BASE'&gt;, family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('1000'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=&lt;UnderlyingKind.COIN: 'COIN'&gt;, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792040598000000000).market_max_qty
+E        +  and   Decimal('120') = Decimal(120)
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:170: AssertionError</failure></testcase></testsuite></testsuites>

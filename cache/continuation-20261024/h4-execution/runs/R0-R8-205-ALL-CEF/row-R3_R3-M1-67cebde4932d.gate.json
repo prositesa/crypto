@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden",
+   "kind": "failed",
+   "fingerprint": "40838433ee17149cc37bcd9613d791f7a1a6416cb1de8b4caadd8391f16eee20",
+   "lines": [
+    "E       AssertionError: assert Decimal('2.5000') == Decimal('0.0125')",
+    "E        +  where Decimal('2.5000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Dec",
+    "E        +  and   Decimal('0.0125') = Decimal('0.0125')"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+   "kind": "failed",
+   "fingerprint": "c65ef9dd896db6a2ba441e5c62812171f76f4691f0c6c5f9fe7be150c2e5f5bb",
+   "lines": [
+    "E       AssertionError: assert (Decimal('1000'), Decimal('2.5000')) == (Decimal('1000'), Decimal('0.01'))",
+    "E",
+    "E         At index 1 diff: Decimal('2.5000') != Decimal('0.01')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               Decimal('1000'),",
+    "E         -     Decimal('0.01'),",
+    "E         ?               - ^",
+    "E         +     Decimal('2.5000'),",
+    "E         ?              +++  ^",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

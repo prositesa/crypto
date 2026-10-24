@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="4" time="0.774" timestamp="2026-10-24T09:17:15.498077+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_intent_schema" name="test_a_json_number_in_a_money_field_is_refused[82760.0]" time="0.002"><failure message="Failed: DID NOT RAISE IntentSchemaError">number = '82760.0'
+
+    @pytest.mark.parametrize("number", ["82760.0", "82760", "8.276E4"])
+    def test_a_json_number_in_a_money_field_is_refused(number: str) -&gt; None:
+        text = intent_json().replace('"entry_price": "82760.00"', f'"entry_price": {number}')
+        assert f'"entry_price": {number}' in text
+&gt;       with pytest.raises(IntentSchemaError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntentSchemaError
+
+tests/unit/risk/test_intent_schema.py:139: Failed</failure></testcase><testcase classname="tests.unit.risk.test_intent_schema" name="test_a_json_number_in_a_money_field_is_refused[82760]" time="0.001" /><testcase classname="tests.unit.risk.test_intent_schema" name="test_a_json_number_in_a_money_field_is_refused[8.276E4]" time="0.001"><failure message="Failed: DID NOT RAISE IntentSchemaError">number = '8.276E4'
+
+    @pytest.mark.parametrize("number", ["82760.0", "82760", "8.276E4"])
+    def test_a_json_number_in_a_money_field_is_refused(number: str) -&gt; None:
+        text = intent_json().replace('"entry_price": "82760.00"', f'"entry_price": {number}')
+        assert f'"entry_price": {number}' in text
+&gt;       with pytest.raises(IntentSchemaError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntentSchemaError
+
+tests/unit/risk/test_intent_schema.py:139: Failed</failure></testcase><testcase classname="tests.unit.risk.test_intent_schema" name="test_a_json_number_in_a_nested_money_field_is_refused" time="0.001"><failure message="Failed: DID NOT RAISE IntentSchemaError">def test_a_json_number_in_a_nested_money_field_is_refused() -&gt; None:
+        text = intent_json().replace('"trigger_price": "81518.60"', '"trigger_price": 81518.6')
+&gt;       with pytest.raises(IntentSchemaError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntentSchemaError
+
+tests/unit/risk/test_intent_schema.py:145: Failed</failure></testcase></testsuite></testsuites>

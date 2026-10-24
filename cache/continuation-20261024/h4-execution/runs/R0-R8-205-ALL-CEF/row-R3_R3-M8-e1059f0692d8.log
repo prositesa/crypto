@@ -1,0 +1,38 @@
+....FF                                                                   [100%]
+=================================== FAILURES ===================================
+__ test_the_position_control_side_blocks_entries_on_its_side[BOTH-True-True] ___
+
+control = 'BOTH', long_blocked = True, short_blocked = True
+
+    @pytest.mark.parametrize(("control", "long_blocked", "short_blocked"), CONTROL_MATRIX)
+    def test_the_position_control_side_blocks_entries_on_its_side(
+        control: str | None, *, long_blocked: bool, short_blocked: bool
+    ) -> None:
+        spec = make_spec(position_control_side=control)
+>       assert spec.entry_side_blocked(PositionDirection.LONG) is long_blocked
+E       AssertionError: assert False is True
+E        +  where False = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)
+E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='BOTH', status_raw='TRADING', as_of_utc_ns=1791619140000000000).entry_side_blocked
+E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG
+
+tests/unit/risk/test_inputs.py:257: AssertionError
+_ test_the_position_control_side_blocks_entries_on_its_side[REDUCE_ONLY-True-True] _
+
+control = 'REDUCE_ONLY', long_blocked = True, short_blocked = True
+
+    @pytest.mark.parametrize(("control", "long_blocked", "short_blocked"), CONTROL_MATRIX)
+    def test_the_position_control_side_blocks_entries_on_its_side(
+        control: str | None, *, long_blocked: bool, short_blocked: bool
+    ) -> None:
+        spec = make_spec(position_control_side=control)
+>       assert spec.entry_side_blocked(PositionDirection.LONG) is long_blocked
+E       AssertionError: assert False is True
+E        +  where False = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)
+E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='REDUCE_ONLY', status_raw='TRADING', as_of_utc_ns=1791619140000000000).entry_side_blocked
+E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG
+
+tests/unit/risk/test_inputs.py:257: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[BOTH-True-True]
+FAILED tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[REDUCE_ONLY-True-True]
+2 failed, 4 passed in 1.82s

@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="17" time="1.362" timestamp="2026-10-24T09:17:26.376948+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]" time="0.004"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_fapi.json', symbol = 'BTCUSDT', garbage = 'missing'
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.USD_M: 'USD_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSDT', 'pair': 'BTCUSDT', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.002"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_dapi.json', symbol = 'BTCUSD_PERP'
+garbage = 'missing'
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.COIN_M: 'COIN_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSD_PERP', 'pair': 'BTCUSD', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]" time="0.003"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_fapi.json', symbol = 'BTCUSDT', garbage = None
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.USD_M: 'USD_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSDT', 'pair': 'BTCUSDT', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.003"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_dapi.json', symbol = 'BTCUSD_PERP', garbage = None
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.COIN_M: 'COIN_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSD_PERP', 'pair': 'BTCUSD', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_fapi.json-BTCUSDT]" time="0.002" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.002" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_fapi.json-BTCUSDT]" time="0.002" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.002" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_fapi.json-BTCUSDT]" time="0.002" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.002" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_fapi.json-BTCUSDT]" time="0.003" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.002" /><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]" time="0.002"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_fapi.json', symbol = 'BTCUSDT', garbage = []
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.USD_M: 'USD_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSDT', 'pair': 'BTCUSDT', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.002"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_dapi.json', symbol = 'BTCUSD_PERP', garbage = []
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.COIN_M: 'COIN_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSD_PERP', 'pair': 'BTCUSD', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]" time="0.002"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_fapi.json', symbol = 'BTCUSDT', garbage = {}
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.USD_M: 'USD_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSDT', 'pair': 'BTCUSDT', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]" time="0.002"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">name = 'exchange_info_risk_dapi.json', symbol = 'BTCUSD_PERP', garbage = {}
+
+    @pytest.mark.parametrize(("name", "symbol"), [(FAPI, "BTCUSDT"), (DAPI, "BTCUSD_PERP")])
+    @pytest.mark.parametrize("garbage", ["missing", None, "x", "-1", "99.0000", 7, [], {}])
+    def test_maint_and_required_margin_percent_are_never_read(
+        name: str, symbol: str, garbage: Any
+    ) -&gt; None:
+        venue = ContractVenue.COIN_M if name == DAPI else ContractVenue.USD_M
+        reference = parse_instrument_risk(venue, answer_of(row(name, symbol)), AS_OF)
+        changed = row(name, symbol)
+        for key in IGNORED_KEYS:
+            if garbage == "missing":
+                del changed[key]
+            else:
+                changed[key] = garbage
+&gt;       parsed = parse_instrument_risk(venue, answer_of(changed), AS_OF)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.COIN_M: 'COIN_M'&gt;
+body = {'timezone': 'UTC', 'symbols': [{'symbol': 'BTCUSD_PERP', 'pair': 'BTCUSD', 'contractType': 'PERPETUAL', 'deliveryDate': 4133404800000, ...}]}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_the_parser_names_no_ignored_field_and_the_model_has_none" time="0.007"><failure message="AssertionError: assert not ['maintMarginPercent']">def test_the_parser_names_no_ignored_field_and_the_model_has_none() -&gt; None:
+        tree = ast.parse(Path(inspect.getfile(parser_module)).read_text(encoding="utf-8"))
+        strings = _code_strings(tree)
+        assert "symbols" in strings  # the scan sees the code's strings
+&gt;       assert not [text for text in strings if any(key in text for key in IGNORED_KEYS)]
+E       AssertionError: assert not ['maintMarginPercent']
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:325: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid[dec_01JA0000000000000000000000-ARMING-False]",
+   "kind": "failed",
+   "fingerprint": "03ade3611951550022f71a3ad890e3e360b94224703277a25f047ebaa19261d6",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = authority_ref_valid('dec_01JA0000000000000000000000', <AuthorityKind.ARMING: 'ARMING'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid[dec_01JA0000000000000000000000-LAB_ASSUMED_ARMED-False]",
+   "kind": "failed",
+   "fingerprint": "9c8bdc8539b5711fc2926c429423e079b54a0ba3571c0e16ddf8730e88184ba7",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = authority_ref_valid('dec_01JA0000000000000000000000', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_authority_ref_valid[arm_01JB0000000000000000000000-PLAN-False]",
+   "kind": "failed",
+   "fingerprint": "8db599ac6de3e17098cec11ff75f505b807cb73326b4ddad9aede50373427be3",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = authority_ref_valid('arm_01JB0000000000000000000000', <AuthorityKind.PLAN: 'PLAN'>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

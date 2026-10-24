@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="1.643" timestamp="2026-10-24T09:18:19.771701+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_inputs" name="test_a_side_reaching_past_the_band_is_complete_without_being_whole" time="0.002"><failure message="AssertionError: assert (Decimal('1'), Decimal('0')) == (Decimal('1'), Decimal('1'))&#10;  &#10;  At index 1 diff: Decimal('0') != Decimal('1')&#10;  &#10;  Full diff:&#10;    (&#10;        Decimal('1'),&#10;  -     Decimal('1'),&#10;  ?              ^&#10;  +     Decimal('0'),&#10;  ?              ^&#10;    )">def test_a_side_reaching_past_the_band_is_complete_without_being_whole() -&gt; None:
+        sample = depth_sample(
+            "BTCUSDT",
+            NOW_UTC_NS,
+            [(Decimal(100), Decimal(1)), (Decimal("99.4"), Decimal(2))],
+            [(Decimal(101), Decimal(1)), (Decimal("101.6"), Decimal(3))],
+            bids_whole=False,
+            asks_whole=False,
+            band_fraction=DEPTH_BAND_FRACTION,
+            contract_size=None,
+            contract_value=None,
+        )
+        assert sample is not None
+&gt;       assert (sample.bid_quantity, sample.ask_quantity) == (Decimal(1), Decimal(1))
+E       AssertionError: assert (Decimal('1'), Decimal('0')) == (Decimal('1'), Decimal('1'))
+E         
+E         At index 1 diff: Decimal('0') != Decimal('1')
+E         
+E         Full diff:
+E           (
+E               Decimal('1'),
+E         -     Decimal('1'),
+E         ?              ^
+E         +     Decimal('0'),
+E         ?              ^
+E           )
+
+tests/unit/risk/test_inputs.py:810: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusdt_l100.json-BTCUSDT-None-False]" time="0.004" /><testcase classname="tests.unit.risk.test_inputs" name="test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_naverusdt_thin_l1000.json-NAVERUSDT-None-True]" time="0.004"><failure message="assert (Fraction(4397, 100), Fraction(2113, 50)) == (Fraction(1887, 50), Fraction(105, 2))&#10;  &#10;  At index 0 diff: Fraction(4397, 100) != Fraction(1887, 50)&#10;  &#10;  Full diff:&#10;    (&#10;  -     Fraction(1887, 50),&#10;  ?              ^^^   ^&#10;  +     Fraction(4397, 100),&#10;  ?              ^^^   ^^&#10;  -     Fraction(105, 2),&#10;  ?                ----&#10;  +     Fraction(2113, 50),&#10;  ?              + +++++&#10;    )">name = 'depth_naverusdt_thin_l1000.json', symbol = 'NAVERUSDT', size = None
+whole = True
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -&gt; None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+            sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+                contract_value=None,
+            )
+        assert sample is not None
+        bid_qty, ask_qty, bid_notional, ask_notional = _band_oracle(
+            bids, asks, DEPTH_BAND_FRACTION, size
+        )
+&gt;       assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)
+E       assert (Fraction(4397, 100), Fraction(2113, 50)) == (Fraction(1887, 50), Fraction(105, 2))
+E         
+E         At index 0 diff: Fraction(4397, 100) != Fraction(1887, 50)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(1887, 50),
+E         ?              ^^^   ^
+E         +     Fraction(4397, 100),
+E         ?              ^^^   ^^
+E         -     Fraction(105, 2),
+E         ?                ----
+E         +     Fraction(2113, 50),
+E         ?              + +++++
+E           )
+
+tests/unit/risk/test_inputs.py:765: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False]" time="0.001" /></testsuite></testsuites>

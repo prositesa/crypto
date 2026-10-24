@@ -135,12 +135,12 @@ def audit():
         proof, xml, req, origin = child(item, expected, item["mutant_sha256"])
         assert origin is None
         base = result["baselines"][item["baseline"]]
-        assert proof["collected_nodeids"] == base["proof"]["collected_nodeids"]
+        same_collection = sorted(proof["collected_nodeids"]) == sorted(base["proof"]["collected_nodeids"])
         assert proof["effective_test_settings"] == base["proof"]["effective_test_settings"] and proof["profile"] == base["proof"]["profile"]
         assert sorted(req["targets"]) == sorted(row["tests"]) == sorted(baselines[item["baseline"]]["selectors"])
         failures = proof["failures"]
         causal = [f for f in failures if f["when"] == "call" and f["actual_assertion"] and any(match(f["nodeid"], primary) for primary in row["primary_nodes"])]
-        strict = item["exit"] == 1 and bool(causal) and all(f["when"] == "call" and f["actual_assertion"] for f in failures)
+        strict = same_collection and item["exit"] == 1 and bool(causal) and all(f["when"] == "call" and f["actual_assertion"] for f in failures)
         markers = row["expected_assertion"]["any_message_contains"]
         strict = strict and (not markers or any(marker in f["longrepr"] for marker in markers for f in causal))
         strict = strict and not any(token in f["longrepr"] for f in failures for token in ("ModuleNotFoundError", "ImportError:", "SyntaxError:", "INTERNALERROR", "Error collecting"))
@@ -150,7 +150,7 @@ def audit():
         assert recovery["original_sha256"] == item["base_sha256"] and recovery["mutant_sha256"] == item["mutant_sha256"]
         assert recovery["restored"] and recovery["whole_inventory_restored"] and item["byte_exact_restored"] and item["whole_private_inventory_restored"]
         assert sha(pinned(RUN / recovery["backup"])) == item["base_sha256"]
-        rows.append({"id": item["id"], "status": item["status"], "pid": item["pid"], "baseline": item["baseline"], "path": item["path"], "target_kind": row["target_kind"], "mutant_sha256": item["mutant_sha256"], "strict_primary_call_valid": bool(strict), "causal_primary_failures": causal, "all_failures": failures, "xml": xml, "per_row_original_and_whole_private_restore": True, "raw_classification_unchanged": True})
+        rows.append({"id": item["id"], "status": item["status"], "pid": item["pid"], "baseline": item["baseline"], "path": item["path"], "target_kind": row["target_kind"], "mutant_sha256": item["mutant_sha256"], "same_collection": same_collection, "collection_difference": {"baseline_only": sorted(set(base["proof"]["collected_nodeids"]) - set(proof["collected_nodeids"])), "mutant_only": sorted(set(proof["collected_nodeids"]) - set(base["proof"]["collected_nodeids"]))}, "strict_primary_call_valid": bool(strict), "causal_primary_failures": causal, "all_failures": failures, "xml": xml, "per_row_original_and_whole_private_restore": True, "raw_classification_unchanged": True})
     assert len(process_keys) == len(set(process_keys)), "PID repeated within the same native run"
     by_id = {row["id"]: row for row in rows}
     aliases = []

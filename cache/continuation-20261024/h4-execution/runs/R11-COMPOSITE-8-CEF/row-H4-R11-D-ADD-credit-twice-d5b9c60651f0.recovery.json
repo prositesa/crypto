@@ -1,0 +1,38 @@
+{
+  "bundle_sha256": "311d8562b8af8a854fa23138c5d224611a7aa0cc8ce32ba491df1b335c8e4cfc",
+  "complete_payload_sha256": "cb0aa75cf8c36c9a2c79aea06c6798db621548ce636eb1d6dde75a425c6fe00b",
+  "id": "H4-R11-D-ADD-credit-twice",
+  "restored": true,
+  "schema": "h4-composite-journal-v1",
+  "target_restores": [
+    {
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "byte_exact_restored": true,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "restored_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    {
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "byte_exact_restored": true,
+      "path": "src/trader_domain/risk_verify.py",
+      "restored_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    }
+  ],
+  "targets": [
+    {
+      "backup": "backups/0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8.bin",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "07e1275bacd7bb30d1c272a27b5548eb0677f986c004dc1c38906ae23fc20243",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "target_kind": "python_module"
+    },
+    {
+      "backup": "backups/b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309.bin",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "d86a298d1d62836e40b301abf7a51cdd6af1be2d1fd070d36f5e67807a0314fe",
+      "path": "src/trader_domain/risk_verify.py",
+      "target_kind": "python_module"
+    }
+  ],
+  "whole_inventory_restored": true
+}

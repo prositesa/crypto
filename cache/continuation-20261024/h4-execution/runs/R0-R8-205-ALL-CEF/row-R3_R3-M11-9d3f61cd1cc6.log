@@ -1,0 +1,123 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band _____
+
+    def test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band() -> None:
+        body = decoded("depth_btcusdt_l100.json")
+        sample = depth_sample(
+            "BTCUSDT",
+            NOW_UTC_NS,
+            levels(body["bids"]),
+            levels(body["asks"]),
+            bids_whole=False,
+            asks_whole=False,
+            band_fraction=DEPTH_BAND_FRACTION,
+            contract_size=None,
+            contract_value=None,
+        )
+        assert sample is not None
+>       assert not sample.bid_complete
+E       AssertionError: assert not True
+E        +  where True = DepthSample(symbol='BTCUSDT', best_bid=Decimal('82763.80'), best_ask=Decimal('82763.90'), band_fraction=Decimal('0.005'), bid_quantity=Decimal('40.827'), ask_quantity=Decimal('26.728'), bid_notional=Decimal('3378773.03200'), ask_notional=Decimal('2212284.90030'), bid_complete=True, ask_complete=False, as_of_utc_ns=1791619201000000000).bid_complete
+
+tests/unit/risk/test_inputs.py:792: AssertionError
+_ test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusdt_l100.json-BTCUSDT-None-False] _
+
+name = 'depth_btcusdt_l100.json', symbol = 'BTCUSDT', size = None, whole = False
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -> None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+            sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+                contract_value=None,
+            )
+        assert sample is not None
+        bid_qty, ask_qty, bid_notional, ask_notional = _band_oracle(
+            bids, asks, DEPTH_BAND_FRACTION, size
+        )
+        assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)
+        assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (
+            bid_notional,
+            ask_notional,
+        )
+        assert (sample.best_bid, sample.best_ask) == (bids[0][0], asks[0][0])
+        reaches_edge_bid = Fraction(bids[-1][0]) < (
+            (Fraction(bids[0][0]) + Fraction(asks[0][0])) / 2 * (1 - Fraction(DEPTH_BAND_FRACTION))
+        )
+>       assert sample.bid_complete is (whole or reaches_edge_bid)
+E       AssertionError: assert True is ((False or False))
+E        +  where True = DepthSample(symbol='BTCUSDT', best_bid=Decimal('82763.80'), best_ask=Decimal('82763.90'), band_fraction=Decimal('0.005'), bid_quantity=Decimal('40.827'), ask_quantity=Decimal('26.728'), bid_notional=Decimal('3378773.03200'), ask_notional=Decimal('2212284.90030'), bid_complete=True, ask_complete=False, as_of_utc_ns=1791619201000000000).bid_complete
+
+tests/unit/risk/test_inputs.py:774: AssertionError
+_ test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False] _
+
+name = 'depth_btcusd_perp_l5.json', symbol = 'BTCUSD_PERP'
+size = Decimal('100'), whole = False
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -> None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+            sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+                contract_value=None,
+            )
+        assert sample is not None
+        bid_qty, ask_qty, bid_notional, ask_notional = _band_oracle(
+            bids, asks, DEPTH_BAND_FRACTION, size
+        )
+        assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)
+        assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (
+            bid_notional,
+            ask_notional,
+        )
+        assert (sample.best_bid, sample.best_ask) == (bids[0][0], asks[0][0])
+        reaches_edge_bid = Fraction(bids[-1][0]) < (
+            (Fraction(bids[0][0]) + Fraction(asks[0][0])) / 2 * (1 - Fraction(DEPTH_BAND_FRACTION))
+        )
+>       assert sample.bid_complete is (whole or reaches_edge_bid)
+E       AssertionError: assert True is ((False or False))
+E        +  where True = DepthSample(symbol='BTCUSD_PERP', best_bid=Decimal('82714.3'), best_ask=Decimal('82714.4'), band_fraction=Decimal('0.005'), bid_quantity=Decimal('3738'), ask_quantity=Decimal('412'), bid_notional=Decimal('373800'), ask_notional=Decimal('41200'), bid_complete=True, ask_complete=False, as_of_utc_ns=1791619201000000000).bid_complete
+
+tests/unit/risk/test_inputs.py:774: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band
+FAILED tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusdt_l100.json-BTCUSDT-None-False]
+FAILED tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False]
+3 failed, 1 passed in 1.71s

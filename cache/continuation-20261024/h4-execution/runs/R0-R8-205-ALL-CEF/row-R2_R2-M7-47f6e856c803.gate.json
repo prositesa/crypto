@@ -1,0 +1,52 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book",
+   "kind": "failed",
+   "fingerprint": "384fe669ab50fafa6a4def5b0ac90930d27c1c7e2cb470c09aa0ce0b674289ef",
+   "lines": [
+    "E       AssertionError: assert frozenset({<CodeKind.I: 'I'>}) == frozenset({<CodeKind.R: 'R'>})",
+    "E",
+    "E         Extra items in the left set:",
+    "E         <CodeKind.I: 'I'>",
+    "E         Extra items in the right set:",
+    "E         <CodeKind.R: 'R'>",
+    "E",
+    "E         Full diff:",
+    "E           frozenset({",
+    "E         -     <CodeKind.R: 'R'>,",
+    "E         ?               ^   ^",
+    "E         +     <CodeKind.I: 'I'>,",
+    "E         ?               ^   ^",
+    "E           })"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER]",
+   "kind": "failed",
+   "fingerprint": "42d2b2048bf3ca894c1e1ad9116802464b71edd999a93b0ed2c7b6c3595426b6",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict",
+    "E         Value error, APPROVED carries a code that only rejects [type=value_error, input_value={'intent_id': 'ti_J02WC31...eservation_id': 'rsv-1'}, input_type=dict]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE]",
+   "kind": "failed",
+   "fingerprint": "05459b0dd3856fd249cf4df980a05b39818b97150c34582d89d296a8764a2577",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict",
+    "E         Value error, a rejection names a code that rejects in its book [type=value_error, input_value={'intent_id': 'ti_J02WC31... 'reservation_id': None}, input_type=dict]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="9" time="0.828" timestamp="2026-10-24T09:16:52.236660+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_reason_codes" name="test_c9_only_kelly_no_edge_depends_on_the_book" time="0.002"><failure message="AssertionError: assert frozenset({&lt;CodeKind.I: 'I'&gt;}) == frozenset({&lt;CodeKind.R: 'R'&gt;})&#10;  &#10;  Extra items in the left set:&#10;  &lt;CodeKind.I: 'I'&gt;&#10;  Extra items in the right set:&#10;  &lt;CodeKind.R: 'R'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;  -     &lt;CodeKind.R: 'R'&gt;,&#10;  ?               ^   ^&#10;  +     &lt;CodeKind.I: 'I'&gt;,&#10;  ?               ^   ^&#10;    })">def test_c9_only_kelly_no_edge_depends_on_the_book() -&gt; None:
+&gt;       assert code_kind(RiskCode.KELLY_NO_EDGE, live=True) == REJECT
+E       AssertionError: assert frozenset({&lt;CodeKind.I: 'I'&gt;}) == frozenset({&lt;CodeKind.R: 'R'&gt;})
+E         
+E         Extra items in the left set:
+E         &lt;CodeKind.I: 'I'&gt;
+E         Extra items in the right set:
+E         &lt;CodeKind.R: 'R'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E         -     &lt;CodeKind.R: 'R'&gt;,
+E         ?               ^   ^
+E         +     &lt;CodeKind.I: 'I'&gt;,
+E         ?               ^   ^
+E           })
+
+tests/unit/risk/test_reason_codes.py:329: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[approved entry]" time="0.003" /><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[clipped entry]" time="0.002" /><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[rejected entry]" time="0.002" /><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[approved reduction]" time="0.002" /><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[rejected reduction]" time="0.002" /><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict&#10;  Value error, APPROVED carries a code that only rejects [type=value_error, input_value={'intent_id': 'ti_J02WC31...eservation_id': 'rsv-1'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">case = 'probe size without an edge in PAPER'
+
+    @pytest.mark.parametrize("case", list(VALID_VERDICTS))
+    def test_a_consistent_verdict_is_accepted_and_reads_back(case: str) -&gt; None:
+&gt;       verdict = make_verdict(**VALID_VERDICTS[case])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_records.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overrides = {'reason_codes': (&lt;RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'&gt;,)}
+
+    def make_verdict(**overrides: Any) -&gt; RiskVerdict:
+        """``verdict_fields`` validated as a ``RiskVerdict``."""
+&gt;       return RiskVerdict(**verdict_fields(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict
+E         Value error, APPROVED carries a code that only rejects [type=value_error, input_value={'intent_id': 'ti_J02WC31...eservation_id': 'rsv-1'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/support.py:212: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict&#10;  Value error, a rejection names a code that rejects in its book [type=value_error, input_value={'intent_id': 'ti_J02WC31... 'reservation_id': None}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">case = 'no edge rejects in LIVE'
+
+    @pytest.mark.parametrize("case", list(VALID_VERDICTS))
+    def test_a_consistent_verdict_is_accepted_and_reads_back(case: str) -&gt; None:
+&gt;       verdict = make_verdict(**VALID_VERDICTS[case])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_records.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overrides = {'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, ...}
+
+    def make_verdict(**overrides: Any) -&gt; RiskVerdict:
+        """``verdict_fields`` validated as a ``RiskVerdict``."""
+&gt;       return RiskVerdict(**verdict_fields(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict
+E         Value error, a rejection names a code that rejects in its book [type=value_error, input_value={'intent_id': 'ti_J02WC31... 'reservation_id': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/support.py:212: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_consistent_verdict_is_accepted_and_reads_back[a dry run]" time="0.002" /></testsuite></testsuites>

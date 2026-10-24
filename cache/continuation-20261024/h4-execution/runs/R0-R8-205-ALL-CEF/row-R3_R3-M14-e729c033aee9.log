@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_a_dry_run_a_rejection_never_carry_an_approval ______________
+
+    def test_a_dry_run_a_rejection_never_carry_an_approval() -> None:
+        dry = make_verdict(dry_run=True, reservation_id=None)
+>       assert GateAnswer(verdict=dry, approval=None).approval is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E         Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/test_inputs.py:1216: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval
+1 failed in 2.01s

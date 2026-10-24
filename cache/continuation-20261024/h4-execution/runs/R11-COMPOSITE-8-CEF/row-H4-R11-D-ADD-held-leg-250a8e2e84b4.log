@@ -1,0 +1,173 @@
+..............FFF                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg] ______
+
+draw = FenceDraw(book=<RiskBook.PAPER: 'PAPER'>, entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>...leverage_cap=50, fast=False, reservation=None, held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132))
+term = 'G6', code = <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -> None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+>       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='e09d6f9479d4d882f2503055e2dc8612b5a9a581af41983c3432ebf0809ba01e'), protection_approval=None)
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_inside_the_guard_fence(answer: GateAnswer, case: _Case) -> None:
+        """AMENDMENT 8 section 3 over one approval and the snapshot it cites, in Fraction."""
+        p, s = _assert_the_form(answer, case)
+        approval = answer.approval
+        assert approval is not None
+        terms = _fence_terms(
+            case,
+            quantity=Fraction(approval.quantity),
+            leverage=approval.target_leverage,
+            entry=p,
+            stop=s,
+        )
+>       assert all(terms.values()), terms
+E       AssertionError: {'G6': False, 'G7': True, 'G15': True, 'G9g': True, ...}
+E       assert False
+E        +  where False = all(dict_values([False, True, True, True, True, True, True, True, True]))
+E        +    where dict_values([False, True, True, True, True, True, True, True, True]) = <built-in method values of dict object at 0x73971642efc0>()
+E        +      where <built-in method values of dict object at 0x73971642efc0> = {'G6': False, 'G7': True, 'G15': True, 'G9g': True, 'G8': True, 'G9': True, 'G10': True, 'G16': True, 'G16p': True}.values
+
+tests/unit/risk/test_engine_limit_properties.py:1393: AssertionError
+__ test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment] ___
+
+draw = FenceDraw(book=<RiskBook.LIVE: 'LIVE'>, entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, ...leverage_cap=50, fast=False, reservation=None, held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132))
+term = 'G9', code = <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -> None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+>       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_EAJ2QQY8NVQKXA1KP3V5EK52DB', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...1139966'), approval_hash='ae73a9997daf7809cbcc70944b923ab2be441b48fde20d8ce8780f61ece44b1f'), protection_approval=None)
+case = (TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9...urce.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_inside_the_guard_fence(answer: GateAnswer, case: _Case) -> None:
+        """AMENDMENT 8 section 3 over one approval and the snapshot it cites, in Fraction."""
+        p, s = _assert_the_form(answer, case)
+        approval = answer.approval
+        assert approval is not None
+        terms = _fence_terms(
+            case,
+            quantity=Fraction(approval.quantity),
+            leverage=approval.target_leverage,
+            entry=p,
+            stop=s,
+        )
+>       assert all(terms.values()), terms
+E       AssertionError: {'G6': True, 'G7': True, 'G15': True, 'G9g': True, ...}
+E       assert False
+E        +  where False = all(dict_values([True, True, True, True, True, False, True, True, True]))
+E        +    where dict_values([True, True, True, True, True, False, True, True, True]) = <built-in method values of dict object at 0x7397162f6480>()
+E        +      where <built-in method values of dict object at 0x7397162f6480> = {'G6': True, 'G7': True, 'G15': True, 'G9g': True, 'G8': True, 'G9': False, 'G10': True, 'G16': True, 'G16p': True}.values
+
+tests/unit/risk/test_engine_limit_properties.py:1393: AssertionError
+______________ test_p9_every_approval_lies_inside_the_guard_fence ______________
+
+    @given(draw=fence_draws())
+>   @example(draw=_P9_QUIET)
+                   ^^^
+
+tests/unit/risk/test_engine_limit_properties.py:1662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+tests/unit/risk/test_engine_limit_properties.py:1692: in test_p9_every_approval_lies_inside_the_guard_fence
+    _assert_inside_the_guard_fence(answer, case)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='e09d6f9479d4d882f2503055e2dc8612b5a9a581af41983c3432ebf0809ba01e'), protection_approval=None)
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_inside_the_guard_fence(answer: GateAnswer, case: _Case) -> None:
+        """AMENDMENT 8 section 3 over one approval and the snapshot it cites, in Fraction."""
+        p, s = _assert_the_form(answer, case)
+        approval = answer.approval
+        assert approval is not None
+        terms = _fence_terms(
+            case,
+            quantity=Fraction(approval.quantity),
+            leverage=approval.target_leverage,
+            entry=p,
+            stop=s,
+        )
+>       assert all(terms.values()), terms
+E       AssertionError: {'G6': False, 'G7': True, 'G15': True, 'G9g': True, ...}
+E       assert False
+E        +  where False = all(dict_values([False, True, True, True, True, True, True, True, True]))
+E        +    where dict_values([False, True, True, True, True, True, True, True, True]) = <built-in method values of dict object at 0x739716946d80>()
+E        +      where <built-in method values of dict object at 0x739716946d80> = {'G6': False, 'G7': True, 'G15': True, 'G9g': True, 'G8': True, 'G9': True, 'G10': True, 'G16': True, 'G16p': True}.values
+E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(
+E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,
+E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,
+E             side=<PositionDirection.LONG: 'LONG'>,
+E             price=Decimal('100'),
+E             offset_bp=0,
+E             stop=Decimal('0.01'),
+E             notional=Decimal('0.09'),
+E             predicted_rate=Decimal('0'),
+E             last_rate=Decimal('0')),
+E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),
+E             leverage=50,
+E             buffer=Decimal('3'),
+E             open_positions=10,
+E             fee=Decimal('0.0006'),
+E             slippage=Decimal('0.002'),
+E             m_min=Decimal('0.005'),
+E             gap_budget_on=True,
+E             max_slippage_bps=Decimal('20')),
+E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),
+E             daily=Decimal('0.2'),
+E             day_used=0,
+E             drawdown=Decimal('0.25'),
+E             peak_used=0,
+E             reference=50,
+E             fast=Decimal('0.1'),
+E             fast_used=0,
+E             step=Decimal('0.001'),
+E             pending=(),
+E             canary=None),
+E            fence_margin=Decimal('0.02'),
+E            m_eff_over_floor=Decimal('0'),
+E            guard_l_max=50,
+E            leverage_cap=50,
+E            fast=False,
+E            reservation=None,
+E            held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132)),
+E       )
+
+tests/unit/risk/test_engine_limit_properties.py:1393: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg]
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence
+3 failed, 14 passed in 11.46s

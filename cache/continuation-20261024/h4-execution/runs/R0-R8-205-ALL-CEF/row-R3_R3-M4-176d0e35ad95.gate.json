@@ -1,0 +1,40 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden",
+   "kind": "failed",
+   "fingerprint": "a3415699b064711887cd09fcbe838dbf621ba4503430c7e79615e8739d24caea",
+   "lines": [
+    "E       AssertionError: assert (Decimal('0.001'), Decimal('0.001'), Decimal('1000')) == (Decimal('0.001'), Decimal('0.001'), Decimal('120'))",
+    "E",
+    "E         At index 2 diff: Decimal('1000') != Decimal('120')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               Decimal('0.001'),",
+    "E               Decimal('0.001'),",
+    "E         -     Decimal('120'),",
+    "E         ?               ^",
+    "E         +     Decimal('1000'),",
+    "E         ?               ^^",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size",
+   "kind": "failed",
+   "fingerprint": "ef73aab4f61858661a4906cf5875f2d54ac2943e1ea2f77f5a3f0522cb2df696",
+   "lines": [
+    "E       AssertionError: assert Decimal('1000') == Decimal('120')",
+    "E        +  where Decimal('1000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decim",
+    "E        +  and   Decimal('120') = Decimal(120)"
+   ]
+  }
+ ],
+ "skips": {}
+}

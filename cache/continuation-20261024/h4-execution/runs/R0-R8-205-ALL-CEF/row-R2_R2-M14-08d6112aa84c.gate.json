@@ -1,0 +1,35 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_money_field_is_refused[82760.0]",
+   "kind": "failed",
+   "fingerprint": "f1c8efb3bb63489b1099b84c6decf07b3cdb833caba2ee36ba2416cdb0afbbfe",
+   "lines": [
+    "E       Failed: DID NOT RAISE IntentSchemaError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_money_field_is_refused[8.276E4]",
+   "kind": "failed",
+   "fingerprint": "f1c8efb3bb63489b1099b84c6decf07b3cdb833caba2ee36ba2416cdb0afbbfe",
+   "lines": [
+    "E       Failed: DID NOT RAISE IntentSchemaError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_nested_money_field_is_refused",
+   "kind": "failed",
+   "fingerprint": "f1c8efb3bb63489b1099b84c6decf07b3cdb833caba2ee36ba2416cdb0afbbfe",
+   "lines": [
+    "E       Failed: DID NOT RAISE IntentSchemaError"
+   ]
+  }
+ ],
+ "skips": {}
+}

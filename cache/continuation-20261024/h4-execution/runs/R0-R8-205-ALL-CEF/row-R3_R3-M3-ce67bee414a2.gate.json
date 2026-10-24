@@ -1,0 +1,75 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as a bool]",
+   "kind": "failed",
+   "fingerprint": "d48c31a99e2f446772f0694e872d99d18d85c830f3bd15a70c7868e143176c5d",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, quantity_unit=<QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'),"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as text]",
+   "kind": "failed",
+   "fingerprint": "d48c31a99e2f446772f0694e872d99d18d85c830f3bd15a70c7868e143176c5d",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, quantity_unit=<QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'),"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size with a fraction]",
+   "kind": "failed",
+   "fingerprint": "d48c31a99e2f446772f0694e872d99d18d85c830f3bd15a70c7868e143176c5d",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, quantity_unit=<QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'),"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[negative contract size]",
+   "kind": "failed",
+   "fingerprint": "d48c31a99e2f446772f0694e872d99d18d85c830f3bd15a70c7868e143176c5d",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, quantity_unit=<QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'),"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no contract size]",
+   "kind": "failed",
+   "fingerprint": "d48c31a99e2f446772f0694e872d99d18d85c830f3bd15a70c7868e143176c5d",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, quantity_unit=<QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'),"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[zero contract size]",
+   "kind": "failed",
+   "fingerprint": "d48c31a99e2f446772f0694e872d99d18d85c830f3bd15a70c7868e143176c5d",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, quantity_unit=<QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'),"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+   "kind": "failed",
+   "fingerprint": "f8e9a1b4634107ca56a29a66fec59fd86af770877d6ce09823fe0290cf574833",
+   "lines": [
+    "E       AssertionError: assert Decimal('100') == Decimal('10')",
+    "E        +  where Decimal('100') = InstrumentRiskSpec(symbol='ETHUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, quantity_unit=<QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='ETH', quote_asset='USD', margin_asset='ETH', contract_size=Decimal('100'), contract_value=None, tick=Decimal('0.01'), step=Decimal('1'), min_qt",
+    "E        +  and   Decimal('10') = Decimal(10)"
+   ]
+  }
+ ],
+ "skips": {}
+}

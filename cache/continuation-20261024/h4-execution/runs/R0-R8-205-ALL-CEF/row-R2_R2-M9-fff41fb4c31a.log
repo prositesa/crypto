@@ -1,0 +1,14 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_removed_or_reordered_record_breaks_the_chain ______________
+
+    def test_a_removed_or_reordered_record_breaks_the_chain() -> None:
+        chain = _chain()
+>       with pytest.raises(RecordIntegrityError, match="record 1 does not link"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_records.py:240: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_records.py::test_a_removed_or_reordered_record_breaks_the_chain
+1 failed in 0.69s

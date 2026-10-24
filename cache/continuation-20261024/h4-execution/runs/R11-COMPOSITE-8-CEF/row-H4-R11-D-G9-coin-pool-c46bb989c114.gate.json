@@ -1,0 +1,71 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 15
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-long-coin-pool]",
+   "kind": "failed",
+   "fingerprint": "02a299290819cfc28d3f54890d527f0ccd212c0df5139599b1171e93831e2c9c",
+   "lines": [
+    "E       AssertionError: assert None is <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E        +  where None = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('9'), approved_notional_usd=Decimal('900.00000000'), approved_notional_fr",
+    "E        +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('9'), approved_notional_usd=Decimal('900.00000000'), approved_notional_fractio"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+   "kind": "failed",
+   "fingerprint": "d21cacdd999285558256c81587442f0f81831750a84585b68cf4861ca66db7fc",
+   "lines": [
+    "E       AssertionError: {'G6': True, 'G7': True, 'G15': True, 'G9g': True, ...}",
+    "E       assert False",
+    "E        +  where False = all(dict_values([True, True, True, True, True, False, True, True, True]))",
+    "E        +    where dict_values([True, True, True, True, True, False, True, True, True]) = <built-in method values of dict object at 0x?>()",
+    "E        +      where <built-in method values of dict object at 0x?> = {'G6': True, 'G7': True, 'G15': True, 'G9g': True, 'G8': True, 'G9': False, 'G10': True, 'G16': True, 'G16p': True}.values",
+    "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+    "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+    "E            entry=EntryDraw(family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>,",
+    "E             side=<PositionDirection.LONG: 'LONG'>,",
+    "E             price=Decimal('100'),",
+    "E             offset_bp=0,",
+    "E             stop=Decimal('0.01'),",
+    "E             notional=Decimal('0.09'),",
+    "E             predicted_rate=Decimal('0'),",
+    "E             last_rate=Decimal('0')),",
+    "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+    "E             leverage=50,",
+    "E             buffer=Decimal('3'),",
+    "E             open_positions=10,",
+    "E             fee=Decimal('0.0006'),",
+    "E             slippage=Decimal('0.002'),",
+    "E             m_min=Decimal('0.005'),",
+    "E             gap_budget_on=True,",
+    "E             max_slippage_bps=Decimal('20')),",
+    "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+    "E             daily=Decimal('0.002'),",
+    "E             day_used=0,",
+    "E             drawdown=Decimal('0.25'),",
+    "E             peak_used=0,",
+    "E             reference=50,",
+    "E             fast=Decimal('0.1'),",
+    "E             fast_used=0,",
+    "E             step=Decimal('0.1'),",
+    "E             pending=(),",
+    "E             canary=None),",
+    "E            fence_margin=Decimal('0.02'),",
+    "E            m_eff_over_floor=Decimal('0'),",
+    "E            guard_l_max=50,",
+    "E            leverage_cap=50,",
+    "E            fast=False,",
+    "E            reservation=None,",
+    "E            held=None),",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

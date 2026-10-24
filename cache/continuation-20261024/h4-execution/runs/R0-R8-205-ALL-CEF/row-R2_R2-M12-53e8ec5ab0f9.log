@@ -1,0 +1,88 @@
+...FFF.....                                                              [100%]
+=================================== FAILURES ===================================
+____ test_authority_ref_valid[dec_01JA0000000000000000000000-ARMING-False] _____
+
+ref = 'dec_01JA0000000000000000000000', kind = <AuthorityKind.ARMING: 'ARMING'>
+valid = False
+
+    @pytest.mark.parametrize(
+        ("ref", "kind", "valid"),
+        [
+            (DECISION_ID, AuthorityKind.PLAN, True),
+            (ARMING_ID, AuthorityKind.ARMING, True),
+            (ARMING_ID, AuthorityKind.LAB_ASSUMED_ARMED, True),
+            (DECISION_ID, AuthorityKind.ARMING, False),
+            (DECISION_ID, AuthorityKind.LAB_ASSUMED_ARMED, False),
+            (ARMING_ID, AuthorityKind.PLAN, False),
+            (None, AuthorityKind.PLAN, False),
+            (DECISION_ID, None, False),
+            ("dec_01JA000000000000000000000", AuthorityKind.PLAN, False),
+            ("dec_01JA00000000000000000000O0", AuthorityKind.PLAN, False),
+            (OPPORTUNITY_ID, AuthorityKind.PLAN, False),
+        ],
+    )
+    def test_authority_ref_valid(ref: str | None, kind: AuthorityKind | None, valid: bool) -> None:
+>       assert authority_ref_valid(ref, kind) is valid
+E       AssertionError: assert True is False
+E        +  where True = authority_ref_valid('dec_01JA0000000000000000000000', <AuthorityKind.ARMING: 'ARMING'>)
+
+tests/unit/risk/test_intent_schema.py:407: AssertionError
+_ test_authority_ref_valid[dec_01JA0000000000000000000000-LAB_ASSUMED_ARMED-False] _
+
+ref = 'dec_01JA0000000000000000000000'
+kind = <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>, valid = False
+
+    @pytest.mark.parametrize(
+        ("ref", "kind", "valid"),
+        [
+            (DECISION_ID, AuthorityKind.PLAN, True),
+            (ARMING_ID, AuthorityKind.ARMING, True),
+            (ARMING_ID, AuthorityKind.LAB_ASSUMED_ARMED, True),
+            (DECISION_ID, AuthorityKind.ARMING, False),
+            (DECISION_ID, AuthorityKind.LAB_ASSUMED_ARMED, False),
+            (ARMING_ID, AuthorityKind.PLAN, False),
+            (None, AuthorityKind.PLAN, False),
+            (DECISION_ID, None, False),
+            ("dec_01JA000000000000000000000", AuthorityKind.PLAN, False),
+            ("dec_01JA00000000000000000000O0", AuthorityKind.PLAN, False),
+            (OPPORTUNITY_ID, AuthorityKind.PLAN, False),
+        ],
+    )
+    def test_authority_ref_valid(ref: str | None, kind: AuthorityKind | None, valid: bool) -> None:
+>       assert authority_ref_valid(ref, kind) is valid
+E       AssertionError: assert True is False
+E        +  where True = authority_ref_valid('dec_01JA0000000000000000000000', <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)
+
+tests/unit/risk/test_intent_schema.py:407: AssertionError
+_____ test_authority_ref_valid[arm_01JB0000000000000000000000-PLAN-False] ______
+
+ref = 'arm_01JB0000000000000000000000', kind = <AuthorityKind.PLAN: 'PLAN'>
+valid = False
+
+    @pytest.mark.parametrize(
+        ("ref", "kind", "valid"),
+        [
+            (DECISION_ID, AuthorityKind.PLAN, True),
+            (ARMING_ID, AuthorityKind.ARMING, True),
+            (ARMING_ID, AuthorityKind.LAB_ASSUMED_ARMED, True),
+            (DECISION_ID, AuthorityKind.ARMING, False),
+            (DECISION_ID, AuthorityKind.LAB_ASSUMED_ARMED, False),
+            (ARMING_ID, AuthorityKind.PLAN, False),
+            (None, AuthorityKind.PLAN, False),
+            (DECISION_ID, None, False),
+            ("dec_01JA000000000000000000000", AuthorityKind.PLAN, False),
+            ("dec_01JA00000000000000000000O0", AuthorityKind.PLAN, False),
+            (OPPORTUNITY_ID, AuthorityKind.PLAN, False),
+        ],
+    )
+    def test_authority_ref_valid(ref: str | None, kind: AuthorityKind | None, valid: bool) -> None:
+>       assert authority_ref_valid(ref, kind) is valid
+E       AssertionError: assert True is False
+E        +  where True = authority_ref_valid('arm_01JB0000000000000000000000', <AuthorityKind.PLAN: 'PLAN'>)
+
+tests/unit/risk/test_intent_schema.py:407: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_intent_schema.py::test_authority_ref_valid[dec_01JA0000000000000000000000-ARMING-False]
+FAILED tests/unit/risk/test_intent_schema.py::test_authority_ref_valid[dec_01JA0000000000000000000000-LAB_ASSUMED_ARMED-False]
+FAILED tests/unit/risk/test_intent_schema.py::test_authority_ref_valid[arm_01JB0000000000000000000000-PLAN-False]
+3 failed, 8 passed in 0.87s

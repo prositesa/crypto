@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+   "kind": "failed",
+   "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+   "lines": [
+    "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+   ]
+  },
+  {
+   "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time",
+   "kind": "failed",
+   "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+   "lines": [
+    "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+   ]
+  }
+ ],
+ "skips": {}
+}

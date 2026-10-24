@@ -1,0 +1,73 @@
+F.....FF.                                                                [100%]
+=================================== FAILURES ===================================
+________________ test_c9_only_kelly_no_edge_depends_on_the_book ________________
+
+    def test_c9_only_kelly_no_edge_depends_on_the_book() -> None:
+>       assert code_kind(RiskCode.KELLY_NO_EDGE, live=True) == REJECT
+E       AssertionError: assert frozenset({<CodeKind.I: 'I'>}) == frozenset({<CodeKind.R: 'R'>})
+E         
+E         Extra items in the left set:
+E         <CodeKind.I: 'I'>
+E         Extra items in the right set:
+E         <CodeKind.R: 'R'>
+E         
+E         Full diff:
+E           frozenset({
+E         -     <CodeKind.R: 'R'>,
+E         ?               ^   ^
+E         +     <CodeKind.I: 'I'>,
+E         ?               ^   ^
+E           })
+
+tests/unit/risk/test_reason_codes.py:329: AssertionError
+_ test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER] _
+
+case = 'probe size without an edge in PAPER'
+
+    @pytest.mark.parametrize("case", list(VALID_VERDICTS))
+    def test_a_consistent_verdict_is_accepted_and_reads_back(case: str) -> None:
+>       verdict = make_verdict(**VALID_VERDICTS[case])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_records.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overrides = {'reason_codes': (<RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>,)}
+
+    def make_verdict(**overrides: Any) -> RiskVerdict:
+        """``verdict_fields`` validated as a ``RiskVerdict``."""
+>       return RiskVerdict(**verdict_fields(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict
+E         Value error, APPROVED carries a code that only rejects [type=value_error, input_value={'intent_id': 'ti_J02WC31...eservation_id': 'rsv-1'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/support.py:212: ValidationError
+_ test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE] _
+
+case = 'no edge rejects in LIVE'
+
+    @pytest.mark.parametrize("case", list(VALID_VERDICTS))
+    def test_a_consistent_verdict_is_accepted_and_reads_back(case: str) -> None:
+>       verdict = make_verdict(**VALID_VERDICTS[case])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_records.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overrides = {'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, ...}
+
+    def make_verdict(**overrides: Any) -> RiskVerdict:
+        """``verdict_fields`` validated as a ``RiskVerdict``."""
+>       return RiskVerdict(**verdict_fields(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict
+E         Value error, a rejection names a code that rejects in its book [type=value_error, input_value={'intent_id': 'ti_J02WC31... 'reservation_id': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/support.py:212: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book
+FAILED tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER]
+FAILED tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE]
+3 failed, 6 passed in 0.90s

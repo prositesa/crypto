@@ -1,0 +1,42 @@
+F.FF                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_a_json_number_in_a_money_field_is_refused[82760.0] ____________
+
+number = '82760.0'
+
+    @pytest.mark.parametrize("number", ["82760.0", "82760", "8.276E4"])
+    def test_a_json_number_in_a_money_field_is_refused(number: str) -> None:
+        text = intent_json().replace('"entry_price": "82760.00"', f'"entry_price": {number}')
+        assert f'"entry_price": {number}' in text
+>       with pytest.raises(IntentSchemaError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntentSchemaError
+
+tests/unit/risk/test_intent_schema.py:139: Failed
+___________ test_a_json_number_in_a_money_field_is_refused[8.276E4] ____________
+
+number = '8.276E4'
+
+    @pytest.mark.parametrize("number", ["82760.0", "82760", "8.276E4"])
+    def test_a_json_number_in_a_money_field_is_refused(number: str) -> None:
+        text = intent_json().replace('"entry_price": "82760.00"', f'"entry_price": {number}')
+        assert f'"entry_price": {number}' in text
+>       with pytest.raises(IntentSchemaError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntentSchemaError
+
+tests/unit/risk/test_intent_schema.py:139: Failed
+____________ test_a_json_number_in_a_nested_money_field_is_refused _____________
+
+    def test_a_json_number_in_a_nested_money_field_is_refused() -> None:
+        text = intent_json().replace('"trigger_price": "81518.60"', '"trigger_price": 81518.6')
+>       with pytest.raises(IntentSchemaError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntentSchemaError
+
+tests/unit/risk/test_intent_schema.py:145: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_money_field_is_refused[82760.0]
+FAILED tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_money_field_is_refused[8.276E4]
+FAILED tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_nested_money_field_is_refused
+3 failed, 1 passed in 0.85s

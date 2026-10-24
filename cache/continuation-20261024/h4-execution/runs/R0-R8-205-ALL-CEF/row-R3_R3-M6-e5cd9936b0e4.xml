@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="8" time="1.768" timestamp="2026-10-24T09:18:01.485166+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-BACKTEST]" time="0.003"><failure message="AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskBook.PAPER: 'PAPER'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;        &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;        &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;    })">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+source = &lt;LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        assert liquidity_input_admissible(book, source) is expected
+&gt;       assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS
+E       AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})
+E         
+E         Extra items in the right set:
+E         &lt;RiskBook.PAPER: 'PAPER'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E               &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;,
+E               &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E           })
+
+tests/unit/risk/test_inputs.py:517: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-SIMULATION]" time="0.001"><failure message="AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskBook.PAPER: 'PAPER'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;        &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;        &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;    })">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+source = &lt;LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        assert liquidity_input_admissible(book, source) is expected
+&gt;       assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS
+E       AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})
+E         
+E         Extra items in the right set:
+E         &lt;RiskBook.PAPER: 'PAPER'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E               &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;,
+E               &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E           })
+
+tests/unit/risk/test_inputs.py:517: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-PAPER]" time="0.001"><failure message="AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskBook.PAPER: 'PAPER'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;        &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;        &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;    })">book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+source = &lt;LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        assert liquidity_input_admissible(book, source) is expected
+&gt;       assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS
+E       AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})
+E         
+E         Extra items in the right set:
+E         &lt;RiskBook.PAPER: 'PAPER'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E               &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;,
+E               &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E           })
+
+tests/unit/risk/test_inputs.py:517: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[MARKET_VIEW-LIVE]" time="0.001"><failure message="AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskBook.PAPER: 'PAPER'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;        &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;        &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;    })">book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+source = &lt;LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        assert liquidity_input_admissible(book, source) is expected
+&gt;       assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS
+E       AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})
+E         
+E         Extra items in the right set:
+E         &lt;RiskBook.PAPER: 'PAPER'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E               &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;,
+E               &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E           })
+
+tests/unit/risk/test_inputs.py:517: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-BACKTEST]" time="0.001"><failure message="AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskBook.PAPER: 'PAPER'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;        &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;        &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;    })">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+source = &lt;LiquiditySource.LIQUIDITY_PROXY: 'LIQUIDITY_PROXY'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        assert liquidity_input_admissible(book, source) is expected
+&gt;       assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS
+E       AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})
+E         
+E         Extra items in the right set:
+E         &lt;RiskBook.PAPER: 'PAPER'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E               &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;,
+E               &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E           })
+
+tests/unit/risk/test_inputs.py:517: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-SIMULATION]" time="0.001"><failure message="AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskBook.PAPER: 'PAPER'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;        &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;        &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;    })">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+source = &lt;LiquiditySource.LIQUIDITY_PROXY: 'LIQUIDITY_PROXY'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        assert liquidity_input_admissible(book, source) is expected
+&gt;       assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS
+E       AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})
+E         
+E         Extra items in the right set:
+E         &lt;RiskBook.PAPER: 'PAPER'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E               &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;,
+E               &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E           })
+
+tests/unit/risk/test_inputs.py:517: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-PAPER]" time="0.001"><failure message="AssertionError: assert True is False&#10; +  where True = liquidity_input_admissible(&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;LiquiditySource.LIQUIDITY_PROXY: 'LIQUIDITY_PROXY'&gt;)">book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+source = &lt;LiquiditySource.LIQUIDITY_PROXY: 'LIQUIDITY_PROXY'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+&gt;       assert liquidity_input_admissible(book, source) is expected
+E       AssertionError: assert True is False
+E        +  where True = liquidity_input_admissible(&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;LiquiditySource.LIQUIDITY_PROXY: 'LIQUIDITY_PROXY'&gt;)
+
+tests/unit/risk/test_inputs.py:516: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_the_liquidity_source_admissibility_matrix[LIQUIDITY_PROXY-LIVE]" time="0.001"><failure message="AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskBook.PAPER: 'PAPER'&gt;&#10;  &#10;  Full diff:&#10;    frozenset({&#10;        &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;        &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,&#10;    })">book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+source = &lt;LiquiditySource.LIQUIDITY_PROXY: 'LIQUIDITY_PROXY'&gt;
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    @pytest.mark.parametrize("source", list(LiquiditySource))
+    def test_the_liquidity_source_admissibility_matrix(book: RiskBook, source: LiquiditySource) -&gt; None:
+        proxy = source is LiquiditySource.LIQUIDITY_PROXY
+        expected = not proxy or book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+        assert liquidity_input_admissible(book, source) is expected
+&gt;       assert frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION}) == PROXY_LIQUIDITY_BOOKS
+E       AssertionError: assert frozenset({&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;}) == frozenset({&lt;RiskBook.PAPER: 'PAPER'&gt;, &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;})
+E         
+E         Extra items in the right set:
+E         &lt;RiskBook.PAPER: 'PAPER'&gt;
+E         
+E         Full diff:
+E           frozenset({
+E               &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;,
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;,
+E               &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;,
+E           })
+
+tests/unit/risk/test_inputs.py:517: AssertionError</failure></testcase></testsuite></testsuites>

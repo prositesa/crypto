@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.890" timestamp="2026-10-24T09:18:43.163080+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_inputs" name="test_a_dry_run_a_rejection_never_carry_an_approval" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer&#10;  Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">def test_a_dry_run_a_rejection_never_carry_an_approval() -&gt; None:
+        dry = make_verdict(dry_run=True, reservation_id=None)
+&gt;       assert GateAnswer(verdict=dry, approval=None).approval is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E         Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/test_inputs.py:1216: ValidationError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.991" timestamp="2026-10-24T09:17:32.310550+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional" time="0.002"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">def test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional() -&gt; None:
+&gt;       btc, eth, quarter = spec("BTCUSD_PERP"), spec("ETHUSD_PERP"), spec("BTCUSD_261225")
+                            ^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/adapters/binance/test_parse_instrument_risk.py:79: in spec
+    found = listing(venue, name).spec(symbol)
+            ^^^^^^^^^^^^^^^^^^^^
+tests/unit/adapters/binance/test_parse_instrument_risk.py:69: in listing
+    parsed = parse_instrument_risk(venue, body(name), AS_OF)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.COIN_M: 'COIN_M'&gt;
+body = {'timezone': 'UTC', 'serverTime': 1792032756214, 'rateLimits': [{'rateLimitType': 'REQUEST_WEIGHT', 'interval': 'MINUT...2400}, {'rateLimitType': 'ORDERS', 'interval': 'MINUTE', 'intervalNum': 1, 'limit': 1200}], 'exchangeFilters': [], ...}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase><testcase classname="tests.unit.adapters.binance.test_parse_instrument_risk" name="test_the_quarterlies_carry_their_delivery_time" time="0.002"><failure message="trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed">def test_the_quarterlies_carry_their_delivery_time() -&gt; None:
+&gt;       usd_m, coin_m = spec("BTCUSDT_261225"), spec("BTCUSD_261225")
+                                                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/adapters/binance/test_parse_instrument_risk.py:79: in spec
+    found = listing(venue, name).spec(symbol)
+            ^^^^^^^^^^^^^^^^^^^^
+tests/unit/adapters/binance/test_parse_instrument_risk.py:69: in listing
+    parsed = parse_instrument_risk(venue, body(name), AS_OF)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = &lt;ContractVenue.COIN_M: 'COIN_M'&gt;
+body = {'timezone': 'UTC', 'serverTime': 1792032756214, 'rateLimits': [{'rateLimitType': 'REQUEST_WEIGHT', 'interval': 'MINUT...2400}, {'rateLimitType': 'ORDERS', 'interval': 'MINUTE', 'intervalNum': 1, 'limit': 1200}], 'exchangeFilters': [], ...}
+as_of_utc_ns = 1792040598000000000
+
+    def parse_instrument_risk(
+        venue: ContractVenue, body: object, as_of_utc_ns: int
+    ) -&gt; Parsed[InstrumentRiskListing]:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (decision D-12).
+    
+        ``as_of_utc_ns`` is the caller's reading of the clock after the answer arrived (the body's
+        ``serverTime`` is a frozen stamp and is never used). A row that cannot be read is skipped,
+        named in ``skipped_symbols`` and counted in ``Parsed.rejected`` with at most three samples.
+    
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+            ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol, a
+                symbol repeats, or no row could be read.
+        """
+        require_binance_segment(venue)
+        obj = as_object(body, "exchangeInfo")
+        specs: list[InstrumentRiskSpec] = []
+        skipped: list[str] = []
+        seen: set[str] = set()
+        rejected = 0
+        samples: list[str] = []
+        for index, raw in enumerate(as_array(required(obj, "symbols"), "symbols")):
+            name = _readable_symbol(raw)
+            if name is None:
+                raise ParseFailure(f"symbols[{index}].symbol", "no_readable_symbol")
+            if name in seen:
+                raise ParseFailure(f"symbols[{index}].symbol", "duplicate_symbol")
+            seen.add(name)
+            try:
+                specs.append(_spec(venue, raw, index, as_of_utc_ns))
+            except ParseFailure as failure:
+                skipped.append(name)
+                rejected += 1
+                if len(samples) &lt; MAX_SAMPLES:
+                    samples.append(safe_sample(f"{name} ({failure.location}:{failure.reason})"))
+        if not specs:
+&gt;           raise ParseFailure("symbols", "none_parsed")
+E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed
+
+src/trader/adapters/binance/parse_instrument_risk.py:283: ParseFailure</failure></testcase></testsuite></testsuites>

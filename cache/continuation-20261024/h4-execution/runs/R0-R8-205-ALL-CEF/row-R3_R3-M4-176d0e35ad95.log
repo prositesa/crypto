@@ -1,0 +1,50 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________________ test_btcusdt_golden ______________________________
+
+    def test_btcusdt_golden() -> None:
+        found = spec("BTCUSDT")
+        assert found.venue is ContractVenue.USD_M
+        assert found.family is ContractFamily.CRYPTO_PERPETUAL
+        assert (found.base_asset, found.quote_asset, found.margin_asset) == ("BTC", "USDT", "USDT")
+        assert found.contract_size is None
+        assert found.tick == Decimal("0.10")
+        assert (found.step, found.min_qty, found.max_qty) == (
+            Decimal("0.001"),
+            Decimal("0.001"),
+            Decimal(1000),
+        )
+>       assert (found.market_step, found.market_min_qty, found.market_max_qty) == (
+            Decimal("0.001"),
+            Decimal("0.001"),
+            Decimal(120),
+        )
+E       AssertionError: assert (Decimal('0.001'), Decimal('0.001'), Decimal('1000')) == (Decimal('0.001'), Decimal('0.001'), Decimal('120'))
+E         
+E         At index 2 diff: Decimal('1000') != Decimal('120')
+E         
+E         Full diff:
+E           (
+E               Decimal('0.001'),
+E               Decimal('0.001'),
+E         -     Decimal('120'),
+E         ?               ^
+E         +     Decimal('1000'),
+E         ?               ^^
+E           )
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:145: AssertionError
+___________ test_the_market_maximum_is_market_lot_size_not_lot_size ____________
+
+    def test_the_market_maximum_is_market_lot_size_not_lot_size() -> None:
+        found = spec("BTCUSDT")
+>       assert found.market_max_qty == Decimal(120)
+E       AssertionError: assert Decimal('1000') == Decimal('120')
+E        +  where Decimal('1000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('1000'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792040598000000000).market_max_qty
+E        +  and   Decimal('120') = Decimal(120)
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size
+2 failed in 1.10s

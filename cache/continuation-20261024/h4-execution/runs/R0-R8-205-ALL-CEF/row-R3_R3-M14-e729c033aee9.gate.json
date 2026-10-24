@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval",
+   "kind": "failed",
+   "fingerprint": "6348f01ff15a4b2ea2c9fdfd96bd384b5125d9b08d2b46a2e0249be67e96bfeb",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer",
+    "E         Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  }
+ ],
+ "skips": {}
+}

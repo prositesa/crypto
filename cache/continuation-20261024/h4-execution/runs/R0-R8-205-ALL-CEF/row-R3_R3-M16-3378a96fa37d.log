@@ -1,0 +1,36 @@
+...F..........F................                                          [100%]
+=================================== FAILURES ===================================
+__________ test_a_coin_m_spec_refuses_what_belongs_to_usd_m[change3] ___________
+
+change = {'family': <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>, 'delivery_ms': None}
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"contract_size": None},
+            {"min_notional": Decimal(5)},
+            {"family": ContractFamily.CRYPTO_PERPETUAL},
+            {"family": ContractFamily.COIN_M_DELIVERY, "delivery_ms": None},
+        ],
+    )
+    def test_a_coin_m_spec_refuses_what_belongs_to_usd_m(change: dict[str, Any]) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_inputs.py:220: Failed
+_ test_a_spec_refuses_a_contradiction_or_a_bad_value[a quarterly without its delivery] _
+
+name = 'a quarterly without its delivery'
+
+    @pytest.mark.parametrize("name", sorted(SPEC_BREAKS))
+    def test_a_spec_refuses_a_contradiction_or_a_bad_value(name: str) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_inputs.py:206: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_a_coin_m_spec_refuses_what_belongs_to_usd_m[change3]
+FAILED tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value[a quarterly without its delivery]
+2 failed, 29 passed in 1.73s

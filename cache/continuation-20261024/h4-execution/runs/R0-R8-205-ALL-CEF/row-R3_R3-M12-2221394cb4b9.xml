@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.533" timestamp="2026-10-24T09:18:31.451863+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_inputs" name="test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding" time="0.002"><failure message="AssertionError: assert not True&#10; +  where True = spread_above(Decimal('15'))&#10; +    where spread_above = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0).spread_above&#10; +    and   Decimal('15') = Decimal(15)">def test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding() -&gt; None:
+        top = make_top()
+        bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)
+        assert Fraction(top.mid_price) == (bid + ask) / 2
+        oracle = (ask - bid) / ((ask + bid) / 2) * 10_000
+        assert abs(Fraction(top.spread_bps) - oracle) &lt; Fraction(1, 10**150)
+        exact = TopSample(best_bid=Decimal("9992.5"), best_ask=Decimal("10007.5"), as_of_utc_ns=0)
+        assert exact.spread_bps == Decimal(15)
+&gt;       assert not exact.spread_above(Decimal(15))
+E       AssertionError: assert not True
+E        +  where True = spread_above(Decimal('15'))
+E        +    where spread_above = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0).spread_above
+E        +    and   Decimal('15') = Decimal(15)
+
+tests/unit/risk/test_inputs.py:679: AssertionError</failure></testcase></testsuite></testsuites>

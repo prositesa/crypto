@@ -1,0 +1,1892 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "root-static-R10",
+  "source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+  "source_manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
+  "source_archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60",
+  "mutations": [
+    {
+      "id": "H4-R10-R10-M30-V",
+      "origin": "R10:R10-M30-V",
+      "description": "M30: trust gate_open instead of raw symbol admission",
+      "requirement": "M30: trust gate_open instead of raw symbol admission",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._quality",
+        "old": "quality.state in {DataState.FRESH, DataState.QUIET, DataState.LAGGING}\n                and quality.excluded is False\n                and quality.provisional is False\n                and not quality.ntc_codes",
+        "new": "quality.gate_open",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "adb38bb07c576e934054383b33e3ada183c7706a4bf1f74eeeeda1de37834e8e",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M31-V",
+      "origin": "R10:R10-M31-V",
+      "description": "M31: admit UNKNOWN symbol state",
+      "requirement": "M31: admit UNKNOWN symbol state",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._quality",
+        "old": "{DataState.FRESH, DataState.QUIET, DataState.LAGGING}",
+        "new": "{DataState.FRESH, DataState.QUIET, DataState.LAGGING, DataState.UNKNOWN}",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "e75bbebcb6479cebb0d1471020676dae13829c764da5c51c0e6c6b1bef39585c",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M32-E",
+      "origin": "R10:R10-M32-E",
+      "description": "M32: use five-second approval TTL for quality age",
+      "requirement": "M32: use five-second approval TTL for quality age",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.quality",
+        "old": "self.policy.method.verdict_max_age_ms * 1_000_000",
+        "new": "self.policy.verdict_max_age_ns",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "0e0759977be5ade37166008f2a50fd8be4a9d74ea189abe15674114aa182ddc8",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M32-V",
+      "origin": "R10:R10-M32-V",
+      "description": "M32: independent verifier uses approval TTL for quality age",
+      "requirement": "M32: independent verifier uses approval TTL for quality age",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._quality",
+        "old": "self.policy.method.verdict_max_age_ms * 1_000_000",
+        "new": "self.policy.verdict_max_age_ns",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "43dbb6753ba7e9849d8ab36fad6192dd40664d6913fa7ba1ce913d38cb41c636",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M33-E",
+      "origin": "R10:R10-M33-E",
+      "description": "M33: skip book_judged=False depth requirement",
+      "requirement": "M33: skip book_judged=False depth requirement",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.quality",
+        "old": "if not facts.book_judged:",
+        "new": "if False and not facts.book_judged:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "bbeb4fbf4753827b3a6b910c5d7bd95531af81a2f16a60c391a5f7905e537b2d",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M33-V",
+      "origin": "R10:R10-M33-V",
+      "description": "M33: independent verifier ignores unjudged book",
+      "requirement": "M33: independent verifier ignores unjudged book",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._quality",
+        "old": "if quality.book_judged is not True:",
+        "new": "if False and quality.book_judged is not True:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample",
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample",
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "abd04f75d68c708f5ef43e4ea43a0b79c6aa84b2e148240d2f722b8fcb472cbb",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M34-V",
+      "origin": "R10:R10-M34-V",
+      "description": "M34: ignore raw global state",
+      "requirement": "M34: ignore raw global state",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._quality",
+        "old": "_require(global_quality.state in {GlobalState.OK, GlobalState.DEGRADED})",
+        "new": "pass",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "62c0e1bc3ce877c65c9236a980d6953f290eeb738ccdc996f8a384b43e12a89d",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M35-E",
+      "origin": "R10:R10-M35-E",
+      "description": "M35: drop symbol NTC codes",
+      "requirement": "M35: drop symbol NTC codes",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.quality",
+        "old": "self.codes.update(RiskCode(code.value) for code in facts.ntc_codes)",
+        "new": "pass",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "e018e84450a39aa659874bdb55a57fc2772c21bda439d925dc4c6cea73364896",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M35-GLOBAL-E",
+      "origin": "R10:R10-M35-GLOBAL-E",
+      "description": "M35: drop global NTC codes",
+      "requirement": "M35: drop global NTC codes",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.quality",
+        "old": "self.codes.update(RiskCode(code.value) for code in global_facts.ntc_codes)",
+        "new": "pass",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim",
+        "tests/unit/risk/test_engine_gates.py::test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim",
+        "tests/unit/risk/test_engine_gates.py::test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "499c66513d90d567d5ec2926b108aaca2274df0af1cc246f71a97be740f3b11d",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M36-E",
+      "origin": "R10:R10-M36-E",
+      "description": "M36: skip TradFi session rule",
+      "requirement": "M36: skip TradFi session rule",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.run",
+        "old": "self.sessions()",
+        "new": "pass",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "c552e500991791286d50ef90c49060b1f94113537c82a1ef21e45204b14907b2",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M37-E",
+      "origin": "R10:R10-M37-E",
+      "description": "M37: force reductions through increasing path",
+      "requirement": "M37: force reductions through increasing path",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "evaluate",
+        "old": "if effect is IntentEffect.RISK_REDUCING:",
+        "new": "if False and effect is IntentEffect.RISK_REDUCING:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "8b09823487b4fb084dd8c5e61a91f8a7533aa92883fa34a4f2cc7b170a030168",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M43-SCHEMA",
+      "origin": "R10:R10-M43-SCHEMA",
+      "description": "Forbidden display-only benchmark enters RiskInputs",
+      "requirement": "M43/P7: add a benchmark risk input",
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskInputs",
+        "old": "now_utc_ns: TimeNs",
+        "new": "now_utc_ns: TimeNs\n    benchmark: Decimal | None = None",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "6629c634160fa41b40f3f908f4bad02ceeb164dc5a30e351e9ff59cd9a5247d4",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M90-CODES",
+      "origin": "R10:R10-M90-CODES",
+      "description": "Emit hash-seed-dependent reason order",
+      "requirement": "M90/D3: use set iteration for code order",
+      "path": "src/trader_domain/risk_codes.py",
+      "base_sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "catalogue_order",
+        "old": "return tuple(code for code in RiskCode if code in chosen)",
+        "new": "return tuple(chosen)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_reason_codes.py::test_c5_the_order_is_deterministic"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_reason_codes.py::test_c5_the_order_is_deterministic"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "263afa59c631c98b4bec922cc0bb882dbf644eb19b22204b614fe621ccc4e0e1",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M91-CLOCK",
+      "origin": "R10:R10-M91-CLOCK",
+      "description": "Ignore supplied audit timestamp",
+      "requirement": "M91/D5: host timestamp in audit record",
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "check_record",
+        "old": "at_utc_ns=at_utc_ns,",
+        "new": "at_utc_ns=__import__(\"time\").time_ns(),",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "915667b46a4edf6253329772e1b924111c35a9f7996b0a03d23f097924984327",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M91-UUID",
+      "origin": "R10:R10-M91-UUID",
+      "description": "Ignore supplied previous chain hash",
+      "requirement": "M91/D5: random previous hash in audit record",
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "check_record",
+        "old": "prev_hash=prev_hash,",
+        "new": "prev_hash=__import__(\"uuid\").uuid4().hex * 2,",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "40f3c368019d0b350926255fa2f1aa65616110b6a75d0119dee733e09e6d0f1b",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M92-RECORD",
+      "origin": "R10:R10-M92-RECORD",
+      "description": "Drop inputs/derived/policy hashes from stored verdict",
+      "requirement": "M92/D6: omit decision provenance hashes",
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "check_record",
+        "old": "verdict=verdict.to_record(),",
+        "new": "verdict={k: v for k, v in verdict.to_record().items() if k not in {\"inputs_hash\", \"derived_hash\", \"policy_hash\"}},",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "85e8dc3d174a08eac52ae493d3eaf0c5a4f1ffefa3be11ee589a8c026b637703",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-M93-MONEY",
+      "origin": "R10:R10-M93-MONEY",
+      "description": "Convert exact Decimal to binary float text",
+      "requirement": "M93: str(float) monetary serialization",
+      "path": "src/trader_domain/risk_records.py",
+      "base_sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "plain",
+        "old": "return decimal_text(value)",
+        "new": "return str(float(value))",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text",
+        "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text",
+        "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "ee58cf5395ff38b41b6c3b710d9ca2333d42f009c67bbbf8285d80a38cc08754",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-HELD-V",
+      "origin": "R10:R10-HELD-V",
+      "description": "PLAN: check only candidate quality",
+      "requirement": "PLAN: check only candidate quality",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._quality",
+        "old": "required.update(position.key for position in account.positions)",
+        "new": "pass",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "fa5d3b7f00b0869afc76641591bc415d20e1c3ad0f46b8194907ee09d262605d",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-HELD-E",
+      "origin": "R10:R10-HELD-E",
+      "description": "PLAN: evaluator checks only candidate quality",
+      "requirement": "PLAN: evaluator checks only candidate quality",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.__init__",
+        "old": "self.keys = {intent.instrument_key} | {\n            row.key for account in inputs.accounts for row in account.positions\n        }",
+        "new": "self.keys = {intent.instrument_key}",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "ec1a4da44b77667d46d6807438e67141fa606998ca28ab7bb646db751ecce2f8",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-DELIVERY-CLOCK-E",
+      "origin": "R10:R10-DELIVERY-CLOCK-E",
+      "description": "PLAN/D5: delivery cutoff uses host clock",
+      "requirement": "PLAN/D5: delivery cutoff uses host clock",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.instrument",
+        "old": "spec.delivery_ms * 1_000_000 - self.inputs.now_utc_ns",
+        "new": "spec.delivery_ms * 1_000_000 - __import__(\"time\").time_ns()",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "7300a99c6f324abcd9d95dc3d0c511afc7fb39ac829f3a27c5178b2e6eac4273",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-FUTURE-E",
+      "origin": "R10:R10-FUTURE-E",
+      "description": "Quality/depth/operating future ages must fail",
+      "requirement": "Quality/depth/operating future ages must fail",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.fresh",
+        "old": "0 <= self.inputs.now_utc_ns - at <= maximum",
+        "new": "self.inputs.now_utc_ns - at <= maximum",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "c3903de18a803c502dcc085089be8290cea517d825a0d331b5f646fd34f784ab",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-FUTURE-V",
+      "origin": "R10:R10-FUTURE-V",
+      "description": "Independent future ages must fail",
+      "requirement": "Independent future ages must fail",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._fresh",
+        "old": "0 <= self.inputs.now_utc_ns - at <= age",
+        "new": "self.inputs.now_utc_ns - at <= age",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+        "tests/unit/risk/test_verify_gates.py::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+        "tests/unit/risk/test_verify_gates.py::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "8e09cef7e0f51c9c3d4357d8fd84bddb8110825f0c6de72f60fcd2351816dcd7",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-QUALITY-EQUALITY-E",
+      "origin": "R10:R10-QUALITY-EQUALITY-E",
+      "description": "Quality maximum age is inclusive",
+      "requirement": "Quality maximum age is inclusive",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.fresh",
+        "old": "self.inputs.now_utc_ns - at <= maximum",
+        "new": "self.inputs.now_utc_ns - at < maximum",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "7dc37672e54e7529869b2c3b0b072b9491dddfab2d98f2c91de649ab5f5bf351",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-SESSION-EQUALITY-E",
+      "origin": "R10:R10-SESSION-EQUALITY-E",
+      "description": "Known session must extend beyond preclose horizon",
+      "requirement": "Known session must extend beyond preclose horizon",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.sessions",
+        "old": "seen and covered_until > horizon",
+        "new": "seen and covered_until >= horizon",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_family_gates.py::test_preclose_cutoff_has_a_real_open_session_positive_control",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_family_gates.py::test_preclose_cutoff_has_a_real_open_session_positive_control",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "8c76f1a0c3d7912f62fecdc793a955d957f2be978fc4d49c3ba25c36ea3c491b",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-SESSION-GAP-E",
+      "origin": "R10:R10-SESSION-GAP-E",
+      "description": "Session horizon must be contiguous and unique",
+      "requirement": "Session horizon must be contiguous and unique",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.sessions",
+        "old": "segment.start_ms == covered_until if seen else segment.start_ms <= now",
+        "new": "segment.start_ms >= covered_until if seen else segment.start_ms <= now",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "42424abe0264949f1c5c611fa25472d5698328534f3923b042c92673ee823783",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-SESSION-UNKNOWN-E",
+      "origin": "R10:R10-SESSION-UNKNOWN-E",
+      "description": "Session UNKNOWN never proves open coverage",
+      "requirement": "Session UNKNOWN never proves open coverage",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.sessions",
+        "old": "SessionType.OVERNIGHT,",
+        "new": "SessionType.OVERNIGHT,\n                    SessionType.UNKNOWN,",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_engine_family_gates.py::test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_engine_family_gates.py::test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "347be6ee37022ec362901a104a7d675882a2fe4c4ccd1e4cce738504f2be5266",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-SESSION-NS-E",
+      "origin": "R10:R10-SESSION-NS-E",
+      "description": "Session clock retains nanoseconds",
+      "requirement": "Session clock retains nanoseconds",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.sessions",
+        "old": "Fraction(self.inputs.now_utc_ns, 1_000_000)",
+        "new": "Fraction(self.inputs.now_utc_ns // 1_000_000)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "141dfedea189e79663a98062c4cde22f6cab670ce295b4521232a04e97326740",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "PROVEN_EQUIVALENT_VALID_SCHEMA",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-SESSION-EQUALITY-V",
+      "origin": "R10:R10-SESSION-EQUALITY-V",
+      "description": "Verifier exact preclose horizon excludes equality",
+      "requirement": "Verifier exact preclose horizon excludes equality",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._session",
+        "old": "_require(covered > horizon)",
+        "new": "_require(covered >= horizon)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "75f203b651eb878c7bedab2b8d939bf7ea8fc986a17bf70ecb21358e6700b9f5",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-SESSION-NS-V",
+      "origin": "R10:R10-SESSION-NS-V",
+      "description": "Verifier session horizon keeps nanoseconds",
+      "requirement": "Verifier session horizon keeps nanoseconds",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._session",
+        "old": "Fraction(self.inputs.now_utc_ns, 1_000_000)",
+        "new": "Fraction(self.inputs.now_utc_ns // 1_000_000)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "18565ff4b5b2aae9630d02dc5a7c5c1a93208f6d4f3307bd8ec5ac3bbd9e5aa5",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "PROVEN_EQUIVALENT_VALID_SCHEMA",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-VIRTUAL-DAILY-V",
+      "origin": "R10:R10-VIRTUAL-DAILY-V",
+      "description": "Own virtual daily latch survives recovered headroom",
+      "requirement": "Own virtual daily latch survives recovered headroom",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._guard",
+        "old": "and not facts.daily_latch",
+        "new": "and True",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "616007d014595554cb47d9845317d8646053cabd238d5778ee5e7bdcba7b95be",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-VIRTUAL-TOTAL-V",
+      "origin": "R10:R10-VIRTUAL-TOTAL-V",
+      "description": "Own virtual total latch survives recovered headroom",
+      "requirement": "Own virtual total latch survives recovered headroom",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._guard",
+        "old": "and not guard.total_latch",
+        "new": "and True",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "79d59bad26dab65a84ac3d9c32ab6061ce677e0ff1de62afb7b0d49a48dc4b56",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-INTEGRITY-V",
+      "origin": "R10:R10-INTEGRITY-V",
+      "description": "Enabled integrity cannot be ignored",
+      "requirement": "Enabled integrity cannot be ignored",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._instrument",
+        "old": "if self.gates.integrity_enabled and self.intent.action is not IntentAction.MOVE_PROTECTION:",
+        "new": "if False and self.gates.integrity_enabled and self.intent.action is not IntentAction.MOVE_PROTECTION:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "4627bd88dd56035001f87542b8bd8a76b817de89980bfda9192f7139bd8b5c46",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-SOURCE-E",
+      "origin": "R10:R10-SOURCE-E",
+      "description": "A8: guard book/source provenance must match",
+      "requirement": "A8: guard book/source provenance must match",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.guard",
+        "old": "origin.book is self.intent.book and origin.source.value == source",
+        "new": "True",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "6335968cbe0139e89a0f55944eab1a7d0e59001e0488d7f1014a3f5d21e2cef7",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-CANARY-UNAVAILABLE-E",
+      "origin": "R10:R10-CANARY-UNAVAILABLE-E",
+      "description": "A8: unavailable canary source cannot authorize active canary",
+      "requirement": "A8: unavailable canary source cannot authorize active canary",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.guard",
+        "old": "all(not facts.canary.active for facts in guard.venues.values())",
+        "new": "True",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "473b65fdf09ae002f0c84e51379098fe1f37b64a15b17ed8716aea1a6fa29d24",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-CANARY-PAUSE-E",
+      "origin": "R10:R10-CANARY-PAUSE-E",
+      "description": "A8: PAUSE must restrict other venues",
+      "requirement": "A8: PAUSE must restrict other venues",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.guard",
+        "old": "(mode.value != \"PAUSE\" or facts.canary.evidence_venue is self.venue)",
+        "new": "True",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "fde387c7bd0b9248eed0dc64674c2edf0732c3fc25bca9bfb6552cfb08d1464b",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-P5-GLOBAL-E",
+      "origin": "R10:R10-P5-GLOBAL-E",
+      "description": "A8: P5 withdrawal ON is a global raw veto",
+      "requirement": "A8: P5 withdrawal ON is a global raw veto",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_GateRun.system",
+        "old": "row.withdrawal_permission_detected is True for row in self.inputs.venue_operating",
+        "new": "row.withdrawal_permission_detected is True for row in ()",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_p5_unknown_permission_is_still_a_local_candidate_veto"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_p5_unknown_permission_is_still_a_local_candidate_veto"
+      ],
+      "target_kind": "python_module",
+      "status": "BLOCKED",
+      "disposition": "exact scoped anchor matches 0, expected1",
+      "static_anchor_matches": 0,
+      "candidate_mutant_sha256": null,
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-P5-GLOBAL-V",
+      "origin": "R10:R10-P5-GLOBAL-V",
+      "description": "A8: verifier checks foreign P5 withdrawal detection",
+      "requirement": "A8: verifier checks foreign P5 withdrawal detection",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_RawGates._operating",
+        "old": "row.withdrawal_permission_detected is True for row in self.inputs.venue_operating",
+        "new": "row.withdrawal_permission_detected is True for row in ()",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto"
+      ],
+      "target_kind": "python_module",
+      "status": "BLOCKED",
+      "disposition": "exact scoped anchor matches 0, expected1",
+      "static_anchor_matches": 0,
+      "candidate_mutant_sha256": null,
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-POLICY-GATES-HASH",
+      "origin": "R10:R10-POLICY-GATES-HASH",
+      "description": "Policy provenance and prior identity bind every consumed setting",
+      "requirement": "Policy provenance and prior identity bind every consumed setting",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "EvaluationPolicy.policy_hash",
+        "old": "\"gate_policy\": None if self.gate_policy is None else self.gate_policy.canonical(),",
+        "new": "\"gate_policy\": None,",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "62453a323303821fc178762f0507d7e71196a180c362d5a993fde53185da074f",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-POLICY-ORIGIN-HASH",
+      "origin": "R10:R10-POLICY-ORIGIN-HASH",
+      "description": "Policy provenance and prior identity bind every consumed setting",
+      "requirement": "Policy provenance and prior identity bind every consumed setting",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "EvaluationPolicy.policy_hash",
+        "old": "\"guard_origin\": self.guard_origin,",
+        "new": "\"guard_origin\": None,",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "26db52c1f6c7f971e9075847e8d563cf4b549793ab2e367f0f0b6f99e57e0da7",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-BRAKE-DEDUP",
+      "origin": "R10:R10-BRAKE-DEDUP",
+      "description": "D2: unnamed brake multiset retains duplicates",
+      "requirement": "D2: unnamed brake multiset retains duplicates",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "EvaluationPolicy.__post_init__",
+        "old": "sorted(self.downward_multipliers, key=lambda value: (Fraction(value), str(value)))",
+        "new": "sorted(set(self.downward_multipliers), key=lambda value: (Fraction(value), str(value)))",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "cad03d12fae4a71a192c06183d4869f696ad95ca7259fc59a60f89e4c469de32",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-BRAKE-TIE",
+      "origin": "R10:R10-BRAKE-TIE",
+      "description": "D2: numerically equal Decimal encodings have deterministic tie order",
+      "requirement": "D2: numerically equal Decimal encodings have deterministic tie order",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "EvaluationPolicy.__post_init__",
+        "old": "key=lambda value: (Fraction(value), str(value))",
+        "new": "key=lambda value: Fraction(value)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "5301075f3036c625a687da430946dd932784797c8f3c2917d097074c486d4c26",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-INPUT-ORDER",
+      "origin": "R10:R10-INPUT-ORDER",
+      "description": "Remove instrument-key serialization order",
+      "requirement": "D2/P8: raw instrument tuple order leaks into provenance",
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskInputs._canonical_rows",
+        "old": "handler(tuple(sorted(instruments, key=lambda row: (row.venue.value, row.symbol))))",
+        "new": "handler(instruments)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "7140356f332117c1d931c89f9257787d16aa0e4495947fcd58a8dcad5bb20618",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-POSITION-ORDER",
+      "origin": "R10:R10-POSITION-ORDER",
+      "description": "Remove held instrument-key serialization order",
+      "requirement": "D2/P8: nested held position order leaks into provenance",
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "AccountState._canonical_rows",
+        "old": "handler(tuple(sorted(positions, key=lambda row: (row.venue.value, row.symbol))))",
+        "new": "handler(positions)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "7da1c8ac2cc10ff9c2f835cfcef83204bb8c6772ef52d49ebb0462ceec2eb596",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-ACCOUNT-ORDER",
+      "origin": "R10:R10-ACCOUNT-ORDER",
+      "description": "Remove venue ordering from account/operating keyed collections",
+      "requirement": "D2/P8: account venue order leaks into normalization",
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskInputs._canonical_rows",
+        "old": "handler(tuple(sorted(venues, key=lambda row: row.venue_id.value)))",
+        "new": "handler(venues)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "64b968a0dd6473338e8c09fba1b0701a7204e44d45a82eac9e5ea15844701230",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-RESERVATION-ORDER",
+      "origin": "R10:R10-RESERVATION-ORDER",
+      "description": "Remove reservation identity ordering",
+      "requirement": "D2/P8: own reservation order leaks into provenance",
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskInputs._canonical_rows",
+        "old": "handler(tuple(sorted(reservations, key=lambda row: row.reservation_id)))",
+        "new": "handler(reservations)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "5f0c75c0dc303f6e6f85874ce1db5b70e5bfe0bca77eb24624b17d4a6fdac33e",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-DERIVED-ORDER",
+      "origin": "R10:R10-DERIVED-ORDER",
+      "description": "D2/D7: stored quantized instruments are semantically keyed",
+      "requirement": "D2/D7: stored quantized instruments are semantically keyed",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "DerivedInputs.derived_hash",
+        "old": "for row in sorted(self.instruments, key=lambda item: item.key)",
+        "new": "for row in self.instruments",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "d559abc6f88aeb5fac31e08cbe2a55e5de9ea6ae50e8a0aeffecd44deaff8529",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-EXTERNAL-HASH",
+      "origin": "R10:R10-D7-EXTERNAL-HASH",
+      "description": "D7: independently cited context reference is mandatory",
+      "requirement": "D7: independently cited context reference is mandatory",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "DecisionContext.from_bytes",
+        "old": "if context.context_hash != expected_context_hash:",
+        "new": "if False and context.context_hash != expected_context_hash:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "b73d94bc940249f0d6274a380a6c72715fe63b82ad42b992e7c31810dc814dba",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-INTERNAL-HASH",
+      "origin": "R10:R10-D7-INTERNAL-HASH",
+      "description": "D7: payload must match its own context hash",
+      "requirement": "D7: payload must match its own context hash",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "DecisionContext._hash_matches",
+        "old": "if self.context_hash != content_hash(self.payload):",
+        "new": "if False and self.context_hash != content_hash(self.payload):",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "139f6a9f6fa710669fcdfb506bfc4834946caab541a34940f7acef0bbc5d0dd8",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-CANONICAL-BYTES",
+      "origin": "R10:R10-D7-CANONICAL-BYTES",
+      "description": "D7: only canonical stored bytes are accepted",
+      "requirement": "D7: only canonical stored bytes are accepted",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "DecisionContext.from_bytes",
+        "old": "if context.to_bytes() != data:",
+        "new": "if False and context.to_bytes() != data:",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "d8fc5ad40555265a23278c3175b7037e1d3ee0c0b2e12c8d098dbc239561fbbf",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-NESTED-INTEGRITY",
+      "origin": "R10:R10-D7-NESTED-INTEGRITY",
+      "description": "D7: nested mutation cannot silently serialize under an old hash",
+      "requirement": "D7: nested mutation cannot silently serialize under an old hash",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "DecisionContext.to_bytes",
+        "old": "validated = type(self).model_validate(plain_object(self))",
+        "new": "validated = self",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "341240a57f0601f95fb48f3c41ffdb025fd32d8fd82745e1405f1f952cd62e38",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-PRESTATE",
+      "origin": "R10:R10-D7-PRESTATE",
+      "description": "D7: use exact pre-decision state rather than reset/latest state",
+      "requirement": "D7: use exact pre-decision state rather than reset/latest state",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "DecisionContext.replay",
+        "old": "data.pre_state,",
+        "new": "data.pre_state.model_copy(update={\"resume_remaining\": 0, \"resume_multiplier\": __import__(\"decimal\").Decimal(1)}),",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "3ccd72ec34e67f16f33fa0a9b5fb69e0f1dde1a9527d0b3b32fd16c2527394a3",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-READINGS",
+      "origin": "R10:R10-D7-READINGS",
+      "description": "D7: preserve statistics metadata beyond legacy derived_hash",
+      "requirement": "D7: preserve statistics metadata beyond legacy derived_hash",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Instrument.of",
+        "old": "readings=vol.readings,",
+        "new": "readings=0,",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "1ae5e0cf0eefb6b530b14cd6a9f327323a05a52a9ca44e21d341af94f88acf0b",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-SCENARIO-REFERENCE",
+      "origin": "R10:R10-D7-SCENARIO-REFERENCE",
+      "description": "D7: do not silently repair a mismatched scenario reference",
+      "requirement": "D7: do not silently repair a mismatched scenario reference",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Derived.restore",
+        "old": "scenario_set_hash=self.scenario_set_hash,",
+        "new": "scenario_set_hash=self.scenarios.restore().scenario_set_hash,",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "3fe7507a92062d5e32ea3e6d320edd77c4796767c5a08e1e017191d4eab74a57",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D7-METHOD-KEYSET",
+      "origin": "R10:R10-D7-METHOD-KEYSET",
+      "description": "D7: exact stored method namespace cannot silently ignore unrelated fields",
+      "requirement": "D7: exact stored method namespace cannot silently ignore unrelated fields",
+      "path": "src/trader_domain/risk_replay.py",
+      "base_sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Method.restore",
+        "old": "if set(self.values) != set(METHOD_KEYS):",
+        "new": "if False and set(self.values) != set(METHOD_KEYS):",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "bf2bffdc8eced74f5984f9cfa5108dece81a33fba23efab2109bbfecc40055e5",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D4-TP-SHARE-SUM",
+      "origin": "R10:R10-D4-TP-SHARE-SUM",
+      "description": "Revert ProtectionSpec's exact Fraction sum",
+      "requirement": "D4: exact TP shares cannot depend on ambient Decimal sum",
+      "path": "src/trader_domain/risk_intent.py",
+      "base_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ProtectionSpec._within_the_position",
+        "old": "sum((Fraction(level.fraction_of_position) for level in self.take_profits), Fraction(0))",
+        "new": "sum((level.fraction_of_position for level in self.take_profits), Decimal(0))",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "a3dadffebfda79a70781f30cb242e75d456d70d846d7b0b2a3ffc90b57d3555e",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D4-TP-QUANTITY-SUM",
+      "origin": "R10:R10-D4-TP-QUANTITY-SUM",
+      "description": "Revert ApprovedOrderIntent's exact Fraction quantity sum",
+      "requirement": "D4: exact approved TP quantities cannot overclose",
+      "path": "src/trader_domain/risk_verdict.py",
+      "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ApprovedOrderIntent._alignment_problems",
+        "old": "sum((Fraction(level.quantity) for level in self.take_profits), Fraction(0)) > Fraction(\n            self.quantity\n        )",
+        "new": "sum((level.quantity for level in self.take_profits), Decimal(0)) > self.quantity",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "102c358dcd220812773c1c53b12e6fc628f955a0d2f48dcee6edf224253b01a2",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D4-INVERSE-ABS",
+      "origin": "R10:R10-D4-INVERSE-ABS",
+      "description": "D4: inverse candidate absolute Decimal must stay exact",
+      "requirement": "D4: inverse candidate absolute Decimal must stay exact",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_EntryCase._caps",
+        "old": "unit_notional=candidate.unit.delta.copy_abs(),",
+        "new": "unit_notional=abs(candidate.unit.delta),",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "49cea030ab9ac6785921bed10f0141d1920523638003ff687551d308032c5edd",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    },
+    {
+      "id": "H4-R10-R10-D2-CLUSTER-MEMBERS",
+      "origin": "R10:R10-D2-CLUSTER-MEMBERS",
+      "description": "D2: cluster member order is a semantic set",
+      "requirement": "D2: cluster member order is a semantic set",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_EntryCase._statistics_context",
+        "old": "and {\n                frozenset(group)\n                for group in clusters(\n                    derived.cvar_model.matrix, threshold=policy.method.cluster_rho\n                )\n            }\n            == {frozenset(group) for group in policy.book_terms.clusters}",
+        "new": "and set(clusters(derived.cvar_model.matrix, threshold=policy.method.cluster_rho))\n            == set(policy.book_terms.clusters)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+      "static_anchor_matches": 1,
+      "candidate_mutant_sha256": "b43c24aca731bb19fbbe04ffaf5d660bb22ca4a025542fd823fde23438f4cb96",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json",
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      },
+      "legacy_status": "STATIC_READY_NOT_RUN",
+      "fresh_execution_credit": 0
+    }
+  ],
+  "execution": "NOT_RUN; root mapping only; not yet released to harness",
+  "input_rows_preserved": 58,
+  "legacy_non_mutant_metadata": {}
+}

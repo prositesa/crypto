@@ -1,0 +1,643 @@
+{
+  "status": "STATIC_ONLY_NO_EXECUTION_OR_NEW_KILL_CREDIT",
+  "source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+  "source_unchanged": true,
+  "tables": [
+    {
+      "task": "R9",
+      "rows": 142,
+      "states": {
+        "READY": 5,
+        "BLOCKED": 137
+      },
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R9-static-catalogue.json",
+      "sha256": "c0d587abc41f19d256210c51723ff3676475da269abd5303eb76d7ed6c5dc3e9",
+      "blocked": [
+        {
+          "id": "H4-R9-R9-M01-underlying",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-gross",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-open-risk",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-cluster",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-position-stress",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_budget_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-total-stress",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_budget_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-margin",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_budget_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-positions",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-family",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-sector",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-pool",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-cvar",
+          "reason": "exact scoped anchor matches 2, expected1; named primary node required for module selector: tests/unit/risk/test_engine_budget_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-exchange-quantity",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-stage",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-volume",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-depth",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-impact",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-collateral",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-hard-risk",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-working-risk",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-kelly",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-reentry-risk",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-reentry-quantity",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-guard-daily",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-guard-drawdown",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-guard-total",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-guard-fast-venue",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-guard-fast-total",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-guard-count",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py"
+        },
+        {
+          "id": "H4-R9-R9-M01-canary-count",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-001",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-002",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-003",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-004",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-005",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-006",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-007",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-008",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-009",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-010",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-011",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-012",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-013",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-014",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-015",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-016",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-017",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-018",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-019",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-020",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-021",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-022",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-023",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-024",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-025",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-026",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-027",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-028",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-029",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-030",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-031",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_budget_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-032",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-033",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-034",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-036",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-037",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-038",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-039",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-040",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-041",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-042",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-043",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-044",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-045",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-046",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-047",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-048",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-049",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-050",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-051",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-M02-052",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-053",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-054",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-055",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-056",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-057",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-058",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-059",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-060",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-061",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-062",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-063",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-064",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-065",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-066",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-067",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-068",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-069",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_mutation_guards.py; named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-070",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-071",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-072",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-073",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-074",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-075",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-076",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M02-077",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_book.py; named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_boundaries.py"
+        },
+        {
+          "id": "H4-R9-R9-M03-entry",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-M03-management",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-M04",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_book_caps.py; named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M05",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M08",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_book.py"
+        },
+        {
+          "id": "H4-R9-R9-M14",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_budget_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M15",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-M16",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_engine_rules.py; named primary node required for module selector: tests/unit/risk/test_engine_execution_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M44",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_engine_final_controls.py"
+        },
+        {
+          "id": "H4-R9-R9-M96-reduce-only",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-M96-stop",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-first-code-only",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-M97",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_families.py; named primary node required for module selector: tests/unit/risk/test_engine_budget_caps.py"
+        },
+        {
+          "id": "H4-R9-R9-M98",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-M99",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M100-fence_risk",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M100-fence_headroom",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M100-fence_gap",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M101",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R9-R9-M102",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M103",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M104",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M105",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M106",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-M107",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_ceilings.py"
+        },
+        {
+          "id": "H4-R9-R9-A9-collateral-in-cluster",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-A9-sign",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-A9-hedge-delta",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-ADD-whole-risk",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_families.py"
+        },
+        {
+          "id": "H4-R9-R9-G9-positive-X-credit",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_families.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py"
+        },
+        {
+          "id": "H4-R9-R9-management-raw-stop",
+          "reason": "exact scoped anchor matches 0, expected1; named primary node required for module selector: tests/unit/risk/test_families.py; named primary node required for module selector: tests/unit/risk/test_engine_rules.py"
+        }
+      ]
+    },
+    {
+      "task": "R10",
+      "rows": 58,
+      "states": {
+        "READY": 56,
+        "BLOCKED": 2
+      },
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R10-static-catalogue.json",
+      "sha256": "766f3fbd0c13e42018680bf6019a248b11b86897c05ec1e77349a637146d5e69",
+      "blocked": [
+        {
+          "id": "H4-R10-R10-P5-GLOBAL-E",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R10-R10-P5-GLOBAL-V",
+          "reason": "exact scoped anchor matches 0, expected1"
+        }
+      ]
+    },
+    {
+      "task": "R11",
+      "rows": 468,
+      "states": {
+        "READY": 457,
+        "BLOCKED": 11
+      },
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+      "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+      "blocked": [
+        {
+          "id": "H4-R11-C4-M06",
+          "reason": "selector definition absent: tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]; selector definition absent: tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]"
+        },
+        {
+          "id": "H4-R11-H5A-M5",
+          "reason": "exact scoped anchor matches 2, expected1"
+        },
+        {
+          "id": "H4-R11-C5-M02",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R11-RV-M08",
+          "reason": "selector definition absent: tests/unit/risk/test_collector.py::test_collect_book_pins_after_its_reads_and_refuses_a_moved_book"
+        },
+        {
+          "id": "H4-R11-G4-ceiling-slippage",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R11-C5-M06",
+          "reason": "selector definition absent: tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits"
+        },
+        {
+          "id": "H4-R11-R11-DRYRUN-RESERVES",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R11-C7-M09",
+          "reason": "exact scoped anchor matches 0, expected1"
+        },
+        {
+          "id": "H4-R11-RV-P-CONFIGURED-CLUSTERS",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_portfolio.py"
+        },
+        {
+          "id": "H4-R11-RV-P-CONFIGURED-TERMS",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_portfolio.py"
+        },
+        {
+          "id": "H4-R11-RV-P-BOOK-CONST",
+          "reason": "named primary node required for module selector: tests/unit/risk/test_portfolio.py"
+        }
+      ]
+    }
+  ]
+}

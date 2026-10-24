@@ -7,7 +7,6 @@ import importlib.util
 import json
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 
@@ -175,7 +174,12 @@ def execute(args) -> int:
     if outcome is None or error or original != after or outcome.timed_out or outcome.exit_code != 0:
         return 3
     inner = outcome.result
-    if not isinstance(inner, dict) or inner.get("schema") != "h4-result-v1" or inner.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or not inner.get("private_fully_restored"):
+    if not isinstance(inner, dict) or inner.get("schema") != "h4-result-v1" or inner.get("status") != "COMPLETED_NEEDS_PRIMARY_REVIEW" or not inner.get("private_fully_restored") or not inner.get("source_unchanged") or not inner.get("completed_selected_rows"):
+        return 3
+    if inner.get("source_head") != bundle["source_head"] or inner.get("bundle_sha256") != args.bundle_sha256 or inner.get("catalogue_sha256") != bundle["catalogue_sha256"] or inner.get("selected_ids") != selected:
+        return 3
+    observed_ids = [row["id"] for row in inner.get("results", [])]
+    if len(observed_ids) != len(selected) or set(observed_ids) != set(selected) or any(not row.get("byte_exact_restored") or not row.get("whole_private_inventory_restored") for row in inner["results"]):
         return 3
     print(json.dumps({"status": "NATIVE_PACK_EXECUTED_NOT_ACCEPTED", "run_dir": str(output), "purpose": bundle["purpose"], "summary": inner.get("summary"), "H4_credit": 0 if bundle["purpose"] == "harness-validation" else "candidate-only-needs-primary-review"}))
     return 0

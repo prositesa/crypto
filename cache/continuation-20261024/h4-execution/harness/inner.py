@@ -172,7 +172,7 @@ def main() -> int:
             old = read(journal)
             if old["bundle_sha256"] != args.bundle_sha256:
                 raise ValueError("Stale recovery journal belongs to a different source/bundle")
-            backup = EVIDENCE / old["backup"]
+            backup = inside(EVIDENCE, old["backup"])
             raw = backup.read_bytes()
             if sha(raw) != old["original_sha256"]:
                 raise ValueError("Interrupted mutation backup is corrupt")
@@ -216,6 +216,8 @@ def main() -> int:
         for row in chosen:
             group = {"tests": sorted(row["tests"]), "path": row["path"], "kind": row["target_kind"]}
             key = sha(encoded(group))[:24]
+            if key in groups and {field: groups[key][field] for field in group} != group:
+                raise ValueError("Baseline group digest collision")
             groups.setdefault(key, {**group, "rows": []})["rows"].append(row)
             row["_group"] = key
         report["status"] = "BASELINES_RUNNING"

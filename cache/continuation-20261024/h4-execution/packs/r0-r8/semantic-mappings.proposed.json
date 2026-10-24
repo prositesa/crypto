@@ -355,13 +355,13 @@
       "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
       "application": {
         "kind": "scoped_replace",
-        "scope": "_cost_to_open_raw",
+        "scope": "opening_cost",
         "old": "    if margin_model in VENUE_ROWS:\n",
         "new": "    if False:\n",
         "expected_matches": 1
       },
       "whole_file_current_matches": 1,
-      "semantic_mapping": "H2 extracted the exact pre-rounding cost kernel. Disable venue-row refusal in _cost_to_open_raw, through which native cost_to_open delegates; never replace the current numeric formula.",
+      "semantic_mapping": "H2 extracted the exact pre-rounding cost kernel (now named opening_cost in the combined native API). Disable venue-row refusal in opening_cost, through which native cost_to_open delegates; never replace the current numeric formula.",
       "mapping_kind": "REFACTORED_SAME_OBLIGATION",
       "status": "PROPOSAL_REQUIRES_ROOT_REVIEW_NO_EXECUTION"
     },

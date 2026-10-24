@@ -74,7 +74,7 @@ for key, old, new, reason in [
     add(key, p, old, new, reason + ' Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.', 'okx_isolated_line', 'EXACT_ORIGINAL_SCOPED')
 p = 'src/trader_domain/risk_money.py'
 add('R4.R4-A16', p, '    if margin_model in VENUE_ROWS:\n', '    if False:\n',
-    'H2 extracted the exact pre-rounding cost kernel. Disable venue-row refusal in _cost_to_open_raw, through which native cost_to_open delegates; never replace the current numeric formula.', '_cost_to_open_raw')
+    'H2 extracted the exact pre-rounding cost kernel (now named opening_cost in the combined native API). Disable venue-row refusal in opening_cost, through which native cost_to_open delegates; never replace the current numeric formula.', 'opening_cost')
 p = 'src/trader_domain/venue_liquidation.py'
 old = '        MarginModel.BYBIT_LINEAR: bybit_isolated_line,\n        MarginModel.OKX_SWAP: okx_isolated_line,\n'
 new = '        MarginModel.BYBIT_LINEAR: okx_isolated_line,\n        MarginModel.OKX_SWAP: bybit_isolated_line,\n'

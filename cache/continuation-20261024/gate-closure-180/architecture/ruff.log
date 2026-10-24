@@ -1,1 +1,24 @@
-All checks passed!
+if-with-same-arms: [*] Combine `if` branches using logical `or` operator
+   --> tests\architecture\test_venue_static.py:449:9
+    |
+447 |           elif isinstance(node, ast.Import | ast.ImportFrom):
+448 |               found.extend(alias.asname or alias.name.split(".")[0] for alias in node.names)
+449 | /         elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+450 | |             found.append(node.name)
+451 | |         elif isinstance(node, ast.ExceptHandler | ast.MatchAs | ast.MatchStar) and node.name:
+452 | |             found.append(node.name)
+    | |___________________________________^
+453 |       return found
+    |
+help: Combine `if` branches
+    |
+448 |             found.extend(alias.asname or alias.name.split(".")[0] for alias in node.names)
+    -         elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+    -             found.append(node.name)
+    -         elif isinstance(node, ast.ExceptHandler | ast.MatchAs | ast.MatchStar) and node.name:
+449 +         elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) or isinstance(node, ast.ExceptHandler | ast.MatchAs | ast.MatchStar) and node.name:
+450 |             found.append(node.name)
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

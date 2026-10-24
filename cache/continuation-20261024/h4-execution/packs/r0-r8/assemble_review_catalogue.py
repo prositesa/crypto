@@ -51,7 +51,7 @@ for original in partial['mutations']:
     selected = body
     if scope:
         node = scopes(body)[scope]
-        selected = ast.get_source_segment(body, node)
+        selected = ''.join(body.splitlines(keepends=True)[node.lineno - 1:node.end_lineno])
         row['current_scope'] = {'qualified': scope, 'line': node.lineno, 'end_line': node.end_lineno,
                                 'ast_sha256': hashlib.sha256(ast.dump(node).encode('utf8')).hexdigest()}
     matches = selected.count(row['application']['old'])

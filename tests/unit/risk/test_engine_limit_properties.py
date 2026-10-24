@@ -18,7 +18,7 @@ from fractions import Fraction
 from typing import Final
 
 import pytest
-from hypothesis import example, given, settings
+from hypothesis import event, example, given, settings
 from hypothesis import strategies as st
 
 from tests.safebox import samples
@@ -183,14 +183,31 @@ def test_p1_every_approval_obeys_independent_core_and_guard_inequalities(
     assert approval.target_leverage <= min(50, bound)
 
 
-@given(first=st.integers(min_value=1, max_value=10), second=st.integers(min_value=1, max_value=10))
-def test_tightening_a_downward_multiplier_never_enlarges_quantity(first: int, second: int) -> None:
+@st.composite
+def _downward_multiplier_pairs(draw: st.DrawFn) -> tuple[Decimal, Decimal]:
+    """Ordered pairs on the same .1..1 interval, now in exact ten-thousandths.
+
+    The bounds make every pair distinct after conversion: no reversed pair is
+    drawn only to be sorted back to an already exercised policy pair.
+    """
+    before = draw(st.integers(min_value=1000, max_value=10000))
+    after = draw(st.integers(min_value=1000, max_value=before))
+    return D(before).scaleb(-4), D(after).scaleb(-4)
+
+
+@given(factors=_downward_multiplier_pairs())
+@example(factors=(D("0.1"), D("0.1")))
+@example(factors=(D(1), D(1)))
+@example(factors=(D(1), D("0.1")))
+@example(factors=(D("0.5001"), D("0.5")))
+def test_tightening_a_downward_multiplier_never_enlarges_quantity(
+    factors: tuple[Decimal, Decimal],
+) -> None:
     intent, inputs, limits, state, derived, policy = entry_case()
     assert intent.sizing is not None
     intent = intent.model_copy(
         update={"sizing": intent.sizing.model_copy(update={"value": D("0.005")})}
     )
-    factors = sorted((D(first) / D(10), D(second) / D(10)), reverse=True)
     before = evaluate(
         intent, inputs, limits, state, derived, replace(policy, downward_multipliers=(factors[0],))
     )
@@ -198,10 +215,18 @@ def test_tightening_a_downward_multiplier_never_enlarges_quantity(first: int, se
         intent, inputs, limits, state, derived, replace(policy, downward_multipliers=(factors[1],))
     )
     assert (after.verdict.approved_quantity or D(0)) <= (before.verdict.approved_quantity or D(0))
+    before_quantity = before.verdict.approved_quantity or D(0)
+    after_quantity = after.verdict.approved_quantity or D(0)
+    event("quantity decreases" if after_quantity < before_quantity else "quantity unchanged")
+    event("positive before" if before.approval is not None else "refused before")
 
 
-@given(gap=st.integers(min_value=40, max_value=100))
-def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: int) -> None:
+@given(
+    gap=st.integers(min_value=40000, max_value=100000).map(lambda value: D(value).scaleb(-3))
+)
+@example(gap=D(40))
+@example(gap=D(100))
+def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: Decimal) -> None:
     intent, inputs, limits, state, derived, policy = entry_case()
     assert policy.guard is not None
     assert policy.ceiling is not None
@@ -216,6 +241,7 @@ def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: in
     gap_after_fees = Fraction(gap) * (1 - Fraction(policy.fence_margin)) - 2 * fee * q * p
     expected = max(1, -(-(q * p) // gap_after_fees))
     assert approval.target_leverage == expected
+    event(f"minimum leverage {approval.target_leverage}")
     # Independent isolated linear formula, first-tier MMR=.010 and cum=0.
     lp = p * (1 - Fraction(1, approval.target_leverage)) / (1 - Fraction("0.010"))
     stop = Fraction(approval.stop.trigger_price)

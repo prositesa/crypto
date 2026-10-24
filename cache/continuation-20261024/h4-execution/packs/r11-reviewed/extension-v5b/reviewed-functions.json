@@ -1,0 +1,4154 @@
+{
+  "fixture_constants_read": {
+    "tests/unit/ctl/test_risk_engine_wiring.py": [
+      "D13_DEFAULTS",
+      "D13_ROWS"
+    ],
+    "tests/unit/risk/test_engine_gate_properties.py": [
+      "CONDITIONS",
+      "AUTHORITY_FIELDS",
+      "PREFIX",
+      "VALID_UNTIL"
+    ],
+    "tests/unit/risk/test_engine_mutation_guards.py": [
+      "NO_AUTHORITY_VERDICT",
+      "APPROVED_ENTRY",
+      "SCOPE_PARTS"
+    ],
+    "tests/unit/risk/test_paper_guard_source.py": [
+      "FAMILY_TABLES",
+      "UNKNOWN_SOURCES"
+    ],
+    "tests/unit/risk/test_resume_app.py": [
+      "COOL_OFFS",
+      "CLEAR",
+      "AUDIT_FAILED",
+      "UNIT_REFUSED"
+    ]
+  },
+  "native_collection_performed": false,
+  "primary_selectors": [
+    {
+      "assertions": [
+        {
+          "line": 371,
+          "source": "assert since is not None"
+        },
+        {
+          "line": 374,
+          "source": "assert early.at_utc_ns == since + cool - 1"
+        },
+        {
+          "line": 375,
+          "source": "assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])"
+        },
+        {
+          "line": 376,
+          "source": "assert (rig.tap.records, rig.sink.notices) == ([], ())"
+        },
+        {
+          "line": 379,
+          "source": "assert run.held == ()"
+        },
+        {
+          "line": 381,
+          "source": "assert resumed.delivered"
+        },
+        {
+          "line": 382,
+          "source": "assert resumed.notice == ResumeNotice(\n        book=PAPER,\n        scope=BINANCE,\n        trip_id=trip.trip_id,\n        kind=kind,\n        actor=ResumeActor.SYSTEM,\n        at_utc_ns=since + cool,\n        record_hash=rig.tap.records[0].record_hash,\n        text=f\"Resumed {kind.value}: BINANCE\",\n    )"
+        },
+        {
+          "line": 393,
+          "source": "assert after.trips == ()"
+        },
+        {
+          "line": 394,
+          "source": "assert not after.blocks(IntentEffect.RISK_INCREASING)"
+        },
+        {
+          "line": 395,
+          "source": "assert (after.resume_remaining, after.resume_multiplier) == (5, D(\"0.5\"))"
+        },
+        {
+          "line": 399,
+          "source": "assert rig.sink.notices == (resumed.notice,)"
+        },
+        {
+          "line": 400,
+          "source": "assert rig.driver.undelivered == ()"
+        },
+        {
+          "line": 401,
+          "source": "assert rig.driver.audit_failures == 0"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize((\"kind\", \"anchor\", \"cool\"), COOL_OFFS)"
+      ],
+      "definition_ast_sha256": "4ee78104f474e82d61ea7878a3f02a9aa9c6c9f7307f7a465a632027e5659a2c",
+      "definition_source_sha256": "4fd6c10a161e0f4b1ebc607b73290e933c2946c8ba2d69cd8cb023cc104e1e6a",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 364,
+      "last_line": 401,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+    },
+    {
+      "assertions": [
+        {
+          "line": 868,
+          "source": "assert not resumed.delivered"
+        },
+        {
+          "line": 869,
+          "source": "assert sink.offered == [resumed.notice]"
+        },
+        {
+          "line": 870,
+          "source": "assert rig.driver.undelivered == (resumed.notice,)"
+        },
+        {
+          "line": 871,
+          "source": "assert _stored(rig).trips == ()"
+        },
+        {
+          "line": 872,
+          "source": "assert len(rig.tap.records) == 2"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "4760956757281d67317f95b83ce965a26bee808a16f3854037f0ad3bad522af8",
+      "definition_source_sha256": "3fa4c7ba0d1cee48db6d3eaef7403f6b47ac9a76a964bd26e1821ca9d5310102",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 863,
+      "last_line": 872,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_a_refused_notice_keeps_the_committed_resume_and_its_notice",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_a_refused_notice_keeps_the_committed_resume_and_its_notice"
+    },
+    {
+      "assertions": [
+        {
+          "line": 765,
+          "source": "assert [(item.trip_id, item.reason) for item in run.held] == [\n        (ai_fault.trip_id, AUDIT_FAILED),\n        (outage.trip_id, AUDIT_LATCHED),\n        (other.trip_id, AUDIT_LATCHED),\n    ]"
+        },
+        {
+          "line": 770,
+          "source": "assert rig.driver.audit_failures == 1"
+        },
+        {
+          "line": 772,
+          "source": "assert isinstance(journal, MemoryResumeJournal)"
+        },
+        {
+          "line": 773,
+          "source": "assert journal.failures == (\n        ResumeAuditFailure(\n            book=PAPER,\n            scope=BINANCE,\n            trip_id=ai_fault.trip_id,\n            kind=TripKind.AI_FAULT,\n            actor=ResumeActor.SYSTEM,\n            at_utc_ns=seen,\n            error=\"AuditTapRefused: the audit tap could not write the unit\",\n        ),\n    )"
+        },
+        {
+          "line": 784,
+          "source": "assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())"
+        },
+        {
+          "line": 786,
+          "source": "assert {item.reason for item in _run(rig).held} == {AUDIT_LATCHED}"
+        },
+        {
+          "line": 789,
+          "source": "assert _act(rig, ai_fault.trip_id, ResumeActor.HUMAN).notice.actor is ResumeActor.HUMAN"
+        },
+        {
+          "line": 790,
+          "source": "assert {item.reason for item in _run(rig).held} == {AUDIT_LATCHED}"
+        },
+        {
+          "line": 792,
+          "source": "assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]"
+        },
+        {
+          "line": 795,
+          "source": "assert (resumed.notice.trip_id, resumed.notice.at_utc_ns) == (\n        other.trip_id,\n        seen + TRANSIENT_COOL,\n    )"
+        },
+        {
+          "line": 799,
+          "source": "assert (rig.driver.audit_failures, len(journal.failures)) == (1, 1)"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "a64c8e12a5750dd99f67fa562cce067b3445290caf6d8270f8e4371842e27db1",
+      "definition_source_sha256": "45d349e3eae2a61ad5afbcd6a8a3319b7f96fa721faffa338c065f26f85857af",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 750,
+      "last_line": 799,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 787,
+          "source": "pytest.raises(ResumeRefusedError, match=AUDIT_LATCHED)"
+        }
+      ],
+      "qualified_name": "test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+    },
+    {
+      "assertions": [
+        {
+          "line": 825,
+          "source": "assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, UNIT_REFUSED)]"
+        },
+        {
+          "line": 827,
+          "source": "assert isinstance(journal, MemoryResumeJournal)"
+        },
+        {
+          "line": 828,
+          "source": "assert [failure.error for failure in journal.failures] == [\n        \"AuditWriteError: the store's own check refused the unit\"\n    ]"
+        },
+        {
+          "line": 831,
+          "source": "assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "ba1a0529626c6f97ceb181696dc553d21dede204fe3462ae87c3e0b9abeffe8f",
+      "definition_source_sha256": "8042052cf1173fa4cfff8f778be426cb89050845df95a455faa5bf8b2078c611",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 815,
+      "last_line": 831,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure",
+      "raises": [
+        {
+          "line": 819,
+          "source": "raise AuditWriteError(\"the store's own check refused the unit\")"
+        }
+      ],
+      "selector": "tests/unit/risk/test_resume_app.py::test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure"
+    },
+    {
+      "assertions": [
+        {
+          "line": 807,
+          "source": "assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, AUDIT_FAILED)]"
+        },
+        {
+          "line": 808,
+          "source": "assert [failure.trip_id for failure in journal.offered] == [\n        _trip(_stored(rig), TripKind.DATA_OUTAGE).trip_id\n    ]"
+        },
+        {
+          "line": 811,
+          "source": "assert rig.driver.journal is journal"
+        },
+        {
+          "line": 812,
+          "source": "assert rig.driver.audit_failures == 1"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "e4da97642493d4462d7e134f53679b6dd41685ead31b93836b82b9b27492fea4",
+      "definition_source_sha256": "7c0d42308f61ce8522c50b0a5c71f25780500640e3faace1b2b168f221946143",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 802,
+      "last_line": 812,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_a_refusing_journal_still_holds_the_trip_and_counts_it",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_a_refusing_journal_still_holds_the_trip_and_counts_it"
+    },
+    {
+      "assertions": [
+        {
+          "line": 847,
+          "source": "assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, AUDIT_FAILED)]"
+        },
+        {
+          "line": 848,
+          "source": "assert [record.record_kind for record in rig.tap.records] == [RecordKind.RISK_EVENT]"
+        },
+        {
+          "line": 849,
+          "source": "assert (_stamp(rig), rig.sink.notices) == (before, ())"
+        },
+        {
+          "line": 858,
+          "source": "assert len(rig.tap.records) == 1"
+        },
+        {
+          "line": 859,
+          "source": "assert (_stamp(rig), _stored(rig)) == (before, stopped)"
+        },
+        {
+          "line": 860,
+          "source": "assert rig.driver.audit_failures == 2"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "e544c2f28bc4b7347d948df64d402b80d0765616950c206a3d8d0f2113064d0e",
+      "definition_source_sha256": "f635884e2d4c012edee2a2a39f184f674deee35f75887f2666585ca42016b0af",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 834,
+      "last_line": 860,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 853,
+          "source": "pytest.raises(AuditTapRefused, match=\"does not stand at the store's head\")"
+        },
+        {
+          "line": 856,
+          "source": "pytest.raises(ResumeRefusedError, match=AUDIT_FAILED)"
+        }
+      ],
+      "qualified_name": "test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain",
+      "raises": [
+        {
+          "line": 840,
+          "source": "raise AuditWriteError(\"the sink refused the state record\")"
+        }
+      ],
+      "selector": "tests/unit/risk/test_resume_app.py::test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage standing]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage absent]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1119,
+          "source": "assert isinstance(committed, StateEventsCommitted)"
+        },
+        {
+          "line": 1120,
+          "source": "assert tuple(rig.tap.records) == records"
+        },
+        {
+          "line": 1121,
+          "source": "assert [type(record.event) for record in records if isinstance(record, RiskEventRecord)] == [\n        KillSwitchEngaged,\n        *([KillSwitchReleased] if mixed else []),\n    ]"
+        },
+        {
+          "line": 1126,
+          "source": "assert kinds == ({TripKind.AI_FAULT} if mixed else {TripKind.AI_FAULT, TripKind.DATA_OUTAGE})"
+        },
+        {
+          "line": 1127,
+          "source": "assert _stored(rig) == transition.state"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"mixed\", [False, True], ids=[\"engage\", \"engage-and-release\"])"
+      ],
+      "definition_ast_sha256": "9b276ce95fdae05453c3e48bc2797a4d93f2f9354570bf14d5bdef9b1a285b04",
+      "definition_source_sha256": "a2fbd7784afdaf9261d3c4582228b4e62657770c397d4165390f43b50510c968",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1104,
+      "last_line": 1127,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_state_unit_publishes_an_audited_engagement",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement"
+    },
+    {
+      "assertions": [
+        {
+          "line": 684,
+          "source": "assert _trip(stopped[1], TripKind.USER_STOP) == trip"
+        },
+        {
+          "line": 687,
+          "source": "assert _held(_run(rig)) == [(TripKind.USER_STOP, ONLY_SAFEBOX)]"
+        },
+        {
+          "line": 693,
+          "source": "assert [record.record_kind for record in records] == [RecordKind.RISK_EVENT] * 2 + [\n        RecordKind.RISK_STATE\n    ] * 2"
+        },
+        {
+          "line": 697,
+          "source": "assert [\n        (event.trip_id, event.scope) for event in events if isinstance(event, KillSwitchReleased)\n    ] == [(trip.trip_id, \"AGGREGATE\")] * 2"
+        },
+        {
+          "line": 701,
+          "source": "assert resumed.committed.records == records"
+        },
+        {
+          "line": 702,
+          "source": "assert resumed.notice.record_hash == records[0].record_hash"
+        },
+        {
+          "line": 703,
+          "source": "assert resumed.notice.text == \"Resumed USER_STOP: AGGREGATE\""
+        },
+        {
+          "line": 704,
+          "source": "assert rig.sink.notices == (resumed.notice,)"
+        },
+        {
+          "line": 705,
+          "source": "assert set(rig.conditions.reads) == {(PAPER, BINANCE), (PAPER, BYBIT)}"
+        },
+        {
+          "line": 691,
+          "source": "assert (state.trips, state.consumed_resumes) == ((), (\"hr_1\",))"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "e0312f4125b2c18265711aadbc9efe14bc726560aee3dea9320b5687dc307ac6",
+      "definition_source_sha256": "cc68522716ea34ac936c992bc160b9f5a13e4e691cf737dfedb0a2e98168dd4d",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 678,
+      "last_line": 705,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[broken chain]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[state before event]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign event]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert type(raised.value) is AuditWriteError"
+        },
+        {
+          "line": 1075,
+          "source": "assert (_stamp(rig), rig.tap.records) == (stamp, [])"
+        },
+        {
+          "line": 1076,
+          "source": "assert _stored(rig) == stopped"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"forgery\",\n    [\n        \"silent release\",\n        \"kept trip\",\n        \"silent engagement\",\n        \"foreign event\",\n        \"foreign kind\",\n        \"phantom release\",\n        \"double release\",\n        \"engage standing\",\n        \"engage absent\",\n        \"undeclared update\",\n        \"broken chain\",\n        \"state before event\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "240a82393171933b7e63cf287af9d1e89b5fd7a5d29c2891fbfae39ded3fe404",
+      "definition_source_sha256": "6a6a67adb2b25672541e07ab25d76963c06c2090324d4813cecb3988a997dd25",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1051,
+      "last_line": 1076,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1072,
+          "source": "pytest.raises(AuditWriteError)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign kind]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1087,
+          "source": "assert isinstance(committed, StateEventsCommitted)"
+        },
+        {
+          "line": 1088,
+          "source": "assert committed.before == stamp"
+        },
+        {
+          "line": 1089,
+          "source": "assert committed.after == AdmissionStamp(PAPER, 1, records[-1].record_hash) == _stamp(rig)"
+        },
+        {
+          "line": 1090,
+          "source": "assert committed.records == records"
+        },
+        {
+          "line": 1092,
+          "source": "assert all(copy is not original for copy, original in pairs)"
+        },
+        {
+          "line": 1093,
+          "source": "assert committed.states_after == (released.state,)"
+        },
+        {
+          "line": 1094,
+          "source": "assert tuple(rig.tap.records) == records"
+        },
+        {
+          "line": 1096,
+          "source": "assert snapshot is not None"
+        },
+        {
+          "line": 1097,
+          "source": "assert snapshot.ledger == empty_ledger(PAPER)"
+        },
+        {
+          "line": 1098,
+          "source": "assert isinstance(rig.repository.commit_state_events(unit), Stale)"
+        },
+        {
+          "line": 1099,
+          "source": "assert _stamp(rig) == committed.after"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "40bdc7ae1f048d18b6f6b7796479cbd18d3e3a1be5d67dc11c26a48289ebca73",
+      "definition_source_sha256": "bd32125677829414468427cb5236b721637a2d1cbc9ddd70b0589cd9aba6468d",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1079,
+      "last_line": 1101,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1100,
+          "source": "pytest.raises(InvalidCommit)"
+        }
+      ],
+      "qualified_name": "test_the_state_unit_publishes_one_audited_transition_once",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_one_audited_transition_once"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1187,
+          "source": "assert answer == Stale(competitor.after)"
+        },
+        {
+          "line": 1188,
+          "source": "assert _stamp(rig) == competitor.after"
+        },
+        {
+          "line": 1189,
+          "source": "assert tuple(rig.tap.records) == competitor.records"
+        },
+        {
+          "line": 1190,
+          "source": "assert _stored(rig).trip(TripKind.DATA_OUTAGE) is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "e971c0aa396759a82b3ab4aaa1c5dc469b9644750bb277aa649c3be627f00ced",
+      "definition_source_sha256": "d43fb7f0c58d33167b7270020d5d606f11342a91994d2273578ee28b8353c0c5",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1165,
+      "last_line": 1190,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_a_state_unit_loses_a_race_after_its_validation",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_a_state_unit_loses_a_race_after_its_validation"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1135,
+          "source": "assert isinstance(committed, Committed)"
+        },
+        {
+          "line": 1137,
+          "source": "assert before is not None"
+        },
+        {
+          "line": 1138,
+          "source": "assert len(before.ledger.items) == len(before.cash_holds) == 1"
+        },
+        {
+          "line": 1140,
+          "source": "assert anchor is not None"
+        },
+        {
+          "line": 1148,
+          "source": "assert isinstance(observed, StateEventsCommitted)"
+        },
+        {
+          "line": 1150,
+          "source": "assert after is not None"
+        },
+        {
+          "line": 1151,
+          "source": "assert after.stamp == observed.after != before.stamp"
+        },
+        {
+          "line": 1152,
+          "source": "assert (after.ledger, after.cash_holds, after.states) == (\n        before.ledger,\n        before.cash_holds,\n        before.states,\n    )"
+        },
+        {
+          "line": 1157,
+          "source": "assert repo.lookup(EvaluationRequest(case[0])) == committed.receipt"
+        },
+        {
+          "line": 1158,
+          "source": "assert repo.load_context(decision.records[-1].record_hash) == anchor"
+        },
+        {
+          "line": 1160,
+          "source": "assert isinstance(retried, Committed)"
+        },
+        {
+          "line": 1161,
+          "source": "assert retried.duplicate"
+        },
+        {
+          "line": 1162,
+          "source": "assert retried.receipt == committed.receipt"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "1d6e6d33ff391040edb3c272e75d1a4a6fea537e8150b6b80412597687e0f330",
+      "definition_source_sha256": "f94b451fa1aee172b6aebe6a6c93c7f44fe01311b1c219bb532ba962c0683d78",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 1130,
+      "last_line": 1162,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions",
+      "raises": [],
+      "selector": "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+    },
+    {
+      "assertions": [
+        {
+          "line": 783,
+          "source": "assert type(bound) is GuardLeverageBound"
+        },
+        {
+          "line": 784,
+          "source": "assert bound.key == key"
+        },
+        {
+          "line": 785,
+          "source": "assert bound.m_eff == highest"
+        },
+        {
+          "line": 786,
+          "source": "assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())"
+        },
+        {
+          "line": 787,
+          "source": "assert bound.max_leverage == 50"
+        },
+        {
+          "line": 788,
+          "source": "assert bound.as_of_utc_ns == AT"
+        },
+        {
+          "line": 789,
+          "source": "assert isinstance(source, LeverageBoundSource)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n)",
+        "pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])"
+      ],
+      "definition_ast_sha256": "e499c5caed10d1e432e0c69936034957b7d848507ebab1b7a206f18fff04cc5f",
+      "definition_source_sha256": "29b6a120144ad8aa74bb6cebeead83acdc04d042d0dd06c8dd8f9f04c651a9be",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 770,
+      "last_line": 789,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on"
+    },
+    {
+      "assertions": [
+        {
+          "line": 817,
+          "source": "assert all(bound.m_eff >= tier.maint_margin_ratio for tier in table.tiers)"
+        },
+        {
+          "line": 818,
+          "source": "assert all(line(bound.m_eff) <= each for each in safe_box)"
+        },
+        {
+          "line": 819,
+          "source": "assert line(bound.m_eff) == safe_box[-1]"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"distance\", [\"0.002\", \"0.01\", \"0.05\", \"0.11\", \"0.12\", \"0.2\"])"
+      ],
+      "definition_ast_sha256": "7943ea2de7314ad364a0f3b807d1959c705619d4c97886f210b9aa77e9846cb8",
+      "definition_source_sha256": "99caa2ee1be48c0b87fef90d36e03ea8f6c2231de917cef4e4827a312fb33afa",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 792,
+      "last_line": 819,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw"
+    },
+    {
+      "assertions": [
+        {
+          "line": 202,
+          "source": "assert not _g7_allows_one(D(\"0.12\"), D(\"0.050\"))"
+        },
+        {
+          "line": 203,
+          "source": "assert _g7_allows_one(D(\"0.12\"), D(\"0.010\"))"
+        },
+        {
+          "line": 204,
+          "source": "assert _g7_allows_one(D(\"0.11\"), D(\"0.050\"))"
+        },
+        {
+          "line": 211,
+          "source": "assert verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 212,
+          "source": "assert verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,)"
+        },
+        {
+          "line": 213,
+          "source": "assert refused.approval is None"
+        },
+        {
+          "line": 214,
+          "source": "assert verdict.reservation_id is None"
+        },
+        {
+          "line": 215,
+          "source": "assert _committed(runtime, intent) == refused"
+        },
+        {
+          "line": 216,
+          "source": "assert _live_reservations(runtime, book) == {}"
+        },
+        {
+          "line": 220,
+          "source": "assert fits.verdict.decision in APPROVED, fits.verdict.reason_codes"
+        },
+        {
+          "line": 221,
+          "source": "assert fits.approval is not None"
+        },
+        {
+          "line": 222,
+          "source": "assert fits.verdict.effective_leverage == 1"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"book\", BOOKS, ids=[book.value for book in BOOKS])"
+      ],
+      "definition_ast_sha256": "4e23eedb752be2832e4f249b688fc27dc12b70c9264b426afe75681c59dff0aa",
+      "definition_source_sha256": "21dff70ed20d960fa40ab6c90b57e9f834c1e3b55ea08681d25f7b1f0217b8b0",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 193,
+      "last_line": 222,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+    },
+    {
+      "assertions": [
+        {
+          "line": 826,
+          "source": "assert view.m_min == MAINTENANCE_FLOOR == D(\"0.005\")"
+        },
+        {
+          "line": 827,
+          "source": "assert virtual_m_eff(low, view, VenueId.BINANCE) == D(\"0.005\")"
+        },
+        {
+          "line": 828,
+          "source": "assert virtual_m_eff(low, replace(view, m_min=D(\"0.004\")), VenueId.BINANCE) == D(\"0.005\")"
+        },
+        {
+          "line": 829,
+          "source": "assert virtual_m_eff(low, replace(view, m_min=D(\"0.02\")), VenueId.BINANCE) == D(\"0.02\")"
+        },
+        {
+          "line": 831,
+          "source": "assert virtual_m_eff(coin, replace(view, m_min=D(\"0.02\")), VenueId.BINANCE) == D(\"0.02\")"
+        },
+        {
+          "line": 833,
+          "source": "assert raised.leverage_bound(BTC).m_eff == D(\"0.02\")"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "6f73868b31ad4f57cfd4036fd217049ae621ed35cbad2838114b7cfdfdfd97bc",
+      "definition_source_sha256": "bc9bd8bf9c586d7ff5febc28282b60d39a0c1563cfe5fb433f38a1dc2ea0b4ee",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 822,
+      "last_line": 833,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum"
+    },
+    {
+      "assertions": [
+        {
+          "line": 842,
+          "source": "assert _source(view=view, tables=(table,)).leverage_bound(okx).m_eff == D(\"0.0507\")"
+        },
+        {
+          "line": 851,
+          "source": "assert virtual_m_eff(_signed(okx, \"0.002\", \"0.003\"), view, VenueId.OKX) == D(\"0.005\")"
+        },
+        {
+          "line": 852,
+          "source": "assert virtual_m_eff(_signed(okx, \"0.002\", \"0.0045\"), view, VenueId.OKX) == D(\"0.0052\")"
+        },
+        {
+          "line": 846,
+          "source": "assert source.leverage_bound(key).m_eff == D(\"0.050\")"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "d62ba93a7e80bc949da819392830ea6af260a1b809f59b3dc0385a59d0b28cc5",
+      "definition_source_sha256": "26cf7fc0edfb669e2a62f92649fe7b5b127329063a086187b944148b8b15eefe",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 836,
+      "last_line": 852,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 848,
+          "source": "pytest.raises(PaperLeverageUnavailable, match=\"fee constant\")"
+        }
+      ],
+      "qualified_name": "test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound"
+    },
+    {
+      "assertions": [
+        {
+          "line": 864,
+          "source": "assert bound.max_leverage == expected"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"ceiling\", \"expected\"),\n    [(\"5\", 5), (\"7.9\", 7), (\"50\", 50), (\"80\", LEVERAGE_MAX), (\"1\", 1)],\n    ids=[\"five\", \"fraction-floored\", \"fifty\", \"above-fifty\", \"one\"],\n)"
+      ],
+      "definition_ast_sha256": "d5bc238d5f0be348d44525f277be19d0035d9aaddbc1dfb9b836901ab020a68f",
+      "definition_source_sha256": "102c35daa419896e54d3a74fff99778316b9450fb8b3a2a6216c6219456d3b8b",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 855,
+      "last_line": 864,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_bound_caps_leverage_at_the_order_free_part_of_g7",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7"
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "pytest.mark.parametrize(\"ceiling\", [\"0.5\", \"0\", \"NaN\"])"
+      ],
+      "definition_ast_sha256": "2cad8dead4e99a0a559cb4eb113aef5dde003a49808025c6aa9ab1c7b71cb0b4",
+      "definition_source_sha256": "cd559aaf255d192a2d65134efaeea989730452aa6f357f3706fb9c640005e94e",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 867,
+      "last_line": 871,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 870,
+          "source": "pytest.raises(PaperLeverageUnavailable, match=\"LEVERAGE ceiling\")"
+        }
+      ],
+      "qualified_name": "test_a_leverage_ceiling_below_one_admits_no_bound",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound"
+    },
+    {
+      "assertions": [
+        {
+          "line": 881,
+          "source": "assert bound.bracket_sha256 == content_hash(native)"
+        },
+        {
+          "line": 882,
+          "source": "assert bound.m_eff == D(\"0.025\")"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "2e25aa1ef077810a36e1fe21a46e1f7f72907982a4b7d71730fc095750000ac9",
+      "definition_source_sha256": "20929068850d1e9442e95f4a93f085f30ad040da26cdd1e57791355562b69ddd",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 874,
+      "last_line": 882,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_bound_cites_the_table_the_book_sizes_on",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_cites_the_table_the_book_sizes_on"
+    },
+    {
+      "assertions": [
+        {
+          "line": 916,
+          "source": "assert _read_bound(source, BTC) is None"
+        },
+        {
+          "line": 918,
+          "source": "assert _read_bound(good, BTC) == good.leverage_bound(BTC)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"case\", sorted(UNKNOWN_SOURCES))"
+      ],
+      "definition_ast_sha256": "cd27e14467b5adfd1a31b29e531645a99d72b190ab882c34b686dc6a4c352ed9",
+      "definition_source_sha256": "4b05312a08c2466952daf174eb6799b6be72afc39d634cbc433a82c94383284c",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 898,
+      "last_line": 918,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 914,
+          "source": "pytest.raises(GuardUnavailable, match=given[\"why\"])"
+        }
+      ],
+      "qualified_name": "test_an_underivable_bound_is_unknown_to_the_collector",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector"
+    },
+    {
+      "assertions": [
+        {
+          "line": 98,
+          "source": "assert _live_reservations(runtime, book) == {}"
+        },
+        {
+          "line": 103,
+          "source": "assert type(source) is PaperLeverageBound"
+        },
+        {
+          "line": 104,
+          "source": "assert source._guard is runtime.guard"
+        },
+        {
+          "line": 105,
+          "source": "assert collector._terms == policy_terms_from_settings(\n        defaults, unkeyed=unkeyed_terms_from_settings(defaults)\n    )"
+        },
+        {
+          "line": 111,
+          "source": "assert verdict.book is book"
+        },
+        {
+          "line": 112,
+          "source": "assert verdict.decision in APPROVED, verdict.reason_codes"
+        },
+        {
+          "line": 113,
+          "source": "assert verdict.dry_run is False"
+        },
+        {
+          "line": 115,
+          "source": "assert approval is not None"
+        },
+        {
+          "line": 116,
+          "source": "assert verdict.reservation_id == approval.reservation_id"
+        },
+        {
+          "line": 117,
+          "source": "assert _committed(runtime, intent) == answer"
+        },
+        {
+          "line": 118,
+          "source": "assert _live_reservations(runtime, book) == {approval.reservation_id: approval.quantity}"
+        },
+        {
+          "line": 120,
+          "source": "assert gates is not None"
+        },
+        {
+          "line": 121,
+          "source": "assert INTEGRITY_NOTE in gates.notes"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"book\", BOOKS, ids=[book.value for book in BOOKS])"
+      ],
+      "definition_ast_sha256": "c12e374d7fd77f045731955a5dfdfe4da53f0259fdef171b9b60b31570a56b6c",
+      "definition_source_sha256": "c63f2445787a36de62711bb6cf4cef08f0fccc2b8120879d031a9057023de6ea",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 90,
+      "last_line": 121,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+    },
+    {
+      "assertions": [
+        {
+          "line": 932,
+          "source": "assert source.leverage_bound(BTC).as_of_utc_ns == AT + 7"
+        },
+        {
+          "line": 933,
+          "source": "assert log == [\"view\", \"tables\", \"clock\"]"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "2ad1e15258fdbf29641c67ba275944af460c0f9448f25295c380883f6d15176d",
+      "definition_source_sha256": "e08deb3e1896e1a86960eb258ab504ff967dcb6767ef155c11218680d460fd85",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 921,
+      "last_line": 933,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_bound_is_stamped_by_one_owned_reading_after_its_operands",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_is_stamped_by_one_owned_reading_after_its_operands"
+    },
+    {
+      "assertions": [
+        {
+          "line": 983,
+          "source": "assert dict(sources.virtual_leverage or {}) == {RiskBook.PAPER: source}"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "b00c0a866afb97ba537b5168d31e2d4de4ea50e80a92ff0171e0ad4b6db1b332",
+      "definition_source_sha256": "19e1b3a8d221de21a94d75f89990f7d4af0fd946e110c6fb24ad34bac26beb91",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 963,
+      "last_line": 983,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 972,
+          "source": "pytest.raises(TypeError, match=\"non-LIVE\")"
+        },
+        {
+          "line": 974,
+          "source": "pytest.raises(TypeError, match=\"non-LIVE\")"
+        },
+        {
+          "line": 980,
+          "source": "pytest.raises(TypeError, match=\"InstrumentKey\")"
+        },
+        {
+          "line": 977,
+          "source": "pytest.raises(TypeError, match=\"virtual guard\")"
+        }
+      ],
+      "qualified_name": "test_the_bound_serves_one_non_live_book_through_its_ports",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_serves_one_non_live_book_through_its_ports"
+    },
+    {
+      "assertions": [
+        {
+          "line": 882,
+          "source": "assert list(bounds) == [book]"
+        },
+        {
+          "line": 884,
+          "source": "assert type(source) is PaperLeverageBound"
+        },
+        {
+          "line": 885,
+          "source": "assert source._book is book"
+        },
+        {
+          "line": 886,
+          "source": "assert source._guard is runtime.guard"
+        },
+        {
+          "line": 887,
+          "source": "assert source._brackets is collector._venues[BINANCE].brackets"
+        },
+        {
+          "line": 888,
+          "source": "assert source._clock is collector._clock"
+        },
+        {
+          "line": 890,
+          "source": "assert packet.policy is not None"
+        },
+        {
+          "line": 892,
+          "source": "assert bound is not None"
+        },
+        {
+          "line": 894,
+          "source": "assert table is not None"
+        },
+        {
+          "line": 895,
+          "source": "assert (bound.key, bound.m_eff, bound.max_leverage) == (\n        rig.intent.instrument_key,\n        D(\"0.050\"),\n        50,\n    )"
+        },
+        {
+          "line": 900,
+          "source": "assert bound.bracket_sha256 == content_hash(table)"
+        },
+        {
+          "line": 901,
+          "source": "assert 0 <= packet.inputs.now_utc_ns - bound.as_of_utc_ns <= collector._terms.max_guard_age_ns"
+        },
+        {
+          "line": 903,
+          "source": "assert verdict.decision in APPROVED, verdict.reason_codes"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "9e7f67de6d61be251c0f6c6e1d4d357b35f69a552f1cc4156576d486a10bffeb",
+      "definition_source_sha256": "3985ae0dcb4d1c9fdc0855d45cfdd2f9a17959a42b19481f23766c21adb77ddf",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 867,
+      "last_line": 903,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_without_an_injected_bound_the_book_reads_its_own_virtual_bound",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+    },
+    {
+      "assertions": [
+        {
+          "line": 645,
+          "source": "assert engine._repository is repository"
+        },
+        {
+          "line": 647,
+          "source": "assert tuple(collector._venues) == (BINANCE,)"
+        },
+        {
+          "line": 649,
+          "source": "assert venue.account is runtime.account"
+        },
+        {
+          "line": 650,
+          "source": "assert venue.fees is runtime.configuration"
+        },
+        {
+          "line": 651,
+          "source": "assert type(venue.instruments) is OwnedInstruments"
+        },
+        {
+          "line": 652,
+          "source": "assert venue.instruments._controller is repository.market_source()"
+        },
+        {
+          "line": 653,
+          "source": "assert type(venue.brackets) is SyntheticBrackets"
+        },
+        {
+          "line": 654,
+          "source": "assert venue.brackets._instruments is venue.instruments"
+        },
+        {
+          "line": 657,
+          "source": "assert collector._operating is rig.ports[\"operating\"]"
+        },
+        {
+          "line": 658,
+          "source": "assert collector._stage_a is rig.ports[\"stage_a\"]"
+        },
+        {
+          "line": 659,
+          "source": "assert collector._outcomes is None"
+        },
+        {
+          "line": 660,
+          "source": "assert type(collector._clock) is RepositoryClock"
+        },
+        {
+          "line": 661,
+          "source": "assert collector._clock._repository is repository"
+        },
+        {
+          "line": 663,
+          "source": "assert dict(guards.virtual or {}) == {book: runtime.guard}"
+        },
+        {
+          "line": 664,
+          "source": "assert dict(guards.virtual_leverage or {}) == {book: rig.ports[\"leverage\"]}"
+        },
+        {
+          "line": 665,
+          "source": "assert guards.live_ceilings is None"
+        },
+        {
+          "line": 666,
+          "source": "assert guards.live_facts is None"
+        },
+        {
+          "line": 667,
+          "source": "assert collector._terms == policy_terms_from_settings(defaults, unkeyed=rig.unkeyed)"
+        },
+        {
+          "line": 668,
+          "source": "assert (\n        collector._offline.content_hash\n        == RiskLimitSet.from_values(\n            defaults.values, status=LimitSetStatus.REGISTRY_DEFAULT\n        ).content_hash\n    )"
+        },
+        {
+          "line": 674,
+          "source": "assert collector._authorization is None"
+        },
+        {
+          "line": 676,
+          "source": "assert verdict.book is book"
+        },
+        {
+          "line": 677,
+          "source": "assert verdict.decision in APPROVED, verdict.reason_codes"
+        },
+        {
+          "line": 656,
+          "source": "assert getattr(venue, name) is rig.ports[name], name"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "02d1b5e5ff9a9b46d321f92aea56c1452558df6a76d5f828253719c07cca69b5",
+      "definition_source_sha256": "df08211d7a2abb28309b5ccc0d9fd0945110677cc21d2dbffd1a19739f5dbc29",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 631,
+      "last_line": 677,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+    },
+    {
+      "assertions": [
+        {
+          "line": 953,
+          "source": "assert (first.as_of_utc_ns, first.max_leverage, first.m_eff) == (AT, 50, D(\"0.050\"))"
+        },
+        {
+          "line": 955,
+          "source": "assert (second.as_of_utc_ns, second.max_leverage, second.m_eff) == (later, 5, D(\"0.050\"))"
+        },
+        {
+          "line": 957,
+          "source": "assert (third.as_of_utc_ns, third.max_leverage, third.m_eff) == (later + 1, 50, D(\"0.07\"))"
+        },
+        {
+          "line": 958,
+          "source": "assert log == [\"view\", \"tables\", \"clock\"] * 3"
+        },
+        {
+          "line": 959,
+          "source": "assert _read_bound(source, BTC) is None"
+        },
+        {
+          "line": 960,
+          "source": "assert log == [\"view\", \"tables\", \"clock\"] * 3 + [\"view\"]"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "2ce9a703903f46aeed7d5556cb1a5bb910c07387d7646fe03ae45e47895e6f6f",
+      "definition_source_sha256": "9dc0307982bc8331d70cd49f990bc0e91d90475e91b13715afbef223d19e50d5",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 936,
+      "last_line": 960,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_one_bound_answers_each_read_afresh",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh"
+    },
+    {
+      "assertions": [
+        {
+          "line": 935,
+          "source": "assert bounds[1].as_of_utc_ns - bounds[0].as_of_utc_ns >= S"
+        },
+        {
+          "line": 936,
+          "source": "assert bounds[1].model_copy(update={\"as_of_utc_ns\": bounds[0].as_of_utc_ns}) == bounds[0]"
+        },
+        {
+          "line": 930,
+          "source": "assert packet.policy is not None"
+        },
+        {
+          "line": 932,
+          "source": "assert bound is not None"
+        },
+        {
+          "line": 933,
+          "source": "assert 0 <= packet.inputs.now_utc_ns - bound.as_of_utc_ns <= age"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "8b113dd31e8f3ef258421b5090b456ad943e7170496e584234f9a30ffda52374",
+      "definition_source_sha256": "1407979695345014342bf4451be54ef016433c1d5c9e7a297ab9bb2cb1a39074",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 906,
+      "last_line": 936,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_one_engine_reads_its_bound_afresh_for_each_collect",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+    },
+    {
+      "assertions": [
+        {
+          "line": 947,
+          "source": "assert runtime.guard is None"
+        },
+        {
+          "line": 951,
+          "source": "assert dict(guards.virtual or {}) == {}"
+        },
+        {
+          "line": 952,
+          "source": "assert dict(guards.virtual_leverage or {}) == {}"
+        },
+        {
+          "line": 954,
+          "source": "assert packet.policy is not None"
+        },
+        {
+          "line": 955,
+          "source": "assert (packet.policy.guard, packet.policy.guard_leverage) == (None, None)"
+        },
+        {
+          "line": 957,
+          "source": "assert verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 958,
+          "source": "assert RiskCode.CALC_FAILURE in verdict.reason_codes"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "f0b417c4a233aa2cd547a5fb73875cd9e9c6a924b5ab6b7531c09270b163b674",
+      "definition_source_sha256": "de3216d5d7cd6861ef13fa0621de7e34046cee05758b0e67082916a633e6d388",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 939,
+      "last_line": 958,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_a_runtime_without_a_registered_guard_builds_a_closed_engine",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_without_a_registered_guard_builds_a_closed_engine"
+    },
+    {
+      "assertions": [
+        {
+          "line": 916,
+          "source": "assert _read_bound(source, BTC) is None"
+        },
+        {
+          "line": 918,
+          "source": "assert _read_bound(good, BTC) == good.leverage_bound(BTC)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"case\", sorted(UNKNOWN_SOURCES))"
+      ],
+      "definition_ast_sha256": "cd27e14467b5adfd1a31b29e531645a99d72b190ab882c34b686dc6a4c352ed9",
+      "definition_source_sha256": "4b05312a08c2466952daf174eb6799b6be72afc39d634cbc433a82c94383284c",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 898,
+      "last_line": 918,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 914,
+          "source": "pytest.raises(GuardUnavailable, match=given[\"why\"])"
+        }
+      ],
+      "qualified_name": "test_an_underivable_bound_is_unknown_to_the_collector",
+      "raises": [],
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert {name: after[name] for name in before if before[name] != after[name]} == changed"
+        },
+        {
+          "line": 1076,
+          "source": "assert type(after[name]) is type(value), name"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"key\", \"text\", \"changed\"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]\n)"
+      ],
+      "definition_ast_sha256": "24bd246ebe076137f37d18ebd2d3b3b963542b3170836d2b1d2d66629d5f23fe",
+      "definition_source_sha256": "580e9fbb1bfd219140de0ee6e075cedfa425a0dd363ca9306de64f70c45ca824",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 1063,
+      "last_line": 1076,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_each_key_d13_reads_moves_exactly_the_terms_it_governs",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert {name: after[name] for name in before if before[name] != after[name]} == changed"
+        },
+        {
+          "line": 1076,
+          "source": "assert type(after[name]) is type(value), name"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"key\", \"text\", \"changed\"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]\n)"
+      ],
+      "definition_ast_sha256": "24bd246ebe076137f37d18ebd2d3b3b963542b3170836d2b1d2d66629d5f23fe",
+      "definition_source_sha256": "580e9fbb1bfd219140de0ee6e075cedfa425a0dd363ca9306de64f70c45ca824",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 1063,
+      "last_line": 1076,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_each_key_d13_reads_moves_exactly_the_terms_it_governs",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1087,
+          "source": "assert guard is not None"
+        },
+        {
+          "line": 1089,
+          "source": "assert view.slippage_allowance * 10_000 == D13_STOP_SLIPPAGE_BPS == D(20)"
+        },
+        {
+          "line": 1090,
+          "source": "assert min(view.max_slippage_bps.values()) == D13_ENTRY_SLIPPAGE_BPS == D(15)"
+        },
+        {
+          "line": 1091,
+          "source": "assert D13_INTEGRITY_ENABLED is False"
+        },
+        {
+          "line": 1092,
+          "source": "assert D13_TIER_TABLE_MAX_AGE_MS == 3600 * 1000"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "09b3cf66a1c6673a35ca44eecce72ae973a21aa5552e18f498a5630020efcbaa",
+      "definition_source_sha256": "d8df23dcaf4778a977434591fda714453b754b06f4846e2bb29423a7467a727b",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 1079,
+      "last_line": 1092,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy"
+    },
+    {
+      "assertions": [
+        {
+          "line": 984,
+          "source": "assert terms == UnkeyedTerms(\n        max_price_age_ns=4000 * MS,\n        stop_slippage_bps=D(20),\n        entry_slippage_bps=D(15),\n        operating_max_age_ns=3000 * MS,\n        bracket_max_age_ns=3_600_000 * MS,\n        schedule_max_age_ns=3_600_000 * MS,\n        integrity_enabled=False,\n        integrity_max_age_ns=None,\n    )"
+        },
+        {
+          "line": 994,
+          "source": "assert type(terms.stop_slippage_bps) is Decimal"
+        },
+        {
+          "line": 995,
+          "source": "assert type(terms.entry_slippage_bps) is Decimal"
+        },
+        {
+          "line": 996,
+          "source": "assert policy_terms_from_settings(defaults) == policy_terms_from_settings(\n        defaults, unkeyed=terms\n    )"
+        },
+        {
+          "line": 1000,
+          "source": "assert stated != policy_terms_from_settings(defaults)"
+        },
+        {
+          "line": 982,
+          "source": "assert defaults.get(key) == value, key.name"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "fb3a623b3277b21a43546db24e578936c8aaecc9954ff72d143065cb3aec27ed",
+      "definition_source_sha256": "2f1679daaba0ada02fdd3b1d3bc64aeb584149ff980abb6006783c6f04ce1074",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 973,
+      "last_line": 1000,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1074,
+          "source": "assert {name: after[name] for name in before if before[name] != after[name]} == changed"
+        },
+        {
+          "line": 1076,
+          "source": "assert type(after[name]) is type(value), name"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"key\", \"text\", \"changed\"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]\n)"
+      ],
+      "definition_ast_sha256": "24bd246ebe076137f37d18ebd2d3b3b963542b3170836d2b1d2d66629d5f23fe",
+      "definition_source_sha256": "580e9fbb1bfd219140de0ee6e075cedfa425a0dd363ca9306de64f70c45ca824",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 1063,
+      "last_line": 1076,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_each_key_d13_reads_moves_exactly_the_terms_it_governs",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs"
+    },
+    {
+      "assertions": [
+        {
+          "line": 343,
+          "source": "assert terms.intent_ttl_ns == get(keys.EXEC_INTENT_TTL_S) * S == 60 * S"
+        },
+        {
+          "line": 344,
+          "source": "assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 5000 * MS"
+        },
+        {
+          "line": 345,
+          "source": "assert terms.max_guard_age_ns == get(keys.RISK_GUARD_FACTS_MAX_AGE_MS) * MS == 3000 * MS"
+        },
+        {
+          "line": 346,
+          "source": "assert terms.authority_margin_ns == get(keys.RISK_GUARD_AUTHORITY_MARGIN_MS) * MS"
+        },
+        {
+          "line": 347,
+          "source": "assert terms.fence_margin == get(keys.RISK_GUARD_FENCE_MARGIN) == D(\"0.02\")"
+        },
+        {
+          "line": 348,
+          "source": "assert terms.book_terms.max_account_age_ns == get(keys.RECON_ACCOUNT_MAX_AGE_MS) * MS"
+        },
+        {
+          "line": 349,
+          "source": "assert terms.book_terms.max_price_age_ns == unkeyed.max_price_age_ns == 7 * S"
+        },
+        {
+          "line": 351,
+          "source": "assert gates is not None"
+        },
+        {
+          "line": 352,
+          "source": "assert gates.instrument_max_age_ns == get(keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS) * MS"
+        },
+        {
+          "line": 353,
+          "source": "assert gates.depth_snapshot_max_age_ns == get(keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS) * MS"
+        },
+        {
+          "line": 354,
+          "source": "assert gates.fee_max_age_ns is None"
+        },
+        {
+          "line": 355,
+          "source": "assert (\n        gates.operating_max_age_ns,\n        gates.bracket_max_age_ns,\n        gates.schedule_max_age_ns,\n        gates.integrity_enabled,\n        gates.integrity_max_age_ns,\n    ) == (9_000_000_000, None, 11_000_000_000, True, 8_000_000_000)"
+        },
+        {
+          "line": 362,
+          "source": "assert terms.method == RiskMethod.from_values(defaults.values)"
+        },
+        {
+          "line": 363,
+          "source": "assert terms.funding_intervals == defaults.values[\"risk.inv.funding_intervals\"]"
+        },
+        {
+          "line": 364,
+          "source": "assert (terms.stop_slippage_bps, terms.entry_slippage_bps) == (D(1), D(15))"
+        },
+        {
+          "line": 365,
+          "source": "assert (terms.live_stage, terms.fast, terms.downward_multipliers) == (\n        LiveStage.CONTROLLED,\n        False,\n        (),\n    )"
+        },
+        {
+          "line": 370,
+          "source": "assert (terms.venue_terms, terms.canary_other_venues) == (None, None)"
+        },
+        {
+          "line": 371,
+          "source": "assert type(terms) is PolicyTerms"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "d75b55c225f6d34067dbedf4474e0b7f34522e21da378fb77f5af3df1e48416a",
+      "definition_source_sha256": "1564158f9b14cf543240233b2fbf2daa6f1e957bec26183f3dad1e9a54f6d18c",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 337,
+      "last_line": 371,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_the_settings_keys_become_the_terms_in_their_units",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units"
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "2c428d534c7ea42ba86f431e613f322891cc71b870784b7af860b612c17b9219",
+      "definition_source_sha256": "09b34518dae8bb24e5f7fe84e496879d7dd8e28f762f1dc4def6ee0482f01830",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 1095,
+      "last_line": 1103,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [
+        {
+          "line": 1096,
+          "source": "pytest.raises(TypeError, match=\"exact Settings\")"
+        },
+        {
+          "line": 1100,
+          "source": "pytest.raises(PaperConfigurationUnavailable, match=\"original integer\")"
+        },
+        {
+          "line": 1102,
+          "source": "pytest.raises(PaperConfigurationUnavailable, match=\"original integer\")"
+        }
+      ],
+      "qualified_name": "test_decision_d13_refuses_settings_it_cannot_read",
+      "raises": [],
+      "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_refuses_settings_it_cannot_read"
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"margin_ns\", \"ahead_ns\", \"approved\"),\n    [\n        (0, 1, True),\n        (0, 0, False),\n        (0, -1, False),\n        (MARGIN_NS, MARGIN_NS + 1, True),\n        (MARGIN_NS, MARGIN_NS, False),\n        (MARGIN_NS, MARGIN_NS - 1, False),\n        (MARGIN_NS, 0, False),\n        (MARGIN_NS, -1, False),\n    ],\n)",
+        "pytest.mark.parametrize(\"guard_age_ns\", [0, NS_PER_S, MAX_GUARD_AGE_NS])"
+      ],
+      "definition_ast_sha256": "65f657674e9fa96735cf75bce85254b9ba0e31cd7bd0124e218cd09760246065",
+      "definition_source_sha256": "afbdb08f0a095c9f326823a12256306b0358fcc70ff65d0e3e623d24b4696adf",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 562,
+      "last_line": 589,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_decide_golden_at_the_authority_valid_until_boundary",
+      "raises": [],
+      "selector": "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_at_the_authority_valid_until_boundary"
+    },
+    {
+      "assertions": [
+        {
+          "line": 808,
+          "source": "assert approved.verdict.decision in APPROVALS, approved.verdict.reason_codes"
+        },
+        {
+          "line": 809,
+          "source": "assert (approved.approval or approved.protection_approval) is not None"
+        },
+        {
+          "line": 819,
+          "source": "assert answer.verdict.effect is IntentEffect.RISK_INCREASING"
+        },
+        {
+          "line": 820,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 821,
+          "source": "assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)"
+        },
+        {
+          "line": 822,
+          "source": "assert answer.approval is None"
+        },
+        {
+          "line": 823,
+          "source": "assert answer.protection_approval is None"
+        },
+        {
+          "line": 824,
+          "source": "assert answer.verdict.reservation_id is None"
+        },
+        {
+          "line": 830,
+          "source": "assert exempt.verdict.decision in APPROVALS, exempt.verdict.reason_codes"
+        },
+        {
+          "line": 813,
+          "source": "assert intent.authority_ref is not None"
+        },
+        {
+          "line": 814,
+          "source": "assert not (\n            intent.authority_ref.startswith(PREFIX[entry.kind])\n            and WELL_FORMED.fullmatch(intent.authority_ref) is not None\n        )"
+        }
+      ],
+      "decorators": [
+        "given(entry=flawed_entries())"
+      ],
+      "definition_ast_sha256": "58ba754671ea07ceae36c6c3eb1370e879e3375ff572fdd6090d73a3e0b55a73",
+      "definition_source_sha256": "4db26fd0dc26d4166e4497420bd69ab7102b284780b7e105e3c9bb6af9d27dad",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 794,
+      "last_line": 830,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+      "raises": [],
+      "selector": "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"keys\",\n    [\n        (),\n        (ARMING_ID,),\n        (\"arm_\" + DECISION_ID.removeprefix(\"dec_\"),),\n        (\"dec_01JB0000000000000000000000\",),\n        (DECISION_ID.lower(), \" \" + DECISION_ID, DECISION_ID[:-1]),\n    ],\n    ids=[\"empty\", \"an-arming\", \"its-ulid-as-an-arming\", \"another-plan\", \"near-spellings\"],\n)"
+      ],
+      "definition_ast_sha256": "58bb59b56a030ad82f091bd6640d319807cdfb04de01b7c23930b92e138769af",
+      "definition_source_sha256": "98016ca8556a7e77606649aebb65c606e8cf53106bbdcf4a146b38222715ef92",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 601,
+      "last_line": 621,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_decide_golden_refuses_an_authority_ref_absent_from_registered_authorities",
+      "raises": [],
+      "selector": "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_an_authority_ref_absent_from_registered_authorities"
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "pytest.mark.parametrize(\"part\", SCOPE_PARTS)"
+      ],
+      "definition_ast_sha256": "d89c9f4380a63f92a4ff18f47ba214523f9aaa7d39fb99534c1c7593de0f82ed",
+      "definition_source_sha256": "5ed446c75e7000027d9a1bea94760fa5e0d7f3a0a93c281ce6cf37a97c0e665d",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 679,
+      "last_line": 690,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover",
+      "raises": [],
+      "selector": "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_each_scope_part_the_registry_does_not_cover"
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "pytest.mark.parametrize(\"shift_ns\", [-1, 1])"
+      ],
+      "definition_ast_sha256": "399909463b2b42bde5dabc89928e7eabdd12b5f04277f73772893b993b453ffd",
+      "definition_source_sha256": "50c2ca322af0dea9721fb1e76d47b1f264e8b96af46ee5a088c86e369c0e2a7c",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 592,
+      "last_line": 598,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_decide_golden_refuses_a_deadline_other_than_the_registered_one",
+      "raises": [],
+      "selector": "tests/unit/risk/test_engine_mutation_guards.py::test_decide_golden_refuses_a_deadline_other_than_the_registered_one"
+    },
+    {
+      "assertions": [
+        {
+          "line": 721,
+          "source": "assert market.mark is not None"
+        },
+        {
+          "line": 784,
+          "source": "assert answer.verdict.effect is IntentEffect.RISK_REDUCING"
+        },
+        {
+          "line": 785,
+          "source": "assert answer.verdict.book is book"
+        },
+        {
+          "line": 786,
+          "source": "assert answer.verdict.decision is VerdictDecision.APPROVED"
+        },
+        {
+          "line": 787,
+          "source": "assert answer.verdict.reason_codes == ()"
+        },
+        {
+          "line": 788,
+          "source": "assert answer.approval is None"
+        },
+        {
+          "line": 789,
+          "source": "assert answer.protection_approval is None"
+        },
+        {
+          "line": 790,
+          "source": "assert answer.verdict.reservation_id is None"
+        },
+        {
+          "line": 791,
+          "source": "assert answer.verdict.limit_set_hash is None"
+        }
+      ],
+      "decorators": [
+        "given(\n    action=st.sampled_from((\"REDUCE\", \"CLOSE\", \"MOVE_PROTECTION\", \"CANCEL_ENTRY\")),\n    side=st.sampled_from((PositionDirection.LONG, PositionDirection.SHORT)),\n    reduce_percent=st.integers(min_value=1, max_value=99),\n    book=st.sampled_from(tuple(RiskBook)),\n    origin=st.sampled_from((\"MANUAL\", \"AI\")),\n    authority=st.sampled_from((\"none\", *CONDITIONS)).flatmap(\n        lambda condition: (\n            st.just(Flaw(\"none\", intent=tuple(dict.fromkeys(AUTHORITY_FIELDS).items())))\n            if condition == \"none\"\n            else flaws(AuthorityKind.PLAN, LONG, condition)\n        )\n    ),\n)"
+      ],
+      "definition_ast_sha256": "c967ceb574986df18c502734ad4e36e9541c9c38720a5e441c6076bcb5f5a1e4",
+      "definition_source_sha256": "6b0f6f6f5c106958e1d6487ee18c462a41ec2ee18c9dd3bb685fc3c845c07e3a",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 651,
+      "last_line": 791,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+      "raises": [],
+      "selector": "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+    }
+  ],
+  "schema": "h4-current-cef-named-oracle-index-v1",
+  "selector_parameter_ids": "Literal parameter ids were read in their existing decorators/dictionaries; native collection remains pending. No selector broadened to a module.",
+  "shared_helpers_and_fixtures": [
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "3fbb542252646f61c17f7ccec7b714132a02afda98dc4c0ec3b4932ec702dd60",
+      "definition_source_sha256": "f5c7d96bde50d714cde97d3b17a0ecbf09500f1b192dc00cb29ca40a977f5bb0",
+      "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "first_line": 494,
+      "last_line": 522,
+      "path": "src/trader/risk/resume.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "ResumeDriver._judge",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "f59d4b9e44445a74cdab52a56b00f32b5bce44a81897a540afd0b904e2ff7e17",
+      "definition_source_sha256": "1093dcee9c760ee3ceb57133f70fa497022504e640256d51dab2d680ebc71311",
+      "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "first_line": 440,
+      "last_line": 465,
+      "path": "src/trader/risk/resume.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "ResumeDriver.resume",
+      "raises": [
+        {
+          "line": 451,
+          "source": "raise TypeError(\"a resume names an exact trip id, actor and reason\")"
+        },
+        {
+          "line": 464,
+          "source": "raise ResumeRefusedError(outcome.reason)"
+        },
+        {
+          "line": 458,
+          "source": "raise ResumeRefusedError(\"unknown trip\")"
+        },
+        {
+          "line": 461,
+          "source": "raise ResumeRefusedError(NO_OWNED_TIME)"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "7babe47aa35cf6d8b6fb93dbb20a381a76015b8c2fc45e3eadeb942943f59af7",
+      "definition_source_sha256": "a743a582488d45937eae9a0fd361a2b77c254b8b9d16c603985544a17c22e527",
+      "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "first_line": 671,
+      "last_line": 695,
+      "path": "src/trader/risk/resume.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "ResumeDriver._notify",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "3cb299f283bf0c3d10b56b4e8f47f3e8a670ee3e601451da1005f3dd6ee535f3",
+      "definition_source_sha256": "aef144274ef5895bda294ebc9677a285a3c5ece2ffcbeb52d715a45bd72fe4f5",
+      "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "first_line": 524,
+      "last_line": 552,
+      "path": "src/trader/risk/resume.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "ResumeDriver._publish",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "0b157cff2beb1ba96f61c545d5de47fce25278d117edabd432a70f880b368017",
+      "definition_source_sha256": "636f444207e15ec4db5d2a40d4bbc486db1e73c4b315c09093ee0dc8eb28de81",
+      "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "first_line": 473,
+      "last_line": 492,
+      "path": "src/trader/risk/resume.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "ResumeDriver._attempt",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "52645ac8956f8682a61d4e428e6ff550494a14493fb3b48f63a5efa5ee477d25",
+      "definition_source_sha256": "3a79ba72ad4b3cf642f32edcf81933ebe39d3603a8eec4406e5d8ee49fe19e95",
+      "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "first_line": 653,
+      "last_line": 669,
+      "path": "src/trader/risk/resume.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "ResumeDriver._unaudited",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "ca58dde60d17fba46c494d101225b887c3156e4ea6aafee2a76ec42ca35edb82",
+      "definition_source_sha256": "b9508d100687321cffedb65a831bda13da562eac741dea27d3aa023edfa1f8e8",
+      "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "first_line": 891,
+      "last_line": 920,
+      "path": "src/trader/risk/memory_store.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_state_audit",
+      "raises": [
+        {
+          "line": 905,
+          "source": "raise AuditWriteError(\"a state unit ends in its state records\")"
+        },
+        {
+          "line": 919,
+          "source": "raise AuditWriteError(\"invalid state audit batch\") from exc"
+        },
+        {
+          "line": 908,
+          "source": "raise AuditWriteError(\"a state unit's events precede its state records\")"
+        },
+        {
+          "line": 914,
+          "source": "raise AuditWriteError(\"unsupported or foreign state event\")"
+        },
+        {
+          "line": 917,
+          "source": "raise AuditWriteError(\"a state unit ends in this book's state records\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "780760dade5120ab801244e9376d1100b6782d407a00e9f0c0dbbad137d1861f",
+      "definition_source_sha256": "c0c4e7b4d4215c294c8dd83655543a9990ef93f481aef25d8a026a0bb43d657e",
+      "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "first_line": 842,
+      "last_line": 877,
+      "path": "src/trader/risk/memory_store.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_states",
+      "raises": [
+        {
+          "line": 851,
+          "source": "raise InvalidCommit(\"duplicate updated scope\")"
+        },
+        {
+          "line": 863,
+          "source": "raise AuditWriteError(\"state records and declared updates must be a bijection\")"
+        },
+        {
+          "line": 866,
+          "source": "raise InvalidCommit(\"foreign or unconfigured state slot\")"
+        },
+        {
+          "line": 875,
+          "source": "raise AuditWriteError(\"state update lacks its exact single state record\")"
+        },
+        {
+          "line": 860,
+          "source": "raise AuditWriteError(\"duplicate state record\")"
+        },
+        {
+          "line": 858,
+          "source": "raise AuditWriteError(\"invalid recorded state\") from exc"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "d08de34d01dd2a471b6fe9b5247d625b63b1303ede051afc2a362e09b2cd1a2c",
+      "definition_source_sha256": "359bcca5d64a2ff614cfe3920317e71c78406a0df0dc63562404403cb3d8aa83",
+      "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "first_line": 923,
+      "last_line": 945,
+      "path": "src/trader/risk/memory_store.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_trip_events",
+      "raises": [
+        {
+          "line": 945,
+          "source": "raise AuditWriteError(\"every trip that leaves or joins a state has its own audited event\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "b1b84c0bcdee1f8c296488d83c05018068d7349971a648f3b9ec5e42ec6d4ee7",
+      "definition_source_sha256": "ad9993d63b3f100297fd84d67ca6eccf47fca7b53152cfbbabf69d4f1c1dea75",
+      "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "first_line": 1737,
+      "last_line": 1748,
+      "path": "src/trader/risk/memory_store.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "MemoryRiskRepository._write_tap",
+      "raises": [
+        {
+          "line": 1746,
+          "source": "raise"
+        },
+        {
+          "line": 1748,
+          "source": "raise AuditWriteError(\"the audit tap could not write the unit\") from exc"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "49cf29398f9676f53b9567757a46d85a026d40a654fc385d3854c6cbc85a53dc",
+      "definition_source_sha256": "efb238e981494174741841d5b43f393ca1cc0b1d8f621009de8362b280d56010",
+      "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "first_line": 1896,
+      "last_line": 1910,
+      "path": "src/trader/risk/memory_store.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "MemoryRiskRepository._tap_state_unit",
+      "raises": [
+        {
+          "line": 1906,
+          "source": "raise AuditTapRefused(\"the audit tap does not stand at the store's head\")"
+        },
+        {
+          "line": 1904,
+          "source": "raise AuditTapRefused(\"the audit tap head is unreadable\") from exc"
+        },
+        {
+          "line": 1910,
+          "source": "raise AuditTapRefused(\"the audit tap could not write the unit\") from exc"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "b185f22f61c1c2d1352b614e0c69ef1b1ed8faaa660db786fd02921e908d1c52",
+      "definition_source_sha256": "b4fe9ff9ede9fb099a150303bba9af95cef5bb6b0820370fb8659a005eeb8d46",
+      "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "first_line": 1846,
+      "last_line": 1894,
+      "path": "src/trader/risk/memory_store.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "MemoryRiskRepository.commit_state_events",
+      "raises": [
+        {
+          "line": 1858,
+          "source": "raise InvalidCommit(\"exact prepared state events required\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "9d07aea3935f609acab51ca2a914a50add10cb407fddca3ad4e17331658c9685",
+      "definition_source_sha256": "95cad29584482ee2afae71bb77980bc19d977613724a12b4d54add6e2ff516cc",
+      "file_sha256": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+      "first_line": 72,
+      "last_line": 86,
+      "path": "src/trader/risk/paper_leverage.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "virtual_m_eff",
+      "raises": [
+        {
+          "line": 83,
+          "source": "raise PaperLeverageUnavailable(\"the ceiling view has no fee constant for this venue\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "27e004bf449d4558025128e2f9330337cd083bd22e5200b438981da3b5c6f92a",
+      "definition_source_sha256": "a79e5fda1ee2f998f03c47e311b26c6922b95d7aa5beb321066e0ffb73a64564",
+      "file_sha256": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+      "first_line": 89,
+      "last_line": 150,
+      "path": "src/trader/risk/paper_leverage.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "PaperLeverageBound",
+      "raises": [
+        {
+          "line": 102,
+          "source": "raise TypeError(\"a virtual leverage bound serves one non-LIVE book\")"
+        },
+        {
+          "line": 108,
+          "source": "raise TypeError(\"the bound reads the book's virtual guard, brackets and owned clock\")"
+        },
+        {
+          "line": 123,
+          "source": "raise TypeError(\"key must be an InstrumentKey\")"
+        },
+        {
+          "line": 126,
+          "source": "raise PaperLeverageUnavailable(\"the virtual guard answered no ceiling view\")"
+        },
+        {
+          "line": 132,
+          "source": "raise PaperLeverageUnavailable(\"no admissible bracket table of this instrument\")"
+        },
+        {
+          "line": 135,
+          "source": "raise PaperLeverageUnavailable(\"the LEVERAGE ceiling admits no leverage\")"
+        },
+        {
+          "line": 139,
+          "source": "raise PaperLeverageUnavailable(\"no owned exchange-corrected time\")"
+        },
+        {
+          "line": 130,
+          "source": "raise PaperLeverageUnavailable(\"the brackets answered several instruments\") from exc"
+        },
+        {
+          "line": 150,
+          "source": "raise PaperLeverageUnavailable(\"the derived bound is out of its range\") from exc"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "f7609dd846ef5f195d7d4cebb2a917c59717d410af48f67e616b4930859b568b",
+      "definition_source_sha256": "4042b8ddc18bac754a4588eceeca7e4c52575bb096ffab737804f40156944f2a",
+      "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "first_line": 2939,
+      "last_line": 2971,
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_configured_model",
+      "raises": [
+        {
+          "line": 2959,
+          "source": "raise PaperConfigurationUnavailable(\"the runtime has no active configured model\")"
+        },
+        {
+          "line": 2970,
+          "source": "raise ValueError(\"the runtime was built from other settings\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "89bdb4cf77234a7b67d1ce2a41bdd3f645e4476d011dad50fed768cfab05d3e7",
+      "definition_source_sha256": "ad63feebd4b22e0d066a9d37e86de63a35c27142d732fb22c9971120bd79e5e5",
+      "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "first_line": 1499,
+      "last_line": 1503,
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_risk_integer",
+      "raises": [
+        {
+          "line": 1502,
+          "source": "raise PaperConfigurationUnavailable(\"native risk control requires an original integer\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True, kw_only=True)"
+      ],
+      "definition_ast_sha256": "4e5d25aac66edaafbb6058ad89d5cdf9c506108597b4b3e7bcb51e221c16bd82",
+      "definition_source_sha256": "1cc0da6cfb0f48ab381da0087e3a1565618243ba413c935fd6c5034a0f453316",
+      "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "first_line": 2744,
+      "last_line": 2786,
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "UnkeyedTerms",
+      "raises": [
+        {
+          "line": 2786,
+          "source": "raise TypeError(\"unkeyed terms hold exact integers, Decimals and one Boolean\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "64e86013c41b144b15b451b823f8e7b3f2bac50d4887002d19d8047e181ed3b1",
+      "definition_source_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+      "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "first_line": 2974,
+      "last_line": 3053,
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "build_risk_engine",
+      "raises": [
+        {
+          "line": 3017,
+          "source": "raise TypeError(\"the risk engine composes exact Settings and a VirtualAccountRuntime\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "965dc9448e871e821d8f1c620be301076724e7bb555819edb10270eb304702db",
+      "definition_source_sha256": "ee9df7b28ac4c1938179ceff1aa873c5500da72cbba6ca0388bf498e29ac17b3",
+      "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "first_line": 2815,
+      "last_line": 2858,
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "unkeyed_terms_from_settings",
+      "raises": [
+        {
+          "line": 2838,
+          "source": "raise TypeError(\"decision D13 reads exact Settings\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "191ddb357b34966f23736cce0992729d85123a85433f03903b2e9ce117a38957",
+      "definition_source_sha256": "668a2c226cea0fb0bcce3802aef5f33ef4aff0c0b6f2755f23746aad043954a0",
+      "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "first_line": 2861,
+      "last_line": 2925,
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "policy_terms_from_settings",
+      "raises": [
+        {
+          "line": 2890,
+          "source": "raise TypeError(\"policy terms need exact Settings and UnkeyedTerms\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "62f3ff8eff5ebd08a109bab5f5703a1b836a0cef7e22374683a526854493177a",
+      "definition_source_sha256": "c9d4e1ee7cabbd162441aa96d6f80e0426145e5b74eabbb43037f217e9786893",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 328,
+      "last_line": 339,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_read_bound",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True, kw_only=True)"
+      ],
+      "definition_ast_sha256": "6b1f30541b1ac12bda072ab754665b0ea7d97948f2f327903b784b45a045ccf5",
+      "definition_source_sha256": "d2f7be7799c9ce5484e3e5d8162914b83e990837c0bcf363f7f0a03551b5c507",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 1142,
+      "last_line": 1245,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "PolicyTerms",
+      "raises": [
+        {
+          "line": 1187,
+          "source": "raise TypeError(\"policy terms hold exact settings-derived values\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "8b3e148983f063afb04320f861f1109f33ced5a201c658a0b2ae838998be70bb",
+      "definition_source_sha256": "3d28bed2c14ed7d7ae74888b732f1977cb019be2f12b2fc08281ef5a48f57a94",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 2574,
+      "last_line": 2673,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_EntryCase._guard_inputs",
+      "raises": [
+        {
+          "line": 2583,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 2585,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 2587,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 2602,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 2635,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 2637,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 2639,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "4d1c76b4c19916e65cbf29e6bc0febc42e331bee01668cb516981b2a3cfa0046",
+      "definition_source_sha256": "a6ba950330959d460df88ecb579ce0f7aab547177aa53440041e2399f97c715d",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 3692,
+      "last_line": 3842,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_EntryCase.answer",
+      "raises": [
+        {
+          "line": 3697,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 3699,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        },
+        {
+          "line": 3701,
+          "source": "raise _RefusedError(RiskCode.CALC_FAILURE)"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "6c564522f518cc53c9f3e57c757422fed878ae2b0c68b25580b52a6151edddcd",
+      "definition_source_sha256": "c34ab5572cbcc79260542ab74344b617d12de93126caa45835d96790a3aacabb",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 3844,
+      "last_line": 3952,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_EntryCase._protection_answer",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "8c61a260967b5c8a296c3eb6d1597a5206d5f1d11b6d1d2af0ac1d7fe9ae40cc",
+      "definition_source_sha256": "86bd53f259bf2c07090f1f2717af0a0ea90de22bd4c721156dd536586d4fde6e",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 1768,
+      "last_line": 1790,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_GateRun.run",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "a9194b31c5f1f8ef54dff71c5ec947ab9270cd169d63a7cfdac887fdc65a526d",
+      "definition_source_sha256": "cdabd2a5dfa6731c22c22de1d0030d1e22dcac430d3506b17dcd49fa7e1d633a",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 1663,
+      "last_line": 1671,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_GateRun.authority",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "b7b102c77e00f3d3779edde266707367d133fdf4a17480433bbd3b03957fb1be",
+      "definition_source_sha256": "8434e1d98af57b28b2d6403904c5f9cb8087e3046f182d74757865c8557a7a32",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 1608,
+      "last_line": 1661,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_GateRun.guard",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "51cda6c1906287aabe7122cba596eeb77d8cf1bb9c5d755e464180dfd1b44fcb",
+      "definition_source_sha256": "21435f99fdb753d069c92c703027c71129cc34a48373260e4a9719c38d43d0bd",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 951,
+      "last_line": 980,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "evaluate",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "724c4c99779decf5563f5d062f016b6759c7a983d9706d3d65c9071a58387783",
+      "definition_source_sha256": "76847c482556e9605bd41bc62af6b7afae8529643c8613771a9e547ed1b1d9ba",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 1842,
+      "last_line": 1857,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "decide",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "4e6c5d9591b9dcb977fd15a68ce45b14fa39c6540a6b74e6417ce620d1c63ad6",
+      "definition_source_sha256": "8ccb15a23917b386bb7a4c36aa399c84b141bf432cfacc949587c33947179d6d",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 3961,
+      "last_line": 4008,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_entry",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "01c4f4f3ce8f0588c6bb20972fd73ec24c6647d132c664c8b4b4072d94e9d5c7",
+      "definition_source_sha256": "22ff59e0c0a7a5464180f1eeb22eb52455c440717f1fa90ade87bd89a8b03d3c",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 1107,
+      "last_line": 1185,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_evaluate_increasing",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True, kw_only=True)"
+      ],
+      "definition_ast_sha256": "19f9af080d9cd70ce9006023962915272145187d188e365a3fc045c1d8e87e40",
+      "definition_source_sha256": "20382ee0004a9033dbc4fee316e96a0e6507e45d40618bb049a8bfeb18449fff",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 283,
+      "last_line": 329,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "GatePolicy",
+      "raises": [
+        {
+          "line": 315,
+          "source": "raise ValueError(\"instrument and depth freshness settings are required\")"
+        },
+        {
+          "line": 317,
+          "source": "raise TypeError(\"integrity_enabled must be a Boolean\")"
+        },
+        {
+          "line": 310,
+          "source": "raise ValueError(f\"{name} must be a nonnegative integer or explicit unknown\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True, kw_only=True)"
+      ],
+      "definition_ast_sha256": "39556278d300408a3388305a73adbec62bf0fa4585140bbc4207c71581119846",
+      "definition_source_sha256": "1c8e6ed384222370de83996f3a0062308fcc7f8f720f0035d7575e95178d2e6d",
+      "file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "first_line": 332,
+      "last_line": 467,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "EvaluationPolicy",
+      "raises": [
+        {
+          "line": 422,
+          "source": "raise ValueError(\n                \"a paper fee model requires its selection and original effect together\"\n            )"
+        },
+        {
+          "line": 450,
+          "source": "raise ValueError(\"fence margin is below one and brakes never exceed one\")"
+        },
+        {
+          "line": 452,
+          "source": "raise ValueError(\"funding samples repeat an instrument\")"
+        },
+        {
+          "line": 456,
+          "source": "raise ValueError(\"a supplied closed-bar swing is a positive finite price\")"
+        },
+        {
+          "line": 458,
+          "source": "raise ValueError(\"a supplied TradFi reopening move is finite and nonnegative\")"
+        },
+        {
+          "line": 429,
+          "source": "raise ValueError(\"a local fee model cannot mix with an observation-age policy\")"
+        },
+        {
+          "line": 440,
+          "source": "raise ValueError(f\"{name} must be a nonnegative integer\")"
+        },
+        {
+          "line": 448,
+          "source": "raise ValueError(\"policy ratios must be finite nonnegative Decimals\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "a0e2c732c7910ab5fac9a80845a3562d72e2947d8294eb03c4e6445538072c1a",
+      "definition_source_sha256": "73f378f24d644d85ff57a7817398e564357207489315178aa5601cb4b80ab985",
+      "file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "first_line": 2143,
+      "last_line": 2210,
+      "path": "src/trader_domain/risk_verify.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_Check._authority",
+      "raises": [
+        {
+          "line": 2150,
+          "source": "raise ValueError(\"missing independently required fact\")"
+        },
+        {
+          "line": 2190,
+          "source": "raise ValueError(\"missing independently required fact\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "04451f9e7785302b505674d355a699bd4587358e18a80a6c0bcdd8a0298c3c0c",
+      "definition_source_sha256": "658ba1af40f37299d37e0f752d5c13799a3b4783248fc7d9b931ceb5218b823b",
+      "file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "first_line": 1343,
+      "last_line": 1358,
+      "path": "src/trader_domain/risk_inputs.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "GuardLeverageBound",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True, kw_only=True)"
+      ],
+      "definition_ast_sha256": "661bb2e9a7ad4dfb1e350a6058ce4c164a5791e1b60f54946992c3ffdb4c91f8",
+      "definition_source_sha256": "2b0be432facf0aba365f5c4f31708f232031495778877e8178b1b6ab36e6eda2",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "first_line": 365,
+      "last_line": 416,
+      "path": "src/trader_domain/risk_book.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "BookTerms",
+      "raises": [
+        {
+          "line": 416,
+          "source": "raise _unavailable(f\"no cluster holds {coin}\")"
+        },
+        {
+          "line": 393,
+          "source": "raise _failure(\"every coin is in one cluster at most, and no cluster is empty\")"
+        },
+        {
+          "line": 404,
+          "source": "raise _unavailable(f\"no stress move for {coin} {side.value}\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "9a2818d3278d77e810f85cc58cdcfd14ee9a8371e23d55217d32ecb9da91e5cc",
+      "definition_source_sha256": "a93953af7b8384671c94d4472abdf45cc532cdf68803ecca76ab8b251a20b138",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 136,
+      "last_line": 143,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "Following",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "0d3a2e442f4a0d4f48a70d5e29e598da506090e243e36b9652b91a72ad2d9d64",
+      "definition_source_sha256": "e85f1f7e8296f2fcbc100a095fed9bc977acfdcbf0465e7f423f3e368e0df770",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 146,
+      "last_line": 163,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "Conditions",
+      "raises": [
+        {
+          "line": 162,
+          "source": "raise RuntimeError(\"the reconciliation is unreadable\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "b9dbf059c76aa4f231d3a2b1ff18d8d33d67dc6018724341059c59790cbc915a",
+      "definition_source_sha256": "ea7e5310b8421a157ca7e02187a386a704114a07098d659b775b8eaffa4f0b90",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 166,
+      "last_line": 178,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "Delay",
+      "raises": [
+        {
+          "line": 177,
+          "source": "raise RuntimeError(\"the discussion is unreadable\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "7f15503b70c2f88787dfd124072c89c7179e6a4a663ca08a7da9816f2f120b9c",
+      "definition_source_sha256": "6e4c16ccab5c1d496657f6c70413280abf84d531cd0b4e11323567e4eb367e4c",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 181,
+      "last_line": 189,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "RefusingSink",
+      "raises": [
+        {
+          "line": 189,
+          "source": "raise RuntimeError(\"the outbox refused the notice\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "84841453c29af2da3f62b753ae943130479f87ac20c984f308962d85e446b526",
+      "definition_source_sha256": "1c55e42b349c759b7418f3a0d50ac663367e9aa56050c94d373e13f4f771d9db",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 192,
+      "last_line": 200,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "RefusingJournal",
+      "raises": [
+        {
+          "line": 200,
+          "source": "raise RuntimeError(\"the journal refused the failure\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "5efb0e9041df8fe695758c6b150dd3ade908298e9ff8c8434428d26a8f90a03c",
+      "definition_source_sha256": "8d31fe6dc97784fd519a8fdda605a779b19e435713357c8c075d72f9df314186",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 203,
+      "last_line": 210,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "Rig",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "67631c045e4b8e490909cb9a56d91e01282b4c53ae851c2511149d1d68700c19",
+      "definition_source_sha256": "74b392ee4eddd2f83df00e5ea8b4beb5b36f833d7566f6dbde16447e25e3e4ce",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 213,
+      "last_line": 248,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_rig",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 253,
+          "source": "assert value is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "68bf3a9515838da3e4e083d38408ce6c2c06751e49679ed0b6eb2e121276fa5c",
+      "definition_source_sha256": "fdd1c88bcfdd796c4cd9ad493badb48f5df89d782f02cf37a1efbfa403086c4b",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 251,
+      "last_line": 254,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_owned",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 260,
+          "source": "assert _owned(rig) == target"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "6927ecfb9496edc2717b9d69ba9952bd0e96cc61b631b4f6b4f2008d761102b1",
+      "definition_source_sha256": "3bab45ecb6b06e1bba8c8cc64153fcbaea6dba52a549ccf2ece6f1eb86571398",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 257,
+      "last_line": 260,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_at",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "03083f8369b8b417435be5c804880f50a2c75a25f26273c3b9b386b6ef4414dd",
+      "definition_source_sha256": "236911ac4e3a87752414e9209db60ee6c469ed4eabaa5fc068e60d4492ab03c5",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 263,
+      "last_line": 264,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_run",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "fdffe276f6ce7ee72af1d0e8f9e3cf67adb5ad11ef9c87b712544380dad8aa4b",
+      "definition_source_sha256": "63e5fe123054f9e04d6ad6ccc1637e9669ef6730f24159123dadd01d3df88d51",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 267,
+      "last_line": 270,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_act",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 275,
+          "source": "assert snapshot is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "92d902dd7290c8dd246c7f4245ec0bc2fc15da2473361007f563fb88d92bf586",
+      "definition_source_sha256": "6924339065ee70f29afa5c757cada79aba2e42afc447772f38100841ef7faca5",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 273,
+      "last_line": 276,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_stamp",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 281,
+          "source": "assert snapshot is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "eca6f02b6a4ac69274aaf5cc9f9699b1f9c50169ccd506b342540fdee0d33e63",
+      "definition_source_sha256": "72803a8a83702a8f25cbc19ee634edafd6f18255cf1b752773da3208aef8c995",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 279,
+      "last_line": 282,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_stored",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "9af0f7530817f68c9a689ed02be64aaaad2ea0d91ab8b4c8d4534901eb130a93",
+      "definition_source_sha256": "f2b36409dea56bd72f8aef4672d1d2dd1738f2fb428b7673a59e8ec85fba8e0b",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 285,
+      "last_line": 286,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_held",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "81381649b1b64a24655f8bc122484928a0565d0d866148da3570b3180fd35854",
+      "definition_source_sha256": "3e89b336e92e52266b701865369cbed8887b28567cc26e206ec67936ae710fd5",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 289,
+      "last_line": 290,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_start",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "42b6ac63957c2357ca50abc17e2df2e44ee664ae396fbd9a674defbeac7d1e4c",
+      "definition_source_sha256": "f2c7aad84b0b88758fc71e4df4515687a917e16b31efaa3152b29d1a2319e257",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 293,
+      "last_line": 294,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_observe",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "c0cc167f8786081c1ed8c227388b265a547665bc9db3da5cb1100f9fc7f6ddf0",
+      "definition_source_sha256": "f742c3c822e4c2a1446ab7e9c8ed40fba6ef1ada53231552daa0cc8dfdecaaac",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 297,
+      "last_line": 301,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_stopped",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 306,
+          "source": "assert trip is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "f8f964908056da0b2b6493830fcc8c832c27b7f4c690cffbe8999537b3da3407",
+      "definition_source_sha256": "20f250a5d2d4762f66beb02caa3f1fe957248eafbccb50e39dac369333b0d2e4",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 304,
+      "last_line": 307,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_trip",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 314,
+          "source": "assert snapshot is not None"
+        },
+        {
+          "line": 317,
+          "source": "assert observed.events == ()"
+        },
+        {
+          "line": 321,
+          "source": "assert isinstance(committed, StateEventsCommitted)"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "d74012da4e813cc2aef9b87394249910dff390aa3af5acac3b93fb634e25f8e9",
+      "definition_source_sha256": "8d2056ec84398f710c79341c3a0cb5f1b7b227b7543b15700766cde89389afbe",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 310,
+      "last_line": 322,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_commit_observation",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 331,
+          "source": "assert isinstance(event, RiskEventRecord)"
+        },
+        {
+          "line": 332,
+          "source": "assert isinstance(state_record, RiskStateRecord)"
+        },
+        {
+          "line": 334,
+          "source": "assert isinstance(released, KillSwitchReleased)"
+        },
+        {
+          "line": 335,
+          "source": "assert (released.book, released.trip_id, released.cause, released.actor, released.reason) == (\n        PAPER,\n        trip.trip_id,\n        cause,\n        actor.value,\n        reason,\n    )"
+        },
+        {
+          "line": 342,
+          "source": "assert state_record.prev_hash == event.record_hash"
+        },
+        {
+          "line": 343,
+          "source": "assert resumed.committed.records == (event, state_record)"
+        },
+        {
+          "line": 344,
+          "source": "assert resumed.committed.after == _stamp(rig)"
+        },
+        {
+          "line": 345,
+          "source": "assert _stamp(rig).audit_head == state_record.record_hash"
+        },
+        {
+          "line": 346,
+          "source": "assert resumed.notice.record_hash == event.record_hash"
+        },
+        {
+          "line": 347,
+          "source": "assert to_record(\n        _stored(rig), at_utc_ns=state_record.at_utc_ns, prev_hash=event.record_hash\n    ) == (state_record)"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "becee2691a01ed07557f58148b10dbe72e1b302093053e6aeb542e024db618ec",
+      "definition_source_sha256": "724535fe5e46298a81cdfdacd22d5e6e253a62b4b2487ffe81ea8eb00dcee45e",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 325,
+      "last_line": 350,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_assert_audited",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "18bf436edbc1e99bd3d778c5eafaeeba6baeb2ac7120b3bcd04ed173959653ea",
+      "definition_source_sha256": "751aabc6e308ef6bbe1ee3429bba54b4231f8df1e8cc28797de1444b5fccf397",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 976,
+      "last_line": 979,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_released",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 987,
+          "source": "assert [type(event) for event in transition.events] == [KillSwitchEngaged]"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "4bc1a20315450c953f2324baf8ebc2e1b20cdb2b934a2f816631bc646bad8d50",
+      "definition_source_sha256": "b7f764c217fe8d92b35526e17edb3ad9fe6c3b12eeb6c6c8f8c5e83dc6a8bbbf",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 982,
+      "last_line": 988,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_engaged",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "fc4015ac5c34b4587776f101c989935623b9bb1f66e2bd8b8c274edcf0decd44",
+      "definition_source_sha256": "1aa7e352d9613ca53bb572b6a7dcd0316c6872807850cad8b99bca4e1b179fa8",
+      "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "first_line": 991,
+      "last_line": 1048,
+      "path": "tests/unit/risk/test_resume_app.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_forged",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "ffae95842aab2651beb6d68f28ee6741f44a14579af4c1f76093569970d13c9d",
+      "definition_source_sha256": "b7945b360f6f1cd46303a153cf49777f7ebaf4cc878794bd50809c840f38affa",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 615,
+      "last_line": 635,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_ViewOnly",
+      "raises": [
+        {
+          "line": 635,
+          "source": "raise AssertionError(\"the leverage bound derives no guard facts\")"
+        },
+        {
+          "line": 626,
+          "source": "raise guard.PaperGuardUnavailable(\"the initial guard ceiling source is unavailable\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "400fdb9ce88a46ee2b0715e6535a154c3d43efd4c13269b2ef8ec8bec785bcb5",
+      "definition_source_sha256": "be91d99cb3e34af37ed12696cf53186f917dd118852c00d7e46a482719518470",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 638,
+      "last_line": 647,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_LoggedBrackets",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "1f1cbeb9cb51ccd42838d2d5cfa460add3cfe0d200499120bb2b4ca59c918fcb",
+      "definition_source_sha256": "060908aaf9ed53438b21a9ef0c40dd77b85d7aa497d792791616e044134e3ab3",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 650,
+      "last_line": 663,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_LoggedClock",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "41fe5483145f5437e8e6356c3528c87ee0f01b8d6ec281ae1ad15affa96bd871",
+      "definition_source_sha256": "0f23dc6084c8eef98bf4393ba22518eaf205eb377787e3b20573586ff4779af7",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 666,
+      "last_line": 689,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_ChangingView",
+      "raises": [
+        {
+          "line": 689,
+          "source": "raise AssertionError(\"the leverage bound derives no guard facts\")"
+        },
+        {
+          "line": 680,
+          "source": "raise guard.PaperGuardUnavailable(\"the initial guard ceiling source is unavailable\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "fab3ff234f32767270871a458b807c59baec7c45da61b612bf3f97e3960028ed",
+      "definition_source_sha256": "541a741ea5fdf7e0e120aa70ed6e4dc79ee493ae39576133dc817e556623d200",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 692,
+      "last_line": 700,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_AnyTables",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 705,
+          "source": "assert table is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "fc47fa4cfa5cdc8cc0efbe65db2f691ca1ffab38848d7cb54bee7d91954949e2",
+      "definition_source_sha256": "bd5727fc6d6838b3ccc63c99b60a2b17785edf0cbb9f96c6af7b9aa95f20ec11",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 703,
+      "last_line": 706,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_synthetic",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "c54f14ad732e323b1401fe9cca349f7925687f0fc60823bb3d14cd4f92cd216f",
+      "definition_source_sha256": "51803fd1bdb30c3e33f761eaf5f456327a006a5d54a4ed1faba5471c527908e0",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 709,
+      "last_line": 727,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_signed",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "51d28f53fe8227a633737ac68d39ba06ac163de692a6713078b8e42cfa635b38",
+      "definition_source_sha256": "331f033ea2e8cb540bbbebb026dfa33958dc0fbc67255d62712fca1d8a720183",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 730,
+      "last_line": 740,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_source",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "51dcc5bc201c7cd0c86021447272aa3685ad9142ec0b7c26ca01b4355514f99e",
+      "definition_source_sha256": "78f2394199351871e80527ced2a7370ba4ea715af37fa7b3c9de31c55e84c368",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "first_line": 743,
+      "last_line": 745,
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_with_leverage",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "99bb4239145dacd2db77c531fff571ba5357db394a59e2b7e151059f61075b8a",
+      "definition_source_sha256": "6b41cfc8648a7ed67b4d83cfa749b1e7106b3f24c039da304489bda00e8638df",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 99,
+      "last_line": 102,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_runtime",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "699a78a6eae8072955e813f74b9376bc8a61a1f5a978b3d5e9095d33a690fd39",
+      "definition_source_sha256": "66c4c9d1c7cbd0d6f77c071d8a55ffc61e49a1cd8dcd67d1489d3c5e94313fa0",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 105,
+      "last_line": 107,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_settings",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 169,
+          "source": "assert moment is not None"
+        },
+        {
+          "line": 178,
+          "source": "assert bound is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "14ff8ca9aca7821f737560a40fc58831221347db571ee44ab87ad8d5a9857c6c",
+      "definition_source_sha256": "b37c6fa5bc07c5a984264b3ed71f2a73f93071c00c8b6a67ea827d6d67f034f1",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 162,
+      "last_line": 198,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_rig",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "3c835791baa25fae5f49593d7bbe9740920e291812a01bfee5a53ba42d8b1014",
+      "definition_source_sha256": "448f556891fb52c65ef6d1d866d8656ab5b64a2111c61e68ad7a7ddc355630ec",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 374,
+      "last_line": 386,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_rig_free_unkeyed",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "77b6bfed17cc878b8e4b90db7271e82fdefce09619cb818e270383a5b874921c",
+      "definition_source_sha256": "cbb4a78a3116f48d84b666fd4ff6831262fab2594589dbeb6ac374020bd5a29b",
+      "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "first_line": 1003,
+      "last_line": 1015,
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_d13_values",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "6a872eaef7d5ae99d6a891f02a2e8505a2474d9539dba67f0108e666c0576f0a",
+      "definition_source_sha256": "c4487276d10151ba4d757ee8fc3361e03aa3c83fab85852f75e7a809d43b2026",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 53,
+      "last_line": 57,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_engine",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "32d8190785c09792369bb3789746cc847a6d110e01ddd6ff6c1c88a6796ecbfc",
+      "definition_source_sha256": "b072a7e505d5698f6e73cda5d06f6d110bc36524956d06f36c24a4f58bf24485",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 60,
+      "last_line": 71,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_btc_entry",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "f3df15c8fdfa74cfb4f797cb6483b62f7debeab141872c512476c2828bb24890",
+      "definition_source_sha256": "4a6c074e98ce8bb3b3c1d9fc1545a161a57e84dc6f5ec060616f7046033bc88d",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 74,
+      "last_line": 75,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_evaluate",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 80,
+          "source": "assert snapshot is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "72d76085f6132e60463a1ee5ab1105232bad2d3195deeb0523259661b17dbff4",
+      "definition_source_sha256": "8150df08d2423c6e9b8e18190cfbd42614bd5a017b9c2d935862ab4aba8490bb",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 78,
+      "last_line": 81,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_live_reservations",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 86,
+          "source": "assert receipt is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "832a00d65e1c49d5fe328d8abccf45e2bac0bdebb82cc8f432ead0dfb19f5023",
+      "definition_source_sha256": "cacbf1a6f00836d12056eba5ccd4bff01bf03b498deaeb57f7acdc13e1ecd4b6",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 84,
+      "last_line": 87,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_committed",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "9c397c65e70832e7fe418e68177b2accef1b51a80129d1c275d1bf7d6045c198",
+      "definition_source_sha256": "ff8893d715570dbf424f870bf609cc87790954b0c43285dde509b91869a459ed",
+      "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "first_line": 179,
+      "last_line": 190,
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_g7_allows_one",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True)"
+      ],
+      "definition_ast_sha256": "39691839bfba47f039040218e52583dc94def4d79f187deb430d177d7ee7fa59",
+      "definition_source_sha256": "8c199ad2471f6ea9e3d272a9d5994193b02689af2b34cf5d433e3458632202a9",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 138,
+      "last_line": 154,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "Flaw",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True)"
+      ],
+      "definition_ast_sha256": "f91f4376ecd0b8c3e6e34a18b0d0b61e4cbbd4f42c89e99165d6fd8499cf2ca1",
+      "definition_source_sha256": "cd827f0c88e11491594e44aa2bc7c0f5f9807bf8f638303328b733b77502bfb4",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 157,
+      "last_line": 163,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "FlawedEntry",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "86dd47546c93f2dba7640d596d1cae8e40aff71f0584146ff09e7ada8911d74f",
+      "definition_source_sha256": "a5051dfc7609fd4c7f07664ae13951ec1264b84d24dc5e1b7b72fbee828151db",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 166,
+      "last_line": 173,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "subsets",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "d831f2e7c56d3b7463edf7a250374cb00c9c965f0d84560c170904b84975108d",
+      "definition_source_sha256": "abc262212d903a19865bd538240390b2e981ec4eb4c6e1e4fef77ade1563ce00",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 176,
+      "last_line": 180,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "missing",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "a9d76df14566618c930d21665d21b93aa07e45587d325c4870ac1321e43e46e7",
+      "definition_source_sha256": "a5c666718e13e6e78f434d32e4ea57e5d46aee7095166308a54b3035b4f41811",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 183,
+      "last_line": 200,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "malformed",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "b671bd08e82ecbf17a656bec3d2bed076f201ee403788f3341edeec6d72c6003",
+      "definition_source_sha256": "dd582eedf31957c38a21d9e2b9ffe73d102e24f2c16cef12449ea1740f24dd78",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 203,
+      "last_line": 205,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "one_part",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "8be63b3f0ec60f8712bfeefc6f3443330d12b570057436de93617dfdada8a130",
+      "definition_source_sha256": "ea160e471d9618109c2a83a8fadd3518d5d7802af320ca792c570a7c4971f874",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 208,
+      "last_line": 234,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "unregistered",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "st.composite"
+      ],
+      "definition_ast_sha256": "f00576be1074fc8b262772846bbc8f855543501566abb56b3dcfbe9a0ae39184",
+      "definition_source_sha256": "02eca03ca7f06cfdf4ed7f2a9b6ea60f317fc7393a2075e91c4ea32cdd897855",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 237,
+      "last_line": 252,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "expired",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "3c8424e4fd9d2c2466c9b90d520502da94f9a95062911d801c548c2867bdb1ed",
+      "definition_source_sha256": "670cb90dcef64345a831defa3b4ceb476e279ebba4ffa3090e1fae056b857b71",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 255,
+      "last_line": 287,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "scoped",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "787aca46441f6cfaddf4466f90bc48dd9d83948dabb857160f22b900a5308942",
+      "definition_source_sha256": "8531398611bcb7ad474e128f883a1c77117b6c9fc016245b2ef47a943a14a515",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 290,
+      "last_line": 406,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "out_of_scope",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "8bb98ebcdebf74049af4eb588669265cd155b9a2b5dd4058850d4860d6555970",
+      "definition_source_sha256": "adcfd7194927417216cc32872203a9028d50a54e2240581a9761cdf5b9a34a34",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 409,
+      "last_line": 417,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "lab_assumed",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "91effd3fa726301faa32c7c5164d68692aea70ac7c6ebfe407b4dcd478b7422b",
+      "definition_source_sha256": "b707c4ea7be1d3787a5deeaa6c545fb47060e6e7f1cc55080343af73b5567e6a",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 420,
+      "last_line": 436,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "flaws",
+      "raises": [
+        {
+          "line": 436,
+          "source": "raise AssertionError(condition)"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "st.composite"
+      ],
+      "definition_ast_sha256": "bf480c41e80a6dd953d604a047ce53fa5304bfa084eccd0a4c760c26978f542f",
+      "definition_source_sha256": "4d67e0f4d2d8a8b3c4f102c07b828a8fcd99af5779274302948ae7b928425625",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 439,
+      "last_line": 451,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "flawed_entries",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 528,
+          "source": "assert policy.guard is not None"
+        }
+      ],
+      "decorators": [
+        "cache"
+      ],
+      "definition_ast_sha256": "2b99c2aff15c8950fde59fd685c89140b1c156747b19b600507e57c1c12251cc",
+      "definition_source_sha256": "3bbafc7036720962ac961bbf1704eeca8046c8103303144fe8e89d9eb43c443b",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 454,
+      "last_line": 531,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "ai_entry",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 538,
+          "source": "assert policy.guard is not None"
+        },
+        {
+          "line": 541,
+          "source": "assert own is not None"
+        },
+        {
+          "line": 544,
+          "source": "assert policy.guard.as_of_ns == inputs.now_utc_ns"
+        },
+        {
+          "line": 545,
+          "source": "assert policy.max_guard_age_ns == MAX_GUARD_AGE_NS"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "2b32e15dff0dfc285bdc5a0eb4017135b99818b9a9b90c0721a4e441c4503c94",
+      "definition_source_sha256": "fcb877221d0fcc6a7c180b597d6e4ca8db46a13a4aefd2e07ad5c5838ea0a297",
+      "file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+      "first_line": 534,
+      "last_line": 557,
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "flawed",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 71,
+          "source": "assert policy.guard is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "bb246ecefa6bdc5519471b33fdc2dcbaf9dcb51141a7e92028ab6484d91b53e6",
+      "definition_source_sha256": "14c58ae0aa9cea899713435f172e873656081642aa5cc2c0b995b8f9cc27b3f9",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 66,
+      "last_line": 92,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_case",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 502,
+          "source": "assert inputs.now_utc_ns == NOW_UTC_NS"
+        },
+        {
+          "line": 503,
+          "source": "assert policy.guard is not None"
+        },
+        {
+          "line": 504,
+          "source": "assert policy.guard.as_of_ns == NOW_UTC_NS"
+        },
+        {
+          "line": 505,
+          "source": "assert policy.authority_margin_ns == MARGIN_NS"
+        },
+        {
+          "line": 506,
+          "source": "assert policy.max_guard_age_ns == MAX_GUARD_AGE_NS"
+        },
+        {
+          "line": 507,
+          "source": "assert 0 <= guard_age_ns <= MAX_GUARD_AGE_NS"
+        },
+        {
+          "line": 520,
+          "source": "assert intent.authority_ref == DECISION_ID"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "fd6e2ee5b90b5a7df6c1d97c93fb94ca94064885c81b1ade7ce71aa22a072e12",
+      "definition_source_sha256": "d6895fe057d7c31738e18dd50d456af07f485af757a61f5b2a4dbcda0a1e1a7b",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 486,
+      "last_line": 534,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_authority_case",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 539,
+          "source": "assert {name: dump[name] for name in APPROVED_ENTRY} == APPROVED_ENTRY"
+        },
+        {
+          "line": 540,
+          "source": "assert answer.approval is not None"
+        },
+        {
+          "line": 541,
+          "source": "assert answer.approval.provenance is not None"
+        },
+        {
+          "line": 542,
+          "source": "assert answer.approval.provenance.authority_ref == DECISION_ID"
+        },
+        {
+          "line": 543,
+          "source": "assert answer.approval.provenance.authority_kind is IntentAuthorityKind.PLAN"
+        },
+        {
+          "line": 544,
+          "source": "assert verify_approval(*case, answer)"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "d4c6a8d4b5895b513bd2832e93bae38719f1d7c7ed1815046d0ed541d5b42619",
+      "definition_source_sha256": "86effc84427ccc21fc41bf15b61e7282d5528fcd8942b117008a1e371e43288d",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 537,
+      "last_line": 544,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_assert_approved",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 551,
+          "source": "assert control.approval is not None"
+        },
+        {
+          "line": 555,
+          "source": "assert snapshot == {name: approved[name] for name in SNAPSHOT}"
+        },
+        {
+          "line": 556,
+          "source": "assert dump.pop(\"policy_hash\") == case[5].policy_hash"
+        },
+        {
+          "line": 557,
+          "source": "assert dump == NO_AUTHORITY_VERDICT"
+        },
+        {
+          "line": 558,
+          "source": "assert answer.approval is None"
+        },
+        {
+          "line": 559,
+          "source": "assert answer.protection_approval is None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "e5e989cf026a348d1c77c236f34d900dca010021bbda4891189260da0c6e1959",
+      "definition_source_sha256": "10d557f14ead2ad0fa743439752c04f3a516fb74b067340eff5b325f7c71dd3a",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 547,
+      "last_line": 559,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_assert_refused",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "8e611d50f51902e876d0ef95b2a18cac3ac8f759c47e1674c254cd892215f9c2",
+      "definition_source_sha256": "a090d030ca641e51a76ccf7e7e49ba130edb85be023b084f1bed76c2340e04f1",
+      "file_sha256": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "first_line": 624,
+      "last_line": 632,
+      "path": "tests/unit/risk/test_engine_mutation_guards.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "_scope",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "297bd2dd452256ed20b11c73eb529010207648baa0d655e46a914e6ea15e7877",
+      "definition_source_sha256": "c70fc0696323de86ffddfebbbc7ae46e612d7fe300a6e64e1262665699ac6153",
+      "file_sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+      "first_line": 151,
+      "last_line": 153,
+      "path": "tests/unit/risk/support.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "make_intent",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "434fe95770e947523298afadd16c1b43dd9d35c909719c735aaaac4ffa607474",
+      "definition_source_sha256": "11218628ffab094c592d9c614f6d9a93fc6166234263f22838946a552cf7df91",
+      "file_sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+      "first_line": 94,
+      "last_line": 143,
+      "path": "tests/unit/risk/support.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "intent_document",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "e03c5963387c885c16a1b0ee83327a79a96a34d500d7e6a3dcdf049bec4f2923",
+      "definition_source_sha256": "33bc1f7421875313d7415356a769717f3c88b4d05ab9b81fbcb6c505d323af73",
+      "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+      "first_line": 584,
+      "last_line": 605,
+      "path": "tests/unit/risk/fakes.py",
+      "pytest_and_wait_calls": [],
+      "qualified_name": "TapSpy",
+      "raises": [
+        {
+          "line": 604,
+          "source": "raise AuditWriteError(\"the tap spy is told to fail\")"
+        }
+      ],
+      "selector": null
+    }
+  ],
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79"
+}

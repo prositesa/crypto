@@ -1,0 +1,464 @@
+{
+  "src/trader/risk/engine.py": [
+    {
+      "line": 95,
+      "source": "ENGINE_VERSION: Final = \"p4-r11\""
+    },
+    {
+      "line": 98,
+      "source": "_ATTEMPTS: Final = 4"
+    },
+    {
+      "line": 106,
+      "source": "_UNREAD_MOMENT: Final = 0"
+    },
+    {
+      "line": 110,
+      "source": "_MAY_REDUCE: Final = frozenset(\n    {\n        IntentAction.REDUCE,\n        IntentAction.CLOSE,\n        IntentAction.CANCEL_ENTRY,\n        IntentAction.MOVE_PROTECTION,\n    }\n)"
+    },
+    {
+      "line": 120,
+      "source": "_RECHECKABLE: Final = frozenset({ReservationPhase.RESERVED, ReservationPhase.EXPIRED})"
+    },
+    {
+      "line": 124,
+      "source": "_SIZE_FIELDS: Final = (\n    \"binding_constraint\",\n    \"binding_scope\",\n    \"approved_quantity\",\n    \"approved_notional_usd\",\n    \"approved_notional_fraction\",\n    \"effective_leverage\",\n    \"margin_type\",\n    \"margin_asset\",\n    \"max_loss_fraction\",\n    \"worst_case_loss_r\",\n    \"risk_reward_net\",\n    \"liq_price_estimate\",\n    \"liq_distance_fraction\",\n    \"liq_required_fraction\",\n    \"cvar_contribution_fraction\",\n    \"valid_until_utc_ns\",\n    \"reservation_id\",\n)"
+    },
+    {
+      "line": 146,
+      "source": "_HASH: Final = TypeAdapter(Sha256Hex)"
+    },
+    {
+      "line": 147,
+      "source": "_ENGINE_LABEL: Final[TypeAdapter[str]] = TypeAdapter(\n    Annotated[StrictStr, Field(pattern=r\"^[0-9A-Za-z][0-9A-Za-z.+_-]{0,31}$\")]\n)"
+    },
+    {
+      "line": 374,
+      "source": "_RETRY: Final = _Retry()"
+    }
+  ],
+  "tests/unit/risk/test_engine_recheck.py": [
+    {
+      "line": 89,
+      "source": "D = Decimal"
+    },
+    {
+      "line": 90,
+      "source": "BOOK = RiskBook.SIMULATION"
+    },
+    {
+      "line": 91,
+      "source": "VALIDITY_NS = 5_000_000_000"
+    },
+    {
+      "line": 419,
+      "source": "MOVES: dict[str, Move] = {\n    \"now-at-valid-until\": _at_valid_until,\n    \"limit-set-hash\": _other_limit_set,\n    \"limit-gate-code\": _gate_code,\n    \"working-limits\": _working_limits,\n    \"kill-state\": _kill_state,\n    \"kill-day-latched\": _day_latched,\n    \"kill-unrestored\": _unrestored,\n    \"guard-halt\": _guard_halt,\n    \"guard-total-latch\": _guard_total_latch,\n    \"guard-entry-blocked\": _guard_entry_blocked,\n    \"guard-daily-latch\": _guard_daily_latch,\n    \"position\": _held_position,\n    \"position-unknown\": _position_unknown,\n    \"ceiling-set\": _ceiling_set,\n    \"guard-ceiling-set\": _guard_ceiling,\n    \"guard-steps\": _guard_steps,\n    \"guard-fast-step\": _fast_step,\n    \"instrument-state\": _instrument_state,\n    \"instrument-filter\": _instrument_filter,\n    \"symbol-excluded\": _symbol_excluded,\n}"
+    },
+    {
+      "line": 505,
+      "source": "UNKNOWN: dict[str, Move] = {\n    \"account-unread\": _unread_account,\n    \"instrument-unread\": _unread_instrument,\n    \"market-unread\": _unread_market,\n    \"no-limits\": _no_limits,\n    \"no-policy\": _no_policy,\n    \"no-guard\": _no_guard,\n    \"guard-too-old\": _guard_too_old,\n}"
+    },
+    {
+      "line": 579,
+      "source": "KILL_TERMS: dict[str, PolicyEdit] = {\n    \"fast-policy\": lambda policy: replace(policy, fast=not policy.fast),\n    \"origin-canary-policy\": _canary_policy,\n    \"live-on\": _flipped(\"live_on\"),\n    \"halt\": _flipped(\"halt\"),\n    \"total-latch\": _flipped(\"total_latch\"),\n    \"sbox-unstable\": _flipped(\"sbox_unstable\"),\n    \"fast-latch-total\": _flipped(\"fast_latch_total\"),\n    \"entry-blocked\": _venue_flipped(\"entry_blocked\"),\n    \"unrestored\": _venue_flipped(\"unrestored\"),\n    \"stale\": _venue_flipped(\"stale\"),\n    \"daily-latch\": _venue_flipped(\"daily_latch\"),\n    \"fast-latch\": _venue_flipped(\"fast_latch\"),\n    \"drawdown-rest\": lambda policy: _venue_with(policy, drawdown_rest_until_ns=NOW_UTC_NS + 1),\n    \"venue-switch\": _venue_switch,\n    \"canary-active\": _canary_active,\n    \"canary-evidence\": _canary_evidence,\n    \"withdrawal-permission\": _withdrawal,\n}"
+    },
+    {
+      "line": 677,
+      "source": "STEP_TERMS: dict[str, PolicyEdit] = {\n    \"policy-ceiling-set\": _policy_ceiling,\n    \"guard-ceiling-set\": _guard_edit(ceiling_set_sha256=\"c\" * 64),\n    \"fast-step\": _fast,\n    \"risk-per-trade-step\": _steps(risk_per_trade=D(\"0.001\")),\n    \"daily-loss-step\": _steps(daily_loss=D(\"0.01\")),\n    \"drawdown-step\": _steps(drawdown=D(\"0.01\")),\n    \"pending-daily\": _pending(daily=D(\"0.01\")),\n    \"pending-drawdown\": _pending(drawdown=D(\"0.01\")),\n    \"b3-daily-loss\": _b3(daily_loss=D(\"0.01\")),\n    \"b3-drawdown\": _b3(drawdown=D(\"0.01\")),\n}"
+    },
+    {
+      "line": 808,
+      "source": "STILL: dict[str, Move] = {\n    \"unchanged\": lambda *_: None,\n    \"one-ns-before-valid-until\": _one_ns_before,\n    \"guard-refreshed\": _guard_refreshed,\n    \"instrument-reread\": _instrument_reread,\n    \"other-coin-position\": _other_coin_position,\n}"
+    }
+  ],
+  "src/trader/risk/memory_store.py": [
+    {
+      "line": 146,
+      "source": "_COUNT = TypeAdapter(Count)"
+    },
+    {
+      "line": 147,
+      "source": "_HASH = TypeAdapter(Sha256Hex)"
+    },
+    {
+      "line": 148,
+      "source": "_EXPIRY_ATTEMPTS: Final = 8"
+    },
+    {
+      "line": 1309,
+      "source": "_BIND_GUARD_COMMIT_OPERATIONS, _READ_GUARD_COMMIT_OPERATIONS = _make_guard_operation_binding()"
+    }
+  ],
+  "src/trader/risk/inputs.py": [
+    {
+      "line": 195,
+      "source": "OFFLINE_GUARD_NOTE: Final = \"guard facts: OFFLINE (dry run)\""
+    },
+    {
+      "line": 198,
+      "source": "_DECIMAL_CEILINGS: Final = (\n    (CeilingKey.RISK_PER_TRADE, \"max_risk_per_trade_fraction\"),\n    (CeilingKey.DAILY_LOSS, \"daily_loss_fraction\"),\n    (CeilingKey.DRAWDOWN_FLATTEN, \"max_drawdown_fraction\"),\n    (CeilingKey.LIQ_BUFFER_MULT, \"min_liq_buffer_ratio\"),\n)"
+    },
+    {
+      "line": 206,
+      "source": "_WHOLE_CEILINGS: Final = (\n    (CeilingKey.LEVERAGE, \"max_leverage\"),\n    (CeilingKey.OPEN_POSITIONS, \"max_open_positions\"),\n)"
+    },
+    {
+      "line": 210,
+      "source": "_EXACT: Final = Context(prec=400, traps=[Inexact, InvalidOperation, Overflow])"
+    },
+    {
+      "line": 908,
+      "source": "_UNREAD_MOMENT: Final = 0"
+    },
+    {
+      "line": 1053,
+      "source": "_VENUE_PORTS: Final = (\n    (\"account\", AccountReader),\n    (\"instruments\", InstrumentSource),\n    (\"brackets\", BracketReader),\n    (\"fees\", FeeSource),\n    (\"candles\", CandleReader),\n    (\"depth\", DepthSource),\n    (\"sessions\", SessionCalendar),\n    (\"quotes\", QuoteReader),\n    (\"funding\", FundingReader),\n    (\"status\", VenueStatusReader),\n)"
+    },
+    {
+      "line": 1350,
+      "source": "_InstrumentFacts = tuple[\n    InstrumentRiskSpec | None,\n    tuple[BracketTable, ...],\n    FeeRates | None,\n    MarketFacts | None,\n    FundingSample | None,\n]"
+    }
+  ],
+  "tests/unit/risk/test_collector.py": [
+    {
+      "line": 150,
+      "source": "D = Decimal"
+    },
+    {
+      "line": 151,
+      "source": "APPROVED = {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}"
+    },
+    {
+      "line": 152,
+      "source": "BINANCE, BYBIT = VenueId.BINANCE, VenueId.BYBIT"
+    },
+    {
+      "line": 153,
+      "source": "USD = ContractVenue.USD_M"
+    },
+    {
+      "line": 154,
+      "source": "CRYPTO = ContractFamily.CRYPTO_PERPETUAL"
+    },
+    {
+      "line": 155,
+      "source": "ALL_BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER, RiskBook.LIVE)"
+    },
+    {
+      "line": 588,
+      "source": "BTC, ETH, SOL, XRP = (InstrumentKey(USD, f\"{coin}USDT\") for coin in (\"BTC\", \"ETH\", \"SOL\", \"XRP\"))"
+    },
+    {
+      "line": 899,
+      "source": "REDUCTIONS = (\"CLOSE\", \"REDUCE\", \"MOVE_PROTECTION\", \"CANCEL_ENTRY\")"
+    },
+    {
+      "line": 1847,
+      "source": "_BOOK_STATISTICS_FAULTS = {\n    \"no-source\": \"no statistics source\",\n    \"unavailable\": \"statistics of the book are unavailable\",\n    \"other-method\": \"statistics are of another method\",\n    \"other-graph-method\": \"statistics graph is of another method\",\n    \"lookalike\": \"another type\",\n}"
+    }
+  ],
+  "tests/unit/risk/test_portfolio.py": [
+    {
+      "line": 77,
+      "source": "D = Decimal"
+    },
+    {
+      "line": 78,
+      "source": "POSITION, WORKING_ENTRY = ExposureKind.POSITION, ExposureKind.WORKING_ENTRY"
+    },
+    {
+      "line": 79,
+      "source": "RESERVATION, COLLATERAL = ExposureKind.RESERVATION, ExposureKind.COLLATERAL"
+    },
+    {
+      "line": 80,
+      "source": "BYBIT_ETH = InstrumentKey(ContractVenue.BYBIT_LINEAR, \"ETHUSDT\")"
+    }
+  ],
+  "src/trader/risk/portfolio.py": [],
+  "src/trader_domain/risk_book.py": [
+    {
+      "line": 131,
+      "source": "STABLE_USD_ASSETS: Final = frozenset({\"USDT\", \"USDC\", \"USD1\", \"U\"})"
+    },
+    {
+      "line": 133,
+      "source": "USD_QUOTES: Final = STABLE_USD_ASSETS | {\"USD\"}"
+    },
+    {
+      "line": 135,
+      "source": "CRYPTO_SECTOR_LABEL: Final = \"Crypto\""
+    },
+    {
+      "line": 137,
+      "source": "POOL_AVAILABLE_KEY: Final = \"pool.available_balance\""
+    },
+    {
+      "line": 141,
+      "source": "_EXACT: Final = Context(\n    prec=400, rounding=ROUND_HALF_EVEN, traps=[InvalidOperation, DivisionByZero, Inexact]\n)"
+    },
+    {
+      "line": 145,
+      "source": "_ZERO: Final = Fraction(0)"
+    },
+    {
+      "line": 146,
+      "source": "_SIGNS: Final = MappingProxyType({PositionDirection.LONG: 1, PositionDirection.SHORT: -1})"
+    },
+    {
+      "line": 147,
+      "source": "_LIMIT: Final = \"risk.limits.\""
+    },
+    {
+      "line": 148,
+      "source": "_COST_ROWS: Final = frozenset({MarginModel.BINANCE_USDM, MarginModel.BINANCE_COINM})"
+    },
+    {
+      "line": 150,
+      "source": "_MODELED_POOL_ROWS: Final = frozenset({MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP})"
+    },
+    {
+      "line": 571,
+      "source": "_COUNTED_KINDS: Final = frozenset(\n    {ExposureKind.POSITION, ExposureKind.WORKING_ENTRY, ExposureKind.RESERVATION}\n)"
+    },
+    {
+      "line": 576,
+      "source": "_KIND_ORDER: Final = MappingProxyType({kind: index for index, kind in enumerate(ExposureKind)})"
+    },
+    {
+      "line": 577,
+      "source": "_VENUE_ORDER: Final = MappingProxyType({venue: index for index, venue in enumerate(VenueId)})"
+    }
+  ],
+  "src/trader_domain/risk_state.py": [
+    {
+      "line": 53,
+      "source": "DAY_NS: Final = SECONDS_PER_DAY * NS_PER_S"
+    },
+    {
+      "line": 54,
+      "source": "HOUR_S: Final = 3600"
+    },
+    {
+      "line": 55,
+      "source": "DISAGREEMENT_LIMIT: Final = 3"
+    },
+    {
+      "line": 56,
+      "source": "DAILY_STEPS: Final = tuple(Decimal(value) for value in (\".10\", \".12\", \".14\", \".16\", \".18\", \".20\"))"
+    },
+    {
+      "line": 57,
+      "source": "DRAWDOWN_STEPS: Final = tuple(Decimal(value) for value in (\".15\", \".175\", \".20\", \".225\", \".25\"))"
+    },
+    {
+      "line": 58,
+      "source": "_DIVISION: Final = Context(prec=50, rounding=ROUND_FLOOR)"
+    },
+    {
+      "line": 59,
+      "source": "NonnegativeInt = Annotated[StrictInt, Field(ge=0)]"
+    },
+    {
+      "line": 60,
+      "source": "PositiveInt = Annotated[StrictInt, Field(gt=0)]"
+    },
+    {
+      "line": 61,
+      "source": "Share = Annotated[ExactDecimal, Field(gt=0, le=1)]"
+    },
+    {
+      "line": 481,
+      "source": "_HUMAN_ONLY: Final = frozenset(\n    {\n        TripKind.ENGINE_FAULT,\n        TripKind.USER_STOP,\n        TripKind.RECON_UNRESOLVED,\n        TripKind.LIQUIDATION,\n        TripKind.WITHDRAWALS_ENABLED,\n        TripKind.KEY_OR_ACCOUNT_CHANGE,\n        TripKind.TOTAL_LOSS,\n    }\n)"
+    },
+    {
+      "line": 492,
+      "source": "_TRANSIENT: Final = frozenset(\n    {TripKind.DATA_OUTAGE, TripKind.AI_FAULT, TripKind.EXCHANGE_FAULT, TripKind.GUARD_DISAGREE}\n)"
+    },
+    {
+      "line": 495,
+      "source": "_LOSS_TRIPS: Final = frozenset({TripKind.CONSECUTIVE_LOSSES, TripKind.LOSS_VELOCITY})"
+    },
+    {
+      "line": 496,
+      "source": "_INVALID_CODES: Final = frozenset(\n    {\n        RiskCode.NO_STOP,\n        RiskCode.STOP_WRONG_SIDE,\n        RiskCode.STOP_BEYOND_LIQUIDATION,\n        RiskCode.STOP_TOO_TIGHT,\n        RiskCode.PRICE_OUT_OF_BAND,\n        RiskCode.TAKE_PROFIT_WRONG_SIDE,\n    }\n)"
+    },
+    {
+      "line": 506,
+      "source": "_HUMAN_KIND: Final = {\n    TripKind.ENGINE_FAULT: HumanResumeKind.ENGINE_FAULT,\n    TripKind.USER_STOP: HumanResumeKind.STOP_LIVE,\n    TripKind.RECON_UNRESOLVED: HumanResumeKind.RECON_UNRESOLVED,\n    TripKind.LIQUIDATION: HumanResumeKind.LIQUIDATION,\n    TripKind.WITHDRAWALS_ENABLED: HumanResumeKind.WITHDRAWALS_ENABLED,\n    TripKind.KEY_OR_ACCOUNT_CHANGE: HumanResumeKind.KEY_OR_ACCOUNT_CHANGE,\n    TripKind.TOTAL_LOSS: HumanResumeKind.TOTAL_LOSS,\n}"
+    },
+    {
+      "line": 515,
+      "source": "_TRIP_CODE: Final = {\n    TripKind.DRAWDOWN: RiskCode.LIMIT_DRAWDOWN,\n    TripKind.DAILY_LOSS: RiskCode.LIMIT_DAILY_LOSS,\n    TripKind.LOSS_VELOCITY: RiskCode.LIMIT_LOSS_VELOCITY,\n    TripKind.CONSECUTIVE_LOSSES: RiskCode.LIMIT_CONSECUTIVE_LOSSES,\n}"
+    },
+    {
+      "line": 1183,
+      "source": "_DISAGREEMENT_CODES: Final = frozenset(\n    {\n        GuardCode.ALLOWLIST,\n        GuardCode.ENVELOPE_MISMATCH,\n        GuardCode.FORM,\n        GuardCode.ISOLATED_ONLY,\n        GuardCode.STOP_SIDE,\n        GuardCode.NO_BRAIN_AUTHORITY,\n        GuardCode.AUTHORITY_UNATTESTED,\n        GuardCode.AUTHORITY_VETOED,\n        GuardCode.RISK_PER_TRADE,\n        GuardCode.LEVERAGE,\n        GuardCode.LIQUIDATION_BUFFER,\n        GuardCode.PROTECTION_FLOOR,\n        GuardCode.SETTING,\n        GuardCode.CANCEL_UNKNOWN,\n    }\n)"
+    }
+  ],
+  "tests/unit/risk/test_resume_app.py": [
+    {
+      "line": 98,
+      "source": "D = Decimal"
+    },
+    {
+      "line": 99,
+      "source": "PAPER = RiskBook.PAPER"
+    },
+    {
+      "line": 100,
+      "source": "START = 1_700_000_000_000_000_000"
+    },
+    {
+      "line": 102,
+      "source": "SECOND = NS_PER_S"
+    },
+    {
+      "line": 103,
+      "source": "EQUITY = D(200)"
+    },
+    {
+      "line": 105,
+      "source": "TRANSIENT_COOL = 900 * SECOND"
+    },
+    {
+      "line": 106,
+      "source": "DAY = 86_400 * SECOND"
+    },
+    {
+      "line": 107,
+      "source": "BINANCE = RiskScope.of_venue(VenueId.BINANCE)"
+    },
+    {
+      "line": 108,
+      "source": "BYBIT = RiskScope.of_venue(VenueId.BYBIT)"
+    },
+    {
+      "line": 109,
+      "source": "L0 = RiskPolicy()"
+    },
+    {
+      "line": 110,
+      "source": "CLOCK_POLICY = ClockOffsetPolicy(\n    sample_count=1, resync_interval_s=4 * 86_400, max_sample_age_s=4 * 86_400, drift_bound_ppm=0\n)"
+    },
+    {
+      "line": 113,
+      "source": "TRANSIENT = (\n    TripKind.DATA_OUTAGE,\n    TripKind.AI_FAULT,\n    TripKind.EXCHANGE_FAULT,\n    TripKind.GUARD_DISAGREE,\n)"
+    },
+    {
+      "line": 119,
+      "source": "HUMAN_ONLY = (\n    (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),\n    (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),\n    (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),\n    (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),\n    (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),\n    (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),\n    (TripKind.TOTAL_LOSS, HumanResumeKind.TOTAL_LOSS),\n)"
+    },
+    {
+      "line": 128,
+      "source": "COOLDOWN = \"the full cooldown has not elapsed\""
+    },
+    {
+      "line": 129,
+      "source": "UNCLEAN = \"the transient trip must be continuously clean\""
+    },
+    {
+      "line": 130,
+      "source": "VELOCITY = \"the loss-velocity condition still holds\""
+    },
+    {
+      "line": 131,
+      "source": "CLOSED = \"resume needs corrected time, clean reconciliation and no brain delay\""
+    },
+    {
+      "line": 132,
+      "source": "ONLY_SAFEBOX = \"only HUMAN_SAFEBOX may release a human-only stop\""
+    },
+    {
+      "line": 133,
+      "source": "CLEAR = ResumeConditions(reconciled=True, positions_flat=True)"
+    },
+    {
+      "line": 356,
+      "source": "COOL_OFFS = [\n    *((kind, \"clean\", TRANSIENT_COOL) for kind in TRANSIENT),\n    (TripKind.CONSECUTIVE_LOSSES, \"started\", DAY),\n    (TripKind.LOSS_VELOCITY, \"started\", DAY),\n    (TripKind.DRAWDOWN, \"started\", DAY),\n]"
+    }
+  ],
+  "src/trader/risk/resume.py": [
+    {
+      "line": 68,
+      "source": "AUTOMATIC_REASON: Final = \"Automatic cooldown completed\""
+    },
+    {
+      "line": 71,
+      "source": "NO_OWNED_TIME: Final = \"no usable owned corrected time\""
+    },
+    {
+      "line": 74,
+      "source": "RACES_LOST: Final = \"every publication race was lost; nothing was published\""
+    },
+    {
+      "line": 77,
+      "source": "AUDIT_FAILED: Final = \"the audit write failed; nothing was published\""
+    },
+    {
+      "line": 81,
+      "source": "UNIT_REFUSED: Final = \"the store refused the resume unit as inconsistent; nothing was published\""
+    },
+    {
+      "line": 84,
+      "source": "AUDIT_LATCHED: Final = (\n    \"an earlier resume of this book was not audited; waiting for his safe-box act\"\n)"
+    },
+    {
+      "line": 91,
+      "source": "_ATTEMPTS: Final = 4"
+    }
+  ],
+  "tests/unit/risk/test_engine_evaluate.py": [
+    {
+      "line": 131,
+      "source": "D = Decimal"
+    },
+    {
+      "line": 132,
+      "source": "RELEASE = \"e\" * 64"
+    },
+    {
+      "line": 133,
+      "source": "APPROVED = {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}"
+    },
+    {
+      "line": 134,
+      "source": "COINS = tuple(f\"C{chr(ord('A') + index)}\" for index in range(20))"
+    },
+    {
+      "line": 135,
+      "source": "ENTRY_SHARE = D(\"0.2\")"
+    },
+    {
+      "line": 136,
+      "source": "GUARD_STEP = D(\".005\")"
+    },
+    {
+      "line": 137,
+      "source": "MONEY = Fraction(1, 10**8)"
+    },
+    {
+      "line": 138,
+      "source": "OWNED_MS = NOW_UTC_NS // 1_000_000"
+    },
+    {
+      "line": 550,
+      "source": "_MV_RK_VENUES = (\n    MvVenue(VenueId.BINANCE, D(10_000)),\n    MvVenue(VenueId.BYBIT, D(10_000)),\n    MvVenue(VenueId.OKX, D(10_000)),\n)"
+    },
+    {
+      "line": 555,
+      "source": "_MV_RK_LISTED = {\n    VenueId.BINANCE: COINS,\n    VenueId.BYBIT: (*COINS[7:], *COINS[:7]),\n    VenueId.OKX: (*COINS[14:], *COINS[:14]),\n}"
+    },
+    {
+      "line": 562,
+      "source": "_MV_RK_REQUEST_BP = int(ENTRY_SHARE * 10_000)"
+    }
+  ],
+  "tests/unit/risk/engine_support.py": [
+    {
+      "line": 72,
+      "source": "D = Decimal"
+    }
+  ],
+  "tests/unit/risk/fakes.py": []
+}

@@ -1,0 +1,242 @@
+{
+  "fresh_unique_credit": 0,
+  "groups": [
+    {
+      "candidate_complete_target_sha256": "88a41b2a5d9a8e7cbcd08995367b4671b0505ed0a24cea9128dcb1d40da0bf43",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-P415-STORE-RELEASES",
+          "origin_id": "P415-STORE-RELEASES",
+          "row_index": 382,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-RELEASES-KEPT-TRIP",
+          "origin_id": "P415-STORE-RELEASES-KEPT-TRIP",
+          "row_index": 384,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-RELEASES-PHANTOM-RELEASE",
+          "origin_id": "P415-STORE-RELEASES-PHANTOM-RELEASE",
+          "row_index": 385,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-RELEASES-DOUBLE-RELEASE",
+          "origin_id": "P415-STORE-RELEASES-DOUBLE-RELEASE",
+          "row_index": 386,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]"
+          ]
+        }
+      ],
+      "path": "src/trader/risk/memory_store.py"
+    },
+    {
+      "candidate_complete_target_sha256": "7890a9114c8a0f13c37a88b7e108b15a111b503e64112dcaec8bf10425a2733c",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-P415-STORE-ENGAGES",
+          "origin_id": "P415-STORE-ENGAGES",
+          "row_index": 383,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-ENGAGES-ENGAGE-STANDING",
+          "origin_id": "P415-STORE-ENGAGES-ENGAGE-STANDING",
+          "row_index": 387,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage standing]"
+          ]
+        },
+        {
+          "id": "H4-R11-P415-STORE-ENGAGES-ENGAGE-ABSENT",
+          "origin_id": "P415-STORE-ENGAGES-ENGAGE-ABSENT",
+          "row_index": 388,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage absent]"
+          ]
+        }
+      ],
+      "path": "src/trader/risk/memory_store.py"
+    },
+    {
+      "candidate_complete_target_sha256": "736fd119afc2a70960ce7ad636b5530194b8e3f0661c4d6ee77e6f42cab71277",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-G1-M01",
+          "origin_id": "G1-M01",
+          "row_index": 399,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+            "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+          ]
+        },
+        {
+          "id": "H4-R11-G1-M01-E2E",
+          "origin_id": "G1-M01-E2E",
+          "row_index": 442,
+          "status": "READY",
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code"
+          ]
+        }
+      ],
+      "path": "src/trader/risk/paper_leverage.py"
+    },
+    {
+      "candidate_complete_target_sha256": "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-G1-M13",
+          "origin_id": "G1-M13",
+          "row_index": 411,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        },
+        {
+          "id": "H4-R11-G1-M13-E2E",
+          "origin_id": "G1-M13-E2E",
+          "row_index": 443,
+          "status": "READY",
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        }
+      ],
+      "path": "src/trader/risk/paper_leverage.py"
+    },
+    {
+      "candidate_complete_target_sha256": "c5683264842d8f958aac1d2c5407caaa7840b9684a20eab78438a5818fc83094",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-G1-W01",
+          "origin_id": "G1-W01",
+          "row_index": 415,
+          "status": "BLOCKED",
+          "tests": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        },
+        {
+          "id": "H4-R11-G1-W01-E2E",
+          "origin_id": "G1-W01-E2E",
+          "row_index": 444,
+          "status": "BLOCKED",
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        }
+      ],
+      "path": "src/trader/admin/ctl/virtual_account.py"
+    },
+    {
+      "candidate_complete_target_sha256": "2cb91e6f4553d4adf4dffe9125c520e50a44bb159d0b2ddd386a62d03b958536",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-G1-M17",
+          "origin_id": "G1-M17",
+          "row_index": 420,
+          "status": "READY",
+          "tests": [
+            "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh",
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+          ]
+        },
+        {
+          "id": "H4-R11-G1-M17-WIRE",
+          "origin_id": "G1-M17-WIRE",
+          "row_index": 447,
+          "status": "READY",
+          "tests": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect"
+          ]
+        }
+      ],
+      "path": "src/trader/risk/paper_leverage.py"
+    },
+    {
+      "candidate_complete_target_sha256": "e334401530461841b5be7e61af6ae81d19dbdd8e900ba47ad01d8eb39d690b83",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-G2-M08",
+          "origin_id": "G2-M08",
+          "row_index": 435,
+          "status": "READY",
+          "tests": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        },
+        {
+          "id": "H4-R11-G2-M08-E2E",
+          "origin_id": "G2-M08-E2E",
+          "row_index": 445,
+          "status": "READY",
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        }
+      ],
+      "path": "src/trader/admin/ctl/virtual_account.py"
+    },
+    {
+      "candidate_complete_target_sha256": "ba0fb0408a31bf825d0671964b095d2795679cb580fa0a4f1bad2a570a851ad6",
+      "fresh_unique_credit": 0,
+      "original_rows": [
+        {
+          "id": "H4-R11-G2-M11",
+          "origin_id": "G2-M11",
+          "row_index": 438,
+          "status": "READY",
+          "tests": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        },
+        {
+          "id": "H4-R11-G2-M11-E2E",
+          "origin_id": "G2-M11-E2E",
+          "row_index": 446,
+          "status": "READY",
+          "tests": [
+            "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+          ]
+        }
+      ],
+      "path": "src/trader/admin/ctl/virtual_account.py"
+    }
+  ],
+  "policy": "Do not count the same complete target edit twice merely because original table has parameter/E2E aliases. Root must preserve original obligations and independently scope any native de-duplication.",
+  "preserve_original_rows_and_original_selectors": true,
+  "schema": "h4-physical-edit-aliases-v1"
+}

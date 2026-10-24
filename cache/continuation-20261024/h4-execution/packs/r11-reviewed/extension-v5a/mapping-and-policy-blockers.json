@@ -1,0 +1,339 @@
+[
+  {
+    "id": "H4-R11-C8-REDUCTION-LOCK",
+    "original_id": "C8-REDUCTION-LOCK",
+    "original_row_index": 313,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/engine.py",
+    "scope": "RiskEngine.recheck",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "31126e445f802e7e37a5086c33e6c9a7c3fb984ad5b3e3c0236f51a5f1cd7863",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_rechecked_without_the_entry_lock"
+    ],
+    "expected_behavior": "The valid protection widening now tightens while the test owns admission. INV20 requires its recheck within wait_for(5), one collection and successor publication. Removing the lock-free path instead times out in admission: semantic call-contract review, not environment infrastructure.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "TimeoutError",
+      "message_exact_or_required_fragment": "",
+      "trace_path": "src/trader/risk/engine.py",
+      "trace_function": "RiskEngine.recheck",
+      "expression": "async with self._repository.admission(original.book)",
+      "named_call_path": "tests/unit/risk/test_engine_recheck.py",
+      "named_call_function": "test_a_widening_that_now_tightens_is_rechecked_without_the_entry_lock",
+      "named_call_expression": "await asyncio.wait_for(rig.engine.recheck(intent, prior), timeout=5)",
+      "valid_original_contract": "Real now-tightening protection intent must finish without admission while the caller owns that lock (INV20). The mutant instead waits until the existing timeout cancels it.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "trace_function_line": 900,
+      "trace_ast_sha256": "e5e23c72dc975a4452109dc6c62481599b9c3dba96d706e73527d94530af774a",
+      "named_call_file_sha256": "89f4416d4303fde76c9fad16e9f4f626b2e388f1362187a91a38acbaba6479d4",
+      "named_call_line": 1374,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  },
+  {
+    "id": "H4-R11-C9A-G3-UNAVAILABLE",
+    "original_id": "C9A-G3-UNAVAILABLE",
+    "original_row_index": 324,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/inputs.py",
+    "scope": "RiskCollector.collect_book",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "37081380831ea88466c7763d95e4ae7249dc270ad80c65cafa8174adae15da01",
+    "primary_nodes": [
+      "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "expected_behavior": "FixedBookStageA deliberately throws NativeStageAUnavailable(the fixture producer is unavailable). collect_book's documented boundary must translate it to CollectorUnavailable; removing translation gives the raw domain exception, so retain semantic exception review.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "NativeStageAUnavailable",
+      "message_exact_or_required_fragment": "the fixture producer is unavailable",
+      "trace_path": "tests/unit/risk/test_collector.py",
+      "trace_function": "FixedBookStageA.__call__",
+      "expression": "raise NativeStageAUnavailable",
+      "named_call_path": "tests/unit/risk/test_collector.py",
+      "named_call_function": "test_collect_book_refuses_a_book_without_its_own_statistics",
+      "named_call_expression": "asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))",
+      "valid_original_contract": "The deliberately unavailable native producer is a supported negative fixture. collect_book must translate it to CollectorUnavailable; its native domain exception is a different call-phase refusal contract.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "trace_function_line": 1664,
+      "trace_ast_sha256": "541f46e90709b96e8a42f1ed52e560a73297d80f69c10543686414022300b2a2",
+      "named_call_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "named_call_line": 1857,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  },
+  {
+    "id": "H4-R11-C9A-G3-MOMENT",
+    "original_id": "C9A-G3-MOMENT",
+    "original_row_index": 329,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/inputs.py",
+    "scope": "RiskCollector.collect_book",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "67033fe14bb311b2148c03a21c075e6886cd1c6ebd0a49eeaa0360e7ec0e6602",
+    "primary_nodes": [
+      "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+      "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+    ],
+    "expected_behavior": "Direct collector requires StageA's later owned moment with zero decision-clock reads. The original second positive Portfolio uses FixedClock(None), valid because it is never read; substituting _pin raises CollectorUnavailable before its actual metrics oracle.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "CollectorUnavailable",
+      "message_exact_or_required_fragment": "no owned exchange-corrected moment",
+      "trace_path": "src/trader/risk/inputs.py",
+      "trace_function": "RiskCollector._pin",
+      "expression": "raise CollectorUnavailable",
+      "named_call_path": "tests/unit/risk/test_portfolio.py",
+      "named_call_function": "test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral",
+      "named_call_expression": "metrics = _metrics(Portfolio(repository, collector), scope)",
+      "valid_original_contract": "The complete native static book has StageA's owned moment and intentionally unread FixedClock(None). Mutating it to read the unrelated decision clock rejects a valid positive collection. Other retained primary has direct time/read-count assertions.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "trace_function_line": 1667,
+      "trace_ast_sha256": "53fe2c4554a15e9ea77740385343469e23865310855196cc8a47dc39c3b23d0c",
+      "named_call_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "named_call_line": 230,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  },
+  {
+    "id": "H4-R11-C9A-P-UNCONFIGURED",
+    "original_id": "C9A-P-UNCONFIGURED",
+    "original_row_index": 336,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/portfolio.py",
+    "scope": "Portfolio.metrics",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "2e379009f2511f260b2d71a9cd99a3e228e7bcd40dae235fdad945e6f8cc0363",
+    "primary_nodes": [
+      "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "expected_behavior": "SIMULATION is absent from the genuine PAPER repository. Removing the None snapshot check dereferences snapshot.stamp and raises AttributeError instead of the required CollectorUnavailable(not configured); semantic refusal-boundary review.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "AttributeError",
+      "message_exact_or_required_fragment": "'NoneType' object has no attribute 'stamp'",
+      "trace_path": "src/trader/risk/portfolio.py",
+      "trace_function": "Portfolio.metrics",
+      "expression": "snapshot.stamp",
+      "named_call_path": "tests/unit/risk/test_portfolio.py",
+      "named_call_function": "test_a_portfolio_reads_one_repository_through_its_own_exact_collector",
+      "named_call_expression": "_metrics(portfolio, RiskScope.aggregate(), RiskBook.SIMULATION)",
+      "valid_original_contract": "The absent SIMULATION book is a deliberate supported API negative. Portfolio must raise CollectorUnavailable(not configured), not dereference None.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "trace_function_line": 36,
+      "trace_ast_sha256": "a47b0b9c5e30918c8a9713368e63c3c30dac428b73b6ca17c2a93464f297217b",
+      "named_call_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "named_call_line": 282,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  },
+  {
+    "id": "H4-R11-C9A-P-TYPES",
+    "original_id": "C9A-P-TYPES",
+    "original_row_index": 337,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/portfolio.py",
+    "scope": "Portfolio.metrics",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "daf4bacd75b7e0cc87b9794563c66eabb5225090f9ea15c1fbf7fcf7834ec3d3",
+    "primary_nodes": [
+      "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "expected_behavior": "The original tuple scope is deliberately invalid and must get TypeError before reads. Without the fence, book_exposures runs then _scope_accounts dereferences tuple.venues: a different raw AttributeError, not the expected exact-type refusal.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "AttributeError",
+      "message_exact_or_required_fragment": "'tuple' object has no attribute 'venues'",
+      "trace_path": "src/trader_domain/risk_book.py",
+      "trace_function": "_scope_accounts",
+      "expression": "for venue in scope.venues",
+      "named_call_path": "tests/unit/risk/test_portfolio.py",
+      "named_call_function": "test_a_portfolio_reads_one_repository_through_its_own_exact_collector",
+      "named_call_expression": "_metrics(portfolio, cast(Any, (VENUE, BINANCE)))",
+      "valid_original_contract": "The deliberately invalid tuple scope must receive TypeError before reading. After removal of the exact-type fence, the real metric kernel sees tuple.venues. Original negative fixture/assertion remains unchanged.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "trace_function_line": 447,
+      "trace_ast_sha256": "52246baf54b774890d0943d6cb1740c060b74d32a94c2b07e7cd36e5dd62cf88",
+      "named_call_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "named_call_line": 282,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  },
+  {
+    "id": "H4-R11-RV-P-CONFIGURED-CLUSTERS",
+    "original_id": "RV-P-CONFIGURED-CLUSTERS",
+    "original_row_index": 338,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/portfolio.py",
+    "scope": "Portfolio.metrics",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "e2c437ea5d9f0854400f67b856a1939c85778edaa5e1731cdb18338068bd1202",
+    "primary_nodes": [],
+    "expected_behavior": "Original payload replaces collected graph clusters with configured clusters, but its preserved primary_nodes list is empty. Do not invent a selector from related Portfolio tests; retain explicit named-oracle mapping debt.",
+    "blocking_reasons": [
+      "NO_NAMED_PRIMARY_ORACLE"
+    ],
+    "semantic_exception_signature": null
+  },
+  {
+    "id": "H4-R11-RV-P-CONFIGURED-TERMS",
+    "original_id": "RV-P-CONFIGURED-TERMS",
+    "original_row_index": 339,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/portfolio.py",
+    "scope": "Portfolio.metrics",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "bdacec43e025b4f90390fa879bae478058003c304128e3798564dc0db69bd38c",
+    "primary_nodes": [],
+    "expected_behavior": "Original payload replaces every collected term with configured BookTerms, but no named primary was supplied in retained authority. Keep unchanged payload/module selection and hold missing named oracle.",
+    "blocking_reasons": [
+      "NO_NAMED_PRIMARY_ORACLE"
+    ],
+    "semantic_exception_signature": null
+  },
+  {
+    "id": "H4-R11-RV-P-BOOK-CONST",
+    "original_id": "RV-P-BOOK-CONST",
+    "original_row_index": 340,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/portfolio.py",
+    "scope": "Portfolio.metrics",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "f689be9210e83d879cc456074a6e0bea0f61d5fbcb0d6e20b14e51dba7de2b12",
+    "primary_nodes": [],
+    "expected_behavior": "Original payload collects PAPER for all requested books, but inherited primary_nodes is empty. Existing similar tests are not authority for a new selector; mapping remains separate from semantic exception policy.",
+    "blocking_reasons": [
+      "NO_NAMED_PRIMARY_ORACLE"
+    ],
+    "semantic_exception_signature": null
+  },
+  {
+    "id": "H4-R11-P415-POLICY",
+    "original_id": "P415-POLICY",
+    "original_row_index": 344,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/resume.py",
+    "scope": "ResumeDriver._judge",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "3d2643a8e627b6b792c1212b6c41bbdaf3090bcea873873321187806761dd4ad",
+    "primary_nodes": [
+      "tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs"
+    ],
+    "expected_behavior": "The injected transient60s policy is valid and must resume at60s; policy=None restores default900s, yielding no resumed tuple at the required positive boundary. The retained positive tuple unpack raises ValueError; market-loss7200s parameter also has an earlier assertion witness.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "ValueError",
+      "message_exact_or_required_fragment": "not enough values to unpack (expected 1, got 0)",
+      "trace_path": "src/trader/risk/resume.py",
+      "trace_function": "ResumeDriver._judge",
+      "expression": "policy=None (mutated from policy=self._policy)",
+      "named_call_path": "tests/unit/risk/test_resume_app.py",
+      "named_call_function": "test_the_injected_policy_sets_the_cool_offs",
+      "named_call_expression": "(resumed,) = _run(rig).resumed",
+      "valid_original_contract": "Injected transient_cool_s60 must release at60s, whereas default900 leaves an empty tuple. The retained original positive-oracle unpack raises. The market-loss parameter separately has an assertion witness; do not drop the transient parameter to avoid its exception.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "trace_function_line": 494,
+      "trace_ast_sha256": "3fbb542252646f61c17f7ccec7b714132a02afda98dc4c0ec3b4932ec702dd60",
+      "named_call_file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "named_call_line": 412,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  },
+  {
+    "id": "H4-R11-P415-GUARD-FACTS",
+    "original_id": "P415-GUARD-FACTS",
+    "original_row_index": 358,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/resume.py",
+    "scope": "ResumeDriver._facts",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "b8a5be5b09c4745e91d6602aa9f6c0b69696746a51e343eb64b8c670dfe4148f",
+    "primary_nodes": [
+      "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+    ],
+    "expected_behavior": "The genuine positive HUMAN_SAFEBOX act carries one matching unconsumed record. Replacing guard with None makes native _human_evidence refuse it, and ResumeDriver.resume raises ResumeRefusedError instead of the original successful consume/audit assertions.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "ResumeRefusedError",
+      "message_exact_or_required_fragment": "a human-only trip requires the safe-box record",
+      "trace_path": "src/trader_domain/risk_state.py",
+      "trace_function": "_human_evidence",
+      "expression": "if facts.guard is None",
+      "named_call_path": "tests/unit/risk/test_resume_app.py",
+      "named_call_function": "test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record",
+      "named_call_expression": "resumed = _act(rig, trip.trip_id, ResumeActor.HUMAN_SAFEBOX, act)",
+      "valid_original_contract": "Real matching safe-box evidence must release the native human-only stop and consume/audit its record. Dropping that evidence causes a native refusal returned by _judge and raised by ResumeDriver.resume on the valid positive call.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "trace_function_line": 953,
+      "trace_ast_sha256": "be62f1a44abf0115eac363e070f8c9886e4c6ac740409cb6beed687efd5bacfc",
+      "named_call_file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "named_call_line": 633,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  },
+  {
+    "id": "H4-R11-P415-ATTEMPTS",
+    "original_id": "P415-ATTEMPTS",
+    "original_row_index": 364,
+    "status": "BLOCKED",
+    "path": "src/trader/risk/resume.py",
+    "scope": "ResumeDriver._attempt",
+    "anchor_count": 1,
+    "candidate_mutant_sha256": "26fed402b3450bcf8aa3da150c3a3a3986c88dbb160b534f780a6c9e1f59f8ae",
+    "primary_nodes": [
+      "tests/unit/risk/test_resume_app.py::test_a_lost_publication_race_is_judged_again_on_the_latest_state"
+    ],
+    "expected_behavior": "The original races1/3 callback commits genuine competing state observations. The valid driver must reread and resume with before.revision==races; reducing attempts to1 leaves no resumed row and the positive tuple unpack raises ValueError before later count assertions.",
+    "blocking_reasons": [
+      "SEMANTIC_EXCEPTION_REVIEW_EXISTING_DRIVER_UNCHANGED"
+    ],
+    "semantic_exception_signature": {
+      "exception_class": "ValueError",
+      "message_exact_or_required_fragment": "not enough values to unpack (expected 1, got 0)",
+      "trace_path": "src/trader/risk/resume.py",
+      "trace_function": "ResumeDriver._attempt",
+      "expression": "for _ in range(1) (mutated from range(_ATTEMPTS))",
+      "named_call_path": "tests/unit/risk/test_resume_app.py",
+      "named_call_function": "test_a_lost_publication_race_is_judged_again_on_the_latest_state",
+      "named_call_expression": "(resumed,) = _run(rig).resumed",
+      "valid_original_contract": "One or three genuine competing publications remain inside native bound4. A fresh read must eventually release; one attempt yields a held result and the original positive tuple unpack raises before its later revision/count oracle.",
+      "status": "STATIC_EXPECTED_CALL_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+      "message_match_kind": "exact",
+      "trace_file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "trace_function_line": 473,
+      "trace_ast_sha256": "0b157cff2beb1ba96f61c545d5de47fce25278d117edabd432a70f880b368017",
+      "named_call_file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+      "named_call_line": 923,
+      "policy": "SEMANTIC_EXCEPTION_REVIEW is not an automatic infrastructure/product blocker. Existing assertion-only driver remains unchanged. A future row-specific registry requires independent expected-cause review, fresh same-source GREEN baseline, actual named call, zero collection/setup/import errors, exact native origins/pins and restoration. Never blanket exception credit."
+    }
+  }
+]

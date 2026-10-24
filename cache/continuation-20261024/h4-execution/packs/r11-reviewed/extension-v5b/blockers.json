@@ -1,0 +1,1058 @@
+{
+  "anchor_or_missing_selector_holds_in_this_slice": 0,
+  "count": 10,
+  "native_outcomes_claimed": 0,
+  "rows": [
+    {
+      "id": "H4-R11-P415-AUDIT-RAISES",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "P415-AUDIT-RAISES",
+      "original_row_index": 369,
+      "pending401_position": 302,
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "reason": "Valid tapped resume with TapSpy.failing=True must return held/journaled; reraising AuditTapRefused escapes _run/asyncio.run before the original first held-result assertion. Named semantic-call policy review, not import/infra.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "AuditTapRefused",
+        "expected_potential_message": "the audit tap could not write the unit",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "3cb299f283bf0c3d10b56b4e8f47f3e8a670ee3e601451da1005f3dd6ee535f3",
+            "definition_source_sha256": "aef144274ef5895bda294ebc9677a285a3c5ece2ffcbeb52d715a45bd72fe4f5",
+            "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+            "first_line": 524,
+            "last_line": 552,
+            "path": "src/trader/risk/resume.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "ResumeDriver._publish",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "49cf29398f9676f53b9567757a46d85a026d40a654fc385d3854c6cbc85a53dc",
+            "definition_source_sha256": "efb238e981494174741841d5b43f393ca1cc0b1d8f621009de8362b280d56010",
+            "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+            "first_line": 1896,
+            "last_line": 1910,
+            "path": "src/trader/risk/memory_store.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "MemoryRiskRepository._tap_state_unit",
+            "raises": [
+              {
+                "line": 1906,
+                "source": "raise AuditTapRefused(\"the audit tap does not stand at the store's head\")"
+              },
+              {
+                "line": 1904,
+                "source": "raise AuditTapRefused(\"the audit tap head is unreadable\") from exc"
+              },
+              {
+                "line": 1910,
+                "source": "raise AuditTapRefused(\"the audit tap could not write the unit\") from exc"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "8ed5c861320d5dfe19ceadebb89df61b90270fd021dec27e5f072d119f19d988",
+            "definition_source_sha256": "72a91313248657be8bb6d3b53ecfb91d055a54b32c1d676a8e90b19587e32a93",
+            "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+            "first_line": 599,
+            "last_line": 605,
+            "path": "tests/unit/risk/fakes.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "TapSpy.append",
+            "raises": [
+              {
+                "line": 604,
+                "source": "raise AuditWriteError(\"the tap spy is told to fail\")"
+              }
+            ],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Original test enables tap.failing for a valid due resume, then _run must return held; raw AuditTapRefused escapes asyncio.run before its first assertion."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-P415-JOURNAL-RAISES",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "P415-JOURNAL-RAISES",
+      "original_row_index": 373,
+      "pending401_position": 306,
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_refusing_journal_still_holds_the_trip_and_counts_it"
+      ],
+      "reason": "RefusingJournal.append records its offered failure then raises RuntimeError(the journal refused the failure). Removing suppress causes this valid unaudited run to escape _run before the held-result assertion; retain named semantic-call exception review.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "RuntimeError",
+        "expected_potential_message": "the journal refused the failure",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "3e18935da7da53420ccdbe3b182c720fb521f062b88738a3fa3a4f23569e4fc2",
+            "definition_source_sha256": "e92065ab0cdaf10b520a822f9cc9dc26fec82ca4c3bdca0fd6f917db9207b21a",
+            "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+            "first_line": 198,
+            "last_line": 200,
+            "path": "tests/unit/risk/test_resume_app.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "RefusingJournal.append",
+            "raises": [
+              {
+                "line": 200,
+                "source": "raise RuntimeError(\"the journal refused the failure\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "52645ac8956f8682a61d4e428e6ff550494a14493fb3b48f63a5efa5ee477d25",
+            "definition_source_sha256": "3a79ba72ad4b3cf642f32edcf81933ebe39d3603a8eec4406e5d8ee49fe19e95",
+            "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+            "first_line": 653,
+            "last_line": 669,
+            "path": "src/trader/risk/resume.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "ResumeDriver._unaudited",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Original valid failed-tap run injects RefusingJournal; its offered failure must be retained and a held result returned despite the deliberate journal callback failure."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-P415-STORE-TAP",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "P415-STORE-TAP",
+      "original_row_index": 379,
+      "pending401_position": 312,
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act",
+        "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+      ],
+      "reason": "Both original selectors are retained: the unaudited-run test directly asserts held results, but the automatic-resume test constructs expected notice.record_hash from rig.tap.records[0] before a later sink assertion. Skipping the real tap can cause IndexError in that retained call phase; do not drop the second selector to manufacture strict eligibility.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "IndexError",
+        "expected_potential_message": "list index out of range",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [
+              {
+                "line": 371,
+                "source": "assert since is not None"
+              },
+              {
+                "line": 374,
+                "source": "assert early.at_utc_ns == since + cool - 1"
+              },
+              {
+                "line": 375,
+                "source": "assert (early.resumed, _held(early)) == ((), [(kind, COOLDOWN)])"
+              },
+              {
+                "line": 376,
+                "source": "assert (rig.tap.records, rig.sink.notices) == ([], ())"
+              },
+              {
+                "line": 379,
+                "source": "assert run.held == ()"
+              },
+              {
+                "line": 381,
+                "source": "assert resumed.delivered"
+              },
+              {
+                "line": 382,
+                "source": "assert resumed.notice == ResumeNotice(\n        book=PAPER,\n        scope=BINANCE,\n        trip_id=trip.trip_id,\n        kind=kind,\n        actor=ResumeActor.SYSTEM,\n        at_utc_ns=since + cool,\n        record_hash=rig.tap.records[0].record_hash,\n        text=f\"Resumed {kind.value}: BINANCE\",\n    )"
+              },
+              {
+                "line": 393,
+                "source": "assert after.trips == ()"
+              },
+              {
+                "line": 394,
+                "source": "assert not after.blocks(IntentEffect.RISK_INCREASING)"
+              },
+              {
+                "line": 395,
+                "source": "assert (after.resume_remaining, after.resume_multiplier) == (5, D(\"0.5\"))"
+              },
+              {
+                "line": 399,
+                "source": "assert rig.sink.notices == (resumed.notice,)"
+              },
+              {
+                "line": 400,
+                "source": "assert rig.driver.undelivered == ()"
+              },
+              {
+                "line": 401,
+                "source": "assert rig.driver.audit_failures == 0"
+              }
+            ],
+            "decorators": [
+              "pytest.mark.parametrize((\"kind\", \"anchor\", \"cool\"), COOL_OFFS)"
+            ],
+            "definition_ast_sha256": "4ee78104f474e82d61ea7878a3f02a9aa9c6c9f7307f7a465a632027e5659a2c",
+            "definition_source_sha256": "4fd6c10a161e0f4b1ebc607b73290e933c2946c8ba2d69cd8cb023cc104e1e6a",
+            "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+            "first_line": 364,
+            "last_line": 401,
+            "path": "tests/unit/risk/test_resume_app.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "b185f22f61c1c2d1352b614e0c69ef1b1ed8faaa660db786fd02921e908d1c52",
+            "definition_source_sha256": "b4fe9ff9ede9fb099a150303bba9af95cef5bb6b0820370fb8659a005eeb8d46",
+            "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+            "first_line": 1846,
+            "last_line": 1894,
+            "path": "src/trader/risk/memory_store.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "MemoryRiskRepository.commit_state_events",
+            "raises": [
+              {
+                "line": 1858,
+                "source": "raise InvalidCommit(\"exact prepared state events required\")"
+              }
+            ],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Mixed retained selector union: unaudited-run assertion detects skipped tap; automatic-resume case reads rig.tap.records[0] while constructing expected notice before its later assertion. No selector discarded."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-P415-STORE-REFUSE-ENGAGE",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "P415-STORE-REFUSE-ENGAGE",
+      "original_row_index": 389,
+      "pending401_position": 322,
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement"
+      ],
+      "reason": "The original positive engage and engage-and-release cases build valid events with one newly joined trip. Counting each engagement twice raises raw AuditWriteError(every trip that leaves or joins a state has its own audited event) at commit_state_events, before the positive StateEventsCommitted assertion; semantic-call review.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "AuditWriteError",
+        "expected_potential_message": "every trip that leaves or joins a state has its own audited event",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "d08de34d01dd2a471b6fe9b5247d625b63b1303ede051afc2a362e09b2cd1a2c",
+            "definition_source_sha256": "359bcca5d64a2ff614cfe3920317e71c78406a0df0dc63562404403cb3d8aa83",
+            "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+            "first_line": 923,
+            "last_line": 945,
+            "path": "src/trader/risk/memory_store.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_trip_events",
+            "raises": [
+              {
+                "line": 945,
+                "source": "raise AuditWriteError(\"every trip that leaves or joins a state has its own audited event\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 1119,
+                "source": "assert isinstance(committed, StateEventsCommitted)"
+              },
+              {
+                "line": 1120,
+                "source": "assert tuple(rig.tap.records) == records"
+              },
+              {
+                "line": 1121,
+                "source": "assert [type(record.event) for record in records if isinstance(record, RiskEventRecord)] == [\n        KillSwitchEngaged,\n        *([KillSwitchReleased] if mixed else []),\n    ]"
+              },
+              {
+                "line": 1126,
+                "source": "assert kinds == ({TripKind.AI_FAULT} if mixed else {TripKind.AI_FAULT, TripKind.DATA_OUTAGE})"
+              },
+              {
+                "line": 1127,
+                "source": "assert _stored(rig) == transition.state"
+              }
+            ],
+            "decorators": [
+              "pytest.mark.parametrize(\"mixed\", [False, True], ids=[\"engage\", \"engage-and-release\"])"
+            ],
+            "definition_ast_sha256": "9b276ce95fdae05453c3e48bc2797a4d93f2f9354570bf14d5bdef9b1a285b04",
+            "definition_source_sha256": "a2fbd7784afdaf9261d3c4582228b4e62657770c397d4165390f43b50510c968",
+            "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+            "first_line": 1104,
+            "last_line": 1127,
+            "path": "tests/unit/risk/test_resume_app.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_the_state_unit_publishes_an_audited_engagement",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Original positive engage and engage-and-release units have one actual joined trip; mutant counter adds2 and rejects the native valid state unit before StateEventsCommitted assertion."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-P415-STORE-PER-SLOT",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "P415-STORE-PER-SLOT",
+      "original_row_index": 390,
+      "pending401_position": 323,
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+      ],
+      "reason": "The original safe-box STOP LIVE case validly clears one AGGREGATE trip id in two venue slots with two release events. Collapsing slots to (None,id) makes left=1 versus releases=2, so store AuditWriteError is handled as UNIT_REFUSED and public resume raises ResumeRefusedError before state/record assertions; semantic-call review.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "ResumeRefusedError",
+        "expected_potential_message": "the store refused the resume unit as inconsistent; nothing was published",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "d08de34d01dd2a471b6fe9b5247d625b63b1303ede051afc2a362e09b2cd1a2c",
+            "definition_source_sha256": "359bcca5d64a2ff614cfe3920317e71c78406a0df0dc63562404403cb3d8aa83",
+            "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+            "first_line": 923,
+            "last_line": 945,
+            "path": "src/trader/risk/memory_store.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_trip_events",
+            "raises": [
+              {
+                "line": 945,
+                "source": "raise AuditWriteError(\"every trip that leaves or joins a state has its own audited event\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "3cb299f283bf0c3d10b56b4e8f47f3e8a670ee3e601451da1005f3dd6ee535f3",
+            "definition_source_sha256": "aef144274ef5895bda294ebc9677a285a3c5ece2ffcbeb52d715a45bd72fe4f5",
+            "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+            "first_line": 524,
+            "last_line": 552,
+            "path": "src/trader/risk/resume.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "ResumeDriver._publish",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "f59d4b9e44445a74cdab52a56b00f32b5bce44a81897a540afd0b904e2ff7e17",
+            "definition_source_sha256": "1093dcee9c760ee3ceb57133f70fa497022504e640256d51dab2d680ebc71311",
+            "file_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+            "first_line": 440,
+            "last_line": 465,
+            "path": "src/trader/risk/resume.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "ResumeDriver.resume",
+            "raises": [
+              {
+                "line": 451,
+                "source": "raise TypeError(\"a resume names an exact trip id, actor and reason\")"
+              },
+              {
+                "line": 464,
+                "source": "raise ResumeRefusedError(outcome.reason)"
+              },
+              {
+                "line": 458,
+                "source": "raise ResumeRefusedError(\"unknown trip\")"
+              },
+              {
+                "line": 461,
+                "source": "raise ResumeRefusedError(NO_OWNED_TIME)"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 684,
+                "source": "assert _trip(stopped[1], TripKind.USER_STOP) == trip"
+              },
+              {
+                "line": 687,
+                "source": "assert _held(_run(rig)) == [(TripKind.USER_STOP, ONLY_SAFEBOX)]"
+              },
+              {
+                "line": 693,
+                "source": "assert [record.record_kind for record in records] == [RecordKind.RISK_EVENT] * 2 + [\n        RecordKind.RISK_STATE\n    ] * 2"
+              },
+              {
+                "line": 697,
+                "source": "assert [\n        (event.trip_id, event.scope) for event in events if isinstance(event, KillSwitchReleased)\n    ] == [(trip.trip_id, \"AGGREGATE\")] * 2"
+              },
+              {
+                "line": 701,
+                "source": "assert resumed.committed.records == records"
+              },
+              {
+                "line": 702,
+                "source": "assert resumed.notice.record_hash == records[0].record_hash"
+              },
+              {
+                "line": 703,
+                "source": "assert resumed.notice.text == \"Resumed USER_STOP: AGGREGATE\""
+              },
+              {
+                "line": 704,
+                "source": "assert rig.sink.notices == (resumed.notice,)"
+              },
+              {
+                "line": 705,
+                "source": "assert set(rig.conditions.reads) == {(PAPER, BINANCE), (PAPER, BYBIT)}"
+              },
+              {
+                "line": 691,
+                "source": "assert (state.trips, state.consumed_resumes) == ((), (\"hr_1\",))"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "e0312f4125b2c18265711aadbc9efe14bc726560aee3dea9320b5687dc307ac6",
+            "definition_source_sha256": "cc68522716ea34ac936c992bc160b9f5a13e4e691cf737dfedb0a2e98168dd4d",
+            "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+            "first_line": 678,
+            "last_line": 705,
+            "path": "tests/unit/risk/test_resume_app.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "One valid HUMAN_SAFEBOX release clears the same AGGREGATE id from two venue slots. Collapsing slots produces one left versus two releases, AuditWriteError then UNIT_REFUSED then public ResumeRefusedError before stored-state assertions."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-P415-STORE-STALE",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "P415-STORE-STALE",
+      "original_row_index": 395,
+      "pending401_position": 328,
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_one_audited_transition_once"
+      ],
+      "reason": "After one valid state commit the original exact replay must return Stale. Removing the early stamp check revalidates its release against the already released current state, so _trip_events raises AuditWriteError before the isinstance(...,Stale) assertion. Preserve this valid-call semantic regression.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "AuditWriteError",
+        "expected_potential_message": "every trip that leaves or joins a state has its own audited event",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "b185f22f61c1c2d1352b614e0c69ef1b1ed8faaa660db786fd02921e908d1c52",
+            "definition_source_sha256": "b4fe9ff9ede9fb099a150303bba9af95cef5bb6b0820370fb8659a005eeb8d46",
+            "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+            "first_line": 1846,
+            "last_line": 1894,
+            "path": "src/trader/risk/memory_store.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "MemoryRiskRepository.commit_state_events",
+            "raises": [
+              {
+                "line": 1858,
+                "source": "raise InvalidCommit(\"exact prepared state events required\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "d08de34d01dd2a471b6fe9b5247d625b63b1303ede051afc2a362e09b2cd1a2c",
+            "definition_source_sha256": "359bcca5d64a2ff614cfe3920317e71c78406a0df0dc63562404403cb3d8aa83",
+            "file_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+            "first_line": 923,
+            "last_line": 945,
+            "path": "src/trader/risk/memory_store.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "_trip_events",
+            "raises": [
+              {
+                "line": 945,
+                "source": "raise AuditWriteError(\"every trip that leaves or joins a state has its own audited event\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 1087,
+                "source": "assert isinstance(committed, StateEventsCommitted)"
+              },
+              {
+                "line": 1088,
+                "source": "assert committed.before == stamp"
+              },
+              {
+                "line": 1089,
+                "source": "assert committed.after == AdmissionStamp(PAPER, 1, records[-1].record_hash) == _stamp(rig)"
+              },
+              {
+                "line": 1090,
+                "source": "assert committed.records == records"
+              },
+              {
+                "line": 1092,
+                "source": "assert all(copy is not original for copy, original in pairs)"
+              },
+              {
+                "line": 1093,
+                "source": "assert committed.states_after == (released.state,)"
+              },
+              {
+                "line": 1094,
+                "source": "assert tuple(rig.tap.records) == records"
+              },
+              {
+                "line": 1096,
+                "source": "assert snapshot is not None"
+              },
+              {
+                "line": 1097,
+                "source": "assert snapshot.ledger == empty_ledger(PAPER)"
+              },
+              {
+                "line": 1098,
+                "source": "assert isinstance(rig.repository.commit_state_events(unit), Stale)"
+              },
+              {
+                "line": 1099,
+                "source": "assert _stamp(rig) == committed.after"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "40bdc7ae1f048d18b6f6b7796479cbd18d3e3a1be5d67dc11c26a48289ebca73",
+            "definition_source_sha256": "bd32125677829414468427cb5236b721637a2d1cbc9ddd70b0589cd9aba6468d",
+            "file_sha256": "65a361243fc3b8ee43a1252e757fe2652006c01a8f434791e0f15bf4b33e5aee",
+            "first_line": 1079,
+            "last_line": 1101,
+            "path": "tests/unit/risk/test_resume_app.py",
+            "pytest_and_wait_calls": [
+              {
+                "line": 1100,
+                "source": "pytest.raises(InvalidCommit)"
+              }
+            ],
+            "qualified_name": "test_the_state_unit_publishes_one_audited_transition_once",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Original second exact replay must answer Stale. Without early CAS the current state is already released, but the old unit still carries one release event, so off-lock validation rejects before isinstance(...,Stale)."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-G1-W01",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "G1-W01",
+      "original_row_index": 415,
+      "pending401_position": 348,
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound",
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+      ],
+      "reason": "Both original selectors retained: direct wiring asserts its bounds keys before indexing, while the native E2E test indexes dict(virtual_leverage)[book] before a type assertion. Omitting the default source can produce raw KeyError for PAPER/SIMULATION in the retained E2E call phase, although the other primary detects a direct assertion.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "KeyError",
+        "expected_potential_message": "RiskBook.SIMULATION or RiskBook.PAPER (parameter-dependent enum key; exact runtime rendering unobserved)",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "64e86013c41b144b15b451b823f8e7b3f2bac50d4887002d19d8047e181ed3b1",
+            "definition_source_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2974,
+            "last_line": 3053,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "build_risk_engine",
+            "raises": [
+              {
+                "line": 3017,
+                "source": "raise TypeError(\"the risk engine composes exact Settings and a VirtualAccountRuntime\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 98,
+                "source": "assert _live_reservations(runtime, book) == {}"
+              },
+              {
+                "line": 103,
+                "source": "assert type(source) is PaperLeverageBound"
+              },
+              {
+                "line": 104,
+                "source": "assert source._guard is runtime.guard"
+              },
+              {
+                "line": 105,
+                "source": "assert collector._terms == policy_terms_from_settings(\n        defaults, unkeyed=unkeyed_terms_from_settings(defaults)\n    )"
+              },
+              {
+                "line": 111,
+                "source": "assert verdict.book is book"
+              },
+              {
+                "line": 112,
+                "source": "assert verdict.decision in APPROVED, verdict.reason_codes"
+              },
+              {
+                "line": 113,
+                "source": "assert verdict.dry_run is False"
+              },
+              {
+                "line": 115,
+                "source": "assert approval is not None"
+              },
+              {
+                "line": 116,
+                "source": "assert verdict.reservation_id == approval.reservation_id"
+              },
+              {
+                "line": 117,
+                "source": "assert _committed(runtime, intent) == answer"
+              },
+              {
+                "line": 118,
+                "source": "assert _live_reservations(runtime, book) == {approval.reservation_id: approval.quantity}"
+              },
+              {
+                "line": 120,
+                "source": "assert gates is not None"
+              },
+              {
+                "line": 121,
+                "source": "assert INTEGRITY_NOTE in gates.notes"
+              }
+            ],
+            "decorators": [
+              "pytest.mark.parametrize(\"book\", BOOKS, ids=[book.value for book in BOOKS])"
+            ],
+            "definition_ast_sha256": "c12e374d7fd77f045731955a5dfdfe4da53f0259fdef171b9b60b31570a56b6c",
+            "definition_source_sha256": "c63f2445787a36de62711bb6cf4cef08f0fccc2b8120879d031a9057023de6ea",
+            "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+            "first_line": 90,
+            "last_line": 121,
+            "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Original direct wiring case has a direct map-keys assertion; retained native E2E also indexes dict(virtual_leverage)[book] before its type/approval assertion. Empty source map can therefore cause a named call-phase KeyError."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-G1-W06",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "G1-W06",
+      "original_row_index": 422,
+      "pending401_position": 355,
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_without_a_registered_guard_builds_a_closed_engine"
+      ],
+      "reason": "The valid native runtime is deliberately made to return no registered guard and must build a closed engine. Widening the default-bound branch to guard=None invokes PaperLeverageBound.__init__, whose required protocol predicate raises TypeError before the original empty-map assertion; semantic API-call review.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "TypeError",
+        "expected_potential_message": "the bound reads the book's virtual guard, brackets and owned clock",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "64e86013c41b144b15b451b823f8e7b3f2bac50d4887002d19d8047e181ed3b1",
+            "definition_source_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2974,
+            "last_line": 3053,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "build_risk_engine",
+            "raises": [
+              {
+                "line": 3017,
+                "source": "raise TypeError(\"the risk engine composes exact Settings and a VirtualAccountRuntime\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "38aedff78f491bbf2c94ed6d00b93a2febd3642a556cb3b237da6c8c3990cdb2",
+            "definition_source_sha256": "4561562948c7e3fdab4f560766d1746b58545397110d1b906bc81ee1f733db64",
+            "file_sha256": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+            "first_line": 93,
+            "last_line": 112,
+            "path": "src/trader/risk/paper_leverage.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "PaperLeverageBound.__init__",
+            "raises": [
+              {
+                "line": 102,
+                "source": "raise TypeError(\"a virtual leverage bound serves one non-LIVE book\")"
+              },
+              {
+                "line": 108,
+                "source": "raise TypeError(\"the bound reads the book's virtual guard, brackets and owned clock\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 947,
+                "source": "assert runtime.guard is None"
+              },
+              {
+                "line": 951,
+                "source": "assert dict(guards.virtual or {}) == {}"
+              },
+              {
+                "line": 952,
+                "source": "assert dict(guards.virtual_leverage or {}) == {}"
+              },
+              {
+                "line": 954,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 955,
+                "source": "assert (packet.policy.guard, packet.policy.guard_leverage) == (None, None)"
+              },
+              {
+                "line": 957,
+                "source": "assert verdict.decision is VerdictDecision.REJECTED"
+              },
+              {
+                "line": 958,
+                "source": "assert RiskCode.CALC_FAILURE in verdict.reason_codes"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "f0b417c4a233aa2cd547a5fb73875cd9e9c6a924b5ab6b7531c09270b163b674",
+            "definition_source_sha256": "de3216d5d7cd6861ef13fa0621de7e34046cee05758b0e67082916a633e6d388",
+            "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+            "first_line": 939,
+            "last_line": 958,
+            "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_a_runtime_without_a_registered_guard_builds_a_closed_engine",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Original no-guard native runtime is valid and must build a closed engine. The widened branch passes guard=None to a protocol-checked PaperLeverageBound constructor before any empty-map assertion."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-G1-M20",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "G1-M20",
+      "original_row_index": 424,
+      "pending401_position": 357,
+      "primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64]"
+      ],
+      "reason": "The exact original time-beyond-int64 selector supplies2**63 through FixedClock. Native GuardLeverageBound TimeNs validation is a ValueError subclass; changing the catch to ZeroDivisionError lets pydantic_core.ValidationError escape the expected GuardUnavailable context before the read-bound assertion. Exact runtime rendering is unobserved here; field/type/range trace is recorded.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "pydantic_core.ValidationError",
+        "expected_potential_message": "as_of_utc_ns / less_than_equal /9223372036854775807; full runtime rendering unobserved",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "4aacc667354ad9bbabe44e8558f5bd3e3827b30988de9dddbe5d340f0dee7f8f",
+            "definition_source_sha256": "048d57d561d3ece9f062c54f0599585ab1a7e27dff6acb2f86f32a32af793e19",
+            "file_sha256": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+            "first_line": 114,
+            "last_line": 150,
+            "path": "src/trader/risk/paper_leverage.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "PaperLeverageBound.leverage_bound",
+            "raises": [
+              {
+                "line": 123,
+                "source": "raise TypeError(\"key must be an InstrumentKey\")"
+              },
+              {
+                "line": 126,
+                "source": "raise PaperLeverageUnavailable(\"the virtual guard answered no ceiling view\")"
+              },
+              {
+                "line": 132,
+                "source": "raise PaperLeverageUnavailable(\"no admissible bracket table of this instrument\")"
+              },
+              {
+                "line": 135,
+                "source": "raise PaperLeverageUnavailable(\"the LEVERAGE ceiling admits no leverage\")"
+              },
+              {
+                "line": 139,
+                "source": "raise PaperLeverageUnavailable(\"no owned exchange-corrected time\")"
+              },
+              {
+                "line": 130,
+                "source": "raise PaperLeverageUnavailable(\"the brackets answered several instruments\") from exc"
+              },
+              {
+                "line": 150,
+                "source": "raise PaperLeverageUnavailable(\"the derived bound is out of its range\") from exc"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "04451f9e7785302b505674d355a699bd4587358e18a80a6c0bcdd8a0298c3c0c",
+            "definition_source_sha256": "658ba1af40f37299d37e0f752d5c13799a3b4783248fc7d9b931ceb5218b823b",
+            "file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+            "first_line": 1343,
+            "last_line": 1358,
+            "path": "src/trader_domain/risk_inputs.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "GuardLeverageBound",
+            "raises": [],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 916,
+                "source": "assert _read_bound(source, BTC) is None"
+              },
+              {
+                "line": 918,
+                "source": "assert _read_bound(good, BTC) == good.leverage_bound(BTC)"
+              }
+            ],
+            "decorators": [
+              "pytest.mark.parametrize(\"case\", sorted(UNKNOWN_SOURCES))"
+            ],
+            "definition_ast_sha256": "cd27e14467b5adfd1a31b29e531645a99d72b190ab882c34b686dc6a4c352ed9",
+            "definition_source_sha256": "4b05312a08c2466952daf174eb6799b6be72afc39d634cbc433a82c94383284c",
+            "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+            "first_line": 898,
+            "last_line": 918,
+            "path": "tests/unit/risk/test_paper_guard_source.py",
+            "pytest_and_wait_calls": [
+              {
+                "line": 914,
+                "source": "pytest.raises(GuardUnavailable, match=given[\"why\"])"
+              }
+            ],
+            "qualified_name": "test_an_underivable_bound_is_unknown_to_the_collector",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "Original exact time-beyond-int64 negative operand control supplies2**63 and expects GuardUnavailable wrapping. Native TimeNs=Annotated[StrictInt,Field(ge=0,le=MAX_INT64)] raises a ValueError subclass; catching only ZeroDivisionError breaks the declared wrapper before the next assertion."
+      },
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H4-R11-G1-W01-E2E",
+      "native_outcomes_claimed": 0,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+      "origin_id": "G1-W01-E2E",
+      "original_row_index": 444,
+      "pending401_position": 377,
+      "primary_nodes": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults"
+      ],
+      "reason": "The original native E2E selector directly indexes virtual_leverage[book] before asserting its type. Omitting the default virtual bound produces potential raw KeyError for its real book parameter. Preserve the exact selector and semantic exception review; do not substitute the direct wiring selector.",
+      "semantic_exception_review": {
+        "actual_exception_observed_here": false,
+        "expected_potential_class": "KeyError",
+        "expected_potential_message": "RiskBook.SIMULATION or RiskBook.PAPER (parameter-dependent enum key; exact runtime rendering unobserved)",
+        "label": "SEMANTIC_EXCEPTION_REVIEW",
+        "producer_trace": [
+          {
+            "assertions": [],
+            "decorators": [],
+            "definition_ast_sha256": "64e86013c41b144b15b451b823f8e7b3f2bac50d4887002d19d8047e181ed3b1",
+            "definition_source_sha256": "e263bb87c47dff0341bbb2a7aafff076f1a056e9fd7bfbe74d250f48f4010112",
+            "file_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+            "first_line": 2974,
+            "last_line": 3053,
+            "path": "src/trader/admin/ctl/virtual_account.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "build_risk_engine",
+            "raises": [
+              {
+                "line": 3017,
+                "source": "raise TypeError(\"the risk engine composes exact Settings and a VirtualAccountRuntime\")"
+              }
+            ],
+            "selector": null
+          },
+          {
+            "assertions": [
+              {
+                "line": 98,
+                "source": "assert _live_reservations(runtime, book) == {}"
+              },
+              {
+                "line": 103,
+                "source": "assert type(source) is PaperLeverageBound"
+              },
+              {
+                "line": 104,
+                "source": "assert source._guard is runtime.guard"
+              },
+              {
+                "line": 105,
+                "source": "assert collector._terms == policy_terms_from_settings(\n        defaults, unkeyed=unkeyed_terms_from_settings(defaults)\n    )"
+              },
+              {
+                "line": 111,
+                "source": "assert verdict.book is book"
+              },
+              {
+                "line": 112,
+                "source": "assert verdict.decision in APPROVED, verdict.reason_codes"
+              },
+              {
+                "line": 113,
+                "source": "assert verdict.dry_run is False"
+              },
+              {
+                "line": 115,
+                "source": "assert approval is not None"
+              },
+              {
+                "line": 116,
+                "source": "assert verdict.reservation_id == approval.reservation_id"
+              },
+              {
+                "line": 117,
+                "source": "assert _committed(runtime, intent) == answer"
+              },
+              {
+                "line": 118,
+                "source": "assert _live_reservations(runtime, book) == {approval.reservation_id: approval.quantity}"
+              },
+              {
+                "line": 120,
+                "source": "assert gates is not None"
+              },
+              {
+                "line": 121,
+                "source": "assert INTEGRITY_NOTE in gates.notes"
+              }
+            ],
+            "decorators": [
+              "pytest.mark.parametrize(\"book\", BOOKS, ids=[book.value for book in BOOKS])"
+            ],
+            "definition_ast_sha256": "c12e374d7fd77f045731955a5dfdfe4da53f0259fdef171b9b60b31570a56b6c",
+            "definition_source_sha256": "c63f2445787a36de62711bb6cf4cef08f0fccc2b8120879d031a9057023de6ea",
+            "file_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+            "first_line": 90,
+            "last_line": 121,
+            "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+            "raises": [],
+            "selector": null
+          }
+        ],
+        "promotion_requires": "Root-reviewed narrow expected semantic registry, fresh same-source green named baseline, actual named call-phase failure and causal trace, zero import/collection/setup errors, native origins/profile and complete restoration. No blanket exception policy or original-test rewrite.",
+        "valid_baseline_fixture_and_call": "This original alias has only the native E2E selector, which indexes the missing source map at its original call-phase line. No alternate direct-wiring primary substituted."
+      },
+      "status": "BLOCKED"
+    }
+  ],
+  "schema": "h4-r11-v5b-semantic-call-holds-v1",
+  "semantic_call_holds_are_not_import_infra_or_permanent_exclusions": true,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79"
+}

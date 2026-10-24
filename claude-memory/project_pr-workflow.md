@@ -278,3 +278,14 @@ known authorCASES20 andindependent20 are same16K1+4CTX universe, never40distinct
 Unknown authority/semantic-policy debts remain explicit. FinalV twice/ARM/thorough/scope,
 SI1adoption/3productionfacts/usercommands open; PR4..12 unmerged, user merges main.
 Current phase4+venue extensions; oldphase2/R2/5percent historical, no fabricated ETA/totalpercent.
+
+
+2026-10-24 latest user priority: finish ALL remaining Phase4 until formal closure.
+Phase4 remains NOT COMPLETE, draftPRs are not acceptance. P5 two-file guardrail preparation
+is preserved on codex/p5-e0-guardrails,53WindowsPASS/Ruffcleanup pending/noLinuxacceptance;
+defer moreP5work. Closed302 remains exact root table; newR11-57run terminal54candidates+3rejected
+C2M11/M13/M18 with fullrestore, independentreview pending. R0R8 strict169 unexecuted source review
+aef68754;5semantic-call exception reviews and32original holds. R11 v4a100source76eligible24held,
+v4bnext100 then v5a267-366/v5b367-467 finish original review; staticeligible notfreshkill.
+No routine permissionhandover, no originaltestrewrite/productguard relaxation for driverpolicy.
+Next close actualH4obligations then finalV/ARM/thorough/scope/exit handoffs; main usermerge only.

@@ -1,0 +1,9 @@
+{
+  "status": "RUNNER_INFRA_BEFORE_TEST_SPAWN",
+  "tests_executed": 0,
+  "pass_credit": 0,
+  "reason": "The source-pin reader treated pytest ::node suffix as a literal Windows filename; Invalid argument before native module probe or pytest launch.",
+  "original_derived_runner": "../../../hardening_shared_five_generated.py",
+  "original_selection": "five-selection.json",
+  "repair": "Strip ::node suffix for hashing files only; retain exact full pytest node IDs and use a fresh r2 output directory."
+}

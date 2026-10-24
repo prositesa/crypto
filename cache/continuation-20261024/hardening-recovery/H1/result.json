@@ -334,5 +334,19 @@
     }
   },
   "future_source_changes": "Any subsequent H2 pool-cash fix creates a new dependency snapshot; this64-case evidence belongs to the recorded pins and does not assert its later bytes were tested.",
-  "acceptance": "Full Linux gate and independent final review remain parent-coordinated; no phase acceptance, git,HANDOFF or shared source edits by H1 owner."
+  "acceptance": "Full Linux gate and independent final review remain parent-coordinated; no phase acceptance, git,HANDOFF or shared source edits by H1 owner.",
+  "pool_dependency_recheck": {
+    "status": "POOL_DEPENDENCY22_GREEN",
+    "exit": 0,
+    "passed": 22,
+    "sources_unchanged": true,
+    "reused_unaffected_cases": 42,
+    "distinct_functional_union": 64,
+    "no_shared_execution_or_H2_book_cases_repeated": true,
+    "causal_selection": "../pool-dependency-selection.json",
+    "earlier_functional_evidence": "../final-windows/result.json",
+    "static_checks_reused": "../static-cleanup/result.json: owned files unchanged since scopedPASS",
+    "full_linux_gate": "PENDING_ROOT_COORDINATION",
+    "result": "pool-dependency-recheck/result.json"
+  }
 }

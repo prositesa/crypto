@@ -1,0 +1,112 @@
+{
+  "scope": "H2 Windows focused checks only; parent owns shared compatibility, Linux and full gates",
+  "hashes": {
+    "src/trader_domain/risk_book.py": "4407bf5a42ff673c1b24ac05dc4dc01819bd3fa5214a2fb83166a7bb65aaf603",
+    "src/trader_domain/risk_money.py": "b9326a3728f097fb2724cec83b0c95f0920bd89a73d44211f9669a6252a5f879",
+    "src/trader_domain/risk_sizing.py": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "src/trader_domain/risk_evaluate.py": "0628592c0a471e20d2f4cdb07e0bd5c017ce35d02d2e5f6849de77cd976a0eae",
+    "src/trader_domain/risk_verify.py": "4b1a23f8d16dd63a57a1a1555d0f2a0f2ca9837eb015c7dfeb399f6561257794",
+    "src/trader_domain/risk_state.py": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "tests/unit/risk/test_hardening_arithmetic.py": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+  },
+  "original_saved_test_sha256": "f775c956dde4c8888a45e71443e292f2e5a211262e4781877b323afa5d7a43d9",
+  "original_11_test_ids_and_assertions_preserved": {
+    "test_a_market_add_is_held_to_rk55_at_the_limit_it_becomes_not_at_one_step_at_the_mark": true,
+    "test_a_limit_add_above_the_mark_is_clipped_where_its_combined_entry_reaches_the_mark": true,
+    "test_an_add_whose_first_step_already_passes_the_mark_is_refused_with_rk55": true,
+    "test_a_declared_stop_beyond_the_combined_entry_is_measured_not_a_calc_failure": true,
+    "test_the_open_position_row_counts_instruments_not_quantity": true,
+    "test_an_rk54_clip_that_ties_a_cap_is_named_before_the_caps": true,
+    "test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes": true,
+    "test_the_lowest_leverage_is_judged_exactly_not_on_per_unit_rounded_stress": true,
+    "test_a_fast_add_charges_its_whole_risk_to_the_fast_budget_of_a_non_fast_position": true,
+    "test_the_verifier_holds_a_market_entry_to_his_max_slippage_ceiling": true,
+    "test_the_g8_open_count_refuses_with_the_open_positions_code": true
+  },
+  "actual_terminal_results": {
+    "baseline": {
+      "passed": 1,
+      "failure": 10,
+      "error": 0,
+      "skipped": 0
+    },
+    "saved-r1": {
+      "passed": 11,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "owned-compat-r1": {
+      "passed": 368,
+      "failure": 1,
+      "error": 0,
+      "skipped": 0
+    },
+    "pool-counterexample-red": {
+      "passed": 0,
+      "failure": 1,
+      "error": 0,
+      "skipped": 0
+    },
+    "final-h2-r1": {
+      "passed": 16,
+      "failure": 1,
+      "error": 0,
+      "skipped": 0
+    },
+    "final-utilization-r2": {
+      "passed": 1,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "final-book-pool-r1": {
+      "passed": 8,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    }
+  },
+  "distinct_owned_coverage": {
+    "passed": 386,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "reused_unchanged_compatibility_cases": 361,
+  "unique_credit_rule": "Rechecks and the original baseline pass are not additional distinct cases.",
+  "fixture_only_delta": {
+    "reason": "New native integration fixture price3 with generic tick.01 gave honest SPREAD_TOO_WIDE before sizing.",
+    "repair": "Explicit synthetic tick.0001; no price, margin, wallet, oracle or production gate change.",
+    "rerun": "Only failed actual utilization node; 16 other H2 results retained. Tick is unused by native opening-cost formula and their assertions."
+  },
+  "pool_math": "For native margin M, fee F and margin-asset quantum Q in USD: ceil(q*M/Q)*Q+q*F; Q0 is q*(M+F). Integer-step monotone inversion starts at floor(A/((M+F)*step)); reporting uses same whole-order cash. Fee is not independently rounded.",
+  "independence": "Native approval_pool_requirement_usd and explicit Fraction amounts supply new boundary/fee/reporting oracles; engine never calls verifier.",
+  "static": {
+    "ruff4": "All checks passed!",
+    "format4": "4 files already formatted",
+    "strict_mypy4": "Success: no issues found in 4 source files"
+  },
+  "affected_map": {
+    "new_native_pool_cases": [
+      "tests.unit.risk.test_hardening_arithmetic::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "tests.unit.risk.test_hardening_arithmetic::test_approved_pool_utilization_reports_actual_whole_order_rounded_margin",
+      "tests.unit.risk.test_hardening_arithmetic::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "tests.unit.risk.test_hardening_arithmetic::test_native_pool_cash_rejects_invalid_quantities[quantity0]",
+      "tests.unit.risk.test_hardening_arithmetic::test_native_pool_cash_rejects_invalid_quantities[quantity1]",
+      "tests.unit.risk.test_hardening_arithmetic::test_native_pool_cash_rejects_invalid_quantities[quantity2]"
+    ],
+    "book_native_pool_rechecks": [
+      "tests.unit.risk.test_book::test_a_binance_candidate_without_a_fresh_last_price_is_a_calc_failure",
+      "tests.unit.risk.test_book::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin",
+      "tests.unit.risk.test_book::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee",
+      "tests.unit.risk.test_book::test_every_book_cap_against_its_oracle",
+      "tests.unit.risk.test_book::test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price",
+      "tests.unit.risk.test_book::test_the_pool_of_a_stale_account_is_a_calc_failure",
+      "tests.unit.risk.test_book::test_the_pool_row_holds_whatever_leverage_is_chosen_after_it",
+      "tests.unit.risk.test_book::test_the_total_stress_and_pool_rows_do_not_depend_on_the_candidate_leverage"
+    ],
+    "parent_owned": "Root exact5 former test_engine_execution_caps failures; H1 reviewer exact22 H1 approval/replay cases, disjoint."
+  },
+  "remaining": "Parent integrates shared receipts, commits/syncs, and runs authoritative Linux gates. No focused H2 source/test failure remains."
+}

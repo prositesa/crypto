@@ -1,0 +1,16 @@
+{
+  "status": "INDEPENDENT_BOUNDED_SOURCE_REVIEW_CLOSED",
+  "scope": "PoolCost native money rounding, collateral conversion, max-step inversion, LimitUse reporting, model/missing-pool/management fallback only. No new tests or source edits from this review.",
+  "reviewed_book_sha256": "4407bf5a42ff673c1b24ac05dc4dc01819bd3fa5214a2fb83166a7bb65aaf603",
+  "native_contract": "Unchanged risk_verify.approval_pool_requirement_usd: round the whole Binance opening margin+open loss once in collateral units, convert exactly to USD, add exact nonnegative entry fee USD; model venues retain linear budget.",
+  "formula": "C(q)=ceil(q*M/Q)*Q+q*F when Q>0, else q*(M+F). M>0 and F,Q>=0 are exact Fractions.",
+  "conversion_proof": "M=asset raw opening cost*I and Q=asset money quantum*I, I>0. The same I cancels inside ceil, so rounding in USD-scaled quantum equals asset-first native rounding. Inverse fee uses fee_rate*CS USD without an extra collateral-index multiplication or separate fee rounding.",
+  "max_step_proof": "For q=k*step, C(q)>=q*(M+F), hence U=floor(A/(step*(M+F))) bounds every feasible integer k. Nonnegative terms make C monotone. Upper-mid integer bisection preserves feasible lower and maximum candidate interval; the next step fails the predicate or exceeds the raw bound. Missing pool sets A=0; strict positive M prevents division by zero.",
+  "fallbacks": "Quantum0 uses raw linear count exactly. Management exact=None keeps existing _room fallback with unit_pool_cost0, so no new entry cash charge. CapHeadroom optional pool_cost is appended and defaultsNone, preserving previous positional callers.",
+  "reporting": "Root _cap_use checks open-position count first, then attached PoolCost.use(quantity); other caps retain their exact-unit/rounded fallback. Reported pool use is whole-order cost rather than quantity times rounded unit margin.",
+  "preserved_conservatism": "Maximum proof is relative to existing rounded-down pool_available_usd, after native pending-reservation subtraction; no claim to recover sub-USD-quantum collateral dust and no limit/authority relaxation.",
+  "evidence_reused": "H2/pool-counterexample-red.log: native three-contract quantity fits100BTC exactly while old unconditional slack underfilled at2. Parent/H2 own the six compatibility repairs and new oracle tests; no duplicate execution by reviewer.",
+  "h1_recheck": "pool-dependency-selection.json: exactly22 affected H1 cases;42 unchanged state/schema/early-refusal/reducing cases reused. Root separately owns five shared execution failures; H2 owns arithmetic/book cases.",
+  "confirmed_new_issues": [],
+  "full_linux_and_phase_acceptance": "PENDING_PARENT_COORDINATION"
+}

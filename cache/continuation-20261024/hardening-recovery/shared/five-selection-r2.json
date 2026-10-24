@@ -1,0 +1,13 @@
+{
+  "original_runner_sha256": "087ef15a047f986c4be7e655af2803e73212f4c7c52662676dbf7891afa5c304",
+  "failure_xml_sha256": "b6168c517d0e55b928ab1e5acb09ceb92a20bd1125a76fedf9dcb1e562f9bea0",
+  "derived_runner_sha256": "fd669c6c389be57fe188909cc4f960cdd28b8013ae1eeb8abb714f3a08db29d8",
+  "nodes": [
+    "tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]",
+    "tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[100-1.000]",
+    "tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]",
+    "tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[dispatched]",
+    "tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[other_pool]"
+  ],
+  "reason": "Exact failed-node rerun after native whole-order pool rounding repair; no full305 repeat."
+}

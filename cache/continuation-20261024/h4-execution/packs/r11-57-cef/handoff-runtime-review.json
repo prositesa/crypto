@@ -1,5 +1,5 @@
 {
-  "status": "RAW_AUDIT_COMPLETE_MANUAL_CAUSAL_REVIEW_PENDING",
+  "status": "CLOSED_INDEPENDENT_R11_57_RUNTIME_REVIEW_54_STRICT_3_SEMANTIC_EXCEPTION_HOLDS",
   "issues": [],
   "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
   "source_files": 1257,
@@ -852,7 +852,23 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing _ledger(stored) on the duplicate answer aliases the owned ledger. Native duplicate fill and prior equality succeed; mutation of the returned Fraction/binding is followed by _snapshot -> read -> _ledger, which raises InvalidCommit chained from ReservationInputError. Equality expression is never completed. This proves a semantic detachment failure, not an import/fixture failure; strict-driver zero credit retained.",
+      "independently_eligible_strict_kill": false,
+      "raw_classification_unchanged": true,
+      "review_disposition": "SEMANTIC_EXCEPTION_REVIEW_ZERO_CREDIT",
+      "intended_exception_qualified_name": "trader.risk.memory_store.InvalidCommit",
+      "chained_cause_qualified_name": "trader_domain.risk_reservations.ReservationInputError",
+      "semantic_trace": [
+        "valid commit/duplicate read and prior snapshot",
+        "deliberate caller/answer graph mutation",
+        "test equality operand _snapshot(repo)",
+        "MemoryRiskRepository.read",
+        "_ledger original ReservationLedger validation",
+        "_validate_item_events binding mismatch",
+        "InvalidCommit('invalid original H1 ledger')"
+      ],
+      "credit": 0
     },
     {
       "id": "H4-R11-C2-M12",
@@ -893,7 +909,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Tuple expression still calls _fact (validation executes), but returns caller's Dispatch event. Deliberate graph mutation changes the subsequent owned snapshot and the designated equality assertion fails. This is a valid alias-detachment mutation rather than malformed input/constructor failure.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C2-M13",
@@ -926,7 +945,23 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Terminal input bypasses _fact copying. Valid commit and initial snapshot succeed, then caller/answer graph mutation contaminates the internal binding. Next _snapshot fails in _ledger with InvalidCommit from mismatched prior dispatch; equality does not finish. Strict-driver zero credit retained.",
+      "independently_eligible_strict_kill": false,
+      "raw_classification_unchanged": true,
+      "review_disposition": "SEMANTIC_EXCEPTION_REVIEW_ZERO_CREDIT",
+      "intended_exception_qualified_name": "trader.risk.memory_store.InvalidCommit",
+      "chained_cause_qualified_name": "trader_domain.risk_reservations.ReservationInputError",
+      "semantic_trace": [
+        "valid commit/duplicate read and prior snapshot",
+        "deliberate caller/answer graph mutation",
+        "test equality operand _snapshot(repo)",
+        "MemoryRiskRepository.read",
+        "_ledger original ReservationLedger validation",
+        "_validate_item_events binding mismatch",
+        "InvalidCommit('invalid original H1 ledger')"
+      ],
+      "credit": 0
     },
     {
       "id": "H4-R11-C2-M14",
@@ -967,7 +1002,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Returning transition.faults without _conflict copies lets the caller change the stored conflict graph; the contradictory-fact preservation equality assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C2-M15",
@@ -1008,7 +1046,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "CAS loser returns stale before stamp instead of the current winner root. Actual named stamp/root equality assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C2-M16",
@@ -1065,7 +1106,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing revoke time validation permits True and -1 in the selected already-expired paths; both original named pytest.raises controls report DID NOT RAISE ReservationInputError.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C2-M17",
@@ -1122,7 +1166,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping cash holds when retained units become zero violates both expired/revoked late-dispatch whole-hold assertions; actual expected native100USDT cash hold is missing.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C2-M18",
@@ -1155,7 +1202,23 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Unknown input bypasses _fact copying. Valid dispatch/unknown commit and initial snapshot succeed; graph mutation pollutes the internal binding. _snapshot -> _ledger raises InvalidCommit chained from prior-dispatch mismatch before equality. Strict-driver zero credit retained.",
+      "independently_eligible_strict_kill": false,
+      "raw_classification_unchanged": true,
+      "review_disposition": "SEMANTIC_EXCEPTION_REVIEW_ZERO_CREDIT",
+      "intended_exception_qualified_name": "trader.risk.memory_store.InvalidCommit",
+      "chained_cause_qualified_name": "trader_domain.risk_reservations.ReservationInputError",
+      "semantic_trace": [
+        "valid commit/duplicate read and prior snapshot",
+        "deliberate caller/answer graph mutation",
+        "test equality operand _snapshot(repo)",
+        "MemoryRiskRepository.read",
+        "_ledger original ReservationLedger validation",
+        "_validate_item_events binding mismatch",
+        "InvalidCommit('invalid original H1 ledger')"
+      ],
+      "credit": 0
     },
     {
       "id": "H4-R11-C2-M19",
@@ -1228,7 +1291,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Suppressing _raised faults removes the observed contradiction/late-dispatch faults. All three designated fault-tuple assertions fail; safe refusal/state facts are tested, not an unsafe approval claim.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C2-M20",
@@ -1317,7 +1383,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Testing expired_at_ns instead of actual EXPIRED phase wrongly revokes the late-fact/revoked commitment. All four named controls report DID NOT RAISE the intended ReservationInputError/InvalidCommit.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C2-M21",
@@ -1358,7 +1427,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Returning original conflict objects from _raised exposes the stored fault graph; contradictory-fact preservation equality assertion fails after caller mutation.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M2",
@@ -1415,7 +1487,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Zeroing projected revision makes current-root fact revision (0,0) differ from actual ledger (1,0); both designated revision assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M3",
@@ -1472,7 +1547,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dispatched-reservation projection ban is disabled; both native projection and owner derivation refusal controls report DID NOT RAISE ValueError/PaperGuardUnavailable.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M4",
@@ -1529,7 +1607,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Using genesis timestamp for a later account read fails both owned corrected-clock/current-root time inequalities; direct fake-clock oracle shows a missing exactly2-second advance.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M5",
@@ -1589,7 +1670,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Replacing certified corrected reading with raw clock now loses the supported usable-clock contract. Direct account positive returns None; expired-clock negative incorrectly returns AccountState. Actual named assertions fail on both routes.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M6",
@@ -1630,7 +1714,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Discarding configured static rows from VirtualAccount.account changes the actual returned native AccountState; direct expected static-book equality fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M7",
@@ -1687,7 +1774,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Truncating owner's immutable static configuration removes the expected held row; two named static-book fact/row assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M8",
@@ -1744,7 +1834,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Reusing activation timestamp rather than certified current guard time produces stale facts and admits invalidated-clock snapshot; current-root timestamp assertion and expected PaperGuardUnavailable both fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M9",
@@ -1785,7 +1878,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Disabling available<0 funding check allows overspent static book; designated constructor control reports DID NOT RAISE TypeError/ValueError.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M10",
@@ -1842,7 +1938,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Setting whole_cover=True changes static USD-M/COIN-M exposure accounting; both independent Fraction cash/exposure numerical assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M11",
@@ -1883,7 +1982,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping static rows only during guard_snapshot projects zero held rows; native guard fact row-count assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M12",
@@ -1924,7 +2026,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping static rows during _check_guard_model makes the existing resealed forged guard acceptable; selected negative reports DID NOT RAISE InvalidCommit. No constructor/import failure.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M14",
@@ -1981,7 +2086,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Reporting original full capital as USD-M margin_balance after buying coin collateral fails both mixed-book and inverse-row native Fraction wallet assertions.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M15",
@@ -2022,7 +2130,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Replacing predicted funding by last funding under-reserves BTCUSDT/ETHUSDT; native exact Fraction per-symbol reserve map assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M17",
@@ -2079,7 +2190,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing positive isolated-margin guard accepts zero/negative declarations; both named unsound-declaration controls report DID NOT RAISE TypeError/ValueError.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M18",
@@ -2136,7 +2250,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Using entry_price as declared stop makes short and long PositionFact stop/reference values wrong; both actual Decimal assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M19",
@@ -2177,7 +2294,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing own-contract coin collateral validation accepts foreign COIN-M margin; designated negative reports DID NOT RAISE TypeError/ValueError.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M20",
@@ -2234,7 +2354,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Bypassing genesis scalar validation allows forged LIVE and negative-capital genesis projections; both selected explicit refusal controls report DID NOT RAISE TypeError/ValueError.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M21",
@@ -2275,7 +2398,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Discarding static book during activation preparation produces zero expected held rows; native static guard fact assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M23",
@@ -2332,7 +2458,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping both copied canary and scope makes PAPER selection unavailable and omits SIMULATION refusal. Actual named positive note equality and negative DID NOT RAISE independently fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M24",
@@ -2419,7 +2548,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing PAPER-only copied-canary rule admits SIMULATION/BACKTEST/LIVE sources; all four selected original refusals report DID NOT RAISE ValueError/PaperGuardUnavailable.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M25",
@@ -2460,7 +2592,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing original SBOX_LAST declaration guard accepts a foreign canary source; named direct source refusal reports DID NOT RAISE PaperGuardUnavailable.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M26",
@@ -2517,7 +2652,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Allowing a canary scope without copied canary admits invalid source/scope pairs; both direct and SIMULATION native controls report DID NOT RAISE PaperGuardUnavailable.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M27",
@@ -2558,7 +2696,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Reading arbitrary clock.now_utc_ns rather than original corrected-bracket authority accepts unsupported clock; named refusal reports DID NOT RAISE PaperGuardUnavailable.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M28",
@@ -2599,7 +2740,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing pre-genesis read refusal makes the -1ns read admissible; designated original time-boundary control reports DID NOT RAISE TypeError/ValueError.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M29",
@@ -2656,7 +2800,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Keeping full USD capital while also buying COIN-M collateral double counts it; mixed/inverse exact native Fraction wallet assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C3-M30",
@@ -2713,7 +2860,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping all held rows from account projection fails native expected long and short position tuples.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M01",
@@ -2786,7 +2936,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Suppressing guard fact age bound selects future/+1ns-stale LIVE and stale virtual facts. All three original freshness refusal assertions fail on returned facts rather than import errors.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M02",
@@ -2843,7 +2996,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Suppressing ceiling hash binding admits mismatched LIVE/virtual facts; two named selected-facts refusal assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M03",
@@ -2900,7 +3056,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Routing LIVE through virtual selection calls a deliberately forbidden ceiling provider. Both actual native call-phase AssertionErrors are intended source-separation oracles; neither is an import/setup error.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M04",
@@ -2941,7 +3100,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Skipping PAPER copied-safe-box canary read leaves facts_reads0 instead of1; named provider read-count assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M05",
@@ -2982,7 +3144,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Allowing SIMULATION to read live canary raises facts_reads from0 to1; named book-source read-count assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M07",
@@ -3039,7 +3204,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Ignoring over-ceiling working values returns RiskLimitSet instead of CLASS_VIOLATION for selected LIVE-risk/PAPER-daily cases; exact result-code assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M08",
@@ -3096,7 +3264,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Changing > to >= wrongly refuses equality to the ceiling. Both selected boundary-positive controls fail expected exact RiskLimitSet type assertion.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M09",
@@ -3153,7 +3324,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping pending daily/drawdown checks returns RiskLimitSet where CLASS_VIOLATION is required; both selected pending-limit assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M10",
@@ -3210,7 +3384,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Returning offline limits when required guard unavailable makes LIVE missing-ceiling and virtual unavailable-facts return RiskLimitSet instead of intended refusal codes; native result assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M11",
@@ -3251,7 +3428,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Returning None for selected-view entry cap loses exact7bps; named Decimal equality assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M12",
@@ -3292,7 +3472,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing current age validation admits a future/stale leverage bound; original named bound-is-unknown assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M14",
@@ -3333,7 +3516,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing exact copied-canary presence parity admits a virtual source falsely claiming SBOX canary; native no-selection assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M15",
@@ -3390,7 +3576,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing LIVE native leverage source loses the expected exact injected provider and valid LIVE approval; both named source-identity/positive-approval assertions fail. This is conservative loss of availability, not invented unsafe permission.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M16",
@@ -3431,7 +3620,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing exact authority/ref validation accepts malformed injected registration; original named control reports DID NOT RAISE TypeError.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M17",
@@ -3472,7 +3664,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "One-way canary parity check admits a source that drops the copied safe-box canary; native exact facts/source/scope rejection assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M18",
@@ -3529,7 +3724,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Expanding PAPER source read to BACKTEST calls forbidden facts source and records facts_reads1 instead of0. Both intentional native source-boundary assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M20",
@@ -3570,7 +3768,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping virtual origin source validation admits SBOX-labeled virtual facts; named no-selection assertion fails.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M23",
@@ -3611,7 +3812,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing per-trade clamp makes a legitimate tighter ceiling produce CALC_FAILURE instead of RiskLimitSet; exact expected positive-result assertion fails before later numerical checks. No claim later checks executed.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M25",
@@ -3652,7 +3856,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Removing probe<=initial clamp makes legitimate tighter probe policy produce CALC_FAILURE; exact expected RiskLimitSet assertion fails before later numerical checks. No claim of unsafe approval.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     },
     {
       "id": "H4-R11-C4-M26",
@@ -3709,7 +3916,10 @@
         }
       ],
       "integrity_errors": [],
-      "restored": true
+      "restored": true,
+      "independent_manual_cause": "Dropping canary cross-venue scope loses PAUSE/TRADE_AT_CAP facts; both selected exact scope-enum assertions fail.",
+      "independently_eligible_strict_kill": true,
+      "raw_classification_unchanged": true
     }
   ],
   "summary": {
@@ -3719,7 +3929,7 @@
   "restored_rechecks": [],
   "exact_native_pytest_fail_classifier_bundle_verified": true,
   "source_unchanged_and_fully_restored": true,
-  "H4_credit": 0,
+  "H4_credit": "54 independently recommended strict kills; final ledger acceptance belongs to root. Three semantic exception rows remain zero credit.",
   "phase_acceptance": false,
   "acceptance_limits": "Only54 strict call-assertion candidates eligible after manual causal review; three actual call-phase semantic exceptions retain raw INFRA and zero credit pending row-specific policy review. No repeated302 or whole H4/Phase4 acceptance; no restored pytest rechecks were requested in this pack, exact byte/full inventory restoration is verified.",
   "raw_artifact_sha256": {
@@ -4331,5 +4541,568 @@
     "setup-packages.log": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1",
     "setup-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
   },
-  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits."
+  "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits.",
+  "independently_eligible_strict_kills": 54,
+  "semantic_exception_zero_credit_ids": [
+    "H4-R11-C2-M11",
+    "H4-R11-C2-M13",
+    "H4-R11-C2-M18"
+  ],
+  "native_call_failure_types": {
+    "InvalidCommit": 3,
+    "AssertionError": 63,
+    "Failed": 27
+  },
+  "original_named_oracle_source_ast_refs_verified": [
+    {
+      "id": "H4-R11-C2-M11",
+      "selector": "tests/unit/risk/test_memory_store.py::test_duplicate_lifecycle_answer_never_aliases_the_stored_ledger",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "81d6c6c8ff3093a9b89bcf974ee74da124c3c89fc6498fbe6c5882e5bcceeeb6"
+    },
+    {
+      "id": "H4-R11-C2-M12",
+      "selector": "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[dispatch]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "cb23bb07936b12ba3beeca9c4f85ca509a1e095c6e61db33d1df535b885d2ae7"
+    },
+    {
+      "id": "H4-R11-C2-M13",
+      "selector": "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[terminal]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "cb23bb07936b12ba3beeca9c4f85ca509a1e095c6e61db33d1df535b885d2ae7"
+    },
+    {
+      "id": "H4-R11-C2-M14",
+      "selector": "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "89340034ea5b033af8b7db71f9e4b5310b6d0875eda37e32a417ea96345cf1b0"
+    },
+    {
+      "id": "H4-R11-C2-M15",
+      "selector": "tests/unit/risk/test_memory_store.py::test_lifecycle_cas_reports_the_root_that_won_the_race",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "7d2e56d0f412d6a33f6aedd6e1552763279c8dc5cedac2db936315728d97d82b"
+    },
+    {
+      "id": "H4-R11-C2-M16",
+      "selector": "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[True-True]",
+      "file_sha256": "8ffd74b75d7c0636bb77565a43f2b70800fabef998d207369ca6525552ee397a",
+      "definition_ast_sha256": "a7a37efcf094c5fab13ca6877dded87806cfaf9601f8853544f5d39befbce75a"
+    },
+    {
+      "id": "H4-R11-C2-M16",
+      "selector": "tests/unit/risk/test_reservations.py::test_revoke_rejects_bool_or_out_of_range_time[-1-True]",
+      "file_sha256": "8ffd74b75d7c0636bb77565a43f2b70800fabef998d207369ca6525552ee397a",
+      "definition_ast_sha256": "a7a37efcf094c5fab13ca6877dded87806cfaf9601f8853544f5d39befbce75a"
+    },
+    {
+      "id": "H4-R11-C2-M17",
+      "selector": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "27c595ddba070fc537f306c19653d5d8734ffbeeca4265496150bf391573918a"
+    },
+    {
+      "id": "H4-R11-C2-M17",
+      "selector": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "27c595ddba070fc537f306c19653d5d8734ffbeeca4265496150bf391573918a"
+    },
+    {
+      "id": "H4-R11-C2-M18",
+      "selector": "tests/unit/risk/test_memory_store.py::test_lifecycle_inputs_and_answers_never_alias_the_stored_ledger[unknown]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "cb23bb07936b12ba3beeca9c4f85ca509a1e095c6e61db33d1df535b885d2ae7"
+    },
+    {
+      "id": "H4-R11-C2-M19",
+      "selector": "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "89340034ea5b033af8b7db71f9e4b5310b6d0875eda37e32a417ea96345cf1b0"
+    },
+    {
+      "id": "H4-R11-C2-M19",
+      "selector": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "27c595ddba070fc537f306c19653d5d8734ffbeeca4265496150bf391573918a"
+    },
+    {
+      "id": "H4-R11-C2-M19",
+      "selector": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "27c595ddba070fc537f306c19653d5d8734ffbeeca4265496150bf391573918a"
+    },
+    {
+      "id": "H4-R11-C2-M20",
+      "selector": "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[DISPATCH]",
+      "file_sha256": "8ffd74b75d7c0636bb77565a43f2b70800fabef998d207369ca6525552ee397a",
+      "definition_ast_sha256": "a80040d788dee5247e6dc54894ba4a1836fda7a421700950fe56717b500b248f"
+    },
+    {
+      "id": "H4-R11-C2-M20",
+      "selector": "tests/unit/risk/test_reservations.py::test_late_fact_after_revoke_holds_the_whole_commitment_again[FILL]",
+      "file_sha256": "8ffd74b75d7c0636bb77565a43f2b70800fabef998d207369ca6525552ee397a",
+      "definition_ast_sha256": "a80040d788dee5247e6dc54894ba4a1836fda7a421700950fe56717b500b248f"
+    },
+    {
+      "id": "H4-R11-C2-M20",
+      "selector": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[expired]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "27c595ddba070fc537f306c19653d5d8734ffbeeca4265496150bf391573918a"
+    },
+    {
+      "id": "H4-R11-C2-M20",
+      "selector": "tests/unit/risk/test_memory_store.py::test_late_dispatch_after_a_tombstone_restores_the_whole_hold_and_keeps_its_fault[revoked]",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "27c595ddba070fc537f306c19653d5d8734ffbeeca4265496150bf391573918a"
+    },
+    {
+      "id": "H4-R11-C2-M21",
+      "selector": "tests/unit/risk/test_memory_store.py::test_contradictory_fact_is_published_as_a_fault_that_keeps_blocking",
+      "file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "definition_ast_sha256": "89340034ea5b033af8b7db71f9e4b5310b6d0875eda37e32a417ea96345cf1b0"
+    },
+    {
+      "id": "H4-R11-C3-M2",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_facts_name_their_ledger_revision_and_leave_undispatched_reserves_to_r9",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "d04a890756b20805717b24f2a0eb6a46a253d941340df76c1724d86cb01d0346"
+    },
+    {
+      "id": "H4-R11-C3-M2",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "definition_ast_sha256": "701fde3605d8206b6b91f77d6cce482c88b4ca17bf6cac74385b13986d9bfa67"
+    },
+    {
+      "id": "H4-R11-C3-M3",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_a_dispatched_reservation_has_no_phase4_projection_until_it_ends",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "83ef3761330a753bed3d20b52bd16eaf17d06662e0b3700d8893677a1be4ef45"
+    },
+    {
+      "id": "H4-R11-C3-M3",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_derivation_follows_the_root_ledger_and_refuses_an_unprojectable_one",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "definition_ast_sha256": "701fde3605d8206b6b91f77d6cce482c88b4ca17bf6cac74385b13986d9bfa67"
+    },
+    {
+      "id": "H4-R11-C3-M4",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "d3d509caf57897813472f7cfb920e8b24eeef36431fc281f24456c67e58719ce"
+    },
+    {
+      "id": "H4-R11-C3-M4",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "8564b92e9cfeb066baf1056e7ce51bda0b65820952c65ce9dfaa63117cb5c0c0"
+    },
+    {
+      "id": "H4-R11-C3-M5",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "5bf1ef3a6e483744550d5fd2330d153b12a28a18093e2704de681f62b8dd5e6c"
+    },
+    {
+      "id": "H4-R11-C3-M5",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "d3d509caf57897813472f7cfb920e8b24eeef36431fc281f24456c67e58719ce"
+    },
+    {
+      "id": "H4-R11-C3-M6",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_owned_account_is_stamped_by_the_owned_corrected_clock_with_its_static_book",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "d3d509caf57897813472f7cfb920e8b24eeef36431fc281f24456c67e58719ce"
+    },
+    {
+      "id": "H4-R11-C3-M7",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "0f7cd761d477773b959552fbfb805d2d2aabc10c30f3122891637ab00aa154a5"
+    },
+    {
+      "id": "H4-R11-C3-M7",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "definition_ast_sha256": "cea06373c89508000c85fdaabe98fd240011f1e5cecd4eec8015f2590066d648"
+    },
+    {
+      "id": "H4-R11-C3-M8",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_commit_keeps_the_guard_active_and_its_facts_follow_the_new_root[PAPER]",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "8564b92e9cfeb066baf1056e7ce51bda0b65820952c65ce9dfaa63117cb5c0c0"
+    },
+    {
+      "id": "H4-R11-C3-M8",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_current_facts_need_a_usable_owned_clock_and_active_configuration[invalidated]",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "0d0f6dde503e13d35c1e3d500a888cbe86acd0cf5d1f465a4505c2bcd3a5de4a"
+    },
+    {
+      "id": "H4-R11-C3-M9",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_the_static_book_is_one_funded_exact_tuple[overspend]",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "6a501385452b6d7c8024acc63f0458ef5921146d0f3b18a76cb1856892b2da3c"
+    },
+    {
+      "id": "H4-R11-C3-M10",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "837aa1ce5409b69967cc2c7ac5da4cebbdd22de0995de72643459f94128d0fa5"
+    },
+    {
+      "id": "H4-R11-C3-M10",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "31f64450b7198c1c85c44ff4543cf61ddca0f9912dabec0448c1bed327043fc5"
+    },
+    {
+      "id": "H4-R11-C3-M11",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "0f7cd761d477773b959552fbfb805d2d2aabc10c30f3122891637ab00aa154a5"
+    },
+    {
+      "id": "H4-R11-C3-M12",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "0f7cd761d477773b959552fbfb805d2d2aabc10c30f3122891637ab00aa154a5"
+    },
+    {
+      "id": "H4-R11-C3-M14",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "31f64450b7198c1c85c44ff4543cf61ddca0f9912dabec0448c1bed327043fc5"
+    },
+    {
+      "id": "H4-R11-C3-M14",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "d3db483dd732d4d780692717a14954744f1005631c7e7ae5b0d1330318d99456"
+    },
+    {
+      "id": "H4-R11-C3-M15",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_row_funding_reserve_takes_the_larger_signed_rate",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "8b3faacf505022a595d0338ae8c28a05a202fa9f46fc7e4d6c2aa6fcbc09fc43"
+    },
+    {
+      "id": "H4-R11-C3-M17",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-zero]",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "5a5baf62941e8abc7682c3a9fa0852d9e834215e3bef8dcd41bb8cdbb7ac9e9c"
+    },
+    {
+      "id": "H4-R11-C3-M17",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[isolated-negative]",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "5a5baf62941e8abc7682c3a9fa0852d9e834215e3bef8dcd41bb8cdbb7ac9e9c"
+    },
+    {
+      "id": "H4-R11-C3-M18",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "837aa1ce5409b69967cc2c7ac5da4cebbdd22de0995de72643459f94128d0fa5"
+    },
+    {
+      "id": "H4-R11-C3-M18",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "4d0cb64d621f049381f776351a69acdc40718bb14ecca1c0e23f6497f9668a42"
+    },
+    {
+      "id": "H4-R11-C3-M19",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_rows_refuse_unsound_declarations[coin-m-foreign-margin]",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "5a5baf62941e8abc7682c3a9fa0852d9e834215e3bef8dcd41bb8cdbb7ac9e9c"
+    },
+    {
+      "id": "H4-R11-C3-M20",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[live]",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "4e4c3028ed4ee49feb1690ff4503d33e7fa63c053e7f167507ab9d04a036010b"
+    },
+    {
+      "id": "H4-R11-C3-M20",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_projections_refuse_a_forged_or_live_genesis[negative-capital]",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "4e4c3028ed4ee49feb1690ff4503d33e7fa63c053e7f167507ab9d04a036010b"
+    },
+    {
+      "id": "H4-R11-C3-M21",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_static_book_guard_facts_carry_the_static_rows_and_bind",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "0f7cd761d477773b959552fbfb805d2d2aabc10c30f3122891637ab00aa154a5"
+    },
+    {
+      "id": "H4-R11-C3-M23",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "0c85ad24498c9551eed8e8adc328c21ed0a9a00844db4e408292feed8efe71f6"
+    },
+    {
+      "id": "H4-R11-C3-M23",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "9fc32b07b626e05745fb7c8bad1d5ded84f72b3f944de7d48c63c08b914c76c5"
+    },
+    {
+      "id": "H4-R11-C3-M24",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "definition_ast_sha256": "0562e78933c371557be8718bf8facf3474ea98c22c65bdbe58d2d414a05c550d"
+    },
+    {
+      "id": "H4-R11-C3-M24",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "9fc32b07b626e05745fb7c8bad1d5ded84f72b3f944de7d48c63c08b914c76c5"
+    },
+    {
+      "id": "H4-R11-C3-M25",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_a_declared_canary_source_other_than_the_safe_box_is_refused",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "definition_ast_sha256": "4b77683ff254200d819de408700d0ec66357a7160c768df0a736636d604e9f36"
+    },
+    {
+      "id": "H4-R11-C3-M26",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary]",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "definition_ast_sha256": "7c2d258668e3c9dc8956a3ca462e56e26c8fda8b7d0fc47394dba84b61f026fc"
+    },
+    {
+      "id": "H4-R11-C3-M26",
+      "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary",
+      "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+      "definition_ast_sha256": "9fc32b07b626e05745fb7c8bad1d5ded84f72b3f944de7d48c63c08b914c76c5"
+    },
+    {
+      "id": "H4-R11-C3-M27",
+      "selector": "tests/unit/risk/test_paper_guard_source.py::test_current_guard_time_comes_only_from_the_original_supported_clock",
+      "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "definition_ast_sha256": "3398f87796359b26ca548a9f96d34cca3ca500d9080b581d0d2b5ce33f7505de"
+    },
+    {
+      "id": "H4-R11-C3-M28",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_a_read_is_stamped_at_its_own_time_and_never_before_genesis",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "5a188e2bbe68c53d12bb22185015d3a5afc55ac21d83ad5be739eee4c2873462"
+    },
+    {
+      "id": "H4-R11-C3-M29",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "31f64450b7198c1c85c44ff4543cf61ddca0f9912dabec0448c1bed327043fc5"
+    },
+    {
+      "id": "H4-R11-C3-M29",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "d3db483dd732d4d780692717a14954744f1005631c7e7ae5b0d1330318d99456"
+    },
+    {
+      "id": "H4-R11-C3-M30",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "837aa1ce5409b69967cc2c7ac5da4cebbdd22de0995de72643459f94128d0fa5"
+    },
+    {
+      "id": "H4-R11-C3-M30",
+      "selector": "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused",
+      "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "definition_ast_sha256": "4d0cb64d621f049381f776351a69acdc40718bb14ecca1c0e23f6497f9668a42"
+    },
+    {
+      "id": "H4-R11-C4-M01",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[one-ns-stale-NTC.GUARD_UNAVAILABLE]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891"
+    },
+    {
+      "id": "H4-R11-C4-M01",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[future-NTC.GUARD_UNAVAILABLE]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891"
+    },
+    {
+      "id": "H4-R11-C4-M01",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[stale]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6"
+    },
+    {
+      "id": "H4-R11-C4-M02",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[ceiling-hash-NTC.GUARD_UNAVAILABLE]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891"
+    },
+    {
+      "id": "H4-R11-C4-M02",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[ceiling-hash]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6"
+    },
+    {
+      "id": "H4-R11-C4-M03",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "144f4aca8c9c56bed784f12ce87ad83295ae8ea4803be7b5fc0b54f0da4fb57a"
+    },
+    {
+      "id": "H4-R11-C4-M03",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891"
+    },
+    {
+      "id": "H4-R11-C4-M04",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "43974d0617194ae39134de76e49f1e98ed8a63a31fa8bbb4868a729b1c20ca26"
+    },
+    {
+      "id": "H4-R11-C4-M05",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-SIMULATION]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "43974d0617194ae39134de76e49f1e98ed8a63a31fa8bbb4868a729b1c20ca26"
+    },
+    {
+      "id": "H4-R11-C4-M07",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-risk_per_trade]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d"
+    },
+    {
+      "id": "H4-R11-C4-M07",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-daily_loss]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d"
+    },
+    {
+      "id": "H4-R11-C4-M08",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d"
+    },
+    {
+      "id": "H4-R11-C4-M08",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d"
+    },
+    {
+      "id": "H4-R11-C4-M09",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-daily_pending]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d"
+    },
+    {
+      "id": "H4-R11-C4-M09",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-drawdown_pending]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d"
+    },
+    {
+      "id": "H4-R11-C4-M10",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "97d6fcde85319113ff77c189086e35046be146ae59e1a39fac0b7a0764a650d2"
+    },
+    {
+      "id": "H4-R11-C4-M10",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[unavailable]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6"
+    },
+    {
+      "id": "H4-R11-C4-M11",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "efcb23dba01e58717d9f8342ff431598c3823301bbb77c42049dac58bb35fe9a"
+    },
+    {
+      "id": "H4-R11-C4-M12",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "d65cdc62a3df4307c2dc80e289c1b587271ac9ac07f409bca3787e4003f66c98"
+    },
+    {
+      "id": "H4-R11-C4-M14",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6"
+    },
+    {
+      "id": "H4-R11-C4-M15",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "144f4aca8c9c56bed784f12ce87ad83295ae8ea4803be7b5fc0b54f0da4fb57a"
+    },
+    {
+      "id": "H4-R11-C4-M15",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891"
+    },
+    {
+      "id": "H4-R11-C4-M16",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "f58714cfb23c6993fabd9722cdbd01f9316835428c8fb7560a4f1302fb7aeecd"
+    },
+    {
+      "id": "H4-R11-C4-M17",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[drops-sbox-canary]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "0594c5e289a62227742c6ac2ece39470ad79ac603427367038049a72384df13f"
+    },
+    {
+      "id": "H4-R11-C4-M18",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-BACKTEST]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "43974d0617194ae39134de76e49f1e98ed8a63a31fa8bbb4868a729b1c20ca26"
+    },
+    {
+      "id": "H4-R11-C4-M18",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "c5b8a8d259175dd28449fc2652a0cbc87ddd9b72c40984b16287cd043e2fabf2"
+    },
+    {
+      "id": "H4-R11-C4-M20",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[sbox-source]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6"
+    },
+    {
+      "id": "H4-R11-C4-M23",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade2-initial2-probe2]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "87bc8e5e97e98beb3e277c91a400e6db4a6303064702508bca34be2593485e5e"
+    },
+    {
+      "id": "H4-R11-C4-M25",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade4-initial4-probe4]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "87bc8e5e97e98beb3e277c91a400e6db4a6303064702508bca34be2593485e5e"
+    },
+    {
+      "id": "H4-R11-C4-M26",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "dc50e48b54ac69b55a80d249ca2968df19387c1562fba6d3ab8a6df57a56712d"
+    },
+    {
+      "id": "H4-R11-C4-M26",
+      "selector": "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "definition_ast_sha256": "dc50e48b54ac69b55a80d249ca2968df19387c1562fba6d3ab8a6df57a56712d"
+    }
+  ],
+  "helper_sha256": "099338d49d6e94ef7bb1a3c9e75d9d12db948ccd2aebd3fb88b75cdb0098eaa3",
+  "restore_scope": "All57 original backups match frozen source hashes and all1257 inventories restored; pack did not opt into restored pytest rechecks. No claim that such rechecks ran. Baseline51 groups precede57 fresh mutant children (108 unique PIDs total).",
+  "host_launcher_exit_distinction": "Host/container completed exit0, no timeout/error; outer launcher exit3 truthfully indicates three strict-classifier INFRA semantic exception rows, not a failed container or source restore.",
+  "manual_review_limits": "Read exact57 original scoped payloads, actual named call traces/messages, frozen witness ASTs and source detachment validators. Intentional native provider AssertionErrors and numeric/code/identity refusals qualify; actual first failing statements constrain claims. Prior302 unmodified/unreviewed; no H4/V/Phase4 closure claimed."
 }

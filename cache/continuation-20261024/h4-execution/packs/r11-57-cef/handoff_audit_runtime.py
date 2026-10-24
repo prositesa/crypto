@@ -229,6 +229,101 @@ def audit():
         execution["passed"] += xml["cases"] - xml["failures"] - xml["errors"] - xml["skips"]
 
     output = {"status": "RAW_AUDIT_COMPLETE_MANUAL_CAUSAL_REVIEW_PENDING", "issues": [], "source_head": result["source_head"], "source_files": 1257, "bundle_sha256": result["bundle_sha256"], "catalogue_sha256": result["catalogue_sha256"], "source_manifest_sha256": sha(ARCHIVE / "manifest.json"), "source_archive_sha256": manifest["archive_sha256"], "launcher": launched, "eligible_attempted": 57, "distinct_case_ids": len(distinct), "execution_counts": dict(execution), "all57_byte_exact_original_payloads": True, "no_overlap_prior302_ids": True, "blocked_zero_credit": list(blocked), "original_equivalent_zero_credit": list(equivalent), "baselines": baselines, "fresh_pids": process_ids, "rows": rows, "summary": result["summary"], "restored_rechecks": restored_checks, "exact_native_pytest_fail_classifier_bundle_verified": True, "source_unchanged_and_fully_restored": True, "H4_credit": 0, "phase_acceptance": False, "acceptance_limits": "Only54 strict call-assertion candidates eligible after manual causal review; three actual call-phase semantic exceptions retain raw INFRA and zero credit pending row-specific policy review. No repeated302 or whole H4/Phase4 acceptance; no restored pytest rechecks were requested in this pack, exact byte/full inventory restoration is verified.", "raw_artifact_sha256": {p.name: sha(p) for p in sorted(RUN.iterdir()) if p.is_file()}, "reviewer_execution": "Read-only standard-library audit of retained artifacts; no project imports, test/mutant reruns, Docker or source/Git edits."}
+
+    import ast
+    refs_checked = []
+    for row in ready.values():
+        for ref in row["primary_causal_review"]["references"]:
+            path = ARCHIVE / "source" / ref["path"]
+            assert sha(path) == ref["file_sha256"] == inv[ref["path"]]
+            name = ref["selector"].split("::")[-1].split("[", 1)[0]
+            nodes = [n for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name]
+            assert len(nodes) == 1
+            assert hashlib.sha256(ast.dump(nodes[0], include_attributes=False).encode()).hexdigest() == ref["definition_ast_sha256"]
+            actual_assertions = [ast.unparse(n) for n in ast.walk(nodes[0]) if isinstance(n, ast.Assert)]
+            assert [ast.dump(ast.parse(value), include_attributes=False) for value in actual_assertions] == [ast.dump(ast.parse(value if isinstance(value, str) else value["source"]), include_attributes=False) for value in ref["assertions"]]
+            refs_checked.append({"id": row["id"], "selector": ref["selector"], "file_sha256": sha(path), "definition_ast_sha256": ref["definition_ast_sha256"]})
+    notes = {
+        "C2-M11": "Removing _ledger(stored) on the duplicate answer aliases the owned ledger. Native duplicate fill and prior equality succeed; mutation of the returned Fraction/binding is followed by _snapshot -> read -> _ledger, which raises InvalidCommit chained from ReservationInputError. Equality expression is never completed. This proves a semantic detachment failure, not an import/fixture failure; strict-driver zero credit retained.",
+        "C2-M12": "Tuple expression still calls _fact (validation executes), but returns caller's Dispatch event. Deliberate graph mutation changes the subsequent owned snapshot and the designated equality assertion fails. This is a valid alias-detachment mutation rather than malformed input/constructor failure.",
+        "C2-M13": "Terminal input bypasses _fact copying. Valid commit and initial snapshot succeed, then caller/answer graph mutation contaminates the internal binding. Next _snapshot fails in _ledger with InvalidCommit from mismatched prior dispatch; equality does not finish. Strict-driver zero credit retained.",
+        "C2-M14": "Returning transition.faults without _conflict copies lets the caller change the stored conflict graph; the contradictory-fact preservation equality assertion fails.",
+        "C2-M15": "CAS loser returns stale before stamp instead of the current winner root. Actual named stamp/root equality assertion fails.",
+        "C2-M16": "Removing revoke time validation permits True and -1 in the selected already-expired paths; both original named pytest.raises controls report DID NOT RAISE ReservationInputError.",
+        "C2-M17": "Dropping cash holds when retained units become zero violates both expired/revoked late-dispatch whole-hold assertions; actual expected native100USDT cash hold is missing.",
+        "C2-M18": "Unknown input bypasses _fact copying. Valid dispatch/unknown commit and initial snapshot succeed; graph mutation pollutes the internal binding. _snapshot -> _ledger raises InvalidCommit chained from prior-dispatch mismatch before equality. Strict-driver zero credit retained.",
+        "C2-M19": "Suppressing _raised faults removes the observed contradiction/late-dispatch faults. All three designated fault-tuple assertions fail; safe refusal/state facts are tested, not an unsafe approval claim.",
+        "C2-M20": "Testing expired_at_ns instead of actual EXPIRED phase wrongly revokes the late-fact/revoked commitment. All four named controls report DID NOT RAISE the intended ReservationInputError/InvalidCommit.",
+        "C2-M21": "Returning original conflict objects from _raised exposes the stored fault graph; contradictory-fact preservation equality assertion fails after caller mutation.",
+        "C3-M2": "Zeroing projected revision makes current-root fact revision (0,0) differ from actual ledger (1,0); both designated revision assertions fail.",
+        "C3-M3": "Dispatched-reservation projection ban is disabled; both native projection and owner derivation refusal controls report DID NOT RAISE ValueError/PaperGuardUnavailable.",
+        "C3-M4": "Using genesis timestamp for a later account read fails both owned corrected-clock/current-root time inequalities; direct fake-clock oracle shows a missing exactly2-second advance.",
+        "C3-M5": "Replacing certified corrected reading with raw clock now loses the supported usable-clock contract. Direct account positive returns None; expired-clock negative incorrectly returns AccountState. Actual named assertions fail on both routes.",
+        "C3-M6": "Discarding configured static rows from VirtualAccount.account changes the actual returned native AccountState; direct expected static-book equality fails.",
+        "C3-M7": "Truncating owner's immutable static configuration removes the expected held row; two named static-book fact/row assertions fail.",
+        "C3-M8": "Reusing activation timestamp rather than certified current guard time produces stale facts and admits invalidated-clock snapshot; current-root timestamp assertion and expected PaperGuardUnavailable both fail.",
+        "C3-M9": "Disabling available<0 funding check allows overspent static book; designated constructor control reports DID NOT RAISE TypeError/ValueError.",
+        "C3-M10": "Setting whole_cover=True changes static USD-M/COIN-M exposure accounting; both independent Fraction cash/exposure numerical assertions fail.",
+        "C3-M11": "Dropping static rows only during guard_snapshot projects zero held rows; native guard fact row-count assertion fails.",
+        "C3-M12": "Dropping static rows during _check_guard_model makes the existing resealed forged guard acceptable; selected negative reports DID NOT RAISE InvalidCommit. No constructor/import failure.",
+        "C3-M14": "Reporting original full capital as USD-M margin_balance after buying coin collateral fails both mixed-book and inverse-row native Fraction wallet assertions.",
+        "C3-M15": "Replacing predicted funding by last funding under-reserves BTCUSDT/ETHUSDT; native exact Fraction per-symbol reserve map assertion fails.",
+        "C3-M17": "Removing positive isolated-margin guard accepts zero/negative declarations; both named unsound-declaration controls report DID NOT RAISE TypeError/ValueError.",
+        "C3-M18": "Using entry_price as declared stop makes short and long PositionFact stop/reference values wrong; both actual Decimal assertions fail.",
+        "C3-M19": "Removing own-contract coin collateral validation accepts foreign COIN-M margin; designated negative reports DID NOT RAISE TypeError/ValueError.",
+        "C3-M20": "Bypassing genesis scalar validation allows forged LIVE and negative-capital genesis projections; both selected explicit refusal controls report DID NOT RAISE TypeError/ValueError.",
+        "C3-M21": "Discarding static book during activation preparation produces zero expected held rows; native static guard fact assertion fails.",
+        "C3-M23": "Dropping both copied canary and scope makes PAPER selection unavailable and omits SIMULATION refusal. Actual named positive note equality and negative DID NOT RAISE independently fail.",
+        "C3-M24": "Removing PAPER-only copied-canary rule admits SIMULATION/BACKTEST/LIVE sources; all four selected original refusals report DID NOT RAISE ValueError/PaperGuardUnavailable.",
+        "C3-M25": "Removing original SBOX_LAST declaration guard accepts a foreign canary source; named direct source refusal reports DID NOT RAISE PaperGuardUnavailable.",
+        "C3-M26": "Allowing a canary scope without copied canary admits invalid source/scope pairs; both direct and SIMULATION native controls report DID NOT RAISE PaperGuardUnavailable.",
+        "C3-M27": "Reading arbitrary clock.now_utc_ns rather than original corrected-bracket authority accepts unsupported clock; named refusal reports DID NOT RAISE PaperGuardUnavailable.",
+        "C3-M28": "Removing pre-genesis read refusal makes the -1ns read admissible; designated original time-boundary control reports DID NOT RAISE TypeError/ValueError.",
+        "C3-M29": "Keeping full USD capital while also buying COIN-M collateral double counts it; mixed/inverse exact native Fraction wallet assertions fail.",
+        "C3-M30": "Dropping all held rows from account projection fails native expected long and short position tuples.",
+        "C4-M01": "Suppressing guard fact age bound selects future/+1ns-stale LIVE and stale virtual facts. All three original freshness refusal assertions fail on returned facts rather than import errors.",
+        "C4-M02": "Suppressing ceiling hash binding admits mismatched LIVE/virtual facts; two named selected-facts refusal assertions fail.",
+        "C4-M03": "Routing LIVE through virtual selection calls a deliberately forbidden ceiling provider. Both actual native call-phase AssertionErrors are intended source-separation oracles; neither is an import/setup error.",
+        "C4-M04": "Skipping PAPER copied-safe-box canary read leaves facts_reads0 instead of1; named provider read-count assertion fails.",
+        "C4-M05": "Allowing SIMULATION to read live canary raises facts_reads from0 to1; named book-source read-count assertion fails.",
+        "C4-M07": "Ignoring over-ceiling working values returns RiskLimitSet instead of CLASS_VIOLATION for selected LIVE-risk/PAPER-daily cases; exact result-code assertions fail.",
+        "C4-M08": "Changing > to >= wrongly refuses equality to the ceiling. Both selected boundary-positive controls fail expected exact RiskLimitSet type assertion.",
+        "C4-M09": "Dropping pending daily/drawdown checks returns RiskLimitSet where CLASS_VIOLATION is required; both selected pending-limit assertions fail.",
+        "C4-M10": "Returning offline limits when required guard unavailable makes LIVE missing-ceiling and virtual unavailable-facts return RiskLimitSet instead of intended refusal codes; native result assertions fail.",
+        "C4-M11": "Returning None for selected-view entry cap loses exact7bps; named Decimal equality assertion fails.",
+        "C4-M12": "Removing current age validation admits a future/stale leverage bound; original named bound-is-unknown assertion fails.",
+        "C4-M14": "Removing exact copied-canary presence parity admits a virtual source falsely claiming SBOX canary; native no-selection assertion fails.",
+        "C4-M15": "Removing LIVE native leverage source loses the expected exact injected provider and valid LIVE approval; both named source-identity/positive-approval assertions fail. This is conservative loss of availability, not invented unsafe permission.",
+        "C4-M16": "Removing exact authority/ref validation accepts malformed injected registration; original named control reports DID NOT RAISE TypeError.",
+        "C4-M17": "One-way canary parity check admits a source that drops the copied safe-box canary; native exact facts/source/scope rejection assertion fails.",
+        "C4-M18": "Expanding PAPER source read to BACKTEST calls forbidden facts source and records facts_reads1 instead of0. Both intentional native source-boundary assertions fail.",
+        "C4-M20": "Dropping virtual origin source validation admits SBOX-labeled virtual facts; named no-selection assertion fails.",
+        "C4-M23": "Removing per-trade clamp makes a legitimate tighter ceiling produce CALC_FAILURE instead of RiskLimitSet; exact expected positive-result assertion fails before later numerical checks. No claim later checks executed.",
+        "C4-M25": "Removing probe<=initial clamp makes legitimate tighter probe policy produce CALC_FAILURE; exact expected RiskLimitSet assertion fails before later numerical checks. No claim of unsafe approval.",
+        "C4-M26": "Dropping canary cross-venue scope loses PAUSE/TRADE_AT_CAP facts; both selected exact scope-enum assertions fail.",
+    }
+    assert set(notes) == {row["id"].removeprefix("H4-R11-") for row in rows}
+    for row in rows:
+        row["independent_manual_cause"] = notes[row["id"].removeprefix("H4-R11-")]
+        row["independently_eligible_strict_kill"] = row["status"] == "KILLED_CANDIDATE"
+        row["raw_classification_unchanged"] = True
+        if row["status"] == "INFRA":
+            row["review_disposition"] = "SEMANTIC_EXCEPTION_REVIEW_ZERO_CREDIT"
+            row["intended_exception_qualified_name"] = "trader.risk.memory_store.InvalidCommit"
+            row["chained_cause_qualified_name"] = "trader_domain.risk_reservations.ReservationInputError"
+            row["semantic_trace"] = ["valid commit/duplicate read and prior snapshot", "deliberate caller/answer graph mutation", "test equality operand _snapshot(repo)", "MemoryRiskRepository.read", "_ledger original ReservationLedger validation", "_validate_item_events binding mismatch", "InvalidCommit('invalid original H1 ledger')"]
+            row["credit"] = 0
+    output["status"] = "CLOSED_INDEPENDENT_R11_57_RUNTIME_REVIEW_54_STRICT_3_SEMANTIC_EXCEPTION_HOLDS"
+    output["independently_eligible_strict_kills"] = 54
+    output["semantic_exception_zero_credit_ids"] = [row["id"] for row in rows if row["status"] == "INFRA"]
+    output["native_call_failure_types"] = dict(Counter(f["exception_type"] for row in rows for f in row["all_failures"]))
+    output["original_named_oracle_source_ast_refs_verified"] = refs_checked
+    output["helper_sha256"] = sha(Path(__file__))
+    output["restore_scope"] = "All57 original backups match frozen source hashes and all1257 inventories restored; pack did not opt into restored pytest rechecks. No claim that such rechecks ran. Baseline51 groups precede57 fresh mutant children (108 unique PIDs total)."
+    output["host_launcher_exit_distinction"] = "Host/container completed exit0, no timeout/error; outer launcher exit3 truthfully indicates three strict-classifier INFRA semantic exception rows, not a failed container or source restore."
+    output["H4_credit"] = "54 independently recommended strict kills; final ledger acceptance belongs to root. Three semantic exception rows remain zero credit."
+    output["manual_review_limits"] = "Read exact57 original scoped payloads, actual named call traces/messages, frozen witness ASTs and source detachment validators. Intentional native provider AssertionErrors and numeric/code/identity refusals qualify; actual first failing statements constrain claims. Prior302 unmodified/unreviewed; no H4/V/Phase4 closure claimed."
+
     OUT.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"path": str(OUT), "sha256": sha(OUT), "status": output["status"], "summary": output["summary"], "baseline_groups": len(baselines)}))
 

@@ -93,6 +93,7 @@ from trader_domain.risk_inputs import (
     PriceImpact,
     ReservationView,
     RiskInputs,
+    SettlementSourceView,
     SeriesCompleteness,
     SymbolQuality,
     TopSample,
@@ -130,6 +131,7 @@ from trader_domain.risk_ports import (
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_reservations import reservation_views
 from trader_domain.risk_state import RiskState, WorkingLimits
+from trader_domain.settlement import BasisState, SettlementLimits, basis_state
 from trader_domain.risk_stats import BarClock, CoinSeries, clusters
 from trader_domain.venue_liquidation import VenueMarginTerms
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
@@ -1050,6 +1052,15 @@ class AggregateFactsReader(Protocol):
         ...
 
 
+@runtime_checkable
+class SettlementReader(Protocol):
+    """KR12 original settlement facts; no refresh, account mutation or credential path."""
+
+    def settlement(self, book: RiskBook) -> SettlementSourceView | None:
+        """Original observed quote/history of this book, None when unavailable."""
+        ...
+
+
 _VENUE_PORTS: Final = (
     ("account", AccountReader),
     ("instruments", InstrumentSource),
@@ -1171,6 +1182,8 @@ class PolicyTerms:
     gate_policy: GatePolicy | None
     venue_terms: VenueMarginTerms | None = None
     canary_other_venues: CanaryOtherVenues | None = None
+    settlement_limits: SettlementLimits | None = None
+    settlement_total_loss_fraction: Decimal | None = None
 
     def __post_init__(self) -> None:
         if not (
@@ -1242,6 +1255,8 @@ class PolicyTerms:
             guard_origin=guard_origin,
             paper_fee_selection=paper_fee_selection,
             paper_fee_effective_at_utc_ns=paper_fee_effective_at_utc_ns,
+            settlement_limits=self.settlement_limits,
+            settlement_total_loss_fraction=self.settlement_total_loss_fraction,
         )
 
 
@@ -1278,6 +1293,8 @@ class _Read:
     quality: GlobalQuality | None = None
     outcomes: tuple[TradeOutcome, ...] = ()
     live_authorization: LiveAuthorization | None = None
+    settlement: SettlementSourceView | None = None
+    settlement_limits: SettlementLimits | None = None
 
 
 def _require(condition: bool, what: str) -> None:  # noqa: FBT001 - one checked condition
@@ -1312,6 +1329,14 @@ def _inputs(
     quality = read.quality
     if quality is None:
         quality = GlobalQuality(state=GlobalState.UNKNOWN, ntc_codes=(), as_of_utc_ns=now_utc_ns)
+    settlement = read.settlement if any(account.venue_id is VenueId.KRAKEN and any(pool.asset == "USD" for pool in account.pools) for account in accounts) else None
+    basis = None
+    if settlement is not None:
+        basis = BasisState.UNKNOWN
+        if settlement.history is not None and read.settlement_limits is not None:
+            history = settlement.history
+            _require(history.as_of_utc_ns <= now_utc_ns, "settlement history is from the future")
+            basis = basis_state(settlement.quote, now_utc_ns // 1_000_000, read.settlement_limits, history.held, history.since_ms).state
     return RiskInputs(
         book=book,
         now_utc_ns=now_utc_ns,
@@ -1329,6 +1354,9 @@ def _inputs(
         live_authorization=read.live_authorization,
         venue_activations=read.activations,
         coin_mappings=mappings,
+        settlement=None if settlement is None else settlement.quote,
+        basis=basis,
+        settlement_history=None if settlement is None else settlement.history,
     )
 
 
@@ -1407,6 +1435,7 @@ class RiskCollector:
         book_stage_a: Callable[[RiskBook], NativeStageA] | None = None,
         aggregate: AggregatePolicy | None = None,
         aggregate_facts: AggregateFactsReader | None = None,
+        settlement: SettlementReader | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
@@ -1430,6 +1459,7 @@ class RiskCollector:
             and (authorization is None or _serves(authorization, LiveAuthorizationSource))
             and _optional(aggregate, AggregatePolicy)
             and (aggregate_facts is None or _serves(aggregate_facts, AggregateFactsReader))
+            and (settlement is None or _serves(settlement, SettlementReader))
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1448,6 +1478,13 @@ class RiskCollector:
         self._book_stage_a = book_stage_a
         self._aggregate = aggregate
         self._aggregate_facts = aggregate_facts
+        self._settlement = settlement
+
+    def settlement_view(self, book: RiskBook) -> SettlementSourceView | None:
+        """Original FX view for KR12 notices even without a USD account; never an input grant."""
+        view = None if self._settlement is None else self._settlement.settlement(book)
+        _require(_optional(view, SettlementSourceView), "settlement source answered another type")
+        return None if view is None else SettlementSourceView.model_validate(view.model_dump())
 
     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> "PreviewPacket":
         """The packet of ``intent`` at the engine's stamp ``expected`` (engine.py:56)."""
@@ -1544,6 +1581,8 @@ class RiskCollector:
             paper_fee_effective_at_utc_ns=None if fees is None else fees[1],
             book_terms=_collected_book_terms(terms, stage_a),
         )
+        if not any(account.venue_id is VenueId.KRAKEN and any(pool.asset == "USD" for pool in account.pools) for account in accounts):
+            policy = replace(policy, settlement_limits=None, settlement_total_loss_fraction=None)
         mappings = () if stage_a is None else stage_a.mappings
         return PreviewPacket(
             intent=intent,
@@ -1772,6 +1811,7 @@ class RiskCollector:
         outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))
         source = self._authorization
         consent = source.live_authorization() if live and source is not None else None
+        settlement = self.settlement_view(book)
         _require(
             _optional(global_facts, OperatingFacts)
             and _optional(quality, GlobalQuality)
@@ -1779,6 +1819,7 @@ class RiskCollector:
             and all(type(item) is TradeOutcome for item in outcomes),
             "a global source answered another type",
         )
+        _require(_optional(settlement, SettlementSourceView), "settlement source answered another type")
         return _Read(
             venue_operating=operating,
             activations=activations,
@@ -1788,6 +1829,8 @@ class RiskCollector:
             fees=tuple(part[2] for part in parts if part[2] is not None),
             markets=tuple(part[3] for part in parts if part[3] is not None),
             funding=tuple(part[4] for part in parts if part[4] is not None),
+            settlement=settlement,
+            settlement_limits=self._terms.settlement_limits,
             operating=global_facts,
             quality=quality,
             outcomes=outcomes,

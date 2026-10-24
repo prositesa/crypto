@@ -167,6 +167,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / kr4_review / win-naji: B5 migration8 CLOSED.
+  ActualnativeLinuxx86_64/Python3.14.8 source7b2457351:8PASS/0fail/skip/deselect,1356pins unchanged,
+  raw16d9fe44400736695b0c06423820d477b9e967b832a4f5b1ffa290fb58e241e7; immutableP6-B5-SUBSET
+  ZIP5a99dadf34dd1bac46f812aa1ded9764ca7948ac47b28e6dc45f16fa453cbd7c. Independentpeer9d5aa0a11b206d247c50b95f74d186f384e670d20e1a368552a9a10eb5a8f7e0 clean.
+  OnlyCodex-o removed, literalrawprofile/subsetmirrorpins added; all19productiondefinitions
+  ASTexact, otherprovider/parser/prep/B6/SI8production/data retained. ROOT1existingFILEdigest
+  updated withno kind/grantchange. SI8actual149 retained, only1changedcomparison reverified in8;
+  no2327/145/97/70/128replay. Next claimedSI6Aserver/slots4 aftersuccesssync; no fullPhase6,
+  realattest/IMAGE/release/ledger/watcher/contextadapter acceptance invented.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: SAME PR13 SI6A server/slots4 CLAIM.
   ExistingSI8actual149 closed; B5source7b2457351 frozen and only8changednative session72180
   RUNNING. Exact4NEW agentpaths src/trader_safebox/attestd/{server.py,slots.py};
@@ -8418,7 +8428,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Decision-quality uplift (existing B2/B3/B6/B8/LE owners) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
 | Linux SAFE BOX foundation (existing SI3/SI7) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
 | Phase6 B6/SI6A protocol/profile preparation | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review; SAME PR13 | Purecomponent CLOSED: actualnative149PASS,1356pins unchanged/staticGREEN/independentpeerfbc0. Realserver/IMAGE/custody/attestation/release/fullPhase6 OPEN; B5migration separate. |
-| Phase6 B5 profile subset migration | win-naji; Codex01a16a93 ROOT / handoff_audit; SAME PR13 | Exact4paths CLAIMED; ROOT1MANIFEST row only; AMD6 no-output-file and literalmirrorpins. Source aftersync; no wholecohort replay. |
+| Phase6 B5 profile subset migration | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review; SAME PR13 | CLOSED boundedmigration: actualnative8PASS/1356pins exact/staticGREEN/peer9d5aa0; onlyCodex-o removal/literalmirrorpins. FullPhase6 remainsOPEN. |
 | Phase6 SI6A server and slots | win-naji; Codex01a16a93 ROOT / handoff_audit; SAME PR13 | Exact4newpaths CLAIMED; ROOTmanifest/exactsocketcontrols separate. Realpeer/admission/3host1provider leases; fakebackend notproductionauthority. Source aftersync; IMAGE/custody/attest/ledger remainOPEN. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |

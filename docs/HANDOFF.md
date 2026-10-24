@@ -138,6 +138,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex01a16a93 / win-naji: original full gate RED/source-unchanged:
+  KR5bf377 eachA/B32272PASS15FAIL3collect115skip;20newlegfindings. Known5pytest/6mypy debts are separate; new findings are not waived.
+  Reused EXISTING adf1c6eb6 two-row KR4 ping coverage patch byte-exact, not reimplemented.
+  test_defaults.py/test_properties.py now equal current canonical bytes; strict key/default/
+  range/runtime registration unchanged. Existing4PASS receipt is reused, no repeated config
+  tests. This closes missing decision/type rows and their downstream fixed-seed failures.
+  Shared native/hostscope repair belongs newer canonical PR4; do not copy isolated newer tests
+  into this older dependency graph. NEXT assemble published task source with PR4 in isolated
+  integration review copy, then one coherent whole gate. No whole rerun on obsolete source,
+  no main merge or acceptance claim. Saved native task tests/mutations remain bounded evidence.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: exact running acceptance checkpoint, DO NOT
   restart these processes or rerun already completed focused cohorts. Immutable R14 source
  0525a5d58c96d1daa97ba9b26aceec191d2fb4e8,1185files, ZIP72d53ae9014edda4975c058de6e6e17122c1926a37227cbaeef5a4d3f8d8aab1.

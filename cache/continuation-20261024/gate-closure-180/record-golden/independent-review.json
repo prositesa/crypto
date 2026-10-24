@@ -1,0 +1,59 @@
+{
+  "status": "CLOSED_INDEPENDENT_GOLDEN_V1_PRESERVATION_V2_TWO_COUNT_LEAVES_REVIEW_GREEN_NO_NEW_RUN",
+  "created_utc": "2026-10-24T03:34:38.685153+00:00",
+  "findings": [],
+  "pins": {
+    "tests/unit/risk/test_r10_record_golden.py": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8",
+    "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "tests/fixtures/risk/r10-approved-check-v2.json": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec"
+  },
+  "legacy_v1_byte_identical": true,
+  "v2_only_changed_JSON_leaves": [
+    {
+      "path": "/record_hash",
+      "old": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+      "new": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d"
+    },
+    {
+      "path": "/verdict/utilization/12/headroom_after",
+      "old": "5.999",
+      "new": "5"
+    },
+    {
+      "path": "/verdict/utilization/12/used",
+      "old": "0.001",
+      "new": "1"
+    }
+  ],
+  "independent_stdlib_body_hashes": "Bothliteralbodyhashesrecomputedandmatched; notruntimegeneratedexpectedfixtures.",
+  "all_original_assertions_preserved": {
+    "test_literal_golden_has_independently_pinned_file_and_record_body_hashes": "Original body/assertions exact after only FIXTURE/hash/size parameter substitutions; bothv1andv2areparameterized.",
+    "test_current_complete_approved_check_record_matches_every_literal_golden_byte": "Every original statement/assertion is an ordered AST subsequence; addedliteralcountlimit6/used1/headroom5beforeunchangedpolicy/derived/input/record/fullbyteassertions.",
+    "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict": "Original body/assertions exact after only FIXTURE/hash/size parameter substitutions; bothv1andv2areparameterized."
+  },
+  "actual_saved_execution": {
+    "passed": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source_origins": 69,
+    "origin_changes": [],
+    "production_files_unchanged": 316,
+    "JUnit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\windows-five\\results.xml"
+  },
+  "evidence_hashes_before": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\final-verification.json": "27ab7b2e33460f945d5bcd1fbb0818eabb25de33b8bdfc467948661a9bf94fca",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\windows-five\\result.json": "e1d3b61dfc11814073885521ea69f6e0a8d1320834d0d5453925b40a94713d08",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\windows-five\\results.xml": "0a61541de8dfd5f0f7439ef40a2366ff945770fb3c682c103103325ffac02043",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\production-free.patch": "debce1020e6cf8af6e0a96fa9bd401c87f2a03189304704889eb183eeb62e8f1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\production-final-pins.json": "cb36ff35fd568088c585753389ea3291a176fb22ff0a9192b1db9933844e4908"
+  },
+  "evidence_hashes_after": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\final-verification.json": "27ab7b2e33460f945d5bcd1fbb0818eabb25de33b8bdfc467948661a9bf94fca",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\windows-five\\result.json": "e1d3b61dfc11814073885521ea69f6e0a8d1320834d0d5453925b40a94713d08",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\windows-five\\results.xml": "0a61541de8dfd5f0f7439ef40a2366ff945770fb3c682c103103325ffac02043",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\production-free.patch": "debce1020e6cf8af6e0a96fa9bd401c87f2a03189304704889eb183eeb62e8f1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\record-golden\\production-final-pins.json": "cb36ff35fd568088c585753389ea3291a176fb22ff0a9192b1db9933844e4908"
+  },
+  "scope": "OfflineAST/JSON/JUnit/hashreadsofactualWTandretainedreceipts only; no product/test imports, tests, mutations, native/fullgate reruns, tracked edits or originalreceipt rewrites. NativeLinuxjointselection remainsrootpending."
+}

@@ -1,0 +1,89 @@
+{
+  "status": "SOURCE_FROZEN_WINDOWS_VENUE74_GREEN_STATIC2_GREEN_NATIVE_CTL_PENDING",
+  "claim_integration_head": "5398aa46b",
+  "root_synchronization": "Parent confirmed exit0/up0/down0/conflicts0 before source edits",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
+  "owned_source_sha256": {
+    "tests/architecture/test_venue_static.py": "6442f2d579fa8c01e9a373303c3872e0f0ea0009e35092fc8ab703235b427e91",
+    "tests/unit/ctl/test_market_scope.py": "319edeb6b1a7305268bc2b2f4f86cc8683f50cd7e43dae7617069b51e9c7f00e"
+  },
+  "financial_and_grant_source_unchanged_sha256": {
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "src/trader/adapters/okx/settings.py": "97f3603925db24750fca5ab14cdad0248826d5db6d262d6593efe215a5a9af23",
+    "tests/architecture/rules/scope_mv.py": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d"
+  },
+  "baseline": {
+    "reuse": "Actual full1803unique failures \u00d7two legs from retained-failures.json; exact same test source before edits, helper financial AST unchanged180 to currentb909",
+    "new_identical_baseline_run": false
+  },
+  "windows_venue": {
+    "result": "PASS",
+    "distinct_collected": 74,
+    "xml_cases": 74,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_typed_controls": 20,
+    "affected_existing_scanner_controls": 54,
+    "module_origins": 21,
+    "wrong_origins": 0,
+    "source_pins_unchanged": true,
+    "raw_log": "venue.log",
+    "raw_xml": "venue.xml",
+    "exact_nodes": "venue-collected-nodeids.json"
+  },
+  "windows_ctl_scope": {
+    "result": "INFRA_COLLECTION_UNAVAILABLE_FCNTL",
+    "actual_functional_cases": 0,
+    "exit_code": 4,
+    "preserved_log": "initial-checks/pytest.log",
+    "no_shadow_or_stub_execution": true,
+    "native_Linux_REQUIRED": true
+  },
+  "scoped_tools": {
+    "ruff": "PASS",
+    "format": "PASS",
+    "strict_mypy": "PASS checked2 source files",
+    "raw": "static-result.json",
+    "initial_failed_checks_preserved": "initial-checks plus initial-tool-checks-summary.json"
+  },
+  "scope": {
+    "production_edits": 0,
+    "grant_edits": 0,
+    "ordinary15_guarded_sites_AST_unchanged": true,
+    "original_VIOLATING_and_CLEAN_cases_AST_unchanged": true,
+    "original_Bybit_negative_controls_AST_unchanged": true,
+    "Phase3_original_table_test_AST_unchanged": true,
+    "Binance2hosts_and_exact_location_counts_retained": true,
+    "exact_existing_OKX_origin_occurrence_checked": true
+  },
+  "linux_required": {
+    "selectors": "linux-required-selectors.json",
+    "windows_passes_not_native_acceptance": true,
+    "expected_group_counts": {
+      "venue": 74,
+      "ctl": 23
+    },
+    "expected_unique_total": 97,
+    "ctl_new_negative_cases": 12,
+    "ctl_prior_Bybit_negative_cases": 9,
+    "ctl_original_failed_cases": 2,
+    "native_test_claim": "PENDING; root commits/archives and runs actual source selectors, de-duplicated with its failure122+golden union"
+  },
+  "artifacts_sha256": {
+    "production-free.patch": "0a3fc849639ec398376bc5437e51824aa79c57edf167d41f03f135469e325dbb",
+    "AST-scope-proof.json": "7933bcc14f1bfda186588c22620ac0503afd2cfdd24e382af8b024e65985478c",
+    "linux-required-selectors.json": "b311a8d94fab1b34717b95d8e6994c31002a84b1d8efdc2347a696b703d52bd8",
+    "venue.xml": "546dad9ef7dada5b3e64a3a1fc53bcfb0d6605c31a57391eac71b899709600c0",
+    "venue-collected-nodeids.json": "be134d4734fe896b3698483cc9f3a1719b34fcda737d19f537ab20e85c8b3625",
+    "venue-module-origins.json": "5f5109eb082d05d798264bc458a9461b6bbd87e52b83fd192ecc9895bbc1a065",
+    "static-result.json": "2b682a2996cd7eccafb5152ec4c8fe04bebe7cbeddbb1adff4c6b136c598822f",
+    "retained-failures.json": "ddb54cb777aad1704baf04011a00c7e2287cee1d9242ef447869c2d93c857f57"
+  },
+  "H4": {
+    "mutant_execution": 0,
+    "own24_pack_preserved": true,
+    "OWN08": "BLOCKED"
+  },
+  "next_step": "Independent read-only review; parent sole commit/archive and native Linux required selectors. No further owned source edits until actionable review finding."
+}

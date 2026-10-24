@@ -34,7 +34,12 @@ commit. History stays in git; this file says only what is true now.
   overflow/invalid managed entries, and makes no latest/antirollback guarantee. Fixed
   uncertain/committed-cleanup errors preserve publication facts without return-ABI change.
   ROOT now CLAIMS pyproject display-name/guidance-only correction; all contract semantics
-  unchanged. CLI/process_guard/contracts/scope source needs separate exact claims.
+  unchanged. ROOT additionally CLAIMS13 existing platform-reference documents plus the
+  matching tests/architecture/rules/contracts.py display-name fixture only. Audit shows
+  docs/README.md exists in the actual task tree and still states Windows/noVPS; old
+  provider/execution/recovery references also need correction. Dated research and old
+  answers remain historical, not Linux evidence or a new product rule. CLI/process_guard/
+  functional contracts/scope source still needs separate exact claims.
 - **Phase4 CLOSED/published/mergedPR9 bcdf167c2.** Source97e nativepair/40x10k/H4/ARMqualified/
   finalreviews/literalphaseAPIpassed retained. Actual publicCHECK remainsREJECTED/report,
   noLIVEauthority. No oldquicklist/proof replay.
@@ -54,7 +59,7 @@ commit. History stays in git; this file says only what is true now.
   merge updates this onecurrentNow+row+summary SAMEcommit wsource/evidence/owner/blocker/NEXT.
   Existing sharedClaude memory only, latestmemory7fa1ca8e; originalCRYPTO owns cache/sync.
   Userdefers accounts/subscriptionsactivation untilend. Refused7697cachedeletions preserved.
-- **NEXT:** sync the new4+1 claims before source release. MVcorrects3secondarydocs and KR4
+- **NEXT:** sync the new exact reference claims before source release. MVcorrects3secondarydocs and KR4
   implements12recoveredformat/key paths; ROOTreviews and publishes corrected documents,
   then coordinates actualFileVault/CLI and meaningful changed-code Linux/ARM evidence.
   No runtime migration completion claim before all applicable acceptance passes.
@@ -63,6 +68,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Linux platform reference reconciliation | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED exact13 existing docs plus contracts.py matching display-name fixture, listed reference-claims/receipt.json. After successfulsync: correct current Windows/noVPS/laptop continuity/provider-kill claims, label original research/answers historical; retain financial/security decisions and all contract semantics. MV owns separate3docs; no source overlap. |
 | Linux L6 public transaction owner (A3) | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/linux-runtime-reconciliation | CLAIMED exact4 filevault.py/errors.py/test_file_vault_io.py/test_vault_states.py; proposalb609e238, source AFTER successfulsync. Reuse retained authenticated-reader/privateatomic kernels, real5s flock owner, CRUD/init/rotation/prev+10backups/restore. Approved currentNow operational semantics; no fullL6/L7/ARM credit. |
 | Linux runtime import-contract guidance | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED pyproject.toml only, exact legacy Windows display-name/guidance correction aftersuccessfulsync. IDs/types/source/forbidden modules/options unchanged; legacy module bans remain. No CRED grant or import-contract weakening. |
 | Linux L6 CORE format/key reuse (A3) | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | CLAIMED exact12NEW paths listed currentNow/format-and-secondary-claims receipt: vaultkey.py/fileformat.py+9format/keytests+publicsyntheticKAT. Source AFTER successfulsync. Reuse existingSI3purekernels/oneCREDimport/sharedKAT, preserve5sbudget/noenv/fdsecurity. Candidate1429 is NOTCOREacceptance. |

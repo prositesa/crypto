@@ -161,6 +161,13 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: narrow E0 plan dependency claim.
+  ROOT owns src/trader/adapters/paper/__init__.py DOCSTRING ONLY on existing E0 branch;
+  apply P5 PLAN C07: PaperVenue v1 Phase5/internal validation, Phase13 calibrated realism,
+  remove void SHADOW wording. No class, imports, grant or runtime behavior. kr4_review keeps
+  its nine guardrail paths; no concurrent edit. Preserve original six-line preimage in Git.
+  This reownership is an explicit plan change, not a new completed product or E0 acceptance.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: RESUME existing Phase5 E0 by latest direct user request.
   SAME codex/p5-e0-guardrails/.claude/worktrees/codex-p5-e0-guardrails from committedeb2501614;
   originaltwofiles pinnedb358d0bd/a818e330 and recoveryZIP saved; no new worktree or memory.

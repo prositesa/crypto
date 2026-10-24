@@ -161,6 +161,40 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: ALL468 R11 ORIGINAL SOURCE DECISIONS FROZEN; EXECUTION CONTINUES.
+  Disjoint v5a100=89READY/11held (67bbdb2e/db07a8db), v5b101=91READY/10held
+  (5bb83499/e1689e94). Together with prior overlays:402 source-eligible+2acceptedC3+64held,
+  plus41historical metadata. These are source categories, not native kill counts.
+  Root manually qualifies ONLY three already-recorded C2 detachment regressions by exact
+  valid original fixture/target/named call/InvalidCommit and chained ReservationInputError
+  contracts, independent rawc399c1ac. No rerun/test rewrite/driver exception-rule widening.
+  RawINFRA and actual_assertion=false preserved; equality operand raises, not a completed
+  assertion. Root approvalfa086bcc; first359c603dfca=356strict+3bounded semantic call kills.
+  Recovered original338/339 named portfolio oracles from actual old failure logs and exact
+  unchanged test module8548d6d3; two metadata proposals now terminal R11-HOLDS-READY EXIT0,
+  2causal candidates+restored green checks, independent actual-cause review pending.
+  Third340 mapping resolved but remains semantic hold.64static holds reduce to62 after two
+  mapping approvals; these three C2 runtime qualifications are separate, not subtracted twice.
+  Cache-only scratch driver fixed with EXACT ONE mkdir line, all classifier/resource/origin/
+  restore policy unchanged. Native harmless comment validation EXIT0:38pristine+38harmless+
+  38restored PASS, SURVIVED1expected,0H4credit; independent17336ae7 CLOSED.
+  R0-R8-169 old run TERMINAL baselineINFRA:33GREEN groups/306case executions,1failed38node
+  group(22PASS+16tmp_path setup errors),105not-started;0mutants. R11-165 is also TERMINAL
+  baselineINFRA:107GREEN/472case executions,1failed2nodegroup(1PASS+1tmp_path setup error),
+  19not-started;0mutants. Private/source fully restored. R11 wrapper host exit UNKNOWN,
+  host-result absent; never invent it. Peer65ea69eb +root baseline-only attestation5f0563ef
+  pin exact restored source/native evidence; only reuse valid GREEN groups, no whole-runGREEN.
+  handoff_audit authors bounded v3 baseline reuse for33+107 GREEN groups; independent review
+  and causal validation before release. Old failed raw evidence remains untouched.
+  New R11-V5-170-CEF PID50500/exec87510 launched from frozen8da0e25c after assembly peer4517667f:
+  180READY originals ->170payload trials/10aliases,166new relative to global planned pack
+  universe+4additional original named witnesses for same faults. Only one of those4 has an
+  actual prior R9 kill; other3 older-pack witnesses remain unexecuted and pending. No duplicate
+  credit or completed witness replay. Read terminal receipt before any relaunch.
+  NEXT finish ongoing new170, reuse repaired baselines to execute unexecuted169/165, close
+  actual cause reviews and remaining explicit semantic/mapping/composite obligations; then
+  H4gate and finalVtwice/ARM/thorough/scope/exit handoffs. Phase4 NOT COMPLETE. P5 preserved/deferred.
+
 - 2026-10-24, Codex01a16a93 / win-naji: PHASE4 RESUMED; LIVE SYNC LOCK RESOLVED SAFELY.
   Startup normal sync could not inspect the watcher from the sandbox. Native tasklist proved
   PID39240/pythonw alive; no lock was broken. Normal escalated sync completed:up27/down0,
@@ -6993,7 +7027,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | 356 exact bounded kills CLOSED; R0-R8 all169 unexecuted after scratch-parent baseline INFRA, harness repair/reuse claimed. R11-165 existing run retained; v5a/v5b disjoint remaining source reviews. H4gate/V open. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first359 CLOSED bounded causal proofs; all468 R11 source decisions frozen. Scratch-only validation CLOSED114PASS0credit. New170 launched50500; old169/165 zero mutants after baselineINFRA,140GREEN groups reuse repair in review. Two recovered originals native2candidates pending peer. FullH4/V OPEN. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation PR10 | Published5ad6572;117Windows+117Linux same117unique cases,static5PASS,1causalmutantkill,independentreviewsCLOSED,5Gitfixturesbyteexact. FullKR6/runtime/dependencies/ARM pending; no duplicatefullgate. |

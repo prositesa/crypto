@@ -1,0 +1,13 @@
+--- original/risk_verify.py
++++ mutant/risk_verify.py
+@@ -426,10 +426,6 @@
+                 _require(self._fresh(depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns))
+                 # A measured sample only: the lab's proxy never decides on PAPER or LIVE (hand-off
+                 # H-5), for a held symbol as for the candidate (hardening H3).
+-                _require(
+-                    market.liquidity.source.value != "LIQUIDITY_PROXY"
+-                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
+-                )
+                 _require(
+                     depth.symbol == key.symbol
+                     and _f(depth.best_bid) > 0

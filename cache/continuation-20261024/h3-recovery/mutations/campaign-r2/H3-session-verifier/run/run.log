@@ -1,0 +1,72 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True] _
+
+underlying = <UnderlyingKind.EQUITY: 'EQUITY'>, gated = True
+
+    @pytest.mark.parametrize(
+        ("underlying", "gated"),
+        [
+            (UnderlyingKind.EQUITY, True),
+            (UnderlyingKind.COMMODITY, True),
+            (UnderlyingKind.UNKNOWN, True),
+            (UnderlyingKind.INDEX, False),
+            (UnderlyingKind.COIN, False),
+        ],
+    )
+    def test_a_scheduled_underlying_is_session_gated_whatever_its_family_says(
+        underlying: UnderlyingKind, *, gated: bool
+    ) -> None:
+        """The trading schedule belongs to the UNDERLYING (the collector reads it by the
+        underlying's session group). A spec labelled a crypto perpetual whose underlying is an
+        equity or a commodity (a corrupted or inconsistent listing row), or whose underlying is not
+        known, has an unknown session when no schedule is known: NTC... SESSION_CLOSED in L0 and in
+        the verifier, never an entry sized as an around-the-clock coin. With an open schedule of its
+        own group through the cutoff it is approved; a coin or an index has no schedule to wait for.
+    
+        Before the H3 fix both L0 and the verifier keyed the session gate on the family label alone
+        and APPROVED the equity and commodity cases with no schedule known."""
+        case, answer = _baseline()
+        attacked = _with_spec(case, BTC.key, underlying_type=underlying)
+        if not gated:
+            _approved(attacked)
+            return
+        raw = evaluate_gates(attacked[0], attacked[1], attacked[2], attacked[3], attacked[5])
+        assert RiskCode.SESSION_CLOSED in raw.codes
+>       _refused_twice(case, answer, attacked, RiskCode.SESSION_CLOSED)
+
+tests\unit\risk\test_hardening_gates.py:840: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None, codes = (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -> GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+        assert refused.approval is None
+        assert refused.protection_approval is None
+        assert set(codes) <= set(refused.verdict.reason_codes), refused.verdict.reason_codes
+        resealed = _resealed(answer, attacked, aggregate)
+>       assert not verify_approval(*attacked, resealed, aggregate=aggregate)
+E       AssertionError: assert not True
+E        +  where True = verify_approval(*(TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='8f5ad223d0a6b3c1945bcdc7326815edb02846a9c982ecd43068d9f64ca1d377'), protection_approval=None), aggregate=None)
+
+tests\unit\risk\test_hardening_gates.py:272: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True]
+1 failed in 2.16s

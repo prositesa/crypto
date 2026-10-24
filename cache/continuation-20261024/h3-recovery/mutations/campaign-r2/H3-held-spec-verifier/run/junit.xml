@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.178" timestamp="2026-10-24T05:51:04.738038+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_stale_or_future_spec_refuses[aged-held]" time="0.045"><failure message="AssertionError: assert not True&#10; +  where True = verify_approval(*(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='5a4cd96a82c1c2c8d4c41284bccfaceff510ee7f0c880b52511a5bca860b40e4'), protection_approval=None), aggregate=None)">subject = 'held', flaw = 'aged'
+
+    @pytest.mark.parametrize("subject", SUBJECT_IDS)
+    @pytest.mark.parametrize("flaw", ["at-limit", "aged", "future"])
+    def test_a_stale_or_future_spec_refuses(subject: str, flaw: str) -&gt; None:
+        """The instrument facts (the exchange's listing row) of the candidate AND of a held symbol
+        (its contract facts value the held exposure the caps are judged on) older than the
+        instrument age by one nanosecond, or read after the evaluation moment, are a stale spec:
+        CALC_FAILURE in L0 and refused by the verifier. Exactly at the age the spec is fresh."""
+        case, answer = _baseline()
+        settings = case[5].gate_policy
+        assert settings is not None
+        now = case[1].now_utc_ns
+        moment = {
+            "at-limit": now - settings.instrument_max_age_ns,
+            "aged": now - settings.instrument_max_age_ns - 1,
+            "future": now + 1,
+        }[flaw]
+        attacked = _with_spec(case, SUBJECTS[subject], as_of_utc_ns=moment)
+        if flaw == "at-limit":
+            _approved(attacked)
+            return
+        # The evaluator checks its own raw gate even though evaluate also verifies its answer.
+        raw = evaluate_gates(attacked[0], attacked[1], attacked[2], attacked[3], attacked[5])
+        assert RiskCode.CALC_FAILURE in raw.codes
+&gt;       _refused_twice(case, answer, attacked, RiskCode.CALC_FAILURE)
+
+tests\unit\risk\test_hardening_gates.py:633: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+attacked = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None, codes = (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+
+    def _refused_twice(
+        case: FamilyCase,
+        answer: GateAnswer,
+        attacked: FamilyCase,
+        *codes: RiskCode,
+        aggregate: AggregateContext | None = None,
+    ) -&gt; GateAnswer:
+        """NO_TRADE in L0 (REJECTED, no payload, ``codes`` among its reasons) and in the verifier
+        (``answer``, the approval of the healthy ``case``, re-sealed onto the attacked facts is
+        refused)."""
+        assert answer.verdict.inputs_hash == canonical_sha256(case[1].model_dump())
+        assert answer.approval is not None
+        refused = decide(*attacked, aggregate=aggregate)
+        assert refused.verdict.effect is IntentEffect.RISK_INCREASING
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+        assert refused.approval is None
+        assert refused.protection_approval is None
+        assert set(codes) &lt;= set(refused.verdict.reason_codes), refused.verdict.reason_codes
+        resealed = _resealed(answer, attacked, aggregate)
+&gt;       assert not verify_approval(*attacked, resealed, aggregate=aggregate)
+E       AssertionError: assert not True
+E        +  where True = verify_approval(*(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='5a4cd96a82c1c2c8d4c41284bccfaceff510ee7f0c880b52511a5bca860b40e4'), protection_approval=None), aggregate=None)
+
+tests\unit\risk\test_hardening_gates.py:272: AssertionError</failure></testcase></testsuite></testsuites>

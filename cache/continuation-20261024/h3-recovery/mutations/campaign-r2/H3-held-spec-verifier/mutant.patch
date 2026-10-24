@@ -1,0 +1,11 @@
+--- original/risk_verify.py
++++ mutant/risk_verify.py
+@@ -408,8 +408,6 @@
+             self._mapping(key)
+             # A held symbol's contract facts value its exposure: its spec is as stale-sensitive
+             # as the candidate's (hardening H3).
+-            spec = _known(self.inputs.instrument(key))
+-            _require(self._fresh(spec.as_of_utc_ns, self.gates.instrument_max_age_ns))
+             market = _known(self.inputs.market(key))
+             quality = market.quality
+             _require(quality.key == key and self._fresh(quality.as_of_utc_ns, maximum))

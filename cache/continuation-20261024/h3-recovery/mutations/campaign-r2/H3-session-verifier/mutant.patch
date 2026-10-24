@@ -1,0 +1,14 @@
+--- original/risk_verify.py
++++ mutant/risk_verify.py
+@@ -512,10 +512,7 @@
+         # D-17: the schedule belongs to the underlying. Only a crypto coin or index trades
+         # around the clock; any other underlying waits for its session whatever the family
+         # label says (hardening H3).
+-        if spec.family is ContractFamily.TRADIFI_PERPETUAL or spec.underlying_type not in {
+-            UnderlyingKind.COIN,
+-            UnderlyingKind.INDEX,
+-        }:
++        if spec.family is ContractFamily.TRADIFI_PERPETUAL:
+             self._session(spec, market)
+         if self.gates.integrity_enabled and self.intent.action is not IntentAction.MOVE_PROTECTION:
+             integrity = _known(market.integrity)

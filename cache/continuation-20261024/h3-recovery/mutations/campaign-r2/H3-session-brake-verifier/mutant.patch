@@ -1,0 +1,15 @@
+--- original/risk_verify.py
++++ mutant/risk_verify.py
+@@ -1249,11 +1249,7 @@
+                 _f(self.policy.guard.registered_authorities[intent.authority_ref].size_factor)
+             )
+         market = self.markets[self.spec.key]
+-        scheduled = (
+-            self.spec.family is ContractFamily.TRADIFI_PERPETUAL
+-            or self.spec.underlying_type not in {UnderlyingKind.COIN, UnderlyingKind.INDEX}
+-        )
+-        if scheduled and market.sessions is not None:
++        if self.spec.family is ContractFamily.TRADIFI_PERPETUAL and market.sessions is not None:
+             now_ms = self.inputs.now_utc_ns // 1_000_000
+             transitions = {
+                 before.end_ms

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.121" timestamp="2026-10-24T05:51:19.322542+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_keeps_the_session_risk_brake[after-transition-inside-EQUITY]" time="0.027"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}&#10; +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict">underlying = &lt;UnderlyingKind.EQUITY: 'EQUITY'&gt;, offset_ms = -1, direction = -1
+
+    @pytest.mark.parametrize("underlying", [UnderlyingKind.EQUITY, UnderlyingKind.COMMODITY])
+    @pytest.mark.parametrize("offset_ms", [-1, 0, 1], ids=["inside", "at-window", "outside"])
+    @pytest.mark.parametrize("direction", [-1, 1], ids=["after-transition", "before-transition"])
+    def test_a_scheduled_underlying_keeps_the_session_risk_brake(
+        underlying: UnderlyingKind, offset_ms: int, direction: int
+    ) -&gt; None:
+        """D-17 halves risk within 3600 s of a session transition, including the boundary.
+    
+        A 100 USD request at price 100 has one unit of quantity and a stop at 99: one USD of
+        loss on 10,000 USD equity. The native listing is deliberately mislabeled CRYPTO, so only
+        the actual scheduled underlying can select the brake. Both adjacent sessions are open.
+        """
+        case = _with_spec(family_case(BTC, price=D(100)), BTC.key, underlying_type=underlying)
+        spec = case[1].instrument(BTC.key)
+        assert spec is not None
+        now_ms = case[1].now_utc_ns // 1_000_000
+        transition = now_ms + direction * (3_600_000 + offset_ms)
+        sessions = (
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.REGULAR,
+                start_ms=now_ms - 86_400_000,
+                end_ms=transition,
+            ),
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.AFTER_MARKET,
+                start_ms=transition,
+                end_ms=now_ms + 86_400_000,
+            ),
+        )
+        case = _with_market(
+            case,
+            BTC.key,
+            lambda market: market.model_copy(
+                update={"sessions": sessions, "sessions_as_of_utc_ns": case[1].now_utc_ns}
+            ),
+        )
+&gt;       answer = _approved(case)
+                 ^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_hardening_gates.py:900: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+aggregate = None
+
+    def _approved(case: FamilyCase, aggregate: AggregateContext | None = None) -&gt; GateAnswer:
+        """``case`` is approved by L0 and its approval holds in the independent verifier."""
+        answer = decide(*case, aggregate=aggregate)
+&gt;       assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}
+E        +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests\unit\risk\test_hardening_gates.py:170: AssertionError</failure></testcase></testsuite></testsuites>

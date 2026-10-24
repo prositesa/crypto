@@ -1,0 +1,11 @@
+--- original/risk_evaluate.py
++++ mutant/risk_evaluate.py
+@@ -1513,7 +1513,7 @@
+ 
+     def sessions(self) -> None:
+         spec, market = self.spec, self.market
+-        if spec is None or not _scheduled(spec):
++        if spec is None or spec.family is not ContractFamily.TRADIFI_PERPETUAL:
+             return
+         if (
+             market is None

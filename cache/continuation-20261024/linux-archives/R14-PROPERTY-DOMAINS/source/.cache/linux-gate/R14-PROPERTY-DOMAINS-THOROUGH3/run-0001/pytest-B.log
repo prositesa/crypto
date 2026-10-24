@@ -1,0 +1,106 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate
+Timeout (0:02:00)!
+Thread 0x000079db795af380 [python] (most recent call first):
+  File "/work/src/trader_domain/risk_evaluate.py", line 3383 in _fences
+  File "/work/src/trader_domain/risk_evaluate.py", line 3590 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3563 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 3955 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1153 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 959 in evaluate
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 211 in test_tightening_a_downward_multiplier_never_enlarges_quantity
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 199 in test_tightening_a_downward_multiplier_never_enlarges_quantity
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 552 in cached_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1510 in generate_mutations_from
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1370 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 199 in test_tightening_a_downward_multiplier_never_enlarges_quantity
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000079db795af380 [python] (most recent call first):
+  <invalid frame>
+..                                                                      [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity:
+
+  - during generate phase (338.44 seconds):
+    - Typical runtimes: ~ 29-39 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 100.00%, positive before
+      * 52.38%, quantity decreases
+      * 47.62%, quantity unchanged
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles:
+
+  - during generate phase (181.65 seconds):
+    - Typical runtimes: ~ 15-20 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 75.61%, minimum leverage 2
+      * 18.29%, minimum leverage 1
+      * 6.10%, minimum leverage 3
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate:
+
+  - during generate phase (102.47 seconds):
+    - Typical runtimes: ~ 6-20 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 78.68%, gate closed
+      * 21.32%, gate open
+
+  - Stopped because settings.max_examples=10000
+
+
+3 passed in 623.74s (0:10:23)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T02:40:37.319931+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 162148, "steps": {"snapshot": {"exit": 0, "seconds": 13.5, "tail": "{\"files\": 1255, \"directories\": 132, \"skipped\": 0}", "files": 1255, "directories": 132, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 625.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}}}}}

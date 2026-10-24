@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.095" timestamp="2026-10-24T05:51:11.987676+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True]" time="0.036"><failure message="AssertionError: assert &lt;RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'&gt; in ()&#10; +  where &lt;RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'&gt; = RiskCode.SESSION_CLOSED&#10; +  and   () = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes">underlying = &lt;UnderlyingKind.EQUITY: 'EQUITY'&gt;, gated = True
+
+    @pytest.mark.parametrize(
+        ("underlying", "gated"),
+        [
+            (UnderlyingKind.EQUITY, True),
+            (UnderlyingKind.COMMODITY, True),
+            (UnderlyingKind.UNKNOWN, True),
+            (UnderlyingKind.INDEX, False),
+            (UnderlyingKind.COIN, False),
+        ],
+    )
+    def test_a_scheduled_underlying_is_session_gated_whatever_its_family_says(
+        underlying: UnderlyingKind, *, gated: bool
+    ) -&gt; None:
+        """The trading schedule belongs to the UNDERLYING (the collector reads it by the
+        underlying's session group). A spec labelled a crypto perpetual whose underlying is an
+        equity or a commodity (a corrupted or inconsistent listing row), or whose underlying is not
+        known, has an unknown session when no schedule is known: NTC... SESSION_CLOSED in L0 and in
+        the verifier, never an entry sized as an around-the-clock coin. With an open schedule of its
+        own group through the cutoff it is approved; a coin or an index has no schedule to wait for.
+    
+        Before the H3 fix both L0 and the verifier keyed the session gate on the family label alone
+        and APPROVED the equity and commodity cases with no schedule known."""
+        case, answer = _baseline()
+        attacked = _with_spec(case, BTC.key, underlying_type=underlying)
+        if not gated:
+            _approved(attacked)
+            return
+        raw = evaluate_gates(attacked[0], attacked[1], attacked[2], attacked[3], attacked[5])
+&gt;       assert RiskCode.SESSION_CLOSED in raw.codes
+E       AssertionError: assert &lt;RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'&gt; in ()
+E        +  where &lt;RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'&gt; = RiskCode.SESSION_CLOSED
+E        +  and   () = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes
+
+tests\unit\risk\test_hardening_gates.py:839: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,43 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True] _
+
+underlying = <UnderlyingKind.EQUITY: 'EQUITY'>, gated = True
+
+    @pytest.mark.parametrize(
+        ("underlying", "gated"),
+        [
+            (UnderlyingKind.EQUITY, True),
+            (UnderlyingKind.COMMODITY, True),
+            (UnderlyingKind.UNKNOWN, True),
+            (UnderlyingKind.INDEX, False),
+            (UnderlyingKind.COIN, False),
+        ],
+    )
+    def test_a_scheduled_underlying_is_session_gated_whatever_its_family_says(
+        underlying: UnderlyingKind, *, gated: bool
+    ) -> None:
+        """The trading schedule belongs to the UNDERLYING (the collector reads it by the
+        underlying's session group). A spec labelled a crypto perpetual whose underlying is an
+        equity or a commodity (a corrupted or inconsistent listing row), or whose underlying is not
+        known, has an unknown session when no schedule is known: NTC... SESSION_CLOSED in L0 and in
+        the verifier, never an entry sized as an around-the-clock coin. With an open schedule of its
+        own group through the cutoff it is approved; a coin or an index has no schedule to wait for.
+    
+        Before the H3 fix both L0 and the verifier keyed the session gate on the family label alone
+        and APPROVED the equity and commodity cases with no schedule known."""
+        case, answer = _baseline()
+        attacked = _with_spec(case, BTC.key, underlying_type=underlying)
+        if not gated:
+            _approved(attacked)
+            return
+        raw = evaluate_gates(attacked[0], attacked[1], attacked[2], attacked[3], attacked[5])
+>       assert RiskCode.SESSION_CLOSED in raw.codes
+E       AssertionError: assert <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'> in ()
+E        +  where <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'> = RiskCode.SESSION_CLOSED
+E        +  and   () = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes
+
+tests\unit\risk\test_hardening_gates.py:839: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True]
+1 failed in 2.10s

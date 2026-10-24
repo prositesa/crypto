@@ -61,3 +61,47 @@ Thread 0x000079db795af380 [python] (most recent call first):
 .Timeout (0:02:00)!
 Thread 0x000079db795af380 [python] (most recent call first):
   <invalid frame>
+..                                                                      [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity:
+
+  - during generate phase (338.44 seconds):
+    - Typical runtimes: ~ 29-39 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 100.00%, positive before
+      * 52.38%, quantity decreases
+      * 47.62%, quantity unchanged
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles:
+
+  - during generate phase (181.65 seconds):
+    - Typical runtimes: ~ 15-20 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 75.61%, minimum leverage 2
+      * 18.29%, minimum leverage 1
+      * 6.10%, minimum leverage 3
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate:
+
+  - during generate phase (102.47 seconds):
+    - Typical runtimes: ~ 6-20 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 78.68%, gate closed
+      * 21.32%, gate open
+
+  - Stopped because settings.max_examples=10000
+
+
+3 passed in 623.74s (0:10:23)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T02:40:37.319931+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 162148, "steps": {"snapshot": {"exit": 0, "seconds": 13.5, "tail": "{\"files\": 1255, \"directories\": 132, \"skipped\": 0}", "files": 1255, "directories": 132, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 625.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN R14-PROPERTY-DOMAINS-THOROUGH3: pytest-B

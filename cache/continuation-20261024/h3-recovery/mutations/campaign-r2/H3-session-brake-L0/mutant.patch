@@ -1,0 +1,15 @@
+--- original/risk_evaluate.py
++++ mutant/risk_evaluate.py
+@@ -2732,11 +2732,7 @@
+         if self.market.sessions is not None:
+             factors.append(
+                 session_multiplier(
+-                    family=(
+-                        ContractFamily.TRADIFI_PERPETUAL
+-                        if _scheduled(self.spec)
+-                        else self.spec.family
+-                    ),
++                    family=self.spec.family,
+                     segments=self.market.sessions,
+                     now_ms=self.inputs.now_utc_ns // 1_000_000,
+                     method=policy.method,

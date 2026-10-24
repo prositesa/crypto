@@ -1,0 +1,9 @@
+{
+  "only_product_ast_changes": "Remove importlib importer; replace dynamic signing module load/member call with ordinary local native factory import and same cached mapping assignment. All closure/cache/type resolvers/public exports unchanged.",
+  "only_test_ast_change": "Explicit encoding=utf-8 keyword on existing _fresh subprocess.run; no assertions, cases, child programs, inputs or thresholds changed.",
+  "scanners_allowlists_unchanged": true,
+  "owned_source_pins": {
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "tests/unit/ctl/test_public_composition.py": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3"
+  }
+}

@@ -1,0 +1,94 @@
+{
+ "label": "KR5",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-23T23:33:18.810667+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 290616,
+   "durations": {
+    "snapshot": 12.0,
+    "install": 3.2,
+    "ruff-check": 0.2,
+    "ruff-format": 0.1,
+    "mypy": 12.8,
+    "lint-imports": 0.5,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-23T23:33:56.733375+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 950592,
+   "durations": {
+    "snapshot": 11.7,
+    "install": 3.0,
+    "pytest-A": 4662.2
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-23T23:34:19.529623+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 950880,
+   "durations": {
+    "snapshot": 12.3,
+    "install": 3.5,
+    "pytest-B": 4670.9
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 15,
+   "passed": 32272,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 15,
+   "passed": 32272,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "new pytest failed in leg A: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+  "new pytest failed in leg B: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+  "new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+  "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+  "new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+  "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+  "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+  "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+  "new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+  "new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+  "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+  "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+  "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+  "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+  "new pytest failed in leg A: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+  "new pytest failed in leg B: tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]"
+ ],
+ "notes": [
+  "owner order not checked: 'KR5' is not a task label (L<n>)"
+ ]
+}

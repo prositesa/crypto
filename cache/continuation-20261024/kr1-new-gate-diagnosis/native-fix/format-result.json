@@ -1,0 +1,41 @@
+{
+  "mode": "format",
+  "status": "COMPLETED",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "ruff",
+    "format",
+    "--check",
+    "--no-cache",
+    "src/trader/adapters/base/transport/__init__.py",
+    "tests/unit/ctl/test_public_composition.py"
+  ],
+  "started_utc": "2026-10-24T00:52:40.181447+00:00",
+  "finished_utc": "2026-10-24T00:52:40.414200+00:00",
+  "exit_code": 0,
+  "source_pins_before": {
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "tests/unit/ctl/test_public_composition.py": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3",
+    "src/trader/adapters/base/transport/signing.py": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+    "src/trader/adapters/binance/client.py": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+    "src/trader/adapters/binance/adapter.py": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3",
+    "src/trader/admin/ctl/clock_service.py": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57",
+    "tests/unit/transport/test_surface.py": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e"
+  },
+  "source_pins_after": {
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "tests/unit/ctl/test_public_composition.py": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3",
+    "src/trader/adapters/base/transport/signing.py": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+    "src/trader/adapters/binance/client.py": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+    "src/trader/adapters/binance/adapter.py": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3",
+    "src/trader/admin/ctl/clock_service.py": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57",
+    "tests/unit/transport/test_surface.py": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e"
+  },
+  "sources_unchanged": true
+}

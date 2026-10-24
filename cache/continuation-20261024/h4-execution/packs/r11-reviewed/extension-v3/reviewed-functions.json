@@ -1,0 +1,2420 @@
+{
+  "current_primaries": [
+    {
+      "assertions": [
+        {
+          "line": 347,
+          "source": "assert snapshot is not None"
+        },
+        {
+          "line": 348,
+          "source": "assert view is not None"
+        },
+        {
+          "line": 371,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 372,
+          "source": "assert (selection.guard is None) is (code is RiskCode.GUARD_UNAVAILABLE)"
+        },
+        {
+          "line": 374,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 378,
+          "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+        },
+        {
+          "line": 379,
+          "source": "assert answer.approval.quantity == D(10)"
+        },
+        {
+          "line": 380,
+          "source": "assert selection.note == \"guard facts: LIVE\""
+        },
+        {
+          "line": 382,
+          "source": "assert evaluate_gates(intent, inputs, limits, state, applied).codes == (code,)"
+        },
+        {
+          "line": 383,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 384,
+          "source": "assert answer.verdict.reason_codes == (code,)"
+        },
+        {
+          "line": 385,
+          "source": "assert answer.approval is None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"change\", \"code\"),\n    [\n        (\"unavailable\", RiskCode.GUARD_UNAVAILABLE),\n        (\"one-ns-stale\", RiskCode.GUARD_UNAVAILABLE),\n        (\"future\", RiskCode.GUARD_UNAVAILABLE),\n        (\"ceiling-hash\", RiskCode.GUARD_UNAVAILABLE),\n        (\"unrestored\", RiskCode.GUARD_BLOCKED),\n        (\"stale-flag\", RiskCode.GUARD_BLOCKED),\n        (\"oldest-fresh\", None),\n        (\"current\", None),\n    ],\n)"
+      ],
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891",
+      "definition_source_sha256": "18de4d8ea9e0071c78be3acb1b2101f4d74c170b515e1c22120d0e70f2f8c809",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 324,
+      "last_line": 385,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[one-ns-stale-NTC.GUARD_UNAVAILABLE]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 347,
+          "source": "assert snapshot is not None"
+        },
+        {
+          "line": 348,
+          "source": "assert view is not None"
+        },
+        {
+          "line": 371,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 372,
+          "source": "assert (selection.guard is None) is (code is RiskCode.GUARD_UNAVAILABLE)"
+        },
+        {
+          "line": 374,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 378,
+          "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+        },
+        {
+          "line": 379,
+          "source": "assert answer.approval.quantity == D(10)"
+        },
+        {
+          "line": 380,
+          "source": "assert selection.note == \"guard facts: LIVE\""
+        },
+        {
+          "line": 382,
+          "source": "assert evaluate_gates(intent, inputs, limits, state, applied).codes == (code,)"
+        },
+        {
+          "line": 383,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 384,
+          "source": "assert answer.verdict.reason_codes == (code,)"
+        },
+        {
+          "line": 385,
+          "source": "assert answer.approval is None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"change\", \"code\"),\n    [\n        (\"unavailable\", RiskCode.GUARD_UNAVAILABLE),\n        (\"one-ns-stale\", RiskCode.GUARD_UNAVAILABLE),\n        (\"future\", RiskCode.GUARD_UNAVAILABLE),\n        (\"ceiling-hash\", RiskCode.GUARD_UNAVAILABLE),\n        (\"unrestored\", RiskCode.GUARD_BLOCKED),\n        (\"stale-flag\", RiskCode.GUARD_BLOCKED),\n        (\"oldest-fresh\", None),\n        (\"current\", None),\n    ],\n)"
+      ],
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891",
+      "definition_source_sha256": "18de4d8ea9e0071c78be3acb1b2101f4d74c170b515e1c22120d0e70f2f8c809",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 324,
+      "last_line": 385,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[future-NTC.GUARD_UNAVAILABLE]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 552,
+          "source": "assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)"
+        },
+        {
+          "line": 553,
+          "source": "assert selection.note.startswith(\"guard facts: PAPER unavailable (\")"
+        },
+        {
+          "line": 555,
+          "source": "assert selection.ceiling is None"
+        },
+        {
+          "line": 556,
+          "source": "assert assemble_limits(PAPER, make_limits(), selection, None) is RiskCode.CALC_FAILURE"
+        },
+        {
+          "line": 558,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 517,
+          "source": "assert (canary, canary_other_venues) == (None, None)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\"unavailable\", \"other-book\", \"sbox-source\", \"claims-sbox-canary\", \"stale\", \"ceiling-hash\"],\n)"
+      ],
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6",
+      "definition_source_sha256": "933dd2b25baaac08190317768b0b568f8171093b1dfe524bc99d57dbac15f90e",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 501,
+      "last_line": 558,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[stale]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 347,
+          "source": "assert snapshot is not None"
+        },
+        {
+          "line": 348,
+          "source": "assert view is not None"
+        },
+        {
+          "line": 371,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 372,
+          "source": "assert (selection.guard is None) is (code is RiskCode.GUARD_UNAVAILABLE)"
+        },
+        {
+          "line": 374,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 378,
+          "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+        },
+        {
+          "line": 379,
+          "source": "assert answer.approval.quantity == D(10)"
+        },
+        {
+          "line": 380,
+          "source": "assert selection.note == \"guard facts: LIVE\""
+        },
+        {
+          "line": 382,
+          "source": "assert evaluate_gates(intent, inputs, limits, state, applied).codes == (code,)"
+        },
+        {
+          "line": 383,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 384,
+          "source": "assert answer.verdict.reason_codes == (code,)"
+        },
+        {
+          "line": 385,
+          "source": "assert answer.approval is None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"change\", \"code\"),\n    [\n        (\"unavailable\", RiskCode.GUARD_UNAVAILABLE),\n        (\"one-ns-stale\", RiskCode.GUARD_UNAVAILABLE),\n        (\"future\", RiskCode.GUARD_UNAVAILABLE),\n        (\"ceiling-hash\", RiskCode.GUARD_UNAVAILABLE),\n        (\"unrestored\", RiskCode.GUARD_BLOCKED),\n        (\"stale-flag\", RiskCode.GUARD_BLOCKED),\n        (\"oldest-fresh\", None),\n        (\"current\", None),\n    ],\n)"
+      ],
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891",
+      "definition_source_sha256": "18de4d8ea9e0071c78be3acb1b2101f4d74c170b515e1c22120d0e70f2f8c809",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 324,
+      "last_line": 385,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[ceiling-hash-NTC.GUARD_UNAVAILABLE]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 552,
+          "source": "assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)"
+        },
+        {
+          "line": 553,
+          "source": "assert selection.note.startswith(\"guard facts: PAPER unavailable (\")"
+        },
+        {
+          "line": 555,
+          "source": "assert selection.ceiling is None"
+        },
+        {
+          "line": 556,
+          "source": "assert assemble_limits(PAPER, make_limits(), selection, None) is RiskCode.CALC_FAILURE"
+        },
+        {
+          "line": 558,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 517,
+          "source": "assert (canary, canary_other_venues) == (None, None)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\"unavailable\", \"other-book\", \"sbox-source\", \"claims-sbox-canary\", \"stale\", \"ceiling-hash\"],\n)"
+      ],
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6",
+      "definition_source_sha256": "933dd2b25baaac08190317768b0b568f8171093b1dfe524bc99d57dbac15f90e",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 501,
+      "last_line": 558,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[ceiling-hash]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 292,
+          "source": "assert policy.guard is not None"
+        },
+        {
+          "line": 293,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 306,
+          "source": "assert selection.ceiling is policy.ceiling"
+        },
+        {
+          "line": 307,
+          "source": "assert selection.guard is policy.guard"
+        },
+        {
+          "line": 308,
+          "source": "assert selection.origin == GuardOrigin(\n        book=LIVE,\n        source=GuardSource.SBOX_CLIENT,\n        virtual_account_hash=None,\n        canary_source=CanarySource.SBOX_LAST,\n        canary_other_venues=None,\n    )"
+        },
+        {
+          "line": 315,
+          "source": "assert selection.note == \"guard facts: LIVE\""
+        },
+        {
+          "line": 316,
+          "source": "assert selection.leverage is live_leverage"
+        },
+        {
+          "line": 319,
+          "source": "assert bound == policy.guard_leverage"
+        },
+        {
+          "line": 320,
+          "source": "assert (live.ceiling_reads, live.facts_reads) == (1, 1)"
+        },
+        {
+          "line": 321,
+          "source": "assert (live_leverage.reads, virtual_leverage.reads) == (1, 0)"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "144f4aca8c9c56bed784f12ce87ad83295ae8ea4803be7b5fc0b54f0da4fb57a",
+      "definition_source_sha256": "65101fb570857790874ad58fc544ee7576f529b426d8decbacf3f888d492f8ae",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 290,
+      "last_line": 321,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard"
+    },
+    {
+      "assertions": [
+        {
+          "line": 347,
+          "source": "assert snapshot is not None"
+        },
+        {
+          "line": 348,
+          "source": "assert view is not None"
+        },
+        {
+          "line": 371,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 372,
+          "source": "assert (selection.guard is None) is (code is RiskCode.GUARD_UNAVAILABLE)"
+        },
+        {
+          "line": 374,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 378,
+          "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+        },
+        {
+          "line": 379,
+          "source": "assert answer.approval.quantity == D(10)"
+        },
+        {
+          "line": 380,
+          "source": "assert selection.note == \"guard facts: LIVE\""
+        },
+        {
+          "line": 382,
+          "source": "assert evaluate_gates(intent, inputs, limits, state, applied).codes == (code,)"
+        },
+        {
+          "line": 383,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 384,
+          "source": "assert answer.verdict.reason_codes == (code,)"
+        },
+        {
+          "line": 385,
+          "source": "assert answer.approval is None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"change\", \"code\"),\n    [\n        (\"unavailable\", RiskCode.GUARD_UNAVAILABLE),\n        (\"one-ns-stale\", RiskCode.GUARD_UNAVAILABLE),\n        (\"future\", RiskCode.GUARD_UNAVAILABLE),\n        (\"ceiling-hash\", RiskCode.GUARD_UNAVAILABLE),\n        (\"unrestored\", RiskCode.GUARD_BLOCKED),\n        (\"stale-flag\", RiskCode.GUARD_BLOCKED),\n        (\"oldest-fresh\", None),\n        (\"current\", None),\n    ],\n)"
+      ],
+      "definition_ast_sha256": "6c053eab5a71c8b8648b7a2167a3f490d5b04e9ad8a62604effb76200e76f891",
+      "definition_source_sha256": "18de4d8ea9e0071c78be3acb1b2101f4d74c170b515e1c22120d0e70f2f8c809",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 324,
+      "last_line": 385,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 477,
+          "source": "assert live.ceiling_reads == 0"
+        },
+        {
+          "line": 478,
+          "source": "assert live.facts_reads == (1 if book is PAPER else 0)"
+        },
+        {
+          "line": 479,
+          "source": "assert virtual.canaries == [expected_canary]"
+        },
+        {
+          "line": 480,
+          "source": "assert virtual.scopes == [PAUSE if copied else None]"
+        },
+        {
+          "line": 489,
+          "source": "assert (selection.guard, selection.origin) == expected"
+        },
+        {
+          "line": 490,
+          "source": "assert selection.guard is not None"
+        },
+        {
+          "line": 491,
+          "source": "assert selection.guard.headroom_total_usd != live_snapshot.headroom_total_usd"
+        },
+        {
+          "line": 492,
+          "source": "assert selection.guard.venues[BINANCE].canary.active is copied"
+        },
+        {
+          "line": 493,
+          "source": "assert selection.guard.live_on is False"
+        },
+        {
+          "line": 494,
+          "source": "assert selection.ceiling == quiet_ceiling()"
+        },
+        {
+          "line": 495,
+          "source": "assert selection.leverage is virtual_leverage"
+        },
+        {
+          "line": 497,
+          "source": "assert selection.note == f\"guard facts: {book.value}{suffix}\""
+        },
+        {
+          "line": 498,
+          "source": "assert live_leverage.reads == 0"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"book\", [PAPER, SIMULATION, BACKTEST])",
+        "pytest.mark.parametrize(\"sbox\", [True, False], ids=[\"sbox-facts\", \"sbox-unavailable\"])"
+      ],
+      "definition_ast_sha256": "43974d0617194ae39134de76e49f1e98ed8a63a31fa8bbb4868a729b1c20ca26",
+      "definition_source_sha256": "9154c43b5b8bca0bff435b85c82b8813ed1f8a9ec2242c84415bd24b2e73ad75",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 449,
+      "last_line": 498,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_books_read_the_safe_box_for_the_paper_canary_only",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 477,
+          "source": "assert live.ceiling_reads == 0"
+        },
+        {
+          "line": 478,
+          "source": "assert live.facts_reads == (1 if book is PAPER else 0)"
+        },
+        {
+          "line": 479,
+          "source": "assert virtual.canaries == [expected_canary]"
+        },
+        {
+          "line": 480,
+          "source": "assert virtual.scopes == [PAUSE if copied else None]"
+        },
+        {
+          "line": 489,
+          "source": "assert (selection.guard, selection.origin) == expected"
+        },
+        {
+          "line": 490,
+          "source": "assert selection.guard is not None"
+        },
+        {
+          "line": 491,
+          "source": "assert selection.guard.headroom_total_usd != live_snapshot.headroom_total_usd"
+        },
+        {
+          "line": 492,
+          "source": "assert selection.guard.venues[BINANCE].canary.active is copied"
+        },
+        {
+          "line": 493,
+          "source": "assert selection.guard.live_on is False"
+        },
+        {
+          "line": 494,
+          "source": "assert selection.ceiling == quiet_ceiling()"
+        },
+        {
+          "line": 495,
+          "source": "assert selection.leverage is virtual_leverage"
+        },
+        {
+          "line": 497,
+          "source": "assert selection.note == f\"guard facts: {book.value}{suffix}\""
+        },
+        {
+          "line": 498,
+          "source": "assert live_leverage.reads == 0"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"book\", [PAPER, SIMULATION, BACKTEST])",
+        "pytest.mark.parametrize(\"sbox\", [True, False], ids=[\"sbox-facts\", \"sbox-unavailable\"])"
+      ],
+      "definition_ast_sha256": "43974d0617194ae39134de76e49f1e98ed8a63a31fa8bbb4868a729b1c20ca26",
+      "definition_source_sha256": "9154c43b5b8bca0bff435b85c82b8813ed1f8a9ec2242c84415bd24b2e73ad75",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 449,
+      "last_line": 498,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_books_read_the_safe_box_for_the_paper_canary_only",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-SIMULATION]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1084,
+          "source": "assert view is not None"
+        },
+        {
+          "line": 1106,
+          "source": "assert assemble_limits(LIVE, offline, _fixed(view), loaded) is RiskCode.CALC_FAILURE"
+        },
+        {
+          "line": 1107,
+          "source": "assert inputs.book is LIVE"
+        },
+        {
+          "line": 1095,
+          "source": "assert offline.allowed_margin_types == (MarginType.ISOLATED,)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\n        \"per-trade-above-his-daily\",\n        \"family-without-spread\",\n        \"half-leverage\",\n        \"no-common-family\",\n        \"no-common-margin-type\",\n    ],\n)"
+      ],
+      "definition_ast_sha256": "af5e71457435dff404f35d112d451321aa2156d82769745064e8047ecefbc575",
+      "definition_source_sha256": "d792c8305e3d1343d024bcc97111bddc8462736bddae7c2fa5109c3fb7e5902f",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1066,
+      "last_line": 1107,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1123,
+          "source": "assert type(cap) is Decimal"
+        },
+        {
+          "line": 1126,
+          "source": "assert type(at_cap) is RiskLimitSet"
+        },
+        {
+          "line": 1128,
+          "source": "assert above > cap"
+        },
+        {
+          "line": 1130,
+          "source": "assert refused is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 1132,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, start)) is RiskLimitSet"
+        },
+        {
+          "line": 1133,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, None)) is RiskLimitSet"
+        },
+        {
+          "line": 1120,
+          "source": "assert selection.ceiling is not None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"name\", list(WORKING_CEILINGS))",
+        "pytest.mark.parametrize(\"book\", [LIVE, PAPER])"
+      ],
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d",
+      "definition_source_sha256": "553128a55a038c6bb2cbf7e34ce4026359f8374802b79b15014dc063fa6c858c",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1110,
+      "last_line": 1133,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_working_value_above_its_ceiling_is_a_class_violation_at_load",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-risk_per_trade]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1123,
+          "source": "assert type(cap) is Decimal"
+        },
+        {
+          "line": 1126,
+          "source": "assert type(at_cap) is RiskLimitSet"
+        },
+        {
+          "line": 1128,
+          "source": "assert above > cap"
+        },
+        {
+          "line": 1130,
+          "source": "assert refused is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 1132,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, start)) is RiskLimitSet"
+        },
+        {
+          "line": 1133,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, None)) is RiskLimitSet"
+        },
+        {
+          "line": 1120,
+          "source": "assert selection.ceiling is not None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"name\", list(WORKING_CEILINGS))",
+        "pytest.mark.parametrize(\"book\", [LIVE, PAPER])"
+      ],
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d",
+      "definition_source_sha256": "553128a55a038c6bb2cbf7e34ce4026359f8374802b79b15014dc063fa6c858c",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1110,
+      "last_line": 1133,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_working_value_above_its_ceiling_is_a_class_violation_at_load",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-daily_loss]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1123,
+          "source": "assert type(cap) is Decimal"
+        },
+        {
+          "line": 1126,
+          "source": "assert type(at_cap) is RiskLimitSet"
+        },
+        {
+          "line": 1128,
+          "source": "assert above > cap"
+        },
+        {
+          "line": 1130,
+          "source": "assert refused is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 1132,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, start)) is RiskLimitSet"
+        },
+        {
+          "line": 1133,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, None)) is RiskLimitSet"
+        },
+        {
+          "line": 1120,
+          "source": "assert selection.ceiling is not None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"name\", list(WORKING_CEILINGS))",
+        "pytest.mark.parametrize(\"book\", [LIVE, PAPER])"
+      ],
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d",
+      "definition_source_sha256": "553128a55a038c6bb2cbf7e34ce4026359f8374802b79b15014dc063fa6c858c",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1110,
+      "last_line": 1133,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_working_value_above_its_ceiling_is_a_class_violation_at_load",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1123,
+          "source": "assert type(cap) is Decimal"
+        },
+        {
+          "line": 1126,
+          "source": "assert type(at_cap) is RiskLimitSet"
+        },
+        {
+          "line": 1128,
+          "source": "assert above > cap"
+        },
+        {
+          "line": 1130,
+          "source": "assert refused is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 1132,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, start)) is RiskLimitSet"
+        },
+        {
+          "line": 1133,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, None)) is RiskLimitSet"
+        },
+        {
+          "line": 1120,
+          "source": "assert selection.ceiling is not None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"name\", list(WORKING_CEILINGS))",
+        "pytest.mark.parametrize(\"book\", [LIVE, PAPER])"
+      ],
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d",
+      "definition_source_sha256": "553128a55a038c6bb2cbf7e34ce4026359f8374802b79b15014dc063fa6c858c",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1110,
+      "last_line": 1133,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_working_value_above_its_ceiling_is_a_class_violation_at_load",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1123,
+          "source": "assert type(cap) is Decimal"
+        },
+        {
+          "line": 1126,
+          "source": "assert type(at_cap) is RiskLimitSet"
+        },
+        {
+          "line": 1128,
+          "source": "assert above > cap"
+        },
+        {
+          "line": 1130,
+          "source": "assert refused is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 1132,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, start)) is RiskLimitSet"
+        },
+        {
+          "line": 1133,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, None)) is RiskLimitSet"
+        },
+        {
+          "line": 1120,
+          "source": "assert selection.ceiling is not None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"name\", list(WORKING_CEILINGS))",
+        "pytest.mark.parametrize(\"book\", [LIVE, PAPER])"
+      ],
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d",
+      "definition_source_sha256": "553128a55a038c6bb2cbf7e34ce4026359f8374802b79b15014dc063fa6c858c",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1110,
+      "last_line": 1133,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_working_value_above_its_ceiling_is_a_class_violation_at_load",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-daily_pending]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1123,
+          "source": "assert type(cap) is Decimal"
+        },
+        {
+          "line": 1126,
+          "source": "assert type(at_cap) is RiskLimitSet"
+        },
+        {
+          "line": 1128,
+          "source": "assert above > cap"
+        },
+        {
+          "line": 1130,
+          "source": "assert refused is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 1132,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, start)) is RiskLimitSet"
+        },
+        {
+          "line": 1133,
+          "source": "assert type(assemble_limits(book, make_limits(), selection, None)) is RiskLimitSet"
+        },
+        {
+          "line": 1120,
+          "source": "assert selection.ceiling is not None"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"name\", list(WORKING_CEILINGS))",
+        "pytest.mark.parametrize(\"book\", [LIVE, PAPER])"
+      ],
+      "definition_ast_sha256": "d3c5ddb3ae19662df679a7a2e6d3f25ca76970b84b1ccdc4d64249433d08c39d",
+      "definition_source_sha256": "553128a55a038c6bb2cbf7e34ce4026359f8374802b79b15014dc063fa6c858c",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1110,
+      "last_line": 1133,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_working_value_above_its_ceiling_is_a_class_violation_at_load",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-drawdown_pending]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 399,
+          "source": "assert (selection.ceiling, selection.guard, selection.origin) == (None, None, None)"
+        },
+        {
+          "line": 400,
+          "source": "assert selection.leverage is None"
+        },
+        {
+          "line": 401,
+          "source": "assert selection.note == \"guard facts: LIVE unavailable (ceilings)\""
+        },
+        {
+          "line": 402,
+          "source": "assert (live.ceiling_reads, live.facts_reads) == (1, 0)"
+        },
+        {
+          "line": 403,
+          "source": "assert selection.entry_cap_bps(CRYPTO) is None"
+        },
+        {
+          "line": 405,
+          "source": "assert assemble_limits(LIVE, make_limits(), selection, state) is RiskCode.GUARD_UNAVAILABLE"
+        },
+        {
+          "line": 414,
+          "source": "assert absent.ceiling is None"
+        },
+        {
+          "line": 415,
+          "source": "assert assemble_limits(LIVE, make_limits(), absent, None) is RiskCode.GUARD_UNAVAILABLE"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "97d6fcde85319113ff77c189086e35046be146ae59e1a39fac0b7a0764a650d2",
+      "definition_source_sha256": "63d0da8775bfcd6c1a9a1494f02071ea3982c64a400c22e0d927bb0fef18df62",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 388,
+      "last_line": 415,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set"
+    },
+    {
+      "assertions": [
+        {
+          "line": 552,
+          "source": "assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)"
+        },
+        {
+          "line": 553,
+          "source": "assert selection.note.startswith(\"guard facts: PAPER unavailable (\")"
+        },
+        {
+          "line": 555,
+          "source": "assert selection.ceiling is None"
+        },
+        {
+          "line": 556,
+          "source": "assert assemble_limits(PAPER, make_limits(), selection, None) is RiskCode.CALC_FAILURE"
+        },
+        {
+          "line": 558,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 517,
+          "source": "assert (canary, canary_other_venues) == (None, None)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\"unavailable\", \"other-book\", \"sbox-source\", \"claims-sbox-canary\", \"stale\", \"ceiling-hash\"],\n)"
+      ],
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6",
+      "definition_source_sha256": "933dd2b25baaac08190317768b0b568f8171093b1dfe524bc99d57dbac15f90e",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 501,
+      "last_line": 558,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[unavailable]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1214,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 1215,
+          "source": "assert policy.guard is not None"
+        },
+        {
+          "line": 1231,
+          "source": "assert chosen[LIVE].entry_cap_bps(CRYPTO) == D(7)"
+        },
+        {
+          "line": 1232,
+          "source": "assert chosen[PAPER].entry_cap_bps(CRYPTO) == D(30)"
+        },
+        {
+          "line": 1233,
+          "source": "assert chosen[LIVE].entry_cap_bps(COIN_M) is None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "efcb23dba01e58717d9f8342ff431598c3823301bbb77c42049dac58bb35fe9a",
+      "definition_source_sha256": "c53dd68f9393c07afe595ee7764d05c9426c7888578d729310855c15edb5eeb9",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1212,
+      "last_line": 1233,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_entry_cap_comes_from_the_selected_view_of_each_book",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1239,
+          "source": "assert bound is not None"
+        },
+        {
+          "line": 1243,
+          "source": "assert selection.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) == bound"
+        },
+        {
+          "line": 1245,
+          "source": "assert selection.leverage_bound(key, now_utc_ns=oldest, max_age_ns=MAX_AGE_NS) == bound"
+        },
+        {
+          "line": 1246,
+          "source": "assert selection.leverage_bound(key, now_utc_ns=oldest + 1, max_age_ns=MAX_AGE_NS) is None"
+        },
+        {
+          "line": 1247,
+          "source": "assert selection.leverage_bound(key, now_utc_ns=NOW_UTC_NS - 1, max_age_ns=MAX_AGE_NS) is None"
+        },
+        {
+          "line": 1248,
+          "source": "assert selection.leverage_bound(other, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None"
+        },
+        {
+          "line": 1250,
+          "source": "assert missing.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None"
+        },
+        {
+          "line": 1254,
+          "source": "assert untyped.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None"
+        },
+        {
+          "line": 1255,
+          "source": "assert _virtual_selection().leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None"
+        },
+        {
+          "line": 1257,
+          "source": "assert closed.leverage_bound(key, now_utc_ns=NOW_UTC_NS, max_age_ns=0) is None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "d65cdc62a3df4307c2dc80e289c1b587271ac9ac07f409bca3787e4003f66c98",
+      "definition_source_sha256": "9df07d9cdc598c048f4af5593ca2319c96b5fb7e3174f95e1465f13c13d37a65",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1236,
+      "last_line": 1257,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_leverage_bound_is_unknown_unless_current_for_that_instrument",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+    },
+    {
+      "assertions": [
+        {
+          "line": 552,
+          "source": "assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)"
+        },
+        {
+          "line": 553,
+          "source": "assert selection.note.startswith(\"guard facts: PAPER unavailable (\")"
+        },
+        {
+          "line": 555,
+          "source": "assert selection.ceiling is None"
+        },
+        {
+          "line": 556,
+          "source": "assert assemble_limits(PAPER, make_limits(), selection, None) is RiskCode.CALC_FAILURE"
+        },
+        {
+          "line": 558,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 517,
+          "source": "assert (canary, canary_other_venues) == (None, None)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\"unavailable\", \"other-book\", \"sbox-source\", \"claims-sbox-canary\", \"stale\", \"ceiling-hash\"],\n)"
+      ],
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6",
+      "definition_source_sha256": "933dd2b25baaac08190317768b0b568f8171093b1dfe524bc99d57dbac15f90e",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 501,
+      "last_line": 558,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 552,
+          "source": "assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)"
+        },
+        {
+          "line": 553,
+          "source": "assert selection.note.startswith(\"guard facts: PAPER unavailable (\")"
+        },
+        {
+          "line": 555,
+          "source": "assert selection.ceiling is None"
+        },
+        {
+          "line": 556,
+          "source": "assert assemble_limits(PAPER, make_limits(), selection, None) is RiskCode.CALC_FAILURE"
+        },
+        {
+          "line": 558,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 517,
+          "source": "assert (canary, canary_other_venues) == (None, None)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\"unavailable\", \"other-book\", \"sbox-source\", \"claims-sbox-canary\", \"stale\", \"ceiling-hash\"],\n)"
+      ],
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6",
+      "definition_source_sha256": "933dd2b25baaac08190317768b0b568f8171093b1dfe524bc99d57dbac15f90e",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 501,
+      "last_line": 558,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 1271,
+          "source": "assert dict(registered_authorities_of(None)) == {}"
+        },
+        {
+          "line": 1274,
+          "source": "assert dict(copied) == rows"
+        },
+        {
+          "line": 1278,
+          "source": "assert facts is not None"
+        },
+        {
+          "line": 1279,
+          "source": "assert dict(facts.registered_authorities) == {}"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "f58714cfb23c6993fabd9722cdbd01f9316835428c8fb7560a4f1302fb7aeecd",
+      "definition_source_sha256": "c0908f0a1d789216abf8445b1c37235bb7d33a0053ad0d81b261ba71d0c6c684",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 1260,
+      "last_line": 1283,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [
+        {
+          "line": 1275,
+          "source": "pytest.raises(TypeError)"
+        },
+        {
+          "line": 1282,
+          "source": "pytest.raises(TypeError, match=\"exact reference\")"
+        }
+      ],
+      "qualified_name": "test_registered_authorities_come_only_from_an_injected_source",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source"
+    },
+    {
+      "assertions": [
+        {
+          "line": 602,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 660,
+          "source": "assert given == [expected]"
+        },
+        {
+          "line": 661,
+          "source": "assert (selection.guard, selection.origin) == (None, None)"
+        },
+        {
+          "line": 662,
+          "source": "assert selection.note == \"guard facts: PAPER unavailable (facts of another source)\""
+        },
+        {
+          "line": 665,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 666,
+          "source": "assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"fault\", [\"drops-sbox-canary\", \"rescoped\", \"scope-without-canary\"])"
+      ],
+      "definition_ast_sha256": "0594c5e289a62227742c6ac2ece39470ad79ac603427367038049a72384df13f",
+      "definition_source_sha256": "c3536bf083f67aaa77f2daf2198f4de9813301159a75e16c4d0699124499ee03",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 596,
+      "last_line": 666,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[drops-sbox-canary]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 477,
+          "source": "assert live.ceiling_reads == 0"
+        },
+        {
+          "line": 478,
+          "source": "assert live.facts_reads == (1 if book is PAPER else 0)"
+        },
+        {
+          "line": 479,
+          "source": "assert virtual.canaries == [expected_canary]"
+        },
+        {
+          "line": 480,
+          "source": "assert virtual.scopes == [PAUSE if copied else None]"
+        },
+        {
+          "line": 489,
+          "source": "assert (selection.guard, selection.origin) == expected"
+        },
+        {
+          "line": 490,
+          "source": "assert selection.guard is not None"
+        },
+        {
+          "line": 491,
+          "source": "assert selection.guard.headroom_total_usd != live_snapshot.headroom_total_usd"
+        },
+        {
+          "line": 492,
+          "source": "assert selection.guard.venues[BINANCE].canary.active is copied"
+        },
+        {
+          "line": 493,
+          "source": "assert selection.guard.live_on is False"
+        },
+        {
+          "line": 494,
+          "source": "assert selection.ceiling == quiet_ceiling()"
+        },
+        {
+          "line": 495,
+          "source": "assert selection.leverage is virtual_leverage"
+        },
+        {
+          "line": 497,
+          "source": "assert selection.note == f\"guard facts: {book.value}{suffix}\""
+        },
+        {
+          "line": 498,
+          "source": "assert live_leverage.reads == 0"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\"book\", [PAPER, SIMULATION, BACKTEST])",
+        "pytest.mark.parametrize(\"sbox\", [True, False], ids=[\"sbox-facts\", \"sbox-unavailable\"])"
+      ],
+      "definition_ast_sha256": "43974d0617194ae39134de76e49f1e98ed8a63a31fa8bbb4868a729b1c20ca26",
+      "definition_source_sha256": "9154c43b5b8bca0bff435b85c82b8813ed1f8a9ec2242c84415bd24b2e73ad75",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 449,
+      "last_line": 498,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_books_read_the_safe_box_for_the_paper_canary_only",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-BACKTEST]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 578,
+          "source": "assert (live.ceiling_reads, live.facts_reads) == (0, 0)"
+        },
+        {
+          "line": 576,
+          "source": "assert (selection.ceiling, selection.guard) == (None, None)"
+        },
+        {
+          "line": 577,
+          "source": "assert selection.note == f\"guard facts: {book.value} unavailable (ceilings)\""
+        },
+        {
+          "line": 591,
+          "source": "assert selection.guard is not None"
+        },
+        {
+          "line": 592,
+          "source": "assert selection.note == f\"guard facts: {book.value} (sbox unavailable)\""
+        },
+        {
+          "line": 593,
+          "source": "assert (virtual.canaries, virtual.scopes) == ([None], [None])"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "c5b8a8d259175dd28449fc2652a0cbc87ddd9b72c40984b16287cd043e2fabf2",
+      "definition_source_sha256": "884fdde01eff647d3d7f220f1ee72b10cfe8484ce9a8891fc46cd1b25c4daca0",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 561,
+      "last_line": 593,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary"
+    },
+    {
+      "assertions": [
+        {
+          "line": 431,
+          "source": "assert selection.ceiling == quiet_ceiling()"
+        },
+        {
+          "line": 432,
+          "source": "assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)"
+        },
+        {
+          "line": 433,
+          "source": "assert selection.note == \"guard facts: LIVE unavailable (facts)\""
+        },
+        {
+          "line": 434,
+          "source": "assert (ceilings.ceiling_reads, ceilings.facts_reads) == (1, 0)"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "3013214c25e75fcc6f3d136b9fc4aa0ab1dad06b0a6d7d41a373232a143b0f89",
+      "definition_source_sha256": "272dffd798af590293ef7b75d2537c1a09d179fb23a31adaf904cf2c7a8c4efd",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 418,
+      "last_line": 434,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+    },
+    {
+      "assertions": [
+        {
+          "line": 552,
+          "source": "assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)"
+        },
+        {
+          "line": 553,
+          "source": "assert selection.note.startswith(\"guard facts: PAPER unavailable (\")"
+        },
+        {
+          "line": 555,
+          "source": "assert selection.ceiling is None"
+        },
+        {
+          "line": 556,
+          "source": "assert assemble_limits(PAPER, make_limits(), selection, None) is RiskCode.CALC_FAILURE"
+        },
+        {
+          "line": 558,
+          "source": "assert selection.ceiling is view"
+        },
+        {
+          "line": 517,
+          "source": "assert (canary, canary_other_venues) == (None, None)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\"unavailable\", \"other-book\", \"sbox-source\", \"claims-sbox-canary\", \"stale\", \"ceiling-hash\"],\n)"
+      ],
+      "definition_ast_sha256": "be3c053f9b40ff7fccb0ed3b3ec1ef9a69ef15b5eb9def98a0c6215a07348df6",
+      "definition_source_sha256": "933dd2b25baaac08190317768b0b568f8171093b1dfe524bc99d57dbac15f90e",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 501,
+      "last_line": 558,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[sbox-source]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 928,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 943,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 944,
+          "source": "assert limits.max_leverage == effective"
+        },
+        {
+          "line": 945,
+          "source": "assert _family_leverage(limits) == families"
+        },
+        {
+          "line": 946,
+          "source": "assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))"
+        },
+        {
+          "line": 951,
+          "source": "assert limits.max_margin_fraction == D(\"0.60\")"
+        },
+        {
+          "line": 954,
+          "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+        },
+        {
+          "line": 955,
+          "source": "assert answer.approval.target_leverage <= leverage"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)"
+      ],
+      "definition_ast_sha256": "5f0313dda5452339c2f18c501faf95c89733636177ab41aa6d15a5f31b55c7eb",
+      "definition_source_sha256": "00cd0257b13679634d0f3319468b43f96bf4d4c3cfdf18a428b6c4134317a0d6",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 903,
+      "last_line": 955,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 928,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 943,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 944,
+          "source": "assert limits.max_leverage == effective"
+        },
+        {
+          "line": 945,
+          "source": "assert _family_leverage(limits) == families"
+        },
+        {
+          "line": 946,
+          "source": "assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))"
+        },
+        {
+          "line": 951,
+          "source": "assert limits.max_margin_fraction == D(\"0.60\")"
+        },
+        {
+          "line": 954,
+          "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+        },
+        {
+          "line": 955,
+          "source": "assert answer.approval.target_leverage <= leverage"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)"
+      ],
+      "definition_ast_sha256": "5f0313dda5452339c2f18c501faf95c89733636177ab41aa6d15a5f31b55c7eb",
+      "definition_source_sha256": "00cd0257b13679634d0f3319468b43f96bf4d4c3cfdf18a428b6c4134317a0d6",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 903,
+      "last_line": 955,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 977,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 981,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 982,
+          "source": "assert (\n        limits.max_risk_per_trade_fraction,\n        limits.initial_risk_fraction,\n        limits.probe_risk_fraction,\n    ) == (per_trade, initial, probe)"
+        },
+        {
+          "line": 989,
+          "source": "assert loaded is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 991,
+          "source": "assert loaded == limits"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"per_trade\", \"initial\", \"probe\"),\n    [\n        (D(\"0.005\"), D(\"0.0025\"), D(\"0.001\")),\n        (D(\"0.0025\"), D(\"0.0025\"), D(\"0.001\")),\n        (D(\"0.002\"), D(\"0.002\"), D(\"0.001\")),\n        (D(\"0.001\"), D(\"0.001\"), D(\"0.001\")),\n        (D(\"0.0005\"), D(\"0.0005\"), D(\"0.0005\")),\n    ],\n)"
+      ],
+      "definition_ast_sha256": "87bc8e5e97e98beb3e277c91a400e6db4a6303064702508bca34be2593485e5e",
+      "definition_source_sha256": "7657b1416bedf17d7a82d0b87382770dc7b05add77b95d0cd125ccc30631c031",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 958,
+      "last_line": 991,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade2-initial2-probe2]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 977,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 981,
+          "source": "assert type(limits) is RiskLimitSet"
+        },
+        {
+          "line": 982,
+          "source": "assert (\n        limits.max_risk_per_trade_fraction,\n        limits.initial_risk_fraction,\n        limits.probe_risk_fraction,\n    ) == (per_trade, initial, probe)"
+        },
+        {
+          "line": 989,
+          "source": "assert loaded is RiskCode.CLASS_VIOLATION"
+        },
+        {
+          "line": 991,
+          "source": "assert loaded == limits"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"per_trade\", \"initial\", \"probe\"),\n    [\n        (D(\"0.005\"), D(\"0.0025\"), D(\"0.001\")),\n        (D(\"0.0025\"), D(\"0.0025\"), D(\"0.001\")),\n        (D(\"0.002\"), D(\"0.002\"), D(\"0.001\")),\n        (D(\"0.001\"), D(\"0.001\"), D(\"0.001\")),\n        (D(\"0.0005\"), D(\"0.0005\"), D(\"0.0005\")),\n    ],\n)"
+      ],
+      "definition_ast_sha256": "87bc8e5e97e98beb3e277c91a400e6db4a6303064702508bca34be2593485e5e",
+      "definition_source_sha256": "7657b1416bedf17d7a82d0b87382770dc7b05add77b95d0cd125ccc30631c031",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 958,
+      "last_line": 991,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade4-initial4-probe4]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 717,
+          "source": "assert selection.origin is not None"
+        },
+        {
+          "line": 718,
+          "source": "assert selection.origin.canary_source is CanarySource.SBOX_LAST"
+        },
+        {
+          "line": 719,
+          "source": "assert selection.origin.canary_other_venues is scope"
+        },
+        {
+          "line": 720,
+          "source": "assert selection.guard is not None"
+        },
+        {
+          "line": 721,
+          "source": "assert selection.guard.venues[BINANCE].canary == canary"
+        },
+        {
+          "line": 722,
+          "source": "assert live.ceiling_reads == (1 if book is LIVE else 0)"
+        },
+        {
+          "line": 724,
+          "source": "assert type(composed) is RiskLimitSet"
+        },
+        {
+          "line": 690,
+          "source": "assert policy.guard is not None"
+        },
+        {
+          "line": 691,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 698,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 728,
+          "source": "assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes"
+        },
+        {
+          "line": 730,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 731,
+          "source": "assert answer.verdict.reason_codes == (code,)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"evidence\", \"scope\", \"code\"),\n    [\n        (BINANCE, PAUSE, None),\n        (BINANCE, TRADE_AT_CAP, None),\n        (VenueId.OKX, TRADE_AT_CAP, None),\n        (VenueId.OKX, PAUSE, RiskCode.GUARD_BLOCKED),\n        (BINANCE, None, RiskCode.GUARD_BLOCKED),\n    ],\n    ids=[\"evidence-pause\", \"evidence-trade\", \"other-trade\", \"other-pause\", \"no-policy\"],\n)",
+        "pytest.mark.parametrize(\"book\", [PAPER, LIVE])"
+      ],
+      "definition_ast_sha256": "dc50e48b54ac69b55a80d249ca2968df19387c1562fba6d3ab8a6df57a56712d",
+      "definition_source_sha256": "134909ebb544b814acca6bb0e7d3f81041a688fd2be2cda3afe45857c2211b46",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 669,
+      "last_line": 731,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]"
+    },
+    {
+      "assertions": [
+        {
+          "line": 717,
+          "source": "assert selection.origin is not None"
+        },
+        {
+          "line": 718,
+          "source": "assert selection.origin.canary_source is CanarySource.SBOX_LAST"
+        },
+        {
+          "line": 719,
+          "source": "assert selection.origin.canary_other_venues is scope"
+        },
+        {
+          "line": 720,
+          "source": "assert selection.guard is not None"
+        },
+        {
+          "line": 721,
+          "source": "assert selection.guard.venues[BINANCE].canary == canary"
+        },
+        {
+          "line": 722,
+          "source": "assert live.ceiling_reads == (1 if book is LIVE else 0)"
+        },
+        {
+          "line": 724,
+          "source": "assert type(composed) is RiskLimitSet"
+        },
+        {
+          "line": 690,
+          "source": "assert policy.guard is not None"
+        },
+        {
+          "line": 691,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 698,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 728,
+          "source": "assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes"
+        },
+        {
+          "line": 730,
+          "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 731,
+          "source": "assert answer.verdict.reason_codes == (code,)"
+        }
+      ],
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"evidence\", \"scope\", \"code\"),\n    [\n        (BINANCE, PAUSE, None),\n        (BINANCE, TRADE_AT_CAP, None),\n        (VenueId.OKX, TRADE_AT_CAP, None),\n        (VenueId.OKX, PAUSE, RiskCode.GUARD_BLOCKED),\n        (BINANCE, None, RiskCode.GUARD_BLOCKED),\n    ],\n    ids=[\"evidence-pause\", \"evidence-trade\", \"other-trade\", \"other-pause\", \"no-policy\"],\n)",
+        "pytest.mark.parametrize(\"book\", [PAPER, LIVE])"
+      ],
+      "definition_ast_sha256": "dc50e48b54ac69b55a80d249ca2968df19387c1562fba6d3ab8a6df57a56712d",
+      "definition_source_sha256": "134909ebb544b814acca6bb0e7d3f81041a688fd2be2cda3afe45857c2211b46",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 669,
+      "last_line": 731,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live",
+      "raises": [],
+      "selector": "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]"
+    }
+  ],
+  "fixture_constants_read": [
+    {
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "names": [
+        "STEPS",
+        "MAX_AGE_NS",
+        "WORKING_CEILINGS",
+        "STEP_ABOVE"
+      ],
+      "path": "tests/unit/risk/test_guard_selection.py"
+    }
+  ],
+  "parameter_id_static_source": {
+    "conftest_pin": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "functions": [
+      {
+        "first_line": 998,
+        "last_line": 1009,
+        "name": "_idval",
+        "source": "def _idval(self, val: object, argname: str, idx: int) -> str:\n        \"\"\"Make an ID for a parameter in a ParameterSet.\"\"\"\n        idval = self._idval_from_function(val, argname, idx)\n        if idval is not None:\n            return idval\n        idval = self._idval_from_hook(val, argname)\n        if idval is not None:\n            return idval\n        idval = self._idval_from_value(val)\n        if idval is not None:\n            return idval\n        return self._idval_from_argname(argname, idx)"
+      },
+      {
+        "first_line": 1037,
+        "last_line": 1055,
+        "name": "_idval_from_value",
+        "source": "def _idval_from_value(self, val: object) -> str | None:\n        \"\"\"Try to make an ID for a parameter in a ParameterSet from its value,\n        if the value type is supported.\"\"\"\n        if isinstance(val, str | bytes):\n            return _ascii_escaped_by_config(val, self.config)\n        elif val is None or isinstance(val, float | int | bool | complex):\n            return str(val)\n        elif isinstance(val, re.Pattern):\n            return ascii_escaped(val.pattern)\n        elif val is NOTSET:\n            # Fallback to default. Note that NOTSET is an enum.Enum.\n            pass\n        elif isinstance(val, enum.Enum):\n            return str(val)\n        elif isinstance(getattr(val, \"__name__\", None), str):\n            # Name of a class, function, module, etc.\n            name: str = getattr(val, \"__name__\")\n            return name\n        return None"
+      },
+      {
+        "first_line": 1072,
+        "last_line": 1075,
+        "name": "_idval_from_argname",
+        "source": "def _idval_from_argname(argname: str, idx: int) -> str:\n        \"\"\"Make an ID for a parameter in a ParameterSet from the argument name\n        and the index of the ParameterSet.\"\"\"\n        return str(argname) + str(idx)"
+      }
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\python.py",
+    "project_ancestor_conftest_has_no_parameter_id_hook": true,
+    "pytest_version": "9.1.1 exact project lock",
+    "scope": "Decimal default IDs retain parameter-name plus case-index; explicit leverage IDs are decisive. No actual collection performed.",
+    "sha256": "b04488f5e46bf1ffe2e8344f81756e10b970dbfaf2f7f2f4d312becd6404df76"
+  },
+  "schema": "h4-static-current-cef-oracle-index-v1",
+  "shared_helpers_and_fixtures": [
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "2839ccc306146b268da3fa7bfaed8d99df8327739f9a4c2caabde1ff72eb399f",
+      "definition_source_sha256": "1e8fae95e5a7ffa3b3050783ab95685e10f141236e341a5c5b652c2d29edd223",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 109,
+      "last_line": 126,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_Forbidden",
+      "raises": [
+        {
+          "line": 113,
+          "source": "raise AssertionError(\"read a forbidden ceiling source\")"
+        },
+        {
+          "line": 116,
+          "source": "raise AssertionError(\"read a forbidden facts source\")"
+        },
+        {
+          "line": 123,
+          "source": "raise AssertionError(f\"read a forbidden virtual guard ({canary}, {canary_other_venues})\")"
+        },
+        {
+          "line": 126,
+          "source": "raise AssertionError(f\"read a forbidden leverage source ({key})\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "6604d87f8663de59ca5f9dabef345b98a073a43594f2ddc95f355a5e84318599",
+      "definition_source_sha256": "415e089ee4fb1cebe038f5d11da9eddbc2a183573ef01d72c6c865d59ba4c0a4",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 129,
+      "last_line": 161,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_account",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "85d8ee86a1190ee0eb1dfd04f78b009415840070b5027e99707732adb3bc1ed5",
+      "definition_source_sha256": "dcf2e7085411fe558a3690912b7053ed1cfba2554017f365d8bc0f85716af1b9",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 164,
+      "last_line": 191,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_composable",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 197,
+          "source": "assert policy.ceiling is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "f63b5f583d844a787825276cd439af9917ca6642af6a3f4fbd5473d6a5cec29e",
+      "definition_source_sha256": "054da11f8849f6623a4ca4d047a0361a34c83cbf7e3ffeeed5409921842e7ac7",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 194,
+      "last_line": 199,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_live",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 204,
+          "source": "assert bound is not None"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "89c665e93cae6d185bd5427e2b6b4c16432cd1a3c1fbe9f68e77f35ece206c98",
+      "definition_source_sha256": "2b43f6dbf1e199b3658a8865a60ce04bf4b04f7e12b9c826e04d2adf1ee381a0",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 202,
+      "last_line": 205,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_bounds",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "31a6b61e44b86f14c565521d3d1ae5bf7218bf913d5a4545b7711e078d76b895",
+      "definition_source_sha256": "02ceeddbc8d58c866bb62032399ea6a7abc23178f2ff19fdba03274f514f840a",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 208,
+      "last_line": 220,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_applied",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "a2e90d388ecb857e1903f6776758d23a3a32324bbe55b30464c1841795070e7c",
+      "definition_source_sha256": "f8b68290c3c01799c7124b17df76ad4522da2a8ad9d516b04e38ef6b46334178",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 223,
+      "last_line": 235,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_virtual_selection",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "54324d04171c6256ee8adaa1a40d21b38be37e29858e8804d7e6a2ed69b2db87",
+      "definition_source_sha256": "d8dcff530edffb7ddf504d1d5951747808f436f63cf6a7b4a07229bbbbdedd99",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 238,
+      "last_line": 239,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_with_working",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "5084ac4d33acdd8b382685f94898d7c230554698a517cd8770aa9ab2bf1c4f9d",
+      "definition_source_sha256": "5b475a6f6a0cf3da5a7efb4fb20fb56d268122fa4fbbbd33d771a5042b78625d",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 440,
+      "last_line": 446,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_active_canary",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "c690ff3c8f3448194ec7525b96d649bb4c2f733d369b1ab8eeb9af5654c29f49",
+      "definition_source_sha256": "b852cd8431e9fa6ed2ee01276eb735678510d6306353c9746a4b554a0510bd99",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 793,
+      "last_line": 797,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_fixed",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "057341a8b5969ef7f3c8a42d38e9203062f9da3532df1224a35b189ced2d50d4",
+      "definition_source_sha256": "811cd1e0f9352b37a8d1da0815f4e092014a2d19972b4b279c6e1b7b0d60efa4",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 784,
+      "last_line": 785,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_family_leverage",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "b6fc968f2353da103df4dd0509bc60f0e91c412941fdb534be4f8142c43d44c5",
+      "definition_source_sha256": "a9d4f1f862ec9ed018934646418011816adce0fc667ffd94a749353237b47cb8",
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "first_line": 788,
+      "last_line": 790,
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "pytest_calls": [],
+      "qualified_name": "_leverage_of",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "4ba3b2ca4c167da3796094abd895a96c04a5ce25c0b11afe043b8ebcddeb2ae9",
+      "definition_source_sha256": "2ba53492863fcaad4eed97ceae03aa6525d5cee52d98a970a9647659b4840e07",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 275,
+      "last_line": 288,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "GuardSelection.__post_init__",
+      "raises": [
+        {
+          "line": 277,
+          "source": "raise TypeError(\"a guard selection names its book and its source\")"
+        },
+        {
+          "line": 279,
+          "source": "raise TypeError(\"ceiling must be an exact CeilingView\")"
+        },
+        {
+          "line": 281,
+          "source": "raise ValueError(\"guard facts and their origin are selected together\")"
+        },
+        {
+          "line": 288,
+          "source": "raise ValueError(\"selected facts belong to this book and its ceiling view\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass(frozen=True, slots=True, kw_only=True)"
+      ],
+      "definition_ast_sha256": "e32af3daf27a141cbd79a4e3881a7381b3826a63704809b91df3980ec6fdfa56",
+      "definition_source_sha256": "c82fdb1c2047630d4382a386dd7db07fcef9b54763897506e40166cff54c48c7",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 359,
+      "last_line": 416,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "GuardRead",
+      "raises": [
+        {
+          "line": 386,
+          "source": "raise TypeError(\"a guard read names its book, its source and what is unknown\")"
+        },
+        {
+          "line": 390,
+          "source": "raise ValueError(\"facts come with their origin, and a missing pair with its reason\")"
+        },
+        {
+          "line": 392,
+          "source": "raise TypeError(\"ceiling must be an exact CeilingView\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "5643a83c8c6214e03cadc133960eb94d552c5c66f84c853a297e33830e79f019",
+      "definition_source_sha256": "635f784ae60272ff1899314972e16afc3a5b40d16d70f9a08ccd2120486749d8",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 431,
+      "last_line": 438,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_read_ceiling",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "ef0976f98253b6c04c50b1727e2062cd2c80cd646d2fb5adf419cf3f3e25c692",
+      "definition_source_sha256": "f576432b9d91d952f1762f4c045cc37955a6a39edc0e5a0b7ffed6db834486d4",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 450,
+      "last_line": 461,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_last_canary",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "f5c329823fc3ee0e74d9ac127f6e8b90c36c53cd7502706f0730ac9a14ef7d9b",
+      "definition_source_sha256": "783b64b74fb3c34b599e11e616eef5c60a72564882f57562079127be5d1035fc",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 419,
+      "last_line": 428,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_unknown",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "62f3ff8eff5ebd08a109bab5f5703a1b836a0cef7e22374683a526854493177a",
+      "definition_source_sha256": "c9d4e1ee7cabbd162441aa96d6f80e0426145e5b74eabbb43037f217e9786893",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 328,
+      "last_line": 339,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_read_bound",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "aff71d595a771ea02ecc688c6d63789261318c7f46505e2631ad8a973b51d316",
+      "definition_source_sha256": "87406c4dba78b269cd3d666f8134d0085d4a20f75cdbe5b7b1ad85054f384af4",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 579,
+      "last_line": 618,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "select_guard",
+      "raises": [
+        {
+          "line": 608,
+          "source": "raise TypeError(\"book must be a RiskBook\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "40464221246bf230fe1f563146851b1186a1b24bc6dd96cb578be4111c6127eb",
+      "definition_source_sha256": "1956ea9655c3ae7d5b175124cbf89e5253f2d44dec0ece345ea050f4eed110b3",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 810,
+      "last_line": 860,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_live_values",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "70abed108bd319f716ee8d819be9c4f474806b2cf3dbbb85690f0375fd31e73a",
+      "definition_source_sha256": "dd2c7661594f1758ffbae867c500a0b26d743e0a58ddbdf68f63ca1b24f859b3",
+      "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+      "first_line": 279,
+      "last_line": 304,
+      "path": "tests/unit/risk/fakes.py",
+      "pytest_calls": [],
+      "qualified_name": "StaticGuard",
+      "raises": [
+        {
+          "line": 296,
+          "source": "raise GuardUnavailable(\"the static guard has no ceiling view\")"
+        },
+        {
+          "line": 303,
+          "source": "raise GuardUnavailable(\"the static guard has no facts\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "3e6f126a4017e3ce2d8ea9b0c1c1631f8cf4023ce3033aab7a441e2a3324f702",
+      "definition_source_sha256": "4fcd83cabd39eb8cbb2e44f174f21bc0597fde9268c7e3c62793bd87e2d491b4",
+      "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+      "first_line": 307,
+      "last_line": 347,
+      "path": "tests/unit/risk/fakes.py",
+      "pytest_calls": [],
+      "qualified_name": "StaticVirtualGuard",
+      "raises": [
+        {
+          "line": 326,
+          "source": "raise GuardUnavailable(\"the static virtual guard is unavailable\")"
+        },
+        {
+          "line": 339,
+          "source": "raise GuardUnavailable(\"the static virtual guard is unavailable\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "dbfed77dcec1355859b9d08d7655db77e81266c07393f03a12dc82aa4ef81eb6",
+      "definition_source_sha256": "66c5403a3e7f4ec3eb84494b871db9dad53990025aa93b6ed8cfe718a09e593b",
+      "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+      "first_line": 350,
+      "last_line": 364,
+      "path": "tests/unit/risk/fakes.py",
+      "pytest_calls": [],
+      "qualified_name": "StaticLeverage",
+      "raises": [
+        {
+          "line": 363,
+          "source": "raise GuardUnavailable(\"no leverage bound for this instrument\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [
+        "dataclass"
+      ],
+      "definition_ast_sha256": "34c640e60d37eefbe0e511079116b59bb45a9f4282b10cf13ef90c1d4ec6cefc",
+      "definition_source_sha256": "aeeb91409204fff3bd0ffff50c0cb9ea0e72f6d240696e51664a6b7fe6d31cb8",
+      "file_sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+      "first_line": 367,
+      "last_line": 375,
+      "path": "tests/unit/risk/fakes.py",
+      "pytest_calls": [],
+      "qualified_name": "StaticAuthorities",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [
+        {
+          "line": 237,
+          "source": "assert policy.guard_leverage is not None"
+        },
+        {
+          "line": 238,
+          "source": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 310,
+          "source": "assert evaluate_gates(intent, inputs, limits, state, policy).codes == ()"
+        }
+      ],
+      "decorators": [],
+      "definition_ast_sha256": "08ee4c40cb332f860086e6c284472f4f5b1f9a5557b939fa146d899e2f829391",
+      "definition_source_sha256": "d2abd0b489e205fa9279065ea7776de1b42024fdcd3762c62d058c1d3a63efc0",
+      "file_sha256": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+      "first_line": 224,
+      "last_line": 311,
+      "path": "tests/unit/risk/test_engine_execution_caps.py",
+      "pytest_calls": [],
+      "qualified_name": "_live_stage_case",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "b0669a38e1eb76795eeddc5f8f590ff7292d6631b738d831d30d4170bbec4814",
+      "definition_source_sha256": "6cc3383dcf492d52b0f4a8e529534dcbbd3f04a262ae260e58ec83b96fe79797",
+      "file_sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+      "first_line": 78,
+      "last_line": 222,
+      "path": "tests/unit/risk/engine_support.py",
+      "pytest_calls": [],
+      "qualified_name": "entry_case",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "5d9a45e75a6b04803c58d3c39cee55c4d5a78eae2c132470aaad63a139ee36be",
+      "definition_source_sha256": "6177f3f51b0091ab8ee0fb17b4ce406dd445b28540491e2f7dd404e781d4de23",
+      "file_sha256": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590",
+      "first_line": 70,
+      "last_line": 100,
+      "path": "tests/unit/risk/test_ceilings.py",
+      "pytest_calls": [],
+      "qualified_name": "_ceiling",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "5e1b47e439aacd8c09e7d66ee65b2d6749880ec26af8851b3496c6ac91505517",
+      "definition_source_sha256": "ed865db464a8d3b73a369346ba374f92a2b60e30042f18317f4cd970a56d6cab",
+      "file_sha256": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1",
+      "first_line": 53,
+      "last_line": 76,
+      "path": "tests/unit/risk/state_support.py",
+      "pytest_calls": [],
+      "qualified_name": "guard",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "928df1af1a7e86fb82b097e2010618f3b25b93ce666269f617182c45b6e122d5",
+      "definition_source_sha256": "2281c63edca9684c554d4d3d08bc74234a14f453898542bd35bc3298a285725d",
+      "file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "first_line": 284,
+      "last_line": 308,
+      "path": "src/trader_domain/risk_inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "GuardOrigin",
+      "raises": [
+        {
+          "line": 305,
+          "source": "raise ValueError(\"LIVE guard facts come from the safe-box client\")"
+        },
+        {
+          "line": 307,
+          "source": "raise ValueError(\"a virtual book requires its own virtual-account source and hash\")"
+        }
+      ],
+      "selector": null
+    }
+  ],
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "target_scopes": [
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "ee9f299a4fedb592842f20b90d903d32c7ffd144c91945df1eef6b2fee2ac3ee",
+      "definition_source_sha256": "5a0b400a49ce7af5f803dca874be80ec7f5788e83a0f3aef661b80dd6f29e877",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 441,
+      "last_line": 447,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_current",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "1e185a8a56173ac6de725a15c0797c3f3e1b3d3f7a0470185f20becd13266269",
+      "definition_source_sha256": "4acac31481187e5c2999834ba83390fb3168a5b038511009a9fd2eabf39f983f",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 544,
+      "last_line": 576,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "read_guard",
+      "raises": [
+        {
+          "line": 560,
+          "source": "raise TypeError(\"book must be a RiskBook\")"
+        },
+        {
+          "line": 562,
+          "source": "raise TypeError(\"canary_other_venues must be a CanaryOtherVenues or None\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "f2fef6fb8afd414713b9bbd4cfb822dd6b77d766b159d050290d3869b3b22347",
+      "definition_source_sha256": "a4547fc30d99c018256026c6b36df3673fe977ad1da1eb655e22f42b4a07f808",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 501,
+      "last_line": 541,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_select_virtual",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "80b542dcf3d202b22b4fb299bc12879a2a8391a6e76b75fa7b58a2a573c168bb",
+      "definition_source_sha256": "700396dae113a5b16a5b1f68b7b578e8c90b66ace09cf301ba6ab15081352d7e",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 863,
+      "last_line": 901,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "assemble_limits",
+      "raises": [
+        {
+          "line": 882,
+          "source": "raise TypeError(\"assemble_limits needs a RiskBook and an exact offline RiskLimitSet\")"
+        },
+        {
+          "line": 884,
+          "source": "raise ValueError(\"the guard selection belongs to another book\")"
+        },
+        {
+          "line": 886,
+          "source": "raise ValueError(\"the risk state belongs to another book\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "5d7b607159ff9fc46185dc0dd664a3dbc9b40cde0ea4a3f19789d913d99905be",
+      "definition_source_sha256": "6faeea76b2373a07e10dc0a8f09ea5672c865eac2cbe9ca0b19ceea6204ee38e",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 697,
+      "last_line": 717,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_working_code",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "7f8081f0f66e87f791b78c7c88dedbadcabebd5c6289451e7236e5a2512db189",
+      "definition_source_sha256": "dd8bcb4b7b6754f02a8c56439dea935f2279065d1e00b3f1a91e2a46e4e32067",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 290,
+      "last_line": 294,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "GuardSelection.entry_cap_bps",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "4292d0da418bc60f43e500d481ac4ef02374e1a3118d859940f255bed28dacf2",
+      "definition_source_sha256": "b01893f11552b2c5e2fd2d1c69cea3b971ad8abd1bc259155b4564ab9c059c26",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 307,
+      "last_line": 325,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "GuardSelection.judge_leverage",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "e3e7e465aa9378f3da01174b9bf8d6137d093f13f02a614b560d300f65339fe4",
+      "definition_source_sha256": "356f173debacc11cfeea23467b653bb64c5e6d1284c812b74faf3c336906b561",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 464,
+      "last_line": 498,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_select_live",
+      "raises": [],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "d4304d28d22d66defe688ff64efbd9352ae02c3effcba2565ddb04d52b82fef7",
+      "definition_source_sha256": "b2f36cb9249f72208e99160f06075565a3be692dadf24c5ab9b3316e135cd089",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 683,
+      "last_line": 694,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "registered_authorities_of",
+      "raises": [
+        {
+          "line": 692,
+          "source": "raise TypeError(\"a registered authority is an exact reference and record\")"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "assertions": [],
+      "decorators": [],
+      "definition_ast_sha256": "a75e1f8bf63e49392ce14ace4120c03b40763e823ec06ff5b23930ae10ebfd78",
+      "definition_source_sha256": "0a9cec1a500a27760a4007cc622b9070d44f6b66a8806632ce2b82206e5a78f6",
+      "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "first_line": 738,
+      "last_line": 786,
+      "path": "src/trader/risk/inputs.py",
+      "pytest_calls": [],
+      "qualified_name": "_tightened",
+      "raises": [],
+      "selector": null
+    }
+  ]
+}

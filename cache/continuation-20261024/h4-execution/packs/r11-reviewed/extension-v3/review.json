@@ -1,0 +1,548 @@
+{
+  "Docker_calls": 0,
+  "Git_actions": 0,
+  "acceptance_complete": false,
+  "catalogue_sha256": "aeefb8de5c460037a63f3c58c24d531b49e1aa5d2ece7caace46415fa001b21e",
+  "decisions": [
+    {
+      "id": "H4-R11-C4-M01",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M01",
+      "original_row_index": 42,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[one-ns-stale-NTC.GUARD_UNAVAILABLE]",
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[future-NTC.GUARD_UNAVAILABLE]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[stale]"
+      ],
+      "reason": "Independent live fixtures stamp facts one nanosecond beyond maximum age or one nanosecond into the future; the virtual stale fixture crosses the same boundary. The first selection.guard-is-None assertions directly inspect selection before downstream gates can mask missing freshness checks.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[one-ns-stale-NTC.GUARD_UNAVAILABLE]",
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[future-NTC.GUARD_UNAVAILABLE]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[stale]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M02",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M02",
+      "original_row_index": 43,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[ceiling-hash-NTC.GUARD_UNAVAILABLE]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[ceiling-hash]"
+      ],
+      "reason": "The source offers an otherwise usable GuardFacts with ceiling_set_sha256 replaced by b*64. Current LIVE and virtual tests directly require no selected facts before invoking the independent kernel; skipping only the hash comparison admits the mismatched pair into that assertion.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[ceiling-hash-NTC.GUARD_UNAVAILABLE]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[ceiling-hash]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M03",
+      "oracle_kind": "FORBIDDEN_READ_ASSERTION",
+      "origin_id": "C4-M03",
+      "original_row_index": 44,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+      ],
+      "reason": "LIVE passes a deliberate _Forbidden virtual source whose ceilings() raises AssertionError(read a forbidden ceiling source). Rerouting LIVE to _select_virtual reaches that explicit read trap before any downstream approval; this is a semantic read-isolation assertion, not import infrastructure. The normal LIVE source/identity/bound counters remain positive controls.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M04",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M04",
+      "original_row_index": 45,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+      ],
+      "reason": "PAPER with actual sbox facts must read them exactly once and give StaticVirtualGuard the copied canary and PAUSE scope. Removing the PAPER canary read first changes live.facts_reads from1 to0, then changes the recorded producer input and derived facts; no donated expected result is used.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M05",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M05",
+      "original_row_index": 46,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-SIMULATION]"
+      ],
+      "reason": "SIMULATION with available live facts must read zero of them, pass no canary/scope, and retain its own virtual provenance. Broadening the PAPER-only branch to every book increments the explicit facts_reads counter and changes those producer-input assertions.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-SIMULATION]"
+      ]
+    },
+    {
+      "current_primary_decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\n        \"per-trade-above-his-daily\",\n        \"family-without-spread\",\n        \"half-leverage\",\n        \"no-common-family\",\n        \"no-common-margin-type\",\n    ],\n)"
+      ],
+      "id": "H4-R11-C4-M06",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "STALE_ORIGINAL_SELECTORS",
+      "origin_id": "C4-M06",
+      "original_row_index": 47,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+      ],
+      "reason": "Original tests retain two absent function names test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]/[other]. The remaining known-limitation-a7-per-trade parameter is also absent: the current named function explicitly lists only per-trade-above-his-daily, family-without-spread, half-leverage, no-common-family, no-common-margin-type. Preserve all originals and block; no replacement selector is invented.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+        "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M07",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M07",
+      "original_row_index": 48,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-risk_per_trade]",
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-daily_loss]"
+      ],
+      "reason": "Each named LIVE/PAPER row first accepts a working value exactly at its literal selected ceiling, then uses independent Context.next_plus(cap) to exceed it and requires CLASS_VIOLATION. Suppressing that code returns a composed set instead, observed by direct identity assertion.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-risk_per_trade]",
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-daily_loss]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M08",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M08",
+      "original_row_index": 49,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]",
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]"
+      ],
+      "reason": "The unchanged test first calls assemble_limits with a working value exactly equal to the selected ceiling and asserts a RiskLimitSet. Changing > to >= refuses this valid equality boundary with CLASS_VIOLATION before the above-cap check; the assertion is directly causal.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]",
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M09",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M09",
+      "original_row_index": 50,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-daily_pending]",
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-drawdown_pending]"
+      ],
+      "reason": "daily_pending and drawdown_pending are independently selected from WORKING_CEILINGS and stepped one Decimal ulp above their respective daily/drawdown ceiling. Removing just those rows loses the direct CLASS_VIOLATION assertion; exact-cap and ordinary-state positives remain.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-daily_pending]",
+        "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-drawdown_pending]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M10",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M10",
+      "original_row_index": 51,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[unavailable]"
+      ],
+      "reason": "A LIVE source with no ceiling reads no facts and returns an unavailable selection; assemble_limits must return GUARD_UNAVAILABLE. The virtual unavailable case must return CALC_FAILURE. Returning offline is directly compared to these exact enum values before any downstream result.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_without_a_ceiling_view_reads_no_facts_and_builds_no_limit_set",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[unavailable]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M11",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M11",
+      "original_row_index": 52,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book"
+      ],
+      "reason": "Two independently supplied views state entry caps7 for LIVE and30 for PAPER, plus missing COIN-M. The test directly checks each selected-view lookup against those literals. Returning None fails the first positive cap equality.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M12",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M12",
+      "original_row_index": 53,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+      ],
+      "reason": "The bound fixture checks exact-now and oldest-allowed positives, then oldest+1 and future-by1 negatives. Removing only the age clause returns the original bound at an explicitly asserted None boundary, while wrong-key/missing/wrong-type checks stay unchanged.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+      ]
+    },
+    {
+      "exact_raising_site": {
+        "assertions": [],
+        "decorators": [],
+        "definition_ast_sha256": "4ba3b2ca4c167da3796094abd895a96c04a5ce25c0b11afe043b8ebcddeb2ae9",
+        "definition_source_sha256": "2ba53492863fcaad4eed97ceae03aa6525d5cee52d98a970a9647659b4840e07",
+        "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+        "first_line": 275,
+        "last_line": 288,
+        "path": "src/trader/risk/inputs.py",
+        "pytest_calls": [],
+        "qualified_name": "GuardSelection.__post_init__",
+        "raises": [
+          {
+            "line": 277,
+            "source": "raise TypeError(\"a guard selection names its book and its source\")"
+          },
+          {
+            "line": 279,
+            "source": "raise TypeError(\"ceiling must be an exact CeilingView\")"
+          },
+          {
+            "line": 281,
+            "source": "raise ValueError(\"guard facts and their origin are selected together\")"
+          },
+          {
+            "line": 288,
+            "source": "raise ValueError(\"selected facts belong to this book and its ceiling view\")"
+          }
+        ],
+        "selector": null
+      },
+      "id": "H4-R11-C4-M13",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_CALL_EXCEPTION_POLICY_REVIEW",
+      "origin_id": "C4-M13",
+      "original_row_index": 54,
+      "path": "_select_virtual -> GuardRead.select -> GuardSelection.__post_init__, raw ValueError before expected unavailable tuple comparison",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+      ],
+      "reason": "The injected producer returns well-shaped facts/origin from SIMULATION to a PAPER selection. Removing origin.book rejection reaches GuardRead.select -> GuardSelection.__post_init__, whose origin.book-is-not-self.book guard raises raw ValueError(selected facts belong to this book and its ceiling view) before the expected unavailable tuple assertion. Preserve this semantic producer-refusal regression, not an import/infrastructure label; default raw-exception policy is blocked.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M14",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M14",
+      "original_row_index": 55,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]"
+      ],
+      "reason": "The producer model_copy forges SBOX_LAST provenance although no canary was supplied; facts and current book remain otherwise usable. Removing the bidirectional copied-canary check admits this pair because GuardSelection validates type/book but does not revalidate the forged GuardOrigin; the existing unavailable tuple assertion fails directly.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M15",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M15",
+      "original_row_index": 56,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+      ],
+      "reason": "The LIVE positive directly requires selection.leverage is the injected live_leverage object before reading the bound, and checks only that source was read. Dropping it to None fails that identity assertion before a later leverage or gate result could mask the loss.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+        "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M16",
+      "oracle_kind": "DID_NOT_RAISE",
+      "origin_id": "C4-M16",
+      "original_row_index": 57,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source"
+      ],
+      "reason": "The source returns malformed exact-reference maps with empty string key, object authority or integer key. Each actual registered_authorities_of call is inside pytest.raises(TypeError,match=exact reference); removing its row validation admits the first map and loses the expected raises. Immutable-copy and absent-source positives are retained.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M17",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M17",
+      "original_row_index": 58,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[drops-sbox-canary]"
+      ],
+      "reason": "The producer records the real copied canary/scope, deliberately drops the canary while echoing PAUSE, and returns UNAVAILABLE canary origin. The asymmetric mutant no longer rejects this missing-copy direction. The direct selection.guard/origin-is-None assertion precedes independent evaluate, so a later safe refusal cannot mask the source-contract fault.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_must_carry_the_copied_canary_and_its_scope_as_given[drops-sbox-canary]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M18",
+      "oracle_kind": "DIRECT_ASSERTION_OR_FORBIDDEN_READ",
+      "origin_id": "C4-M18",
+      "original_row_index": 59,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-BACKTEST]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary"
+      ],
+      "reason": "BACKTEST must leave live.facts_reads at0 and send no canary to its own producer. Broadening to every non-SIMULATION book changes this direct counter. The second retained named test additionally supplies _Forbidden.facts for BACKTEST and raises an intentional read-isolation AssertionError if read.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-BACKTEST]",
+        "tests/unit/risk/test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary"
+      ]
+    },
+    {
+      "exact_raising_scope": {
+        "assertions": [],
+        "decorators": [],
+        "definition_ast_sha256": "e3e7e465aa9378f3da01174b9bf8d6137d093f13f02a614b560d300f65339fe4",
+        "definition_source_sha256": "356f173debacc11cfeea23467b653bb64c5e6d1284c812b74faf3c336906b561",
+        "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+        "first_line": 464,
+        "last_line": 498,
+        "path": "src/trader/risk/inputs.py",
+        "pytest_calls": [],
+        "qualified_name": "_select_live",
+        "raises": [],
+        "selector": null
+      },
+      "id": "H4-R11-C4-M19",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_CALL_EXCEPTION_POLICY_REVIEW",
+      "origin_id": "C4-M19",
+      "original_row_index": 60,
+      "path": "live_facts=None -> live_facts.facts() inside try catching only GuardUnavailable -> raw AttributeError before selection assertions",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+      ],
+      "reason": "LIVE explicitly supplies a valid ceiling source and live_facts=None, expecting an unavailable selection without crash. Removing its None guard evaluates live_facts.facts() inside a try that catches only GuardUnavailable, causing raw AttributeError on None before any selection assertion. This is a semantic optional-source API regression; the default classifier does not grant raw AttributeError credit.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M20",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M20",
+      "original_row_index": 61,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[sbox-source]"
+      ],
+      "reason": "The forged producer origin model_copy keeps the correct PAPER book/hash but claims SBOX_CLIENT source. Removing source validation admits it; GuardSelection does not revalidate the forged origin model, so its unchanged direct unavailable tuple assertion detects the accepted wrong provenance.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[sbox-source]"
+      ]
+    },
+    {
+      "current_primary_decorators": [
+        "pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)"
+      ],
+      "id": "H4-R11-C4-M22",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "STALE_ORIGINAL_PARAMETER_IDS",
+      "origin_id": "C4-M22",
+      "original_row_index": 62,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ],
+      "reason": "The original selectors retain [2-gross4-net4] and [1-gross5-net5]. Current function decorators explicitly use only 50,5,4,3,2,1 IDs. Current numeric oracle would assert a real RiskLimitSet with gross1.20 or0.60 and net1.0 or0.60, but neither original selector names those current cases. Preserve originals, block and invent no reanchor.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M23",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M23",
+      "original_row_index": 63,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade2-initial2-probe2]"
+      ],
+      "reason": "Original index2 Decimal parametrization states per_trade0.002/initial0.002/probe0.001. Removing initial=min(initial,per_trade) can leave initial0.0025 inconsistent; assemble_limits catches schema ValueError and returns CALC_FAILURE, so the existing type(limits) is RiskLimitSet assertion detects the incorrect closure. The literal tuple comparison follows, and the working-state CLASS_VIOLATION positive/negative remains.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade2-initial2-probe2]"
+      ]
+    },
+    {
+      "current_primary_decorators": [
+        "pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)"
+      ],
+      "id": "H4-R11-C4-M24",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "STALE_ORIGINAL_PARAMETER_IDS",
+      "origin_id": "C4-M24",
+      "original_row_index": 64,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ],
+      "reason": "The only original selector ends [1-gross5-net5], absent from the current explicit IDs50,5,4,3,2,1. The current body compares gross/net/position literals after lowering leverage, but an existing similar function is not permission to rename the historical selector. Preserve original, block.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M25",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M25",
+      "original_row_index": 65,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade4-initial4-probe4]"
+      ],
+      "reason": "Original index4 Decimal parameters state per_trade=initial=probe0.0005. Keeping probe0.001 after lowering initial violates composition; assemble_limits catches schema ValueError as CALC_FAILURE. Its direct RiskLimitSet type/literal tuple assertions expose this false closure, without crediting raw exceptions.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade4-initial4-probe4]"
+      ]
+    },
+    {
+      "id": "H4-R11-C4-M26",
+      "oracle_kind": "DIRECT_ASSERTION",
+      "origin_id": "C4-M26",
+      "original_row_index": 66,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]",
+        "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]"
+      ],
+      "reason": "The LIVE evidence-pause and other-trade cases require origin.canary_other_venues is the exact supplied PAUSE or TRADE_AT_CAP before evaluating the canary gates. Replacing scope by None fails this direct provenance assertion, independent of any later safe gate refusal.",
+      "status": "READY",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]",
+        "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]"
+      ]
+    }
+  ],
+  "fresh_kill_credit": 0,
+  "mutant_executions": 0,
+  "native_collection_baselines_and_mutations": "Not executed or claimed. READY is eligibility, not survival/kill credit.",
+  "new_BLOCKED": 5,
+  "new_READY_eligibility_only": 20,
+  "new_semantic_raw_exception_holds": 2,
+  "new_stale_parameter_mapping_holds": 2,
+  "new_test_or_primary_mappings": 0,
+  "next_steps": [
+    "Root independently reviews only this bounded25 delta. Native execution requires separate root release and valid named same-source green baselines.",
+    "Resolve stale original selector identities with explicit provenance before any blocked-row promotion; this review does not invent repairs.",
+    "Raw foreign-book ValueError and missing-facts AttributeError remain semantic call-policy holds with exact paths.",
+    "Stop this batch at25;401 original rows still unreviewed."
+  ],
+  "original_legacy_source_table": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+    "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+  },
+  "preservation": "All original25 IDs/origins/rowindexes/scoped edits/tests/primaries retained. Known5 anchor+6 selector blockers and41 historical exclusions remain unchanged in frozen prior inventory. No alternate current selector, new test or producer result transplanted.",
+  "prior_extension_v2_files_unchanged": {
+    "README.md": "7d4890e7ee7e7282b1e23b3cca375eb1212f003ba04a5548f1ac52cbc3fe9b22",
+    "build_extension.py": "59ebae059947c3a49864c0de643a119748b2bba640b32fdf4a03e83be949eaf5",
+    "catalogue.json": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+    "inspect_batch.py": "87d3a4337cb2f2845c4c4a773b66879bcf62864a453e4737935c559bbdbddffb",
+    "pack-finalization.json": "86e04fd14081ae3a766723230ebb5fbfbdb29eedd12322757d9fc73fda4d1289",
+    "policy-review-holds.json": "88e8d9214cb55e804409f15bdf4f4a9efc4b7e058322e8ea0c1ee791c63a67d8",
+    "review.json": "ce91ebd44242fa12091d14e16834cf943f850ac7717e81433ab5748d96329649",
+    "reviewed-functions.json": "9387d666cce7797aa5999928b03e67177a72d6d54d458ff0ca0497fc680311f7"
+  },
+  "project_imports": 0,
+  "pytest_imports": 0,
+  "retained_existing_mapping_hold": 1,
+  "schema": "h4-r11-bounded-current-cef-extension-v3",
+  "selection_rule": "Exactly next25 previously PENDING_NOT_REVIEWED originals after C3: original row indexes42 through66, C4-M01..20/M22..26. No existing eligible or C3 hold oracle re-review.",
+  "source_and_test_pins": {
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/fakes.py": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+    "tests/unit/risk/state_support.py": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1",
+    "tests/unit/risk/test_ceilings.py": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590",
+    "tests/unit/risk/test_engine_execution_caps.py": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+    "tests/unit/risk/test_guard_selection.py": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9"
+  },
+  "source_archive_sha256_reused": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_or_Handoff_edits": 0,
+  "static_edit_compile_proofs": "Prior proofs reused because actual current target hashes and candidate hashes match; no repeated mutant compile.",
+  "status": "FROZEN25_NEW_ORIGINAL_REVIEWS_20_ELIGIBLE_FIVE_BLOCKED_NATIVE_PENDING",
+  "tests_started": 0,
+  "totals": {
+    "existing_mapping_debt_preserved": {
+      "C4-M06_existing_selector_problem_additional_current_parameter_detail": true,
+      "historical_exclusions": 41,
+      "new_parameter_selector_ids": [
+        "C4-M22",
+        "C4-M24"
+      ],
+      "new_parameter_selector_problem_rows": 2,
+      "prior_anchor_problem_rows": 5,
+      "prior_selector_problem_rows": 6
+    },
+    "inventory_definition": "509 inventory rows =468 actual original mutation rows +41 BLOCKED historical-exclusion metadata witnesses; witnesses are not extra mutants.",
+    "new25_delta": {
+      "BLOCKED": 5,
+      "READY_eligibility_only": 20,
+      "manual_original_reviews": 25
+    },
+    "new_semantic_call_exception_policy_holds": [
+      "C4-M13",
+      "C4-M19"
+    ],
+    "prior_v2": {
+      "BLOCKED": 472,
+      "READY_eligibility_only": 37,
+      "manual_original_reviews": 42,
+      "original_unreviewed": 426
+    },
+    "v2_plus_this_delta_only": {
+      "BLOCKED": 452,
+      "READY_eligibility_only": 57,
+      "manual_original_reviews": 67,
+      "original_unreviewed": 401
+    },
+    "with_separate_two_C3_static_policy_promotions": {
+      "BLOCKED": 450,
+      "READY_eligibility_only": 59,
+      "manual_original_reviews": 67,
+      "native_acceptance_not_inferred": true,
+      "original_unreviewed": 401,
+      "overlay_catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-explicit-fail\\catalogue.json",
+      "overlay_is_two_existing_C3_rows_not_new_distinct_mutants": true,
+      "overlay_sha256": "a133d10e44d2031dc88a465b936f868e869c259be7757645515ced6d9abe39cd"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "actual_native_executions": 0,
+  "raw_exception_policy_changes": 0,
+  "rows": [
+    {
+      "current_primary_decorators": [
+        "pytest.mark.parametrize(\n    \"fault\",\n    [\n        \"per-trade-above-his-daily\",\n        \"family-without-spread\",\n        \"half-leverage\",\n        \"no-common-family\",\n        \"no-common-margin-type\",\n    ],\n)"
+      ],
+      "id": "H4-R11-C4-M06",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "STALE_ORIGINAL_SELECTORS",
+      "origin_id": "C4-M06",
+      "original_row_index": 47,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+      ],
+      "reason": "Original tests retain two absent function names test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]/[other]. The remaining known-limitation-a7-per-trade parameter is also absent: the current named function explicitly lists only per-trade-above-his-daily, family-without-spread, half-leverage, no-common-family, no-common-margin-type. Preserve all originals and block; no replacement selector is invented.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+        "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+      ]
+    },
+    {
+      "exact_raising_site": {
+        "assertions": [],
+        "decorators": [],
+        "definition_ast_sha256": "4ba3b2ca4c167da3796094abd895a96c04a5ce25c0b11afe043b8ebcddeb2ae9",
+        "definition_source_sha256": "2ba53492863fcaad4eed97ceae03aa6525d5cee52d98a970a9647659b4840e07",
+        "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+        "first_line": 275,
+        "last_line": 288,
+        "path": "src/trader/risk/inputs.py",
+        "pytest_calls": [],
+        "qualified_name": "GuardSelection.__post_init__",
+        "raises": [
+          {
+            "line": 277,
+            "source": "raise TypeError(\"a guard selection names its book and its source\")"
+          },
+          {
+            "line": 279,
+            "source": "raise TypeError(\"ceiling must be an exact CeilingView\")"
+          },
+          {
+            "line": 281,
+            "source": "raise ValueError(\"guard facts and their origin are selected together\")"
+          },
+          {
+            "line": 288,
+            "source": "raise ValueError(\"selected facts belong to this book and its ceiling view\")"
+          }
+        ],
+        "selector": null
+      },
+      "id": "H4-R11-C4-M13",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_CALL_EXCEPTION_POLICY_REVIEW",
+      "origin_id": "C4-M13",
+      "original_row_index": 54,
+      "path": "_select_virtual -> GuardRead.select -> GuardSelection.__post_init__, raw ValueError before expected unavailable tuple comparison",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+      ],
+      "reason": "The injected producer returns well-shaped facts/origin from SIMULATION to a PAPER selection. Removing origin.book rejection reaches GuardRead.select -> GuardSelection.__post_init__, whose origin.book-is-not-self.book guard raises raw ValueError(selected facts belong to this book and its ceiling view) before the expected unavailable tuple assertion. Preserve this semantic producer-refusal regression, not an import/infrastructure label; default raw-exception policy is blocked.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+      ]
+    },
+    {
+      "exact_raising_scope": {
+        "assertions": [],
+        "decorators": [],
+        "definition_ast_sha256": "e3e7e465aa9378f3da01174b9bf8d6137d093f13f02a614b560d300f65339fe4",
+        "definition_source_sha256": "356f173debacc11cfeea23467b653bb64c5e6d1284c812b74faf3c336906b561",
+        "file_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+        "first_line": 464,
+        "last_line": 498,
+        "path": "src/trader/risk/inputs.py",
+        "pytest_calls": [],
+        "qualified_name": "_select_live",
+        "raises": [],
+        "selector": null
+      },
+      "id": "H4-R11-C4-M19",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": true,
+      "oracle_kind": "SEMANTIC_CALL_EXCEPTION_POLICY_REVIEW",
+      "origin_id": "C4-M19",
+      "original_row_index": 60,
+      "path": "live_facts=None -> live_facts.facts() inside try catching only GuardUnavailable -> raw AttributeError before selection assertions",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+      ],
+      "reason": "LIVE explicitly supplies a valid ceiling source and live_facts=None, expecting an unavailable selection without crash. Removing its None guard evaluates live_facts.facts() inside a try that catches only GuardUnavailable, causing raw AttributeError on None before any selection assertion. This is a semantic optional-source API regression; the default classifier does not grant raw AttributeError credit.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+      ]
+    },
+    {
+      "current_primary_decorators": [
+        "pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)"
+      ],
+      "id": "H4-R11-C4-M22",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "STALE_ORIGINAL_PARAMETER_IDS",
+      "origin_id": "C4-M22",
+      "original_row_index": 62,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ],
+      "reason": "The original selectors retain [2-gross4-net4] and [1-gross5-net5]. Current function decorators explicitly use only 50,5,4,3,2,1 IDs. Current numeric oracle would assert a real RiskLimitSet with gross1.20 or0.60 and net1.0 or0.60, but neither original selector names those current cases. Preserve originals, block and invent no reanchor.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ]
+    },
+    {
+      "current_primary_decorators": [
+        "pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)"
+      ],
+      "id": "H4-R11-C4-M24",
+      "native_outcome_claimed": false,
+      "not_an_import_or_infrastructure_classification": false,
+      "oracle_kind": "STALE_ORIGINAL_PARAMETER_IDS",
+      "origin_id": "C4-M24",
+      "original_row_index": 64,
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ],
+      "reason": "The only original selector ends [1-gross5-net5], absent from the current explicit IDs50,5,4,3,2,1. The current body compares gross/net/position literals after lowering leverage, but an existing similar function is not permission to rename the historical selector. Preserve original, block.",
+      "status": "BLOCKED",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+      ]
+    }
+  ],
+  "schema": "h4-r11-v3-exact-static-blockers-v1",
+  "selector_replacements": 0,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79"
+}

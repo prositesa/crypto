@@ -486,7 +486,14 @@ def run_command(ctx: CommandContext, argv: Sequence[str]) -> int:
     except VaultError as error:
         code = _failure(ctx, str(error))
     except (EOFError, KeyboardInterrupt):
-        code = _failure(ctx, "input ended; nothing was changed")
+        from trader.admin.vault.production import VaultCommandContext  # noqa: PLC0415
+
+        message = (
+            "input ended; vault outcome is unverified; inspect status before retry"
+            if type(ctx) is VaultCommandContext
+            else "input ended; nothing was changed"
+        )
+        code = _failure(ctx, message)
     except Exception as error:  # noqa: BLE001
         # Deliberate catch-all at the boundary: the text of an unexpected exception could carry a
         # value, so only its type name is shown or logged.

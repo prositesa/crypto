@@ -1,0 +1,527 @@
+{
+  "pr": {
+    "url": "https://github.com/prositesa/crypto/pull/10",
+    "number": 10,
+    "state": "open",
+    "merged": false,
+    "mergeable": false,
+    "draft": true,
+    "body": "Current merge rule (user, 2026-10-24): once this PR's scope, independent review and required authoritative gates are complete and GREEN on the source being merged, the assistant merges it without another user approval. Respect dependencies and the exact reviewed head; empty CI and mergeability alone are insufficient. This supersedes historical user-only/manual-merge statements below. GitHub Allow auto-merge was explicitly approved, but the API still returns false on this private repository; verified merges will be performed by the assistant.\n\n---\n\nAdds the offline KR6 foundations for native public-read error handling and a shared request budget. The classifier maps the five retained REST error shapes, charts text and WS alerts to L0 outcomes, refusing unknown or malformed envelopes. The injected-clock governor admits at most two requests per rolling second and enforces the documented 600-second public REST cooldown for HTTP 403/429 or an explicit Cloudflare 1015 response. History reset values remain durations in seconds; an ordinary HTTP-200 apiLimitExceeded honors its supplied retry delay.\n\nFive retained public fixtures are copied byte for byte. Narrow per-file Git attributes preserve their original CRLF bytes. This branch includes the reviewed PR9 count-report pin repair through an ordinary merge, retaining both histories.\n\nValidation:\n- 117 distinct focused Windows cases, with affected-only rechecks and unchanged budget results reused.\n- K6-5: removing the 429 pool stop causes the real target test to fail; byte-exact restoration passes.\n- Independent semantic, XML-union and committed-fixture preservation reviews closed.\n- Scoped Ruff, formatting and strict mypy pass.\n- Native Linux: 117 passed, zero failures/skips, source 5ad6572d25bff3a2b1d291dba1576bd8de5194b7; all 1,267 tracked pins unchanged.\n\nDraft preparatory slice: full KR6 clients, endpoint/data parsers, prerequisite gates, ARM and runtime adoption remain pending. The public_rps registry integration belongs to KR9. No URL grants or signed/private/write interfaces are added. PR9's authoritative combined gate is running separately on its immutable reviewed source; this PR does not claim full KR6 or phase acceptance. User merges main.",
+    "title": "Add Kraken public error and request budget foundations",
+    "base": "main",
+    "base_sha": "75694d7e1801739da4106ffcf650bfe82ecd5b26",
+    "head": "codex/kr6-public-foundation",
+    "head_sha": "c7a1c250d3baa43b91fc599004d5795cb685d177",
+    "head_repo_id": 1423274426,
+    "head_repo_full_name": "prositesa/crypto",
+    "merge_commit_sha": null,
+    "user": {
+      "login": "prositesa",
+      "name": "prositesa",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/282696683?v=4",
+      "id": 282696683
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-10-24T02:18:00Z",
+    "updated_at": "2026-10-24T11:17:30Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 136,
+    "changed_files": 401,
+    "additions": 113985,
+    "deletions": 1876,
+    "display_url": "https://github.com/prositesa/crypto/pull/10",
+    "display_title": "Add Kraken public error and request budget foundations"
+  },
+  "comparison": {
+    "repository_full_name": "prositesa/crypto",
+    "base": "main",
+    "head": "c7a1c250d3baa43b91fc599004d5795cb685d177",
+    "status": "diverged",
+    "ahead_by": 45,
+    "behind_by": 27,
+    "total_commits": 45,
+    "too_large": null,
+    "base_commit": {
+      "sha": "270653e74cfe4a5d63a47f6a66523940f96ed571",
+      "url": "https://api.github.com/repos/prositesa/crypto/commits/270653e74cfe4a5d63a47f6a66523940f96ed571",
+      "html_url": "https://github.com/prositesa/crypto/commit/270653e74cfe4a5d63a47f6a66523940f96ed571"
+    },
+    "merge_base_commit": {
+      "sha": "9e0a31583bb344e9dd50ca4f57156752027dab0b",
+      "url": "https://api.github.com/repos/prositesa/crypto/commits/9e0a31583bb344e9dd50ca4f57156752027dab0b",
+      "html_url": "https://github.com/prositesa/crypto/commit/9e0a31583bb344e9dd50ca4f57156752027dab0b"
+    },
+    "files": [
+      {
+        "filename": "config/settings/defaults.export.toml",
+        "status": "modified"
+      },
+      {
+        "filename": "docs/GLOSSARY.md",
+        "status": "modified"
+      },
+      {
+        "filename": "docs/HANDOFF.md",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader/adapters/kraken/budget.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/kraken/outcomes.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/budget.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/client.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/endpoints.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/market_client.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/outcomes.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/parse_instruments.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/parse_market.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/parsing.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/settings.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/stream_catalog.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/adapters/okx/stream_codec.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader/config/consistency.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader/config/keys.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader/config/registry.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader/config/settings.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_book.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_codes.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_evaluate.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_inputs.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_limits.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_money.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_sizing.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_state.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/risk_verify.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/settlement.py",
+        "status": "added"
+      },
+      {
+        "filename": "src/trader_domain/venue_liquidation.py",
+        "status": "modified"
+      },
+      {
+        "filename": "src/trader_domain/ws_book.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/architecture/rules/scope_mv.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/architecture/test_risk_static.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/architecture/test_venue_static.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/fixtures/okx/README.md",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/announcements_delistings.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/books_btc_sz50.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/books_usdc_sz50.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/candles_btc_1m_l10.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/error_books_unknown_instid.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/error_candles_bad_bar.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/error_instruments_bad_insttype.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/error_unknown_path_404.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/funding_rate_any_selected.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/funding_rate_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/funding_rate_history_btc_l10.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/funding_rate_history_h100_l10.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/history_candles_btc_1h_l5.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/instruments_swap_all_rules.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/instruments_swap_all_selected.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/instruments_swap_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/mark_price_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/mark_price_swap_all_selected.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/open_interest_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/open_interest_swap_all_selected.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/position_tiers_btc_isolated.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/position_tiers_usdc_cross.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/price_limit_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/system_status.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ticker_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/tickers_swap_all_selected.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/time.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/time_www.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/trades_btc_l20.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_bbo_tbt_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_books5_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_books_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_candle1m_btc_business.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_control_business.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_control_public.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_funding_rate_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_liquidation_orders_swap.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_mark_price_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_tickers_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/fixtures/okx/ws_trades_btc.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/__init__.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/data/.gitattributes",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/data/README.md",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/data/error_unknown_path.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/test_budget.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/kraken/test_outcomes.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/__init__.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/support.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/test_market_methods.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/test_pipeline_faults.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/test_public_reads.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/test_scope.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/test_streams.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/adapters/okx/test_tier_capacity.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/boundary/test_scope_mv_rule.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/boundary/test_scope_rule.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/config/test_defaults.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/config/test_kraken_keys.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/config/test_properties.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/domain/data/ws_book/README.md",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/domain/data/ws_book/kraken/sol_sample.json",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/domain/test_kraken_ws_book.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/domain/test_kraken_ws_book_properties.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/domain/test_kraken_ws_book_replay.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/domain/test_venues.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_cash_pool_cost.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_cash_verifier_cost.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_determinism.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_hardening_arithmetic.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/risk/test_hardening_bypass.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/risk/test_inputs.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_kraken_rows.py",
+        "status": "added"
+      },
+      {
+        "filename": "tests/unit/risk/test_reason_codes.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_risk_math_golden.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_risk_math_properties.py",
+        "status": "modified"
+      },
+      {
+        "filename": "tests/unit/risk/test_settlement.py",
+        "status": "added"
+      }
+    ]
+  },
+  "note": "get_pr_info base_sha snapshot differs from live compare(main) base_commit; use exact 270653e... for local audit."
+}

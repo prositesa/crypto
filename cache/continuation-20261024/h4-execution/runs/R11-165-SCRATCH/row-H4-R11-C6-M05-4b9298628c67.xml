@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="8" time="3.733" timestamp="2026-10-24T09:10:14.005577+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[exec.intent.ttl_s]" time="0.145"><failure message="AssertionError: assert set() == {'intent_ttl_ns'}&#10;  &#10;  Extra items in the right set:&#10;  'intent_ttl_ns'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'intent_ttl_ns',&#10;  - }">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='exec.intent.ttl_s', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, r...able: EX section 13, GL 2.11; an older intent is STALE_INTENT', check=None, restrictable=False, secret_reference=False)
+text = '61', path = 'intent_ttl_ns', value = 61000000000
+
+    @pytest.mark.parametrize(
+        ("key", "text", "path", "value"), ROW_CHANGES, ids=[key.name for key, *_ in ROW_CHANGES]
+    )
+    def test_changing_one_control_key_changes_the_policy_hash(
+        defaults: Settings, key: AnyKey, text: str, path: str, value: object
+    ) -&gt; None:
+        """Each class-H key the terms read, changed by one HUMAN row, changes exactly its own term,
+        to the row's value in nanoseconds, and with it the policy hash."""
+        changed = _settings((row(key, text, actor=HUMAN),))
+        assert changed.version_of(key) == 1
+        before, after = _term_values(defaults), _term_values(changed)
+&gt;       assert {name for name in before if before[name] != after[name]} == {path}
+E       AssertionError: assert set() == {'intent_ttl_ns'}
+E         
+E         Extra items in the right set:
+E         'intent_ttl_ns'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'intent_ttl_ns',
+E         - }
+
+tests/unit/ctl/test_risk_engine_wiring.py:456: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[exec.risk.max_verdict_age_ms]" time="0.153" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[risk.guard.facts_max_age_ms]" time="0.157" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[risk.guard.authority_margin_ms]" time="0.156" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[risk.guard.fence_margin]" time="0.153" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[recon.account_max_age_ms]" time="0.157" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[data.max_age_ms.instrument_spec]" time="0.151" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_changing_one_control_key_changes_the_policy_hash[data.max_age_ms.depth_snapshot]" time="0.153" /></testsuite></testsuites>

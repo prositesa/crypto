@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[risk.guard.fence_margin]",
+   "kind": "failed",
+   "fingerprint": "6b323afe0462ee93a4c5b6887d133c6f696de4f49a91fa0645f4e57f101b8508",
+   "lines": [
+    "E       AssertionError: assert set() == {'fence_margin'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'fence_margin'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'fence_margin',",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

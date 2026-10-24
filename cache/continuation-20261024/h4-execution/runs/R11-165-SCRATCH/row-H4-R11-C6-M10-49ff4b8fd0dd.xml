@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.980" timestamp="2026-10-24T09:10:57.189734+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_settings_keys_become_the_terms_in_their_units" time="0.102"><failure message="AssertionError: assert (Decimal('15'), Decimal('15')) == (Decimal('1'), Decimal('15'))&#10;  &#10;  At index 0 diff: Decimal('15') != Decimal('1')&#10;  &#10;  Full diff:&#10;    (&#10;  -     Decimal('1'),&#10;  +     Decimal('15'),&#10;  ?               +&#10;        Decimal('15'),&#10;    )">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_settings_keys_become_the_terms_in_their_units(defaults: Settings) -&gt; None:
+        """Milliseconds and seconds become nanoseconds; the method is RiskMethod.from_values of the
+        same settings; the fixed terms are the closed or neutral ones the docstring names."""
+        get = defaults.get
+        unkeyed = _rig_free_unkeyed()
+        terms = policy_terms_from_settings(defaults, unkeyed=unkeyed)
+        assert terms.intent_ttl_ns == get(keys.EXEC_INTENT_TTL_S) * S == 60 * S
+        assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 5000 * MS
+        assert terms.max_guard_age_ns == get(keys.RISK_GUARD_FACTS_MAX_AGE_MS) * MS == 3000 * MS
+        assert terms.authority_margin_ns == get(keys.RISK_GUARD_AUTHORITY_MARGIN_MS) * MS
+        assert terms.fence_margin == get(keys.RISK_GUARD_FENCE_MARGIN) == D("0.02")
+        assert terms.book_terms.max_account_age_ns == get(keys.RECON_ACCOUNT_MAX_AGE_MS) * MS
+        assert terms.book_terms.max_price_age_ns == unkeyed.max_price_age_ns == 7 * S
+        gates = terms.gate_policy
+        assert gates is not None
+        assert gates.instrument_max_age_ns == get(keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS) * MS
+        assert gates.depth_snapshot_max_age_ns == get(keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS) * MS
+        assert gates.fee_max_age_ns is None  # the virtual book's fees are its configured model
+        assert (
+            gates.operating_max_age_ns,
+            gates.bracket_max_age_ns,
+            gates.schedule_max_age_ns,
+            gates.integrity_enabled,
+            gates.integrity_max_age_ns,
+        ) == (9_000_000_000, None, 11_000_000_000, True, 8_000_000_000)
+        assert terms.method == RiskMethod.from_values(defaults.values)
+        assert terms.funding_intervals == defaults.values["risk.inv.funding_intervals"]
+&gt;       assert (terms.stop_slippage_bps, terms.entry_slippage_bps) == (D(1), D(15))
+E       AssertionError: assert (Decimal('15'), Decimal('15')) == (Decimal('1'), Decimal('15'))
+E         
+E         At index 0 diff: Decimal('15') != Decimal('1')
+E         
+E         Full diff:
+E           (
+E         -     Decimal('1'),
+E         +     Decimal('15'),
+E         ?               +
+E               Decimal('15'),
+E           )
+
+tests/unit/ctl/test_risk_engine_wiring.py:364: AssertionError</failure></testcase></testsuite></testsuites>

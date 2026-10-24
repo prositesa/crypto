@@ -1,0 +1,25 @@
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+__ test_a_runtime_built_from_other_settings_is_refused[paper.fee.taker_rate] ___
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x784ce7215400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(657786, 657786))))
+key = Key(name='paper.fee.taker_rate', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[decimal.Decimal, BeforeValidator(f...es from commissionRate in Phase 5; no BNB discount is assumed', check=None, restrictable=False, secret_reference=False)
+text = '"0.0004"'
+
+    @pytest.mark.parametrize(
+        ("key", "text"), OTHER_SETTINGS, ids=[key.name for key, _ in OTHER_SETTINGS]
+    )
+    def test_a_runtime_built_from_other_settings_is_refused(
+        runtime: VirtualAccountRuntime, key: AnyKey, text: str
+    ) -> None:
+        """The paper equity and fees, a hard limit and a control the runtime was NOT loaded with
+        are refused: one preview never mixes two configurations."""
+        rig = _rig(runtime)
+>       with pytest.raises(ValueError, match="built from other settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:529: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_settings_is_refused[paper.fee.taker_rate]
+1 failed, 4 passed in 4.92s

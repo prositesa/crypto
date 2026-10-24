@@ -1,0 +1,25 @@
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+____ test_a_runtime_built_from_other_settings_is_refused[exec.intent.ttl_s] ____
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x79dfc2b05400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(678668, 678668))))
+key = Key(name='exec.intent.ttl_s', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, r...able: EX section 13, GL 2.11; an older intent is STALE_INTENT', check=None, restrictable=False, secret_reference=False)
+text = '61'
+
+    @pytest.mark.parametrize(
+        ("key", "text"), OTHER_SETTINGS, ids=[key.name for key, _ in OTHER_SETTINGS]
+    )
+    def test_a_runtime_built_from_other_settings_is_refused(
+        runtime: VirtualAccountRuntime, key: AnyKey, text: str
+    ) -> None:
+        """The paper equity and fees, a hard limit and a control the runtime was NOT loaded with
+        are refused: one preview never mixes two configurations."""
+        rig = _rig(runtime)
+>       with pytest.raises(ValueError, match="built from other settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:529: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_settings_is_refused[exec.intent.ttl_s]
+1 failed, 4 passed in 5.08s

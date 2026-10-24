@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_an_unknown_unkeyed_age_closes_its_gate",
+   "kind": "failed",
+   "fingerprint": "03819c1d353ef3d9d1c34c5a59924e527a72a07c3b698bfddfff581863fce4ff",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd",
+    "E        +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd=Decimal('82.76000000'), approved_notio",
+    "E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units",
+   "kind": "failed",
+   "fingerprint": "db270f7a0512423131019da73c1901bf7740f2178c131cdcbea693ce9464a1f9",
+   "lines": [
+    "E       assert (10000000000, None, 11000000000, True, 8000000000) == (9000000000, None, 11000000000, True, 8000000000)",
+    "E",
+    "E         At index 0 diff: 10000000000 != 9000000000",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     9000000000,",
+    "E         ?     ^",
+    "E         +     10000000000,",
+    "E         ?     ^^",
+    "E               None,",
+    "E               11000000000,",
+    "E               True,",
+    "E               8000000000,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

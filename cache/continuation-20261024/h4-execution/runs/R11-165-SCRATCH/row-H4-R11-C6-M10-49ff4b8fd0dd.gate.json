@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units",
+   "kind": "failed",
+   "fingerprint": "7112fcca60b19a1a367ffac6539eeff9777036edbd79652f5a42a8835c59d1eb",
+   "lines": [
+    "E       AssertionError: assert (Decimal('15'), Decimal('15')) == (Decimal('1'), Decimal('15'))",
+    "E",
+    "E         At index 0 diff: Decimal('15') != Decimal('1')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     Decimal('1'),",
+    "E         +     Decimal('15'),",
+    "E         ?               +",
+    "E               Decimal('15'),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

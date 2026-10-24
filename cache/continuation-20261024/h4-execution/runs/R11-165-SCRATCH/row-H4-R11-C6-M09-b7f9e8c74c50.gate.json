@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units",
+   "kind": "failed",
+   "fingerprint": "9550aa13250f267d7e75e1051bfe97ff608b695ec6802884af8c5f9a345c4258",
+   "lines": [
+    "E       AssertionError: assert 10000000000 == 7000000000",
+    "E        +  where 10000000000 = BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({}), clusters=()).max_price_age_ns",
+    "E        +    where BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({}), clusters=()) = PolicyTerms(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, c",
+    "E        +  and   7000000000 = UnkeyedTerms(max_price_age_ns=7000000000, stop_slippage_bps=Decimal('1'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=9000000000, bracket_max_age_ns=None, schedule_max_age_ns=11000000000, integrity_enabled=True, integrity_max_age_ns=8000000000).max_price_age_ns"
+   ]
+  }
+ ],
+ "skips": {}
+}

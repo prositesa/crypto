@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="4.837" timestamp="2026-10-24T09:11:44.424608+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry" time="0.734"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}&#10; +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='e61fa5fa1a0fe456734b4bd3371ee8369524e08fa5aec2056729ab31cd314ba9', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='df593536355da39a621130e56092171c05456fbdf432e6b8cbf6633da1ccf1f4', gates=GateReport(codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x762334255550&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(664813, 664813))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry(
+        runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """The production wiring end to end: the runtime's account, configured fees and virtual
+        guard, the settings' terms and limits; the entry is APPROVED as a preview, with no payload,
+        under the default limit set and this composition's engine label."""
+        rig = _rig(runtime)
+        engine = _engine(defaults, runtime, rig)
+        answer = asyncio.run(engine.dry_run(rig.intent))
+        verdict = answer.verdict
+        assert verdict.book is BOOK
+&gt;       assert verdict.decision in APPROVED, verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}
+E        +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='e61fa5fa1a0fe456734b4bd3371ee8369524e08fa5aec2056729ab31cd314ba9', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='df593536355da39a621130e56092171c05456fbdf432e6b8cbf6633da1ccf1f4', gates=GateReport(codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+
+tests/unit/ctl/test_risk_engine_wiring.py:233: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]" time="0.032"><failure message="AssertionError: assert {} == {&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x7623342567b0&gt;}&#10;  &#10;  Right contains 1 more item:&#10;  {&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x7623342567b0&gt;}&#10;  &#10;  Full diff:&#10;  + {}&#10;  - {&#10;  -     &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x7623342567b0&gt;,&#10;  - }">book_runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x762334255550&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(664813, 664813))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        repository = runtime.clock_bundle.repository
+        assert engine._repository is repository
+        collector = _collector_of(engine)
+        assert tuple(collector._venues) == (BINANCE,)
+        venue = collector._venues[BINANCE]
+        assert venue.account is runtime.account
+        assert venue.fees is runtime.configuration
+        assert type(venue.instruments) is OwnedInstruments
+        assert venue.instruments._controller is repository.market_source()
+        assert type(venue.brackets) is SyntheticBrackets
+        assert venue.brackets._instruments is venue.instruments
+        for name in ("quotes", "funding", "status", "candles", "depth", "sessions", "integrity"):
+            assert getattr(venue, name) is rig.ports[name], name
+        assert collector._operating is rig.ports["operating"]
+        assert collector._stage_a is rig.ports["stage_a"]
+        assert collector._outcomes is None
+        assert type(collector._clock) is RepositoryClock
+        assert collector._clock._repository is repository
+        guards = collector._guards
+&gt;       assert dict(guards.virtual or {}) == {book: runtime.guard}
+E       AssertionError: assert {} == {&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x7623342567b0&gt;}
+E         
+E         Right contains 1 more item:
+E         {&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x7623342567b0&gt;}
+E         
+E         Full diff:
+E         + {}
+E         - {
+E         -     &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x7623342567b0&gt;,
+E         - }
+
+tests/unit/ctl/test_risk_engine_wiring.py:663: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]" time="0.574"><failure message="AssertionError: assert {} == {&lt;RiskBook.PAPER: 'PAPER'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x762332f50410&gt;}&#10;  &#10;  Right contains 1 more item:&#10;  {&lt;RiskBook.PAPER: 'PAPER'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x762332f50410&gt;}&#10;  &#10;  Full diff:&#10;  + {}&#10;  - {&#10;  -     &lt;RiskBook.PAPER: 'PAPER'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x762332f50410&gt;,&#10;  - }">book_runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x762332f134d0&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(639411, 639411))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        repository = runtime.clock_bundle.repository
+        assert engine._repository is repository
+        collector = _collector_of(engine)
+        assert tuple(collector._venues) == (BINANCE,)
+        venue = collector._venues[BINANCE]
+        assert venue.account is runtime.account
+        assert venue.fees is runtime.configuration
+        assert type(venue.instruments) is OwnedInstruments
+        assert venue.instruments._controller is repository.market_source()
+        assert type(venue.brackets) is SyntheticBrackets
+        assert venue.brackets._instruments is venue.instruments
+        for name in ("quotes", "funding", "status", "candles", "depth", "sessions", "integrity"):
+            assert getattr(venue, name) is rig.ports[name], name
+        assert collector._operating is rig.ports["operating"]
+        assert collector._stage_a is rig.ports["stage_a"]
+        assert collector._outcomes is None
+        assert type(collector._clock) is RepositoryClock
+        assert collector._clock._repository is repository
+        guards = collector._guards
+&gt;       assert dict(guards.virtual or {}) == {book: runtime.guard}
+E       AssertionError: assert {} == {&lt;RiskBook.PAPER: 'PAPER'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x762332f50410&gt;}
+E         
+E         Right contains 1 more item:
+E         {&lt;RiskBook.PAPER: 'PAPER'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x762332f50410&gt;}
+E         
+E         Full diff:
+E         + {}
+E         - {
+E         -     &lt;RiskBook.PAPER: 'PAPER'&gt;: &lt;trader.risk.paper_guard.PaperGuardOwner object at 0x762332f50410&gt;,
+E         - }
+
+tests/unit/ctl/test_risk_engine_wiring.py:663: AssertionError</failure></testcase></testsuite></testsuites>

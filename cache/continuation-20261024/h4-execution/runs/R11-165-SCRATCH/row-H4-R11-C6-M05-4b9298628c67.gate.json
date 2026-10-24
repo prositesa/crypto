@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[exec.intent.ttl_s]",
+   "kind": "failed",
+   "fingerprint": "c1d291ad1d6e56109b55c95334518740aef8b2b038b14c645482042a0947a0ea",
+   "lines": [
+    "E       AssertionError: assert set() == {'intent_ttl_ns'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'intent_ttl_ns'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'intent_ttl_ns',",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

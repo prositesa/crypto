@@ -1,0 +1,54 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+   "kind": "failed",
+   "fingerprint": "d3ea2e91679bff1c7ad2f7d42535170d18ca42265cbf595db2a3b4ef2d93c067",
+   "lines": [
+    "E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_qua"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "e12aac8f4141979c65d09c8d743ed209403735e53bf36cde4841e9ff02b34f55",
+   "lines": [
+    "E       AssertionError: assert {} == {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>}",
+    "E",
+    "E         Right contains 1 more item:",
+    "E         {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>}",
+    "E",
+    "E         Full diff:",
+    "E         + {}",
+    "E         - {",
+    "E         -     <RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>,",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]",
+   "kind": "failed",
+   "fingerprint": "8c959cac797a99a733648334965f469af252463ee1443429c72dfc58d4f4f0dd",
+   "lines": [
+    "E       AssertionError: assert {} == {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>}",
+    "E",
+    "E         Right contains 1 more item:",
+    "E         {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>}",
+    "E",
+    "E         Full diff:",
+    "E         + {}",
+    "E         - {",
+    "E         -     <RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>,",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="4.994" timestamp="2026-10-24T09:11:33.410180+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[paper.starting_equity_usd]" time="0.682" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[paper.fee.taker_rate]" time="0.129" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[paper.fee.maker_rate]" time="0.131" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[risk.limits.max_open_positions]" time="0.121" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[exec.intent.ttl_s]" time="0.126"><failure message="Failed: DID NOT RAISE ValueError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x79dfc2b05400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(678668, 678668))))
+key = Key(name='exec.intent.ttl_s', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, r...able: EX section 13, GL 2.11; an older intent is STALE_INTENT', check=None, restrictable=False, secret_reference=False)
+text = '61'
+
+    @pytest.mark.parametrize(
+        ("key", "text"), OTHER_SETTINGS, ids=[key.name for key, _ in OTHER_SETTINGS]
+    )
+    def test_a_runtime_built_from_other_settings_is_refused(
+        runtime: VirtualAccountRuntime, key: AnyKey, text: str
+    ) -&gt; None:
+        """The paper equity and fees, a hard limit and a control the runtime was NOT loaded with
+        are refused: one preview never mixes two configurations."""
+        rig = _rig(runtime)
+&gt;       with pytest.raises(ValueError, match="built from other settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:529: Failed</failure></testcase></testsuite></testsuites>

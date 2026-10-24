@@ -1,0 +1,69 @@
+{
+  "both_actual_targets": [
+    {
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "f911fdab8e7b947fc7c72ebde77a6f1a286448053944873110e85b26fd449529",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "target_kind": "python_module"
+    },
+    {
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "d0f0ae940dc86d28e3560647ec74d88465b0d1c5bf2ff9f3b8f73f1e28663f44",
+      "path": "src/trader_domain/risk_verify.py",
+      "target_kind": "python_module"
+    }
+  ],
+  "bundle": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\INDEP02-NATIVE-59AC\\bundle.json",
+    "sha256": "af1f735437f22c5d05dcb45f6f268e537c187e40b8b5a72f0b16dd6e11be1145"
+  },
+  "catalogue": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-59ac\\catalogue.json",
+    "sha256": "53a1af12bd79525bf92b6429be212bbdee1c3625958691c5194eb39f1035a9bc"
+  },
+  "complete_payload_sha256": "dc7bbd9eb5716d874bd90420b153a8570e9159b4626f0fe723542b74c32e9276",
+  "fresh_kill_credit": 0,
+  "full_inventory_files": 1275,
+  "generator": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-59ac\\finalize_preparation.py",
+    "sha256": "c7f815141e016ef50f125a1096a668063846b706d8b22bd46e1b6105dc669bc5"
+  },
+  "head": "59ac6ae2515365fbd17cb19191cd3c356742e8d4",
+  "native_or_Docker_or_test_execution_by_preparer": 0,
+  "native_selection": [
+    "tests/integration/risk/test_guard_independence.py::test_native_approved_entry_passes_frozen_fake_guard[human001-large]"
+  ],
+  "new_own20_credit": 0,
+  "observed_host_prepare_exit": 0,
+  "observed_host_prepare_status": "PREPARED_NOT_EXECUTED",
+  "original_INDEP02_obligation_only": true,
+  "planned_minimum_native_work": {
+    "complete_conceptual_entry_core_fault": 1,
+    "fresh_metadata_baseline": 1,
+    "fresh_restored_green": 1
+  },
+  "prior_functional10GREEN_replay": false,
+  "required_runtime_proofs": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-59ac\\runtime-review-requirements.json",
+    "sha256": "2e03daf59ea8b0a914081bd23d2e531e7f6555981146c16954fbafad95050d0a"
+  },
+  "runtime_acceptance_not_inferred": "Root must review/release; subsequent raw audit must demonstrate actual native emitted approval quantity and categorical G6 call AssertionError from unchanged SI1/FakeGuard, both actual target module proofs and complete backups/private/source/restoredGREEN. No half-target credit or generic rejection.",
+  "source_archive_sha256": "3d361ee0ecbfa5e1b409f01fac9b67280fbb89f78cfafbfa1919f4b0a08aea58",
+  "source_manifest_sha256": "734ca39ea3440ba233c93efc56ed031593c0514b081596baf92f2dd8f8660d86",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-59ac\\source-review.json",
+    "sha256": "03aa6d748a5f6d3fd03d1c67ca1f307be5035212a25f94e47815f0fdb084318e"
+  },
+  "status": "INDEP02_59AC_EXACT_TWO_TARGET_SINGLE_PRIMARY_FROZEN_PREPARED_NOT_EXECUTED",
+  "tracked_source_test_or_manifest_changes": 0,
+  "two_target_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\indep02-native-59ac\\two-target.patch",
+    "sha256": "55acc1a93da562c63884f7531cc3c23f2b4c93c257281ed071d99f3086e33342"
+  },
+  "unchanged_validated_composite_driver_pins": {
+    "common.py": "55b011a86a8629021e5eb8879706f70db4df46815007386a986ae7eb2feb5d90",
+    "fresh_pytest.py": "438e8455378206fea8ee403dbdca33f0e318be102533b15da3a24e633c433c54",
+    "host.py": "6958988caa844f45135de6de622fd64fad194a8f6b1896cf133a37f822850b77",
+    "inner.py": "cd13b68c313d49f6cd82df49c2b1db8471c0dbe37b946ee856f8a0bffda35b17"
+  }
+}

@@ -119,6 +119,30 @@ PINNED: Final = (
     "NTC.SETTLEMENT_BASIS_TWO_LEG",
     "RISK.INSTRUMENT_DISLOCATED",
     "RISK.VENUE_POSITION_CAP",
+    "RISK.SYMBOL_LOCKED_MANUAL",
+    "RISK.STOP_LOOSENING_REFUSED",
+    "NTC.MISSING_PROTECTION",
+    "NTC.SYMBOL_FROZEN",
+    "NTC.STOP_LIVE_ACTIVE",
+    "NTC.EMERGENCY_ACTIVE",
+    "NTC.EXCESSIVE_SLIPPAGE",
+    "EXCH.REJECTED_FILTER",
+    "EXCH.REJECTED_MARGIN",
+    "EXCH.REJECTED_REDUCE_ONLY",
+    "EXCH.REJECTED_OTHER",
+    "EXCH.RETRYABLE_FAILURE",
+    "EXCH.RATE_LIMITED",
+    "EXCH.AUTH_OR_CLOCK",
+    "EXCH.STATE_CONFLICT",
+    "EXCH.INDETERMINATE",
+    "EXCH.SYMBOL_RESTRICTED",
+    "EXCH.ACCOUNT_RESTRICTED",
+    "MODE.WIND_DOWN_REDUCE_ONLY",
+    "EXCH.GATE_REFUSED",
+    "NTC.GATE_DOWN",
+    "NTC.SAFEBOX_KEY_MISSING",
+    "NTC.GUARD_BACKSTOP",
+    "NTC.RELAY_PATH",
 )
 """The catalogue as of task R2 (2026-10-15) and the multi-venue task MV1 (2026-10-16).
 Append-only: a later phase adds at the end."""
@@ -126,7 +150,7 @@ MV1_CODES: Final = PINNED[
     PINNED.index("RISK.UNDERLYING_HELD_ON_OTHER_VENUE") : PINNED.index("NTC.GUARD_UNAVAILABLE")
 ]
 
-CODE_RE: Final = re.compile(r"^(RISK|NTC|MODE|SYS)\.[A-Z][A-Z0-9_]*$")
+CODE_RE: Final = re.compile(r"^(RISK|NTC|MODE|SYS|EXCH)\.[A-Z][A-Z0-9_]*$")
 GLOSSARY: Final = PROJECT_ROOT / "docs" / "GLOSSARY.md"
 SECTION_START: Final = "### 2.12 Reason codes, tool statuses, outcome classes"
 SECTION_END: Final = "### 2.13 Id formats"
@@ -183,6 +207,7 @@ def _documented() -> set[str]:
         *_row_codes("RISK"),
         *_row_codes("MODE"),
         *_row_codes("SYS"),
+        *_row_codes("EXCH"),
         *_phase_4_rows(),
     }
 
@@ -263,17 +288,39 @@ def test_guard_and_collateral_codes_append_with_their_required_kinds() -> None:
 
 
 def test_kr1_codes_append_with_their_required_kinds_and_keep_older_meanings() -> None:
-    assert tuple(RiskCode)[-5:] == (
+    codes = tuple(RiskCode)
+    start = codes.index(RiskCode.SETTLEMENT_BASIS_EXTREME)
+    assert codes[start : start + 5] == (
         RiskCode.SETTLEMENT_BASIS_EXTREME,
         RiskCode.SETTLEMENT_FX_UNKNOWN,
         RiskCode.SETTLEMENT_BASIS_TWO_LEG,
         RiskCode.INSTRUMENT_DISLOCATED,
         RiskCode.VENUE_POSITION_CAP,
     )
-    for code in tuple(RiskCode)[-5:-1]:
+    for code in codes[start : start + 4]:
         assert CODE_KINDS[code] == REJECT
     assert CODE_KINDS[RiskCode.VENUE_POSITION_CAP] == frozenset({CodeKind.R, CodeKind.C})
     assert CODE_KINDS[RiskCode.ACCOUNT_MODE_UNSUPPORTED] == REJECT
+
+
+def test_e1_codes_append_after_kr1_without_reinterpreting_prior_catalogues() -> None:
+    codes = tuple(RiskCode)
+    start = codes.index(RiskCode.SYMBOL_LOCKED_MANUAL)
+    expected = (
+        "RISK.SYMBOL_LOCKED_MANUAL", "RISK.STOP_LOOSENING_REFUSED",
+        "NTC.MISSING_PROTECTION", "NTC.SYMBOL_FROZEN", "NTC.STOP_LIVE_ACTIVE",
+        "NTC.EMERGENCY_ACTIVE", "NTC.EXCESSIVE_SLIPPAGE", "EXCH.REJECTED_FILTER",
+        "EXCH.REJECTED_MARGIN", "EXCH.REJECTED_REDUCE_ONLY", "EXCH.REJECTED_OTHER",
+        "EXCH.RETRYABLE_FAILURE", "EXCH.RATE_LIMITED", "EXCH.AUTH_OR_CLOCK",
+        "EXCH.STATE_CONFLICT", "EXCH.INDETERMINATE", "EXCH.SYMBOL_RESTRICTED",
+        "EXCH.ACCOUNT_RESTRICTED", "MODE.WIND_DOWN_REDUCE_ONLY", "EXCH.GATE_REFUSED",
+        "NTC.GATE_DOWN", "NTC.SAFEBOX_KEY_MISSING", "NTC.GUARD_BACKSTOP", "NTC.RELAY_PATH",
+    )
+    assert codes[start - 1] is RiskCode.VENUE_POSITION_CAP
+    assert tuple(code.value for code in codes[start:]) == expected
+    for code in codes[start:]:
+        assert CODE_KINDS[code] == REJECT
+    assert tuple(domain.value for domain in CodeDomain) == ("RISK", "NTC", "MODE", "SYS", "EXCH")
 
 
 # --- C6 to C8: GLOSSARY 2.12 in both directions --------------------------------------------------

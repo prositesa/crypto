@@ -147,6 +147,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: H3 saved hardening recovered and independently reviewed.
+  The original 53,479-byte test is preserved. Actual baseline: 159 PASS, 6 FAIL, no errors/skips;
+  selective changes fixed held-spec age/future, independent held proxy depth and underlying
+  session gating. Full original cohort then passed 165 on that intermediate source.
+  Peer review found D17's near-session brake still keyed to the family label. Actual 12-case
+  regression baseline was 4 PASS/8 FAIL, then 12 PASS after the minimal engine/verifier fix:
+  exact Fraction quantity/risk at both sides of the inclusive 3600-second boundary, plus a
+  resealed unbraked approval rejected independently. risk_sizing.py and other source untouched.
+  Final Windows causal union is 177, not a claimed single final Windows campaign: 154 original
+  cases retained, 11 strengthened original cases rechecked, 12 new D17 cases. Seven fresh causal
+  reversals were killed by assertions, baseline/restored 4 PASS; an earlier L0-only survivor is
+  preserved and its missing direct gate assertion repaired. No import failures counted as kills.
+  Scoped Ruff/format/strict mypy passed. Peer and root reviews closed on the three pinned files.
+  Evidence: .cache/continuation-20261024/h3-recovery/; no grants, writes, profiles or limits changed.
+  NEXT commit/archive, native Linux full new H3 file once (177 cases), then publish draft PR.
+  H4 and final V remain pending. Existing source180 full gate is separate; main is user-merge only.
+
 - 2026-10-24, Codex01a16a93 / win-naji: CLAIM two disjoint unfinished items BEFORE edits,
   both review copies from publishedb154/source180 INSIDE originalCRYPTO, samecache/memory/sync.
   R14 property-domain completion: codex/r14-property-domains at .claude/worktrees/codex-r14-properties,

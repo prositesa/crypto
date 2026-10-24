@@ -1,0 +1,807 @@
+{
+  "schema": "h4-r11-holds-v2-independent-source-review-v1",
+  "status": "CLOSED_SOURCE_APPROVAL_NINE_PLUS_TWO_OBSERVATIONS_COMPOSITES_REQUIRE_NEW_DRIVER",
+  "reviewer": "mv14c_review",
+  "utc": "2026-10-24T08:52:09.077414+00:00",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_manifest_files": 1257,
+  "source_and_test_pins_independently_matched": {
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "tests/unit/risk/test_verify_independence.py": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+    "src/trader/risk/inputs.py": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+    "tests/unit/risk/test_collector.py": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "tests/unit/risk/test_engine_limit_properties.py": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "tests/unit/risk/test_engine_evaluate.py": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "tests/unit/risk/test_guard_selection.py": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9"
+  },
+  "author_files_verified_unchanged": {
+    "prepare.py": "2400a0fd95b2b963de2f02361113eccfc07f7a47ee5cc0581c5152d139f7bd2c",
+    "catalogue-single-proposed.json": "cc38cdc435d5d13b1914be8bcb3923f06641edee72dab8817f8b66c959bafd4f",
+    "catalogue-composite-proposed.json": "7f917d389714b672b70bba98111fa11ad55de400a91c4a843ea212cfbedb6b30",
+    "anchor5-evidence.json": "0fb41848049ddff484514a6cf61aac91cf16e3cbaa888dcf8d2277e6cd54f6eb",
+    "composite8-authority.json": "cdc380d7284c1b57739d7f4e539537086fbd48449aa2a99d49bca097bf47564b",
+    "current5-witness-obligations.json": "172805317d048e8a6031c67313190208ec59db959e43bb5d6721f70f05400e14",
+    "source-and-oracle-functions.json": "2d96b23a736723b1595a4cfb5726bfca60a838c8f2c740b56d0a7cb4047a596f",
+    "review.json": "0b1b7d47fdefb00648b32fcba641f6937eb4ddf677da6dc29d7f0402a2813e3c"
+  },
+  "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+  "single_READY_source_eligible": 9,
+  "single_H5A_M5_held": 1,
+  "composites_complete_two_target_source_eligible_only": 8,
+  "single_transform_checks": [
+    {
+      "id": "H4-R11-H5A-M5",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._authority",
+          "scope_lines": [
+            2143,
+            2210
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "5191fc357f2e8600f052e4330361792c5982d209d0baea9902ff3892599823dc",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": "Semantic observation only"
+    },
+    {
+      "id": "H4-R11-C5-M02",
+      "targets": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector._collect",
+          "scope_lines": [
+            1466,
+            1557
+          ],
+          "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "candidate_sha256": "11badadfc6bdd5d2401fcb3d91b5db751e6856a2dbf06af9824ec3181262eb28",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "inputs.py:1508-1523",
+        "fixture": "LoggedGuard219, LoggedLeverage230, FixedStageA175, LoggedClock205",
+        "witness": "collector1128/1131 exact depth,guard,bound,stage-a,pin ordering; current preview_guard/reduction branches preserved"
+      }
+    },
+    {
+      "id": "H4-R11-G4-ceiling-slippage",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_worst_entry_price",
+          "scope_lines": [
+            1924,
+            1943
+          ],
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_sha256": "0b701d0e84de08a5478c5f8d369798d7da69e28c101af216eeaf4b8b1e36ab53",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "risk_evaluate.py:1935-1943",
+        "fixture": "_P9_MARKET1653-1658: actual MARKET, family5bp below policy20bp",
+        "witness": "P91683 -> _assert_inside_the_guard_fence1383 -> _assert_the_form1166-1170 independent Fraction/tick cap; retained exact pricing implementation"
+      }
+    },
+    {
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "targets": [
+        {
+          "path": "src/trader/risk/engine.py",
+          "scope": "RiskEngine.dry_run",
+          "scope_lines": [
+            957,
+            966
+          ],
+          "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+          "candidate_sha256": "a1f18cbc8fe600e46c50cc75427ec26cf83c69cf6f4d96067686abfb06de03a4",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "engine.py:957-966",
+        "fixture": "_simulation_world190-284 +_rig362-392 actual flat simulation memory repository; optional signature preserved",
+        "witness": "engine_evaluate886 root object identity plus887-901 IDs/journal/tap/lookup/payload/dry_run assertions before evaluate"
+      }
+    },
+    {
+      "id": "H4-R11-C7-M09",
+      "targets": [
+        {
+          "path": "src/trader/risk/engine.py",
+          "scope": "RiskEngine._unit",
+          "scope_lines": [
+            1291,
+            1339
+          ],
+          "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+          "candidate_sha256": "ffc899d3be00942713bfd3adc27b5efca30adbc9969ae3e646bae76a36aad63d",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "engine.py:1314-1321 +_verified474-489",
+        "fixture": "native simulation world; monkeypatch only engine verify_approval to record+False1398-1402",
+        "witness": "1404 sees actual candidate;1406-1409 expects REJECTED/CALC_FAILURE/no approval. New orTrue ignores result after invoking actual current dispatch"
+      }
+    },
+    {
+      "id": "H4-R11-C4-M06",
+      "targets": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "assemble_limits",
+          "scope_lines": [
+            863,
+            901
+          ],
+          "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "candidate_sha256": "d95014f9d18b8b4caed9543addfc228c53b70754db9596f193f23f74923cc766",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "inputs.py:881-901",
+        "witness": "guard_selection873-881 literal tighter M1/family values;1106 contradictory view CALC_FAILURE. New current selection respects D12; never restores obsolete every-M1-view rule"
+      }
+    },
+    {
+      "id": "H4-R11-C4-M22",
+      "targets": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "_tightened",
+          "scope_lines": [
+            738,
+            786
+          ],
+          "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "candidate_sha256": "b2e9a918b921d2bcbaee99c3de17dd86e578ad0a00858f3f02f639ce0c4642fe",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "inputs.py:772-783",
+        "fixture": "guard_selection910-911 leverage2/1, margin.60, gross1.20/.60",
+        "witness": "943 type RiskLimitSet then946-950 exact gross/net/position. Safe CALC_FAILURE is still wrong expected valid result; not unsafe approval claim"
+      }
+    },
+    {
+      "id": "H4-R11-C4-M24",
+      "targets": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "_tightened",
+          "scope_lines": [
+            738,
+            786
+          ],
+          "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "candidate_sha256": "340e4b62ccd578f46858532998aa5b52310aceb1751e1bdd874351d146d58577",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "inputs.py:776-783",
+        "fixture": "guard_selection911 leverage1 ->gross/net.60/.60",
+        "witness": "943 type and946-950 exactvalues; retains current lower caps rather than stale old gross5/net5"
+      }
+    },
+    {
+      "id": "H4-R11-C5-M06",
+      "targets": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "_book_keys",
+          "scope_lines": [
+            1335,
+            1347
+          ],
+          "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "candidate_sha256": "5812131ed60e39bd01e58f28f165cf9c1ae592176dd5905ef004d0450a4506c9",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "inputs.py:_book_keys1342-1347",
+        "fixture": "_held_case591-630 actual XRP held, SOL working, ETH reserved, BTC candidate; RiskInputs validator2047-2063 does not require omitted-key coverage",
+        "witness": "collector643 exact asked keys;whole-book1754 actual ETH/SOL/XRP markets,1756 literal snapshot; new book-test mapping distinct from old missing selector"
+      }
+    },
+    {
+      "id": "H4-R11-RV-M08",
+      "targets": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "scope": "RiskCollector.collect_book",
+          "scope_lines": [
+            1597,
+            1639
+          ],
+          "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "candidate_sha256": "015ed65db66461eb29ec7ffdb8c1bf483251108a8e630b71269b3ceaaebfe877",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "independent_source_oracle_review": {
+        "producer": "inputs.py:1619/1622/1624/1627-1631",
+        "fixture": "collector1787 first native collect;1792 wrong expected stamp; late fence still refuses",
+        "witness": "1793 expects CollectorUnavailable then1795 exact unchanged log. Fault performs depth/stage reads before late refusal; read-order contract, not approval bypass"
+      }
+    }
+  ],
+  "composite_transform_checks": [
+    {
+      "id": "H4-R11-D-ADD-held-leg",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._fences",
+          "scope_lines": [
+            3295,
+            3456
+          ],
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_sha256": "f8d10acedf4084cd84e6d402d09d4e5390d655adb5496983a57842a822061760",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._guard_trade",
+          "scope_lines": [
+            2212,
+            2253
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "675427c5d1c28aae00d5498a9d12b0df1b713c75f632751c9945d4fbc962ac07",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "cb90880a900fc0fadb72c6bbbc0e929b22fc84a7babbaddeeed8f1873675b5ff",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Original explicit evaluator+verifier legs both omitted; independent Fraction _fence_terms1312-1323 includes held GR1 W+funding; add-held-leg1618 and explicit examples1681; no half-fault claim."
+    },
+    {
+      "id": "H4-R11-D-ADD-credit-twice",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._fences",
+          "scope_lines": [
+            3295,
+            3456
+          ],
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_sha256": "07e1275bacd7bb30d1c272a27b5548eb0677f986c004dc1c38906ae23fc20243",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._guard_headrooms",
+          "scope_lines": [
+            2287,
+            2323
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "d86a298d1d62836e40b301abf7a51cdd6af1be2d1fd070d36f5e67807a0314fe",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "cb0aa75cf8c36c9a2c79aea06c6798db621548ce636eb1d6dde75a425c6fe00b",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Both current sites double only published negative X_pos credit in G9; independent1321 subtracts once, add-live-increment1625 explicit boundary. Current FAST no-credit behavior3403/2302 preserved."
+    },
+    {
+      "id": "H4-R11-D-G9-coin-pool",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase._fences",
+          "scope_lines": [
+            3295,
+            3456
+          ],
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_sha256": "7bd2b428565489fe6c7b03be75e21dd75237e34e92282548d44190c5b134cbf6",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._guard_headrooms",
+          "scope_lines": [
+            2287,
+            2323
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "0a0261fbc7c9ddf9984288a9a7b192736568236dffbc25d9788e03dbeb60c3c1",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "2f0dcd51087fe5b7940ce548064569011f7375128f19c172f1de38643e27eb38",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Both current sites omit only collateral Kp rise in G9; independent _coin_rise1221-1271 from native pools/index/stops, _fence_terms1367 includes rise; inverse-long-coin-pool explicit example1678."
+    },
+    {
+      "id": "H4-R11-D-G16-pause",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_GateRun.guard",
+          "scope_lines": [
+            1608,
+            1661
+          ],
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_sha256": "fde387c7bd0b9248eed0dc64674c2edf0732c3fc25bca9bfb6552cfb08d1464b",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_RawGates._guard",
+          "scope_lines": [
+            554,
+            616
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "fe331946d8889f1eb9e4568ca4c26ea66a594fe025c232d7c78db00175d9b1e8",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "2c526a350299c234653078c38031bdbb0386ca00a23a250a8a1eb9c2bb9c0cd9",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Both current gate+raw-verifier PAUSE predicates disabled, mode-presence and other canary validity retained; _P9_PAUSED1649-1652 +Fraction G16p1375-1377 catch real wrong-venue approval or CALC_FAILURE nativecontract regression."
+    },
+    {
+      "id": "H4-R11-D-M98",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "scope": "_EntryCase.answer",
+          "scope_lines": [
+            3692,
+            3842
+          ],
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_sha256": "0916ff7062ec70587ab5beda56c6e099f59d72bec0e4e8ac1d8522ece23bf593",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._guard_snapshot",
+          "scope_lines": [
+            2093,
+            2141
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "331bcf7ed46e712ab5b94e87db4c6b13042d017eb5d4f619b2abd3d6597eb8d3",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "aaa039f769270ccb1885673285c7176860433e5d59f2db3ea2757e86e96f71df",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Current approval provenance ceiling hash only becomes zero; verifier ignores same approval-field comparison but still checks guard actual ceiling. Independent _assert_the_form1147 literal actual snapshot hash rejects forged provenance."
+    },
+    {
+      "id": "H4-R11-RV-D-G8-reserved-pairs",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "scope": "fence_headroom",
+          "scope_lines": [
+            455,
+            487
+          ],
+          "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+          "candidate_sha256": "6af1c20886d80e41426cdc2b852dfdda474a50251e63b81d95e3c86d4c369b63",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._guard_counts",
+          "scope_lines": [
+            2325,
+            2341
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "cd64febc227cf6e24cb32954723f6932cafa9f4c76170be126c356c73a73537b",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "94a1d5af48ecd05b7274455538d8d52539fa3a6118ba32c4d891911d3b71a871",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Both fence count and verifier own_new contribution removed; _P9_PAIR_FULL1642-1644 explicit own reservation +ceiling1; independent pairs1289-1310 andG81364 retained."
+    },
+    {
+      "id": "H4-R11-RV-D-G16-count",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "scope": "fence_headroom",
+          "scope_lines": [
+            455,
+            487
+          ],
+          "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+          "candidate_sha256": "c0e7ad9d3e5cfbaaa606365f012f4440fb3f57cd86e123c7a82886135567fca7",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._guard_counts",
+          "scope_lines": [
+            2325,
+            2341
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "aae44399a3464d7754c8bdd5c2d908b0e7901e3f6f4d89652f66d9f303393671",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "35975e47db6381bed76577aad4d2834bde4f93924b563dc9f15fd9817f1a6646",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Both canary count predicates removed; _P9_CANARY_FULL1645-1648 actual pending slot, _fence_terms1371-1373 independently counts held/pending/reserved/opening."
+    },
+    {
+      "id": "H4-R11-RV-D-G9-reserved-risk",
+      "targets": [
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "scope": "fence_headroom",
+          "scope_lines": [
+            455,
+            487
+          ],
+          "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+          "candidate_sha256": "210e9ddf15198c65e2184bea4fb8646c70a4bf2da8affe3d6d2764596d34ee51",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        },
+        {
+          "path": "src/trader_domain/risk_verify.py",
+          "scope": "_Check._guard_headrooms",
+          "scope_lines": [
+            2287,
+            2323
+          ],
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "candidate_sha256": "0536cde934af90c715ef56a63b47a4ee3b110f07c4fb87fc29fc6c21845a1d4e",
+          "scoped_matches": 1,
+          "outside_scope_exact": true,
+          "candidate_AST_valid": true
+        }
+      ],
+      "complete_payload_sha256": "384ab999e8e7152321e8346f2aacf06a52b759a8a321a92bcab807aaabd15b53",
+      "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+      "independent_source_oracle_review": "Original prose specifically matching G9 reserved deduction; both daily/drawdown/total sites only removed, G6 andFAST/G10 deductions remain. _P9_BINDING g9-reserved1503 +reserved_risk1302/G91367-1368 independent."
+    }
+  ],
+  "primary_function_pins": {
+    "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live": {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "function": "test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+      "lines": [
+        1621,
+        1641
+      ],
+      "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+      "function_ast_sha256": "dcbd5e30de2df62cc86c18ad5b2eebba133e70e58a89d31c685b6a7c810cd007",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper": {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "function": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+      "lines": [
+        1717,
+        1751
+      ],
+      "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+      "function_ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]": {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "test_the_moment_is_pinned_once_after_every_read",
+      "lines": [
+        1107,
+        1142
+      ],
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "function_ast_sha256": "5219c32139c1cfc708de534c62902bd7fd925770e87f875f2b6bae4e4c425c78",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]": {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "test_the_moment_is_pinned_once_after_every_read",
+      "lines": [
+        1107,
+        1142
+      ],
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "function_ast_sha256": "5219c32139c1cfc708de534c62902bd7fd925770e87f875f2b6bae4e4c425c78",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence": {
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "function": "test_p9_every_approval_lies_inside_the_guard_fence",
+      "lines": [
+        1683,
+        1692
+      ],
+      "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+      "function_ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace": {
+      "path": "tests/unit/risk/test_engine_evaluate.py",
+      "function": "test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace",
+      "lines": [
+        881,
+        914
+      ],
+      "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+      "function_ast_sha256": "8b4cc0ba94cca0b03df413f08407e2640c5ef1e20c766129d3120bf243c701e1",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded": {
+      "path": "tests/unit/risk/test_engine_evaluate.py",
+      "function": "test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded",
+      "lines": [
+        1391,
+        1417
+      ],
+      "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+      "function_ast_sha256": "45d94eb7eb57c213eeb66b9f65bb4d0e2c66e2ec347ed39a5cd731622d45ff60",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]": {
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "function": "test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key",
+      "lines": [
+        847,
+        885
+      ],
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "function_ast_sha256": "938f19c2c41a1b98c70134922028eb39f3219719c720a067fedde6fc67ce552f",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[other]": {
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "function": "test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key",
+      "lines": [
+        847,
+        885
+      ],
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "function_ast_sha256": "938f19c2c41a1b98c70134922028eb39f3219719c720a067fedde6fc67ce552f",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[per-trade-above-his-daily]": {
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "function": "test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set",
+      "lines": [
+        1076,
+        1107
+      ],
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "function_ast_sha256": "af5e71457435dff404f35d112d451321aa2156d82769745064e8047ecefbc575",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2]": {
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "function": "test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+      "lines": [
+        915,
+        955
+      ],
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "function_ast_sha256": "5f0313dda5452339c2f18c501faf95c89733636177ab41aa6d15a5f31b55c7eb",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]": {
+      "path": "tests/unit/risk/test_guard_selection.py",
+      "function": "test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+      "lines": [
+        915,
+        955
+      ],
+      "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "function_ast_sha256": "5f0313dda5452339c2f18c501faf95c89733636177ab41aa6d15a5f31b55c7eb",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports": {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+      "lines": [
+        633,
+        652
+      ],
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "function_ast_sha256": "aadfd23985f6180c0608bb913d8d3873a87bfa7bf1a29934f06a154bee032951",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry": {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+      "lines": [
+        1711,
+        1768
+      ],
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "function_ast_sha256": "ec650a7d048b5f3e34c715bb60aac1760e4d9fec055c5d2e03b88fdfa3c1d764",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book": {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+      "lines": [
+        1771,
+        1795
+      ],
+      "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "function_ast_sha256": "646d0e69665dced996a78397c5b83b26bedef76ab17f28cc01c8fcc405ede4a3",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    },
+    "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge": {
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "function": "test_p9_each_fence_term_binds_an_approval_at_its_edge",
+      "lines": [
+        1696,
+        1716
+      ],
+      "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+      "function_ast_sha256": "cb2540fbc47cfaa565ab0c8a73c77906b50f40868117098d3548509df561ecf9",
+      "native_collection": "NOT_EXECUTED_BY_REVIEWER"
+    }
+  },
+  "new_current_witness_lineage": [
+    {
+      "id": "H4-R11-C4-M06",
+      "old_log_sha256": "913cc1da1f5df43622581da74f1e5012158e529fadadf70a24ad3fb40822a67b",
+      "old_pytest_exit": 4,
+      "old_actual_failed_nodes": [],
+      "authority": "NEW_CURRENT_EXISTING_WITNESSES_NOT_HISTORICAL_RECOVERY"
+    },
+    {
+      "id": "H4-R11-C4-M22",
+      "old_log_sha256": "a0c1ce00ef46c8921a8ca61d05cc4f0dc296d39d2b8614efcf1e62392659e6ae",
+      "old_pytest_exit": 4,
+      "old_actual_failed_nodes": [],
+      "authority": "NEW_CURRENT_EXISTING_WITNESSES_NOT_HISTORICAL_RECOVERY"
+    },
+    {
+      "id": "H4-R11-C4-M24",
+      "old_log_sha256": "c64ed0abca01c08ff14360df689fd94cd42df6fde1146dd0d8c7e3ab448d8cc0",
+      "old_pytest_exit": 4,
+      "old_actual_failed_nodes": [],
+      "authority": "NEW_CURRENT_EXISTING_WITNESSES_NOT_HISTORICAL_RECOVERY"
+    },
+    {
+      "id": "H4-R11-C5-M06",
+      "old_log_sha256": "95a6da6d16dc7ff8e752d9f7c2507fcc94b1f2b3de24684af36cb1cafc896ab7",
+      "old_pytest_exit": 4,
+      "old_actual_failed_nodes": [],
+      "authority": "NEW_CURRENT_EXISTING_WITNESSES_NOT_HISTORICAL_RECOVERY"
+    },
+    {
+      "id": "H4-R11-RV-M08",
+      "old_log_sha256": "f295fffeeea8b4dce905d90b497843a4ecf25d7d5f1d31df0992f119d0482edd",
+      "old_pytest_exit": 4,
+      "old_actual_failed_nodes": [],
+      "authority": "NEW_CURRENT_EXISTING_WITNESSES_NOT_HISTORICAL_RECOVERY"
+    }
+  ],
+  "observations": {
+    "H5A-M5": {
+      "status": "SEMANTIC_OBSERVATION_NOT_AUTOMATIC_EXCEPTION_CREDIT",
+      "producer": "risk_verify._Check._authority2152-2157 scoped PAPER allowance; H3 separate _RawGates._quality untouched",
+      "behavior": "resealed genuine native arming approval test1641 expects kind-not-LAB verification; actual mutant outcome pending",
+      "structural_path": "test_verify_independence1737-1742 calls statements.index(exact original recheck), so altered valid AST raises raw ValueError before its later assertion; preserve original oracle/classification and no general ValueError policy expansion"
+    },
+    "C6-M19": {
+      "original_row_index": 236,
+      "id": "C6-M19",
+      "original_row": {
+        "id": "C6-M19",
+        "edit": "an injected listing is ignored for the owned one",
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "old": "owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments",
+        "new": "owned = OwnedInstruments(repository.market_source())",
+        "tests": [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+        ]
+      },
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_sha256": "5476245066e213ae85a343657a27e5524d97cabcbbe66bae09e9a6c2b77990b0",
+      "scope": "build_risk_engine",
+      "scope_lines": [
+        2974,
+        3053
+      ],
+      "scoped_matches": 1,
+      "candidate_AST_valid": true,
+      "source_pin_matches_manifest": true,
+      "fixture": "test_risk_engine_wiring._rig179-198 supplies instruments from sources.instruments through rig.ports; _engine201-202 passes **ports to native build_risk_engine. Original named test222-240 remains unchanged.",
+      "interpretation": "OBSERVATION_ONLY. Existing default fixture may or may not distinguish owned listing. Actual native result must determine kill/survival; no added test/source or static survival claim."
+    }
+  },
+  "native_release_boundary": {
+    "single_batch": "9 READY plus2 observations only after parent approval; no inferred native verdicts",
+    "composite": "All8 original declarations require both exact source targets. New driver must apply both before subprocess, validate both import origins/hashes, backups+journal+fullinventory+byte-exact restoration; old v3 single-target half-fault execution prohibited. Driver validation separate from this source review.",
+    "expected_assertion": "Empty any_message_contains does not grant arbitrary failures. Exact named call actual assertions/explicit pytest.fail only under current strict policy; imports/collection/setup remain0. Semantic raw exceptions observational unless separately approved.",
+    "native_collection": "Not performed. Static selectors resolve existing named functions; actual parameter collection and baseline greens required.",
+    "historical_credit": 0,
+    "fresh_kill_credit": 0,
+    "phase4_complete": false
+  },
+  "activity": {
+    "project_imports": 0,
+    "pytest": 0,
+    "mutant_executions": 0,
+    "Docker": 0,
+    "Git": 0,
+    "source_docs_handoff_edits": 0,
+    "frozen_artifact_edits": 0,
+    "in_memory_AST_candidate_checks": 27,
+    "original402_reviews_repeated": 0
+  },
+  "findings": []
+}

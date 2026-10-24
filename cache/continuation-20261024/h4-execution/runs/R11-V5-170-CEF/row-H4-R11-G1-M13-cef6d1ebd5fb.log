@@ -1,0 +1,522 @@
+FFFFFFFFFFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+_ test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION] _
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+book = <RiskBook.SIMULATION: 'SIMULATION'>
+
+    @pytest.mark.parametrize("book", BOOKS, ids=[book.value for book in BOOKS])
+    def test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults(
+        defaults: Settings, book: RiskBook
+    ) -> None:
+        """The engine reads the book's own PaperLeverageBound and D13's terms; the entry is APPROVED
+        (or clipped) with an executable approval, committed before the answer with its reservation
+        in the book's ledger; the inactive integrity gate says so on the verdict."""
+        runtime = _runtime(book=book)
+        assert _live_reservations(runtime, book) == {}
+        rig = _rig(runtime)
+        engine = _engine(runtime, defaults, rig)
+        collector = _collector_of(engine)
+        source = dict(collector._guards.virtual_leverage or {})[book]
+        assert type(source) is PaperLeverageBound
+        assert source._guard is runtime.guard
+        assert collector._terms == policy_terms_from_settings(
+            defaults, unkeyed=unkeyed_terms_from_settings(defaults)
+        )
+        intent = _btc_entry(rig)
+        answer = _evaluate(engine, intent)
+        verdict = answer.verdict
+        assert verdict.book is book
+>       assert verdict.decision in APPROVED, verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e2cee0352f01f1b8847a611e90c590cd9ada4a979cd5242df22f5b1fa7218692', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='869c235cd1509d93d6a26d6b224b384545145caef4134161d3132b8e55aeaf9f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+
+tests/unit/ctl/test_paper_engine_end_to_end.py:112: AssertionError
+_ test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER] _
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize("book", BOOKS, ids=[book.value for book in BOOKS])
+    def test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults(
+        defaults: Settings, book: RiskBook
+    ) -> None:
+        """The engine reads the book's own PaperLeverageBound and D13's terms; the entry is APPROVED
+        (or clipped) with an executable approval, committed before the answer with its reservation
+        in the book's ledger; the inactive integrity gate says so on the verdict."""
+        runtime = _runtime(book=book)
+        assert _live_reservations(runtime, book) == {}
+        rig = _rig(runtime)
+        engine = _engine(runtime, defaults, rig)
+        collector = _collector_of(engine)
+        source = dict(collector._guards.virtual_leverage or {})[book]
+        assert type(source) is PaperLeverageBound
+        assert source._guard is runtime.guard
+        assert collector._terms == policy_terms_from_settings(
+            defaults, unkeyed=unkeyed_terms_from_settings(defaults)
+        )
+        intent = _btc_entry(rig)
+        answer = _evaluate(engine, intent)
+        verdict = answer.verdict
+        assert verdict.book is book
+>       assert verdict.decision in APPROVED, verdict.reason_codes
+E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='db7ddefcbf8ee417f3a47d65b0db25835dc41209cb38f5ac066c69b0971dd5bf', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6f6d373255500ea44659541875b80e55696c8ef4aa36f76a8f0cba477221f3b4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+
+tests/unit/ctl/test_paper_engine_end_to_end.py:112: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-CRYPTO_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')
+family = <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>
+highest = Decimal('0.050'), book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-QUARTERLY_DELIVERY] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT_261225')
+family = <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>
+highest = Decimal('0.050'), book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-TRADIFI_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT')
+family = <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>
+highest = Decimal('0.100'), book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')
+family = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>
+highest = Decimal('0.010'), book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_DELIVERY] _
+
+key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_261225')
+family = <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>
+highest = Decimal('0.010'), book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-CRYPTO_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')
+family = <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>
+highest = Decimal('0.050'), book = <RiskBook.SIMULATION: 'SIMULATION'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-QUARTERLY_DELIVERY] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT_261225')
+family = <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>
+highest = Decimal('0.050'), book = <RiskBook.SIMULATION: 'SIMULATION'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-TRADIFI_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT')
+family = <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>
+highest = Decimal('0.100'), book = <RiskBook.SIMULATION: 'SIMULATION'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')
+family = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>
+highest = Decimal('0.010'), book = <RiskBook.SIMULATION: 'SIMULATION'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_DELIVERY] _
+
+key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_261225')
+family = <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>
+highest = Decimal('0.010'), book = <RiskBook.SIMULATION: 'SIMULATION'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-CRYPTO_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')
+family = <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>
+highest = Decimal('0.050'), book = <RiskBook.BACKTEST: 'BACKTEST'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-QUARTERLY_DELIVERY] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT_261225')
+family = <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>
+highest = Decimal('0.050'), book = <RiskBook.BACKTEST: 'BACKTEST'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-TRADIFI_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT')
+family = <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>
+highest = Decimal('0.100'), book = <RiskBook.BACKTEST: 'BACKTEST'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_PERPETUAL] _
+
+key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')
+family = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>
+highest = Decimal('0.010'), book = <RiskBook.BACKTEST: 'BACKTEST'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+_ test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_DELIVERY] _
+
+key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_261225')
+family = <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>
+highest = Decimal('0.010'), book = <RiskBook.BACKTEST: 'BACKTEST'>
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -> None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+        assert bound.m_eff == highest
+        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+        assert bound.max_leverage == 50
+>       assert bound.as_of_utc_ns == AT
+E       AssertionError: assert 0 == 1791619200000000000
+E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns
+
+tests/unit/risk/test_paper_guard_source.py:788: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-CRYPTO_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-QUARTERLY_DELIVERY]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-TRADIFI_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-CRYPTO_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-QUARTERLY_DELIVERY]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-TRADIFI_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-CRYPTO_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-QUARTERLY_DELIVERY]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-TRADIFI_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_DELIVERY]
+17 failed in 6.08s

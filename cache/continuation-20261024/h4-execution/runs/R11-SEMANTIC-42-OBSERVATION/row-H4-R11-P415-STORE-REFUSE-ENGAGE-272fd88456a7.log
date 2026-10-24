@@ -1,0 +1,118 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_the_state_unit_publishes_an_audited_engagement[engage] __________
+
+mixed = False
+
+    @pytest.mark.parametrize("mixed", [False, True], ids=["engage", "engage-and-release"])
+    def test_the_state_unit_publishes_an_audited_engagement(mixed: bool) -> None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+        transition = _engaged(stopped, TripKind.AI_FAULT, START + 2 * SECOND)
+        if mixed:  # one transition releases DATA_OUTAGE and engages AI_FAULT
+            released = _released(transition.state, START + DAY)
+            transition = StateTransition(
+                state=released.state, events=(*transition.events, *released.events)
+            )
+        records = transition_records(transition, at_utc_ns=START + DAY, prev_hash=stamp.audit_head)
+>       committed = rig.repository.commit_state_events(
+            PreparedStateEvents(stamp, (transition.state,), records)
+        )
+
+tests/unit/risk/test_resume_app.py:1116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/memory_store.py:1867: in commit_state_events
+    _trip_events(book.states, states, records)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+old = (RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'B...uard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False),)
+new = (RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'B...uard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False),)
+records = (RiskEventRecord(record_kind=<RecordKind.RISK_EVENT: 'RISK_EVENT'>, prev_hash='000000000000000000000000000000000000000...wdown': '0.15', 'drawdown_pending': None, 'fast': '0.02', 'risk_per_trade': '0.005'}, 'working_reset_pending': False}))
+
+    def _trip_events(
+        old: tuple[RiskState, ...], new: tuple[RiskState, ...], records: tuple[StateItem, ...]
+    ) -> None:
+        """Refuse a silent change of the trips, slot by slot: a HUMAN-only stop is AGGREGATE-scoped,
+        so one engagement in two venue states stands under one id in both. Each slot a trip leaves
+        has its own release event and each slot it joins its own engage event, and no event is left
+        over: none names a trip that stays or never stood (released), already stood or is absent
+        (engaged), or repeats. No L0 transition engages and releases one trip at once."""
+        before = {(state.scope, trip.trip_id) for state in old for trip in state.trips}
+        after = {(state.scope, trip.trip_id) for state in new for trip in state.trips}
+        left = Counter(trip_id for _scope, trip_id in before - after)
+        joined = Counter(trip_id for _scope, trip_id in after - before)
+        engaged: Counter[str] = Counter()
+        released: Counter[str] = Counter()
+        for record in records:
+            if isinstance(record, RiskEventRecord):
+                event = record.event
+                if isinstance(event, KillSwitchEngaged):
+                    engaged[event.trip_id] += 2
+                elif isinstance(event, KillSwitchReleased):
+                    released[event.trip_id] += 1
+        if engaged != joined or released != left:
+>           raise AuditWriteError("every trip that leaves or joins a state has its own audited event")
+E           trader_domain.risk_ports.AuditWriteError: every trip that leaves or joins a state has its own audited event
+
+src/trader/risk/memory_store.py:945: AuditWriteError
+___ test_the_state_unit_publishes_an_audited_engagement[engage-and-release] ____
+
+mixed = True
+
+    @pytest.mark.parametrize("mixed", [False, True], ids=["engage", "engage-and-release"])
+    def test_the_state_unit_publishes_an_audited_engagement(mixed: bool) -> None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+        transition = _engaged(stopped, TripKind.AI_FAULT, START + 2 * SECOND)
+        if mixed:  # one transition releases DATA_OUTAGE and engages AI_FAULT
+            released = _released(transition.state, START + DAY)
+            transition = StateTransition(
+                state=released.state, events=(*transition.events, *released.events)
+            )
+        records = transition_records(transition, at_utc_ns=START + DAY, prev_hash=stamp.audit_head)
+>       committed = rig.repository.commit_state_events(
+            PreparedStateEvents(stamp, (transition.state,), records)
+        )
+
+tests/unit/risk/test_resume_app.py:1116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/memory_store.py:1867: in commit_state_events
+    _trip_events(book.states, states, records)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+old = (RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'B...uard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False),)
+new = (RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'B...uard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False),)
+records = (RiskEventRecord(record_kind=<RecordKind.RISK_EVENT: 'RISK_EVENT'>, prev_hash='000000000000000000000000000000000000000...wdown': '0.15', 'drawdown_pending': None, 'fast': '0.02', 'risk_per_trade': '0.005'}, 'working_reset_pending': False}))
+
+    def _trip_events(
+        old: tuple[RiskState, ...], new: tuple[RiskState, ...], records: tuple[StateItem, ...]
+    ) -> None:
+        """Refuse a silent change of the trips, slot by slot: a HUMAN-only stop is AGGREGATE-scoped,
+        so one engagement in two venue states stands under one id in both. Each slot a trip leaves
+        has its own release event and each slot it joins its own engage event, and no event is left
+        over: none names a trip that stays or never stood (released), already stood or is absent
+        (engaged), or repeats. No L0 transition engages and releases one trip at once."""
+        before = {(state.scope, trip.trip_id) for state in old for trip in state.trips}
+        after = {(state.scope, trip.trip_id) for state in new for trip in state.trips}
+        left = Counter(trip_id for _scope, trip_id in before - after)
+        joined = Counter(trip_id for _scope, trip_id in after - before)
+        engaged: Counter[str] = Counter()
+        released: Counter[str] = Counter()
+        for record in records:
+            if isinstance(record, RiskEventRecord):
+                event = record.event
+                if isinstance(event, KillSwitchEngaged):
+                    engaged[event.trip_id] += 2
+                elif isinstance(event, KillSwitchReleased):
+                    released[event.trip_id] += 1
+        if engaged != joined or released != left:
+>           raise AuditWriteError("every trip that leaves or joins a state has its own audited event")
+E           trader_domain.risk_ports.AuditWriteError: every trip that leaves or joins a state has its own audited event
+
+src/trader/risk/memory_store.py:945: AuditWriteError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement[engage]
+FAILED tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement[engage-and-release]
+2 failed in 1.06s

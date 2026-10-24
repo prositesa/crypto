@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="7" time="1.171" timestamp="2026-10-24T08:52:14.031600+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]" time="0.070"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'no matching unconsumed safe-box resume in this scope'&#10;  Actual message: 'a human-only trip requires the safe-box record'">kind = &lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;
+human_kind = &lt;HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+        for actor in (ResumeActor.SYSTEM, ResumeActor.HUMAN):
+            with pytest.raises(ResumeRefusedError, match=ONLY_SAFEBOX):
+                _act(rig, trip.trip_id, actor)
+        assert safe_box.facts_reads == 0  # only a safe-box act is given his records
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        for source, refusal in (
+            (None, "a human-only trip requires the safe-box record"),
+            (StaticGuard(snapshot=None), "a human-only trip requires the safe-box record"),
+            (
+                StaticGuard(snapshot=cast("GuardFacts", {"human_resumes": safe_box.snapshot})),
+                "a human-only trip requires the safe-box record",
+            ),
+            (StaticGuard(), "no matching unconsumed safe-box resume in this scope"),
+        ):
+            other = _rig(stopped, guard=source)
+            _at(other, START + DAY)
+&gt;           with pytest.raises(ResumeRefusedError, match=refusal):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'no matching unconsumed safe-box resume in this scope'
+E             Actual message: 'a human-only trip requires the safe-box record'
+
+tests/unit/risk/test_resume_app.py:661: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[USER_STOP-STOP_LIVE]" time="0.029"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'no matching unconsumed safe-box resume in this scope'&#10;  Actual message: 'a human-only trip requires the safe-box record'">kind = &lt;TripKind.USER_STOP: 'USER_STOP'&gt;
+human_kind = &lt;HumanResumeKind.STOP_LIVE: 'STOP_LIVE'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+        for actor in (ResumeActor.SYSTEM, ResumeActor.HUMAN):
+            with pytest.raises(ResumeRefusedError, match=ONLY_SAFEBOX):
+                _act(rig, trip.trip_id, actor)
+        assert safe_box.facts_reads == 0  # only a safe-box act is given his records
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        for source, refusal in (
+            (None, "a human-only trip requires the safe-box record"),
+            (StaticGuard(snapshot=None), "a human-only trip requires the safe-box record"),
+            (
+                StaticGuard(snapshot=cast("GuardFacts", {"human_resumes": safe_box.snapshot})),
+                "a human-only trip requires the safe-box record",
+            ),
+            (StaticGuard(), "no matching unconsumed safe-box resume in this scope"),
+        ):
+            other = _rig(stopped, guard=source)
+            _at(other, START + DAY)
+&gt;           with pytest.raises(ResumeRefusedError, match=refusal):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'no matching unconsumed safe-box resume in this scope'
+E             Actual message: 'a human-only trip requires the safe-box record'
+
+tests/unit/risk/test_resume_app.py:661: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[RECON_UNRESOLVED-RECON_UNRESOLVED]" time="0.029"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'no matching unconsumed safe-box resume in this scope'&#10;  Actual message: 'a human-only trip requires the safe-box record'">kind = &lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;
+human_kind = &lt;HumanResumeKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+        for actor in (ResumeActor.SYSTEM, ResumeActor.HUMAN):
+            with pytest.raises(ResumeRefusedError, match=ONLY_SAFEBOX):
+                _act(rig, trip.trip_id, actor)
+        assert safe_box.facts_reads == 0  # only a safe-box act is given his records
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        for source, refusal in (
+            (None, "a human-only trip requires the safe-box record"),
+            (StaticGuard(snapshot=None), "a human-only trip requires the safe-box record"),
+            (
+                StaticGuard(snapshot=cast("GuardFacts", {"human_resumes": safe_box.snapshot})),
+                "a human-only trip requires the safe-box record",
+            ),
+            (StaticGuard(), "no matching unconsumed safe-box resume in this scope"),
+        ):
+            other = _rig(stopped, guard=source)
+            _at(other, START + DAY)
+&gt;           with pytest.raises(ResumeRefusedError, match=refusal):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'no matching unconsumed safe-box resume in this scope'
+E             Actual message: 'a human-only trip requires the safe-box record'
+
+tests/unit/risk/test_resume_app.py:661: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[LIQUIDATION-LIQUIDATION]" time="0.029"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'no matching unconsumed safe-box resume in this scope'&#10;  Actual message: 'a human-only trip requires the safe-box record'">kind = &lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;
+human_kind = &lt;HumanResumeKind.LIQUIDATION: 'LIQUIDATION'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+        for actor in (ResumeActor.SYSTEM, ResumeActor.HUMAN):
+            with pytest.raises(ResumeRefusedError, match=ONLY_SAFEBOX):
+                _act(rig, trip.trip_id, actor)
+        assert safe_box.facts_reads == 0  # only a safe-box act is given his records
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        for source, refusal in (
+            (None, "a human-only trip requires the safe-box record"),
+            (StaticGuard(snapshot=None), "a human-only trip requires the safe-box record"),
+            (
+                StaticGuard(snapshot=cast("GuardFacts", {"human_resumes": safe_box.snapshot})),
+                "a human-only trip requires the safe-box record",
+            ),
+            (StaticGuard(), "no matching unconsumed safe-box resume in this scope"),
+        ):
+            other = _rig(stopped, guard=source)
+            _at(other, START + DAY)
+&gt;           with pytest.raises(ResumeRefusedError, match=refusal):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'no matching unconsumed safe-box resume in this scope'
+E             Actual message: 'a human-only trip requires the safe-box record'
+
+tests/unit/risk/test_resume_app.py:661: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]" time="0.028"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'no matching unconsumed safe-box resume in this scope'&#10;  Actual message: 'a human-only trip requires the safe-box record'">kind = &lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;
+human_kind = &lt;HumanResumeKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+        for actor in (ResumeActor.SYSTEM, ResumeActor.HUMAN):
+            with pytest.raises(ResumeRefusedError, match=ONLY_SAFEBOX):
+                _act(rig, trip.trip_id, actor)
+        assert safe_box.facts_reads == 0  # only a safe-box act is given his records
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        for source, refusal in (
+            (None, "a human-only trip requires the safe-box record"),
+            (StaticGuard(snapshot=None), "a human-only trip requires the safe-box record"),
+            (
+                StaticGuard(snapshot=cast("GuardFacts", {"human_resumes": safe_box.snapshot})),
+                "a human-only trip requires the safe-box record",
+            ),
+            (StaticGuard(), "no matching unconsumed safe-box resume in this scope"),
+        ):
+            other = _rig(stopped, guard=source)
+            _at(other, START + DAY)
+&gt;           with pytest.raises(ResumeRefusedError, match=refusal):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'no matching unconsumed safe-box resume in this scope'
+E             Actual message: 'a human-only trip requires the safe-box record'
+
+tests/unit/risk/test_resume_app.py:661: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]" time="0.028"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'no matching unconsumed safe-box resume in this scope'&#10;  Actual message: 'a human-only trip requires the safe-box record'">kind = &lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;
+human_kind = &lt;HumanResumeKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+        for actor in (ResumeActor.SYSTEM, ResumeActor.HUMAN):
+            with pytest.raises(ResumeRefusedError, match=ONLY_SAFEBOX):
+                _act(rig, trip.trip_id, actor)
+        assert safe_box.facts_reads == 0  # only a safe-box act is given his records
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        for source, refusal in (
+            (None, "a human-only trip requires the safe-box record"),
+            (StaticGuard(snapshot=None), "a human-only trip requires the safe-box record"),
+            (
+                StaticGuard(snapshot=cast("GuardFacts", {"human_resumes": safe_box.snapshot})),
+                "a human-only trip requires the safe-box record",
+            ),
+            (StaticGuard(), "no matching unconsumed safe-box resume in this scope"),
+        ):
+            other = _rig(stopped, guard=source)
+            _at(other, START + DAY)
+&gt;           with pytest.raises(ResumeRefusedError, match=refusal):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'no matching unconsumed safe-box resume in this scope'
+E             Actual message: 'a human-only trip requires the safe-box record'
+
+tests/unit/risk/test_resume_app.py:661: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[TOTAL_LOSS-TOTAL_LOSS]" time="0.026"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'no matching unconsumed safe-box resume in this scope'&#10;  Actual message: 'a human-only trip requires the safe-box record'">kind = &lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;
+human_kind = &lt;HumanResumeKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+        assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+        for actor in (ResumeActor.SYSTEM, ResumeActor.HUMAN):
+            with pytest.raises(ResumeRefusedError, match=ONLY_SAFEBOX):
+                _act(rig, trip.trip_id, actor)
+        assert safe_box.facts_reads == 0  # only a safe-box act is given his records
+        assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+        for source, refusal in (
+            (None, "a human-only trip requires the safe-box record"),
+            (StaticGuard(snapshot=None), "a human-only trip requires the safe-box record"),
+            (
+                StaticGuard(snapshot=cast("GuardFacts", {"human_resumes": safe_box.snapshot})),
+                "a human-only trip requires the safe-box record",
+            ),
+            (StaticGuard(), "no matching unconsumed safe-box resume in this scope"),
+        ):
+            other = _rig(stopped, guard=source)
+            _at(other, START + DAY)
+&gt;           with pytest.raises(ResumeRefusedError, match=refusal):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'no matching unconsumed safe-box resume in this scope'
+E             Actual message: 'a human-only trip requires the safe-box record'
+
+tests/unit/risk/test_resume_app.py:661: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.962" timestamp="2026-10-24T08:51:39.921069+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_serves_one_non_live_book_through_its_ports" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">def test_the_bound_serves_one_non_live_book_through_its_ports() -&gt; None:
+        """LIVE takes the safe box's bound only (SI9); every slot must serve its port; the
+        GuardSources slot of a virtual book accepts the bound."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        ports: dict[str, Any] = {
+            "guard": _ViewOnly(quiet_ceiling()),
+            "brackets": FakeBracketReader((table,)),
+            "clock": FixedClock((AT,)),
+        }
+&gt;       with pytest.raises(TypeError, match="non-LIVE"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_paper_guard_source.py:972: Failed</failure></testcase></testsuite></testsuites>

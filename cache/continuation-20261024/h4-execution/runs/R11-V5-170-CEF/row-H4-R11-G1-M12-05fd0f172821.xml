@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="8" time="0.868" timestamp="2026-10-24T08:51:13.338198+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[another-instrument]" time="0.002"><failure message="Failed: DID NOT RAISE GuardUnavailable">case = 'another-instrument'
+
+    @pytest.mark.parametrize("case", sorted(UNKNOWN_SOURCES))
+    def test_an_underivable_bound_is_unknown_to_the_collector(case: str) -&gt; None:
+        """Every missing operand raises GuardUnavailable (never a default): C5 reads it as no bound
+        (``_read_bound`` None), so L0 closes the entry it would serve."""
+        eth = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+        tables = {
+            "BTC": _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL),
+            "ETH": _synthetic(eth, ContractFamily.CRYPTO_PERPETUAL),
+        }
+        given = UNKNOWN_SOURCES[case]
+        source = PaperLeverageBound(
+            RiskBook.PAPER,
+            guard=_ViewOnly(given.get("view", quiet_ceiling())),
+            brackets=_AnyTables(tuple(tables[name] for name in given.get("tables", ("BTC",)))),
+            clock=FixedClock((given.get("reading", AT),)),
+        )
+&gt;       with pytest.raises(GuardUnavailable, match=given["why"]):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE GuardUnavailable
+
+tests/unit/risk/test_paper_guard_source.py:914: Failed</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[negative-time]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[no-owned-time]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[no-table]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[no-view]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[not-a-view]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_an_underivable_bound_is_unknown_to_the_collector[two-instruments]" time="0.001" /></testsuite></testsuites>

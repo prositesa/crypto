@@ -1,0 +1,52 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_the_injected_policy_sets_the_cool_offs[transient] ____________
+
+kind = <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, since = 1700000001000000000
+cool = 60000000000
+
+    @pytest.mark.parametrize(
+        ("kind", "since", "cool"),
+        [
+            (TripKind.DATA_OUTAGE, START + SECOND, 60 * SECOND),
+            (TripKind.CONSECUTIVE_LOSSES, START, 7_200 * SECOND),
+        ],
+        ids=["transient", "market-loss"],
+    )
+    def test_the_injected_policy_sets_the_cool_offs(kind: TripKind, since: int, cool: int) -> None:
+        rig = _rig(_stopped(kind), policy=RiskPolicy(transient_cool_s=60, loss_cool_s=7_200))
+        _at(rig, since + cool - 1)
+        assert _held(_run(rig)) == [(kind, COOLDOWN)]
+        _at(rig, since + cool)
+>       (resumed,) = _run(rig).resumed
+        ^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_resume_app.py:417: ValueError
+___________ test_the_injected_policy_sets_the_cool_offs[market-loss] ___________
+
+kind = <TripKind.CONSECUTIVE_LOSSES: 'CONSECUTIVE_LOSSES'>
+since = 1700000000000000000, cool = 7200000000000
+
+    @pytest.mark.parametrize(
+        ("kind", "since", "cool"),
+        [
+            (TripKind.DATA_OUTAGE, START + SECOND, 60 * SECOND),
+            (TripKind.CONSECUTIVE_LOSSES, START, 7_200 * SECOND),
+        ],
+        ids=["transient", "market-loss"],
+    )
+    def test_the_injected_policy_sets_the_cool_offs(kind: TripKind, since: int, cool: int) -> None:
+        rig = _rig(_stopped(kind), policy=RiskPolicy(transient_cool_s=60, loss_cool_s=7_200))
+        _at(rig, since + cool - 1)
+        assert _held(_run(rig)) == [(kind, COOLDOWN)]
+        _at(rig, since + cool)
+>       (resumed,) = _run(rig).resumed
+        ^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_resume_app.py:417: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs[transient]
+FAILED tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs[market-loss]
+2 failed in 1.02s

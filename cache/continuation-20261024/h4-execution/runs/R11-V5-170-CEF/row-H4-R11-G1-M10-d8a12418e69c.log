@@ -1,0 +1,34 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_a_leverage_ceiling_below_one_admits_no_bound[0.5] ____________
+
+ceiling = '0.5'
+
+    @pytest.mark.parametrize("ceiling", ["0.5", "0", "NaN"])
+    def test_a_leverage_ceiling_below_one_admits_no_bound(ceiling: str) -> None:
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+>       with pytest.raises(PaperLeverageUnavailable, match="LEVERAGE ceiling"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'LEVERAGE ceiling'
+E         Actual message: 'the derived bound is out of its range'
+
+tests/unit/risk/test_paper_guard_source.py:870: AssertionError
+_____________ test_a_leverage_ceiling_below_one_admits_no_bound[0] _____________
+
+ceiling = '0'
+
+    @pytest.mark.parametrize("ceiling", ["0.5", "0", "NaN"])
+    def test_a_leverage_ceiling_below_one_admits_no_bound(ceiling: str) -> None:
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+>       with pytest.raises(PaperLeverageUnavailable, match="LEVERAGE ceiling"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'LEVERAGE ceiling'
+E         Actual message: 'the derived bound is out of its range'
+
+tests/unit/risk/test_paper_guard_source.py:870: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound[0.5]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound[0]
+2 failed, 1 passed in 1.01s

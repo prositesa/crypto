@@ -1,0 +1,103 @@
+{
+  "status": "INDEPENDENT24_SOURCE_REVIEW_CLOSED_ONE_NEW_SEMANTIC_OBSERVATION_NOT_STRICT",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "input_artifacts_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\holds-resolution-v1\\mapping24-obligations.json": "41a036ffe34de6d16201ff86ece3b6f53b2bf62e3a686b24e2691527d2a0d63c",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\holds-resolution-v1\\semantic5-obligations.json": "faf02a03a6f6f7fbeabf45ec3fa1df20d582b5241b6822143735368639d79090",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\holds-resolution-v1\\sensitive8-review.json": "4e3dc39df0f0249ab4d8713a539b2cd819d510a0766a68c061df0cfd997e1be4",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r0-r8-reviewed\\catalogue.json": "122289a517b0ecb5415b914f72ae709aeda67e15922ff37c74412959c78c4ace"
+  },
+  "mapping_originals": 24,
+  "strict_named_assertion_eligible_metadata_only": 23,
+  "additional_semantic_observation_R1_M3c": {
+    "classification": "SEMANTIC_EXCEPTION_REVIEW_NATIVE_OBSERVATION_ONLY",
+    "expected_qualified_class": "trader.config.errors.ConfigError",
+    "structured_signature_forecast": {
+      "issue_kind": "CONTRADICTION",
+      "equal_current_default_rules": [
+        4,
+        9,
+        10
+      ],
+      "key_multiset_source_forecast": {
+        "risk.limits.max_risk_per_trade_fraction": 2,
+        "risk.limits.family.crypto_perpetual.max_leverage": 1,
+        "risk.limits.family.quarterly_delivery.max_leverage": 1,
+        "data.max_age_ms.depth_snapshot": 1
+      },
+      "message_templates": [
+        "rule {rule} of the hard limits: {smaller} must not exceed {larger}"
+      ],
+      "exact_runtime_message_and_issue_multiset": "NOT_OBSERVED; fresh native baseline/call raw required before root qualification"
+    },
+    "cause_trace": "K3 named test -> accepted(current valid HUMAN/SYSTEM row) -> build_settings -> check_consistency -> _hard_limits -> ordering_contradictions(equal defaults) -> ConfigError(issues)",
+    "refusal_before_assertion": "accepted() directly calls build_settings, has no pytest.raises wrapper. Actor-refused rows skip consistency while issues already exist and therefore do not themselves prove the ordering mutant.",
+    "original_selectors_preserved": true,
+    "strict_actual_assertion_expected": false,
+    "automatic_qualification": false,
+    "native_credit": 0
+  },
+  "retained_seven_existing_semantic_observations": [
+    "R0.M2",
+    "R1.R1-M1",
+    "R2.R2-M6",
+    "R4.R4-M18",
+    "R7.R7-O9",
+    "R8.R8-M71",
+    "R8.R8-M72"
+  ],
+  "total_semantic_forecast_obligations_in_this_review": 8,
+  "R4_O9_no_NameError": {
+    "_snap": "actual function line298, exact Fraction grid rounding",
+    "MONEY_QUANTUM": "actual module AnnAssign to imported COIN_VALUE_QUANTUM line118",
+    "ROUND_FLOOR": "actual ImportFrom decimal line85",
+    "loss_per_unit": "current exact H2 expression is unchanged except final rounding call"
+  },
+  "source_mapping_bytes_changed": false,
+  "only_corrected_mapping_policy": "R1.R1-M3c retained original application/tests, marked semantic observation instead of assumed strict assertion eligibility",
+  "canonical_json_complete_payload_dedup": [
+    {
+      "original_ids": [
+        "R2.R2-M4",
+        "R2.R2-M4b"
+      ],
+      "path": "src/trader_domain/canonical_json.py",
+      "candidate_mutant_sha256": "51bd4d74fc642518df067bbcb091998040dd7fd59893969207f9bd7b748eff34",
+      "physical_trials_proposed": 1,
+      "required_union_tests": [
+        "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id",
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+        "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+      ],
+      "required_union_primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id",
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+        "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+      ],
+      "alias_extra_unique_credit": 0,
+      "each_original_caller_assertion_outcome_requires_separate_actual_review": true
+    }
+  ],
+  "physical_mapping_trials_if_combined": 23,
+  "root_full_original206_pack": "Original206 may be combined once; exact M4/M4b full-byte duplicate is one physical trial with both caller oracles, yielding205 physical if no further cross-pack exact duplicate. Do not launch previous175 and then repeat these rows. Retain seven observation forecasts and additional M3c raw call cause for independent root review; no auto exception qualification.",
+  "artifacts_sha256": {
+    "catalogue24-proposed.json": "78e9e7aacdb8087b17d1d4fb16e25de3a3b7574bdf5390dec9f0168dd1580391",
+    "observation7-proposed.json": "186a577e37378fab520131e19931409e271061041c9399ed57a02009c69f9b9d",
+    "mapping24-evidence.json": "6f6c3bd7d4daf266a62746ee91c89cbd122c6c1129fee4f302ecc9e2642b8657",
+    "source-symbols-and-oracles.json": "e98f333f2ca81841716d220915a39f6ee75b81c57fe30d0b8035f68162dbd4e0"
+  },
+  "activity": {
+    "project_imports": 0,
+    "test_or_mutant_executions": 0,
+    "Docker_or_Git": 0,
+    "source_tests_docs_Handoff_edits": 0,
+    "frozen_v1_edits": 0,
+    "static_in_memory_candidate_compilations_only": 30,
+    "static_TOML_parses": 1,
+    "169_ready_source_reviews_repeated": 0,
+    "native_acceptance_credit": 0
+  }
+}

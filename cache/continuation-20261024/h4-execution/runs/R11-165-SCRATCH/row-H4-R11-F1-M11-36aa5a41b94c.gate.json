@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount[base-SHORT-LIMIT]",
+   "kind": "failed",
+   "fingerprint": "5888bf535fec3ff9979b75c64bd1821dff12f7bf5dcdfcf61a7644a51fefce1d",
+   "lines": [
+    "E       assert Decimal('100.05') == Decimal('100.200075')",
+    "E        +  where Decimal('100.05') = rederived_native_amount(OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='rsv-factory-positive', intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.SHORT: 'SHORT'>, quantity=Decimal('1'), en",
+    "E        +  and   Decimal('100.200075') = OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='rsv-factory-positive', intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.SHORT: 'SHORT'>, quantity=Decimal('1'), entry_price=Decimal('1"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount[base-SHORT-MARKET]",
+   "kind": "failed",
+   "fingerprint": "e5a8097f10dbc7adb6234520e15fe215fb7243ad000951c752a43335bdbf6187",
+   "lines": [
+    "E       assert Decimal('100.55077515') == Decimal('100.60087515')",
+    "E        +  where Decimal('100.55077515') = rederived_native_amount(OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='rsv-factory-positive', intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.SHORT: 'SHORT'>, quantity=Decimal('1",
+    "E        +  and   Decimal('100.60087515') = OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='rsv-factory-positive', intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.SHORT: 'SHORT'>, quantity=Decimal('1.002'), entry_price=Deci"
+   ]
+  }
+ ],
+ "skips": {}
+}

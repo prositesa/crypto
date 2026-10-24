@@ -1,0 +1,116 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act _____
+
+self = <trader.risk.memory_store.MemoryRiskRepository object at 0x79a772f4bb60>
+records = (RiskEventRecord(record_kind=<RecordKind.RISK_EVENT: 'RISK_EVENT'>, prev_hash='000000000000000000000000000000000000000...wdown': '0.15', 'drawdown_pending': None, 'fast': '0.02', 'risk_per_trade': '0.005'}, 'working_reset_pending': False}))
+head = '0000000000000000000000000000000000000000000000000000000000000000'
+
+    def _tap_state_unit(self, records: tuple[StateItem, ...], head: str) -> None:
+        """Hand a state unit to the tap when the tap stands at ``head``; else AuditTapRefused."""
+        tap = self._audit_tap
+        if tap is None:
+            return
+        try:
+            tapped_head = tap.head_hash()
+        except Exception as exc:
+            raise AuditTapRefused("the audit tap head is unreadable") from exc
+        if tapped_head != head:
+            raise AuditTapRefused("the audit tap does not stand at the store's head")
+        try:
+>           self._write_tap(records)
+
+src/trader/risk/memory_store.py:1908: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/memory_store.py:1744: in _write_tap
+    tap.append(record)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TapSpy(records=[], failing=True, probe=None)
+record = RiskEventRecord(record_kind=<RecordKind.RISK_EVENT: 'RISK_EVENT'>, prev_hash='0000000000000000000000000000000000000000...COOLDOWN: 'SYSTEM_COOLDOWN'>, scope='BINANCE', source='ENGINE', actor='SYSTEM', reason='Automatic cooldown completed'))
+
+    def append(self, record: ChainedRecord) -> None:
+        """Run the probe, then keep ``record`` or raise when told to fail."""
+        if self.probe is not None:
+            self.probe(record)
+        if self.failing:
+>           raise AuditWriteError("the tap spy is told to fail")
+E           trader_domain.risk_ports.AuditWriteError: the tap spy is told to fail
+
+tests/unit/risk/fakes.py:604: AuditWriteError
+
+The above exception was the direct cause of the following exception:
+
+    def test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act() -> None:
+        """The tap refuses the first unit: nothing is published, the failure is counted and
+        journaled, and SYSTEM resumes of the book wait (AMENDMENT 4: an audit failure is with the
+        HUMAN-only stops). His HUMAN act does not end the wait; his safe-box act does, and the clean
+        window of a trip unread while it waited restarts at its next reading."""
+        engaged = _observe(_start(), START, active_conditions=(TripKind.DATA_OUTAGE, TripKind.AI_FAULT))
+        rig = _rig(_observe(engaged, START + SECOND), _stopped(TripKind.DATA_OUTAGE, scope=BYBIT))
+        ai_fault = _trip(_stored(rig), TripKind.AI_FAULT)
+        outage = _trip(_stored(rig), TripKind.DATA_OUTAGE)
+        other = _trip(_stored(rig, BYBIT), TripKind.DATA_OUTAGE)
+        seen = START + DAY
+        _at(rig, seen)
+        before = _stamp(rig)
+        rig.tap.failing = True
+>       run = _run(rig)
+              ^^^^^^^^^
+
+tests/unit/risk/test_resume_app.py:764: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_resume_app.py:264: in _run
+    return asyncio.run(rig.driver.run(book))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/resume.py:432: in run
+    outcomes = tuple(self._attempt(act, now) for act in acts)
+               ^^^^^
+src/trader/risk/resume.py:432: in <genexpr>
+    outcomes = tuple(self._attempt(act, now) for act in acts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/resume.py:489: in _attempt
+    outcome = self._publish(act, now, snapshot, stored, judged)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/resume.py:540: in _publish
+    result = self._repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1892: in commit_state_events
+    self._tap_state_unit(tapped, expected.audit_head)  # a refusal aborts the swap
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.memory_store.MemoryRiskRepository object at 0x79a772f4bb60>
+records = (RiskEventRecord(record_kind=<RecordKind.RISK_EVENT: 'RISK_EVENT'>, prev_hash='000000000000000000000000000000000000000...wdown': '0.15', 'drawdown_pending': None, 'fast': '0.02', 'risk_per_trade': '0.005'}, 'working_reset_pending': False}))
+head = '0000000000000000000000000000000000000000000000000000000000000000'
+
+    def _tap_state_unit(self, records: tuple[StateItem, ...], head: str) -> None:
+        """Hand a state unit to the tap when the tap stands at ``head``; else AuditTapRefused."""
+        tap = self._audit_tap
+        if tap is None:
+            return
+        try:
+            tapped_head = tap.head_hash()
+        except Exception as exc:
+            raise AuditTapRefused("the audit tap head is unreadable") from exc
+        if tapped_head != head:
+            raise AuditTapRefused("the audit tap does not stand at the store's head")
+        try:
+            self._write_tap(records)
+        except AuditWriteError as exc:
+>           raise AuditTapRefused("the audit tap could not write the unit") from exc
+E           trader.risk.memory_store.AuditTapRefused: the audit tap could not write the unit
+
+src/trader/risk/memory_store.py:1910: AuditTapRefused
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act
+1 failed in 1.03s

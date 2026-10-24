@@ -1,0 +1,165 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 17
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "7dd6db2cf250ff6acf48ca503daa007ad1bf1c64544b35fe0eb7c18c8639c3de",
+   "lines": [
+    "E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_qua"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]",
+   "kind": "failed",
+   "fingerprint": "b39789873936fa7318a22a1674088993fc7e40e9477f20190ed087a2655d32ce",
+   "lines": [
+    "E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "c47e72f0fa613580b1e66292221a684e81264043886a17999f3f37aa83616d00",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "24eca5e26bf2aa04ab5867886968fc1e3336e7f4b25219f85e978b77286a6ba9",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "8b1ea21fc5bc77f1d61c536e5e573843f0eccc2ae8a1f6d9764cc93cb20832c4",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "9cc64e5dd65b5303ee2d0f78fd309a9450e34dbeec5ba3ed69f9ca5fae9ac25a",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "4e59af539608f14d1bc4d633a79348fc52c0d1d3f630165ee982c7e4d0958bda",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "c47e72f0fa613580b1e66292221a684e81264043886a17999f3f37aa83616d00",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "24eca5e26bf2aa04ab5867886968fc1e3336e7f4b25219f85e978b77286a6ba9",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "8b1ea21fc5bc77f1d61c536e5e573843f0eccc2ae8a1f6d9764cc93cb20832c4",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "9cc64e5dd65b5303ee2d0f78fd309a9450e34dbeec5ba3ed69f9ca5fae9ac25a",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "4e59af539608f14d1bc4d633a79348fc52c0d1d3f630165ee982c7e4d0958bda",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "c47e72f0fa613580b1e66292221a684e81264043886a17999f3f37aa83616d00",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "24eca5e26bf2aa04ab5867886968fc1e3336e7f4b25219f85e978b77286a6ba9",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "8b1ea21fc5bc77f1d61c536e5e573843f0eccc2ae8a1f6d9764cc93cb20832c4",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "9cc64e5dd65b5303ee2d0f78fd309a9450e34dbeec5ba3ed69f9ca5fae9ac25a",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "4e59af539608f14d1bc4d633a79348fc52c0d1d3f630165ee982c7e4d0958bda",
+   "lines": [
+    "E       AssertionError: assert 0 == 1791619200000000000",
+    "E        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns"
+   ]
+  }
+ ],
+ "skips": {}
+}

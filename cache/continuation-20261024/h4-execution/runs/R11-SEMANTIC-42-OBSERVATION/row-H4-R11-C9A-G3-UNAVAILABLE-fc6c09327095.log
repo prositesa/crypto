@@ -1,0 +1,71 @@
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+___ test_collect_book_refuses_a_book_without_its_own_statistics[unavailable] ___
+
+fault = 'unavailable'
+
+    @pytest.mark.parametrize("fault", sorted(_BOOK_STATISTICS_FAULTS))
+    def test_collect_book_refuses_a_book_without_its_own_statistics(fault: str) -> None:
+        """No producer of the book's statistics (none is wired yet), an unavailable one, a record
+        of another method, a graph built under another method while its record names the
+        configured one (its clusters would be cut at another cluster_rho; L0 refuses that graph on
+        an entry) or a record that only looks like Stage A: the collection is refused, never
+        answered with the configured terms. Without a producer nothing is read at all."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        log: list[str] = []
+        stage = _book_stage_a(case, unavailable=fault == "unavailable")
+        producer: Callable[[RiskBook], NativeStageA] | None = stage
+        other = case[5].method.model_copy(update={"cluster_rho": D("0.95")})
+        assert other != case[5].method == case[4].cvar_model.method
+        if fault == "no-source":
+            producer = None
+        elif fault == "other-method":
+            producer = _book_stage_a(case, method=other)
+        elif fault == "other-graph-method":
+            graph = replace(case[4], cvar_model=replace(case[4].cvar_model, method=other))
+            producer = _book_stage_a(case, derived=graph)
+        elif fault == "lookalike":
+    
+            def lookalike(book: RiskBook) -> NativeStageA:
+                return cast("NativeStageA", _LookalikeStageA(stage(book)))
+    
+            producer = lookalike
+        collector = _collector(
+            repository, case, venues={BINANCE: _logged(case, log)}, book_stage_a=producer
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        with pytest.raises(CollectorUnavailable, match=_BOOK_STATISTICS_FAULTS[fault]):
+>           asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+
+tests/unit/risk/test_collector.py:1889: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1624: in collect_book
+    stage_a = producer(book)
+              ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FixedBookStageA(derived=DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: '... now_utc_ns=1791619201000000000, log=['book-stage-a'], books=[<RiskBook.PAPER: 'PAPER'>], clock=None, unavailable=True)
+book = <RiskBook.PAPER: 'PAPER'>
+
+    def __call__(self, book: RiskBook) -> NativeStageA:
+        self.log.append("book-stage-a")
+        self.books.append(book)
+        if self.unavailable:
+>           raise NativeStageAUnavailable("the fixture producer is unavailable")
+E           trader.risk.inputs.NativeStageAUnavailable: the fixture producer is unavailable
+
+tests/unit/risk/test_collector.py:1668: NativeStageAUnavailable
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics[unavailable]
+1 failed, 4 passed in 2.86s

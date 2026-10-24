@@ -1,0 +1,1316 @@
+{
+  "source_file_pins": {
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/test_tripwires.py": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "src/trader/config/consistency.py": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+    "tests/unit/config/test_risk_keys.py": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "tests/unit/risk/test_records.py": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "tests/unit/risk/test_intent_schema.py": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "tests/unit/risk/test_limit_set.py": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "tests/unit/risk/test_inputs.py": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "tests/unit/risk/test_risk_math_golden.py": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+    "src/trader_domain/venue_liquidation.py": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "tests/unit/risk/test_risk_math_properties.py": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "tests/unit/risk/test_stats.py": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+    "src/trader_domain/risk_sizing.py": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "tests/unit/risk/test_sizing.py": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "tests/unit/risk/test_book.py": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "pyproject.toml": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "tests/architecture/test_import_contracts.py": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "tests/unit/config/test_documented_names.py": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+    "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "src/trader_domain/risk_state.py": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "tests/unit/risk/test_state.py": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19"
+  },
+  "functions": {
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach": {
+      "path": "tests/architecture/test_tripwires.py",
+      "scope": "test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "file_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+      "line": 169,
+      "end_line": 176,
+      "ast_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+      "source": "def test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach() -> None:\n    \"\"\"A grant that matches nothing (the code moved, the import went away) must be deleted.\n\n    The name is kept (the Phase 2 evidence cites it); the table is the Phase 2 and Phase 3 grants.\n    \"\"\"\n    findings = scan_files(scan_scope_law, SRC_CODE)\n    stale = unused_grants(findings, ALL_GRANTS)\n    assert [f\"{grant.path} [{grant.rule}] {grant.detail}\" for grant in stale] == []\n",
+      "assertions": [
+        {
+          "line": 176,
+          "text": "assert [f\"{grant.path} [{grant.rule}] {grant.detail}\" for grant in stale] == []"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes": {
+      "path": "tests/architecture/test_tripwires.py",
+      "scope": "test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+      "file_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+      "line": 307,
+      "end_line": 319,
+      "ast_sha256": "6c8e5892a9ef277529f5dbb862b69fbd72b5e13710201e143b26c00289103982",
+      "source": "def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:\n    \"\"\"The risk engine decides and never trades (Phase 4 plan section 3).\n\n    The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)\n    are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names\n    SCOPE-LATER: no order, credential, process, network, URL or private-stream grant. The\n    table holds exactly those two rows (Phase 4 plan V: exactly two restricted grants).\n    \"\"\"\n    added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)\n    rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)\n    assert rows == sorted(PHASE_4_LATER_ROWS)\n    assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2  # P4:1442-1446\n    assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES\n",
+      "assertions": [
+        {
+          "line": 317,
+          "text": "assert rows == sorted(PHASE_4_LATER_ROWS)"
+        },
+        {
+          "line": 318,
+          "text": "assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2"
+        },
+        {
+          "line": 319,
+          "text": "assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document": {
+      "path": "tests/architecture/test_tripwires.py",
+      "scope": "test_phase_4_grants_name_a_file_that_exists_and_a_document",
+      "file_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+      "line": 298,
+      "end_line": 304,
+      "ast_sha256": "4daa78979f5c31f34d6fd804e5ad49aa6cbda1998d0f72a3b8d9c9fb04cce60d",
+      "source": "def test_phase_4_grants_name_a_file_that_exists_and_a_document() -> None:\n    \"\"\"Binds the two rows task R11 appended (RiskEngine, Portfolio) to their files and to\n    ARCHITECTURE AR-P-04.\"\"\"\n    for grant in PHASE_4_GRANTS:\n        assert (PROJECT_ROOT / grant.path).is_file(), grant.path\n        assert \"AR-P-04\" in grant.document, grant\n        assert grant.reason.strip(), grant\n",
+      "assertions": [
+        {
+          "line": 302,
+          "text": "assert (PROJECT_ROOT / grant.path).is_file(), grant.path"
+        },
+        {
+          "line": 303,
+          "text": "assert \"AR-P-04\" in grant.document, grant"
+        },
+        {
+          "line": 304,
+          "text": "assert grant.reason.strip(), grant"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader/config/consistency.py::_hard_limits": {
+      "path": "src/trader/config/consistency.py",
+      "scope": "_hard_limits",
+      "file_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "line": 213,
+      "end_line": 227,
+      "ast_sha256": "9609666de5a5441f683913a3363b33241f9ee116753aa6db5b776af92edeadb6",
+      "source": "def _hard_limits(values: Mapping[str, object]) -> list[ConfigIssue]:\n    \"\"\"The cross-key rules of the user-owned hard limits (Phase 4 plan, task R1).\n\n    Rules 1 to 9 are the L0 definition (``limit_contradictions``: one source for the registry and\n    every limit set, review finding F1 of 2026-10-18); rule 10 is this module's. Each rule runs\n    only when all the keys it reads are present (a test registry, or a set the user builds key by\n    key, does not trip an unrelated rule). The comparisons are exact (fractions of the decimal\n    values): a limit is never rounded into consistency. Each violation gives one CONTRADICTION\n    that names the key.\n    \"\"\"\n    found = (\n        *limit_contradictions(values),\n        *ordering_contradictions(values, (VERDICT_AGE_ORDERING,)),\n    )\n    return [ConfigIssue(IssueKind.CONTRADICTION, item.key, item.message) for item in found]\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key": {
+      "path": "tests/unit/config/test_risk_keys.py",
+      "scope": "test_k6_each_ordering_gives_one_contradiction_naming_its_key",
+      "file_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+      "line": 612,
+      "end_line": 621,
+      "ast_sha256": "851febe217af884044aa45ee894c352da271ee18a96dffd9c2de9faeb69b3462",
+      "source": "@pytest.mark.parametrize((\"rule\", \"smaller\", \"larger\"), ORDERINGS, ids=ORDERING_IDS)\ndef test_k6_each_ordering_gives_one_contradiction_naming_its_key(\n    rule: int, smaller: str, larger: str\n) -> None:\n    bound = PHASE_4_DEFAULTS[larger]\n    issues = check_consistency({smaller: _above(bound), larger: bound})\n    assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]\n    assert f\"rule {rule} \" in issues[0].detail\n    assert larger in issues[0].detail\n    assert check_consistency({smaller: bound, larger: bound}) == []  # equal is allowed\n    assert check_consistency({smaller: _above(bound)}) == []  # a rule needs all its keys\n",
+      "assertions": [
+        {
+          "line": 617,
+          "text": "assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]"
+        },
+        {
+          "line": 618,
+          "text": "assert f\"rule {rule} \" in issues[0].detail"
+        },
+        {
+          "line": 619,
+          "text": "assert larger in issues[0].detail"
+        },
+        {
+          "line": 620,
+          "text": "assert check_consistency({smaller: bound, larger: bound}) == []"
+        },
+        {
+          "line": 621,
+          "text": "assert check_consistency({smaller: _above(bound)}) == []"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_limits.py::limit_contradictions": {
+      "path": "src/trader_domain/risk_limits.py",
+      "scope": "limit_contradictions",
+      "file_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "line": 641,
+      "end_line": 662,
+      "ast_sha256": "3083866a64b022853b50f2a4f9a8ef17f8a834428446414e1e944ebc5dc67e7e",
+      "source": "def limit_contradictions(values: Mapping[str, object]) -> tuple[LimitContradiction, ...]:\n    \"\"\"Rules 1 to 9 of task R1 that ``values`` (key name -> value) break.\n\n    Rule 8: ``max_gross_exposure_fraction`` <= ``max_leverage`` x ``max_margin_fraction`` (a\n    larger gross cap could never be used: the margin it needs would exceed the budget). Each rule\n    is judged only when all the keys it reads hold numbers.\n    \"\"\"\n    found = ordering_contradictions(values, HARD_LIMIT_ORDERINGS)\n    gross = _exact(values.get(_GROSS))\n    leverage = _exact(values.get(_LEVERAGE))\n    margin = _exact(values.get(_MARGIN))\n    if gross is None or leverage is None or margin is None or gross <= leverage * margin:\n        return found\n    return (\n        *found,\n        LimitContradiction(\n            MARGIN_RULE,\n            _GROSS,\n            f\"rule {MARGIN_RULE} of the hard limits: {_GROSS} must not exceed {_LEVERAGE} times \"\n            f\"{_MARGIN}\",\n        ),\n    )\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap": {
+      "path": "tests/unit/config/test_risk_keys.py",
+      "scope": "test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+      "file_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+      "line": 624,
+      "end_line": 635,
+      "ast_sha256": "5d5b9d984808e3eab8e7cb64839ade4b06072f233e35174277377df29698d1bb",
+      "source": "def test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap() -> None:\n    gross, leverage, margin = (\n        \"risk.limits.max_gross_exposure_fraction\",\n        \"risk.limits.max_leverage\",\n        \"risk.limits.max_margin_fraction\",\n    )\n    budget = {leverage: 5, margin: D(\"0.60\")}\n    issues = check_consistency({gross: D(\"3.000000001\"), **budget})\n    assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, gross)]\n    assert \"rule 8 \" in issues[0].detail\n    assert check_consistency({gross: D(\"3.0\"), **budget}) == []  # exactly 5 x 0.60\n    assert check_consistency({gross: D(100), leverage: 5}) == []  # a rule needs all its keys\n",
+      "assertions": [
+        {
+          "line": 632,
+          "text": "assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, gross)]"
+        },
+        {
+          "line": 633,
+          "text": "assert \"rule 8 \" in issues[0].detail"
+        },
+        {
+          "line": 634,
+          "text": "assert check_consistency({gross: D(\"3.0\"), **budget}) == []"
+        },
+        {
+          "line": 635,
+          "text": "assert check_consistency({gross: D(100), leverage: 5}) == []"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_limits.py::ordering_contradictions": {
+      "path": "src/trader_domain/risk_limits.py",
+      "scope": "ordering_contradictions",
+      "file_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "line": 616,
+      "end_line": 638,
+      "ast_sha256": "bf23bdef58c7b5b492c6772bc53951897a182f041834912fd81813c81578b9a9",
+      "source": "def ordering_contradictions(\n    values: Mapping[str, object], orderings: tuple[LimitOrdering, ...]\n) -> tuple[LimitContradiction, ...]:\n    \"\"\"The orderings that ``values`` (key name -> value) break, in the order given.\n\n    An ordering is judged only when both its keys hold a number (an int or a finite Decimal): a\n    registry without a key does not trip an unrelated rule, and a limit set, which holds every\n    key, judges every rule. The comparison is exact: a limit is never rounded into consistency.\n    \"\"\"\n    found: list[LimitContradiction] = []\n    for ordering in orderings:\n        smaller = _exact(values.get(ordering.smaller))\n        larger = _exact(values.get(ordering.larger))\n        if smaller is not None and larger is not None and smaller > larger:\n            found.append(\n                LimitContradiction(\n                    ordering.rule,\n                    ordering.smaller,\n                    f\"rule {ordering.rule} of the hard limits: {ordering.smaller} must not exceed \"\n                    f\"{ordering.larger}\",\n                )\n            )\n    return tuple(found)\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted": {
+      "path": "tests/unit/config/test_risk_keys.py",
+      "scope": "test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+      "file_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+      "line": 335,
+      "end_line": 345,
+      "ast_sha256": "a708dbe47aed9a797d8682306f42515f662ccbb011462cb2975d7d69de1beb1e",
+      "source": "@pytest.mark.parametrize(\"name\", LIMIT_NAMES)\ndef test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted(\n    name: str,\n) -> None:\n    key = REGISTRY.resolve(name)\n    text = json_of(key, key.default.value)\n    for actor in (SYSTEM, GOVERNOR):\n        error = refused([row(key, text, actor=actor)])\n        assert error.kinds == {IssueKind.CLASS_VIOLATION}, actor.kind\n        assert error.reason_codes == (\"SYS.CLASS_VIOLATION\",)\n    settings = accepted([row(key, text)])  # HUMAN is the row default\n    assert settings.version_of(key) == 1\n",
+      "assertions": [
+        {
+          "line": 345,
+          "text": "assert settings.version_of(key) == 1"
+        },
+        {
+          "line": 342,
+          "text": "assert error.kinds == {IssueKind.CLASS_VIOLATION}, actor.kind"
+        },
+        {
+          "line": 343,
+          "text": "assert error.reason_codes == (\"SYS.CLASS_VIOLATION\",)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4": {
+      "path": "tests/unit/config/test_risk_keys.py",
+      "scope": "test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4",
+      "file_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+      "line": 348,
+      "end_line": 352,
+      "ast_sha256": "25a03a748535912b905cdce3d0f0c8168ec91fb659c88d2a4d3819295f8cd110",
+      "source": "def test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4() -> None:\n    \"\"\"The HUMAN-only rule is the hard limits' alone (D-23); class H elsewhere keeps SYSTEM rows.\"\"\"\n    key = k.PAPER_STARTING_EQUITY_USD\n    settings = accepted([row(key, '\"25000\"', actor=SYSTEM)])\n    assert settings.values[key.name] == D(\"25000\")\n",
+      "assertions": [
+        {
+          "line": 352,
+          "text": "assert settings.values[key.name] == D(\"25000\")"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader/config/settings.py::_check_row": {
+      "path": "src/trader/config/settings.py",
+      "scope": "_check_row",
+      "file_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "line": 90,
+      "end_line": 136,
+      "ast_sha256": "34fc1e10054da6edb7898de060e2a7a60ad65ac0dfe8f26394820db2cd137ee0",
+      "source": "def _check_row(key: AnyKey, rule: NamespaceRule | None, row: ConfigRow) -> list[ConfigIssue]:\n    \"\"\"Class tag, type label and actor rules of one row (GL 2.14, SECURITY.md 6.1).\"\"\"\n    at = f\"v{row.version}: \"\n    issues: list[ConfigIssue] = []\n    if row.key_class is not key.cls:\n        issues.append(\n            ConfigIssue(\n                IssueKind.CLASS_MISMATCH, key.name, at + \"row class differs from the registry class\"\n            )\n        )\n    if row.type_name != key.type_name:\n        issues.append(\n            ConfigIssue(\n                IssueKind.MALFORMED_ROW, key.name, at + \"type column differs from the registry type\"\n            )\n        )\n    if key.cls is KeyClass.A:\n        issues += _check_class_a_row(key.name, at, rule, row)\n    elif key.cls is KeyClass.C and not key.restrictable:\n        issues.append(\n            ConfigIssue(\n                IssueKind.CONSTANT_ROW,\n                key.name,\n                at + \"class C is a code constant, changed only by a software release\",\n            )\n        )\n    elif row.actor.kind is ActorKind.AI:\n        issues.append(\n            ConfigIssue(\n                IssueKind.CLASS_VIOLATION,\n                key.name,\n                at + \"an AI write to a class H or C key is refused\",\n            )\n        )\n    elif rule is not None and rule.human_rows_only and row.actor.kind is not ActorKind.HUMAN:\n        # The namespaces only the user sets (the flag of their GL 2.14 row): the hard limits\n        # ``risk.limits.*`` (Phase 4 plan decision D-23) and the promotion criteria ``promo.*``\n        # (brain plan B0). An AI row is refused above like for every class H key; a SYSTEM row,\n        # which other class H keys accept, is refused here too.\n        issues.append(\n            ConfigIssue(\n                IssueKind.CLASS_VIOLATION,\n                key.name,\n                at + \"only the user sets this key; a row of another actor is refused\",\n            )\n        )\n    return issues\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader_domain/canonical_json.py::canonical_bytes": {
+      "path": "src/trader_domain/canonical_json.py",
+      "scope": "canonical_bytes",
+      "file_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "line": 135,
+      "end_line": 150,
+      "ast_sha256": "ca8c7905c224635cd3a6e33590a5608bc93336837c28b3d23feedd98ad1c1a23",
+      "source": "def canonical_bytes(value: object) -> bytes:\n    \"\"\"The canonical JSON bytes of ``value`` (ASCII, therefore also UTF-8).\n\n    Raises:\n        CanonicalJsonError: ``value`` holds a float, NaN or infinity, an out-of-bounds Decimal, a\n            key that is not text, a lone surrogate, a type with no JSON form, or is nested deeper\n            than ``MAX_NESTING``.\n    \"\"\"\n    text = json.dumps(\n        _plain(value, 0),\n        sort_keys=True,\n        separators=_SEPARATORS,\n        ensure_ascii=True,\n        allow_nan=False,\n    )\n    return text.encode(\"ascii\")\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space": {
+      "path": "tests/unit/risk/test_records.py",
+      "scope": "test_the_canonical_text_sorts_keys_and_has_no_white_space",
+      "file_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+      "line": 80,
+      "end_line": 83,
+      "ast_sha256": "4956d195c88e4d36e35bd9033fab0471644e32c064cafdb6b4e032c656f7fbfd",
+      "source": "def test_the_canonical_text_sorts_keys_and_has_no_white_space() -> None:\n    value = {\"b\": 1, \"a\": {\"d\": [True, None], \"c\": \"x\"}}\n    assert canonical_json(value) == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'\n    assert canonical_json(dict(reversed(list(value.items())))) == canonical_json(value)\n",
+      "assertions": [
+        {
+          "line": 82,
+          "text": "assert canonical_json(value) == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'"
+        },
+        {
+          "line": 83,
+          "text": "assert canonical_json(dict(reversed(list(value.items())))) == canonical_json(value)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text": {
+      "path": "tests/unit/risk/test_records.py",
+      "scope": "test_the_content_hash_is_the_sha256_of_the_canonical_text",
+      "file_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+      "line": 137,
+      "end_line": 141,
+      "ast_sha256": "9429ca8fbdcb9d811e49feb88e71427a6aa6f712f30fd0a98d370995dcfa38e5",
+      "source": "def test_the_content_hash_is_the_sha256_of_the_canonical_text() -> None:\n    value = {\"b\": [1, D(\"2.0\")], \"a\": \"z\"}\n    expected = hashlib.sha256(b'{\"a\":\"z\",\"b\":[1,\"2\"]}').hexdigest()\n    assert content_hash(value) == expected\n    assert content_hash(dict(reversed(list(value.items())))) == expected\n",
+      "assertions": [
+        {
+          "line": 140,
+          "text": "assert content_hash(value) == expected"
+        },
+        {
+          "line": 141,
+          "text": "assert content_hash(dict(reversed(list(value.items())))) == expected"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id": {
+      "path": "tests/unit/risk/test_intent_schema.py",
+      "scope": "test_the_golden_intent_id",
+      "file_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+      "line": 481,
+      "end_line": 488,
+      "ast_sha256": "36642a972f53fb134b730603e681ef1a7f91c05d0ec00dc990f00116ab15f49d",
+      "source": "def test_the_golden_intent_id() -> None:\n    key = _key_fields(make_intent())\n    text = json.dumps({\"v\": 2, **key}, sort_keys=True, separators=(\",\", \":\"))\n    assert text == GOLDEN_KEY_TEXT\n    assert _oracle_id(key) == GOLDEN_ID\n    assert make_intent().intent_id == GOLDEN_ID\n    assert trade_intent_id(make_intent().intent_key) == GOLDEN_ID\n    assert make_intent().intent_id != RETIRED_V1_ID\n",
+      "assertions": [
+        {
+          "line": 484,
+          "text": "assert text == GOLDEN_KEY_TEXT"
+        },
+        {
+          "line": 485,
+          "text": "assert _oracle_id(key) == GOLDEN_ID"
+        },
+        {
+          "line": 486,
+          "text": "assert make_intent().intent_id == GOLDEN_ID"
+        },
+        {
+          "line": 487,
+          "text": "assert trade_intent_id(make_intent().intent_key) == GOLDEN_ID"
+        },
+        {
+          "line": 488,
+          "text": "assert make_intent().intent_id != RETIRED_V1_ID"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id": {
+      "path": "tests/unit/risk/test_intent_schema.py",
+      "scope": "test_every_key_field_changes_the_id",
+      "file_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+      "line": 519,
+      "end_line": 522,
+      "ast_sha256": "18dcc7b4f254ff0b9b1dc1eb258c95a36319f3ab35295cf69831497e66dacdfe",
+      "source": "@pytest.mark.parametrize(\n    (\"name\", \"value\"),\n    [\n        (\"strategy_version_id\", \"brk_vol@v1.3#9f3a1c22\"),\n        (\"book\", \"LIVE\"),\n        (\"symbol\", \"ETHUSDT\"),\n        (\"venue\", \"BYBIT_LINEAR\"),\n        (\"venue\", \"COIN_M\"),\n        (\"action\", \"ENTER_SHORT\"),\n        (\"trigger_ref\", \"evt_01JC0000000000000000000000\"),\n    ],\n)\ndef test_every_key_field_changes_the_id(name: str, value: str) -> None:\n    changed = make_intent(**{name: value})\n    assert changed.intent_id != GOLDEN_ID\n    assert changed.intent_id == _oracle_id(_key_fields(changed))\n",
+      "assertions": [
+        {
+          "line": 521,
+          "text": "assert changed.intent_id != GOLDEN_ID"
+        },
+        {
+          "line": 522,
+          "text": "assert changed.intent_id == _oracle_id(_key_fields(changed))"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_verdict.py::ApprovedOrderIntent.verify": {
+      "path": "src/trader_domain/risk_verdict.py",
+      "scope": "ApprovedOrderIntent.verify",
+      "file_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "line": 498,
+      "end_line": 510,
+      "ast_sha256": "b56d719e1b64c80ff30e6f899854b0b1257ef3a6c5f364db6bac6fee33c2d77a",
+      "source": "    def verify(self) -> None:\n        \"\"\"Refuse an approval that is unsealed, built by hand with a hash that does not match its\n        content, or changed after sealing (also past the field checks).\n\n        Raises:\n            RecordIntegrityError: the approval does not match its hash or its own rules.\n        \"\"\"\n        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():\n            raise RecordIntegrityError(\"the approved order intent does not match its hash\")\n        try:\n            type(self).model_validate(self.model_dump())\n        except ValueError:\n            raise RecordIntegrityError(\"the approved order intent breaks its own rules\") from None\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused": {
+      "path": "tests/unit/risk/test_records.py",
+      "scope": "test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+      "file_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+      "line": 545,
+      "end_line": 550,
+      "ast_sha256": "ef03d6f8313a1c4c973f81a5d05024a2b4d86a5db2aae1f4d568f5f66cc0f05a",
+      "source": "def test_a_hand_built_approval_with_a_wrong_hash_is_refused() -> None:\n    forged = ApprovedOrderIntent(**approval_fields(approval_hash=HASH_A))\n    with pytest.raises(RecordIntegrityError):\n        forged.verify()\n    with pytest.raises(RecordIntegrityError):\n        ApprovedOrderIntent(**approval_fields()).verify()\n",
+      "assertions": [],
+      "raises_contexts": [
+        "with pytest.raises(RecordIntegrityError):\n        forged.verify()",
+        "with pytest.raises(RecordIntegrityError):\n        ApprovedOrderIntent(**approval_fields()).verify()"
+      ]
+    },
+    "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused": {
+      "path": "tests/unit/risk/test_records.py",
+      "scope": "test_an_approval_changed_after_sealing_is_refused",
+      "file_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+      "line": 553,
+      "end_line": 560,
+      "ast_sha256": "b71dc87c427d04dc747431d91e5a8a679b488358da5acb08859f9ade05419f33",
+      "source": "def test_an_approval_changed_after_sealing_is_refused() -> None:\n    approval = make_approval()\n    larger = approval.model_copy(update={\"quantity\": D(\"0.300\")})\n    with pytest.raises(RecordIntegrityError):\n        larger.verify()\n    resealed_off_step = approval.model_copy(update={\"quantity\": D(\"0.0305\")}).sealed()\n    with pytest.raises(RecordIntegrityError, match=\"rules\"):\n        resealed_off_step.verify()\n",
+      "assertions": [],
+      "raises_contexts": [
+        "with pytest.raises(RecordIntegrityError):\n        larger.verify()",
+        "with pytest.raises(RecordIntegrityError, match=\"rules\"):\n        resealed_off_step.verify()"
+      ]
+    },
+    "src/trader_domain/risk_limits.py::RiskLimitSet.content_hash": {
+      "path": "src/trader_domain/risk_limits.py",
+      "scope": "RiskLimitSet.content_hash",
+      "file_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "line": 411,
+      "end_line": 413,
+      "ast_sha256": "5b9dc28629232713e465a35ee2a41ad93ea6268e1f33335963960de8c22a9ca7",
+      "source": "    @property\n    def content_hash(self) -> str:\n        \"\"\"The SHA-256 of the canonical ``{v, limits}``: the numbers alone, never the status.\"\"\"\n        return limit_values_hash(LIMIT_SET_VERSION, self.to_values())\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values": {
+      "path": "tests/unit/risk/test_limit_set.py",
+      "scope": "test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+      "file_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+      "line": 309,
+      "end_line": 310,
+      "ast_sha256": "f2874b4e02308fa40d1ee57381b146d544b5df1cef3a1dbe0424b5195654192f",
+      "source": "def test_the_hash_is_the_sha256_of_the_sorted_canonical_values() -> None:\n    assert make_limits().content_hash == _oracle_hash(LIMIT_VALUES)\n",
+      "assertions": [
+        {
+          "line": 310,
+          "text": "assert make_limits().content_hash == _oracle_hash(LIMIT_VALUES)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status": {
+      "path": "tests/unit/risk/test_limit_set.py",
+      "scope": "test_the_hash_names_the_numbers_not_their_spelling_or_the_status",
+      "file_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+      "line": 319,
+      "end_line": 325,
+      "ast_sha256": "a517a745b41ef7a6fe4da5dcf999da5d99b185eeefee56599e196be95a2d80da",
+      "source": "def test_the_hash_names_the_numbers_not_their_spelling_or_the_status() -> None:\n    value = LIMIT_VALUES[SHARE_KEY]\n    assert isinstance(value, Decimal)\n    padded = Decimal(format(value, \"f\") + \"000\")\n    assert make_limits({SHARE_KEY: padded}).content_hash == make_limits().content_hash\n    confirmed = make_limits(status=LimitSetStatus.LIVE_CONFIRMED)\n    assert confirmed.content_hash == make_limits().content_hash\n",
+      "assertions": [
+        {
+          "line": 321,
+          "text": "assert isinstance(value, Decimal)"
+        },
+        {
+          "line": 323,
+          "text": "assert make_limits({SHARE_KEY: padded}).content_hash == make_limits().content_hash"
+        },
+        {
+          "line": 325,
+          "text": "assert confirmed.content_hash == make_limits().content_hash"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_inputs.py::_level_notional": {
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "_level_notional",
+      "file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "line": 1550,
+      "end_line": 1561,
+      "ast_sha256": "c7631981ea5584d4d3e2771afe5095fcbd7e58caa9f54d7c931f2cb1cf431c2c",
+      "source": "def _level_notional(\n    price: Decimal,\n    quantity: Decimal,\n    contract_size: Decimal | None,\n    contract_value: Decimal | None,\n) -> Decimal:\n    \"\"\"The notional of one level, exact: contracts x contract size for an inverse contract, price x\n    contracts x contract value for a linear contract sized in contracts, else price x quantity.\"\"\"\n    if contract_size is not None:\n        return _ARITHMETIC.multiply(quantity, contract_size)\n    coins = quantity if contract_value is None else _ARITHMETIC.multiply(quantity, contract_value)\n    return _ARITHMETIC.multiply(price, coins)\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle": {
+      "path": "tests/unit/risk/test_inputs.py",
+      "scope": "test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+      "file_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+      "line": 744,
+      "end_line": 775,
+      "ast_sha256": "b2ccfa82b5065600304aa3362081d827d6246e1fbe4d1466dc8966afb9d4b0dc",
+      "source": "@pytest.mark.parametrize(\n    (\"name\", \"symbol\", \"size\", \"whole\"),\n    [\n        (\"depth_btcusdt_l100.json\", \"BTCUSDT\", None, False),\n        (\"depth_naverusdt_thin_l1000.json\", \"NAVERUSDT\", None, True),\n        (\"depth_btcusd_perp_l5.json\", \"BTCUSD_PERP\", Decimal(100), False),\n    ],\n)\ndef test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(\n    name: str, symbol: str, size: Decimal | None, *, whole: bool\n) -> None:\n    body = decoded(name)\n    bids, asks = levels(body[\"bids\"]), levels(body[\"asks\"])\n    with localcontext(HOSTILE):\n        sample = depth_sample(\n            symbol,\n            NOW_UTC_NS,\n            bids,\n            asks,\n            bids_whole=whole,\n            asks_whole=whole,\n            band_fraction=DEPTH_BAND_FRACTION,\n            contract_size=size,\n            contract_value=None,\n        )\n    assert sample is not None\n    bid_qty, ask_qty, bid_notional, ask_notional = _band_oracle(\n        bids, asks, DEPTH_BAND_FRACTION, size\n    )\n    assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)\n    assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (\n        bid_notional,\n        ask_notional,\n    )\n    assert (sample.best_bid, sample.best_ask) == (bids[0][0], asks[0][0])\n    reaches_edge_bid = Fraction(bids[-1][0]) < (\n        (Fraction(bids[0][0]) + Fraction(asks[0][0])) / 2 * (1 - Fraction(DEPTH_BAND_FRACTION))\n    )\n    assert sample.bid_complete is (whole or reaches_edge_bid)\n    assert sample.band_fraction == DEPTH_BAND_FRACTION\n",
+      "assertions": [
+        {
+          "line": 761,
+          "text": "assert sample is not None"
+        },
+        {
+          "line": 765,
+          "text": "assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)"
+        },
+        {
+          "line": 766,
+          "text": "assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (\n        bid_notional,\n        ask_notional,\n    )"
+        },
+        {
+          "line": 770,
+          "text": "assert (sample.best_bid, sample.best_ask) == (bids[0][0], asks[0][0])"
+        },
+        {
+          "line": 774,
+          "text": "assert sample.bid_complete is (whole or reaches_edge_bid)"
+        },
+        {
+          "line": 775,
+          "text": "assert sample.band_fraction == DEPTH_BAND_FRACTION"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band": {
+      "path": "tests/unit/risk/test_inputs.py",
+      "scope": "test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band",
+      "file_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+      "line": 778,
+      "end_line": 794,
+      "ast_sha256": "42caf288e58445e709202c3f2f99d2f0d1e8a6f5b73e9a34789ff011244696a6",
+      "source": "def test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band() -> None:\n    body = decoded(\"depth_btcusdt_l100.json\")\n    sample = depth_sample(\n        \"BTCUSDT\",\n        NOW_UTC_NS,\n        levels(body[\"bids\"]),\n        levels(body[\"asks\"]),\n        bids_whole=False,\n        asks_whole=False,\n        band_fraction=DEPTH_BAND_FRACTION,\n        contract_size=None,\n        contract_value=None,\n    )\n    assert sample is not None\n    assert not sample.bid_complete\n    assert not sample.ask_complete\n    assert sample.bid_quantity == sum((q for _, q in levels(body[\"bids\"])), Decimal(0))\n",
+      "assertions": [
+        {
+          "line": 791,
+          "text": "assert sample is not None"
+        },
+        {
+          "line": 792,
+          "text": "assert not sample.bid_complete"
+        },
+        {
+          "line": 793,
+          "text": "assert not sample.ask_complete"
+        },
+        {
+          "line": 794,
+          "text": "assert sample.bid_quantity == sum((q for _, q in levels(body[\"bids\"])), Decimal(0))"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_inputs.py::InstrumentRiskSpec._segment_problems": {
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "InstrumentRiskSpec._segment_problems",
+      "file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "line": 556,
+      "end_line": 582,
+      "ast_sha256": "03affb8140a15d22c1ba6e34069d3fb661ffeb63b3e4df7235b3248ec59803df",
+      "source": "    def _segment_problems(self) -> list[str]:\n        \"\"\"The spec against the rule of its segment (``_SEGMENT_RULES``): a segment without a\n        rule is refused here, never a lookup error.\"\"\"\n        rule = _SEGMENT_RULES.get(self.venue)\n        if rule is None:\n            return [\"the listing segment has no instrument rule\"]\n        problems: list[str] = []\n        if self.quantity_unit is not quantity_unit_of(self.venue):\n            problems.append(\"the quantity unit is not the unit of the listing segment\")\n        if self.family not in rule.families:\n            problems.append(\"the family does not belong to the listing segment\")\n        for name, required, value in (\n            (\"contract size\", rule.contract_size, self.contract_size),\n            (\"contract value\", rule.contract_value, self.contract_value),\n            (\"minimum notional\", rule.min_notional, self.min_notional),\n        ):\n            if required and value is None:\n                problems.append(f\"{rule.label} contract needs its {name}\")\n            elif not required and value is not None:\n                problems.append(f\"{rule.label} contract has no {name}\")\n        if self.family.is_delivery and self.delivery_ms is None:\n            problems.append(\"a delivery contract carries its delivery time\")\n        if rule.min_qty_is_step and (\n            self.min_qty != self.step or self.market_min_qty != self.market_step\n        ):\n            problems.append(f\"{rule.label} contract's minimum quantity is its step\")\n        return problems\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value": {
+      "path": "tests/unit/risk/test_inputs.py",
+      "scope": "test_a_spec_refuses_a_contradiction_or_a_bad_value",
+      "file_sha256": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+      "line": 205,
+      "end_line": 207,
+      "ast_sha256": "8fa2028b18ea21d9786e8887b261008273ce1e447444a8a3c5a6cd210cf70375",
+      "source": "@pytest.mark.parametrize(\"name\", sorted(SPEC_BREAKS))\ndef test_a_spec_refuses_a_contradiction_or_a_bad_value(name: str) -> None:\n    with pytest.raises(ValidationError):\n        make_spec(**SPEC_BREAKS[name])\n",
+      "assertions": [],
+      "raises_contexts": [
+        "with pytest.raises(ValidationError):\n        make_spec(**SPEC_BREAKS[name])"
+      ]
+    },
+    "src/trader_domain/risk_money.py::loss_per_unit": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "loss_per_unit",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 1236,
+      "end_line": 1279,
+      "ast_sha256": "1731ff8a03eb262c9b30058dd2597e6adad8d4e48f39ea79cafbbfa764a0af2f",
+      "source": "def loss_per_unit(\n    *,\n    side: PositionDirection,\n    entry_price: Decimal,\n    stop_price: Decimal,\n    stop_slippage: Decimal,\n    costs: CostTerms,\n    contract_size: Decimal | None,\n) -> Decimal:\n    \"\"\"The planned loss at the stop of ONE unit, costs included (RK-42; plan task R4), in the\n    quote currency (USD for an inverse contract).\n\n    ``S_x = stop - side x k_s x stop_slippage`` (the stop moved to the loss side) and, per unit of\n    a linear contract, ``L_u = |P_e - S_x| + c_e P_e + c_x S_x + P_e max(0, side x funding rate)\n    n_fund``, exact. Per contract of an inverse one: ``CS x |P_e - S_x| / P_e + CS x (c_e + c_x +\n    max(0, side x funding rate) n_fund)``, rounded up to ``MONEY_QUANTUM``: the USD loss of one\n    contract at the stop is exactly ``CS x |P_e - S_x| / P_e``, and a COIN-M fee or funding\n    payment is the rate on the contract's USD face ``CS`` (a coin amount ``CS x rate / price``\n    worth ``CS x rate`` at that price), the same exit fee as task R7's book rows.\n    A fee rebate (a negative rate) counts as zero: a rebate never makes a size larger.\n    ``stop_slippage`` is a price amount.\n\n    Raises:\n        ValueError: a FLAT side; a price or the contract size not above zero; a stop that is not on\n            the loss side of the entry; a negative slippage; or a slipped stop at or below zero.\n    \"\"\"\n    sign = _sign(side)\n    entry = _positive(entry_price, \"the entry price\")\n    stop = _positive(stop_price, \"the stop price\")\n    slippage = _not_negative(stop_slippage, \"the stop slippage\")\n    cs = _contract_size(contract_size)\n    if sign * (entry - stop) <= 0:\n        raise ValueError(\"the stop lies on the loss side of the entry\")\n    exit_price = stop - sign * Fraction(costs.slippage_k) * slippage\n    if exit_price <= 0:\n        raise ValueError(\"the slipped stop is not a price above zero\")\n    adverse_funding = max(_ZERO, sign * Fraction(costs.funding_rate))\n    entry_fee = max(_ZERO, Fraction(costs.entry_fee_rate))\n    exit_fee = max(_ZERO, Fraction(costs.exit_fee_rate))\n    carry = entry_fee + adverse_funding * costs.funding_intervals\n    if cs is None:\n        loss = abs(entry - exit_price) + carry * entry + exit_fee * exit_price\n        return _exact_decimal(loss)\n    return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_a_fee_rebate_never_lowers_the_loss",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 1238,
+      "end_line": 1249,
+      "ast_sha256": "98780326cf40fd4eaf7f61c393193f5e4493ce8182c2914ab51a09b9046279a2",
+      "source": "def test_a_fee_rebate_never_lowers_the_loss() -> None:\n    def loss(entry_fee: str) -> Decimal:\n        return loss_per_unit(\n            side=LONG,\n            entry_price=Decimal(100),\n            stop_price=Decimal(95),\n            stop_slippage=Decimal(0),\n            costs=costs(entry_fee=entry_fee, exit_fee=\"0.0005\"),\n            contract_size=None,\n        )\n\n    assert loss(\"-0.0001\") == loss(\"0\") == Decimal(\"5.0475\")\n",
+      "assertions": [
+        {
+          "line": 1249,
+          "text": "assert loss(\"-0.0001\") == loss(\"0\") == Decimal(\"5.0475\")"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 1252,
+      "end_line": 1268,
+      "ast_sha256": "709c590674f42482c0e8f1fd84ac998d87aad5f91ea134348c468f9006521378",
+      "source": "def test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry() -> None:\n    # techniques (LIVE check): 7 x 100 USD contracts, 110,000 -> 108,000 lose 0.00011784 BTC, which\n    # is 12.7273 USD at the exit; per contract 100 x 2,000 / 110,000 = 1.8181818... rounded up\n    per_contract = loss_per_unit(\n        side=LONG,\n        entry_price=Decimal(110_000),\n        stop_price=Decimal(108_000),\n        stop_slippage=Decimal(0),\n        costs=costs(),\n        contract_size=Decimal(100),\n    )\n    assert per_contract == Decimal(\"1.81818182\")\n    coin_loss = -inverse_pnl(LONG, Decimal(7), Decimal(100), Decimal(110_000), Decimal(108_000))\n    assert coin_loss == Decimal(\"0.00011785\")  # 0.000117845... rounded away from zero\n    exact_usd = 7 * Fraction(100) * (Fraction(1, 108_000) - Fraction(1, 110_000)) * 108_000\n    assert exact_usd == 7 * Fraction(100) * 2_000 / 110_000\n    assert 7 * Fraction(per_contract) >= exact_usd\n",
+      "assertions": [
+        {
+          "line": 1263,
+          "text": "assert per_contract == Decimal(\"1.81818182\")"
+        },
+        {
+          "line": 1265,
+          "text": "assert coin_loss == Decimal(\"0.00011785\")"
+        },
+        {
+          "line": 1267,
+          "text": "assert exact_usd == 7 * Fraction(100) * 2_000 / 110_000"
+        },
+        {
+          "line": 1268,
+          "text": "assert 7 * Fraction(per_contract) >= exact_usd"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/venue_liquidation.py::okx_isolated_line": {
+      "path": "src/trader_domain/venue_liquidation.py",
+      "scope": "okx_isolated_line",
+      "file_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "line": 111,
+      "end_line": 124,
+      "ast_sha256": "eed154172465fe826960925537c4b782b72a23fb20dc75fa2a028320a5a604e4",
+      "source": "def okx_isolated_line(\n    side: PositionDirection, margin: Fraction, tier: BracketTier, terms: VenueMarginTerms\n) -> TierLine | None:\n    \"\"\"The OKX_SWAP line of ``tier`` (ESTIMATE): ``C = margin + extra margin`` and ``m = mmr + f``;\n    None when the tier carries a maintenance deduction, which the OKX formula does not have.\n\n    Raises:\n        ValueError: ``side`` is FLAT.\n    \"\"\"\n    _sign(side)\n    if tier.cum != 0:\n        return None\n    collateral = margin + Fraction(terms.extra_margin)\n    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 1448,
+      "end_line": 1489,
+      "ast_sha256": "a2ee33b54e3c293eee30dd38ec60197c28c6daa9f592e8cd8f03dacd87286497",
+      "source": "@pytest.mark.parametrize(\"case_id\", list(VENUE_CASES))\ndef test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(\n    case_id: str,\n) -> None:\n    case = VENUE_CASES[case_id]\n    model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]\n    price, tier_index, evaluations = case[10:]\n    estimate = _venue_estimate(case)\n    assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        Decimal(price),\n        tier_index,\n        evaluations,\n    )\n    # the venue's own formula (plan 4.4, Fractions) on the tier the estimate names\n    sign = SIDE_SIGN[side]\n    base = _base_quantity(case)\n    ep = Fraction(Decimal(entry))\n    margin = Fraction(_opening_margin(case))\n    f, added = Fraction(fee), Fraction(Decimal(extra))\n    _, _, rate, cum = oracle_tiers(table)[tier_index]\n    if model is BYBIT:\n        root: Fraction | None = bybit_plan_root(\n            sign, base, ep, initial_margin=margin, extra=added, fee=f, rate=rate, deduction=cum\n        )\n        assert root is not None\n        size = base * root  # risk limits: a notional\n        # plug-back: the margin, the fee-adjusted extra and the uPnL meet the maintenance margin\n        residual = (margin + added / (1 - sign * f) + sign * base * (root - ep)) - (\n            base * root * rate - cum\n        )\n    else:\n        assert value is not None\n        root = okx_plan_root(\n            sign, Fraction(Decimal(quantity)), Fraction(value), ep, margin + added, f, rate\n        )\n        assert root is not None\n        size = Fraction(Decimal(quantity))  # position tiers: contracts\n        # plug-back: the margin and the uPnL meet the maintenance margin plus the closing fee\n        residual = (margin + added + sign * base * (root - ep)) - base * root * (rate + f)\n    assert residual == 0\n    assert oracle_tier_of(oracle_tiers(table), size) == tier_index\n    assert Fraction(Decimal(price)) == toward_entry(root, Fraction(Decimal(tick)), sign)\n",
+      "assertions": [
+        {
+          "line": 1455,
+          "text": "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.PRICE,\n        Decimal(price),\n        tier_index,\n        evaluations,\n    )"
+        },
+        {
+          "line": 1487,
+          "text": "assert residual == 0"
+        },
+        {
+          "line": 1488,
+          "text": "assert oracle_tier_of(oracle_tiers(table), size) == tier_index"
+        },
+        {
+          "line": 1489,
+          "text": "assert Fraction(Decimal(price)) == toward_entry(root, Fraction(Decimal(tick)), sign)"
+        },
+        {
+          "line": 1472,
+          "text": "assert root is not None"
+        },
+        {
+          "line": 1479,
+          "text": "assert value is not None"
+        },
+        {
+          "line": 1483,
+          "text": "assert root is not None"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 1522,
+      "end_line": 1552,
+      "ast_sha256": "4c70f5762c577a14a4d72c7608ded55086ea6f3455d1d1016b5022caf44940e7",
+      "source": "@pytest.mark.parametrize(\"side\", [LONG, SHORT])\n@pytest.mark.parametrize(\"fee\", [\"0\", \"0.0005\", \"0.002\"])\ndef test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate(\n    side: PositionDirection, fee: str\n) -> None:\n    # DERIVED: the OKX formula is the linear one on Q = ctVal x n with m = mmr + f and no deduction\n    okx = liquidation_price(\n        one_tier(\"0.004\", basis=BracketBasis.QUANTITY),\n        model=OKX,\n        side=side,\n        quantity=Decimal(10),\n        entry_price=Decimal(100_000),\n        wallet=Decimal(1_000),\n        contract_size=None,\n        contract_value=OKX_BTC_CONTRACT,\n        tick=Decimal(\"0.1\"),\n        cross=None,\n        venue_terms=_terms(Decimal(fee), \"0\"),\n    )\n    usd_m = liquidation_price(\n        one_tier(str(Decimal(\"0.004\") + Decimal(fee))),\n        model=USDM,\n        side=side,\n        quantity=Decimal(\"0.1\"),\n        entry_price=Decimal(100_000),\n        wallet=Decimal(1_000),\n        contract_size=None,\n        contract_value=None,\n        tick=Decimal(\"0.1\"),\n        cross=None,\n        venue_terms=None,\n    )\n    assert okx == usd_m\n",
+      "assertions": [
+        {
+          "line": 1552,
+          "text": "assert okx == usd_m"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 1574,
+      "end_line": 1596,
+      "ast_sha256": "1fecb1333f69332f90e5f0e496812e36c105f91e526fdfb271b1d1fc92f8d45e",
+      "source": "@pytest.mark.parametrize(\"basis\", list(BracketBasis))\ndef test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line(basis: BracketBasis) -> None:\n    # the OKX formula has no deduction: a tier that carries one is not guessed at, on either basis\n    # (on a notional basis the deduction would be in USDT, a unit the USD-M row could use)\n    table = make_table([(\"0\", \"1000000\", \"0.004\", \"5\", 100)], basis=basis)\n    estimate = liquidation_price(\n        table,\n        model=OKX,\n        side=LONG,\n        quantity=Decimal(10),\n        entry_price=Decimal(100_000),\n        wallet=Decimal(1_000),\n        contract_size=None,\n        contract_value=OKX_BTC_CONTRACT,\n        tick=Decimal(\"0.1\"),\n        cross=None,\n        venue_terms=_terms(OKX_TAKER, \"0\"),\n    )\n    assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.CALC_FAILURE,\n        None,\n        0,\n        1,\n    )\n",
+      "assertions": [
+        {
+          "line": 1591,
+          "text": "assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (\n        LiquidationStatus.CALC_FAILURE,\n        None,\n        0,\n        1,\n    )"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price": {
+      "path": "tests/unit/risk/test_risk_math_properties.py",
+      "scope": "test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+      "file_sha256": "dfbdb573d89b39320a3bc2c1d7887b77cf80667583d200fe7d67a435a4009ebf",
+      "line": 404,
+      "end_line": 476,
+      "ast_sha256": "1b9f7741f1f3c3a171b3083f86c97c8b0a49aaa86af28d5acf3070e91c11308d",
+      "source": "@given(\n    model=st.sampled_from(sorted(VENUE_ROWS)),\n    side=SIDES,\n    units=st.integers(min_value=1, max_value=10**6),\n    entry_ticks=st.integers(min_value=100, max_value=10**7),\n    leverage=st.integers(min_value=1, max_value=125),\n    rate_bp=st.integers(min_value=1, max_value=2_500),\n    fee_bp=st.integers(min_value=0, max_value=100),\n    extra_cents=st.integers(min_value=0, max_value=10**6),\n    deduction=st.integers(min_value=0, max_value=1_000),\n    tick=st.sampled_from(TICKS),\n)\n# A 1x long on each venue is never liquidated: the margin is the whole position.\n@example(\n    model=MarginModel.OKX_SWAP, side=LONG, units=100, entry_ticks=500_000, leverage=1,\n    rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal(\"0.1\"),\n)  # fmt: skip\n@example(\n    model=MarginModel.BYBIT_LINEAR, side=LONG, units=100, entry_ticks=500_000, leverage=1,\n    rate_bp=33, fee_bp=6, extra_cents=0, deduction=0, tick=Decimal(\"0.1\"),\n)  # fmt: skip\n@example(\n    model=MarginModel.BYBIT_LINEAR, side=SHORT, units=10**6, entry_ticks=10**7, leverage=125,\n    rate_bp=2_500, fee_bp=100, extra_cents=10**6, deduction=1_000, tick=Decimal(1),\n)  # fmt: skip\n@example(\n    model=MarginModel.KRAKEN_PF, side=LONG, units=1, entry_ticks=11_805, leverage=125,\n    rate_bp=1, fee_bp=60, extra_cents=17, deduction=0, tick=Decimal(\"0.01\"),\n)  # fmt: skip\n@example(\n    model=MarginModel.KRAKEN_PF, side=SHORT, units=13, entry_ticks=500_000, leverage=50,\n    rate_bp=40, fee_bp=6, extra_cents=19, deduction=0, tick=Decimal(\"0.1\"),\n)  # fmt: skip\n@example(\n    model=MarginModel.KRAKEN_PF, side=LONG, units=100, entry_ticks=500_000, leverage=1,\n    rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal(\"0.1\"),\n)  # fmt: skip\ndef test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # noqa: PLR0913\n    *,\n    model: MarginModel,\n    side: PositionDirection,\n    units: int,\n    entry_ticks: int,\n    leverage: int,\n    rate_bp: int,\n    fee_bp: int,\n    extra_cents: int,\n    deduction: int,\n    tick: Decimal,\n) -> None:\n    sign = SIGN[side]\n    rate, fee = Fraction(rate_bp, BP), Fraction(fee_bp, BP)\n    extra = Fraction(extra_cents, 100)\n    okx = model is MarginModel.OKX_SWAP\n    # OKX: units / 100 contracts (lot 0.01) of 0.01 coin, tiers in contracts, no deduction;\n    # Bybit/Kraken: units / 1,000 coin, tiers on the notional; only Bybit has a deduction.\n    quantity = Fraction(units, 100) if okx else Fraction(units, 1_000)\n    value = Fraction(1, 100) if okx else None\n    base = quantity * value if value is not None else quantity\n    cum = Fraction(deduction) if model is MarginModel.BYBIT_LINEAR else Fraction(0)\n    table = make_table(\n        [(\"0\", \"1E+30\", _text(rate), _text(cum), 125)],\n        basis=BracketBasis.QUANTITY if okx else BracketBasis.NOTIONAL,\n    )\n    entry = Fraction(_price(entry_ticks, Decimal(\"0.1\")))\n    margin = _wallet(base * entry, leverage)\n    estimate = liquidation_price(\n        table,\n        model=model,\n        side=side,\n        quantity=Decimal(_text(quantity)),\n        entry_price=Decimal(_text(entry)),\n        wallet=margin,\n        contract_size=None,\n        contract_value=None if value is None else Decimal(_text(value)),\n        tick=tick,\n        cross=None,\n        venue_terms=VenueMarginTerms(\n            taker_fee_rate=Decimal(_text(fee)), extra_margin=Decimal(_text(extra))\n        ),\n    )\n    im = Fraction(margin)\n    if okx:\n        assert value is not None\n        root = okx_plan_root(sign, quantity, value, entry, im + extra, fee, rate)\n        assert root is not None  # mmr + f stays below 1 here\n        due = base * root * (rate + fee)  # maintenance plus the closing fee\n        held = im + extra\n    elif model is MarginModel.KRAKEN_PF:\n        # Kraken plan4.4: IM + Extra + side*Q*(P-EP) = Q*P*(MMR+taker fee).\n        # Solve that equation directly in Fractions, independently of every production row.\n        held = im + extra\n        root = (sign * base * entry - held) / (base * (sign - rate - fee))\n        due = base * root * (rate + fee)\n    else:\n        assert model is MarginModel.BYBIT_LINEAR\n        root = bybit_plan_root(\n            sign, base, entry, initial_margin=im, extra=extra, fee=fee, rate=rate, deduction=cum\n        )\n        due = base * root * rate - cum\n        held = im + extra / (1 - sign * fee)\n    if root <= 0:\n        # an isolated margin is never under water: no price means never liquidated (a long)\n        assert sign > 0\n        assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)\n        return\n    assert held + sign * base * (root - entry) == due\n    assert estimate.status is LiquidationStatus.PRICE\n    assert estimate.price is not None\n    assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)\n",
+      "assertions": [
+        {
+          "line": 473,
+          "text": "assert held + sign * base * (root - entry) == due"
+        },
+        {
+          "line": 474,
+          "text": "assert estimate.status is LiquidationStatus.PRICE"
+        },
+        {
+          "line": 475,
+          "text": "assert estimate.price is not None"
+        },
+        {
+          "line": 476,
+          "text": "assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)"
+        },
+        {
+          "line": 450,
+          "text": "assert value is not None"
+        },
+        {
+          "line": 452,
+          "text": "assert root is not None"
+        },
+        {
+          "line": 470,
+          "text": "assert sign > 0"
+        },
+        {
+          "line": 471,
+          "text": "assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)"
+        },
+        {
+          "line": 462,
+          "text": "assert model is MarginModel.BYBIT_LINEAR"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_money.py::opening_cost": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "opening_cost",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 979,
+      "end_line": 1019,
+      "ast_sha256": "a4a5ab971468569b6caba7af84047b437a6f7c7759f439f5ed49169a5c4814e4",
+      "source": "def opening_cost(  # noqa: PLR0913 - the model, the order, the market and the leverage\n    kind: OrderKind,\n    side: PositionDirection,\n    *,\n    model: MarginModel,\n    quantity: Decimal,\n    order_price: Decimal | None,\n    last_price: Decimal,\n    mark_price: Decimal,\n    leverage: int,\n    contract_size: Decimal | None,\n) -> Fraction:\n    \"\"\"``cost_to_open`` before its one rounding up to ``MONEY_QUANTUM``, exactly (linear in the\n    quantity: what one unit of a cap takes, plan task R7).\n\n    Raises:\n        ValueError: as ``cost_to_open``.\n    \"\"\"\n    sign = _sign(side)\n    margin_model = _margin_model(model)\n    if margin_model in VENUE_ROWS:\n        raise ValueError(f\"no cost-to-open row for {margin_model} (the venue plans give none)\")\n    if margin_model in PLACEHOLDER_ROWS:\n        raise ValueError(f\"no cost-to-open row for {margin_model} (a placeholder row)\")\n    size = _not_negative(quantity, \"the quantity\")\n    cs, _ = _contract(margin_model, contract_size, None)\n    lever = _leverage(leverage)\n    mark = _positive(mark_price, \"the mark price\")\n    assumed = Fraction(\n        assumed_price(\n            kind, side, order_price=order_price, last_price=last_price, mark_price=mark_price\n        )\n    )\n    filled = assumed if order_price is None else Fraction(order_price)\n    if cs is None:\n        margin = size * assumed / lever\n        open_loss = size * max(_ZERO, -sign * (mark - filled))\n    else:\n        margin = size * cs / (lever * min(assumed, mark))\n        open_loss = size * cs * max(_ZERO, -sign * (_ONE / filled - _ONE / mark))\n    return margin + open_loss\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 1732,
+      "end_line": 1746,
+      "ast_sha256": "703b27da31e3e92900c0c047a28bf731eb7893fdee5fa473188d9b2c5c2cdca6",
+      "source": "@pytest.mark.parametrize(\"model\", sorted(VENUE_ROWS))\ndef test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused(\n    model: MarginModel,\n) -> None:\n    with pytest.raises(ValueError, match=\"no cost-to-open row\"):\n        cost_to_open(\n            OrderKind.LIMIT,\n            LONG,\n            model=model,\n            quantity=Decimal(1),\n            order_price=Decimal(100),\n            last_price=Decimal(100),\n            mark_price=Decimal(100),\n            leverage=5,\n            contract_size=None,\n        )\n",
+      "assertions": [],
+      "raises_contexts": [
+        "with pytest.raises(ValueError, match=\"no cost-to-open row\"):\n        cost_to_open(\n            OrderKind.LIMIT,\n            LONG,\n            model=model,\n            quantity=Decimal(1),\n            order_price=Decimal(100),\n            last_price=Decimal(100),\n            mark_price=Decimal(100),\n            leverage=5,\n            contract_size=None,\n        )"
+      ]
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 1496,
+      "end_line": 1517,
+      "ast_sha256": "51f4f1acf8dd240a9c8d26642381308cb01f8f5c5482298051aab9476c356775",
+      "source": "@pytest.mark.parametrize(\n    (\"side\", \"quantity\", \"leverage\"),\n    [(LONG, \"0.01\", 10), (SHORT, \"0.01\", 10), (LONG, \"22\", 2), (SHORT, \"5\", 3), (LONG, \"1\", 1)],\n)\ndef test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers(\n    side: PositionDirection, quantity: str, leverage: int\n) -> None:\n    # DERIVED: with Extra 0 the Bybit formula is the USD-M one with WB = IM and cum = MMded\n    wallet = Decimal(100_000) * Decimal(quantity) / leverage\n\n    def estimate(model: MarginModel, terms: VenueMarginTerms | None) -> LiquidationEstimate:\n        return liquidation_price(\n            BYBIT_BTC_TABLE,\n            model=model,\n            side=side,\n            quantity=Decimal(quantity),\n            entry_price=Decimal(100_000),\n            wallet=wallet,\n            contract_size=None,\n            contract_value=None,\n            tick=Decimal(\"0.1\"),\n            cross=None,\n            venue_terms=terms,\n        )\n\n    assert estimate(BYBIT, _terms(BYBIT_TAKER, \"0\")) == estimate(USDM, None)\n",
+      "assertions": [
+        {
+          "line": 1517,
+          "text": "assert estimate(BYBIT, _terms(BYBIT_TAKER, \"0\")) == estimate(USDM, None)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step": {
+      "path": "tests/unit/risk/test_stats.py",
+      "scope": "test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+      "file_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+      "line": 1040,
+      "end_line": 1063,
+      "ast_sha256": "cf525c0859daf683ef494cac92f4bed01b3b21236d8dd12d69dfaf9591c3ae16",
+      "source": "def test_cv02_the_answer_is_the_feasible_end_floored_to_the_step() -> None:\n    # One coin, one loss day of -50 %: cvar_used is 0.5 x the notional (the normal floor is\n    # 1.4 x 2.3378 x 0.01 of it), 1,000,000 per unit. A budget one quantum below 7 units puts the\n    # boundary 1E-14 below 7, closer than the 40th halving of [0, 14]: the infeasible end stays\n    # at 7 while the feasible end approaches it, and only the feasible end floors to 6.\n    one = ScenarioSet(\n        coins=(\"AAA\",),\n        days=(LAST_1D_OPEN - 86_400_000, LAST_1D_OPEN),\n        moves=((Decimal(\"-0.5\"),), (Decimal(\"0.1\"),)),\n        sigmas={\"AAA\": Decimal(\"0.01\")},\n        short_history=(),\n    )\n    model = CvarModel(\n        one, CorrelationMatrix(coins=(\"AAA\",), groups={\"AAA\": \"G\"}, values={}), METHOD\n    )\n    candidate = CvarCandidate(\n        coin=\"AAA\",\n        side=LONG,\n        unit_notional=Decimal(2_000_000),\n        step=Decimal(1),\n        upper=Decimal(14),\n    )\n    assert max_add_under_cvar(model, {}, candidate, budget=Decimal(\"6999999.99999999\")) == 6\n    assert max_add_under_cvar(model, {}, candidate, budget=Decimal(7_000_000)) == 7\n",
+      "assertions": [
+        {
+          "line": 1062,
+          "text": "assert max_add_under_cvar(model, {}, candidate, budget=Decimal(\"6999999.99999999\")) == 6"
+        },
+        {
+          "line": 1063,
+          "text": "assert max_add_under_cvar(model, {}, candidate, budget=Decimal(7_000_000)) == 7"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step": {
+      "path": "tests/unit/risk/test_stats.py",
+      "scope": "test_cv02_the_bisection_is_maximal_within_one_step",
+      "file_sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+      "line": 1021,
+      "end_line": 1037,
+      "ast_sha256": "5566411b442d4950f6bcc5338d30b17a6680340f256b39a1bdb1145a72b806b3",
+      "source": "def test_cv02_the_bisection_is_maximal_within_one_step() -> None:\n    model = CvarModel(SCENARIOS, MATRIX, METHOD)\n    book = {\"BTC\": Decimal(10_000), \"TSLA\": Decimal(1_000)}\n    budget = Decimal(1_500)\n    step = Decimal(\"0.01\")\n    candidate = CvarCandidate(\n        coin=\"SOL\", side=LONG, unit_notional=Decimal(\"150.25\"), step=step, upper=Decimal(500)\n    )\n    quantity = max_add_under_cvar(model, book, candidate, budget=budget)\n    assert Decimal(0) < quantity < Decimal(500)\n    assert quantity % step == 0\n\n    def used(amount: Decimal) -> Decimal:\n        total = {**book, \"SOL\": amount * candidate.unit_notional}\n        return cvar_used(SCENARIOS, MATRIX, total, method=METHOD).used\n\n    assert used(quantity) <= budget < used(quantity + step)\n",
+      "assertions": [
+        {
+          "line": 1030,
+          "text": "assert Decimal(0) < quantity < Decimal(500)"
+        },
+        {
+          "line": 1031,
+          "text": "assert quantity % step == 0"
+        },
+        {
+          "line": 1037,
+          "text": "assert used(quantity) <= budget < used(quantity + step)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_sizing.py::add_on_loss_side": {
+      "path": "src/trader_domain/risk_sizing.py",
+      "scope": "add_on_loss_side",
+      "file_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+      "line": 1147,
+      "end_line": 1180,
+      "ast_sha256": "9f406e92f0d888a2a13d367939cb94ea526e6b07c70554ee0a3926a8faa33e98",
+      "source": "def add_on_loss_side(\n    *,\n    side: PositionDirection,\n    mark_price: Decimal,\n    legs: Sequence[tuple[Decimal, Decimal]],\n    contract_size: Decimal | None,\n) -> bool:\n    \"\"\"True when an ADD would average down (RK-55, ``RISK.INV_NO_MARTINGALE``; M\u00a726 never raise\n    risk after losses). ``legs`` are (quantity, price): the held position's legs first and the add\n    last. Refused when any holds (the tighter reading wins):\n\n    * the mark lies on the loss side of the weighted entry of the combined position (RK-55's\n      words): below it for a long, above it for a short;\n    * the held position itself is losing: the mark on the loss side of the held legs' entry (an\n      add far below the mark can pull the combined entry under the mark of a losing long);\n    * the add's price lies on the loss side of the held entry (a long buying below it, a short\n      selling above it).\n\n    A price exactly at an entry is not on its loss side. Every entry is\n    ``risk_money.combined_entry`` (harmonic for an inverse contract, rounded against the\n    position).\n\n    Raises:\n        ValueError: a FLAT side, a mark not above zero, fewer than two legs, or as\n            ``combined_entry``.\n    \"\"\"\n    sign = _sign(side)\n    mark = _positive(mark_price, \"the mark price\")\n    if len(legs) < _MIN_RESULTS:\n        raise ValueError(\"an ADD has the held legs and the add\")\n    combined = Fraction(combined_entry(legs, side=side, contract_size=contract_size))\n    held = Fraction(combined_entry(legs[:-1], side=side, contract_size=contract_size))\n    add_price = _positive(legs[-1][1], \"the add price\")\n    return sign * (mark - combined) < 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down": {
+      "path": "tests/unit/risk/test_sizing.py",
+      "scope": "test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down",
+      "file_sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+      "line": 852,
+      "end_line": 868,
+      "ast_sha256": "3bc60c5756714bab3f0f87ace5a706069f526c0377c683ad5692edbdf799ed66",
+      "source": "def test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down() -> None:\n    # a pyramid: 0.010 held at 90, 0.010 added at 100 (entry 95)\n    legs = [(Decimal(\"0.010\"), Decimal(90)), (Decimal(\"0.010\"), Decimal(100))]\n    assert add_on_loss_side(side=LONG, mark_price=Decimal(94), legs=legs, contract_size=None)\n    assert not add_on_loss_side(side=LONG, mark_price=Decimal(96), legs=legs, contract_size=None)\n    # a short held at 100 adding at 90 (entry 95)\n    short_legs = [(Decimal(\"0.010\"), Decimal(100)), (Decimal(\"0.010\"), Decimal(90))]\n    assert add_on_loss_side(side=SHORT, mark_price=Decimal(96), legs=short_legs, contract_size=None)\n    assert not add_on_loss_side(\n        side=SHORT, mark_price=Decimal(94), legs=short_legs, contract_size=None\n    )\n    # inverse: the harmonic entry of 100 @ 50 and 100 @ 100 is 66.67, not the arithmetic 75\n    inverse = [(Decimal(100), Decimal(50)), (Decimal(100), Decimal(100))]\n    assert not add_on_loss_side(\n        side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=Decimal(10)\n    )\n    assert add_on_loss_side(side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=None)\n",
+      "assertions": [
+        {
+          "line": 855,
+          "text": "assert add_on_loss_side(side=LONG, mark_price=Decimal(94), legs=legs, contract_size=None)"
+        },
+        {
+          "line": 856,
+          "text": "assert not add_on_loss_side(side=LONG, mark_price=Decimal(96), legs=legs, contract_size=None)"
+        },
+        {
+          "line": 859,
+          "text": "assert add_on_loss_side(side=SHORT, mark_price=Decimal(96), legs=short_legs, contract_size=None)"
+        },
+        {
+          "line": 860,
+          "text": "assert not add_on_loss_side(\n        side=SHORT, mark_price=Decimal(94), legs=short_legs, contract_size=None\n    )"
+        },
+        {
+          "line": 865,
+          "text": "assert not add_on_loss_side(\n        side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=Decimal(10)\n    )"
+        },
+        {
+          "line": 868,
+          "text": "assert add_on_loss_side(side=LONG, mark_price=Decimal(70), legs=inverse, contract_size=None)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_book.py::_pool_room": {
+      "path": "src/trader_domain/risk_book.py",
+      "scope": "_pool_room",
+      "file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "line": 1555,
+      "end_line": 1590,
+      "ast_sha256": "d675b77619033352a901dd69fe520363044d4f77353f5debe63ce06a1b318d94",
+      "source": "def _pool_room(candidate: CapCandidate) -> CapHeadroom:\n    \"\"\"Invert the monotone native whole-order cash cost on the candidate's quantity grid.\"\"\"\n    available = _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available)\n    if candidate.exact is None:\n        return _room(\n            RiskCode.INSUFFICIENT_MARGIN,\n            POOL_AVAILABLE_KEY,\n            Decimal(0),\n            available,\n            candidate.unit_pool_cost,\n            candidate.step,\n        )\n    cost = candidate.exact.pool_cost\n    raw_unit = cost.margin + cost.fee\n    # Rounding can only increase cash use: the raw linear count is a finite upper bound.\n    upper = max(0, math.floor(available / raw_unit / Fraction(candidate.step)))\n    lower = 0\n    if cost.quantum:\n        while lower < upper:\n            middle = (lower + upper + 1) // 2\n            if cost.use(_grid(middle, candidate.step)) <= available:\n                lower = middle\n            else:\n                upper = middle - 1\n    else:\n        lower = upper\n    return CapHeadroom(\n        RiskCode.INSUFFICIENT_MARGIN,\n        POOL_AVAILABLE_KEY,\n        Decimal(0),\n        _away(available),\n        candidate.unit_pool_cost,\n        _grid(lower, candidate.step),\n        raw_unit,\n        cost,\n    )\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin": {
+      "path": "tests/unit/risk/test_book.py",
+      "scope": "test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin",
+      "file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+      "line": 733,
+      "end_line": 743,
+      "ast_sha256": "c1eea82fd99d5b383a20b1ba554395611cc93045a67c683a2e82d39df0eece21",
+      "source": "def test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin() -> None:\n    inputs = book_inputs([BTCUSDT, BTCUSDC])\n    assert pool_available_usd(inputs, BTCUSDC, TERMS) is None\n    metrics = metrics_of(inputs)\n    rows = cap_headroom(metrics, candidate(inputs, BTCUSDC), LIMITS, base_equity=metrics.equity)\n    pool = cap_of(rows, \"available_balance\")\n    assert pool.code is RiskCode.INSUFFICIENT_MARGIN\n    assert pool.max_quantity == 0\n    binding = tightest(rows)\n    assert binding is not None\n    assert binding.code is RiskCode.INSUFFICIENT_MARGIN\n",
+      "assertions": [
+        {
+          "line": 735,
+          "text": "assert pool_available_usd(inputs, BTCUSDC, TERMS) is None"
+        },
+        {
+          "line": 739,
+          "text": "assert pool.code is RiskCode.INSUFFICIENT_MARGIN"
+        },
+        {
+          "line": 740,
+          "text": "assert pool.max_quantity == 0"
+        },
+        {
+          "line": 742,
+          "text": "assert binding is not None"
+        },
+        {
+          "line": 743,
+          "text": "assert binding.code is RiskCode.INSUFFICIENT_MARGIN"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_money.py::_snap": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "_snap",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 298,
+      "end_line": 302,
+      "ast_sha256": "26097d2c82e22f1b97e66f837290e821eed2248c497899f012f2371676c717fb",
+      "source": "def _snap(value: Fraction, quantum: Decimal, rounding: str) -> Decimal:\n    \"\"\"``value`` as a whole number of ``quantum`` (a step, a tick, ``MONEY_QUANTUM``), rounded\n    down (ROUND_FLOOR) or up (ROUND_CEILING), exactly.\"\"\"\n    count = _whole(value / Fraction(quantum), rounding)\n    return _EXACT.multiply(Decimal(count), quantum)\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_money.py::_up": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "_up",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 311,
+      "end_line": 313,
+      "ast_sha256": "5104fb458e6037b7aa1d2dddda8d82a09888b663b716af5897df0f8ef138f168",
+      "source": "def _up(value: Fraction) -> Decimal:\n    \"\"\"An amount that costs the account (a margin, a fee, a loss): up to ``MONEY_QUANTUM``.\"\"\"\n    return _snap(value, MONEY_QUANTUM, ROUND_CEILING)\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_money.py::cost_to_open": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "cost_to_open",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 932,
+      "end_line": 976,
+      "ast_sha256": "475dd3c773706c3397ee2b0feb1f1059f5b586ee0be635ab91e210e41ba971b1",
+      "source": "def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the leverage\n    kind: OrderKind,\n    side: PositionDirection,\n    *,\n    model: MarginModel,\n    quantity: Decimal,\n    order_price: Decimal | None,\n    last_price: Decimal,\n    mark_price: Decimal,\n    leverage: int,\n    contract_size: Decimal | None,\n) -> Decimal:\n    \"\"\"What opening ``quantity`` takes from the available balance on the row of ``model``: the\n    initial margin at the assumed price (``assumed_price``) plus the open loss, in the margin\n    asset, rounded up to ``MONEY_QUANTUM`` (DOC 2026-07-08; LIVE reproduction of the FAQ example:\n    463.64 + 6.54).\n\n    The open loss is ``q x |min(0, side x (mark - order price))|`` (linear) or ``N x CS x |min(0,\n    side x (1/order price - 1/mark))|`` (inverse, DOC 2026-01-20); a MARKET order's order price is\n    its assumed price. Inverse initial margin is ``N x CS / (L x p)`` with p the smaller of the\n    assumed price and the mark: a smaller price is a larger coin amount, the same side of caution\n    as the USD-M rule (the COIN-M document names the entry price only; UNVERIFIED).\n\n    The rows are BINANCE_USDM (``contract_size`` None) and BINANCE_COINM (``contract_size`` the USD\n    of one contract). The venue plans give no cost row for BYBIT_LINEAR, OKX_SWAP or KRAKEN_PF\n    (``VENUE_ROWS``), so they are refused: an unknown cost is never a default (RK-43); the engine's\n    caller turns the refusal into ``RISK.CALC_FAILURE``.\n\n    Raises:\n        ValueError: a model with no cost row; a contract size the model does not take, or a missing\n            one; otherwise as ``assumed_price`` and ``initial_margin``.\n    \"\"\"\n    return _up(\n        opening_cost(\n            kind,\n            side,\n            model=model,\n            quantity=quantity,\n            order_price=order_price,\n            last_price=last_price,\n            mark_price=mark_price,\n            leverage=leverage,\n            contract_size=contract_size,\n        )\n    )\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader_domain/risk_records.py::limit_values_hash": {
+      "path": "src/trader_domain/risk_records.py",
+      "scope": "limit_values_hash",
+      "file_sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "line": 435,
+      "end_line": 445,
+      "ast_sha256": "863a910fb17fec8e4722af219213ddcc7f9fa1f4813ebe4f7e1c889c92c4b525",
+      "source": "def limit_values_hash(version: object, limits: object) -> str:\n    \"\"\"The hash that names a limit set: the SHA-256 of the canonical ``{v, limits}``.\n\n    The numbers alone (never the status or the label), so a confirmed set and a later set with\n    the same numbers have the same hash (plan task R2). ``RiskLimitSet.content_hash`` and the\n    check of ``RiskLimitSetRecord`` both use this one definition.\n\n    Raises:\n        CanonicalJsonError, ValueError, TypeError: as ``content_hash``.\n    \"\"\"\n    return content_hash({\"v\": version, \"limits\": limits})\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader/config/settings.py::build_settings": {
+      "path": "src/trader/config/settings.py",
+      "scope": "build_settings",
+      "file_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "line": 228,
+      "end_line": 270,
+      "ast_sha256": "c6a96eabca84cb973270468d27746deee42aa6cfb7f49931317d9f84cc2ff6d7",
+      "source": "def build_settings(\n    bootstrap: BootstrapConfig,\n    rows: Iterable[ConfigRow] = (),\n    *,\n    registry: Registry | None = None,\n    ceilings: CeilingView | None = None,\n    basis_ceiling: Decimal | None = None,\n) -> Settings:\n    \"\"\"Merge defaults and rows, validate everything, and return the settings or refuse.\n\n    ``ceilings`` is the safe box's view of his ceilings and ``basis_ceiling`` its basis ceiling\n    ``b`` (Kraken task KR1); given, a value above them is refused (``ceiling_issues``). Without\n    them nothing is compared (the start-up check ``require_within_ceilings`` compares later).\n\n    Raises:\n        ConfigError: any problem; ``issues`` lists all of them.\n    \"\"\"\n    reg = registry if registry is not None else default_registry()\n    issues: list[ConfigIssue] = []\n    groups: dict[str, list[ConfigRow]] = {}\n    for row in rows:\n        groups.setdefault(row.key, []).append(row)\n    values: dict[str, object] = {}\n    versions: dict[str, int] = {}\n    for name in sorted(groups):\n        try:\n            key = reg.resolve(name)\n        except ConfigError as exc:\n            issues.extend(exc.issues)\n            continue\n        found = _current_value(reg, key, groups[name], issues)\n        if found is not None:\n            values[name], versions[name] = found\n    _apply_defaults(reg, values, versions, issues, groups.keys())\n    if not issues:\n        issues.extend(check_consistency(values))\n        issues.extend(ceiling_issues(values, ceilings, basis_ceiling=basis_ceiling))\n        # The bootstrap directories against the AI tools' directory as configured (Linux port,\n        # task L5): the bootstrap rule names /home/trader, the key may name another directory.\n        issues.extend(directories_within(bootstrap, values.get(HARNESS_ROOT_KEY)))\n    if issues:\n        raise ConfigError(issues)\n    return Settings(bootstrap, MappingProxyType(dict(values)), MappingProxyType(dict(versions)))\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader/config/settings.py::_apply_defaults": {
+      "path": "src/trader/config/settings.py",
+      "scope": "_apply_defaults",
+      "file_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "line": 203,
+      "end_line": 225,
+      "ast_sha256": "971d5e2e36a9671648949aff56c930c9ab6181f04082f748e25e124c9e75e1a6",
+      "source": "def _apply_defaults(\n    registry: Registry,\n    values: dict[str, object],\n    versions: dict[str, int],\n    issues: list[ConfigIssue],\n    supplied: Collection[str],\n) -> None:\n    \"\"\"Fill what no row supplies. A key that has rows is never defaulted: an invalid row is an\n    error of its own, and falling back to the default would hide it.\"\"\"\n    for key in registry.keys:\n        if key.name in values or key.name in supplied:\n            continue\n        if key.default.kind is DefaultKind.VALUE:\n            values[key.name] = key.default.value\n            versions[key.name] = DEFAULT_VERSION\n        elif key.default.kind is DefaultKind.REQUIRED_NO_DEFAULT:\n            issues.append(\n                ConfigIssue(\n                    IssueKind.MISSING_REQUIRED,\n                    key.name,\n                    \"REQUIRED_NO_DEFAULT: the key must be supplied\",\n                )\n            )\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader/config/settings.py::_current_value": {
+      "path": "src/trader/config/settings.py",
+      "scope": "_current_value",
+      "file_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "line": 169,
+      "end_line": 200,
+      "ast_sha256": "85105cc28390dce3eb4d0c4238a1c612f09e953604eca02f8b1fb50314fcc1ed",
+      "source": "def _current_value(\n    registry: Registry, key: AnyKey, group: list[ConfigRow], issues: list[ConfigIssue]\n) -> tuple[object, int] | None:\n    \"\"\"Validate the version sequence and the rows of one key; return the value in force.\"\"\"\n    ordered = sorted(group, key=lambda row: row.version)\n    versions = [row.version for row in ordered]\n    if len(set(versions)) != len(versions):\n        issues.append(\n            ConfigIssue(IssueKind.DUPLICATE_VERSION, key.name, \"two rows share a version\")\n        )\n        return None\n    if versions != list(range(1, len(versions) + 1)):\n        issues.append(\n            ConfigIssue(\n                IssueKind.VERSION_GAP,\n                key.name,\n                \"versions must run 1..n without gaps (insert-only table)\",\n            )\n        )\n        return None\n    rule = registry.rule_for(key.name)\n    row_issues = [issue for row in ordered for issue in _check_row(key, rule, row)]\n    issues.extend(row_issues)\n    current = ordered[-1]\n    try:\n        value = registry.parse_value(key, current.value_json)\n    except ConfigError as exc:\n        issues.extend(exc.issues)\n        return None\n    if row_issues:\n        return None\n    return value, current.version\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "src/trader/config/consistency.py::check_consistency": {
+      "path": "src/trader/config/consistency.py",
+      "scope": "check_consistency",
+      "file_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "line": 90,
+      "end_line": 101,
+      "ast_sha256": "ef4c2d60525b1e88b0b4a5cc7bc8ceb5a3c016682ed90479584509f6c8233fa1",
+      "source": "def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:\n    \"\"\"Return one issue per violated cross-key rule; an empty list means consistent.\"\"\"\n    issues: list[ConfigIssue] = []\n    issues += _session_filter(values)\n    issues += _market_data_thresholds(values)\n    issues += _slow_mark_push(values)\n    issues += _stream_timings(values)\n    issues += _book_keys(values)\n    issues += _history_pace(values)\n    issues += _hard_limits(values)\n    issues += _settlement(values)\n    return issues\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_risk_keys.py::accepted": {
+      "path": "tests/unit/config/test_risk_keys.py",
+      "scope": "accepted",
+      "file_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+      "line": 234,
+      "end_line": 235,
+      "ast_sha256": "0f8674e711b455480de4cbac09a1f09b5b9b7ee483f5043e1f12589fdf9d3ec5",
+      "source": "def accepted(rows: Sequence[ConfigRow]) -> Settings:\n    return build_settings(valid_bootstrap(), rows, registry=REGISTRY)\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_risk_keys.py::refused": {
+      "path": "tests/unit/config/test_risk_keys.py",
+      "scope": "refused",
+      "file_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+      "line": 228,
+      "end_line": 231,
+      "ast_sha256": "e731262145960255659e55eb537f323b183f00198a71f2fbdc8a9eda2beeb7f2",
+      "source": "def refused(rows: Sequence[ConfigRow]) -> ConfigError:\n    with pytest.raises(ConfigError) as caught:\n        build_settings(valid_bootstrap(), rows, registry=REGISTRY)\n    return caught.value\n",
+      "assertions": [],
+      "raises_contexts": [
+        "with pytest.raises(ConfigError) as caught:\n        build_settings(valid_bootstrap(), rows, registry=REGISTRY)"
+      ]
+    },
+    "tests/unit/config/test_risk_keys.py::_above": {
+      "path": "tests/unit/config/test_risk_keys.py",
+      "scope": "_above",
+      "file_sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d",
+      "line": 603,
+      "end_line": 608,
+      "ast_sha256": "d88bf3aa061e2ebd989f8aded8aaca28df542e20aef494e36cbc091ec39a8d3a",
+      "source": "def _above(value: object) -> object:\n    \"\"\"A value just above ``value`` of the same kind (an int one more, a decimal 1E-9 more).\"\"\"\n    if isinstance(value, int):\n        return value + 1\n    assert isinstance(value, Decimal)\n    return value + D(\"1E-9\")\n",
+      "assertions": [
+        {
+          "line": 607,
+          "text": "assert isinstance(value, Decimal)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_limit_set.py::_oracle_hash": {
+      "path": "tests/unit/risk/test_limit_set.py",
+      "scope": "_oracle_hash",
+      "file_sha256": "b57f836b60e66ba1608c21fc404d41c8fb09bd3958fc5456f4bfc9d4336306b2",
+      "line": 144,
+      "end_line": 147,
+      "ast_sha256": "dfdaf7d8dfdb9b8565e198b764e450b65feade5424d6a131109cd41178ca23fa",
+      "source": "def _oracle_hash(values: Mapping[str, object]) -> str:\n    limits = {key: _canonical(values[key]) for key in LIMIT_VALUES}\n    text = json.dumps({\"v\": 1, \"limits\": limits}, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"ascii\")).hexdigest()\n",
+      "assertions": [],
+      "raises_contexts": []
+    },
+    "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set": {
+      "path": "tests/architecture/test_import_contracts.py",
+      "scope": "test_contracts_are_exactly_the_documented_set",
+      "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+      "line": 90,
+      "end_line": 95,
+      "ast_sha256": "d23f23cbd283727bf59d68c3b3be223d5c22e0d9f90618c6592fbd9ff0e1b8cc",
+      "source": "def test_contracts_are_exactly_the_documented_set() -> None:\n    configured = _configured_contracts()\n    assert set(configured) == {spec.contract_id for spec in CONTRACTS}\n    for spec in CONTRACTS:\n        assert configured[spec.contract_id][\"name\"] == spec.name\n        assert configured[spec.contract_id][\"type\"] == spec.kind\n",
+      "assertions": [
+        {
+          "line": 92,
+          "text": "assert set(configured) == {spec.contract_id for spec in CONTRACTS}"
+        },
+        {
+          "line": 94,
+          "text": "assert configured[spec.contract_id][\"name\"] == spec.name"
+        },
+        {
+          "line": 95,
+          "text": "assert configured[spec.contract_id][\"type\"] == spec.kind"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists": {
+      "path": "tests/architecture/test_import_contracts.py",
+      "scope": "test_contract_options_match_the_documented_module_lists",
+      "file_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+      "line": 115,
+      "end_line": 123,
+      "ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+      "source": "@pytest.mark.parametrize(\"spec\", CONTRACTS, ids=lambda spec: spec.contract_id)\ndef test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:\n    configured = _configured_contracts()[spec.contract_id]\n    for option, expected in spec.options.items():\n        assert set(configured[option]) == expected, option\n    for option, expected_value in spec.scalars.items():\n        assert configured.get(option) == expected_value, option\n    # Any set-valued option the table does not know about would be an undocumented loophole.\n    unknown = {key for key in configured if key.endswith(\"_modules\")} - set(spec.options)\n    assert unknown == set()\n",
+      "assertions": [
+        {
+          "line": 123,
+          "text": "assert unknown == set()"
+        },
+        {
+          "line": 118,
+          "text": "assert set(configured[option]) == expected, option"
+        },
+        {
+          "line": 120,
+          "text": "assert configured.get(option) == expected_value, option"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14": {
+      "path": "tests/unit/config/test_documented_names.py",
+      "scope": "test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14",
+      "file_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+      "line": 89,
+      "end_line": 96,
+      "ast_sha256": "79aec3abe1229d89f63e53b564d2e019931525e0d2b0f338e97e635c41ac8d32",
+      "source": "@pytest.mark.parametrize(\"rule\", NAMESPACE_RULES, ids=[rule.prefix for rule in NAMESPACE_RULES])\ndef test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14(rule: NamespaceRule) -> None:\n    rows = _gl_2_14_rows()\n    token = _token_of(rule)\n    assert token in rows, f\"GL 2.14 has no row for {token}\"\n    owner, cls, reach = rows[token]\n    assert owner == rule.owner, f\"{token}: owner document differs\"\n    assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\"\n    assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\"\n",
+      "assertions": [
+        {
+          "line": 92,
+          "text": "assert token in rows, f\"GL 2.14 has no row for {token}\""
+        },
+        {
+          "line": 94,
+          "text": "assert owner == rule.owner, f\"{token}: owner document differs\""
+        },
+        {
+          "line": 95,
+          "text": "assert cls.split()[0] == rule.cls.value, f\"{token}: class differs\""
+        },
+        {
+          "line": 96,
+          "text": "assert rule.ai_reach.value in reach, f\"{token}: AI reach differs\""
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai": {
+      "path": "tests/unit/config/test_documented_names.py",
+      "scope": "test_the_session_filter_keys_are_class_h_and_never_ai",
+      "file_sha256": "a875c87a7175b9d0b0dd45e3adcfc9000425197976a1b88d6fff2791697b1071",
+      "line": 128,
+      "end_line": 134,
+      "ast_sha256": "473ac89f34ae668a93337529430aeb4790f97ed8555ca184a738f65b4329fc0c",
+      "source": "@pytest.mark.parametrize(\"name\", SESSION_FILTER_KEYS)\ndef test_the_session_filter_keys_are_class_h_and_never_ai(name: str) -> None:\n    registry = default_registry()\n    key = registry.resolve(name)\n    rule = registry.rule_for(name)\n    assert key.cls is KeyClass.H\n    assert rule is not None\n    assert rule.ai_reach is AiReach.NEVER\n",
+      "assertions": [
+        {
+          "line": 132,
+          "text": "assert key.cls is KeyClass.H"
+        },
+        {
+          "line": 133,
+          "text": "assert rule is not None"
+        },
+        {
+          "line": 134,
+          "text": "assert rule.ai_reach is AiReach.NEVER"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly": {
+      "path": "tests/unit/risk/test_intent_schema.py",
+      "scope": "test_a_json_number_in_a_recorded_field_is_read_exactly",
+      "file_sha256": "696d1830a8b4c49948a281da125e2e402dac5db39697a859d9fb70cf287ed920",
+      "line": 166,
+      "end_line": 179,
+      "ast_sha256": "0e3f723f041d9ae299610afdc30697be5b82b729e45ed0b37f75da154b1da31e",
+      "source": "def test_a_json_number_in_a_recorded_field_is_read_exactly() -> None:\n    \"\"\"``parse_float=Decimal``: 0.1 is one tenth, never the nearest binary float.\"\"\"\n    text = (\n        intent_json()\n        .replace('\"risk_reward\": \"2.0\"', '\"risk_reward\": 2.5')\n        .replace('\"raw_confidence\": \"0.6\"', '\"raw_confidence\": 0.1')\n        .replace('\"expected_value_r\": \"0.3\"', '\"expected_value_r\": -0.30000000000000004')\n    )\n    intent = parse_intent_json(text)\n    assert intent.risk_reward == Decimal(\"2.5\")\n    assert intent.raw_confidence == Decimal(\"0.1\")\n    assert intent.expected_value_r == Decimal(\"-0.30000000000000004\")\n    binary_tenth = Decimal(\"0.1000000000000000055511151231257827021181583404541015625\")\n    assert intent.raw_confidence != binary_tenth\n",
+      "assertions": [
+        {
+          "line": 175,
+          "text": "assert intent.risk_reward == Decimal(\"2.5\")"
+        },
+        {
+          "line": 176,
+          "text": "assert intent.raw_confidence == Decimal(\"0.1\")"
+        },
+        {
+          "line": 177,
+          "text": "assert intent.expected_value_r == Decimal(\"-0.30000000000000004\")"
+        },
+        {
+          "line": 179,
+          "text": "assert intent.raw_confidence != binary_tenth"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_liquidation_goldens_and_worked_examples",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 619,
+      "end_line": 628,
+      "ast_sha256": "35e3b44d91f681277452ba2c6ef15a273f02512a72d696afada3588f71301db6",
+      "source": "@pytest.mark.parametrize(\"case_id\", list(LIQUIDATION_CASES))\ndef test_liquidation_goldens_and_worked_examples(case_id: str) -> None:\n    case = LIQUIDATION_CASES[case_id]\n    status, price, tier, documented = case[7:]\n    estimate = _estimate(case)\n    assert (estimate.status, estimate.tier_index) == (status, tier)\n    assert estimate.price == (None if price is None else Decimal(price))\n    if documented is not None:\n        # the document rounds half-up: the engine is on the same tick or one tick nearer the entry\n        assert estimate.price is not None\n        assert abs(estimate.price - Decimal(documented)) <= CENT\n",
+      "assertions": [
+        {
+          "line": 623,
+          "text": "assert (estimate.status, estimate.tier_index) == (status, tier)"
+        },
+        {
+          "line": 624,
+          "text": "assert estimate.price == (None if price is None else Decimal(price))"
+        },
+        {
+          "line": 627,
+          "text": "assert estimate.price is not None"
+        },
+        {
+          "line": 628,
+          "text": "assert abs(estimate.price - Decimal(documented)) <= CENT"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin": {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "scope": "test_the_plan_formula_puts_the_balance_on_the_maintenance_margin",
+      "file_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "line": 632,
+      "end_line": 664,
+      "ast_sha256": "4f1c4bf409c5e2d2c0331efd42729e2811fe8fd657ae218fd2682e24c0cb1d0c",
+      "source": "@pytest.mark.parametrize(\"case_id\", list(LIQUIDATION_CASES))\ndef test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:\n    \"\"\"Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick.\"\"\"\n    case = LIQUIDATION_CASES[case_id]\n    table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case\n    sign = SIDE_SIGN[side]\n    size = Fraction(Decimal(quantity))\n    entry_price = Fraction(Decimal(entry))\n    contract_size = None if cs is None else Fraction(Decimal(cs))\n    rest = (\n        Fraction(0)\n        if cross is None\n        else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)\n    )\n    balance = Fraction(Decimal(wallet)) + rest\n    tiers = oracle_tiers(table)\n    _, _, rate, cum = tiers[tier_index]\n    root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)\n    estimate = _estimate(case)\n    if status is LiquidationStatus.NONE:\n        # no positive price: the denominator is zero or the formula's price is not above zero\n        assert root is None or root <= 0\n        return\n    assert root is not None\n    assert root > 0\n    assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (\n        tier_index\n    )\n    residual = balance_at(balance, sign, size, entry_price, root, contract_size) - maintenance_at(\n        rate, cum, size, root, contract_size\n    )\n    assert residual == 0\n    assert estimate.price is not None\n    assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)\n",
+      "assertions": [
+        {
+          "line": 654,
+          "text": "assert root is not None"
+        },
+        {
+          "line": 655,
+          "text": "assert root > 0"
+        },
+        {
+          "line": 656,
+          "text": "assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (\n        tier_index\n    )"
+        },
+        {
+          "line": 662,
+          "text": "assert residual == 0"
+        },
+        {
+          "line": 663,
+          "text": "assert estimate.price is not None"
+        },
+        {
+          "line": 664,
+          "text": "assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)"
+        },
+        {
+          "line": 652,
+          "text": "assert root is None or root <= 0"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move": {
+      "path": "tests/unit/risk/test_book.py",
+      "scope": "test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move",
+      "file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+      "line": 534,
+      "end_line": 539,
+      "ast_sha256": "24c5274014dc11acf489179f7beb4ba7db000f6f83c862656d7b1ad426a3edaa",
+      "source": "@pytest.mark.parametrize(\n    \"stop\", [None, Decimal(101), Decimal(100)], ids=[\"no-stop\", \"crossed\", \"at-the-mark\"]\n)\ndef test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move(\n    stop: Decimal | None,\n) -> None:\n    row = one_row(held(BTCUSDT, stop_price=stop))\n    assert Fraction(row.risk) == Fraction(500) * Fraction(STRESS)\n    assert row.risk > 0\n",
+      "assertions": [
+        {
+          "line": 538,
+          "text": "assert Fraction(row.risk) == Fraction(500) * Fraction(STRESS)"
+        },
+        {
+          "line": 539,
+          "text": "assert row.risk > 0"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero": {
+      "path": "tests/unit/risk/test_state.py",
+      "scope": "test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero",
+      "file_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+      "line": 288,
+      "end_line": 294,
+      "ast_sha256": "9e2e0d04c2225f4661c0283395498a8fe35a1fb0d31c3a3c98bfaed582500088",
+      "source": "def test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero() -> None:\n    exhausted = evaluate_trips(state(), observation(now_ns=DAY_NS - 1, equity=D(0)), POLICY).state\n    midnight = evaluate_trips(exhausted, observation(now_ns=DAY_NS, equity=D(0)), POLICY)\n    assert midnight.state.day.day_key == 1\n    assert midnight.state.day.latched\n    assert midnight.state.blocks(IntentEffect.RISK_INCREASING)\n    assert not midnight.state.blocks(IntentEffect.RISK_REDUCING)\n",
+      "assertions": [
+        {
+          "line": 291,
+          "text": "assert midnight.state.day.day_key == 1"
+        },
+        {
+          "line": 292,
+          "text": "assert midnight.state.day.latched"
+        },
+        {
+          "line": 293,
+          "text": "assert midnight.state.blocks(IntentEffect.RISK_INCREASING)"
+        },
+        {
+          "line": 294,
+          "text": "assert not midnight.state.blocks(IntentEffect.RISK_REDUCING)"
+        }
+      ],
+      "raises_contexts": []
+    },
+    "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive": {
+      "path": "tests/unit/risk/test_state.py",
+      "scope": "test_withdrawn_profits_may_make_reference_capital_nonpositive",
+      "file_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+      "line": 277,
+      "end_line": 285,
+      "ast_sha256": "02debbb93c123d7a9836346d36e5b6f3e5dccbbed3257a74256cae40f15b3b7a",
+      "source": "@pytest.mark.parametrize(\"withdrawal\", [D(-200), D(-250)])\ndef test_withdrawn_profits_may_make_reference_capital_nonpositive(withdrawal: Decimal) -> None:\n    ledger = NavLedger.start(D(200)).mark(D(300))\n    flowed = ledger.flow(withdrawal)\n    assert flowed.nav == ledger.nav\n    assert flowed.drawdown == ledger.drawdown\n    assert flowed.reference_capital == D(200) + withdrawal\n    assert flowed.equity == D(300) + withdrawal\n    assert flowed.reference_capital - flowed.equity == D(-100)\n    assert NavLedger.model_validate(flowed.model_dump()) == flowed\n",
+      "assertions": [
+        {
+          "line": 280,
+          "text": "assert flowed.nav == ledger.nav"
+        },
+        {
+          "line": 281,
+          "text": "assert flowed.drawdown == ledger.drawdown"
+        },
+        {
+          "line": 282,
+          "text": "assert flowed.reference_capital == D(200) + withdrawal"
+        },
+        {
+          "line": 283,
+          "text": "assert flowed.equity == D(300) + withdrawal"
+        },
+        {
+          "line": 284,
+          "text": "assert flowed.reference_capital - flowed.equity == D(-100)"
+        },
+        {
+          "line": 285,
+          "text": "assert NavLedger.model_validate(flowed.model_dump()) == flowed"
+        }
+      ],
+      "raises_contexts": []
+    }
+  }
+}

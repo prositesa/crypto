@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.620" timestamp="2026-10-24T08:51:52.843148+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_portfolio" name="test_a_portfolio_reads_one_repository_through_its_own_exact_collector" time="0.019"><failure message="AttributeError: 'tuple' object has no attribute 'venues'">def test_a_portfolio_reads_one_repository_through_its_own_exact_collector() -&gt; None:
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        collector = _collector(repository, case, book_stage_a=_book_stage_a(case))
+        with pytest.raises(ValueError, match="another repository"):
+            Portfolio(_repository(case, ledger=ledger), collector)
+        with pytest.raises(TypeError, match="exact"):
+            Portfolio(cast("Any", object()), collector)
+        with pytest.raises(TypeError, match="exact"):
+            Portfolio(repository, cast("Any", object()))
+        portfolio = Portfolio(repository, collector)
+        with pytest.raises(TypeError, match="exact RiskBook and RiskScope"):
+&gt;           _metrics(portfolio, cast("Any", ("VENUE", BINANCE)))
+
+tests/unit/risk/test_portfolio.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_portfolio.py:86: in _metrics
+    return asyncio.run(portfolio.metrics(book, scope))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/portfolio.py:59: in metrics
+    equity = equity_for_sizing(inputs, scope, terms)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_book.py:503: in equity_for_sizing
+    fresh, _ = _scope_accounts(inputs, scope, terms)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+inputs = RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...coin='XRP', multiplier=Decimal('1'), reference_symbol='XRPUSDT', as_of_ms=1791619201000)), settlement=None, basis=None)
+scope = ('VENUE', &lt;VenueId.BINANCE: 'BINANCE'&gt;)
+terms = BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDi....3'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')}), clusters=(('BTC',), ('ETH',), ('SOL',), ('XRP',)))
+
+    def _scope_accounts(
+        inputs: RiskInputs, scope: RiskScope, terms: BookTerms
+    ) -&gt; tuple[list[AccountState], list[AccountState]]:
+        """The fresh and the stale accounts of the scope; a VENUE scope needs its account fresh.
+    
+        Raises:
+            BookError: CALC_FAILURE for a VENUE scope whose account is missing or stale.
+        """
+        fresh: list[AccountState] = []
+        stale: list[AccountState] = []
+&gt;       for venue in scope.venues:
+                     ^^^^^^^^^^^^
+E       AttributeError: 'tuple' object has no attribute 'venues'
+
+src/trader_domain/risk_book.py:457: AttributeError</failure></testcase></testsuite></testsuites>

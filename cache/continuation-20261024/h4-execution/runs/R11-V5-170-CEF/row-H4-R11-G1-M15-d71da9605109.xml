@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.876" timestamp="2026-10-24T08:51:34.446463+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_is_stamped_by_one_owned_reading_after_its_operands" time="0.002"><failure message="AssertionError: assert ['clock', 'view', 'tables', 'clock'] == ['view', 'tables', 'clock']&#10;  &#10;  At index 0 diff: 'clock' != 'view'&#10;  Left contains one more item: 'clock'&#10;  &#10;  Full diff:&#10;    [&#10;  +     'clock',&#10;        'view',&#10;        'tables',&#10;        'clock',&#10;    ]">def test_the_bound_is_stamped_by_one_owned_reading_after_its_operands() -&gt; None:
+        """The view and the table are read first, then the owned clock once: the collector reads
+        the bound before it pins its moment and judges this stamp there (C5 ``judge_leverage``)."""
+        log: list[str] = []
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        source = PaperLeverageBound(
+            RiskBook.SIMULATION,
+            guard=_ViewOnly(quiet_ceiling(), log),
+            brackets=_LoggedBrackets(log, (table,)),
+            clock=_LoggedClock(log, (AT + 7,)),
+        )
+        assert source.leverage_bound(BTC).as_of_utc_ns == AT + 7
+&gt;       assert log == ["view", "tables", "clock"]
+E       AssertionError: assert ['clock', 'view', 'tables', 'clock'] == ['view', 'tables', 'clock']
+E         
+E         At index 0 diff: 'clock' != 'view'
+E         Left contains one more item: 'clock'
+E         
+E         Full diff:
+E           [
+E         +     'clock',
+E               'view',
+E               'tables',
+E               'clock',
+E           ]
+
+tests/unit/risk/test_paper_guard_source.py:933: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,67 @@
+......F..                                                                [100%]
+=================================== FAILURES ===================================
+____________________ test_metrics_read_the_asked_book_only _____________________
+
+    def test_metrics_read_the_asked_book_only() -> None:
+        """One repository holds two books: PAPER (the held book, with the ETH reservation) and
+        SIMULATION (the XRP position alone, an empty ledger). The SIMULATION metrics are L0's of
+        its own facts, with neither PAPER's reservation nor its SOL entry, and its statistics are
+        collected for SIMULATION; PAPER's metrics still hold the reservation."""
+        case, ledger = _held_case()
+        paper = case[1].accounts[0]
+        simulation = paper.model_copy(update={"working_entries": ()})
+        clock = ControlledClock()
+        time_source = ControlledSource(clock)
+        repository = MemoryRiskRepository(
+            states=(case[3], case[3].model_copy(update={"book": RiskBook.SIMULATION})),
+            ledgers=(ledger, empty_ledger(RiskBook.SIMULATION)),
+            clock_config=_config(clock, time_source),
+        )
+        clock.forbid = time_source.forbid = True
+        accounts = FakeAccountReader(
+            {(RiskBook.PAPER, BINANCE): paper, (RiskBook.SIMULATION, BINANCE): simulation}
+        )
+        sources = replace(venue_sources_of(case[1], BINANCE, case[5].funding), account=accounts)
+        stage = _book_stage_a(case)
+        collector = _collector(repository, case, venues={BINANCE: sources}, book_stage_a=stage)
+        portfolio = Portfolio(repository, collector)
+        scope = RiskScope.aggregate()
+>       metrics = _metrics(portfolio, scope, RiskBook.SIMULATION)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_portfolio.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_portfolio.py:86: in _metrics
+    return asyncio.run(portfolio.metrics(book, scope))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/portfolio.py:57: in metrics
+    inputs, terms = await self._collector.collect_book(RiskBook.PAPER, snapshot.stamp)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1619: in collect_book
+    snapshot = self._snapshot(book, expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.inputs.RiskCollector object at 0x787af604aad0>
+book = <RiskBook.PAPER: 'PAPER'>
+expected = AdmissionStamp(book=<RiskBook.SIMULATION: 'SIMULATION'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')
+
+    def _snapshot(self, book: RiskBook, expected: AdmissionStamp) -> BookSnapshot:
+        snapshot = self._repository.read(book)
+        if snapshot is None or snapshot.stamp != expected or expected.book is not book:
+>           raise CollectorUnavailable("the book moved since its stamp")
+E           trader.risk.inputs.CollectorUnavailable: the book moved since its stamp
+
+src/trader/risk/inputs.py:1644: CollectorUnavailable
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only
+1 failed, 8 passed in 3.32s

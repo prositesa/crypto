@@ -1,0 +1,34 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_a_lost_publication_race_is_judged_again_on_the_latest_state[1] ______
+
+races = 1
+
+    @pytest.mark.parametrize("races", [1, 3])
+    def test_a_lost_publication_race_is_judged_again_on_the_latest_state(races: int) -> None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        _at(rig, START + DAY)
+        rig.conditions.before = _competitor(rig, races)
+>       (resumed,) = _run(rig).resumed
+        ^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_resume_app.py:927: ValueError
+_____ test_a_lost_publication_race_is_judged_again_on_the_latest_state[3] ______
+
+races = 3
+
+    @pytest.mark.parametrize("races", [1, 3])
+    def test_a_lost_publication_race_is_judged_again_on_the_latest_state(races: int) -> None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        _at(rig, START + DAY)
+        rig.conditions.before = _competitor(rig, races)
+>       (resumed,) = _run(rig).resumed
+        ^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_resume_app.py:927: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_lost_publication_race_is_judged_again_on_the_latest_state[1]
+FAILED tests/unit/risk/test_resume_app.py::test_a_lost_publication_race_is_judged_again_on_the_latest_state[3]
+2 failed in 1.25s

@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises",
+   "kind": "failed",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  }
+ ],
+ "skips": {}
+}

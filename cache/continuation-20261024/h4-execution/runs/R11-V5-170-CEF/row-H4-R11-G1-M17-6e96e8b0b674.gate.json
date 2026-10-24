@@ -1,0 +1,40 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_one_engine_reads_its_bound_afresh_for_each_collect",
+   "kind": "failed",
+   "fingerprint": "35a1466dcb932e8e0d138b13f56d16020029d581f0e2c0eaed091e763f70c9b9",
+   "lines": [
+    "E       AssertionError: assert (1792831947976911400 - 1792831947976911400) >= 1000000000",
+    "E        +  where 1792831947976911400 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831947976911400).as_of_utc_ns",
+    "E        +  and   1792831947976911400 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831947976911400).as_of_utc_ns"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_one_bound_answers_each_read_afresh",
+   "kind": "failed",
+   "fingerprint": "f8c5d67adedbe6f231431b65fbe4f5395ef6d72cd7a60ba69ff581afbd4e28c1",
+   "lines": [
+    "E       AssertionError: assert (1791619200000000000, 5, Decimal('0.050')) == (1791619205000000000, 5, Decimal('0.050'))",
+    "E",
+    "E         At index 0 diff: 1791619200000000000 != 1791619205000000000",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     1791619205000000000,",
+    "E         ?              ^",
+    "E         +     1791619200000000000,",
+    "E         ?              ^",
+    "E               5,",
+    "E               Decimal('0.050'),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

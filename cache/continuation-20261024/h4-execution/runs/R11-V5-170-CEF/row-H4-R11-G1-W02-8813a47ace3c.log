@@ -1,0 +1,118 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION] _
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x71158b021be0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(637247, 637247))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        repository = runtime.clock_bundle.repository
+        assert engine._repository is repository
+        collector = _collector_of(engine)
+        assert tuple(collector._venues) == (BINANCE,)
+        venue = collector._venues[BINANCE]
+        assert venue.account is runtime.account
+        assert venue.fees is runtime.configuration
+        assert type(venue.instruments) is OwnedInstruments
+        assert venue.instruments._controller is repository.market_source()
+        assert type(venue.brackets) is SyntheticBrackets
+        assert venue.brackets._instruments is venue.instruments
+        for name in ("quotes", "funding", "status", "candles", "depth", "sessions", "integrity"):
+            assert getattr(venue, name) is rig.ports[name], name
+        assert collector._operating is rig.ports["operating"]
+        assert collector._stage_a is rig.ports["stage_a"]
+        assert collector._outcomes is None
+        assert type(collector._clock) is RepositoryClock
+        assert collector._clock._repository is repository
+        guards = collector._guards
+        assert dict(guards.virtual or {}) == {book: runtime.guard}
+>       assert dict(guards.virtual_leverage or {}) == {book: rig.ports["leverage"]}
+E       AssertionError: assert {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x71158ac956a0>} == {<RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831908705000000)}, reads=0)}
+E         
+E         Differing items:
+E         {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x71158ac956a0>} != {<RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, sym...f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831908705000000)}, reads=0)}
+E         
+E         Full diff:
+E           {
+E         +     <RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x71158ac956a0>,
+E         -     <RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(
+E         -         bounds={
+E         -                    InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831908705000000),
+E         -                },
+E         -         reads=0,
+E         -     ),
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:664: AssertionError
+_ test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER] _
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x71158ca49090>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(623586, 623586))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        repository = runtime.clock_bundle.repository
+        assert engine._repository is repository
+        collector = _collector_of(engine)
+        assert tuple(collector._venues) == (BINANCE,)
+        venue = collector._venues[BINANCE]
+        assert venue.account is runtime.account
+        assert venue.fees is runtime.configuration
+        assert type(venue.instruments) is OwnedInstruments
+        assert venue.instruments._controller is repository.market_source()
+        assert type(venue.brackets) is SyntheticBrackets
+        assert venue.brackets._instruments is venue.instruments
+        for name in ("quotes", "funding", "status", "candles", "depth", "sessions", "integrity"):
+            assert getattr(venue, name) is rig.ports[name], name
+        assert collector._operating is rig.ports["operating"]
+        assert collector._stage_a is rig.ports["stage_a"]
+        assert collector._outcomes is None
+        assert type(collector._clock) is RepositoryClock
+        assert collector._clock._repository is repository
+        guards = collector._guards
+        assert dict(guards.virtual or {}) == {book: runtime.guard}
+>       assert dict(guards.virtual_leverage or {}) == {book: rig.ports["leverage"]}
+E       AssertionError: assert {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x71158ca4b4d0>} == {<RiskBook.PAPER: 'PAPER'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831909251000000)}, reads=0)}
+E         
+E         Differing items:
+E         {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x71158ca4b4d0>} != {<RiskBook.PAPER: 'PAPER'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUS...f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831909251000000)}, reads=0)}
+E         
+E         Full diff:
+E           {
+E         +     <RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x71158ca4b4d0>,
+E         -     <RiskBook.PAPER: 'PAPER'>: StaticLeverage(
+E         -         bounds={
+E         -                    InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831909251000000),
+E         -                },
+E         -         reads=0,
+E         -     ),
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:664: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]
+2 failed in 3.90s

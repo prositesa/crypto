@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]",
+   "kind": "failed",
+   "fingerprint": "532a38ffe5e5a1ef47d3b93709a12f39bd2fbd87f9a244c5fa6df362086ea8bd",
+   "lines": [
+    "E       AssertionError: assert {'gate_policy.instrument_max_age_ns': 21600000000000, 'gate_policy.bracket_max_age_ns': 21600000000000, 'gate_policy.schedule_max_age_ns': 21600000000000} == {'gate_policy.instrument_max_age_ns': 21600000000000, 'gate_policy.schedule_max_age_ns': 21600000000000}",
+    "E",
+    "E         Common items:",
+    "E         {'gate_policy.instrument_max_age_ns': 21600000000000,",
+    "E          'gate_policy.schedule_max_age_ns': 21600000000000}",
+    "E         Left contains 1 more item:",
+    "E         {'gate_policy.bracket_max_age_ns': 21600000000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'gate_policy.instrument_max_age_ns': 21600000000000,",
+    "E         +     'gate_policy.bracket_max_age_ns': 21600000000000,",
+    "E               'gate_policy.schedule_max_age_ns': 21600000000000,",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

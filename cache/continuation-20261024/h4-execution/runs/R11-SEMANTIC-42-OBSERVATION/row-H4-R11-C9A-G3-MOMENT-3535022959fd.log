@@ -1,0 +1,108 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book _
+
+    def test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book() -> None:
+        """The statistics are read after the awaited depth read of each book instrument with a
+        quote (ETH, SOL, XRP), and their own owned-clock reading pins the moment, as on an entry:
+        the decision clock is not read. A stamp the book has moved past is refused before any
+        read."""
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        log: list[str] = []
+        later = NOW_UTC_NS + 1_000_000_000
+        clock = FixedClock((NOW_UTC_NS,))
+        stage = _book_stage_a(case, log=log, clock=LoggedClock(log, (later,)))
+        collector = _collector(
+            repository, case, venues={BINANCE: _logged(case, log)}, clock=clock, book_stage_a=stage
+        )
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        inputs, _terms_of_book = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+        read = ["depth", "depth", "depth", "book-stage-a", "pin"]
+        assert log == read
+>       assert (inputs.now_utc_ns, clock.reads) == (later, 0)
+E       assert (1791619201000000000, 1) == (1791619202000000000, 0)
+E         
+E         At index 0 diff: 1791619201000000000 != 1791619202000000000
+E         
+E         Full diff:
+E           (
+E         -     1791619202000000000,
+E         ?              ^
+E         +     1791619201000000000,
+E         ?              ^
+E         -     0,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_collector.py:1790: AssertionError
+__ test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral __
+
+    def test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral() -> None:
+        """A PAPER virtual account whose static book (C3) holds the ISOLATED BTCUSDT long of 0.030
+        and three BTCUSD_PERP contracts of 100 USD: both positions appear, and the COLLATERAL row
+        of its BTC pool stays in the metrics (P4 AMENDMENT 9: R7 measures it; only the cap it is
+        held against changes). At the 60,000 index E_size is the one scalar, 10,000 (9,250 USDT and
+        0.0125 BTC). The collateral is the pool's 0.0125 BTC plus 300 / 60,000 BTC of the contracts,
+        1,050 USD; the COIN-M position's own delta is carried by it (0), so the net is the BTCUSDT
+        long's 1,800 plus 1,050. Reading changes nothing in the repository."""
+        world = pending_world(static=(_usd_row(), _coin_row()))
+        receipt = world.initialize().receipt
+        repository, owner = world.repo, world.owner
+        linear, inverse = make_spec(), family_spec("BTC", ContractFamily.COIN_M_PERPETUAL)
+        price = D(60_000)
+        prices = {linear.key: price, inverse.key: price}
+        facts = mapped_inputs(book_inputs([linear, inverse], accounts=(), prices=prices))
+        case = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=price)
+        collector = RiskCollector(
+            repository,
+            venues={BINANCE: replace(venue_sources_of(facts, BINANCE), account=owner)},
+            operating=FakeOperatingReader(),
+            clock=FixedClock((None,)),  # never read: the statistics pin the moment
+            terms=_terms(case[5]),
+            offline_limits=case[2],
+            book_stage_a=_book_stage_a(case, mappings=facts.coin_mappings),
+        )
+        scope = RiskScope.of_venue(BINANCE)
+        before = world.projection()
+>       metrics = _metrics(Portfolio(repository, collector), scope)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_portfolio.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_portfolio.py:86: in _metrics
+    return asyncio.run(portfolio.metrics(book, scope))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/portfolio.py:57: in metrics
+    inputs, terms = await self._collector.collect_book(book, snapshot.stamp)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1638: in collect_book
+    inputs = _inputs(book, self._pin(), accounts, reservations, read, stage_a.mappings)
+                           ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.inputs.RiskCollector object at 0x76e55b3aec10>
+
+    def _pin(self) -> int:
+        now = self._clock.now_utc_ns()
+        if type(now) is not int or now < 0:
+>           raise CollectorUnavailable("no owned exchange-corrected moment")
+E           trader.risk.inputs.CollectorUnavailable: no owned exchange-corrected moment
+
+src/trader/risk/inputs.py:1670: CollectorUnavailable
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book
+FAILED tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral
+2 failed in 3.07s

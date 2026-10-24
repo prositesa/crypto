@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7[five]",
+   "kind": "failed",
+   "fingerprint": "c8d59cb34778a23253b4eb3ab2543c0154233f8d00c4e259b73bcaf76b3d3d98",
+   "lines": [
+    "E       AssertionError: assert 50 == 5",
+    "E        +  where 50 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).max_leverage"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7[fraction-floored]",
+   "kind": "failed",
+   "fingerprint": "239776008da09ab6fe0031df8a493c2e80d0512e82e5e0d531e08c1add0efb30",
+   "lines": [
+    "E       AssertionError: assert 50 == 7",
+    "E        +  where 50 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).max_leverage"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7[one]",
+   "kind": "failed",
+   "fingerprint": "7c62793a837539c38183d4cee42dee86fc1fb28d20a4d4ef16ba5a70923c1c6b",
+   "lines": [
+    "E       AssertionError: assert 50 == 1",
+    "E        +  where 50 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).max_leverage"
+   ]
+  }
+ ],
+ "skips": {}
+}

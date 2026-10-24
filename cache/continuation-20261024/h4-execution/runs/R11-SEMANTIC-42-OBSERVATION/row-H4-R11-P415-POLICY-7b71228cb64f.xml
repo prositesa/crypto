@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.956" timestamp="2026-10-24T08:52:08.709199+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_resume_app" name="test_the_injected_policy_sets_the_cool_offs[transient]" time="0.057"><failure message="ValueError: not enough values to unpack (expected 1, got 0)">kind = &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, since = 1700000001000000000
+cool = 60000000000
+
+    @pytest.mark.parametrize(
+        ("kind", "since", "cool"),
+        [
+            (TripKind.DATA_OUTAGE, START + SECOND, 60 * SECOND),
+            (TripKind.CONSECUTIVE_LOSSES, START, 7_200 * SECOND),
+        ],
+        ids=["transient", "market-loss"],
+    )
+    def test_the_injected_policy_sets_the_cool_offs(kind: TripKind, since: int, cool: int) -&gt; None:
+        rig = _rig(_stopped(kind), policy=RiskPolicy(transient_cool_s=60, loss_cool_s=7_200))
+        _at(rig, since + cool - 1)
+        assert _held(_run(rig)) == [(kind, COOLDOWN)]
+        _at(rig, since + cool)
+&gt;       (resumed,) = _run(rig).resumed
+        ^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_resume_app.py:417: ValueError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_the_injected_policy_sets_the_cool_offs[market-loss]" time="0.009"><failure message="ValueError: not enough values to unpack (expected 1, got 0)">kind = &lt;TripKind.CONSECUTIVE_LOSSES: 'CONSECUTIVE_LOSSES'&gt;
+since = 1700000000000000000, cool = 7200000000000
+
+    @pytest.mark.parametrize(
+        ("kind", "since", "cool"),
+        [
+            (TripKind.DATA_OUTAGE, START + SECOND, 60 * SECOND),
+            (TripKind.CONSECUTIVE_LOSSES, START, 7_200 * SECOND),
+        ],
+        ids=["transient", "market-loss"],
+    )
+    def test_the_injected_policy_sets_the_cool_offs(kind: TripKind, since: int, cool: int) -&gt; None:
+        rig = _rig(_stopped(kind), policy=RiskPolicy(transient_cool_s=60, loss_cool_s=7_200))
+        _at(rig, since + cool - 1)
+        assert _held(_run(rig)) == [(kind, COOLDOWN)]
+        _at(rig, since + cool)
+&gt;       (resumed,) = _run(rig).resumed
+        ^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_resume_app.py:417: ValueError</failure></testcase></testsuite></testsuites>

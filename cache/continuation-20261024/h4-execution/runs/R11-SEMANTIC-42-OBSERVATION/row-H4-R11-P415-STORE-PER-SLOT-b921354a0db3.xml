@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.982" timestamp="2026-10-24T08:52:48.645924+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act" time="0.071"><failure message="trader_domain.risk_state.ResumeRefusedError: the store refused the resume unit as inconsistent; nothing was published">def test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act() -&gt; None:
+        """STOP LIVE engaged in two venue states at one moment has one AGGREGATE id in both (AMENDMENT
+        5); his act releases both slots in one unit (two release events, two state records) with one
+        notice, and each state consumes his record."""
+        stopped = (_stopped(TripKind.USER_STOP), _stopped(TripKind.USER_STOP, scope=BYBIT))
+        trip = _trip(stopped[0], TripKind.USER_STOP)
+        assert _trip(stopped[1], TripKind.USER_STOP) == trip
+        rig = _rig(*stopped, guard=_safe_box(HumanResumeKind.STOP_LIVE))
+        _at(rig, START + DAY)
+        assert _held(_run(rig)) == [(TripKind.USER_STOP, ONLY_SAFEBOX)]  # one stop, one entry
+&gt;       resumed = _act(rig, trip.trip_id, ResumeActor.HUMAN_SAFEBOX, "confirmed")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_resume_app.py:688: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_resume_app.py:270: in _act
+    return asyncio.run(rig.driver.resume(book, trip_id, actor=actor, reason=reason))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;trader.risk.resume.ResumeDriver object at 0x7d7a193e8d70&gt;
+book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+trip_id = 'trip_0aee268215c3ff3db61243685093afba26b8a6931602c2637067cc3669be6afc'
+actor = &lt;ResumeActor.HUMAN_SAFEBOX: 'HUMAN_SAFEBOX'&gt;, reason = 'confirmed'
+
+    async def resume(
+        self, book: RiskBook, trip_id: str, *, actor: ResumeActor, reason: str
+    ) -&gt; Resumed:
+        """One explicit resume act of ``actor`` on one trip, judged by the same L0 resume in
+        every state slot that holds it, and committed in one unit.
+    
+        Raises ResumeRefusedError with the reason when the trip stays (HUMAN on a HUMAN-only
+        trip; HUMAN_SAFEBOX without a matching unconsumed safe-box record; any L0 refusal).
+        """
+        _require_book(book)
+        if type(trip_id) is not str or type(actor) is not ResumeActor or type(reason) is not str:
+            raise TypeError("a resume names an exact trip id, actor and reason")
+        async with self._repository.admission(book):
+            trip = next(
+                (item for item in _distinct_trips(self._snapshot(book)) if item.trip_id == trip_id),
+                None,
+            )
+            if trip is None:
+                raise ResumeRefusedError("unknown trip")
+            now = self._clock.now_utc_ns()
+            if now is None:
+                raise ResumeRefusedError(NO_OWNED_TIME)
+            outcome = self._attempt(_Act(book, trip, actor, reason), now)
+        if isinstance(outcome, ResumeHeld):
+&gt;           raise ResumeRefusedError(outcome.reason)
+E           trader_domain.risk_state.ResumeRefusedError: the store refused the resume unit as inconsistent; nothing was published
+
+src/trader/risk/resume.py:464: ResumeRefusedError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound[0.5]",
+   "kind": "failed",
+   "fingerprint": "d9bd1bea5866330c3cf1cbdfa6cec47ea8ab5b4806b0bd5326dca07587a49444",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'LEVERAGE ceiling'",
+    "E         Actual message: 'the derived bound is out of its range'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_a_leverage_ceiling_below_one_admits_no_bound[0]",
+   "kind": "failed",
+   "fingerprint": "d9bd1bea5866330c3cf1cbdfa6cec47ea8ab5b4806b0bd5326dca07587a49444",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'LEVERAGE ceiling'",
+    "E         Actual message: 'the derived bound is out of its range'"
+   ]
+  }
+ ],
+ "skips": {}
+}

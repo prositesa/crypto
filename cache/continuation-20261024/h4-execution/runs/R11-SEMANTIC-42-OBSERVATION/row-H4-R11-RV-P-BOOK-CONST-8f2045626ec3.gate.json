@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only",
+   "kind": "failed",
+   "fingerprint": "bfba40e101e4bd05ac5b13cf210a3947a0923227bc430a5c06b761a769efeffa",
+   "lines": [
+    "E           trader.risk.inputs.CollectorUnavailable: the book moved since its stamp"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,61 @@
+FF..F                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_the_bound_caps_leverage_at_the_order_free_part_of_g7[five] ________
+
+ceiling = '5', expected = 5
+
+    @pytest.mark.parametrize(
+        ("ceiling", "expected"),
+        [("5", 5), ("7.9", 7), ("50", 50), ("80", LEVERAGE_MAX), ("1", 1)],
+        ids=["five", "fraction-floored", "fifty", "above-fifty", "one"],
+    )
+    def test_the_bound_caps_leverage_at_the_order_free_part_of_g7(ceiling: str, expected: int) -> None:
+        """L_max without the order: min(the LEVERAGE ceiling, 50); L0 draws the distance line."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(view=_with_leverage(ceiling), tables=(table,)).leverage_bound(BTC)
+>       assert bound.max_leverage == expected
+E       AssertionError: assert 50 == 5
+E        +  where 50 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).max_leverage
+
+tests/unit/risk/test_paper_guard_source.py:864: AssertionError
+_ test_the_bound_caps_leverage_at_the_order_free_part_of_g7[fraction-floored] __
+
+ceiling = '7.9', expected = 7
+
+    @pytest.mark.parametrize(
+        ("ceiling", "expected"),
+        [("5", 5), ("7.9", 7), ("50", 50), ("80", LEVERAGE_MAX), ("1", 1)],
+        ids=["five", "fraction-floored", "fifty", "above-fifty", "one"],
+    )
+    def test_the_bound_caps_leverage_at_the_order_free_part_of_g7(ceiling: str, expected: int) -> None:
+        """L_max without the order: min(the LEVERAGE ceiling, 50); L0 draws the distance line."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(view=_with_leverage(ceiling), tables=(table,)).leverage_bound(BTC)
+>       assert bound.max_leverage == expected
+E       AssertionError: assert 50 == 7
+E        +  where 50 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).max_leverage
+
+tests/unit/risk/test_paper_guard_source.py:864: AssertionError
+________ test_the_bound_caps_leverage_at_the_order_free_part_of_g7[one] ________
+
+ceiling = '1', expected = 1
+
+    @pytest.mark.parametrize(
+        ("ceiling", "expected"),
+        [("5", 5), ("7.9", 7), ("50", 50), ("80", LEVERAGE_MAX), ("1", 1)],
+        ids=["five", "fraction-floored", "fifty", "above-fifty", "one"],
+    )
+    def test_the_bound_caps_leverage_at_the_order_free_part_of_g7(ceiling: str, expected: int) -> None:
+        """L_max without the order: min(the LEVERAGE ceiling, 50); L0 draws the distance line."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(view=_with_leverage(ceiling), tables=(table,)).leverage_bound(BTC)
+>       assert bound.max_leverage == expected
+E       AssertionError: assert 50 == 1
+E        +  where 50 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).max_leverage
+
+tests/unit/risk/test_paper_guard_source.py:864: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7[five]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7[fraction-floored]
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7[one]
+3 failed, 2 passed in 1.19s

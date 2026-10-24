@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_refusing_journal_still_holds_the_trip_and_counts_it",
+   "kind": "failed",
+   "fingerprint": "25b0b10293dd80107dfaddcc359576a84240f8bc2596c3595f027d6b8d587573",
+   "lines": [
+    "E           trader_domain.risk_ports.AuditWriteError: the tap spy is told to fail",
+    "E           trader.risk.memory_store.AuditTapRefused: the audit tap could not write the unit",
+    "E       RuntimeError: the journal refused the failure"
+   ]
+  }
+ ],
+ "skips": {}
+}

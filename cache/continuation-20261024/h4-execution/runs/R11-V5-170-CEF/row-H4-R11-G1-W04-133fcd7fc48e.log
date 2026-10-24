@@ -1,0 +1,70 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION] _
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7b5d27ef5be0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(645085, 645085))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+        guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+        collector pins with. The collected policy carries its answer, judged at the pin: the
+        synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+        that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        collector = _collector_of(engine)
+        bounds = dict(collector._guards.virtual_leverage or {})
+        assert list(bounds) == [book]
+        source = bounds[book]
+        assert type(source) is PaperLeverageBound
+        assert source._book is book
+        assert source._guard is runtime.guard
+        assert source._brackets is collector._venues[BINANCE].brackets
+>       assert source._clock is collector._clock
+E       assert <trader.risk.inputs.RepositoryClock object at 0x7b5d27eef890> is <trader.risk.inputs.RepositoryClock object at 0x7b5d27eef610>
+E        +  where <trader.risk.inputs.RepositoryClock object at 0x7b5d27eef890> = <trader.risk.paper_leverage.PaperLeverageBound object at 0x7b5d29fa9e80>._clock
+E        +  and   <trader.risk.inputs.RepositoryClock object at 0x7b5d27eef610> = <trader.risk.inputs.RiskCollector object at 0x7b5d29fa96a0>._clock
+
+tests/unit/ctl/test_risk_engine_wiring.py:888: AssertionError
+__ test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER] __
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7b5d281d11d0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(708661, 708661))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+        guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+        collector pins with. The collected policy carries its answer, judged at the pin: the
+        synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+        that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        collector = _collector_of(engine)
+        bounds = dict(collector._guards.virtual_leverage or {})
+        assert list(bounds) == [book]
+        source = bounds[book]
+        assert type(source) is PaperLeverageBound
+        assert source._book is book
+        assert source._guard is runtime.guard
+        assert source._brackets is collector._venues[BINANCE].brackets
+>       assert source._clock is collector._clock
+E       assert <trader.risk.inputs.RepositoryClock object at 0x7b5d2950dc70> is <trader.risk.inputs.RepositoryClock object at 0x7b5d294f22c0>
+E        +  where <trader.risk.inputs.RepositoryClock object at 0x7b5d2950dc70> = <trader.risk.paper_leverage.PaperLeverageBound object at 0x7b5d281d3390>._clock
+E        +  and   <trader.risk.inputs.RepositoryClock object at 0x7b5d294f22c0> = <trader.risk.inputs.RiskCollector object at 0x7b5d281d34d0>._clock
+
+tests/unit/ctl/test_risk_engine_wiring.py:888: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]
+2 failed in 5.26s

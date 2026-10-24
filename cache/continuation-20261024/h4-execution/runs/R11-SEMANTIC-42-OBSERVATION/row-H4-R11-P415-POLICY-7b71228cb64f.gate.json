@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs[transient]",
+   "kind": "failed",
+   "fingerprint": "45995bba433585269b2a4a4487e2df0277e05f3f930e7c52052385f191dcf559",
+   "lines": [
+    "E       ValueError: not enough values to unpack (expected 1, got 0)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs[market-loss]",
+   "kind": "failed",
+   "fingerprint": "45995bba433585269b2a4a4487e2df0277e05f3f930e7c52052385f191dcf559",
+   "lines": [
+    "E       ValueError: not enough values to unpack (expected 1, got 0)"
+   ]
+  }
+ ],
+ "skips": {}
+}

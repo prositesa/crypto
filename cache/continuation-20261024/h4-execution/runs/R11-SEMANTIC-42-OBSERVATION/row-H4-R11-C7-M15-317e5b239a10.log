@@ -1,0 +1,50 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[other] ___
+
+error = OSError('disk full')
+
+    @pytest.mark.parametrize(
+        "error", [AuditWriteError("sink down"), OSError("disk full")], ids=["audit", "other"]
+    )
+    def test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error(error: Exception) -> None:
+        case = _case()
+        calls: list[ChainedRecord] = []
+    
+        def broken(record: ChainedRecord) -> None:
+            calls.append(record)
+            if len(calls) == 2:
+                raise error
+    
+        repository = _tapped_repository(case, TapSpy(probe=broken))
+        unit = _two_record_unit(repository, case)
+        root = repository._capture_root()
+        with pytest.raises(AuditWriteError) as raised:
+>           repository.commit(unit)
+
+tests/unit/risk/test_engine_evaluate.py:1850: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/memory_store.py:1472: in invoke
+    return operation(repository, associate, current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1722: in commit
+    self._write_tap(tapped)  # an AuditWriteError aborts the swap
+    ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1744: in _write_tap
+    tap.append(record)
+tests/unit/risk/fakes.py:602: in append
+    self.probe(record)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+record = RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='1ef32445b537fc2d7edc07b09a212b9b081b4518...2a4a831ccbf4', facts_seq=1, decision_context_sha256='c5c9868ec09aa5fdd2907afd3f09b2c3fae0f607885591e27e04a2fa47bfa2fe')
+
+    def broken(record: ChainedRecord) -> None:
+        calls.append(record)
+        if len(calls) == 2:
+>           raise error
+E           OSError: disk full
+
+tests/unit/risk/test_engine_evaluate.py:1844: OSError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[other]
+1 failed in 2.70s

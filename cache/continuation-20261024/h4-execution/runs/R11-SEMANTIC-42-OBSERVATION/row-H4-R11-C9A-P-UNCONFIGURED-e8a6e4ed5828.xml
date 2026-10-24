@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.583" timestamp="2026-10-24T08:51:46.160186+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_portfolio" name="test_a_portfolio_reads_one_repository_through_its_own_exact_collector" time="0.014"><failure message="AttributeError: 'NoneType' object has no attribute 'stamp'">def test_a_portfolio_reads_one_repository_through_its_own_exact_collector() -&gt; None:
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        collector = _collector(repository, case, book_stage_a=_book_stage_a(case))
+        with pytest.raises(ValueError, match="another repository"):
+            Portfolio(_repository(case, ledger=ledger), collector)
+        with pytest.raises(TypeError, match="exact"):
+            Portfolio(cast("Any", object()), collector)
+        with pytest.raises(TypeError, match="exact"):
+            Portfolio(repository, cast("Any", object()))
+        portfolio = Portfolio(repository, collector)
+        with pytest.raises(TypeError, match="exact RiskBook and RiskScope"):
+            _metrics(portfolio, cast("Any", ("VENUE", BINANCE)))
+        with pytest.raises(TypeError, match="exact RiskBook and RiskScope"):
+            asyncio.run(portfolio.metrics(cast("Any", "PAPER"), RiskScope.aggregate()))
+        with pytest.raises(CollectorUnavailable, match="not configured"):
+&gt;           _metrics(portfolio, RiskScope.aggregate(), RiskBook.SIMULATION)
+
+tests/unit/risk/test_portfolio.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_portfolio.py:86: in _metrics
+    return asyncio.run(portfolio.metrics(book, scope))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;trader.risk.portfolio.Portfolio object at 0x71bffb351220&gt;
+book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+scope = RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None)
+
+    async def metrics(self, book: RiskBook, scope: RiskScope) -&gt; BookMetrics:
+        """The metrics of ``book`` over ``scope`` (P4 AMENDMENT 5: one venue, or AGGREGATE).
+    
+        One collection at the book's current stamp: positions, working entries, reservations
+        and the static book of a virtual account, with every row's facts and the book's own
+        statistics; the equity is ``E_size`` of the scope.
+    
+        Raises:
+            TypeError: a book or a scope that is not the exact type.
+            CollectorUnavailable: the book is not configured, it moved during the collection
+                (its stamp is read again after every read), a port answered another instrument
+                or venue, or the book's statistics are unavailable (``collect_book``).
+            BookError: CALC_FAILURE for a row whose facts are missing or stale, or a VENUE
+                scope without its fresh account; STATS_UNAVAILABLE for a coin of no stress move
+                or cluster (``book_exposures``, ``equity_for_sizing``, ``book_metrics``).
+        """
+        if type(book) is not RiskBook or type(scope) is not RiskScope:
+            raise TypeError("metrics needs an exact RiskBook and RiskScope")
+        snapshot = self._repository.read(book)
+        if False:
+            raise CollectorUnavailable("the book is not configured")
+&gt;       inputs, terms = await self._collector.collect_book(book, snapshot.stamp)
+                                                                 ^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'stamp'
+
+src/trader/risk/portfolio.py:57: AttributeError</failure></testcase></testsuite></testsuites>

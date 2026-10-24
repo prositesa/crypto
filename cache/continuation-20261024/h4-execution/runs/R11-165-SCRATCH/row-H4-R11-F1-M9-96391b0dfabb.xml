@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="9.046" timestamp="2026-10-24T08:51:59.364903+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_refuses_another_release_or_book_and_a_missing_source[release-another release]" time="1.577" /><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_refuses_another_release_or_book_and_a_missing_source[book-its own book]" time="1.592"><failure message="Failed: DID NOT RAISE ValueError">epoch = 'book', message = 'its own book'
+
+    @pytest.mark.parametrize(
+        ("epoch", "message"),
+        [
+            ("release", "another release"),
+            ("book", "its own book"),
+            ("instrument", "same-key financial sources"),
+            ("fee", "same-key financial sources"),
+            ("pool", "exactly its original paying pool"),
+        ],
+    )
+    def test_rederivation_refuses_another_release_or_book_and_a_missing_source(
+        epoch: str, message: str
+    ) -&gt; None:
+        if epoch in {"instrument", "pool"}:
+            held, _ = _produce(_fees(_case(unit="inverse")))
+            assert held.paying_pool.asset == "BTC"
+            source = _fees(_case()) if epoch == "instrument" else _coin_listed_without_its_pool()
+            later, answer = _produce(source)
+        else:
+            held_case, later_case = _held_epoch(D(100))
+            held, _ = _produce(held_case)
+            if epoch == "fee":
+                later_case = _without_btc_fee(later_case)
+            later, answer = _produce(later_case, "e" * 64 if epoch == "release" else _RELEASE)
+            if epoch == "book":
+                # No admitted fixture ENTRY exists for another book; relabel a checked value.
+                object.__setattr__(later.paying_pool, "book", RiskBook.SIMULATION)
+        assert answer.approval is not None
+&gt;       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_cash_requirement.py:631: Failed</failure></testcase><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_refuses_another_release_or_book_and_a_missing_source[instrument-same-key financial sources]" time="1.516" /><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_refuses_another_release_or_book_and_a_missing_source[fee-same-key financial sources]" time="1.990" /><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_refuses_another_release_or_book_and_a_missing_source[pool-exactly its original paying pool]" time="1.900" /></testsuite></testsuites>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="5.171" timestamp="2026-10-24T08:52:03.646753+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]" time="0.807"><failure message="assert &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef890&gt; is &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef610&gt;&#10; +  where &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef890&gt; = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x7b5d29fa9e80&gt;._clock&#10; +  and   &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef610&gt; = &lt;trader.risk.inputs.RiskCollector object at 0x7b5d29fa96a0&gt;._clock">book_runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7b5d27ef5be0&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(645085, 645085))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+        guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+        collector pins with. The collected policy carries its answer, judged at the pin: the
+        synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+        that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        collector = _collector_of(engine)
+        bounds = dict(collector._guards.virtual_leverage or {})
+        assert list(bounds) == [book]
+        source = bounds[book]
+        assert type(source) is PaperLeverageBound
+        assert source._book is book
+        assert source._guard is runtime.guard
+        assert source._brackets is collector._venues[BINANCE].brackets
+&gt;       assert source._clock is collector._clock
+E       assert &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef890&gt; is &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef610&gt;
+E        +  where &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef890&gt; = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x7b5d29fa9e80&gt;._clock
+E        +  and   &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d27eef610&gt; = &lt;trader.risk.inputs.RiskCollector object at 0x7b5d29fa96a0&gt;._clock
+
+tests/unit/ctl/test_risk_engine_wiring.py:888: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]" time="0.758"><failure message="assert &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d2950dc70&gt; is &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d294f22c0&gt;&#10; +  where &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d2950dc70&gt; = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x7b5d281d3390&gt;._clock&#10; +  and   &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d294f22c0&gt; = &lt;trader.risk.inputs.RiskCollector object at 0x7b5d281d34d0&gt;._clock">book_runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7b5d281d11d0&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(708661, 708661))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+        guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+        collector pins with. The collected policy carries its answer, judged at the pin: the
+        synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+        that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        collector = _collector_of(engine)
+        bounds = dict(collector._guards.virtual_leverage or {})
+        assert list(bounds) == [book]
+        source = bounds[book]
+        assert type(source) is PaperLeverageBound
+        assert source._book is book
+        assert source._guard is runtime.guard
+        assert source._brackets is collector._venues[BINANCE].brackets
+&gt;       assert source._clock is collector._clock
+E       assert &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d2950dc70&gt; is &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d294f22c0&gt;
+E        +  where &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d2950dc70&gt; = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x7b5d281d3390&gt;._clock
+E        +  and   &lt;trader.risk.inputs.RepositoryClock object at 0x7b5d294f22c0&gt; = &lt;trader.risk.inputs.RiskCollector object at 0x7b5d281d34d0&gt;._clock
+
+tests/unit/ctl/test_risk_engine_wiring.py:888: AssertionError</failure></testcase></testsuite></testsuites>

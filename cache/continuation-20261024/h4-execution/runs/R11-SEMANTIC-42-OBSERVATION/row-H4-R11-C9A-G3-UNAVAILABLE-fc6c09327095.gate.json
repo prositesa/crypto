@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics[unavailable]",
+   "kind": "failed",
+   "fingerprint": "9b145d3f236fd361c5c04564dcf6b98b19c8e16dd9f927b13e4ad70ab063faac",
+   "lines": [
+    "E           trader.risk.inputs.NativeStageAUnavailable: the fixture producer is unavailable"
+   ]
+  }
+ ],
+ "skips": {}
+}

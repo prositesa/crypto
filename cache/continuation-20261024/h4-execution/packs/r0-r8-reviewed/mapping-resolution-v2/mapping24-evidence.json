@@ -1,0 +1,1282 @@
+{
+  "rows": [
+    {
+      "id": "R0.M5",
+      "origin": {
+        "task": "R0",
+        "id": "M5",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 6
+      },
+      "original_full_row": {
+        "id": "M5",
+        "edit": "add a SCOPE-TRADE row to PHASE_4_GRANTS (plan R0)",
+        "path": "tests/architecture/rules/scope.py",
+        "old": "PHASE_4_GRANTS: tuple[Grant, ...] = ()\n",
+        "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/risk/__init__.py\", \"SCOPE-TRADE\", \"defines place_order\",\n        \"ARCHITECTURE AR-P-04\", \"mutation\",\n    ),\n)\n",
+        "tests": [
+          "tests/architecture/test_tripwires.py"
+        ]
+      },
+      "mapping_kind": "AMENDMENT_AWARE_MAPPING",
+      "same_obligation_rationale": "R11 completed the two permitted SCOPE-LATER grants. Append the forbidden trade grant without removing either approved grant; the original no-trade-grant obligation still applies.",
+      "independent_causal_review": "The two allowed SCOPE-LATER grants remain byte-current. Adding the original forbidden trade grant violates literal rows/count/rule assertions; Grant is already imported and validly constructed. No replacement of the native table by the old empty table.",
+      "current_candidate": {
+        "path": "tests/architecture/rules/scope.py",
+        "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": null,
+          "old": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n",
+          "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/risk/__init__.py\", \"SCOPE-TRADE\", \"defines place_order\",\n        \"ARCHITECTURE AR-P-04\", \"mutation\",\n    ),\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "3c97b291225fe1c8762d0d2cb62e632eb580d76e52d6a9ff50b76f05a71ab8e2",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+          "function_ref": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+          "function_ref": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R0.M14",
+      "origin": {
+        "task": "R0",
+        "id": "M14",
+        "catalogue": ".cache/p4-impl/R0/mutations.json",
+        "sha256": "9cb7401ffe2979b57ce57e6837d1fb39a8ca9fb9de42e96c9cfd23e908fbdebc",
+        "row_index": 15
+      },
+      "original_full_row": {
+        "id": "M14",
+        "edit": "a Phase 2 SCOPE-NET row reused in PHASE_4_GRANTS (own; identity check blind)",
+        "path": "tests/architecture/rules/scope.py",
+        "old": "PHASE_4_GRANTS: tuple[Grant, ...] = ()\n",
+        "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (PHASE_2_GRANTS[0],)\n",
+        "tests": [
+          "tests/architecture/test_tripwires.py"
+        ]
+      },
+      "mapping_kind": "AMENDMENT_AWARE_MAPPING",
+      "same_obligation_rationale": "Retain the native two-grant table and append the Phase2 network grant; the no-restricted-grant identity fence remains the original oracle.",
+      "independent_causal_review": "Appending existing PHASE_2_GRANTS[0] retains native permitted rows. Phase2 identity exclusion cannot hide the extra physical grant because literal len(PHASE_4_GRANTS)==2 still fails; original no-restricted-grant obligation is retained.",
+      "current_candidate": {
+        "path": "tests/architecture/rules/scope.py",
+        "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": null,
+          "old": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n",
+          "new": "PHASE_4_GRANTS: tuple[Grant, ...] = (\n    PHASE_2_GRANTS[0],\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "a6aec71306a5a3024fbc5c1c5765dd19e1a386099ef95cc8e0a22143d174c553",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [
+          "PHASE_2_GRANTS"
+        ],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+          "function_ref": "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+          "function_ref": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R1.R1-M3",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 6
+      },
+      "original_full_row": {
+        "id": "R1-M3",
+        "edit": "one consistency rule removed: rule 10 (depth snapshot age <= verdict age) (plan R1)",
+        "path": "src/trader/config/consistency.py",
+        "old": "    LimitOrdering(\n        10, keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name, keys.EXEC_RISK_MAX_VERDICT_AGE_MS.name\n    ),\n",
+        "new": "",
+        "tests": [
+          "tests/unit/config/test_risk_keys.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Rule10 now has a named constant plus its own evaluation call. Remove that call rather than deleting a declaration and causing NameError.",
+      "independent_causal_review": "Delete only the actual invocation of VERDICT_AGE_ORDERING in _hard_limits. The named K6 ORDERINGS is a literal test-side table including rule10, not copied from the mutated producer; contradictory depth/verdict ages yield [] instead of one contradiction.",
+      "current_candidate": {
+        "path": "src/trader/config/consistency.py",
+        "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "_hard_limits",
+          "old": "        *ordering_contradictions(values, (VERDICT_AGE_ORDERING,)),\n",
+          "new": "",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "4c24a191394fb6663f325ee9ca7106adae484a6bf6755ea2865688ae9a93fa21",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key",
+          "function_ref": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R1.R1-M3b",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3b",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 7
+      },
+      "original_full_row": {
+        "id": "R1-M3b",
+        "edit": "rule 8 (gross <= leverage x margin) removed (own)",
+        "path": "src/trader/config/consistency.py",
+        "old": "    issues += _margin_rule(values)\n",
+        "new": "",
+        "tests": [
+          "tests/unit/config/test_risk_keys.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The margin product rule moved to the shared L0 definition; returning existing ordering findings unconditionally drops only rule8.",
+      "independent_causal_review": "Only gross<=leverage*margin refusal is bypassed; found ordering findings remain. Independent K6 literal3.000000001 vs5*.60 requires one contradiction and also pins equality3.0 as allowed.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_limits.py",
+        "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "limit_contradictions",
+          "old": "    if gross is None or leverage is None or margin is None or gross <= leverage * margin:\n",
+          "new": "    if True:\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "439f36da2d2a2494b13c7aeffa25ae8a3d1837a3fa442ef3f879143a2287c05a",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+          "function_ref": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R1.R1-M3c",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3c",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 8
+      },
+      "original_full_row": {
+        "id": "R1-M3c",
+        "edit": "the orderings refuse equality (> becomes >=) (own)",
+        "path": "src/trader/config/consistency.py",
+        "old": "if smaller is not None and larger is not None and smaller > larger:",
+        "new": "if smaller is not None and larger is not None and smaller >= larger:",
+        "tests": [
+          "tests/unit/config/test_risk_keys.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The exact shared ordering comparison moved from configuration to L0. Equality is still admissible.",
+      "independent_causal_review": "Source mapping is valid, but original K3 selectors are SEMANTIC OBSERVATION ONLY: refused SYSTEM/AI rows skip consistency while they have actor issues, then accepted HUMAN/current SYSTEM rows run consistency on equal defaults and raise ConfigError before acceptance assertions. No strict assertion kill forecast.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_limits.py",
+        "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "ordering_contradictions",
+          "old": "if smaller is not None and larger is not None and smaller > larger:",
+          "new": "if smaller is not None and larger is not None and smaller >= larger:",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "022a93f2d2d064ccdd34657098dff32555ca382d70294c4d1d3b106cfc7f5574",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "function_ref": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4",
+          "function_ref": "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "BLOCKED",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R1.R1-M3d",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M3d",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 9
+      },
+      "original_full_row": {
+        "id": "R1-M3d",
+        "edit": "one family ordering of rule 4 dropped (only the first four families) (own)",
+        "path": "src/trader/config/consistency.py",
+        "old": "    *(LimitOrdering(4, _PER_TRADE, key.name) for key in keys.FAMILY_MAX_RISK_KEYS),\n",
+        "new": "    *(LimitOrdering(4, _PER_TRADE, key.name) for key in keys.FAMILY_MAX_RISK_KEYS[:4]),\n",
+        "tests": [
+          "tests/unit/config/test_risk_keys.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Family rule4 is now declared once in L0 using family_key; restrict the same iteration to the first four families.",
+      "independent_causal_review": "Restrict rule4 to four producer families only. Test-side ORDERINGS independently iterates literal FAMILIES of five entries, so coin_m_delivery remains collected and its contradictory PER_TRADE case has a real issues assertion. Native domain not reduced and no test-table rewrite.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_limits.py",
+        "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": null,
+          "old": "    *(LimitOrdering(4, _PER_TRADE, family_key(f, \"max_risk_fraction\")) for f in LIMIT_FAMILIES),\n",
+          "new": "    *(LimitOrdering(4, _PER_TRADE, family_key(f, \"max_risk_fraction\")) for f in LIMIT_FAMILIES[:4]),\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "c85243413931d0dbdd48ffbbbb3e5164b10ce5f7d56421405fa0f9d4b70ca8d1",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key",
+          "function_ref": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R1.R1-M4",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M4",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 10
+      },
+      "original_full_row": {
+        "id": "R1-M4",
+        "edit": "a SYSTEM row of a hard limit accepted (plan R1)",
+        "path": "src/trader/config/settings.py",
+        "old": "elif key.name.startswith(HUMAN_ONLY_PREFIXES) and row.actor.kind is not ActorKind.HUMAN:",
+        "new": "elif key.name.startswith(HUMAN_ONLY_PREFIXES) and row.actor.kind is ActorKind.AI:",
+        "tests": [
+          "tests/unit/config/test_risk_keys.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Namespace metadata replaced the duplicated HUMAN_ONLY_PREFIXES guard. AI already fails the preceding branch, so accepting SYSTEM is the identical fault.",
+      "independent_causal_review": "AI remains refused by preceding native branch. SYSTEM now bypasses the human-only branch, so the existing refused() pytest.raises(ConfigError) on an otherwise valid row becomes DID NOT RAISE. Registry remains valid.",
+      "current_candidate": {
+        "path": "src/trader/config/settings.py",
+        "base_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "_check_row",
+          "old": "elif rule is not None and rule.human_rows_only and row.actor.kind is not ActorKind.HUMAN:",
+          "new": "elif rule is not None and rule.human_rows_only and row.actor.kind is ActorKind.AI:",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "6dd3c0df0603f45f9a43d894fe4fdf368d75f53a6c93cc2375081bb97fd10211",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "function_ref": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R1.R1-M4b",
+      "origin": {
+        "task": "R1",
+        "id": "R1-M4b",
+        "catalogue": ".cache/p4-impl/R1/mutations.json",
+        "sha256": "49fe3e0f1cb2b68193eaa4dc98bd87fe1f44b75ae5ed9fdc960d214dfaeb90eb",
+        "row_index": 11
+      },
+      "original_full_row": {
+        "id": "R1-M4b",
+        "edit": "the HUMAN-only prefix misspelt (own)",
+        "path": "src/trader/config/settings.py",
+        "old": "HUMAN_ONLY_PREFIXES: Final[tuple[str, ...]] = (\"risk.limits.\",)",
+        "new": "HUMAN_ONLY_PREFIXES: Final[tuple[str, ...]] = (\"risk.limit.\",)",
+        "tests": [
+          "tests/unit/config/test_risk_keys.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "A misspelled HUMAN-only prefix formerly bypassed only the special actor rule. Native metadata now holds that rule on the risk.limits namespace. Disable its flag while keeping the namespace spelled correctly, so this remains an actor assertion rather than a registry/import fault.",
+      "independent_causal_review": "Changing only actual risk.limits NamespaceRule.human_rows_only to False preserves class H/NEVER and the correctly spelled registered namespace. It has the same SYSTEM-only DID NOT RAISE obligation, not class/registry startup failure.",
+      "current_candidate": {
+        "path": "src/trader/config/registry.py",
+        "base_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": null,
+          "old": "    NamespaceRule(\n        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n        note=\"user-owned hard limits: M\u00a710, M\u00a725, M\u00a738; RULES-PRECEDENCE resolved 2\",\n        human_rows_only=True,\n    ),",
+          "new": "    NamespaceRule(\n        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n        note=\"user-owned hard limits: M\u00a710, M\u00a725, M\u00a738; RULES-PRECEDENCE resolved 2\",\n        human_rows_only=False,\n    ),",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "b270ef79addf5555560b831dc4a1331222a304f86d22d050e3d4e383f7ad6880",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "function_ref": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R2.R2-M4",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M4",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 4
+      },
+      "original_full_row": {
+        "id": "R2-M4",
+        "edit": "the hash computed over unsorted keys: canonical_json sort_keys=False (plan R2)",
+        "path": "src/trader_domain/risk_records.py",
+        "old": "        plain(value), sort_keys=True, separators=(\",\", \":\"), ensure_ascii=True, allow_nan=False\n",
+        "new": "        plain(value), sort_keys=False, separators=(\",\", \":\"), ensure_ascii=True, allow_nan=False\n",
+        "tests": [
+          "tests/unit/risk/test_records.py",
+          "tests/unit/risk/test_limit_set.py"
+        ]
+      },
+      "mapping_kind": "SHARED_KERNEL_TWO_DISTINCT_CALLER_ORACLES",
+      "same_obligation_rationale": "Both risk record encoding and trade_intent_id now delegate to the one canonical encoder. Disabling sorting in canonical_bytes is the same original operation; each row retains its distinct record-text or golden-intent-id primary oracle. The two rows share one current kernel mutation and are not two new H4-own designs.",
+      "independent_causal_review": "Both native risk_records and risk_intent use canonical_bytes. Only sort_keys changes; _plain still supports the existing native values. Literal canonical-text and SHA assertions consume the real record encoder. Same complete payload as M4b; one physical trial with union oracles and no second unique credit.",
+      "current_candidate": {
+        "path": "src/trader_domain/canonical_json.py",
+        "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "canonical_bytes",
+          "old": "        sort_keys=True,\n",
+          "new": "        sort_keys=False,\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "51bd4d74fc642518df067bbcb091998040dd7fd59893969207f9bd7b748eff34",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+          "function_ref": "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text",
+          "function_ref": "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R2.R2-M4b",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M4b",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 5
+      },
+      "original_full_row": {
+        "id": "R2-M4b",
+        "edit": "the intent id over unsorted keys: trade_intent_id sort_keys=False (plan R2)",
+        "path": "src/trader_domain/risk_intent.py",
+        "old": "    text = json.dumps(fields, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=True)\n",
+        "new": "    text = json.dumps(fields, sort_keys=False, separators=(\",\", \":\"), ensure_ascii=True)\n",
+        "tests": [
+          "tests/unit/risk/test_intent_schema.py"
+        ]
+      },
+      "mapping_kind": "SHARED_KERNEL_TWO_DISTINCT_CALLER_ORACLES",
+      "same_obligation_rationale": "Both risk record encoding and trade_intent_id now delegate to the one canonical encoder. Disabling sorting in canonical_bytes is the same original operation; each row retains its distinct record-text or golden-intent-id primary oracle. The two rows share one current kernel mutation and are not two new H4-own designs.",
+      "independent_causal_review": "Same exact current canonical_bytes payload as M4. Existing literal golden intent ID covers its separate caller; preserve that oracle in the union rather than claiming two distinct current mutants. No second encoder is reintroduced.",
+      "current_candidate": {
+        "path": "src/trader_domain/canonical_json.py",
+        "base_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "canonical_bytes",
+          "old": "        sort_keys=True,\n",
+          "new": "        sort_keys=False,\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "51bd4d74fc642518df067bbcb091998040dd7fd59893969207f9bd7b748eff34",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+          "function_ref": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id",
+          "function_ref": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R2.R2-M8",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M8",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 9
+      },
+      "original_full_row": {
+        "id": "R2-M8",
+        "edit": "ApprovedOrderIntent.verify skips the hash comparison (own)",
+        "path": "src/trader_domain/risk_verdict.py",
+        "old": "        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():\n",
+        "new": "        if self.approval_hash == UNSEALED:\n",
+        "tests": [
+          "tests/unit/risk/test_records.py"
+        ]
+      },
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "A later protection approval added a second identical hash check. Scope this original row to ApprovedOrderIntent.verify; do not mutate the protection class.",
+      "independent_causal_review": "Qualified ApprovedOrderIntent.verify removes only comparison to computed_hash while still refusing UNSEALED. Protection approval hash check remains untouched. Wrong sealed hash/after-seal mutation must raise native integrity refusal; accepting it gives genuine DID NOT RAISE.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_verdict.py",
+        "base_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "ApprovedOrderIntent.verify",
+          "old": "        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():\n",
+          "new": "        if self.approval_hash == UNSEALED:\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "8a2cc6fb586ff1059f123aacaf22e322c80c63d15163414503226af0f38cdd74",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+          "function_ref": "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused",
+          "function_ref": "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R2.R2-M11",
+      "origin": {
+        "task": "R2",
+        "id": "R2-M11",
+        "catalogue": ".cache/p4-impl/R2/mutations.json",
+        "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+        "row_index": 12
+      },
+      "original_full_row": {
+        "id": "R2-M11",
+        "edit": "the status hashed with the limit numbers (own)",
+        "path": "src/trader_domain/risk_limits.py",
+        "old": "        return content_hash({\"v\": LIMIT_SET_VERSION, \"limits\": self.to_values()})\n",
+        "new": "        return content_hash({\"v\": LIMIT_SET_VERSION, \"status\": self.status, \"limits\": self.to_values()})\n",
+        "tests": [
+          "tests/unit/risk/test_limit_set.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The property now delegates to limit_values_hash and no longer imports content_hash. Include status in its already-canonicalized payload without adding a foreign import; both original fixed-number hash and status-independence assertions detect the same forbidden status coupling.",
+      "independent_causal_review": "limit_values_hash is actually imported from risk_records; it hashes the supplied version/limits mapping and accepts status StrEnum as canonical text. Add status to this current call only. Independent fixed-number hash and LIVE_CONFIRMED-vs-default equality assertions fail; no foreign/missing hash symbol.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_limits.py",
+        "base_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "RiskLimitSet.content_hash",
+          "old": "        return limit_values_hash(LIMIT_SET_VERSION, self.to_values())\n",
+          "new": "        return limit_values_hash(LIMIT_SET_VERSION, {**self.to_values(), \"status\": self.status})\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "80040c29be1049a687458eb95506203016a1fb38a6b279b557e7ea3394564693",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+          "function_ref": "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status",
+          "function_ref": "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R3.R3-M10",
+      "origin": {
+        "task": "R3",
+        "id": "R3-M10",
+        "catalogue": ".cache/p4-impl/R3/mutations.json",
+        "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+        "row_index": 11
+      },
+      "original_full_row": {
+        "id": "R3-M10",
+        "edit": "a COIN-M depth notional taken as price x contracts (own)",
+        "path": "src/trader_domain/risk_inputs.py",
+        "old": "            if contract_size is not None\n",
+        "new": "            if contract_size is None\n",
+        "tests": [
+          "tests/unit/risk/test_inputs.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The inverse branch moved into _level_notional. Replace contract size with price only inside that branch, leaving linear None handling intact. This implements price*contracts on COIN-M with a real numeric oracle rather than an incidental None TypeError.",
+      "independent_causal_review": "Mutate only the non-None inverse contract-size branch of _level_notional, keeping real captured COIN-M contract quantity*price instead of *face. Captured-band test has a separate Fraction notional oracle; linear None paths are untouched and cannot create incidental None arithmetic errors.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_inputs.py",
+        "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "_level_notional",
+          "old": "        return _ARITHMETIC.multiply(quantity, contract_size)\n",
+          "new": "        return _ARITHMETIC.multiply(quantity, price)\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "c83ef934b855f0f4c127e93a7476878b429dce73773af123476c02182349ab49",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+          "function_ref": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band",
+          "function_ref": "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R3.R3-M15",
+      "origin": {
+        "task": "R3",
+        "id": "R3-M15",
+        "catalogue": ".cache/p4-impl/R3/mutations.json",
+        "sha256": "f3d3e8cc372e252b10e758e0a2deb2a6acadfebfd0d1e25c3b79061650cefac4",
+        "row_index": 16
+      },
+      "original_full_row": {
+        "id": "R3-M15",
+        "edit": "a contract size accepted on a USD-M spec (own)",
+        "path": "src/trader_domain/risk_inputs.py",
+        "old": "        if coin_m != (self.contract_size is not None):\n",
+        "new": "        if coin_m and self.contract_size is None:\n",
+        "tests": [
+          "tests/unit/risk/test_inputs.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "Segment rules now validate contract size/value/minimum-notional together. Skip only the prohibition on unrequired contract size; retain all required-size and other-field checks.",
+      "independent_causal_review": "Skip only forbidden extra contract size on a segment whose native rule does not require it. Literal SPEC_BREAKS['a contract size on USD-M'] is otherwise a valid native make_spec input, so its pytest.raises(ValidationError) becomes DID NOT RAISE. Required inverse size and other fields remain checked.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_inputs.py",
+        "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "InstrumentRiskSpec._segment_problems",
+          "old": "            elif not required and value is not None:\n",
+          "new": "            elif not required and value is not None and name != \"contract size\":\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "8fcaf7e059a2aa0a13fdf840ea67539693dae3b4716e90684b4bd29d61e178df",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value",
+          "function_ref": "tests/unit/risk/test_inputs.py::test_a_spec_refuses_a_contradiction_or_a_bad_value",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R4.R4-O7",
+      "origin": {
+        "task": "R4",
+        "id": "R4-O7",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 23
+      },
+      "original_full_row": {
+        "id": "R4-O7",
+        "edit": "own: an entry fee rebate lowers the loss per unit",
+        "path": "src/trader_domain/risk_money.py",
+        "old": "        + max(_ZERO, Fraction(costs.entry_fee_rate)) * entry\n",
+        "new": "        + Fraction(costs.entry_fee_rate) * entry\n",
+        "tests": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "tests/unit/risk/test_risk_math_properties.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The loss formula extracted a carry variable, but entry-fee rebates must still be clamped to zero before use.",
+      "independent_causal_review": "Keep exact current loss expression and change only rebate entry-fee max(0,rate). A valid long100/stop95 with negative entry fee is compared to zero-fee literal5.0475, so this is a real loss equality failure.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_money.py",
+        "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "loss_per_unit",
+          "old": "    entry_fee = max(_ZERO, Fraction(costs.entry_fee_rate))\n",
+          "new": "    entry_fee = Fraction(costs.entry_fee_rate)\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "505c5b17b2727d9f6d59a0df91c8b71e8c614069ebd62874f349810f8e2a898c",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_a_fee_rebate_never_lowers_the_loss",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R4.R4-O9",
+      "origin": {
+        "task": "R4",
+        "id": "R4-O9",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 25
+      },
+      "original_full_row": {
+        "id": "R4-O9",
+        "edit": "own: inverse loss per contract rounded down",
+        "path": "src/trader_domain/risk_money.py",
+        "old": "    return _up(cs * loss / entry)\n",
+        "new": "    return _snap(cs * loss / entry, MONEY_QUANTUM, ROUND_FLOOR)\n",
+        "tests": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "tests/unit/risk/test_risk_math_properties.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "H2 moved the inverse per-contract expression to the exact adverse formula. Keep that repaired expression and mutate only its upward quantization into floor.",
+      "independent_causal_review": "Current _snap(value:Fraction,quantum:Decimal,rounding:str) exists, MONEY_QUANTUM is defined as COIN_VALUE_QUANTUM, and ROUND_FLOOR is imported. Keep repaired exact inverse adverse expression and floor only its final grid cut. Native per-contract literal1.81818182 becomes1.81818181; no undefined helper/import or obsolete formula.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_money.py",
+        "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "loss_per_unit",
+          "old": "    return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))\n",
+          "new": "    return _snap(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee), MONEY_QUANTUM, ROUND_FLOOR)\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "2381def15df087a86ff6752acb8f92841000738dbe664391b838c06c96a2d3ed",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R4.R4-A4",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A4",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 37
+      },
+      "original_full_row": {
+        "id": "R4-A4",
+        "edit": "A5 OKX taker fee not added to the maintenance rate",
+        "path": "src/trader_domain/venue_liquidation.py",
+        "old": "    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)\n",
+        "new": "    return collateral, Fraction(tier.maint_margin_ratio)\n",
+        "tests": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "tests/unit/risk/test_risk_math_properties.py"
+        ]
+      },
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "Drop OKX taker fee from its maintenance rate. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "independent_causal_review": "Scope only okx_isolated_line fee addition. The native Kraken line remains byte-current. Existing OKX rate-equivalence and literal safe-tick/Fraction residual tests require taker fee as maintenance, not a donated verdict.",
+      "current_candidate": {
+        "path": "src/trader_domain/venue_liquidation.py",
+        "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "okx_isolated_line",
+          "old": "    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)\n",
+          "new": "    return collateral, Fraction(tier.maint_margin_ratio)\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "1e68614b0a6a0c39e960723226b0916413169a787b5ea027d3f649cada1c7961",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R4.R4-A5",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A5",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 38
+      },
+      "original_full_row": {
+        "id": "R4-A5",
+        "edit": "A5 OKX tier with a maintenance deduction accepted",
+        "path": "src/trader_domain/venue_liquidation.py",
+        "old": "    if tier.cum != 0:\n        return None\n",
+        "new": "    if False:\n        return None\n",
+        "tests": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "tests/unit/risk/test_risk_math_properties.py"
+        ]
+      },
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "Accept an unsupported OKX maintenance deduction. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "independent_causal_review": "Scope only OKX cum!=0 refusal; accept that otherwise-valid tier by ifFalse. The native no-OKX-line literal test observes an actual result/status mismatch. Do not mutate identical Kraken restriction.",
+      "current_candidate": {
+        "path": "src/trader_domain/venue_liquidation.py",
+        "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "okx_isolated_line",
+          "old": "    if tier.cum != 0:\n        return None\n",
+          "new": "    if False:\n        return None\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "802df41873d13417df3afd980d647c94fbfbac0fab05f4d0dfbe829c75494200",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R4.R4-A6",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A6",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 39
+      },
+      "original_full_row": {
+        "id": "R4-A6",
+        "edit": "A5 OKX extra margin dropped",
+        "path": "src/trader_domain/venue_liquidation.py",
+        "old": "    collateral = margin + Fraction(terms.extra_margin)\n",
+        "new": "    collateral = margin\n",
+        "tests": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "tests/unit/risk/test_risk_math_properties.py"
+        ]
+      },
+      "mapping_kind": "EXACT_ORIGINAL_SCOPED",
+      "same_obligation_rationale": "Drop OKX extra collateral. Kraken now has a similar but separate native line; scope only okx_isolated_line, preserving the original row target.",
+      "independent_causal_review": "Scope only OKX extra-margin term. Native Bybit/Kraken expressions remain. Existing safe-tick formula examples with nonzero extra and P5 separate venue Fraction formula oracle consume actual liquidation_price output.",
+      "current_candidate": {
+        "path": "src/trader_domain/venue_liquidation.py",
+        "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "okx_isolated_line",
+          "old": "    collateral = margin + Fraction(terms.extra_margin)\n",
+          "new": "    collateral = margin\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "401551a35c9e2917f8714661b66581aba8af4c4700ba63faa0fa3323a9307cbe",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+          "function_ref": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R4.R4-A16",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A16",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 49
+      },
+      "original_full_row": {
+        "id": "R4-A16",
+        "edit": "A5 cost to open of a venue row computed with the USD-M row",
+        "path": "src/trader_domain/risk_money.py",
+        "old": "    if margin_model in VENUE_ROWS:\n        raise ValueError(\n",
+        "new": "    if False:\n        raise ValueError(\n",
+        "tests": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "tests/unit/risk/test_risk_math_properties.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "H2 extracted the exact pre-rounding cost kernel (now named opening_cost in the combined native API). Disable venue-row refusal in opening_cost, through which native cost_to_open delegates; never replace the current numeric formula.",
+      "independent_causal_review": "opening_cost contains the current venue-row refusal and cost_to_open delegates through it. Disabling that branch lets the otherwise-valid BYBIT/KRAKEN selected inputs reach numerical fallback and lose the expected no-cost-row ValueError. The selected OKX row omits contract_value: it instead reaches the native needs-contract-value ValueError, whose message mismatches the existing raises match and therefore gives an actual assertion, not an uncaught import/setup error. This does not invent any venue cost support. Native numerical bodies and exact one-rounding kernel remain current.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_money.py",
+        "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "opening_cost",
+          "old": "    if margin_model in VENUE_ROWS:\n",
+          "new": "    if False:\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "9098bd341a11ee7555de262cb58b34f0d86ded8bab2ffef9a1fd28650efe5050",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_gives_no_cost_row_for_the_venue_rows_so_they_are_refused",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R4.R4-A18",
+      "origin": {
+        "task": "R4",
+        "id": "R4-A18",
+        "catalogue": ".cache/p4-impl/R4/mutations.json",
+        "sha256": "40dee7afc967fd6d2dc7ce6e85aac73bac938e2848cbd3d225762f905bd72798",
+        "row_index": 51
+      },
+      "original_full_row": {
+        "id": "R4-A18",
+        "edit": "A5 the Bybit and OKX lines swapped",
+        "path": "src/trader_domain/risk_money.py",
+        "old": "    if model is MarginModel.OKX_SWAP:\n        return okx_isolated_line(",
+        "new": "    if model is not MarginModel.OKX_SWAP:\n        return okx_isolated_line(",
+        "tests": [
+          "tests/unit/risk/test_risk_math_golden.py",
+          "tests/unit/risk/test_risk_math_properties.py"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The old Bybit/OKX conditional dispatch became a native frozen _LINES mapping. Swap only those two function values; preserve the Kraken line and all held native numeric bodies.",
+      "independent_causal_review": "Native frozen _LINES mapping contains real Bybit and OKX functions plus independent Kraken. Swap only the two original dispatch values. Existing documented safe-tick, residual and no-extra Bybit-vs-USD-M oracles inspect actual venue rows; no helper transplantation.",
+      "current_candidate": {
+        "path": "src/trader_domain/venue_liquidation.py",
+        "base_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": null,
+          "old": "        MarginModel.BYBIT_LINEAR: bybit_isolated_line,\n        MarginModel.OKX_SWAP: okx_isolated_line,\n",
+          "new": "        MarginModel.BYBIT_LINEAR: okx_isolated_line,\n        MarginModel.OKX_SWAP: bybit_isolated_line,\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "7cd36d2f248e3727e298a0ebf1bac57f819099a6c9542f6d30bc31171338ce72",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers",
+          "function_ref": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R5.A2",
+      "origin": {
+        "task": "R5",
+        "id": "A2",
+        "catalogue": ".cache/p4-impl/R5/mutations.json",
+        "sha256": "e470ef5e19a15f46f316ebdd52f49f98feb4fe095d61e2214e1119c2130a9518",
+        "row_index": 13
+      },
+      "original_full_row": {
+        "id": "A2",
+        "edit": "bisection returns the infeasible end",
+        "path": "src/trader_domain/risk_stats.py",
+        "old": "return _EXACT.multiply(Decimal(math.floor(low / step)), candidate.step)",
+        "new": "return _EXACT.multiply(Decimal(math.floor(high / step)), candidate.step)",
+        "tests": [
+          "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+          "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The bisection output now names its step count and checks the next step for maximality. Select the infeasible high end instead of the feasible low end, preserving the native maximality check.",
+      "independent_causal_review": "The actual max_add_under_cvar still floors feasible low then tries next feasible step. Floor high instead. Explicit independent one-coin budget6999999.99999999 has infeasible high7 and requires6; later next-step check cannot correct a starting infeasible7. No invalid candidate or missing symbol.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_stats.py",
+        "base_sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": null,
+          "old": "    steps = math.floor(low / step)\n",
+          "new": "    steps = math.floor(high / step)\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "03bcc19e8c9b5e8b315345f302794957091fd4211ceda254a2844ee78a593f5d",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+          "function_ref": "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+          "future_native_collection_and_kill_required": true
+        },
+        {
+          "selector": "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step",
+          "function_ref": "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R6.R6-O2",
+      "origin": {
+        "task": "R6",
+        "id": "R6-O2",
+        "catalogue": ".cache/p4-impl/R6/mutations.json",
+        "sha256": "292e4ca1bc2130ced9415b6cbe0cab54b21c333bd9402c73dabc4b1a08791caf",
+        "row_index": 8
+      },
+      "original_full_row": {
+        "id": "R6-O2",
+        "edit": "RK-55 side flipped",
+        "path": "src/trader_domain/risk_sizing.py",
+        "old": "    return sign * (mark - entry) < 0\n",
+        "new": "    return sign * (mark - entry) > 0\n",
+        "tests": [
+          "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "The original weighted-entry variable is now combined and RK55 gained two additional independent adverse checks. Flip only the original combined-entry sign; preserve the two later safeguards. Existing healthy-side assertions remain a decisive oracle.",
+      "independent_causal_review": "Only the original combined-entry adverse sign flips. Current held-entry and add-entry adverse safeguards remain. In the existing healthy long96 with held90/add100, both later predicates are false but flipped combined predicate is true, so literal not(...) fails. Later safeguards must not be deleted to force a kill.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_sizing.py",
+        "base_sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "add_on_loss_side",
+          "old": "    return sign * (mark - combined) < 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0\n",
+          "new": "    return sign * (mark - combined) > 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "c06a01e7e8dc46f0dfe4dee66ae6d52c9e1995362a5199230bc84cc1fb5f3ef8",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down",
+          "function_ref": "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    },
+    {
+      "id": "R7.R7-O2",
+      "origin": {
+        "task": "R7",
+        "id": "R7-O2",
+        "catalogue": ".cache/p4-impl/R7/mutations.json",
+        "sha256": "c60820ffad68b7f407c57381435f69394f6454eb56b2ccc4e40fb99de405b6d3",
+        "row_index": 8
+      },
+      "original_full_row": {
+        "id": "R7-O2",
+        "edit": "a missing pool treated as plenty of margin",
+        "path": "src/trader_domain/risk_book.py",
+        "old": "            _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available),\n",
+        "new": "            Fraction(10**9) if candidate.pool_available is None else Fraction(candidate.pool_available),\n",
+        "tests": [
+          "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+        ]
+      },
+      "mapping_kind": "REFACTORED_SAME_OBLIGATION",
+      "same_obligation_rationale": "H2 exact native whole-order pool inversion extracted _pool_room. Change only missing-pool zero to fictitious availability; preserve PoolCost one-rounding and native step bisection.",
+      "independent_causal_review": "Missing USDC pool remains None; only available None->0 native _pool_room conversion becomes fictitious1e9. Current PoolCost exact whole-order/use/bisection stays intact. Actual native cap max_quantity must be0; no synthetic pool/account or old cap implementation is transplanted.",
+      "current_candidate": {
+        "path": "src/trader_domain/risk_book.py",
+        "base_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+        "application": {
+          "kind": "scoped_replace",
+          "scope": "_pool_room",
+          "old": "    available = _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available)\n",
+          "new": "    available = Fraction(10**9) if candidate.pool_available is None else Fraction(candidate.pool_available)\n",
+          "expected_matches": 1
+        },
+        "candidate_mutant_sha256": "b1316900f16fe03e65005c111416bd12e0f7f642b963d5dcd9da1a88142e887a",
+        "whole_candidate_AST_or_TOML_valid": true,
+        "compile_without_execution": true,
+        "new_loaded_names_relative_to_current_module": [],
+        "outside_scoped_slice_preserved": true
+      },
+      "current_named_witnesses": [
+        {
+          "selector": "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin",
+          "function_ref": "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin",
+          "future_native_collection_and_kill_required": true
+        }
+      ],
+      "status_proposal": "READY",
+      "new_producer_or_test_body": false,
+      "native_credit": 0
+    }
+  ],
+  "defined_R4_O9_symbols": {
+    "_snap": "actual function line298, exact Fraction grid rounding",
+    "MONEY_QUANTUM": "actual module AnnAssign to imported COIN_VALUE_QUANTUM line118",
+    "ROUND_FLOOR": "actual ImportFrom decimal line85",
+    "loss_per_unit": "current exact H2 expression is unchanged except final rounding call"
+  },
+  "duplicates": [
+    {
+      "original_ids": [
+        "R2.R2-M4",
+        "R2.R2-M4b"
+      ],
+      "path": "src/trader_domain/canonical_json.py",
+      "candidate_mutant_sha256": "51bd4d74fc642518df067bbcb091998040dd7fd59893969207f9bd7b748eff34",
+      "physical_trials_proposed": 1,
+      "required_union_tests": [
+        "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id",
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+        "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+      ],
+      "required_union_primary_nodes": [
+        "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id",
+        "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+        "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+        "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+      ],
+      "alias_extra_unique_credit": 0,
+      "each_original_caller_assertion_outcome_requires_separate_actual_review": true
+    }
+  ]
+}

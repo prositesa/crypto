@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.939" timestamp="2026-10-24T08:51:02.952358+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_a_leverage_ceiling_below_one_admits_no_bound[0.5]" time="0.003"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'LEVERAGE ceiling'&#10;  Actual message: 'the derived bound is out of its range'">ceiling = '0.5'
+
+    @pytest.mark.parametrize("ceiling", ["0.5", "0", "NaN"])
+    def test_a_leverage_ceiling_below_one_admits_no_bound(ceiling: str) -&gt; None:
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+&gt;       with pytest.raises(PaperLeverageUnavailable, match="LEVERAGE ceiling"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'LEVERAGE ceiling'
+E         Actual message: 'the derived bound is out of its range'
+
+tests/unit/risk/test_paper_guard_source.py:870: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_a_leverage_ceiling_below_one_admits_no_bound[0]" time="0.001"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'LEVERAGE ceiling'&#10;  Actual message: 'the derived bound is out of its range'">ceiling = '0'
+
+    @pytest.mark.parametrize("ceiling", ["0.5", "0", "NaN"])
+    def test_a_leverage_ceiling_below_one_admits_no_bound(ceiling: str) -&gt; None:
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+&gt;       with pytest.raises(PaperLeverageUnavailable, match="LEVERAGE ceiling"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'LEVERAGE ceiling'
+E         Actual message: 'the derived bound is out of its range'
+
+tests/unit/risk/test_paper_guard_source.py:870: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_a_leverage_ceiling_below_one_admits_no_bound[NaN]" time="0.001" /></testsuite></testsuites>

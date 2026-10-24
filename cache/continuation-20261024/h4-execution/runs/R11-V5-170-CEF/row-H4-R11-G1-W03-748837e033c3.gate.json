@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "64314e8609570ee929f9a1f32eafa0bd293c61b2ed386f92b33efdcfd339ebf3",
+   "lines": [
+    "E       AssertionError: assert <trader.risk.inputs.SyntheticBrackets object at 0x?> is <trader.risk.inputs.SyntheticBrackets object at 0x?>",
+    "E        +  where <trader.risk.inputs.SyntheticBrackets object at 0x?> = <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>._brackets",
+    "E        +  and   <trader.risk.inputs.SyntheticBrackets object at 0x?> = VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x?>, instruments=FakeInstrumentSource(specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_as"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]",
+   "kind": "failed",
+   "fingerprint": "7f09a836b68722a96812521b81b2547a6585a031823e9e8c8ca216c9972701d5",
+   "lines": [
+    "E       AssertionError: assert <trader.risk.inputs.SyntheticBrackets object at 0x?> is <trader.risk.inputs.SyntheticBrackets object at 0x?>",
+    "E        +  where <trader.risk.inputs.SyntheticBrackets object at 0x?> = <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>._brackets",
+    "E        +  and   <trader.risk.inputs.SyntheticBrackets object at 0x?> = VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x?>, instruments=FakeInstrumentSource(specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_as"
+   ]
+  }
+ ],
+ "skips": {}
+}

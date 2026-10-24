@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.982" timestamp="2026-10-24T08:51:08.027273+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_cites_the_table_the_book_sizes_on" time="0.003"><failure message="AssertionError: assert '818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42' == '93fb30ca35be4aaeab3264101973cc45f0ac113d2d631a36716b23cbca9ba29d'&#10;  &#10;  - 93fb30ca35be4aaeab3264101973cc45f0ac113d2d631a36716b23cbca9ba29d&#10;  + 818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42">def test_the_bound_cites_the_table_the_book_sizes_on() -&gt; None:
+        """With a native table besides the synthetic one, the book's choice (best_bracket_table:
+        the native one) and its rates are cited, in either reader order."""
+        synthetic = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        native = _signed(BTC, "0.004", "0.025")
+        for tables in ((synthetic, native), (native, synthetic)):
+            bound = _source(tables=tables).leverage_bound(BTC)
+&gt;           assert bound.bracket_sha256 == content_hash(native)
+E           AssertionError: assert '818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42' == '93fb30ca35be4aaeab3264101973cc45f0ac113d2d631a36716b23cbca9ba29d'
+E             
+E             - 93fb30ca35be4aaeab3264101973cc45f0ac113d2d631a36716b23cbca9ba29d
+E             + 818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42
+
+tests/unit/risk/test_paper_guard_source.py:881: AssertionError</failure></testcase></testsuite></testsuites>

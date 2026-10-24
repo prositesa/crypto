@@ -1,0 +1,40 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+   "kind": "failed",
+   "fingerprint": "f0cba17cee43e35017ec6bbdd50447f56a6d5bf1feafc7dfefd495502da1f135",
+   "lines": [
+    "E       assert (1791619201000000000, 1) == (1791619202000000000, 0)",
+    "E",
+    "E         At index 0 diff: 1791619201000000000 != 1791619202000000000",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     1791619202000000000,",
+    "E         ?              ^",
+    "E         +     1791619201000000000,",
+    "E         ?              ^",
+    "E         -     0,",
+    "E         ?     ^",
+    "E         +     1,",
+    "E         ?     ^",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral",
+   "kind": "failed",
+   "fingerprint": "1f906af6d9bf544091dc3569084c584541f1b783e303cbe448e38eb8199aeb77",
+   "lines": [
+    "E           trader.risk.inputs.CollectorUnavailable: no owned exchange-corrected moment"
+   ]
+  }
+ ],
+ "skips": {}
+}

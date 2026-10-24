@@ -1,0 +1,99 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 8,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]",
+   "kind": "failed",
+   "fingerprint": "71b6d601cdf504c1fdb48a1da574c7ce769202e71421d2c1fd85c60243cbbc3d",
+   "lines": [
+    "E       assert Decimal('500.25') == Decimal('505.25')",
+    "E        +  where Decimal('500.25') = rederived_native_amount(OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='wire-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('5'), entry_price=Decima",
+    "E        +    where OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='wire-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('5'), entry_price=Decimal('100'), stop_price=Decimal('99'), margin",
+    "E        +  and   Decimal('505.25') = D('505.25')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.49999999-False]",
+   "kind": "failed",
+   "fingerprint": "9c5750ffa715b0223682b6e291c5d1d033122721aed46aa08a963afb4976c20a",
+   "lines": [
+    "E       assert Decimal('500.25') == Decimal('505.25')",
+    "E        +  where Decimal('500.25') = rederived_native_amount(OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='wire-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('5'), entry_price=Decima",
+    "E        +    where OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='wire-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('5'), entry_price=Decimal('100'), stop_price=Decimal('99'), margin",
+    "E        +  and   Decimal('505.25') = D('505.25')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1000.5-False]",
+   "kind": "failed",
+   "fingerprint": "387a69c566f9ba3a44522df82aa96d363f33297a45ff7a3d0613829fb9580bd4",
+   "lines": [
+    "E       assert Decimal('500.25') == Decimal('505.25')",
+    "E        +  where Decimal('500.25') = rederived_native_amount(OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='wire-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('5'), entry_price=Decima",
+    "E        +    where OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='wire-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('5'), entry_price=Decimal('100'), stop_price=Decimal('99'), margin",
+    "E        +  and   Decimal('505.25') = D('505.25')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee0-LIMIT-LIMIT-later_entry0-505.25]",
+   "kind": "failed",
+   "fingerprint": "f3b04d672ce7790dfa82ae7157c3f35a4409ae8b40206bef0f4ea7cab034f2d7",
+   "lines": [
+    "E       AssertionError: assert Fraction(2001, 4) == Fraction(2021, 4)",
+    "E        +  where Fraction(2001, 4) = Fraction(Decimal('500.25'))",
+    "E        +  and   Fraction(2021, 4) = _up((Fraction(2021, 4) / Fraction(1, 1)))",
+    "E        +    where Fraction(2021, 4) = max(Fraction(2021, 4), Fraction(2021, 4))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99.5-fee1-LIMIT-LIMIT-later_entry1-502.75]",
+   "kind": "failed",
+   "fingerprint": "fcbd80e2c90446edd43680f8bddbc333ec5e3f0ee55d01547e1b923b296a1a27",
+   "lines": [
+    "E       AssertionError: assert Fraction(2001, 4) == Fraction(2011, 4)",
+    "E        +  where Fraction(2001, 4) = Fraction(Decimal('500.25'))",
+    "E        +  and   Fraction(2011, 4) = _up((Fraction(2011, 4) / Fraction(1, 1)))",
+    "E        +    where Fraction(2011, 4) = max(Fraction(2011, 4), Fraction(2011, 4))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[100-fee3-LIMIT-LIMIT-later_entry3-500]",
+   "kind": "failed",
+   "fingerprint": "4491814ef1825ed1d7348d5501438b0f87e95f2bbe925c32ca8013bf3cf0a164",
+   "lines": [
+    "E       AssertionError: assert Fraction(2001, 4) == Fraction(500, 1)",
+    "E        +  where Fraction(2001, 4) = Fraction(Decimal('500.25'))",
+    "E        +  and   Fraction(500, 1) = _up((Fraction(500, 1) / Fraction(1, 1)))",
+    "E        +    where Fraction(500, 1) = max(Fraction(500, 1), Fraction(500, 1))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99.5-fee4-MARKET-LIMIT-later_entry4-503.740999]",
+   "kind": "failed",
+   "fingerprint": "8067e164701b790270fa34342f2f5c29da3d461c6db1f09756a34e043d879ade",
+   "lines": [
+    "E       AssertionError: assert Fraction(501245999, 1000000) == Fraction(503740999, 1000000)",
+    "E        +  where Fraction(501245999, 1000000) = Fraction(Decimal('501.245999'))",
+    "E        +  and   Fraction(503740999, 1000000) = _up((Fraction(503740999, 1000000) / Fraction(1, 1)))",
+    "E        +    where Fraction(503740999, 1000000) = max(Fraction(4982431399037, 10000000000), Fraction(503740999, 1000000))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]",
+   "kind": "failed",
+   "fingerprint": "f3b04d672ce7790dfa82ae7157c3f35a4409ae8b40206bef0f4ea7cab034f2d7",
+   "lines": [
+    "E       AssertionError: assert Fraction(2001, 4) == Fraction(2021, 4)",
+    "E        +  where Fraction(2001, 4) = Fraction(Decimal('500.25'))",
+    "E        +  and   Fraction(2021, 4) = _up((Fraction(2021, 4) / Fraction(1, 1)))",
+    "E        +    where Fraction(2021, 4) = max(Fraction(2021, 4), Fraction(2021, 4))"
+   ]
+  }
+ ],
+ "skips": {}
+}

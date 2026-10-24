@@ -1,0 +1,80 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]",
+   "kind": "failed",
+   "fingerprint": "633a06dbfaf75252f49fbc8046f559b4bbe197aea017c1c7a69ab3c8389e9a01",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'no matching unconsumed safe-box resume in this scope'",
+    "E             Actual message: 'a human-only trip requires the safe-box record'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[USER_STOP-STOP_LIVE]",
+   "kind": "failed",
+   "fingerprint": "633a06dbfaf75252f49fbc8046f559b4bbe197aea017c1c7a69ab3c8389e9a01",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'no matching unconsumed safe-box resume in this scope'",
+    "E             Actual message: 'a human-only trip requires the safe-box record'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[RECON_UNRESOLVED-RECON_UNRESOLVED]",
+   "kind": "failed",
+   "fingerprint": "633a06dbfaf75252f49fbc8046f559b4bbe197aea017c1c7a69ab3c8389e9a01",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'no matching unconsumed safe-box resume in this scope'",
+    "E             Actual message: 'a human-only trip requires the safe-box record'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[LIQUIDATION-LIQUIDATION]",
+   "kind": "failed",
+   "fingerprint": "633a06dbfaf75252f49fbc8046f559b4bbe197aea017c1c7a69ab3c8389e9a01",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'no matching unconsumed safe-box resume in this scope'",
+    "E             Actual message: 'a human-only trip requires the safe-box record'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]",
+   "kind": "failed",
+   "fingerprint": "633a06dbfaf75252f49fbc8046f559b4bbe197aea017c1c7a69ab3c8389e9a01",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'no matching unconsumed safe-box resume in this scope'",
+    "E             Actual message: 'a human-only trip requires the safe-box record'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]",
+   "kind": "failed",
+   "fingerprint": "633a06dbfaf75252f49fbc8046f559b4bbe197aea017c1c7a69ab3c8389e9a01",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'no matching unconsumed safe-box resume in this scope'",
+    "E             Actual message: 'a human-only trip requires the safe-box record'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[TOTAL_LOSS-TOTAL_LOSS]",
+   "kind": "failed",
+   "fingerprint": "633a06dbfaf75252f49fbc8046f559b4bbe197aea017c1c7a69ab3c8389e9a01",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'no matching unconsumed safe-box resume in this scope'",
+    "E             Actual message: 'a human-only trip requires the safe-box record'"
+   ]
+  }
+ ],
+ "skips": {}
+}

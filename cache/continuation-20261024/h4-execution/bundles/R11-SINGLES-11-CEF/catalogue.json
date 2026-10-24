@@ -1,0 +1,2453 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "R11-SINGLES-11-CEF",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "status": "ROOT_MAPPING_AND_WITNESS_APPROVAL_PENDING_NO_EXECUTION",
+  "mutations": [
+    {
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_Check._authority",
+        "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+        "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+        "expected_matches": 1
+      },
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "candidate_mutant_sha256": "5191fc357f2e8600f052e4330361792c5982d209d0baea9902ff3892599823dc",
+      "current_static_edit_review": {
+        "anchor_count": 2,
+        "reason": "Current exact original scoped anchor occurs 2 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "description": "assumed authority on PAPER in the verifier",
+      "disposition": "OBSERVATION_ONLY exact current authority scope; structural list.index ValueError is not automatically a kill. Preserve the original actual outcome and require independent causal review. ROOT_REVIEW_PENDING_CURRENT_SINGLE_SITE_MAPPING. The original lab-book predicate belongs to _Check._authority. H3 added another same-shaped book predicate in _RawGates._quality for held proxy liquidity; scope only authority and preserve that new safety guard. Original second structural oracle still has list.index ValueError debt.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-H5A-M5",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "H5A-M5",
+        "row_index": 76,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader_domain/risk_verify.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_HELD_NO_RUNTIME_CREDIT",
+        "expected_behavior": "Whole-file exact anchor occurs twice and is not uniquely scoped by the inherited application. Also changing the required book-set statement would make the original AST .index lookup raise ValueError. No narrower replacement was invented.",
+        "references": [
+          {
+            "selector": "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+            "resolved": true,
+            "path_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+            "function_ast_sha256": "dcbd5e30de2df62cc86c18ad5b2eebba133e70e58a89d31c685b6a7c810cd007",
+            "line": 1621,
+            "actual_assertions": [
+              {
+                "line": 1633,
+                "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+              },
+              {
+                "line": 1634,
+                "source": "assert verify_approval(original, inputs, limits, current, derived, policy, answer)"
+              },
+              {
+                "line": 1636,
+                "source": "assert intent.book is (RiskBook.LIVE if live else RiskBook.PAPER)"
+              },
+              {
+                "line": 1637,
+                "source": "assert intent.authority_kind is kind"
+              },
+              {
+                "line": 1638,
+                "source": "assert claimed[5].guard == policy.guard"
+              },
+              {
+                "line": 1641,
+                "source": "assert verified is (kind is not _LAB)"
+              }
+            ],
+            "raises_calls": [],
+            "local_helper_closure": [
+              "_authorised",
+              "_case",
+              "_on_live",
+              "_resealed",
+              "_virtual_guard",
+              "test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live"
+            ],
+            "parameter_id_review": "Original parameter spelling retained after reading its current decorator/data. No collection or dynamic selector invention; current same-source baseline still must actually collect every designated parameter."
+          },
+          {
+            "selector": "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+            "resolved": true,
+            "path_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+            "function_ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+            "line": 1717,
+            "actual_assertions": [
+              {
+                "line": 1748,
+                "source": "assert recheck < lookup"
+              },
+              {
+                "line": 1749,
+                "source": "assert not any(\n        isinstance(node, ast.Name) and node.id == \"authority_admissible\" for node in ast.walk(tree)\n    )"
+              }
+            ],
+            "raises_calls": [],
+            "local_helper_closure": [
+              "test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+            ],
+            "parameter_id_review": "Original parameter spelling retained after reading its current decorator/data. No collection or dynamic selector invention; current same-source baseline still must actually collect every designated parameter."
+          }
+        ],
+        "blocking_reasons": [
+          "SEMANTIC_EXCEPTION_REVIEW_EXISTING_STRUCTURAL_ORACLE_VALUEERROR"
+        ],
+        "semantic_exception_signature": {
+          "status": "STATIC_EXPECTED_SIGNATURE_NOT_EXECUTED_NOT_NATIVE_FAILURE_PROOF",
+          "exception_class": "ValueError",
+          "message_exact_or_required_fragment": "is not in list",
+          "message_match_kind": "contains",
+          "producer_or_oracle_trace": {
+            "path": "tests/unit/risk/test_verify_independence.py",
+            "function": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+            "line": 1717,
+            "end_line": 1751,
+            "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+            "ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+            "expression": "statements.index"
+          },
+          "valid_original_call_contract": "also nonunique inherited whole-file source anchor",
+          "future_policy_boundary": "Only independently reviewed per-row expected call cause after a fresh GREEN exact baseline, zero collection/setup/import errors, native target/origin pins and exact restoration. Never blanket exception credit; current driver stays unchanged."
+        },
+        "actual_runtime_status": "NOT_EXECUTED",
+        "no_new_or_rewritten_test_or_assertion": true,
+        "no_source_transplant_or_semantic_reanchor": true,
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "anchor_resolution_v2": "The original lab-book predicate belongs to _Check._authority. H3 added another same-shaped book predicate in _RawGates._quality for held proxy liquidity; scope only authority and preserve that new safety guard. Original second structural oracle still has list.index ValueError debt."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+          "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "exact scoped anchor matches 2, expected1",
+        "origin": "R11:H5A-M5",
+        "row_index": 76,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 2,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "source_anchor_mapping_authority": {
+        "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "original_row_index": 76,
+        "original_declared_edit": {
+          "id": "H5A-M5",
+          "edit": "assumed authority on PAPER in the verifier",
+          "path": "src/trader_domain/risk_verify.py",
+          "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+          "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+          "tests": [
+            "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+            "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+          ]
+        },
+        "original_frozen_application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+          "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+          "scope": null
+        },
+        "current_target": {
+          "path": "src/trader_domain/risk_verify.py",
+          "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_Check._authority",
+            "old": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}\n",
+            "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
+            "expected_matches": 1
+          },
+          "candidate_mutant_sha256": "5191fc357f2e8600f052e4330361792c5982d209d0baea9902ff3892599823dc",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        "reason": "The original lab-book predicate belongs to _Check._authority. H3 added another same-shaped book predicate in _RawGates._quality for held proxy liquidity; scope only authority and preserve that new safety guard. Original second structural oracle still has list.index ValueError debt.",
+        "no_producer_transplant": true,
+        "current_original_named_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+            "path": "tests/unit/risk/test_verify_independence.py",
+            "scope": "test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+            "line": 1621,
+            "end_line": 1641,
+            "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+            "ast_sha256": "dcbd5e30de2df62cc86c18ad5b2eebba133e70e58a89d31c685b6a7c810cd007",
+            "source": "@pytest.mark.parametrize(\"live\", [False, True])\n@pytest.mark.parametrize(\"kind\", [IntentAuthorityKind.ARMING, _LAB])\ndef test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live(\n    kind: IntentAuthorityKind, *, live: bool\n) -> None:\n    \"\"\"Hand-off H-5 in the verifier, on its own: a real arming approval on PAPER or LIVE, resealed\n    for the same entry under the lab's assumption, fails although the registered ARMING still\n    matches the assumption; the arming itself, resealed the same way, passes.\"\"\"\n    armed = _authorised(RiskBook.PAPER, IntentAuthorityKind.ARMING)\n    claimed = _authorised(RiskBook.PAPER, kind)\n    if live:\n        armed, claimed = _on_live(armed), _on_live(claimed)\n    original, inputs, limits, current, derived, policy = armed\n    answer = evaluate(original, inputs, limits, current, derived, policy)\n    assert answer.approval is not None, answer.verdict.reason_codes\n    assert verify_approval(original, inputs, limits, current, derived, policy, answer)\n    intent = claimed[0]\n    assert intent.book is (RiskBook.LIVE if live else RiskBook.PAPER)\n    assert intent.authority_kind is kind\n    assert claimed[5].guard == policy.guard\n    forged = _resealed(answer, intent, policy)\n    verified = verify_approval(intent, inputs, limits, current, derived, policy, forged)\n    assert verified is (kind is not _LAB)\n",
+            "assertions": [
+              {
+                "line": 1633,
+                "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+              },
+              {
+                "line": 1634,
+                "source": "assert verify_approval(original, inputs, limits, current, derived, policy, answer)"
+              },
+              {
+                "line": 1636,
+                "source": "assert intent.book is (RiskBook.LIVE if live else RiskBook.PAPER)"
+              },
+              {
+                "line": 1637,
+                "source": "assert intent.authority_kind is kind"
+              },
+              {
+                "line": 1638,
+                "source": "assert claimed[5].guard == policy.guard"
+              },
+              {
+                "line": 1641,
+                "source": "assert verified is (kind is not _LAB)"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          },
+          {
+            "selector": "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+            "path": "tests/unit/risk/test_verify_independence.py",
+            "scope": "test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+            "line": 1717,
+            "end_line": 1751,
+            "file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+            "ast_sha256": "529c2d35263663cea3bee6fd99e0d8a78b3f1ba8ffbf26644e83a27a8425ad9f",
+            "source": "def test_the_verifier_rereads_the_lab_books_without_the_engine_helper() -> None:\n    \"\"\"Hand-off H-5 in the verifier: its own book set, read from the raw intent.\n\n    The behaviour is proven by the resealed approvals above; this pins the form: the re-check is\n    an unconditional statement of every AI intent's branch, before the registry is read, and the\n    verifier does not call the engine's ``authority_admissible``.\n    \"\"\"\n    source = PROJECT_ROOT / \"src/trader_domain/risk_verify.py\"\n    tree = ast.parse(source.read_text(encoding=\"utf-8\"))\n    method = next(\n        node\n        for node in ast.walk(tree)\n        if isinstance(node, ast.FunctionDef) and node.name == \"_authority\"\n    )\n    branch = next(\n        node\n        for node in method.body\n        if isinstance(node, ast.If)\n        and ast.unparse(node.test) == \"self.intent.origin is IntentOrigin.AI\"\n    )\n    statements = [ast.unparse(node) for node in branch.body]\n    recheck = statements.index(\n        \"_require(self.intent.authority_kind is not None and \"\n        \"(self.intent.authority_kind.value != 'LAB_ASSUMED_ARMED' \"\n        \"or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}))\"\n    )\n    lookup = next(\n        index\n        for index, statement in enumerate(statements)\n        if \"guard.registered_authorities[\" in statement\n    )\n    assert recheck < lookup\n    assert not any(\n        isinstance(node, ast.Name) and node.id == \"authority_admissible\" for node in ast.walk(tree)\n    )\n",
+            "assertions": [
+              {
+                "line": 1748,
+                "source": "assert recheck < lookup"
+              },
+              {
+                "line": 1749,
+                "source": "assert not any(\n        isinstance(node, ast.Name) and node.id == \"authority_admissible\" for node in ast.walk(tree)\n    )"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ]
+      },
+      "native_observation_only": true,
+      "recheck_restored": true
+    },
+    {
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskCollector._collect",
+        "old": "        guard = (\n            preview_guard\n            if preview_guard is not None\n            else read_guard(\n                book,\n                live_ceilings=guards.live_ceilings,\n                live_facts=guards.live_facts,\n                virtual_guard=virtual.get(book),\n                live_leverage=guards.live_leverage,\n                virtual_leverage=bounds.get(book),\n                canary_other_venues=terms.canary_other_venues,\n            )\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+        "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = (\n            preview_guard\n            if preview_guard is not None\n            else read_guard(\n                book,\n                live_ceilings=guards.live_ceilings,\n                live_facts=guards.live_facts,\n                virtual_guard=virtual.get(book),\n                live_leverage=guards.live_leverage,\n                virtual_leverage=bounds.get(book),\n                canary_other_venues=terms.canary_other_venues,\n            )\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n",
+        "expected_matches": 1
+      },
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_mutant_sha256": "11badadfc6bdd5d2401fcb3d91b5db751e6856a2dbf06af9824ec3181262eb28",
+      "current_static_edit_review": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "description": "the moment is pinned before the guard read",
+      "disposition": "ROOT_REVIEW_PENDING_CURRENT_SINGLE_SITE_MAPPING. Reorder only the current guard-selection/leverage block and StageA moment block. Keep preview_guard's native conditional, detached offline selection before await, and every later binding/gate unchanged. Ordinary original call has no offline override.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C5-M02",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M02",
+        "row_index": 109,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader/risk/inputs.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_MAPPING_ELIGIBLE_NATIVE_PROOF_PENDING",
+        "expected_behavior": "The original contiguous direct read_guard assignment no longer exists: CEF has the explicit preview_guard conditional before the pin. Exact anchor count0; preserve both moment-order primaries and do not transplant an old producer.",
+        "references": [
+          {
+            "selector": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+            "resolved": true,
+            "path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "function_ast_sha256": "5219c32139c1cfc708de534c62902bd7fd925770e87f875f2b6bae4e4c425c78",
+            "line": 1107,
+            "actual_assertions": [
+              {
+                "line": 1135,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1136,
+                "source": "assert packet.policy.guard_leverage == case[5].guard_leverage"
+              },
+              {
+                "line": 1138,
+                "source": "assert packet.inputs.accounts[0].as_of_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1139,
+                "source": "assert packet.inputs.markets == case[1].markets"
+              },
+              {
+                "line": 1140,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1141,
+                "source": "assert packet.policy.guard is not None"
+              },
+              {
+                "line": 1142,
+                "source": "assert packet.policy.guard.as_of_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1128,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\"]"
+              },
+              {
+                "line": 1129,
+                "source": "assert packet.inputs.now_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1131,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\", \"pin\"]"
+              },
+              {
+                "line": 1132,
+                "source": "assert packet.inputs.now_utc_ns == later"
+              },
+              {
+                "line": 1133,
+                "source": "assert packet.stage_a is None"
+              },
+              {
+                "line": 1134,
+                "source": "assert packet.inputs.coin_mappings == ()"
+              }
+            ],
+            "raises_calls": [],
+            "local_helper_closure": [
+              "_bounds",
+              "_collect",
+              "_collector",
+              "_guards",
+              "_logged",
+              "_referenced",
+              "_repository",
+              "_stage_a",
+              "_terms",
+              "_virtual",
+              "test_the_moment_is_pinned_once_after_every_read"
+            ],
+            "parameter_id_review": "Original parameter spelling retained after reading its current decorator/data. No collection or dynamic selector invention; current same-source baseline still must actually collect every designated parameter."
+          },
+          {
+            "selector": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+            "resolved": true,
+            "path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "function_ast_sha256": "5219c32139c1cfc708de534c62902bd7fd925770e87f875f2b6bae4e4c425c78",
+            "line": 1107,
+            "actual_assertions": [
+              {
+                "line": 1135,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1136,
+                "source": "assert packet.policy.guard_leverage == case[5].guard_leverage"
+              },
+              {
+                "line": 1138,
+                "source": "assert packet.inputs.accounts[0].as_of_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1139,
+                "source": "assert packet.inputs.markets == case[1].markets"
+              },
+              {
+                "line": 1140,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1141,
+                "source": "assert packet.policy.guard is not None"
+              },
+              {
+                "line": 1142,
+                "source": "assert packet.policy.guard.as_of_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1128,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\"]"
+              },
+              {
+                "line": 1129,
+                "source": "assert packet.inputs.now_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1131,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\", \"pin\"]"
+              },
+              {
+                "line": 1132,
+                "source": "assert packet.inputs.now_utc_ns == later"
+              },
+              {
+                "line": 1133,
+                "source": "assert packet.stage_a is None"
+              },
+              {
+                "line": 1134,
+                "source": "assert packet.inputs.coin_mappings == ()"
+              }
+            ],
+            "raises_calls": [],
+            "local_helper_closure": [
+              "_bounds",
+              "_collect",
+              "_collector",
+              "_guards",
+              "_logged",
+              "_referenced",
+              "_repository",
+              "_stage_a",
+              "_terms",
+              "_virtual",
+              "test_the_moment_is_pinned_once_after_every_read"
+            ],
+            "parameter_id_review": "Original parameter spelling retained after reading its current decorator/data. No collection or dynamic selector invention; current same-source baseline still must actually collect every designated parameter."
+          }
+        ],
+        "blocking_reasons": [],
+        "semantic_exception_signature": null,
+        "actual_runtime_status": "NOT_EXECUTED",
+        "no_new_or_rewritten_test_or_assertion": true,
+        "no_source_transplant_or_semantic_reanchor": true,
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "anchor_resolution_v2": "Reorder only the current guard-selection/leverage block and StageA moment block. Keep preview_guard's native conditional, detached offline selection before await, and every later binding/gate unchanged. Ordinary original call has no offline override."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+      ],
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n",
+          "old": "        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "exact scoped anchor matches 0, expected1",
+        "origin": "R11:C5-M02",
+        "row_index": 109,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 0,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+      ],
+      "source_anchor_mapping_authority": {
+        "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "original_row_index": 109,
+        "original_declared_edit": {
+          "id": "C5-M02",
+          "edit": "the moment is pinned before the guard read",
+          "path": "src/trader/risk/inputs.py",
+          "old": "        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+          "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n",
+          "tests": [
+            "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+            "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+          ]
+        },
+        "original_frozen_application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n",
+          "old": "        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+          "scope": null
+        },
+        "current_target": {
+          "path": "src/trader/risk/inputs.py",
+          "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "RiskCollector._collect",
+            "old": "        guard = (\n            preview_guard\n            if preview_guard is not None\n            else read_guard(\n                book,\n                live_ceilings=guards.live_ceilings,\n                live_facts=guards.live_facts,\n                virtual_guard=virtual.get(book),\n                live_leverage=guards.live_leverage,\n                virtual_leverage=bounds.get(book),\n                canary_other_venues=terms.canary_other_venues,\n            )\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+            "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = (\n            preview_guard\n            if preview_guard is not None\n            else read_guard(\n                book,\n                live_ceilings=guards.live_ceilings,\n                live_facts=guards.live_facts,\n                virtual_guard=virtual.get(book),\n                live_leverage=guards.live_leverage,\n                virtual_leverage=bounds.get(book),\n                canary_other_venues=terms.canary_other_venues,\n            )\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n",
+            "expected_matches": 1
+          },
+          "candidate_mutant_sha256": "11badadfc6bdd5d2401fcb3d91b5db751e6856a2dbf06af9824ec3181262eb28",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        "reason": "Reorder only the current guard-selection/leverage block and StageA moment block. Keep preview_guard's native conditional, detached offline selection before await, and every later binding/gate unchanged. Ordinary original call has no offline override.",
+        "no_producer_transplant": true,
+        "current_original_named_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+            "path": "tests/unit/risk/test_collector.py",
+            "scope": "test_the_moment_is_pinned_once_after_every_read",
+            "line": 1107,
+            "end_line": 1142,
+            "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "ast_sha256": "5219c32139c1cfc708de534c62902bd7fd925770e87f875f2b6bae4e4c425c78",
+            "source": "@pytest.mark.parametrize(\"stage\", [\"stage-a\", \"own-clock\"])\ndef test_the_moment_is_pinned_once_after_every_read(stage: str) -> None:\n    \"\"\"Stage A's own owned-clock reading pins the moment when Stage A is collected; without\n    it the decision clock is read exactly once. Either way the pin follows the awaited depth\n    read, the guard read (a virtual guard derives its facts at its own clock read) and the\n    read of the candidate's leverage bound.\"\"\"\n    case = _referenced(entry_case())\n    repository = _repository(case)\n    log: list[str] = []\n    later = NOW_UTC_NS + 1_000_000_000\n    clock = LoggedClock(log, (later,))\n    producer = _stage_a(case, log=log, unavailable=stage == \"own-clock\")\n    collector = _collector(\n        repository,\n        case,\n        venues={BINANCE: _logged(case, log)},\n        clock=clock,\n        stage_a=producer,\n        guards=_guards(case, LoggedGuard(log, _virtual(case)), LoggedLeverage(log, _bounds(case))),\n    )\n    packet = _collect(repository, collector, case[0])\n    if stage == \"stage-a\":\n        assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\"]\n        assert packet.inputs.now_utc_ns == NOW_UTC_NS\n    else:\n        assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\", \"pin\"]\n        assert packet.inputs.now_utc_ns == later\n        assert packet.stage_a is None\n        assert packet.inputs.coin_mappings == ()\n    assert packet.policy is not None\n    assert packet.policy.guard_leverage == case[5].guard_leverage\n    # Source times are kept as read, never restamped to the moment.\n    assert packet.inputs.accounts[0].as_of_utc_ns == NOW_UTC_NS\n    assert packet.inputs.markets == case[1].markets\n    assert packet.policy is not None\n    assert packet.policy.guard is not None\n    assert packet.policy.guard.as_of_ns == NOW_UTC_NS\n",
+            "assertions": [
+              {
+                "line": 1135,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1136,
+                "source": "assert packet.policy.guard_leverage == case[5].guard_leverage"
+              },
+              {
+                "line": 1138,
+                "source": "assert packet.inputs.accounts[0].as_of_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1139,
+                "source": "assert packet.inputs.markets == case[1].markets"
+              },
+              {
+                "line": 1140,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1141,
+                "source": "assert packet.policy.guard is not None"
+              },
+              {
+                "line": 1142,
+                "source": "assert packet.policy.guard.as_of_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1128,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\"]"
+              },
+              {
+                "line": 1129,
+                "source": "assert packet.inputs.now_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1131,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\", \"pin\"]"
+              },
+              {
+                "line": 1132,
+                "source": "assert packet.inputs.now_utc_ns == later"
+              },
+              {
+                "line": 1133,
+                "source": "assert packet.stage_a is None"
+              },
+              {
+                "line": 1134,
+                "source": "assert packet.inputs.coin_mappings == ()"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          },
+          {
+            "selector": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+            "path": "tests/unit/risk/test_collector.py",
+            "scope": "test_the_moment_is_pinned_once_after_every_read",
+            "line": 1107,
+            "end_line": 1142,
+            "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "ast_sha256": "5219c32139c1cfc708de534c62902bd7fd925770e87f875f2b6bae4e4c425c78",
+            "source": "@pytest.mark.parametrize(\"stage\", [\"stage-a\", \"own-clock\"])\ndef test_the_moment_is_pinned_once_after_every_read(stage: str) -> None:\n    \"\"\"Stage A's own owned-clock reading pins the moment when Stage A is collected; without\n    it the decision clock is read exactly once. Either way the pin follows the awaited depth\n    read, the guard read (a virtual guard derives its facts at its own clock read) and the\n    read of the candidate's leverage bound.\"\"\"\n    case = _referenced(entry_case())\n    repository = _repository(case)\n    log: list[str] = []\n    later = NOW_UTC_NS + 1_000_000_000\n    clock = LoggedClock(log, (later,))\n    producer = _stage_a(case, log=log, unavailable=stage == \"own-clock\")\n    collector = _collector(\n        repository,\n        case,\n        venues={BINANCE: _logged(case, log)},\n        clock=clock,\n        stage_a=producer,\n        guards=_guards(case, LoggedGuard(log, _virtual(case)), LoggedLeverage(log, _bounds(case))),\n    )\n    packet = _collect(repository, collector, case[0])\n    if stage == \"stage-a\":\n        assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\"]\n        assert packet.inputs.now_utc_ns == NOW_UTC_NS\n    else:\n        assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\", \"pin\"]\n        assert packet.inputs.now_utc_ns == later\n        assert packet.stage_a is None\n        assert packet.inputs.coin_mappings == ()\n    assert packet.policy is not None\n    assert packet.policy.guard_leverage == case[5].guard_leverage\n    # Source times are kept as read, never restamped to the moment.\n    assert packet.inputs.accounts[0].as_of_utc_ns == NOW_UTC_NS\n    assert packet.inputs.markets == case[1].markets\n    assert packet.policy is not None\n    assert packet.policy.guard is not None\n    assert packet.policy.guard.as_of_ns == NOW_UTC_NS\n",
+            "assertions": [
+              {
+                "line": 1135,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1136,
+                "source": "assert packet.policy.guard_leverage == case[5].guard_leverage"
+              },
+              {
+                "line": 1138,
+                "source": "assert packet.inputs.accounts[0].as_of_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1139,
+                "source": "assert packet.inputs.markets == case[1].markets"
+              },
+              {
+                "line": 1140,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1141,
+                "source": "assert packet.policy.guard is not None"
+              },
+              {
+                "line": 1142,
+                "source": "assert packet.policy.guard.as_of_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1128,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\"]"
+              },
+              {
+                "line": 1129,
+                "source": "assert packet.inputs.now_utc_ns == NOW_UTC_NS"
+              },
+              {
+                "line": 1131,
+                "source": "assert log == [\"depth\", \"guard\", \"bound\", \"stage-a\", \"pin\"]"
+              },
+              {
+                "line": 1132,
+                "source": "assert packet.inputs.now_utc_ns == later"
+              },
+              {
+                "line": 1133,
+                "source": "assert packet.stage_a is None"
+              },
+              {
+                "line": 1134,
+                "source": "assert packet.inputs.coin_mappings == ()"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ]
+      }
+    },
+    {
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_worst_entry_price",
+        "old": "        cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])",
+        "new": "        cap = cap",
+        "expected_matches": 1
+      },
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "candidate_mutant_sha256": "0b701d0e84de08a5478c5f8d369798d7da69e28c101af216eeaf4b8b1e36ab53",
+      "current_static_edit_review": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "description": "R9 ignores his exec.entry.max_slippage_bps when converting a MARKET intent (verify does not check it)",
+      "disposition": "ROOT_REVIEW_PENDING_CURRENT_SINGLE_SITE_MAPPING. The family ceiling cap moved to _worst_entry_price. Mutate only min(cap,familycap), retaining current exact Fraction/tick rounding and all MARKET/LIMIT/native authority checks.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-G4-ceiling-slippage",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "G4-ceiling-slippage",
+        "row_index": 146,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader_domain/risk_evaluate.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_MAPPING_ELIGIBLE_NATIVE_PROOF_PENDING",
+        "expected_behavior": "Exact original old assignment no longer occurs in current _execution due later native refactoring. Anchor0 is retained; no current producer replacement or fabricated semantically similar patch is substituted.",
+        "references": [
+          {
+            "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "resolved": true,
+            "path_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+            "function_ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+            "line": 1683,
+            "actual_assertions": [
+              {
+                "line": 1686,
+                "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+              },
+              {
+                "line": 1688,
+                "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+              },
+              {
+                "line": 1689,
+                "source": "assert answer.verdict.reason_codes"
+              },
+              {
+                "line": 1690,
+                "source": "assert answer.verdict.approved_quantity is None"
+              }
+            ],
+            "raises_calls": [],
+            "local_helper_closure": [
+              "_assert_inside_the_guard_fence",
+              "_assert_the_form",
+              "_ceiling_number",
+              "_coin_rise",
+              "_fence_case",
+              "_fence_terms",
+              "_gr1",
+              "_guarded",
+              "_held",
+              "_held_account",
+              "_held_position",
+              "_held_records",
+              "_inverse_long_on",
+              "_live_inputs",
+              "_live_snapshot",
+              "test_p9_every_approval_lies_inside_the_guard_fence"
+            ],
+            "parameter_id_review": "Original parameter spelling retained after reading its current decorator/data. No collection or dynamic selector invention; current same-source baseline still must actually collect every designated parameter."
+          }
+        ],
+        "blocking_reasons": [],
+        "semantic_exception_signature": null,
+        "actual_runtime_status": "NOT_EXECUTED",
+        "no_new_or_rewritten_test_or_assertion": true,
+        "no_source_transplant_or_semantic_reanchor": true,
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "anchor_resolution_v2": "The family ceiling cap moved to _worst_entry_price. Mutate only min(cap,familycap), retaining current exact Fraction/tick rounding and all MARKET/LIMIT/native authority checks."
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+      ],
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "                cap = cap",
+          "old": "                cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "exact scoped anchor matches 0, expected1",
+        "origin": "R11:G4-ceiling-slippage",
+        "row_index": 146,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 0,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+      ],
+      "source_anchor_mapping_authority": {
+        "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "original_row_index": 146,
+        "original_declared_edit": {
+          "id": "G4-ceiling-slippage",
+          "edit": "R9 ignores his exec.entry.max_slippage_bps when converting a MARKET intent (verify does not check it)",
+          "path": "src/trader_domain/risk_evaluate.py",
+          "old": "                cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])",
+          "new": "                cap = cap",
+          "tests": [
+            "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+          ]
+        },
+        "original_frozen_application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "                cap = cap",
+          "old": "                cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])",
+          "scope": null
+        },
+        "current_target": {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "_worst_entry_price",
+            "old": "        cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])",
+            "new": "        cap = cap",
+            "expected_matches": 1
+          },
+          "candidate_mutant_sha256": "0b701d0e84de08a5478c5f8d369798d7da69e28c101af216eeaf4b8b1e36ab53",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        "reason": "The family ceiling cap moved to _worst_entry_price. Mutate only min(cap,familycap), retaining current exact Fraction/tick rounding and all MARKET/LIMIT/native authority checks.",
+        "no_producer_transplant": true,
+        "current_original_named_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+            "path": "tests/unit/risk/test_engine_limit_properties.py",
+            "scope": "test_p9_every_approval_lies_inside_the_guard_fence",
+            "line": 1683,
+            "end_line": 1692,
+            "file_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+            "ast_sha256": "991b4d80b1ad216517cefaab09a1b2ce38c228db7c040eb7d34fb845dc0940ac",
+            "source": "@given(draw=fence_draws())\n@example(draw=_P9_QUIET)\n@example(draw=_P9_FULL)\n@example(draw=_P9_PAIR_FULL)\n@example(draw=_P9_CANARY_FULL)\n@example(draw=_P9_PAUSED)\n@example(draw=_P9_MARKET)\n@example(draw=_P9_BINDING[\"g6-funding\"][0])\n@example(draw=_P9_BINDING[\"g7-gap\"][0])\n@example(draw=_P9_BINDING[\"g9-daily\"][0])\n@example(draw=_P9_BINDING[\"g9-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-margin\"][0])\n@example(draw=_P9_BINDING[\"g10-fast\"][0])\n@example(draw=_P9_BINDING[\"g16-canary\"][0])\n@example(draw=_P9_BINDING[\"live-step\"][0])\n@example(draw=_P9_BINDING[\"live-total\"][0])\n@example(draw=_P9_BINDING[\"inverse-short\"][0])\n@example(draw=_P9_BINDING[\"inverse-long-coin-pool\"][0])\n@example(draw=_P9_BINDING[\"g6-reserved\"][0])\n@example(draw=_P9_BINDING[\"g9g-reserved\"][0])\n@example(draw=_P9_BINDING[\"add-held-leg\"][0])\n@example(draw=_P9_BINDING[\"add-live-increment\"][0])\ndef test_p9_every_approval_lies_inside_the_guard_fence(draw: FenceDraw) -> None:\n    case = _fence_case(draw)\n    answer = evaluate(*case)\n    assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes\n    if answer.approval is None:\n        assert answer.verdict.decision is VerdictDecision.REJECTED\n        assert answer.verdict.reason_codes\n        assert answer.verdict.approved_quantity is None\n        return\n    _assert_inside_the_guard_fence(answer, case)\n",
+            "assertions": [
+              {
+                "line": 1686,
+                "source": "assert RiskCode.CALC_FAILURE not in answer.verdict.reason_codes"
+              },
+              {
+                "line": 1688,
+                "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+              },
+              {
+                "line": 1689,
+                "source": "assert answer.verdict.reason_codes"
+              },
+              {
+                "line": 1690,
+                "source": "assert answer.verdict.approved_quantity is None"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ]
+      }
+    },
+    {
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskEngine.dry_run",
+        "old": "        return await self._preview(intent, offline_guard=offline_guard)\n",
+        "new": "        return await self.evaluate(intent)\n",
+        "expected_matches": 1
+      },
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_mutant_sha256": "a1f18cbc8fe600e46c50cc75427ec26cf83c69cf6f4d96067686abfb06de03a4",
+      "current_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "current_static_edit_review": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "description": "dry_run reserves: the preview runs the executable evaluate",
+      "disposition": "ROOT_REVIEW_PENDING_CURRENT_SINGLE_SITE_MAPPING. Current dry_run gained its optional keyword seam. Retain signature and full current implementation, replacing only its final preview dispatch by the original intended reserving evaluate call. Original no-override no-side-effects witness is unchanged.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "R11-DRYRUN-RESERVES",
+        "row_index": 245,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_tests_primaries_and_mutation_preserved": true,
+      "path": "src/trader/risk/engine.py",
+      "primary_causal_review": {
+        "assertion_policy": "READY eligibility uses current reviewed driver call AssertionError/exact pytest.fail.Exception with designated named primary, same-source green baseline, zero import/collection/setup errors, native source origins/settings and exact restoration. This driver restriction is not the product specification. PLAN339-347 requires a named causal failing test; exact raw semantic exception holds can be reviewed later through a per-row expected-semantic registry and bounded native controls. No arbitrary exception credit or test rewrite.",
+        "complete_mutant_lineage": "lineages.json",
+        "expected_behavior": "The original entire-file anchor return await self._preview(intent) occurs0 in current unchanged CEF engine; dry_run now has the offline_guard seam. Preserve original payload/selectors and inherited static blocker, invent no adapted call.",
+        "fresh_kill_credit": 0,
+        "oracle_kind": "ORIGINAL_ANCHOR_MAPPING",
+        "references": [
+          {
+            "assertions": [
+              {
+                "line": 886,
+                "source": "assert rig.repository._capture_root() is root"
+              },
+              {
+                "line": 887,
+                "source": "assert rig.ids.calls == []"
+              },
+              {
+                "line": 888,
+                "source": "assert rig.journal.failures == ()"
+              },
+              {
+                "line": 889,
+                "source": "assert rig.tap.records == []"
+              },
+              {
+                "line": 890,
+                "source": "assert rig.engine.audit_failures == 0"
+              },
+              {
+                "line": 891,
+                "source": "assert rig.repository.lookup(EvaluationRequest(intent)) is None"
+              },
+              {
+                "line": 893,
+                "source": "assert answer.verdict.decision in APPROVED"
+              },
+              {
+                "line": 894,
+                "source": "assert answer.approval is not None"
+              },
+              {
+                "line": 896,
+                "source": "assert preview.verdict.model_dump(exclude=excepted) == answer.verdict.model_dump(\n        exclude=excepted\n    )"
+              },
+              {
+                "line": 899,
+                "source": "assert preview.verdict.dry_run"
+              },
+              {
+                "line": 900,
+                "source": "assert preview.verdict.reservation_id is None"
+              },
+              {
+                "line": 901,
+                "source": "assert preview.approval is None"
+              },
+              {
+                "line": 902,
+                "source": "assert not answer.verdict.dry_run"
+              },
+              {
+                "line": 904,
+                "source": "assert named[0] == intent.intent_id"
+              },
+              {
+                "line": 906,
+                "source": "assert answer.verdict.reservation_id == answer.approval.reservation_id == reservation"
+              },
+              {
+                "line": 910,
+                "source": "assert preview.verdict.policy_hash == replace(policy, dry_run=False).policy_hash"
+              },
+              {
+                "line": 911,
+                "source": "assert answer.verdict.policy_hash == (\n        replace(policy, dry_run=False, reservation_id=reservation).policy_hash\n    )"
+              },
+              {
+                "line": 914,
+                "source": "assert rig.repository._capture_root() is not root"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "8b4cc0ba94cca0b03df413f08407e2640c5ef1e20c766129d3120bf243c701e1",
+            "definition_source_sha256": "e6d57430e49cde4836bdd50defdb1710727ee53a6b390e6e6642b86b75485da7",
+            "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+            "first_line": 881,
+            "last_line": 914,
+            "path": "tests/unit/risk/test_engine_evaluate.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace",
+            "raises": [],
+            "selector": "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace"
+          }
+        ],
+        "shared_helpers": "reviewed-functions.json",
+        "status": "REVIEWED_MAPPING_ELIGIBLE_NATIVE_PROOF_PENDING",
+        "anchor_resolution_v2": "Current dry_run gained its optional keyword seam. Retain signature and full current implementation, replacing only its final preview dispatch by the original intended reserving evaluate call. Original no-override no-side-effects witness is unchanged.",
+        "blocking_reasons": []
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace"
+      ],
+      "prior_review_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "catalogue_sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "prior_oracle_review": "PENDING_NOT_REVIEWED",
+        "prior_status": "BLOCKED",
+        "selection_position_in_frozen401": 178
+      },
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        return await self.evaluate(intent)\n",
+          "old": "        return await self._preview(intent)\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "exact scoped anchor matches 0, expected1",
+        "origin": "R11:R11-DRYRUN-RESERVES",
+        "row_index": 245,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 0,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace"
+      ],
+      "source_anchor_mapping_authority": {
+        "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "original_row_index": 245,
+        "original_declared_edit": {
+          "id": "R11-DRYRUN-RESERVES",
+          "edit": "dry_run reserves: the preview runs the executable evaluate",
+          "path": "src/trader/risk/engine.py",
+          "old": "        return await self._preview(intent)\n",
+          "new": "        return await self.evaluate(intent)\n",
+          "tests": [
+            "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace"
+          ]
+        },
+        "original_frozen_application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        return await self.evaluate(intent)\n",
+          "old": "        return await self._preview(intent)\n",
+          "scope": null
+        },
+        "current_target": {
+          "path": "src/trader/risk/engine.py",
+          "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "RiskEngine.dry_run",
+            "old": "        return await self._preview(intent, offline_guard=offline_guard)\n",
+            "new": "        return await self.evaluate(intent)\n",
+            "expected_matches": 1
+          },
+          "candidate_mutant_sha256": "a1f18cbc8fe600e46c50cc75427ec26cf83c69cf6f4d96067686abfb06de03a4",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        "reason": "Current dry_run gained its optional keyword seam. Retain signature and full current implementation, replacing only its final preview dispatch by the original intended reserving evaluate call. Original no-override no-side-effects witness is unchanged.",
+        "no_producer_transplant": true,
+        "current_original_named_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace",
+            "path": "tests/unit/risk/test_engine_evaluate.py",
+            "scope": "test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace",
+            "line": 881,
+            "end_line": 914,
+            "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+            "ast_sha256": "8b4cc0ba94cca0b03df413f08407e2640c5ef1e20c766129d3120bf243c701e1",
+            "source": "def test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace() -> None:\n    rig = _rig(_simulation_world(1))\n    intent = rig.world.intents[0]\n    root = rig.repository._capture_root()\n    preview = asyncio.run(rig.engine.dry_run(intent))\n    assert rig.repository._capture_root() is root\n    assert rig.ids.calls == []\n    assert rig.journal.failures == ()\n    assert rig.tap.records == []\n    assert rig.engine.audit_failures == 0\n    assert rig.repository.lookup(EvaluationRequest(intent)) is None\n    answer = asyncio.run(rig.engine.evaluate(intent))\n    assert answer.verdict.decision in APPROVED\n    assert answer.approval is not None\n    excepted = {\"dry_run\", \"reservation_id\", \"policy_hash\"}\n    assert preview.verdict.model_dump(exclude=excepted) == answer.verdict.model_dump(\n        exclude=excepted\n    )\n    assert preview.verdict.dry_run\n    assert preview.verdict.reservation_id is None\n    assert preview.approval is None\n    assert not answer.verdict.dry_run\n    (named,) = rig.ids.calls\n    assert named[0] == intent.intent_id\n    reservation = DerivedReservationIds().next_id(intent, named[1])\n    assert answer.verdict.reservation_id == answer.approval.reservation_id == reservation\n    # The policy hashes differ by the reservation alone: the preview cites the kernel's\n    # internal candidate policy (not a dry run, no reservation), the decision names its own.\n    policy = rig.world.policy_of(intent)\n    assert preview.verdict.policy_hash == replace(policy, dry_run=False).policy_hash\n    assert answer.verdict.policy_hash == (\n        replace(policy, dry_run=False, reservation_id=reservation).policy_hash\n    )\n    assert rig.repository._capture_root() is not root\n",
+            "assertions": [
+              {
+                "line": 886,
+                "source": "assert rig.repository._capture_root() is root"
+              },
+              {
+                "line": 887,
+                "source": "assert rig.ids.calls == []"
+              },
+              {
+                "line": 888,
+                "source": "assert rig.journal.failures == ()"
+              },
+              {
+                "line": 889,
+                "source": "assert rig.tap.records == []"
+              },
+              {
+                "line": 890,
+                "source": "assert rig.engine.audit_failures == 0"
+              },
+              {
+                "line": 891,
+                "source": "assert rig.repository.lookup(EvaluationRequest(intent)) is None"
+              },
+              {
+                "line": 893,
+                "source": "assert answer.verdict.decision in APPROVED"
+              },
+              {
+                "line": 894,
+                "source": "assert answer.approval is not None"
+              },
+              {
+                "line": 896,
+                "source": "assert preview.verdict.model_dump(exclude=excepted) == answer.verdict.model_dump(\n        exclude=excepted\n    )"
+              },
+              {
+                "line": 899,
+                "source": "assert preview.verdict.dry_run"
+              },
+              {
+                "line": 900,
+                "source": "assert preview.verdict.reservation_id is None"
+              },
+              {
+                "line": 901,
+                "source": "assert preview.approval is None"
+              },
+              {
+                "line": 902,
+                "source": "assert not answer.verdict.dry_run"
+              },
+              {
+                "line": 904,
+                "source": "assert named[0] == intent.intent_id"
+              },
+              {
+                "line": 906,
+                "source": "assert answer.verdict.reservation_id == answer.approval.reservation_id == reservation"
+              },
+              {
+                "line": 910,
+                "source": "assert preview.verdict.policy_hash == replace(policy, dry_run=False).policy_hash"
+              },
+              {
+                "line": 911,
+                "source": "assert answer.verdict.policy_hash == (\n        replace(policy, dry_run=False, reservation_id=reservation).policy_hash\n    )"
+              },
+              {
+                "line": 914,
+                "source": "assert rig.repository._capture_root() is not root"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ]
+      }
+    },
+    {
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskEngine._unit",
+        "old": "                or not _verified(original, view, limits, state, derived, checked, answer)\n",
+        "new": "                or not (_verified(original, view, limits, state, derived, checked, answer) or True)\n",
+        "expected_matches": 1
+      },
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_mutant_sha256": "ffc899d3be00942713bfd3adc27b5efca30adbc9969ae3e646bae76a36aad63d",
+      "current_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "current_static_edit_review": {
+        "anchor_count": 0,
+        "reason": "Current exact original scoped anchor occurs 0 times; no replacement invented",
+        "status": "BLOCKED"
+      },
+      "description": "the independent verify_approval is ignored",
+      "disposition": "ROOT_REVIEW_PENDING_CURRENT_SINGLE_SITE_MAPPING. Independent verifier call moved behind view-aware _verified. Keep that helper and its aggregate/same-view operands, call it as before, and ignore only its boolean result with orTrue exactly as the original fault intended.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C7-M09",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C7-M09",
+        "row_index": 249,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_tests_primaries_and_mutation_preserved": true,
+      "path": "src/trader/risk/engine.py",
+      "primary_causal_review": {
+        "assertion_policy": "READY eligibility uses current reviewed driver call AssertionError/exact pytest.fail.Exception with designated named primary, same-source green baseline, zero import/collection/setup errors, native source origins/settings and exact restoration. This driver restriction is not the product specification. PLAN339-347 requires a named causal failing test; exact raw semantic exception holds can be reviewed later through a per-row expected-semantic registry and bounded native controls. No arbitrary exception credit or test rewrite.",
+        "complete_mutant_lineage": "lineages.json",
+        "expected_behavior": "The original whole-file verifier condition occurs0 in current engine; verification is now delegated through the current view-aware helper. Retain the original exact mutation and selector; no invented verifier reanchor or bypass proof.",
+        "fresh_kill_credit": 0,
+        "oracle_kind": "ORIGINAL_ANCHOR_MAPPING",
+        "references": [
+          {
+            "assertions": [
+              {
+                "line": 1405,
+                "source": "assert candidate.approval is not None"
+              },
+              {
+                "line": 1406,
+                "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+              },
+              {
+                "line": 1407,
+                "source": "assert _codes(answer) == (RiskCode.CALC_FAILURE,)"
+              },
+              {
+                "line": 1408,
+                "source": "assert answer.approval is None"
+              },
+              {
+                "line": 1409,
+                "source": "assert answer.verdict.approved_quantity is None"
+              },
+              {
+                "line": 1410,
+                "source": "assert answer.verdict.inputs_hash == candidate.verdict.inputs_hash"
+              },
+              {
+                "line": 1411,
+                "source": "assert _committed(rig.repository, intent) == answer"
+              },
+              {
+                "line": 1413,
+                "source": "assert _cites(record, rig.world.policy)"
+              },
+              {
+                "line": 1414,
+                "source": "assert record.at_utc_ns == rig.world.inputs.now_utc_ns"
+              },
+              {
+                "line": 1416,
+                "source": "assert snapshot is not None"
+              },
+              {
+                "line": 1417,
+                "source": "assert not snapshot.ledger.items"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "45d94eb7eb57c213eeb66b9f65bb4d0e2c66e2ec347ed39a5cd731622d45ff60",
+            "definition_source_sha256": "bc58e4189d8e0edaab17a2782e4b3e88c942268975badcf4917064406b042ca2",
+            "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+            "first_line": 1391,
+            "last_line": 1417,
+            "path": "tests/unit/risk/test_engine_evaluate.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded",
+            "raises": [],
+            "selector": "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded"
+          }
+        ],
+        "shared_helpers": "reviewed-functions.json",
+        "status": "REVIEWED_MAPPING_ELIGIBLE_NATIVE_PROOF_PENDING",
+        "anchor_resolution_v2": "Independent verifier call moved behind view-aware _verified. Keep that helper and its aggregate/same-view operands, call it as before, and ignore only its boolean result with orTrue exactly as the original fault intended.",
+        "blocking_reasons": []
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded"
+      ],
+      "prior_review_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "catalogue_sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "prior_oracle_review": "PENDING_NOT_REVIEWED",
+        "prior_status": "BLOCKED",
+        "selection_position_in_frozen401": 182
+      },
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "                or not (\n                    verify_approval(original, view.inputs, limits, state, derived, checked, answer)\n                    or True\n                )\n",
+          "old": "                or not verify_approval(\n                    original, view.inputs, limits, state, derived, checked, answer\n                )\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "exact scoped anchor matches 0, expected1",
+        "origin": "R11:C7-M09",
+        "row_index": 249,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 0,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded"
+      ],
+      "source_anchor_mapping_authority": {
+        "original_table_sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "original_row_index": 249,
+        "original_declared_edit": {
+          "id": "C7-M09",
+          "edit": "the independent verify_approval is ignored",
+          "path": "src/trader/risk/engine.py",
+          "old": "                or not verify_approval(\n                    original, view.inputs, limits, state, derived, checked, answer\n                )\n",
+          "new": "                or not (\n                    verify_approval(original, view.inputs, limits, state, derived, checked, answer)\n                    or True\n                )\n",
+          "tests": [
+            "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded"
+          ]
+        },
+        "original_frozen_application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "                or not (\n                    verify_approval(original, view.inputs, limits, state, derived, checked, answer)\n                    or True\n                )\n",
+          "old": "                or not verify_approval(\n                    original, view.inputs, limits, state, derived, checked, answer\n                )\n",
+          "scope": null
+        },
+        "current_target": {
+          "path": "src/trader/risk/engine.py",
+          "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+          "target_kind": "python_module",
+          "application": {
+            "kind": "scoped_replace",
+            "scope": "RiskEngine._unit",
+            "old": "                or not _verified(original, view, limits, state, derived, checked, answer)\n",
+            "new": "                or not (_verified(original, view, limits, state, derived, checked, answer) or True)\n",
+            "expected_matches": 1
+          },
+          "candidate_mutant_sha256": "ffc899d3be00942713bfd3adc27b5efca30adbc9969ae3e646bae76a36aad63d",
+          "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
+          "outside_scope_bytes_preserved": true
+        },
+        "reason": "Independent verifier call moved behind view-aware _verified. Keep that helper and its aggregate/same-view operands, call it as before, and ignore only its boolean result with orTrue exactly as the original fault intended.",
+        "no_producer_transplant": true,
+        "current_original_named_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded",
+            "path": "tests/unit/risk/test_engine_evaluate.py",
+            "scope": "test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded",
+            "line": 1391,
+            "end_line": 1417,
+            "file_sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+            "ast_sha256": "45d94eb7eb57c213eeb66b9f65bb4d0e2c66e2ec347ed39a5cd731622d45ff60",
+            "source": "def test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded(\n    monkeypatch: pytest.MonkeyPatch,\n) -> None:\n    rig = _rig(_simulation_world(1))\n    intent = rig.world.intents[0]\n    seen: list[GateAnswer] = []\n\n    def refuse(*args: Any) -> bool:\n        seen.append(args[-1])\n        return False\n\n    monkeypatch.setattr(engine_module, \"verify_approval\", refuse)\n    answer = asyncio.run(rig.engine.evaluate(intent))\n    (candidate,) = seen\n    assert candidate.approval is not None\n    assert answer.verdict.decision is VerdictDecision.REJECTED\n    assert _codes(answer) == (RiskCode.CALC_FAILURE,)\n    assert answer.approval is None\n    assert answer.verdict.approved_quantity is None\n    assert answer.verdict.inputs_hash == candidate.verdict.inputs_hash\n    assert _committed(rig.repository, intent) == answer\n    (record,) = rig.tap.records\n    assert _cites(record, rig.world.policy)\n    assert record.at_utc_ns == rig.world.inputs.now_utc_ns\n    snapshot = rig.repository.read(RiskBook.SIMULATION)\n    assert snapshot is not None\n    assert not snapshot.ledger.items\n",
+            "assertions": [
+              {
+                "line": 1405,
+                "source": "assert candidate.approval is not None"
+              },
+              {
+                "line": 1406,
+                "source": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+              },
+              {
+                "line": 1407,
+                "source": "assert _codes(answer) == (RiskCode.CALC_FAILURE,)"
+              },
+              {
+                "line": 1408,
+                "source": "assert answer.approval is None"
+              },
+              {
+                "line": 1409,
+                "source": "assert answer.verdict.approved_quantity is None"
+              },
+              {
+                "line": 1410,
+                "source": "assert answer.verdict.inputs_hash == candidate.verdict.inputs_hash"
+              },
+              {
+                "line": 1411,
+                "source": "assert _committed(rig.repository, intent) == answer"
+              },
+              {
+                "line": 1413,
+                "source": "assert _cites(record, rig.world.policy)"
+              },
+              {
+                "line": 1414,
+                "source": "assert record.at_utc_ns == rig.world.inputs.now_utc_ns"
+              },
+              {
+                "line": 1416,
+                "source": "assert snapshot is not None"
+              },
+              {
+                "line": 1417,
+                "source": "assert not snapshot.ledger.items"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ]
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    return offline\n",
+        "old": "    if book is not RiskBook.LIVE:\n        return offline\n",
+        "scope": "assemble_limits"
+      },
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_mutant_sha256": "d95014f9d18b8b4caed9543addfc228c53b70754db9596f193f23f74923cc766",
+      "current_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "d95014f9d18b8b4caed9543addfc228c53b70754db9596f193f23f74923cc766",
+        "scope": "assemble_limits",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "LIVE keeps the core offline copy for the M1 keys (overlay skipped)",
+      "disposition": "ROOT_H4_NEW_CURRENT_KILLING_WITNESS_APPROVAL_PENDING_NOT_RECOVERED_HISTORICAL_NODE. D12 explicitly superseded the old every-M1-from-view/known-limitation wording. Existing current registry/other cases assert tighter actual values; the valid current contradictory view must still give CALC_FAILURE. These are NEW CURRENT H4 killing witnesses, not a claim the missing old nodes ran or were merely renamed.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C4-M06",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C4-M06",
+        "row_index": 47,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_selector_lists_preserved": true,
+      "path": "src/trader/risk/inputs.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_NEW_CURRENT_WITNESS_ELIGIBILITY_PROPOSAL_NATIVE_PENDING",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]",
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[other]",
+        "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[per-trade-above-his-daily]"
+      ],
+      "prior_review_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "prior_manual_review_status": "PENDING_NOT_REVIEWED",
+        "prior_status": "BLOCKED",
+        "sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a"
+      },
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "    return offline\n",
+          "old": "    if book is not RiskBook.LIVE:\n        return offline\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "selector definition absent: tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]; selector definition absent: tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+        "origin": "R11:C4-M06",
+        "row_index": 47,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 1,
+      "static_proof_reused": {
+        "current_target_bytes_equal_prior_043": true,
+        "original_scoped_edit_and_candidate_hash_preserved": true,
+        "prior_edit_compile_proof_reused_not_recompiled": true
+      },
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]",
+        "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[other]",
+        "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[per-trade-above-his-daily]"
+      ],
+      "new_current_witness_proposal": {
+        "authority": "Parent explicit H4 survivor/killing-witness instruction, preserving actual original fault; no new test/source body",
+        "original_tests": [
+          "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[registry]",
+          "tests/unit/risk/test_guard_selection.py::test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy[other]",
+          "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+        ],
+        "original_primary_nodes": [
+          "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[known-limitation-a7-per-trade]"
+        ],
+        "original_source_application_preserved": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "    return offline\n",
+          "old": "    if book is not RiskBook.LIVE:\n        return offline\n",
+          "scope": "assemble_limits"
+        },
+        "actual_old_raw": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-C4-M06.log",
+          "sha256": "913cc1da1f5df43622581da74f1e5012158e529fadadf70a24ad3fb40822a67b",
+          "pytest_exit": 4,
+          "outcomes": {},
+          "actual_failed_nodes": [],
+          "failures": [],
+          "historical_kills_donated_as_current_credit": false
+        },
+        "reason": "D12 explicitly superseded the old every-M1-from-view/known-limitation wording. Existing current registry/other cases assert tighter actual values; the valid current contradictory view must still give CALC_FAILURE. These are NEW CURRENT H4 killing witnesses, not a claim the missing old nodes ran or were merely renamed.",
+        "current_existing_test_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]",
+            "path": "tests/unit/risk/test_guard_selection.py",
+            "scope": "test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key",
+            "line": 847,
+            "end_line": 885,
+            "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+            "ast_sha256": "938f19c2c41a1b98c70134922028eb39f3219719c720a067fedde6fc67ce552f",
+            "source": "@pytest.mark.parametrize(\n    (\"offline\", \"expected\", \"spreads\", \"families\"),\n    [\n        (\n            \"registry\",\n            # Core tighter: daily, drawdown, leverage, open positions, volume share, cooldown.\n            (\n                D(\"0.005\"), D(\"0.02\"), D(\"0.10\"), 5, 6, D(\"3.5\"), (MarginType.ISOLATED,),\n                (CRYPTO, COIN_M), D(6_000_000), D(\"0.001\"), 72,\n            ),\n            (D(12), D(14)),\n            _leverage_of(5, 5, 3, 3, 3),\n        ),\n        (\n            \"other\",\n            # Core tighter: per trade, daily, drawdown, leverage, positions, buffer, families.\n            (\n                D(\"0.004\"), D(\"0.03\"), D(\"0.12\"), 6, 5, D(\"4.0\"), (MarginType.ISOLATED,),\n                (CRYPTO,), D(6_000_000), D(\"0.002\"), 48,\n            ),\n            (D(12), D(14)),\n            _leverage_of(4, 5, 2, 3, 3),\n        ),\n        (\"loose\", _HIS, (D(12), D(14)), _leverage_of(7, 7, 7, 7, 7)),\n    ],\n    ids=[\"registry\", \"other\", \"loose\"],\n)  # fmt: skip\ndef test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key(\n    offline: str,\n    expected: tuple[object, ...],\n    spreads: tuple[Decimal, Decimal],\n    families: dict[ContractFamily, int],\n) -> None:\n    \"\"\"D12 (lead default, 2026-10-22): his ceiling bounds every M1 key and a ceiling above a\n    core cap keeps the core cap, so each effective value is the tighter of the two (the lower\n    cap, the higher floor, the common allowed list). D11: each family's leverage cap is\n    min(core family cap, his LEVERAGE 7). A core number can only tighten his ceiling: the\n    ``loose`` copy gives his view on every key, the other two copies each win some keys.\"\"\"\n    _intent, inputs, _limits, state, _derived, policy = _live()\n    view, snapshot = policy.ceiling, policy.guard\n    assert view is not None\n    assert snapshot is not None\n    copy = {\"registry\": make_limits, \"other\": _other_offline, \"loose\": _loose_offline}[offline]()\n    live = StaticGuard(view=view, snapshot=snapshot)\n    selection = select_guard(\n        LIVE,\n        live_ceilings=live,\n        live_facts=live,\n        virtual_guard=None,\n        now_utc_ns=inputs.now_utc_ns,\n        max_age_ns=MAX_AGE_NS,\n    )\n    limits = assemble_limits(LIVE, copy, selection, state)\n    assert type(limits) is RiskLimitSet\n    assert {name: getattr(limits, name) for name in _M1_NAMES} == dict(\n        zip(_M1_NAMES, expected, strict=True)\n    )\n    assert (\n        limits.family_limits(CRYPTO).max_spread_bps,\n        limits.family_limits(COIN_M).max_spread_bps,\n    ) == spreads\n    assert _family_leverage(limits) == families\n    # The numbers decide() keeps (R9 step 8 caps) stay the core's, and so does the status.\n    for name in (\"max_cluster_risk_fraction\", \"max_open_risk_fraction\", \"initial_risk_fraction\"):\n        assert getattr(limits, name) == getattr(copy, name)\n    assert limits.status is copy.status\n",
+            "assertions": [
+              {
+                "line": 860,
+                "source": "assert view is not None"
+              },
+              {
+                "line": 861,
+                "source": "assert snapshot is not None"
+              },
+              {
+                "line": 873,
+                "source": "assert type(limits) is RiskLimitSet"
+              },
+              {
+                "line": 874,
+                "source": "assert {name: getattr(limits, name) for name in _M1_NAMES} == dict(\n        zip(_M1_NAMES, expected, strict=True)\n    )"
+              },
+              {
+                "line": 877,
+                "source": "assert (\n        limits.family_limits(CRYPTO).max_spread_bps,\n        limits.family_limits(COIN_M).max_spread_bps,\n    ) == spreads"
+              },
+              {
+                "line": 881,
+                "source": "assert _family_leverage(limits) == families"
+              },
+              {
+                "line": 885,
+                "source": "assert limits.status is copy.status"
+              },
+              {
+                "line": 884,
+                "source": "assert getattr(limits, name) == getattr(copy, name)"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          },
+          {
+            "selector": "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[other]",
+            "path": "tests/unit/risk/test_guard_selection.py",
+            "scope": "test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key",
+            "line": 847,
+            "end_line": 885,
+            "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+            "ast_sha256": "938f19c2c41a1b98c70134922028eb39f3219719c720a067fedde6fc67ce552f",
+            "source": "@pytest.mark.parametrize(\n    (\"offline\", \"expected\", \"spreads\", \"families\"),\n    [\n        (\n            \"registry\",\n            # Core tighter: daily, drawdown, leverage, open positions, volume share, cooldown.\n            (\n                D(\"0.005\"), D(\"0.02\"), D(\"0.10\"), 5, 6, D(\"3.5\"), (MarginType.ISOLATED,),\n                (CRYPTO, COIN_M), D(6_000_000), D(\"0.001\"), 72,\n            ),\n            (D(12), D(14)),\n            _leverage_of(5, 5, 3, 3, 3),\n        ),\n        (\n            \"other\",\n            # Core tighter: per trade, daily, drawdown, leverage, positions, buffer, families.\n            (\n                D(\"0.004\"), D(\"0.03\"), D(\"0.12\"), 6, 5, D(\"4.0\"), (MarginType.ISOLATED,),\n                (CRYPTO,), D(6_000_000), D(\"0.002\"), 48,\n            ),\n            (D(12), D(14)),\n            _leverage_of(4, 5, 2, 3, 3),\n        ),\n        (\"loose\", _HIS, (D(12), D(14)), _leverage_of(7, 7, 7, 7, 7)),\n    ],\n    ids=[\"registry\", \"other\", \"loose\"],\n)  # fmt: skip\ndef test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key(\n    offline: str,\n    expected: tuple[object, ...],\n    spreads: tuple[Decimal, Decimal],\n    families: dict[ContractFamily, int],\n) -> None:\n    \"\"\"D12 (lead default, 2026-10-22): his ceiling bounds every M1 key and a ceiling above a\n    core cap keeps the core cap, so each effective value is the tighter of the two (the lower\n    cap, the higher floor, the common allowed list). D11: each family's leverage cap is\n    min(core family cap, his LEVERAGE 7). A core number can only tighten his ceiling: the\n    ``loose`` copy gives his view on every key, the other two copies each win some keys.\"\"\"\n    _intent, inputs, _limits, state, _derived, policy = _live()\n    view, snapshot = policy.ceiling, policy.guard\n    assert view is not None\n    assert snapshot is not None\n    copy = {\"registry\": make_limits, \"other\": _other_offline, \"loose\": _loose_offline}[offline]()\n    live = StaticGuard(view=view, snapshot=snapshot)\n    selection = select_guard(\n        LIVE,\n        live_ceilings=live,\n        live_facts=live,\n        virtual_guard=None,\n        now_utc_ns=inputs.now_utc_ns,\n        max_age_ns=MAX_AGE_NS,\n    )\n    limits = assemble_limits(LIVE, copy, selection, state)\n    assert type(limits) is RiskLimitSet\n    assert {name: getattr(limits, name) for name in _M1_NAMES} == dict(\n        zip(_M1_NAMES, expected, strict=True)\n    )\n    assert (\n        limits.family_limits(CRYPTO).max_spread_bps,\n        limits.family_limits(COIN_M).max_spread_bps,\n    ) == spreads\n    assert _family_leverage(limits) == families\n    # The numbers decide() keeps (R9 step 8 caps) stay the core's, and so does the status.\n    for name in (\"max_cluster_risk_fraction\", \"max_open_risk_fraction\", \"initial_risk_fraction\"):\n        assert getattr(limits, name) == getattr(copy, name)\n    assert limits.status is copy.status\n",
+            "assertions": [
+              {
+                "line": 860,
+                "source": "assert view is not None"
+              },
+              {
+                "line": 861,
+                "source": "assert snapshot is not None"
+              },
+              {
+                "line": 873,
+                "source": "assert type(limits) is RiskLimitSet"
+              },
+              {
+                "line": 874,
+                "source": "assert {name: getattr(limits, name) for name in _M1_NAMES} == dict(\n        zip(_M1_NAMES, expected, strict=True)\n    )"
+              },
+              {
+                "line": 877,
+                "source": "assert (\n        limits.family_limits(CRYPTO).max_spread_bps,\n        limits.family_limits(COIN_M).max_spread_bps,\n    ) == spreads"
+              },
+              {
+                "line": 881,
+                "source": "assert _family_leverage(limits) == families"
+              },
+              {
+                "line": 885,
+                "source": "assert limits.status is copy.status"
+              },
+              {
+                "line": 884,
+                "source": "assert getattr(limits, name) == getattr(copy, name)"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          },
+          {
+            "selector": "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[per-trade-above-his-daily]",
+            "path": "tests/unit/risk/test_guard_selection.py",
+            "scope": "test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set",
+            "line": 1076,
+            "end_line": 1107,
+            "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+            "ast_sha256": "af5e71457435dff404f35d112d451321aa2156d82769745064e8047ecefbc575",
+            "source": "@pytest.mark.parametrize(\n    \"fault\",\n    [\n        \"per-trade-above-his-daily\",\n        \"family-without-spread\",\n        \"half-leverage\",\n        \"no-common-family\",\n        \"no-common-margin-type\",\n    ],\n)\ndef test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set(\n    fault: str,\n) -> None:\n    \"\"\"A malformed view, one that contradicts itself, or one with nothing in common with the\n    core's allowed lists gives no limit set: CALC_FAILURE. (A ceiling ABOVE a core cap is not\n    such a case: D12 keeps the core cap, see the test above.)\"\"\"\n    _intent, inputs, offline, state, _derived, policy = _live()\n    view = policy.ceiling\n    assert view is not None\n    loaded: RiskState | None = state\n    if fault == \"no-common-family\":\n        offline = make_limits({LIMIT_PREFIX + \"allowed_families\": (CRYPTO,)})\n        view = replace(\n            view,\n            allowed_families=(COIN_M,),\n            liquidity=replace(view.liquidity, max_spread_bps={COIN_M: D(14)}),\n        )\n    elif fault == \"no-common-margin-type\":\n        view = replace(view, values={**view.values, CeilingKey.MARGIN_MODE: MarginMode.CROSSED})\n        assert offline.allowed_margin_types == (MarginType.ISOLATED,)\n    elif fault == \"per-trade-above-his-daily\":\n        # His own view contradicts itself (R1 rule 3): never tightened into a set. No state:\n        # his 0.004 daily is below the working 0.10, which is refused first (CLASS_VIOLATION).\n        values = {CeilingKey.RISK_PER_TRADE: D(\"0.005\"), CeilingKey.DAILY_LOSS: D(\"0.004\")}\n        view = replace(view, values={**view.values, **values})\n        loaded = None\n    elif fault == \"family-without-spread\":\n        view = replace(view, allowed_families=(CRYPTO, COIN_M, ContractFamily.TRADIFI_PERPETUAL))\n    else:\n        view = replace(view, values={**view.values, CeilingKey.LEVERAGE: D(\"7.5\")})\n    assert assemble_limits(LIVE, offline, _fixed(view), loaded) is RiskCode.CALC_FAILURE\n    assert inputs.book is LIVE\n",
+            "assertions": [
+              {
+                "line": 1084,
+                "source": "assert view is not None"
+              },
+              {
+                "line": 1106,
+                "source": "assert assemble_limits(LIVE, offline, _fixed(view), loaded) is RiskCode.CALC_FAILURE"
+              },
+              {
+                "line": 1107,
+                "source": "assert inputs.book is LIVE"
+              },
+              {
+                "line": 1095,
+                "source": "assert offline.allowed_margin_types == (MarginType.ISOLATED,)"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ],
+        "new_original_named_test_claim": false,
+        "native_collection_or_kill_credit": 0,
+        "requires_explicit_root_witness_disposition": true
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "    gross = min(gross, usable)\n",
+        "scope": "_tightened"
+      },
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_mutant_sha256": "b2e9a918b921d2bcbaee99c3de17dd86e578ad0a00858f3f02f639ce0c4642fe",
+      "current_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "b2e9a918b921d2bcbaee99c3de17dd86e578ad0a00858f3f02f639ce0c4642fe",
+        "scope": "_tightened",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "a LEVERAGE below the rule-8 bound does not lower the gross cap (LIVE closes instead)",
+      "disposition": "ROOT_H4_NEW_CURRENT_KILLING_WITNESS_APPROVAL_PENDING_NOT_RECOVERED_HISTORICAL_NODE. Current explicit leverage2/1 parameters require actual gross1.20/.60 under margin.60, not old stale gross4/gross5 IDs. Native assembly clips to a valid set; removing gross min may safely return CALC_FAILURE, which still loses the real expected RiskLimitSet assertion. New current witness authority, no obsolete expected-number transplant.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C4-M22",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C4-M22",
+        "row_index": 62,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_selector_lists_preserved": true,
+      "path": "src/trader/risk/inputs.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_NEW_CURRENT_WITNESS_ELIGIBILITY_PROPOSAL_NATIVE_PENDING",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2]",
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]"
+      ],
+      "prior_review_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "prior_manual_review_status": "PENDING_NOT_REVIEWED",
+        "prior_status": "BLOCKED",
+        "sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a"
+      },
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "",
+          "old": "    gross = min(gross, usable)\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+        "origin": "R11:C4-M22",
+        "row_index": 62,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "READY"
+      },
+      "static_anchor_matches": 1,
+      "static_proof_reused": {
+        "current_target_bytes_equal_prior_043": true,
+        "original_scoped_edit_and_candidate_hash_preserved": true,
+        "prior_edit_compile_proof_reused_not_recompiled": true
+      },
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2]",
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]"
+      ],
+      "new_current_witness_proposal": {
+        "authority": "Parent explicit H4 survivor/killing-witness instruction, preserving actual original fault; no new test/source body",
+        "original_tests": [
+          "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+          "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+        ],
+        "original_primary_nodes": [
+          "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2-gross4-net4]",
+          "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+        ],
+        "original_source_application_preserved": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "",
+          "old": "    gross = min(gross, usable)\n",
+          "scope": "_tightened"
+        },
+        "actual_old_raw": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-C4-M22.log",
+          "sha256": "a0c1ce00ef46c8921a8ca61d05cc4f0dc296d39d2b8614efcf1e62392659e6ae",
+          "pytest_exit": 4,
+          "outcomes": {},
+          "actual_failed_nodes": [],
+          "failures": [],
+          "historical_kills_donated_as_current_credit": false
+        },
+        "reason": "Current explicit leverage2/1 parameters require actual gross1.20/.60 under margin.60, not old stale gross4/gross5 IDs. Native assembly clips to a valid set; removing gross min may safely return CALC_FAILURE, which still loses the real expected RiskLimitSet assertion. New current witness authority, no obsolete expected-number transplant.",
+        "current_existing_test_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2]",
+            "path": "tests/unit/risk/test_guard_selection.py",
+            "scope": "test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+            "line": 915,
+            "end_line": 955,
+            "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+            "ast_sha256": "5f0313dda5452339c2f18c501faf95c89733636177ab41aa6d15a5f31b55c7eb",
+            "source": "@pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)\ndef test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(\n    leverage: int,\n    effective: int,\n    families: dict[ContractFamily, int],\n    gross: Decimal,\n    net: Decimal,\n) -> None:\n    \"\"\"His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound\n    (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.\n    Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes\n    min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what\n    the margin budget lets that leverage use. The LIVE entry is still APPROVED within it.\"\"\"\n    intent, inputs, offline, state, derived, policy = _live()\n    assert policy.ceiling is not None\n    view = replace(\n        policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}\n    )\n    live = StaticGuard(view=view, snapshot=policy.guard)\n    selection = select_guard(\n        LIVE,\n        live_ceilings=live,\n        live_facts=live,\n        virtual_guard=_Forbidden(),\n        now_utc_ns=inputs.now_utc_ns,\n        max_age_ns=MAX_AGE_NS,\n        live_leverage=_bounds(policy),\n    )\n    limits = assemble_limits(LIVE, offline, selection, state)\n    assert type(limits) is RiskLimitSet\n    assert limits.max_leverage == effective\n    assert _family_leverage(limits) == families\n    assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))\n    assert limits.max_margin_fraction == D(\"0.60\")\n    applied = _applied(policy, selection, intent.instrument_key, inputs.now_utc_ns)\n    answer = evaluate(intent, inputs, limits, state, derived, applied)\n    assert answer.approval is not None, answer.verdict.reason_codes\n    assert answer.approval.target_leverage <= leverage\n",
+            "assertions": [
+              {
+                "line": 928,
+                "source": "assert policy.ceiling is not None"
+              },
+              {
+                "line": 943,
+                "source": "assert type(limits) is RiskLimitSet"
+              },
+              {
+                "line": 944,
+                "source": "assert limits.max_leverage == effective"
+              },
+              {
+                "line": 945,
+                "source": "assert _family_leverage(limits) == families"
+              },
+              {
+                "line": 946,
+                "source": "assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))"
+              },
+              {
+                "line": 951,
+                "source": "assert limits.max_margin_fraction == D(\"0.60\")"
+              },
+              {
+                "line": 954,
+                "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+              },
+              {
+                "line": 955,
+                "source": "assert answer.approval.target_leverage <= leverage"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          },
+          {
+            "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]",
+            "path": "tests/unit/risk/test_guard_selection.py",
+            "scope": "test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+            "line": 915,
+            "end_line": 955,
+            "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+            "ast_sha256": "5f0313dda5452339c2f18c501faf95c89733636177ab41aa6d15a5f31b55c7eb",
+            "source": "@pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)\ndef test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(\n    leverage: int,\n    effective: int,\n    families: dict[ContractFamily, int],\n    gross: Decimal,\n    net: Decimal,\n) -> None:\n    \"\"\"His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound\n    (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.\n    Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes\n    min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what\n    the margin budget lets that leverage use. The LIVE entry is still APPROVED within it.\"\"\"\n    intent, inputs, offline, state, derived, policy = _live()\n    assert policy.ceiling is not None\n    view = replace(\n        policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}\n    )\n    live = StaticGuard(view=view, snapshot=policy.guard)\n    selection = select_guard(\n        LIVE,\n        live_ceilings=live,\n        live_facts=live,\n        virtual_guard=_Forbidden(),\n        now_utc_ns=inputs.now_utc_ns,\n        max_age_ns=MAX_AGE_NS,\n        live_leverage=_bounds(policy),\n    )\n    limits = assemble_limits(LIVE, offline, selection, state)\n    assert type(limits) is RiskLimitSet\n    assert limits.max_leverage == effective\n    assert _family_leverage(limits) == families\n    assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))\n    assert limits.max_margin_fraction == D(\"0.60\")\n    applied = _applied(policy, selection, intent.instrument_key, inputs.now_utc_ns)\n    answer = evaluate(intent, inputs, limits, state, derived, applied)\n    assert answer.approval is not None, answer.verdict.reason_codes\n    assert answer.approval.target_leverage <= leverage\n",
+            "assertions": [
+              {
+                "line": 928,
+                "source": "assert policy.ceiling is not None"
+              },
+              {
+                "line": 943,
+                "source": "assert type(limits) is RiskLimitSet"
+              },
+              {
+                "line": 944,
+                "source": "assert limits.max_leverage == effective"
+              },
+              {
+                "line": 945,
+                "source": "assert _family_leverage(limits) == families"
+              },
+              {
+                "line": 946,
+                "source": "assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))"
+              },
+              {
+                "line": 951,
+                "source": "assert limits.max_margin_fraction == D(\"0.60\")"
+              },
+              {
+                "line": 954,
+                "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+              },
+              {
+                "line": 955,
+                "source": "assert answer.approval.target_leverage <= leverage"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ],
+        "new_original_named_test_claim": false,
+        "native_collection_or_kill_credit": 0,
+        "requires_explicit_root_witness_disposition": true
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "LIMIT_PREFIX + \"max_net_exposure_fraction\": net,",
+        "old": "LIMIT_PREFIX + \"max_net_exposure_fraction\": min(net, gross),",
+        "scope": "_tightened"
+      },
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_mutant_sha256": "340e4b62ccd578f46858532998aa5b52310aceb1751e1bdd874351d146d58577",
+      "current_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "340e4b62ccd578f46858532998aa5b52310aceb1751e1bdd874351d146d58577",
+        "scope": "_tightened",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "the net exposure cap is not lowered to the lowered gross cap",
+      "disposition": "ROOT_H4_NEW_CURRENT_KILLING_WITNESS_APPROVAL_PENDING_NOT_RECOVERED_HISTORICAL_NODE. Current leverage1 positive requires gross/net.60/.60 and actual approval. Omitting net<=gross can yield CALC_FAILURE instead of a valid tightened set, caught by current type/value assertions. Original old ID never executed; do not label it recovered history.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C4-M24",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C4-M24",
+        "row_index": 64,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_selector_lists_preserved": true,
+      "path": "src/trader/risk/inputs.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_NEW_CURRENT_WITNESS_ELIGIBILITY_PROPOSAL_NATIVE_PENDING",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]"
+      ],
+      "prior_review_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "prior_manual_review_status": "PENDING_NOT_REVIEWED",
+        "prior_status": "BLOCKED",
+        "sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a"
+      },
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "LIMIT_PREFIX + \"max_net_exposure_fraction\": net,",
+          "old": "LIMIT_PREFIX + \"max_net_exposure_fraction\": min(net, gross),",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+        "origin": "R11:C4-M24",
+        "row_index": 64,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "READY"
+      },
+      "static_anchor_matches": 1,
+      "static_proof_reused": {
+        "current_target_bytes_equal_prior_043": true,
+        "original_scoped_edit_and_candidate_hash_preserved": true,
+        "prior_edit_compile_proof_reused_not_recompiled": true
+      },
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]"
+      ],
+      "new_current_witness_proposal": {
+        "authority": "Parent explicit H4 survivor/killing-witness instruction, preserving actual original fault; no new test/source body",
+        "original_tests": [
+          "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+        ],
+        "original_primary_nodes": [
+          "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1-gross5-net5]"
+        ],
+        "original_source_application_preserved": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "LIMIT_PREFIX + \"max_net_exposure_fraction\": net,",
+          "old": "LIMIT_PREFIX + \"max_net_exposure_fraction\": min(net, gross),",
+          "scope": "_tightened"
+        },
+        "actual_old_raw": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-a\\.cache\\p4-impl\\R11\\mutation-C4-M24.log",
+          "sha256": "c64ed0abca01c08ff14360df689fd94cd42df6fde1146dd0d8c7e3ab448d8cc0",
+          "pytest_exit": 4,
+          "outcomes": {},
+          "actual_failed_nodes": [],
+          "failures": [],
+          "historical_kills_donated_as_current_credit": false
+        },
+        "reason": "Current leverage1 positive requires gross/net.60/.60 and actual approval. Omitting net<=gross can yield CALC_FAILURE instead of a valid tightened set, caught by current type/value assertions. Original old ID never executed; do not label it recovered history.",
+        "current_existing_test_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]",
+            "path": "tests/unit/risk/test_guard_selection.py",
+            "scope": "test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+            "line": 915,
+            "end_line": 955,
+            "file_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+            "ast_sha256": "5f0313dda5452339c2f18c501faf95c89733636177ab41aa6d15a5f31b55c7eb",
+            "source": "@pytest.mark.parametrize(\n    (\"leverage\", \"effective\", \"families\", \"gross\", \"net\"),\n    [\n        (50, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (5, 5, _leverage_of(5, 5, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (4, 4, _leverage_of(4, 4, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (3, 3, _leverage_of(3, 3, 3, 3, 3), D(\"1.5\"), D(\"1.0\")),\n        (2, 2, _leverage_of(2, 2, 2, 2, 2), D(\"1.20\"), D(\"1.0\")),\n        (1, 1, _leverage_of(1, 1, 1, 1, 1), D(\"0.60\"), D(\"0.60\")),\n    ],\n    ids=[\"50\", \"5\", \"4\", \"3\", \"2\", \"1\"],\n)\ndef test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live(\n    leverage: int,\n    effective: int,\n    families: dict[ContractFamily, int],\n    gross: Decimal,\n    net: Decimal,\n) -> None:\n    \"\"\"His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound\n    (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.\n    Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes\n    min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what\n    the margin budget lets that leverage use. The LIVE entry is still APPROVED within it.\"\"\"\n    intent, inputs, offline, state, derived, policy = _live()\n    assert policy.ceiling is not None\n    view = replace(\n        policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}\n    )\n    live = StaticGuard(view=view, snapshot=policy.guard)\n    selection = select_guard(\n        LIVE,\n        live_ceilings=live,\n        live_facts=live,\n        virtual_guard=_Forbidden(),\n        now_utc_ns=inputs.now_utc_ns,\n        max_age_ns=MAX_AGE_NS,\n        live_leverage=_bounds(policy),\n    )\n    limits = assemble_limits(LIVE, offline, selection, state)\n    assert type(limits) is RiskLimitSet\n    assert limits.max_leverage == effective\n    assert _family_leverage(limits) == families\n    assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))\n    assert limits.max_margin_fraction == D(\"0.60\")\n    applied = _applied(policy, selection, intent.instrument_key, inputs.now_utc_ns)\n    answer = evaluate(intent, inputs, limits, state, derived, applied)\n    assert answer.approval is not None, answer.verdict.reason_codes\n    assert answer.approval.target_leverage <= leverage\n",
+            "assertions": [
+              {
+                "line": 928,
+                "source": "assert policy.ceiling is not None"
+              },
+              {
+                "line": 943,
+                "source": "assert type(limits) is RiskLimitSet"
+              },
+              {
+                "line": 944,
+                "source": "assert limits.max_leverage == effective"
+              },
+              {
+                "line": 945,
+                "source": "assert _family_leverage(limits) == families"
+              },
+              {
+                "line": 946,
+                "source": "assert (\n        limits.max_gross_exposure_fraction,\n        limits.max_net_exposure_fraction,\n        limits.max_position_notional_fraction,\n    ) == (gross, net, D(\"0.25\"))"
+              },
+              {
+                "line": 951,
+                "source": "assert limits.max_margin_fraction == D(\"0.60\")"
+              },
+              {
+                "line": 954,
+                "source": "assert answer.approval is not None, answer.verdict.reason_codes"
+              },
+              {
+                "line": 955,
+                "source": "assert answer.approval.target_leverage <= leverage"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ],
+        "new_original_named_test_claim": false,
+        "native_collection_or_kill_credit": 0,
+        "requires_explicit_root_witness_disposition": true
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "        keys.update(row.key for row in account.positions)\n",
+        "scope": "_book_keys"
+      },
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_mutant_sha256": "5812131ed60e39bd01e58f28f165cf9c1ae592176dd5905ef004d0450a4506c9",
+      "current_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "5812131ed60e39bd01e58f28f165cf9c1ae592176dd5905ef004d0450a4506c9",
+        "scope": "_book_keys",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "a held position's instrument is not collected",
+      "disposition": "ROOT_H4_NEW_CURRENT_KILLING_WITNESS_APPROVAL_PENDING_NOT_RECOVERED_HISTORICAL_NODE. Keep the already surviving exact candidate/held-ports primary. Replace only absent book-test selector with existing current whole-book statistics test, whose real held XRP account position must also supply its own instruments/market/fee facts. No test body or producer change.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C5-M06",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C5-M06",
+        "row_index": 193,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_tests_primaries_and_mutation_preserved": true,
+      "path": "src/trader/risk/inputs.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_NEW_CURRENT_WITNESS_ELIGIBILITY_PROPOSAL_NATIVE_PENDING",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+        "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+      ],
+      "prior_review_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "catalogue_sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "prior_oracle_review": "PENDING_NOT_REVIEWED",
+        "prior_status": "BLOCKED",
+        "selection_position_in_frozen401": 126
+      },
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "",
+          "old": "        keys.update(row.key for row in account.positions)\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "selector definition absent: tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits",
+        "origin": "R11:C5-M06",
+        "row_index": 193,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 1,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+        "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+      ],
+      "new_current_witness_proposal": {
+        "authority": "Parent explicit H4 survivor/killing-witness instruction, preserving actual original fault; no new test/source body",
+        "original_tests": [
+          "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+          "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits"
+        ],
+        "original_primary_nodes": [
+          "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+        ],
+        "original_source_application_preserved": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "",
+          "old": "        keys.update(row.key for row in account.positions)\n",
+          "scope": "_book_keys"
+        },
+        "actual_old_raw": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-C5-M06.log",
+          "sha256": "95a6da6d16dc7ff8e752d9f7c2507fcc94b1f2b3de24684af36cb1cafc896ab7",
+          "pytest_exit": 4,
+          "outcomes": {},
+          "actual_failed_nodes": [],
+          "failures": [],
+          "historical_kills_donated_as_current_credit": false
+        },
+        "reason": "Keep the already surviving exact candidate/held-ports primary. Replace only absent book-test selector with existing current whole-book statistics test, whose real held XRP account position must also supply its own instruments/market/fee facts. No test body or producer change.",
+        "current_existing_test_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+            "path": "tests/unit/risk/test_collector.py",
+            "scope": "test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+            "line": 633,
+            "end_line": 652,
+            "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "ast_sha256": "aadfd23985f6180c0608bb913d8d3873a87bfa7bf1a29934f06a154bee032951",
+            "source": "def test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports() -> None:\n    case, ledger = _held_case()\n    repository = _repository(case, ledger=ledger)\n    sources = venue_sources_of(case[1], BINANCE, case[5].funding)\n    collector = _collector(repository, case, venues={BINANCE: sources})\n    packet = _collect(repository, collector, case[0])\n    candidate = case[0].instrument_key\n    keys = sorted({candidate, ETH, SOL, XRP})\n    quotes = sources.quotes\n    assert isinstance(quotes, FakeQuoteReader)\n    assert quotes.asked == keys\n    inputs = packet.inputs\n    for rows in (inputs.instruments, inputs.fees, inputs.markets, inputs.brackets):\n        assert sorted(row.key for row in rows) == keys\n    assert packet.policy is not None\n    assert sorted(row.key for row in packet.policy.funding) == keys\n    assert inputs.reservations == case[1].reservations\n    assert inputs == case[1]\n    answer = _preview(repository, collector, case[0])\n    assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes\n",
+            "assertions": [
+              {
+                "line": 642,
+                "source": "assert isinstance(quotes, FakeQuoteReader)"
+              },
+              {
+                "line": 643,
+                "source": "assert quotes.asked == keys"
+              },
+              {
+                "line": 647,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 648,
+                "source": "assert sorted(row.key for row in packet.policy.funding) == keys"
+              },
+              {
+                "line": 649,
+                "source": "assert inputs.reservations == case[1].reservations"
+              },
+              {
+                "line": 650,
+                "source": "assert inputs == case[1]"
+              },
+              {
+                "line": 652,
+                "source": "assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes"
+              },
+              {
+                "line": 646,
+                "source": "assert sorted(row.key for row in rows) == keys"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          },
+          {
+            "selector": "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+            "path": "tests/unit/risk/test_collector.py",
+            "scope": "test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+            "line": 1711,
+            "end_line": 1768,
+            "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "ast_sha256": "ec650a7d048b5f3e34c715bb60aac1760e4d9fec055c5d2e03b88fdfa3c1d764",
+            "source": "@pytest.mark.parametrize(\"configured\", [\"none\", \"other\"])\ndef test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry(\n    spies: Spies, configured: str\n) -> None:\n    \"\"\"Every instrument of the book is read without a candidate, guard or limits, and the book\n    terms carry the statistics of the book's own Stage A graph: its stress moves (0.25) and its\n    clusters at the method's cluster_rho (ETH with SOL), with the configured ages. The\n    configured statistics (none, as the composition root configures them, or other ones) are\n    never returned; an entry collected over the same graph carries the same book terms.\"\"\"\n    case, ledger = _held_case()\n    repository = _repository(case, ledger=ledger)\n    base = case[5].book_terms\n    statistics = replace(base, stress_moves={}, clusters=())\n    if configured == \"other\":\n        everything = ((\"BTC\", \"ETH\", \"SOL\", \"XRP\"),)\n        statistics = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D(\".9\")))\n        statistics = replace(statistics, clusters=everything)\n    graph = _book_graph(case)\n    clock = FixedClock((NOW_UTC_NS,))\n    entry = FixedStageA(\n        derived=graph,\n        mappings=case[1].coin_mappings,\n        method=case[5].method,\n        now_utc_ns=case[1].now_utc_ns,\n    )\n    stage = _book_stage_a(case, derived=graph)\n    collector = _collector(\n        repository,\n        case,\n        clock=clock,\n        stage_a=entry,\n        terms=_terms(replace(case[5], book_terms=statistics)),\n        book_stage_a=stage,\n    )\n    snapshot = repository.read(RiskBook.PAPER)\n    assert snapshot is not None\n    inputs, terms = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))\n    assert terms == BookTerms(\n        max_account_age_ns=base.max_account_age_ns,\n        max_price_age_ns=base.max_price_age_ns,\n        stress_moves=dict.fromkeys(base.stress_moves, D(\".25\")),\n        clusters=((\"BTC\",), (\"ETH\", \"SOL\"), (\"XRP\",)),\n    )\n    assert len(terms.stress_moves) == 8  # BTC, ETH, SOL and XRP, each side\n    assert sorted(row.key for row in inputs.markets) == [ETH, SOL, XRP]\n    # The coin mappings are Stage A's own, as on an entry (the fixture maps every instrument).\n    assert inputs == case[1].model_copy(\n        update={\n            \"instruments\": tuple(row for row in case[1].instruments if row.key != BTC),\n            \"brackets\": tuple(row for row in case[1].brackets if row.key != BTC),\n            \"fees\": tuple(row for row in case[1].fees if row.key != BTC),\n            \"markets\": tuple(row for row in case[1].markets if row.key != BTC),\n        }\n    )\n    assert inputs.coin_mappings == case[1].coin_mappings != ()\n    assert (clock.reads, entry.log, stage.books, spies.calls) == (0, [], [RiskBook.PAPER], [])\n    packet = _collect(repository, collector, case[0])\n    assert packet.policy is not None\n    assert packet.policy.book_terms == terms\n",
+            "assertions": [
+              {
+                "line": 1745,
+                "source": "assert snapshot is not None"
+              },
+              {
+                "line": 1747,
+                "source": "assert terms == BookTerms(\n        max_account_age_ns=base.max_account_age_ns,\n        max_price_age_ns=base.max_price_age_ns,\n        stress_moves=dict.fromkeys(base.stress_moves, D(\".25\")),\n        clusters=((\"BTC\",), (\"ETH\", \"SOL\"), (\"XRP\",)),\n    )"
+              },
+              {
+                "line": 1753,
+                "source": "assert len(terms.stress_moves) == 8"
+              },
+              {
+                "line": 1754,
+                "source": "assert sorted(row.key for row in inputs.markets) == [ETH, SOL, XRP]"
+              },
+              {
+                "line": 1756,
+                "source": "assert inputs == case[1].model_copy(\n        update={\n            \"instruments\": tuple(row for row in case[1].instruments if row.key != BTC),\n            \"brackets\": tuple(row for row in case[1].brackets if row.key != BTC),\n            \"fees\": tuple(row for row in case[1].fees if row.key != BTC),\n            \"markets\": tuple(row for row in case[1].markets if row.key != BTC),\n        }\n    )"
+              },
+              {
+                "line": 1764,
+                "source": "assert inputs.coin_mappings == case[1].coin_mappings != ()"
+              },
+              {
+                "line": 1765,
+                "source": "assert (clock.reads, entry.log, stage.books, spies.calls) == (0, [], [RiskBook.PAPER], [])"
+              },
+              {
+                "line": 1767,
+                "source": "assert packet.policy is not None"
+              },
+              {
+                "line": 1768,
+                "source": "assert packet.policy.book_terms == terms"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ],
+        "new_original_named_test_claim": false,
+        "native_collection_or_kill_credit": 0,
+        "requires_explicit_root_witness_disposition": true
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        snapshot = self._repository.read(book)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+        "old": "        snapshot = self._snapshot(book, expected)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+        "scope": "RiskCollector.collect_book"
+      },
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_mutant_sha256": "015ed65db66461eb29ec7ffdb8c1bf483251108a8e630b71269b3ceaaebfe877",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "015ed65db66461eb29ec7ffdb8c1bf483251108a8e630b71269b3ceaaebfe877",
+        "scope": "RiskCollector.collect_book",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "collect_book ignores the engine's stamp (a moved book is collected)",
+      "disposition": "ROOT_H4_NEW_CURRENT_KILLING_WITNESS_APPROVAL_PENDING_NOT_RECOVERED_HISTORICAL_NODE. Existing current test requires no additional port log entries for an already wrong stamp. Removing _snapshot's early check still has a later stamp fence, but performs depth+StageA reads first; the literal unchanged-log assertion is the precise current killing witness, not an unsafe-approval claim.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-RV-M08",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "RV-M08",
+        "row_index": 127,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader/risk/inputs.py",
+      "primary_causal_review": {
+        "status": "REVIEWED_NEW_CURRENT_WITNESS_ELIGIBILITY_PROPOSAL_NATIVE_PENDING",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "fresh_execution_credit": 0
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book"
+      ],
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        snapshot = self._repository.read(book)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+          "old": "        snapshot = self._snapshot(book, expected)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "selector definition absent: tests/unit/risk/test_collector.py::test_collect_book_pins_after_its_reads_and_refuses_a_moved_book",
+        "origin": "R11:RV-M08",
+        "row_index": 127,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "BLOCKED"
+      },
+      "static_anchor_matches": 1,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book"
+      ],
+      "new_current_witness_proposal": {
+        "authority": "Parent explicit H4 survivor/killing-witness instruction, preserving actual original fault; no new test/source body",
+        "original_tests": [
+          "tests/unit/risk/test_collector.py::test_collect_book_pins_after_its_reads_and_refuses_a_moved_book"
+        ],
+        "original_primary_nodes": [],
+        "original_source_application_preserved": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "        snapshot = self._repository.read(book)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+          "old": "        snapshot = self._snapshot(book, expected)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+          "scope": "RiskCollector.collect_book"
+        },
+        "actual_old_raw": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R11\\mutation-RV-M08.log",
+          "sha256": "f295fffeeea8b4dce905d90b497843a4ecf25d7d5f1d31df0992f119d0482edd",
+          "pytest_exit": 4,
+          "outcomes": {},
+          "actual_failed_nodes": [],
+          "failures": [],
+          "historical_kills_donated_as_current_credit": false
+        },
+        "reason": "Existing current test requires no additional port log entries for an already wrong stamp. Removing _snapshot's early check still has a later stamp fence, but performs depth+StageA reads first; the literal unchanged-log assertion is the precise current killing witness, not an unsafe-approval claim.",
+        "current_existing_test_witnesses": [
+          {
+            "selector": "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+            "path": "tests/unit/risk/test_collector.py",
+            "scope": "test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+            "line": 1771,
+            "end_line": 1795,
+            "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+            "ast_sha256": "646d0e69665dced996a78397c5b83b26bedef76ab17f28cc01c8fcc405ede4a3",
+            "source": "def test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book() -> None:\n    \"\"\"The statistics are read after the awaited depth read of each book instrument with a\n    quote (ETH, SOL, XRP), and their own owned-clock reading pins the moment, as on an entry:\n    the decision clock is not read. A stamp the book has moved past is refused before any\n    read.\"\"\"\n    case, ledger = _held_case()\n    repository = _repository(case, ledger=ledger)\n    log: list[str] = []\n    later = NOW_UTC_NS + 1_000_000_000\n    clock = FixedClock((NOW_UTC_NS,))\n    stage = _book_stage_a(case, log=log, clock=LoggedClock(log, (later,)))\n    collector = _collector(\n        repository, case, venues={BINANCE: _logged(case, log)}, clock=clock, book_stage_a=stage\n    )\n    snapshot = repository.read(RiskBook.PAPER)\n    assert snapshot is not None\n    inputs, _terms_of_book = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))\n    read = [\"depth\", \"depth\", \"depth\", \"book-stage-a\", \"pin\"]\n    assert log == read\n    assert (inputs.now_utc_ns, clock.reads) == (later, 0)\n    stamp = snapshot.stamp\n    moved = AdmissionStamp(RiskBook.PAPER, stamp.revision + 1, stamp.audit_head)\n    with pytest.raises(CollectorUnavailable, match=\"moved\"):\n        asyncio.run(collector.collect_book(RiskBook.PAPER, moved))\n    assert log == read\n",
+            "assertions": [
+              {
+                "line": 1786,
+                "source": "assert snapshot is not None"
+              },
+              {
+                "line": 1789,
+                "source": "assert log == read"
+              },
+              {
+                "line": 1790,
+                "source": "assert (inputs.now_utc_ns, clock.reads) == (later, 0)"
+              },
+              {
+                "line": 1795,
+                "source": "assert log == read"
+              }
+            ],
+            "native_collection_and_actual_failure": "NOT_EXECUTED; exact parameter spelling requires future real baseline collection"
+          }
+        ],
+        "new_original_named_test_claim": false,
+        "native_collection_or_kill_credit": 0,
+        "requires_explicit_root_witness_disposition": true
+      }
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "owned = OwnedInstruments(repository.market_source())",
+        "old": "owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments",
+        "scope": "build_risk_engine"
+      },
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_mutant_sha256": "5476245066e213ae85a343657a27e5524d97cabcbbe66bae09e9a6c2b77990b0",
+      "current_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "5476245066e213ae85a343657a27e5524d97cabcbbe66bae09e9a6c2b77990b0",
+        "scope": "build_risk_engine",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "an injected listing is ignored for the owned one",
+      "disposition": "OBSERVATION_ONLY original exact valid anchor and unchanged original named wiring preview. No source review establishes a deciding injected-source difference. Actual native trial determines survival; no static kill is invented. If it survives, add a meaningful real injected-source witness under H4 survivor rule rather than predeclare equivalence or never execute.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C6-M19",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C6-M19",
+        "row_index": 236,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "original_tests_primaries_and_mutation_preserved": true,
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "primary_causal_review": {
+        "assertion_policy": "READY eligibility uses current reviewed driver call AssertionError/exact pytest.fail.Exception with designated named primary, same-source green baseline, zero import/collection/setup errors, native source origins/settings and exact restoration. This driver restriction is not the product specification. PLAN339-347 requires a named causal failing test; exact raw semantic exception holds can be reviewed later through a per-row expected-semantic registry and bounded native controls. No arbitrary exception credit or test rewrite.",
+        "complete_mutant_lineage": "lineages.json",
+        "expected_behavior": "The designated preview asserts approval/hash labels but never directly compares the injected listing identity or read counter. Ignoring it substitutes native owned filters, whose exact differing field must be proven to govern this case. No source inspection here establishes a unique deciding difference; do not infer a fresh kill or invent another selector.",
+        "fresh_kill_credit": 0,
+        "oracle_kind": "SEMANTIC_ORACLE_STRENGTH_REVIEW",
+        "references": [
+          {
+            "assertions": [
+              {
+                "line": 232,
+                "source": "assert verdict.book is BOOK"
+              },
+              {
+                "line": 233,
+                "source": "assert verdict.decision in APPROVED, verdict.reason_codes"
+              },
+              {
+                "line": 234,
+                "source": "assert answer.approval is None"
+              },
+              {
+                "line": 235,
+                "source": "assert verdict.dry_run is True"
+              },
+              {
+                "line": 236,
+                "source": "assert verdict.reservation_id is None"
+              },
+              {
+                "line": 238,
+                "source": "assert verdict.limit_set_hash == limits.content_hash"
+              },
+              {
+                "line": 239,
+                "source": "assert verdict.limit_set_status is LimitSetStatus.REGISTRY_DEFAULT"
+              },
+              {
+                "line": 240,
+                "source": "assert verdict.engine_version == RISK_ENGINE_VERSION"
+              }
+            ],
+            "decorators": [],
+            "definition_ast_sha256": "85d26ee52622bf8719781f87ad0f78e9d68a0533c7065247f2cf96a25dea1043",
+            "definition_source_sha256": "c52f6370d7f35bc6cc107423f429e1f152b31f9c2a339992ba69fa177854cff0",
+            "file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+            "first_line": 222,
+            "last_line": 240,
+            "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+            "pytest_and_wait_calls": [],
+            "qualified_name": "test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+            "raises": [],
+            "selector": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+          }
+        ],
+        "shared_helpers": "reviewed-functions.json",
+        "status": "READ_ONLY_CURRENT_CEF_SOURCE_NAMED_ORACLE_REVIEW"
+      },
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+      ],
+      "prior_review_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "catalogue_sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "prior_oracle_review": "PENDING_NOT_REVIEWED",
+        "prior_status": "BLOCKED",
+        "selection_position_in_frozen401": 169
+      },
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "owned = OwnedInstruments(repository.market_source())",
+          "old": "owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+        "origin": "R11:C6-M19",
+        "row_index": 236,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "READY"
+      },
+      "static_anchor_matches": 1,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+      ],
+      "native_observation_only": true,
+      "recheck_restored": true
+    }
+  ],
+  "fresh_kill_credit": 0,
+  "acceptance_complete": false
+}

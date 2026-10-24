@@ -1,0 +1,1234 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]",
+    "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-CRYPTO_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-QUARTERLY_DELIVERY]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-TRADIFI_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_DELIVERY]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-CRYPTO_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-QUARTERLY_DELIVERY]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-TRADIFI_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_DELIVERY]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-CRYPTO_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-QUARTERLY_DELIVERY]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-TRADIFI_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_PERPETUAL]",
+    "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_DELIVERY]"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))\nbook = <RiskBook.SIMULATION: 'SIMULATION'>\n\n    @pytest.mark.parametrize(\"book\", BOOKS, ids=[book.value for book in BOOKS])\n    def test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults(\n        defaults: Settings, book: RiskBook\n    ) -> None:\n        \"\"\"The engine reads the book's own PaperLeverageBound and D13's terms; the entry is APPROVED\n        (or clipped) with an executable approval, committed before the answer with its reservation\n        in the book's ledger; the inactive integrity gate says so on the verdict.\"\"\"\n        runtime = _runtime(book=book)\n        assert _live_reservations(runtime, book) == {}\n        rig = _rig(runtime)\n        engine = _engine(runtime, defaults, rig)\n        collector = _collector_of(engine)\n        source = dict(collector._guards.virtual_leverage or {})[book]\n        assert type(source) is PaperLeverageBound\n        assert source._guard is runtime.guard\n        assert collector._terms == policy_terms_from_settings(\n            defaults, unkeyed=unkeyed_terms_from_settings(defaults)\n        )\n        intent = _btc_entry(rig)\n        answer = _evaluate(engine, intent)\n        verdict = answer.verdict\n        assert verdict.book is book\n>       assert verdict.decision in APPROVED, verdict.reason_codes\nE       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nE       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}\nE        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e2cee0352f01f1b8847a611e90c590cd9ada4a979cd5242df22f5b1fa7218692', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='869c235cd1509d93d6a26d6b224b384545145caef4134161d3132b8e55aeaf9f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision\n\ntests/unit/ctl/test_paper_engine_end_to_end.py:112: AssertionError",
+      "message": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e2cee0352f01f1b8847a611e90c590cd9ada4a979cd5242df22f5b1fa7218692', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='869c235cd1509d93d6a26d6b224b384545145caef4134161d3132b8e55aeaf9f', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision",
+      "nodeid": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))\nbook = <RiskBook.PAPER: 'PAPER'>\n\n    @pytest.mark.parametrize(\"book\", BOOKS, ids=[book.value for book in BOOKS])\n    def test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults(\n        defaults: Settings, book: RiskBook\n    ) -> None:\n        \"\"\"The engine reads the book's own PaperLeverageBound and D13's terms; the entry is APPROVED\n        (or clipped) with an executable approval, committed before the answer with its reservation\n        in the book's ledger; the inactive integrity gate says so on the verdict.\"\"\"\n        runtime = _runtime(book=book)\n        assert _live_reservations(runtime, book) == {}\n        rig = _rig(runtime)\n        engine = _engine(runtime, defaults, rig)\n        collector = _collector_of(engine)\n        source = dict(collector._guards.virtual_leverage or {})[book]\n        assert type(source) is PaperLeverageBound\n        assert source._guard is runtime.guard\n        assert collector._terms == policy_terms_from_settings(\n            defaults, unkeyed=unkeyed_terms_from_settings(defaults)\n        )\n        intent = _btc_entry(rig)\n        answer = _evaluate(engine, intent)\n        verdict = answer.verdict\n        assert verdict.book is book\n>       assert verdict.decision in APPROVED, verdict.reason_codes\nE       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nE       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}\nE        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='db7ddefcbf8ee417f3a47d65b0db25835dc41209cb38f5ac066c69b0971dd5bf', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6f6d373255500ea44659541875b80e55696c8ef4aa36f76a8f0cba477221f3b4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision\n\ntests/unit/ctl/test_paper_engine_end_to_end.py:112: AssertionError",
+      "message": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='db7ddefcbf8ee417f3a47d65b0db25835dc41209cb38f5ac066c69b0971dd5bf', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6f6d373255500ea44659541875b80e55696c8ef4aa36f76a8f0cba477221f3b4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision",
+      "nodeid": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')\nfamily = <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>\nhighest = Decimal('0.050'), book = <RiskBook.PAPER: 'PAPER'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-CRYPTO_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT_261225')\nfamily = <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>\nhighest = Decimal('0.050'), book = <RiskBook.PAPER: 'PAPER'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-QUARTERLY_DELIVERY]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT')\nfamily = <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>\nhighest = Decimal('0.100'), book = <RiskBook.PAPER: 'PAPER'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-TRADIFI_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')\nfamily = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>\nhighest = Decimal('0.010'), book = <RiskBook.PAPER: 'PAPER'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_261225')\nfamily = <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>\nhighest = Decimal('0.010'), book = <RiskBook.PAPER: 'PAPER'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_DELIVERY]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')\nfamily = <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>\nhighest = Decimal('0.050'), book = <RiskBook.SIMULATION: 'SIMULATION'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-CRYPTO_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT_261225')\nfamily = <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>\nhighest = Decimal('0.050'), book = <RiskBook.SIMULATION: 'SIMULATION'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-QUARTERLY_DELIVERY]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT')\nfamily = <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>\nhighest = Decimal('0.100'), book = <RiskBook.SIMULATION: 'SIMULATION'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-TRADIFI_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')\nfamily = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>\nhighest = Decimal('0.010'), book = <RiskBook.SIMULATION: 'SIMULATION'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_261225')\nfamily = <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>\nhighest = Decimal('0.010'), book = <RiskBook.SIMULATION: 'SIMULATION'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_DELIVERY]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')\nfamily = <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>\nhighest = Decimal('0.050'), book = <RiskBook.BACKTEST: 'BACKTEST'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-CRYPTO_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT_261225')\nfamily = <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>\nhighest = Decimal('0.050'), book = <RiskBook.BACKTEST: 'BACKTEST'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-QUARTERLY_DELIVERY]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT')\nfamily = <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>\nhighest = Decimal('0.100'), book = <RiskBook.BACKTEST: 'BACKTEST'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.100'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-TRADIFI_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')\nfamily = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>\nhighest = Decimal('0.010'), book = <RiskBook.BACKTEST: 'BACKTEST'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='98ad08a6103b7cc870165d51f772cb2dd1332dd80b7194b2405e96adb1dd582d', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_PERPETUAL]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "key = InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_261225')\nfamily = <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>\nhighest = Decimal('0.010'), book = <RiskBook.BACKTEST: 'BACKTEST'>\n\n    @pytest.mark.parametrize(\n        (\"key\", \"family\", \"highest\"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]\n    )\n    @pytest.mark.parametrize(\"book\", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])\n    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(\n        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook\n    ) -> None:\n        \"\"\"m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited\n        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max\n        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading.\"\"\"\n        table = _synthetic(key, family)\n        source = _source(tables=(table,), book=book)\n        bound = source.leverage_bound(key)\n        assert type(bound) is GuardLeverageBound\n        assert bound.key == key\n        assert bound.m_eff == highest\n        assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())\n        assert bound.max_leverage == 50\n>       assert bound.as_of_utc_ns == AT\nE       AssertionError: assert 0 == 1791619200000000000\nE        +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns\n\ntests/unit/risk/test_paper_guard_source.py:788: AssertionError",
+      "message": "assert 0 == 1791619200000000000\n +  where 0 = GuardLeverageBound(symbol='BTCUSD_261225', venue=<ContractVenue.COIN_M: 'COIN_M'>, m_eff=Decimal('0.010'), bracket_sha256='d52ac8022b6fc00104f29498f85b75bb517381228c8cabc6d919da460e7cbf05', max_leverage=50, as_of_utc_ns=0).as_of_utc_ns",
+      "nodeid": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_DELIVERY]",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.contract": {
+      "path": "/work/tests/contract/__init__.py",
+      "sha256": "624407ea812b02526a368ec7680f00652bf569e4d50c0a6be8c6555850b8b259"
+    },
+    "tests.contract.stream": {
+      "path": "/work/tests/contract/stream/__init__.py",
+      "sha256": "740b4d3dc6637bbca47a41f49e604e312f6f346d587a6c3d4a2e06555dbb9922"
+    },
+    "tests.contract.stream.fakes": {
+      "path": "/work/tests/contract/stream/fakes.py",
+      "sha256": "3d8f2213c2c488caa08a26ef5e7455d0b53ed8c797c12d9eb836687ae854deb3"
+    },
+    "tests.safebox": {
+      "path": "/work/tests/safebox/__init__.py",
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad"
+    },
+    "tests.safebox.samples": {
+      "path": "/work/tests/safebox/samples.py",
+      "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.binance_market": {
+      "path": "/work/tests/unit/binance_market/__init__.py",
+      "sha256": "d5290ef1ea3149a944b0cee87ba927dcd0c6cc28ee1e3fb24ce5c412ed876717"
+    },
+    "tests.unit.binance_market.rest_support": {
+      "path": "/work/tests/unit/binance_market/rest_support.py",
+      "sha256": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7"
+    },
+    "tests.unit.binance_read": {
+      "path": "/work/tests/unit/binance_read/__init__.py",
+      "sha256": "ae81936e33b92c9d6ffaa9d4c5d5aa6661c69ebeb9c0ac70efe35860c5276bf8"
+    },
+    "tests.unit.binance_read.fake_exchange": {
+      "path": "/work/tests/unit/binance_read/fake_exchange.py",
+      "sha256": "97f61ebf3aff11b9e582c69151ece5ab9f8dc9f0b80b6001e028aa5d765fa62d"
+    },
+    "tests.unit.binance_read.fixtures": {
+      "path": "/work/tests/unit/binance_read/fixtures.py",
+      "sha256": "e814fd4a90e20c0daacada555146b25492f5264c8fbfd9f3f8a64527f97eeb15"
+    },
+    "tests.unit.binance_read.rig": {
+      "path": "/work/tests/unit/binance_read/rig.py",
+      "sha256": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530"
+    },
+    "tests.unit.binance_read.scripted": {
+      "path": "/work/tests/unit/binance_read/scripted.py",
+      "sha256": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8"
+    },
+    "tests.unit.config": {
+      "path": "/work/tests/unit/config/__init__.py",
+      "sha256": "e02e4e52a269e4c772d085e0ce297ff012bc5bbb8a19e320a6de651a10416616"
+    },
+    "tests.unit.config.support": {
+      "path": "/work/tests/unit/config/support.py",
+      "sha256": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd"
+    },
+    "tests.unit.config.test_risk_keys": {
+      "path": "/work/tests/unit/config/test_risk_keys.py",
+      "sha256": "d69e29f03dbec01cbbe5fcb8782369de4ee14dda2d00b26338c3e30a78d1403d"
+    },
+    "tests.unit.ctl": {
+      "path": "/work/tests/unit/ctl/__init__.py",
+      "sha256": "94df52dbd84a86394d551d2f73fa30d7d26baa804ffc035a3e1d51e15bbc7edb"
+    },
+    "tests.unit.ctl.market_source_support": {
+      "path": "/work/tests/unit/ctl/market_source_support.py",
+      "sha256": "eda71b05629b356fb0826526177fa5add16ed5098bdc83551188822732e9ab76"
+    },
+    "tests.unit.ctl.test_paper_config_wiring": {
+      "path": "/work/tests/unit/ctl/test_paper_config_wiring.py",
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+    },
+    "tests.unit.ctl.test_paper_engine_end_to_end": {
+      "path": "/work/tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e"
+    },
+    "tests.unit.ctl.test_risk_engine_wiring": {
+      "path": "/work/tests/unit/ctl/test_risk_engine_wiring.py",
+      "sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+    },
+    "tests.unit.ctl.test_risk_instrument_source": {
+      "path": "/work/tests/unit/ctl/test_risk_instrument_source.py",
+      "sha256": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa"
+    },
+    "tests.unit.ctl.virtual_account_support": {
+      "path": "/work/tests/unit/ctl/virtual_account_support.py",
+      "sha256": "daf774cc5b9269920265e07f65bd6ab179b36b24a6f3876ff78dd073c4ea0efe"
+    },
+    "tests.unit.domain": {
+      "path": "/work/tests/unit/domain/__init__.py",
+      "sha256": "8dd40069e07d295bf582cea02ca9de997953c55b6e7c44d338da8689985dbfbc"
+    },
+    "tests.unit.domain.market_support": {
+      "path": "/work/tests/unit/domain/market_support.py",
+      "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+    },
+    "tests.unit.domain.quality_support": {
+      "path": "/work/tests/unit/domain/quality_support.py",
+      "sha256": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8"
+    },
+    "tests.unit.marketdata": {
+      "path": "/work/tests/unit/marketdata/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tests.unit.marketdata.hubkit": {
+      "path": "/work/tests/unit/marketdata/hubkit.py",
+      "sha256": "debd3ee8fe0a1551d47075fac86d2240e7d2811ca8f0da30befa00486f778b28"
+    },
+    "tests.unit.marketdata.support": {
+      "path": "/work/tests/unit/marketdata/support.py",
+      "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+    },
+    "tests.unit.risk": {
+      "path": "/work/tests/unit/risk/__init__.py",
+      "sha256": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d"
+    },
+    "tests.unit.risk.engine_support": {
+      "path": "/work/tests/unit/risk/engine_support.py",
+      "sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065"
+    },
+    "tests.unit.risk.fakes": {
+      "path": "/work/tests/unit/risk/fakes.py",
+      "sha256": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f"
+    },
+    "tests.unit.risk.family_support": {
+      "path": "/work/tests/unit/risk/family_support.py",
+      "sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+    },
+    "tests.unit.risk.gate_support": {
+      "path": "/work/tests/unit/risk/gate_support.py",
+      "sha256": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+    },
+    "tests.unit.risk.input_support": {
+      "path": "/work/tests/unit/risk/input_support.py",
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+    },
+    "tests.unit.risk.state_support": {
+      "path": "/work/tests/unit/risk/state_support.py",
+      "sha256": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1"
+    },
+    "tests.unit.risk.strategies": {
+      "path": "/work/tests/unit/risk/strategies.py",
+      "sha256": "b0a0faf8acd8d087574cc456cdad1992ceb9cc343fd468993988d78120141221"
+    },
+    "tests.unit.risk.support": {
+      "path": "/work/tests/unit/risk/support.py",
+      "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+    },
+    "tests.unit.risk.test_ceilings": {
+      "path": "/work/tests/unit/risk/test_ceilings.py",
+      "sha256": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590"
+    },
+    "tests.unit.risk.test_collector": {
+      "path": "/work/tests/unit/risk/test_collector.py",
+      "sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+    },
+    "tests.unit.risk.test_determinism": {
+      "path": "/work/tests/unit/risk/test_determinism.py",
+      "sha256": "1b5bdf9e72321c73d5bcf404d667b1389177186f77886994887ae0ccf239da6c"
+    },
+    "tests.unit.risk.test_engine_aggregate": {
+      "path": "/work/tests/unit/risk/test_engine_aggregate.py",
+      "sha256": "425ace47101b1928880af57efdfafb85b891b5406945ebdb99dfad432f64ae72"
+    },
+    "tests.unit.risk.test_engine_app": {
+      "path": "/work/tests/unit/risk/test_engine_app.py",
+      "sha256": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c"
+    },
+    "tests.unit.risk.test_engine_evaluate": {
+      "path": "/work/tests/unit/risk/test_engine_evaluate.py",
+      "sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76"
+    },
+    "tests.unit.risk.test_engine_execution_caps": {
+      "path": "/work/tests/unit/risk/test_engine_execution_caps.py",
+      "sha256": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f"
+    },
+    "tests.unit.risk.test_engine_rules": {
+      "path": "/work/tests/unit/risk/test_engine_rules.py",
+      "sha256": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057"
+    },
+    "tests.unit.risk.test_guard_selection": {
+      "path": "/work/tests/unit/risk/test_guard_selection.py",
+      "sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9"
+    },
+    "tests.unit.risk.test_memory_publication_capture": {
+      "path": "/work/tests/unit/risk/test_memory_publication_capture.py",
+      "sha256": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90"
+    },
+    "tests.unit.risk.test_memory_store": {
+      "path": "/work/tests/unit/risk/test_memory_store.py",
+      "sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df"
+    },
+    "tests.unit.risk.test_owned_clock_source": {
+      "path": "/work/tests/unit/risk/test_owned_clock_source.py",
+      "sha256": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee"
+    },
+    "tests.unit.risk.test_paper_config_source": {
+      "path": "/work/tests/unit/risk/test_paper_config_source.py",
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    "tests.unit.risk.test_paper_guard_source": {
+      "path": "/work/tests/unit/risk/test_paper_guard_source.py",
+      "sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587"
+    },
+    "tests.unit.risk.test_stage_a": {
+      "path": "/work/tests/unit/risk/test_stage_a.py",
+      "sha256": "f1f7787bd605ef6257b2fd2603999c152ba569be2a5f039ffadbed5fefcff2af"
+    },
+    "trader": {
+      "path": "/work/src/trader/__init__.py",
+      "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "trader.adapters": {
+      "path": "/work/src/trader/adapters/__init__.py",
+      "sha256": "3535701bcf0d0e9391ce4128c4c64daeeb08742ec255dc4bc9588d9a89eea477"
+    },
+    "trader.adapters.base": {
+      "path": "/work/src/trader/adapters/base/__init__.py",
+      "sha256": "19390ac6658b5a3ea0fd74ec781a98a65cc39b01bbf49570d471d6d78c29e088"
+    },
+    "trader.adapters.base.capabilities": {
+      "path": "/work/src/trader/adapters/base/capabilities.py",
+      "sha256": "153ad9d1e154711d030d9b3b7a18a126b70ab45603331147e2b00ce046586755"
+    },
+    "trader.adapters.base.interface": {
+      "path": "/work/src/trader/adapters/base/interface.py",
+      "sha256": "8fffc66438f1c6684c66499536e5cd9896c7c0a03f62017ba6a9deebff996c5f"
+    },
+    "trader.adapters.base.readonly": {
+      "path": "/work/src/trader/adapters/base/readonly.py",
+      "sha256": "e077c6b0eda4f46d959cfbdae7139b2cf3903fae1c94fe622503749021866c6a"
+    },
+    "trader.adapters.base.transport": {
+      "path": "/work/src/trader/adapters/base/transport/__init__.py",
+      "sha256": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677"
+    },
+    "trader.adapters.base.transport.common": {
+      "path": "/work/src/trader/adapters/base/transport/common.py",
+      "sha256": "4ac96c4baa15a21648b01f39e568ee07a82e36df4e617235d93128b311688b1f"
+    },
+    "trader.adapters.base.transport.constants": {
+      "path": "/work/src/trader/adapters/base/transport/constants.py",
+      "sha256": "d5523fc3bb4f924f7aead84462d78b2e260f8d8af463e22e049cb896aa0530c2"
+    },
+    "trader.adapters.base.transport.encoding": {
+      "path": "/work/src/trader/adapters/base/transport/encoding.py",
+      "sha256": "02875f920be767ab1dd6a3134b0ce5c46471217f68da2e78feacfd32dc8edfe6"
+    },
+    "trader.adapters.base.transport.factory": {
+      "path": "/work/src/trader/adapters/base/transport/factory.py",
+      "sha256": "992bb721fcdf22994cd3769fd18e96cde8e430d3de99fe2423a0ccd89ca019a7"
+    },
+    "trader.adapters.base.transport.faults": {
+      "path": "/work/src/trader/adapters/base/transport/faults.py",
+      "sha256": "eb2b76dc465e81a0281913d704ca236e1f384da85454599851b28211a44242b9"
+    },
+    "trader.adapters.base.transport.model": {
+      "path": "/work/src/trader/adapters/base/transport/model.py",
+      "sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e"
+    },
+    "trader.adapters.base.transport.protocol": {
+      "path": "/work/src/trader/adapters/base/transport/protocol.py",
+      "sha256": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293"
+    },
+    "trader.adapters.base.transport.ratelimit": {
+      "path": "/work/src/trader/adapters/base/transport/ratelimit.py",
+      "sha256": "9a2ca3f4142e0a05e559ad6dbf5a0f4f98ac28e9fbf2571f5fcceb8e27893731"
+    },
+    "trader.adapters.base.transport.scrub": {
+      "path": "/work/src/trader/adapters/base/transport/scrub.py",
+      "sha256": "55530f52cf84ea86a43a3561611ffb44c8a757bd8d22bfd89424a8f6dfded6bf"
+    },
+    "trader.adapters.base.transport.secret": {
+      "path": "/work/src/trader/adapters/base/transport/secret.py",
+      "sha256": "7fdf43a58764e627967616d82b0dc0243dac97e5ca3a34712e0e1e0abf991570"
+    },
+    "trader.adapters.base.transport.signing": {
+      "path": "/work/src/trader/adapters/base/transport/signing.py",
+      "sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5"
+    },
+    "trader.adapters.base.transport.stdlib_transport": {
+      "path": "/work/src/trader/adapters/base/transport/stdlib_transport.py",
+      "sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d"
+    },
+    "trader.adapters.base.transport.stream_model": {
+      "path": "/work/src/trader/adapters/base/transport/stream_model.py",
+      "sha256": "7107f8bcfe202844a281c99287fedf9119391405a1435bbd2d24711afbec3607"
+    },
+    "trader.adapters.base.transport.tls": {
+      "path": "/work/src/trader/adapters/base/transport/tls.py",
+      "sha256": "1db8c9f6dd0081a38df207001dc4ef4d0a4c4d48611eea928d20579a2aeaf599"
+    },
+    "trader.adapters.base.transport.wire": {
+      "path": "/work/src/trader/adapters/base/transport/wire.py",
+      "sha256": "00a27ec4c806c95eb8d15dd864778f68f45e93576265f465c5140750499461f6"
+    },
+    "trader.adapters.binance": {
+      "path": "/work/src/trader/adapters/binance/__init__.py",
+      "sha256": "8c2164a471cbf0c655c4bae4d334b8929312871430845fb07da54bfc72165251"
+    },
+    "trader.adapters.binance.adapter": {
+      "path": "/work/src/trader/adapters/binance/adapter.py",
+      "sha256": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3"
+    },
+    "trader.adapters.binance.budget": {
+      "path": "/work/src/trader/adapters/binance/budget.py",
+      "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b"
+    },
+    "trader.adapters.binance.client": {
+      "path": "/work/src/trader/adapters/binance/client.py",
+      "sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf"
+    },
+    "trader.adapters.binance.endpoints": {
+      "path": "/work/src/trader/adapters/binance/endpoints.py",
+      "sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1"
+    },
+    "trader.adapters.binance.market_client": {
+      "path": "/work/src/trader/adapters/binance/market_client.py",
+      "sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed"
+    },
+    "trader.adapters.binance.market_endpoints": {
+      "path": "/work/src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c"
+    },
+    "trader.adapters.binance.models": {
+      "path": "/work/src/trader/adapters/binance/models.py",
+      "sha256": "245b7a269816420eea76576a019f81619f99349cfb02cc5a26afa254240310be"
+    },
+    "trader.adapters.binance.parse_account": {
+      "path": "/work/src/trader/adapters/binance/parse_account.py",
+      "sha256": "432f65a953703c3a99840de09cc9aec3e6f6cbda23a3a2d84cee8fd54611a7fd"
+    },
+    "trader.adapters.binance.parse_coin_m": {
+      "path": "/work/src/trader/adapters/binance/parse_coin_m.py",
+      "sha256": "7bef9d52fe1a74b369c8eef7adae7e78f89f81f14261622db74f7937d26d1557"
+    },
+    "trader.adapters.binance.parse_instrument_risk": {
+      "path": "/work/src/trader/adapters/binance/parse_instrument_risk.py",
+      "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6"
+    },
+    "trader.adapters.binance.parse_market": {
+      "path": "/work/src/trader/adapters/binance/parse_market.py",
+      "sha256": "6ed7259e9867388e5b9172c83ca533b1e8527622519ce144e4bc05513272a987"
+    },
+    "trader.adapters.binance.parse_market_rest": {
+      "path": "/work/src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2"
+    },
+    "trader.adapters.binance.parse_orders": {
+      "path": "/work/src/trader/adapters/binance/parse_orders.py",
+      "sha256": "23d9141b3570e52f8d47ec9d4e11f07030349f471d52661e20ec94b4b46db52f"
+    },
+    "trader.adapters.binance.parse_stream": {
+      "path": "/work/src/trader/adapters/binance/parse_stream.py",
+      "sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a"
+    },
+    "trader.adapters.binance.parsing": {
+      "path": "/work/src/trader/adapters/binance/parsing.py",
+      "sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1"
+    },
+    "trader.adapters.binance.settings": {
+      "path": "/work/src/trader/adapters/binance/settings.py",
+      "sha256": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432"
+    },
+    "trader.adapters.binance.stream_names": {
+      "path": "/work/src/trader/adapters/binance/stream_names.py",
+      "sha256": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d"
+    },
+    "trader.admin": {
+      "path": "/work/src/trader/admin/__init__.py",
+      "sha256": "1f3fb8464f71d2c18956f54cbd808388fc7e7ebde74ef39e3d4386b2c3234f5a"
+    },
+    "trader.admin.ctl": {
+      "path": "/work/src/trader/admin/ctl/__init__.py",
+      "sha256": "1419716ee776356c724dcee0e03ecb76ca1499aaff119a4a496771b8ddfdd714"
+    },
+    "trader.admin.ctl.clock_service": {
+      "path": "/work/src/trader/admin/ctl/clock_service.py",
+      "sha256": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57"
+    },
+    "trader.admin.ctl.market_source": {
+      "path": "/work/src/trader/admin/ctl/market_source.py",
+      "sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db"
+    },
+    "trader.admin.ctl.public_settings": {
+      "path": "/work/src/trader/admin/ctl/public_settings.py",
+      "sha256": "29b394a036d13689e766fa7586325a85b9f8ba6f082b8bf3bb1b6235d00822b9"
+    },
+    "trader.admin.ctl.virtual_account": {
+      "path": "/work/src/trader/admin/ctl/virtual_account.py",
+      "sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550"
+    },
+    "trader.config": {
+      "path": "/work/src/trader/config/__init__.py",
+      "sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187"
+    },
+    "trader.config.bootstrap": {
+      "path": "/work/src/trader/config/bootstrap.py",
+      "sha256": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea"
+    },
+    "trader.config.consistency": {
+      "path": "/work/src/trader/config/consistency.py",
+      "sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae"
+    },
+    "trader.config.deferred": {
+      "path": "/work/src/trader/config/deferred.py",
+      "sha256": "0f5ee50bd35e8d05fc1d65f6f68a21f88185c574d7ca7d56fdf379ae3fc6b540"
+    },
+    "trader.config.errors": {
+      "path": "/work/src/trader/config/errors.py",
+      "sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4"
+    },
+    "trader.config.keys": {
+      "path": "/work/src/trader/config/keys.py",
+      "sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de"
+    },
+    "trader.config.posture": {
+      "path": "/work/src/trader/config/posture.py",
+      "sha256": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286"
+    },
+    "trader.config.registry": {
+      "path": "/work/src/trader/config/registry.py",
+      "sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838"
+    },
+    "trader.config.rows": {
+      "path": "/work/src/trader/config/rows.py",
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "trader.config.secret_scan": {
+      "path": "/work/src/trader/config/secret_scan.py",
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134"
+    },
+    "trader.config.settings": {
+      "path": "/work/src/trader/config/settings.py",
+      "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+    },
+    "trader.config.vocab": {
+      "path": "/work/src/trader/config/vocab.py",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    "trader.marketdata": {
+      "path": "/work/src/trader/marketdata/__init__.py",
+      "sha256": "8c792b4cb4c56718e1850178f72497dfb36454b0788f5e8885ac6d7da4254077"
+    },
+    "trader.marketdata.book_sync": {
+      "path": "/work/src/trader/marketdata/book_sync.py",
+      "sha256": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873"
+    },
+    "trader.marketdata.candle_keeper": {
+      "path": "/work/src/trader/marketdata/candle_keeper.py",
+      "sha256": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4"
+    },
+    "trader.marketdata.candle_series": {
+      "path": "/work/src/trader/marketdata/candle_series.py",
+      "sha256": "9c8c1e6b9ba528ab736c406fc14ec4915d3406c917aba6332f94d6525683eed7"
+    },
+    "trader.marketdata.candle_store": {
+      "path": "/work/src/trader/marketdata/candle_store.py",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe"
+    },
+    "trader.marketdata.clock_sync": {
+      "path": "/work/src/trader/marketdata/clock_sync.py",
+      "sha256": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c"
+    },
+    "trader.marketdata.events": {
+      "path": "/work/src/trader/marketdata/events.py",
+      "sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4"
+    },
+    "trader.marketdata.feeds": {
+      "path": "/work/src/trader/marketdata/feeds.py",
+      "sha256": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21"
+    },
+    "trader.marketdata.health": {
+      "path": "/work/src/trader/marketdata/health.py",
+      "sha256": "b7863521111454bcd406b0c510df0f8b21cb8228363144a9a3beaafa49c4f983"
+    },
+    "trader.marketdata.history": {
+      "path": "/work/src/trader/marketdata/history.py",
+      "sha256": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e"
+    },
+    "trader.marketdata.ingest": {
+      "path": "/work/src/trader/marketdata/ingest.py",
+      "sha256": "6ba69e7c208b1338f6dacfca40b4bb964469e1abbb36ebcc5a0c515b5d7b80ec"
+    },
+    "trader.marketdata.link": {
+      "path": "/work/src/trader/marketdata/link.py",
+      "sha256": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77"
+    },
+    "trader.marketdata.loopmon": {
+      "path": "/work/src/trader/marketdata/loopmon.py",
+      "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20"
+    },
+    "trader.marketdata.publisher": {
+      "path": "/work/src/trader/marketdata/publisher.py",
+      "sha256": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369"
+    },
+    "trader.marketdata.reconcile": {
+      "path": "/work/src/trader/marketdata/reconcile.py",
+      "sha256": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97"
+    },
+    "trader.marketdata.refresh": {
+      "path": "/work/src/trader/marketdata/refresh.py",
+      "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433"
+    },
+    "trader.marketdata.restmeter": {
+      "path": "/work/src/trader/marketdata/restmeter.py",
+      "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6"
+    },
+    "trader.marketdata.resync": {
+      "path": "/work/src/trader/marketdata/resync.py",
+      "sha256": "439395056102feb359ad0456149cf9a24c4df92455f674f2c7f32bae22cee318"
+    },
+    "trader.marketdata.rotation": {
+      "path": "/work/src/trader/marketdata/rotation.py",
+      "sha256": "a511e3e4bad43d17fe759dfec0844f32d9a50725fb2a595c9a0b08a83a513eca"
+    },
+    "trader.marketdata.session": {
+      "path": "/work/src/trader/marketdata/session.py",
+      "sha256": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf"
+    },
+    "trader.marketdata.settings": {
+      "path": "/work/src/trader/marketdata/settings.py",
+      "sha256": "fb49b006b73a701dd267bd7a1b9d81bbe525f83f5cab0e0529b2ee03d340d9f0"
+    },
+    "trader.marketdata.snapshots": {
+      "path": "/work/src/trader/marketdata/snapshots.py",
+      "sha256": "1155c721a6701d9c76a783845880d779c396f377b43438db3c535878dc3f91fc"
+    },
+    "trader.marketdata.state": {
+      "path": "/work/src/trader/marketdata/state.py",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782"
+    },
+    "trader.marketdata.subscriptions": {
+      "path": "/work/src/trader/marketdata/subscriptions.py",
+      "sha256": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8"
+    },
+    "trader.marketdata.supervisor": {
+      "path": "/work/src/trader/marketdata/supervisor.py",
+      "sha256": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf"
+    },
+    "trader.marketdata.topcheck": {
+      "path": "/work/src/trader/marketdata/topcheck.py",
+      "sha256": "be57366dda23a97dbd05e0abd57ce63aa5b1cce9b6d3e79443ca07d9c3c64b58"
+    },
+    "trader.marketdata.universe": {
+      "path": "/work/src/trader/marketdata/universe.py",
+      "sha256": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8"
+    },
+    "trader.risk": {
+      "path": "/work/src/trader/risk/__init__.py",
+      "sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1"
+    },
+    "trader.risk.cash": {
+      "path": "/work/src/trader/risk/cash.py",
+      "sha256": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2"
+    },
+    "trader.risk.clock_source": {
+      "path": "/work/src/trader/risk/clock_source.py",
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+    },
+    "trader.risk.engine": {
+      "path": "/work/src/trader/risk/engine.py",
+      "sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+    },
+    "trader.risk.inputs": {
+      "path": "/work/src/trader/risk/inputs.py",
+      "sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090"
+    },
+    "trader.risk.market_source": {
+      "path": "/work/src/trader/risk/market_source.py",
+      "sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef"
+    },
+    "trader.risk.memory_store": {
+      "path": "/work/src/trader/risk/memory_store.py",
+      "sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976"
+    },
+    "trader.risk.paper_config": {
+      "path": "/work/src/trader/risk/paper_config.py",
+      "sha256": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461"
+    },
+    "trader.risk.paper_guard": {
+      "path": "/work/src/trader/risk/paper_guard.py",
+      "sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f"
+    },
+    "trader.risk.paper_leverage": {
+      "path": "/work/src/trader/risk/paper_leverage.py",
+      "sha256": "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617"
+    },
+    "trader.risk.reservations": {
+      "path": "/work/src/trader/risk/reservations.py",
+      "sha256": "32d9e2f8bc851d3495a8a9f166bbaae2a802900563e4874c3e869b55d99eefe7"
+    },
+    "trader.risk.stage_a": {
+      "path": "/work/src/trader/risk/stage_a.py",
+      "sha256": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5"
+    },
+    "trader.risk.virtual_account": {
+      "path": "/work/src/trader/risk/virtual_account.py",
+      "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.brain_catalog": {
+      "path": "/work/src/trader_domain/brain_catalog.py",
+      "sha256": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.clock_plan": {
+      "path": "/work/src/trader_domain/clock_plan.py",
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    },
+    "trader_domain.clock_service": {
+      "path": "/work/src/trader_domain/clock_service.py",
+      "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f"
+    },
+    "trader_domain.coin_map": {
+      "path": "/work/src/trader_domain/coin_map.py",
+      "sha256": "695c6bc3d88e14614b5ca463599834a5379c626bfd1ce1c7d1d8c6be9168f0e7"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.funding_history": {
+      "path": "/work/src/trader_domain/funding_history.py",
+      "sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0"
+    },
+    "trader_domain.guard_wire": {
+      "path": "/work/src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.key_help_links": {
+      "path": "/work/src/trader_domain/key_help_links.py",
+      "sha256": "b511b1beae650276b26044611f4e9d49cbda4b5b9fb3b67fdc3b7d020640ecaf"
+    },
+    "trader_domain.key_model": {
+      "path": "/work/src/trader_domain/key_model.py",
+      "sha256": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_ports": {
+      "path": "/work/src/trader_domain/market_ports.py",
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.market_source": {
+      "path": "/work/src/trader_domain/market_source.py",
+      "sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.outcomes": {
+      "path": "/work/src/trader_domain/outcomes.py",
+      "sha256": "bf6c073d636ae9f22a601ec15b794cd34bb0496bf3019ac573fc1515e466ab57"
+    },
+    "trader_domain.paper_config": {
+      "path": "/work/src/trader_domain/paper_config.py",
+      "sha256": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456"
+    },
+    "trader_domain.quality_publication": {
+      "path": "/work/src/trader_domain/quality_publication.py",
+      "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7"
+    },
+    "trader_domain.risk_aggregate": {
+      "path": "/work/src/trader_domain/risk_aggregate.py",
+      "sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "trader_domain.risk_book": {
+      "path": "/work/src/trader_domain/risk_book.py",
+      "sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    "trader_domain.risk_ceilings": {
+      "path": "/work/src/trader_domain/risk_ceilings.py",
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9"
+    },
+    "trader_domain.risk_evaluate": {
+      "path": "/work/src/trader_domain/risk_evaluate.py",
+      "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_money": {
+      "path": "/work/src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.risk_ports": {
+      "path": "/work/src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_replay": {
+      "path": "/work/src/trader_domain/risk_replay.py",
+      "sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "/work/src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+    },
+    "trader_domain.risk_sizing": {
+      "path": "/work/src/trader_domain/risk_sizing.py",
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+    },
+    "trader_domain.risk_state": {
+      "path": "/work/src/trader_domain/risk_state.py",
+      "sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151"
+    },
+    "trader_domain.risk_stats": {
+      "path": "/work/src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "/work/src/trader_domain/risk_verdict.py",
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    "trader_domain.risk_verify": {
+      "path": "/work/src/trader_domain/risk_verify.py",
+      "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.stream_seam": {
+      "path": "/work/src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "/work/src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.venue_state": {
+      "path": "/work/src/trader_domain/venue_state.py",
+      "sha256": "d29cea7d4d2272d69d9b4845d544ee71b93bd23cb3ba3bd5ae767e4ccd03e645"
+    },
+    "trader_domain.venue_status": {
+      "path": "/work/src/trader_domain/venue_status.py",
+      "sha256": "d48f175de8faf3a45d4284bd8af7d66a94d0cca1b88342947569f1384e4cb02f"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "trader_domain.virtual_account": {
+      "path": "/work/src/trader_domain/virtual_account.py",
+      "sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268"
+    },
+    "trader_safebox": {
+      "path": "/work/src/trader_safebox/__init__.py",
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"
+    },
+    "trader_safebox.codes": {
+      "path": "/work/src/trader_safebox/codes.py",
+      "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+    },
+    "trader_safebox.wire": {
+      "path": "/work/src/trader_safebox/wire.py",
+      "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "trader": {
+      "path": "/work/src/trader/__init__.py",
+      "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "trader.risk": {
+      "path": "/work/src/trader/risk/__init__.py",
+      "sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1"
+    },
+    "trader.risk.cash": {
+      "path": "/work/src/trader/risk/cash.py",
+      "sha256": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2"
+    },
+    "trader.risk.clock_source": {
+      "path": "/work/src/trader/risk/clock_source.py",
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+    },
+    "trader.risk.inputs": {
+      "path": "/work/src/trader/risk/inputs.py",
+      "sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090"
+    },
+    "trader.risk.market_source": {
+      "path": "/work/src/trader/risk/market_source.py",
+      "sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef"
+    },
+    "trader.risk.memory_store": {
+      "path": "/work/src/trader/risk/memory_store.py",
+      "sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976"
+    },
+    "trader.risk.paper_config": {
+      "path": "/work/src/trader/risk/paper_config.py",
+      "sha256": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461"
+    },
+    "trader.risk.paper_leverage": {
+      "path": "/work/src/trader/risk/paper_leverage.py",
+      "sha256": "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617"
+    },
+    "trader.risk.reservations": {
+      "path": "/work/src/trader/risk/reservations.py",
+      "sha256": "32d9e2f8bc851d3495a8a9f166bbaae2a802900563e4874c3e869b55d99eefe7"
+    },
+    "trader.risk.stage_a": {
+      "path": "/work/src/trader/risk/stage_a.py",
+      "sha256": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5"
+    },
+    "trader.risk.virtual_account": {
+      "path": "/work/src/trader/risk/virtual_account.py",
+      "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.clock_plan": {
+      "path": "/work/src/trader_domain/clock_plan.py",
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.guard_wire": {
+      "path": "/work/src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.market_source": {
+      "path": "/work/src/trader_domain/market_source.py",
+      "sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.paper_config": {
+      "path": "/work/src/trader_domain/paper_config.py",
+      "sha256": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456"
+    },
+    "trader_domain.quality_publication": {
+      "path": "/work/src/trader_domain/quality_publication.py",
+      "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7"
+    },
+    "trader_domain.risk_aggregate": {
+      "path": "/work/src/trader_domain/risk_aggregate.py",
+      "sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "trader_domain.risk_book": {
+      "path": "/work/src/trader_domain/risk_book.py",
+      "sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    "trader_domain.risk_ceilings": {
+      "path": "/work/src/trader_domain/risk_ceilings.py",
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9"
+    },
+    "trader_domain.risk_evaluate": {
+      "path": "/work/src/trader_domain/risk_evaluate.py",
+      "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_money": {
+      "path": "/work/src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.risk_ports": {
+      "path": "/work/src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_replay": {
+      "path": "/work/src/trader_domain/risk_replay.py",
+      "sha256": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "/work/src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+    },
+    "trader_domain.risk_sizing": {
+      "path": "/work/src/trader_domain/risk_sizing.py",
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+    },
+    "trader_domain.risk_state": {
+      "path": "/work/src/trader_domain/risk_state.py",
+      "sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151"
+    },
+    "trader_domain.risk_stats": {
+      "path": "/work/src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "/work/src/trader_domain/risk_verdict.py",
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    "trader_domain.risk_verify": {
+      "path": "/work/src/trader_domain/risk_verify.py",
+      "sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "/work/src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "trader_domain.virtual_account": {
+      "path": "/work/src/trader_domain/virtual_account.py",
+      "sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 873,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "src/trader/risk/paper_leverage.py",
+    "sha256": "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617"
+  },
+  "target_after": {
+    "kind": "python_module",
+    "module": "trader.risk.paper_leverage",
+    "path": "/work/src/trader/risk/paper_leverage.py",
+    "sha256": "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "trader.risk.paper_leverage",
+    "path": "/work/src/trader/risk/paper_leverage.py",
+    "sha256": "b8adc4869acd24edea17a319d8de08f696c8cea66ff0b29dc95bb40546df8617"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

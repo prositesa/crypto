@@ -1,0 +1,68 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION] _
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x739fc8269be0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(627440, 627440))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+        guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+        collector pins with. The collected policy carries its answer, judged at the pin: the
+        synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+        that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        collector = _collector_of(engine)
+        bounds = dict(collector._guards.virtual_leverage or {})
+        assert list(bounds) == [book]
+        source = bounds[book]
+        assert type(source) is PaperLeverageBound
+        assert source._book is book
+        assert source._guard is runtime.guard
+>       assert source._brackets is collector._venues[BINANCE].brackets
+E       AssertionError: assert <trader.risk.inputs.SyntheticBrackets object at 0x739fc82a3890> is <trader.risk.inputs.SyntheticBrackets object at 0x739fc8269010>
+E        +  where <trader.risk.inputs.SyntheticBrackets object at 0x739fc82a3890> = <trader.risk.paper_leverage.PaperLeverageBound object at 0x739fc8d09e80>._brackets
+E        +  and   <trader.risk.inputs.SyntheticBrackets object at 0x739fc8269010> = VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x739fc826aba0>, instruments=FakeInstrumentSource(specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4134617516515, onboard_ms=1569178016515, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792831856515000000),)), brackets=<trader.risk.inputs.SyntheticBrackets object at 0x739fc8269010>, fees=<trader.risk.paper_config.PaperConfigurationOwner object at 0x739fc826acf0>, candles=FakeCandleReader(bars={}, series={(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), <Timeframe.H1: '1h'>): SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=720, first_open_ms=1790236800000, last_open_ms=1792825200000, gap_count=0, incomplete=False, as_of_utc_ns=1792831917515000000)}), depth=FakeDepthSource(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): DepthSample(symbol='BTCUSDT', best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), band_fraction=Decimal('0.005'), bid_quantity=Decimal('6.401'), ask_quantity=Decimal('5.654'), bid_notional=Decimal('529902.30430'), ask_notional=Decimal('468062.99760'), bid_complete=True, ask_complete=True, as_of_utc_ns=1792831917515000000)}, calls=0), sessions=FakeSessionCalendar(by_group={}, read_utc_ns=None), quotes=FakeQuoteReader(quotes={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): MarketQuote(mark=MarkSample(mark_price=Decimal('82786.24767391'), index_price=Decimal('82830.84630435'), funding_rate=Decimal('-0.00000500'), next_funding_ms=1792860716515, as_of_utc_ns=1792831917515000000), last_price=Decimal('82784.40'), last_price_as_of_utc_ns=1792831917515000000, quality=SymbolQuality(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, gate_open=True, book_judged=True, ntc_codes=(), as_of_utc_ns=1792831917515000000), source=<LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'>, volume=VolumeSample(quote_volume_24h=Decimal('9000000000'), as_of_utc_ns=1792831917515000000), top=TopSample(best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), as_of_utc_ns=1792831917515000000), impact=None)}, asked=[]), funding=FakeFundingReader(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): FundingSample(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, predicted_rate=Decimal('0'), last_rate=Decimal('0'), as_of_utc_ns=1792831917515000000)}), status=FakeVenueStatus(facts=VenueOperatingFacts(as_of_utc_ns=1792831917515000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=False, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=False), activation_facts=None, activation_reads=0), integrity=FakeIntegritySource(facts={})).brackets
+
+tests/unit/ctl/test_risk_engine_wiring.py:887: AssertionError
+__ test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER] __
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x739fc89811d0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(647248, 647248))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+        guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+        collector pins with. The collected policy carries its answer, judged at the pin: the
+        synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+        that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        collector = _collector_of(engine)
+        bounds = dict(collector._guards.virtual_leverage or {})
+        assert list(bounds) == [book]
+        source = bounds[book]
+        assert type(source) is PaperLeverageBound
+        assert source._book is book
+        assert source._guard is runtime.guard
+>       assert source._brackets is collector._venues[BINANCE].brackets
+E       AssertionError: assert <trader.risk.inputs.SyntheticBrackets object at 0x739fc828a2c0> is <trader.risk.inputs.SyntheticBrackets object at 0x739fc89834d0>
+E        +  where <trader.risk.inputs.SyntheticBrackets object at 0x739fc828a2c0> = <trader.risk.paper_leverage.PaperLeverageBound object at 0x739fc8983610>._brackets
+E        +  and   <trader.risk.inputs.SyntheticBrackets object at 0x739fc89834d0> = VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x739fc8981e50>, instruments=FakeInstrumentSource(specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4134617517114, onboard_ms=1569178017114, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792831857114000000),)), brackets=<trader.risk.inputs.SyntheticBrackets object at 0x739fc89834d0>, fees=<trader.risk.paper_config.PaperConfigurationOwner object at 0x739fc8981f90>, candles=FakeCandleReader(bars={}, series={(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), <Timeframe.H1: '1h'>): SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=720, first_open_ms=1790236800000, last_open_ms=1792825200000, gap_count=0, incomplete=False, as_of_utc_ns=1792831918114000000)}), depth=FakeDepthSource(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): DepthSample(symbol='BTCUSDT', best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), band_fraction=Decimal('0.005'), bid_quantity=Decimal('6.401'), ask_quantity=Decimal('5.654'), bid_notional=Decimal('529902.30430'), ask_notional=Decimal('468062.99760'), bid_complete=True, ask_complete=True, as_of_utc_ns=1792831918114000000)}, calls=0), sessions=FakeSessionCalendar(by_group={}, read_utc_ns=None), quotes=FakeQuoteReader(quotes={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): MarketQuote(mark=MarkSample(mark_price=Decimal('82786.24767391'), index_price=Decimal('82830.84630435'), funding_rate=Decimal('-0.00000500'), next_funding_ms=1792860717114, as_of_utc_ns=1792831918114000000), last_price=Decimal('82784.40'), last_price_as_of_utc_ns=1792831918114000000, quality=SymbolQuality(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, gate_open=True, book_judged=True, ntc_codes=(), as_of_utc_ns=1792831918114000000), source=<LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'>, volume=VolumeSample(quote_volume_24h=Decimal('9000000000'), as_of_utc_ns=1792831918114000000), top=TopSample(best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), as_of_utc_ns=1792831918114000000), impact=None)}, asked=[]), funding=FakeFundingReader(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): FundingSample(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, predicted_rate=Decimal('0'), last_rate=Decimal('0'), as_of_utc_ns=1792831918114000000)}), status=FakeVenueStatus(facts=VenueOperatingFacts(as_of_utc_ns=1792831918114000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=False, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=False), activation_facts=None, activation_reads=0), integrity=FakeIntegritySource(facts={})).brackets
+
+tests/unit/ctl/test_risk_engine_wiring.py:887: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]
+2 failed in 4.29s

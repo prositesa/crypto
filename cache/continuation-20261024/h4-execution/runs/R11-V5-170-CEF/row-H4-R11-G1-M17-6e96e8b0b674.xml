@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="4.353" timestamp="2026-10-24T08:52:23.739940+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_one_engine_reads_its_bound_afresh_for_each_collect" time="0.689"><failure message="AssertionError: assert (1792831947976911400 - 1792831947976911400) &gt;= 1000000000&#10; +  where 1792831947976911400 = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831947976911400).as_of_utc_ns&#10; +  and   1792831947976911400 = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831947976911400).as_of_utc_ns">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7ecc3469dd30&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(641707, 641707))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7ecc34f97360&gt;
+
+    def test_one_engine_reads_its_bound_afresh_for_each_collect(
+        runtime: VirtualAccountRuntime, defaults: Settings, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """One engine serves many decisions with its ONE PaperLeverageBound, so every collect reads
+        it anew. The owned clock (the collector's, the bound's and Stage A's RepositoryClock) is
+        moved 1 s on for the second collect: its bound carries that later reading, judged at its own
+        pin, so it never ages out (``risk.guard.facts_max_age_ms`` 3 s) while the engine lives."""
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        offset = [0]
+        owned = RepositoryClock.now_utc_ns
+    
+        def moved(clock: RepositoryClock) -&gt; int | None:
+            reading = owned(clock)
+            return None if reading is None else reading + offset[0]
+    
+        monkeypatch.setattr(RepositoryClock, "now_utc_ns", moved)
+        first = _packet(runtime, engine, rig.intent)
+        offset[0] = S
+        second = _packet(runtime, engine, rig.intent)
+        age = _collector_of(engine)._terms.max_guard_age_ns
+        bounds: list[GuardLeverageBound] = []
+        for packet in (first, second):
+            assert packet.policy is not None
+            bound = packet.policy.guard_leverage
+            assert bound is not None
+            assert 0 &lt;= packet.inputs.now_utc_ns - bound.as_of_utc_ns &lt;= age
+            bounds.append(bound)
+&gt;       assert bounds[1].as_of_utc_ns - bounds[0].as_of_utc_ns &gt;= S
+E       AssertionError: assert (1792831947976911400 - 1792831947976911400) &gt;= 1000000000
+E        +  where 1792831947976911400 = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831947976911400).as_of_utc_ns
+E        +  and   1792831947976911400 = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831947976911400).as_of_utc_ns
+
+tests/unit/ctl/test_risk_engine_wiring.py:935: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_one_bound_answers_each_read_afresh" time="0.002"><failure message="AssertionError: assert (1791619200000000000, 5, Decimal('0.050')) == (1791619205000000000, 5, Decimal('0.050'))&#10;  &#10;  At index 0 diff: 1791619200000000000 != 1791619205000000000&#10;  &#10;  Full diff:&#10;    (&#10;  -     1791619205000000000,&#10;  ?              ^&#10;  +     1791619200000000000,&#10;  ?              ^&#10;        5,&#10;        Decimal('0.050'),&#10;    )">def test_one_bound_answers_each_read_afresh() -&gt; None:
+        """One engine serves many decisions with ONE bound, so every read takes the guard's view,
+        the table and the owned clock anew: a later reading stamps the later answer (else a bound
+        older than ``risk.guard.facts_max_age_ms`` would close every later entry), a lowered
+        LEVERAGE ceiling and a raised m_min reach the next answer, and a guard that has become
+        unavailable leaves the next read with no bound."""
+        log: list[str] = []
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        later = AT + 5_000_000_000
+        raised = replace(quiet_ceiling(), m_min=D("0.07"))
+        source = PaperLeverageBound(
+            RiskBook.PAPER,
+            guard=_ChangingView((quiet_ceiling(), _with_leverage("5"), raised, None), log),
+            brackets=_LoggedBrackets(log, (table,)),
+            clock=_LoggedClock(log, (AT, later, later + 1)),
+        )
+        first = source.leverage_bound(BTC)
+        assert (first.as_of_utc_ns, first.max_leverage, first.m_eff) == (AT, 50, D("0.050"))
+        second = source.leverage_bound(BTC)
+&gt;       assert (second.as_of_utc_ns, second.max_leverage, second.m_eff) == (later, 5, D("0.050"))
+E       AssertionError: assert (1791619200000000000, 5, Decimal('0.050')) == (1791619205000000000, 5, Decimal('0.050'))
+E         
+E         At index 0 diff: 1791619200000000000 != 1791619205000000000
+E         
+E         Full diff:
+E           (
+E         -     1791619205000000000,
+E         ?              ^
+E         +     1791619200000000000,
+E         ?              ^
+E               5,
+E               Decimal('0.050'),
+E           )
+
+tests/unit/risk/test_paper_guard_source.py:955: AssertionError</failure></testcase></testsuite></testsuites>

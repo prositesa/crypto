@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_one_audited_transition_once",
+   "kind": "failed",
+   "fingerprint": "cb2440cf6f9733b6af6d944d6935f4b94b6b1bd6db964025fd69d5059a258dbb",
+   "lines": [
+    "E           trader_domain.risk_ports.AuditWriteError: every trip that leaves or joins a state has its own audited event"
+   ]
+  }
+ ],
+ "skips": {}
+}

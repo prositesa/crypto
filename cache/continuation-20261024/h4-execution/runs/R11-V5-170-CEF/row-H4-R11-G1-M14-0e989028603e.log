@@ -1,0 +1,32 @@
+.F......                                                                 [100%]
+=================================== FAILURES ===================================
+_____ test_an_underivable_bound_is_unknown_to_the_collector[negative-time] _____
+
+case = 'negative-time'
+
+    @pytest.mark.parametrize("case", sorted(UNKNOWN_SOURCES))
+    def test_an_underivable_bound_is_unknown_to_the_collector(case: str) -> None:
+        """Every missing operand raises GuardUnavailable (never a default): C5 reads it as no bound
+        (``_read_bound`` None), so L0 closes the entry it would serve."""
+        eth = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+        tables = {
+            "BTC": _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL),
+            "ETH": _synthetic(eth, ContractFamily.CRYPTO_PERPETUAL),
+        }
+        given = UNKNOWN_SOURCES[case]
+        source = PaperLeverageBound(
+            RiskBook.PAPER,
+            guard=_ViewOnly(given.get("view", quiet_ceiling())),
+            brackets=_AnyTables(tuple(tables[name] for name in given.get("tables", ("BTC",)))),
+            clock=FixedClock((given.get("reading", AT),)),
+        )
+>       with pytest.raises(GuardUnavailable, match=given["why"]):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'no owned exchange-corrected time'
+E         Actual message: 'the derived bound is out of its range'
+
+tests/unit/risk/test_paper_guard_source.py:914: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector[negative-time]
+1 failed, 7 passed in 0.96s

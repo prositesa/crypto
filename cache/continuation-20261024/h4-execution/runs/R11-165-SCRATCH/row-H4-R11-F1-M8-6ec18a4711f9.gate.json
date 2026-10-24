@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived",
+   "kind": "failed",
+   "fingerprint": "90ec3591a7c1ace50108e0619cace633aae1b11f29b9859cd29887d58e474776",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source[release-another release]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

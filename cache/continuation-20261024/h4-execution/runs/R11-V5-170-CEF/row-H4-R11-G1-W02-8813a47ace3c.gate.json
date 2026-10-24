@@ -1,0 +1,54 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "4c1e9685aab5f6defd852d304910140b9ca88fc4c89647ffe21d40ab7ce12e74",
+   "lines": [
+    "E       AssertionError: assert {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>} == {<RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a",
+    "E",
+    "E         Differing items:",
+    "E         {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>} != {<RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, sym...f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831908705000000)}, reads=0)}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         +     <RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>,",
+    "E         -     <RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(",
+    "E         -         bounds={",
+    "E         -                    InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831908705000000),",
+    "E         -                },",
+    "E         -         reads=0,",
+    "E         -     ),",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]",
+   "kind": "failed",
+   "fingerprint": "1969f62033f5741365b46f46f0327ddaf074e2e0f86ae38891d11388638d9ddd",
+   "lines": [
+    "E       AssertionError: assert {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>} == {<RiskBook.PAPER: 'PAPER'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08",
+    "E",
+    "E         Differing items:",
+    "E         {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>} != {<RiskBook.PAPER: 'PAPER'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUS...f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831909251000000)}, reads=0)}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         +     <RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>,",
+    "E         -     <RiskBook.PAPER: 'PAPER'>: StaticLeverage(",
+    "E         -         bounds={",
+    "E         -                    InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792831909251000000),",
+    "E         -                },",
+    "E         -         reads=0,",
+    "E         -     ),",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

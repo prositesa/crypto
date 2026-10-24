@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="4.205" timestamp="2026-10-24T08:52:14.009677+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]" time="0.729" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]" time="0.507"><failure message="AssertionError: assert &lt;RiskBook.SIMULATION: 'SIMULATION'&gt; is &lt;RiskBook.PAPER: 'PAPER'&gt;&#10; +  where &lt;RiskBook.SIMULATION: 'SIMULATION'&gt; = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x72dec2255f90&gt;._book">book_runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x72dec247fb10&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(640342, 640342))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+        guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+        collector pins with. The collected policy carries its answer, judged at the pin: the
+        synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+        that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        collector = _collector_of(engine)
+        bounds = dict(collector._guards.virtual_leverage or {})
+        assert list(bounds) == [book]
+        source = bounds[book]
+        assert type(source) is PaperLeverageBound
+&gt;       assert source._book is book
+E       AssertionError: assert &lt;RiskBook.SIMULATION: 'SIMULATION'&gt; is &lt;RiskBook.PAPER: 'PAPER'&gt;
+E        +  where &lt;RiskBook.SIMULATION: 'SIMULATION'&gt; = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x72dec2255f90&gt;._book
+
+tests/unit/ctl/test_risk_engine_wiring.py:885: AssertionError</failure></testcase></testsuite></testsuites>

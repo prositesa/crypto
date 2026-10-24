@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_the_bound_serves_one_non_live_book_through_its_ports ___________
+
+    def test_the_bound_serves_one_non_live_book_through_its_ports() -> None:
+        """LIVE takes the safe box's bound only (SI9); every slot must serve its port; the
+        GuardSources slot of a virtual book accepts the bound."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        ports: dict[str, Any] = {
+            "guard": _ViewOnly(quiet_ceiling()),
+            "brackets": FakeBracketReader((table,)),
+            "clock": FixedClock((AT,)),
+        }
+>       with pytest.raises(TypeError, match="non-LIVE"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_paper_guard_source.py:972: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_the_bound_serves_one_non_live_book_through_its_ports
+1 failed in 1.04s

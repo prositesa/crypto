@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]",
+   "kind": "failed",
+   "fingerprint": "a1842cbe4c2f46c9031cee0e967999ab7167be2e59ed58df5092715653129535",
+   "lines": [
+    "E       AssertionError: assert <RiskBook.SIMULATION: 'SIMULATION'> is <RiskBook.PAPER: 'PAPER'>",
+    "E        +  where <RiskBook.SIMULATION: 'SIMULATION'> = <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>._book"
+   ]
+  }
+ ],
+ "skips": {}
+}

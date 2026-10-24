@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.877" timestamp="2026-10-24T08:52:32.514913+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_one_bound_answers_each_read_afresh" time="0.003"><failure message="AssertionError: assert (1791619205000000000, 50, Decimal('0.050')) == (1791619205000000000, 5, Decimal('0.050'))&#10;  &#10;  At index 1 diff: 50 != 5&#10;  &#10;  Full diff:&#10;    (&#10;        1791619205000000000,&#10;  -     5,&#10;  +     50,&#10;  ?      +&#10;        Decimal('0.050'),&#10;    )">def test_one_bound_answers_each_read_afresh() -&gt; None:
+        """One engine serves many decisions with ONE bound, so every read takes the guard's view,
+        the table and the owned clock anew: a later reading stamps the later answer (else a bound
+        older than ``risk.guard.facts_max_age_ms`` would close every later entry), a lowered
+        LEVERAGE ceiling and a raised m_min reach the next answer, and a guard that has become
+        unavailable leaves the next read with no bound."""
+        log: list[str] = []
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        later = AT + 5_000_000_000
+        raised = replace(quiet_ceiling(), m_min=D("0.07"))
+        source = PaperLeverageBound(
+            RiskBook.PAPER,
+            guard=_ChangingView((quiet_ceiling(), _with_leverage("5"), raised, None), log),
+            brackets=_LoggedBrackets(log, (table,)),
+            clock=_LoggedClock(log, (AT, later, later + 1)),
+        )
+        first = source.leverage_bound(BTC)
+        assert (first.as_of_utc_ns, first.max_leverage, first.m_eff) == (AT, 50, D("0.050"))
+        second = source.leverage_bound(BTC)
+&gt;       assert (second.as_of_utc_ns, second.max_leverage, second.m_eff) == (later, 5, D("0.050"))
+E       AssertionError: assert (1791619205000000000, 50, Decimal('0.050')) == (1791619205000000000, 5, Decimal('0.050'))
+E         
+E         At index 1 diff: 50 != 5
+E         
+E         Full diff:
+E           (
+E               1791619205000000000,
+E         -     5,
+E         +     50,
+E         ?      +
+E               Decimal('0.050'),
+E           )
+
+tests/unit/risk/test_paper_guard_source.py:955: AssertionError</failure></testcase></testsuite></testsuites>

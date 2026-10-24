@@ -1,0 +1,42 @@
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_rederivation_refuses_another_release_or_book_and_a_missing_source[book-its own book] _
+
+epoch = 'book', message = 'its own book'
+
+    @pytest.mark.parametrize(
+        ("epoch", "message"),
+        [
+            ("release", "another release"),
+            ("book", "its own book"),
+            ("instrument", "same-key financial sources"),
+            ("fee", "same-key financial sources"),
+            ("pool", "exactly its original paying pool"),
+        ],
+    )
+    def test_rederivation_refuses_another_release_or_book_and_a_missing_source(
+        epoch: str, message: str
+    ) -> None:
+        if epoch in {"instrument", "pool"}:
+            held, _ = _produce(_fees(_case(unit="inverse")))
+            assert held.paying_pool.asset == "BTC"
+            source = _fees(_case()) if epoch == "instrument" else _coin_listed_without_its_pool()
+            later, answer = _produce(source)
+        else:
+            held_case, later_case = _held_epoch(D(100))
+            held, _ = _produce(held_case)
+            if epoch == "fee":
+                later_case = _without_btc_fee(later_case)
+            later, answer = _produce(later_case, "e" * 64 if epoch == "release" else _RELEASE)
+            if epoch == "book":
+                # No admitted fixture ENTRY exists for another book; relabel a checked value.
+                object.__setattr__(later.paying_pool, "book", RiskBook.SIMULATION)
+        assert answer.approval is not None
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_cash_requirement.py:631: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source[book-its own book]
+1 failed, 4 passed in 9.15s

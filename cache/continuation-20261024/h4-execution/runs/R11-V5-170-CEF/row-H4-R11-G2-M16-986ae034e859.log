@@ -1,0 +1,40 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter] _
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='data.max_age_ms.instrument_spec', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotati...2). An instrument's filters are at most this old for an entry", check=None, restrictable=False, secret_reference=False)
+text = '1800000'
+changed = {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.bracket_max_age_ns': 1800000000000, 'gate_policy.schedule_max_age_ns': 1800000000000}
+
+    @pytest.mark.parametrize(
+        ("key", "text", "changed"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]
+    )
+    def test_each_key_d13_reads_moves_exactly_the_terms_it_governs(
+        defaults: Settings, key: AnyKey, text: str, changed: dict[str, object]
+    ) -> None:
+        """One HUMAN row of a key D13 reads changes exactly its own terms, to the shorter age where
+        two bounds meet: a longer REST mark age or account age leaves them as they were, and a
+        longer metadata age leaves the bracket age at the guard's 1 h."""
+        settings = _settings((row(key, text, actor=HUMAN),))
+        before, after = _d13_values(defaults), _d13_values(settings)
+>       assert {name: after[name] for name in before if before[name] != after[name]} == changed
+E       AssertionError: assert {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.schedule_max_age_ns': 1800000000000} == {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.bracket_max_age_ns': 1800000000000, 'gate_policy.schedule_max_age_ns': 1800000000000}
+E         
+E         Common items:
+E         {'gate_policy.instrument_max_age_ns': 1800000000000,
+E          'gate_policy.schedule_max_age_ns': 1800000000000}
+E         Right contains 1 more item:
+E         {'gate_policy.bracket_max_age_ns': 1800000000000}
+E         
+E         Full diff:
+E           {
+E               'gate_policy.instrument_max_age_ns': 1800000000000,
+E         -     'gate_policy.bracket_max_age_ns': 1800000000000,
+E               'gate_policy.schedule_max_age_ns': 1800000000000,
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:1074: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]
+1 failed in 3.02s

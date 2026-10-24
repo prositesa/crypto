@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="5" time="30.676" timestamp="2026-10-24T08:50:53.810097+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]" time="5.324"><failure message="AssertionError: assert (CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')),) == (CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25')),)&#10;  &#10;  At index 0 diff: CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')) != CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25'))&#10;  &#10;  Full diff:&#10;    (&#10;        CashHoldView(&#10;            reservation_id='wire-1',&#10;            record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed',&#10;            context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326',&#10;            release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',&#10;            paying_pool=PayingPool(&#10;                            book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;                            venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;                            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;                            asset='USDT',&#10;                        ),&#10;  -         native_amount=Decimal('505.25'),&#10;  ?                                  ^&#10;  +         native_amount=Decimal('500.25'),&#10;  ?                                  ^&#10;        ),&#10;    )">available = '1005.5', binds = True
+
+    @pytest.mark.parametrize(
+        ("available", "binds"), [("1005.5", True), ("1005.49999999", False), ("1000.5", False)]
+    )
+    def test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary(
+        available: str, *, binds: bool
+    ) -&gt; None:
+        """The mark fell below the held long's price (99 &lt; 100): its cash rises to 505.25.
+    
+        On ONE read, 1000.5 holds both entries exactly (500.25 + 500.25). On the later
+        read the re-derived hold alone refuses the same new entry.
+        """
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        case = _reread(case, price=D(99), available=D(available))
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.native_amount == D("500.25")
+        assert rederived_native_amount(first.requirement, new) == D("505.25")
+        stored = _snapshot(repo).cash_holds
+        before = repo._root
+        result = repo.commit(unit)
+        if binds:
+            assert isinstance(result, Committed)
+            cash = result.receipt.cash
+            assert cash is not None
+            assert cash.held_native == Fraction(2021, 4)
+            assert cash.total_native == Fraction(D(available)) == Fraction(2011, 2)
+&gt;           assert cash.prior_holds == (replace(stored[0], native_amount=D("505.25")),)
+E           AssertionError: assert (CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')),) == (CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25')),)
+E             
+E             At index 0 diff: CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')) != CashHoldView(reservation_id='wire-1', record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed', context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25'))
+E             
+E             Full diff:
+E               (
+E                   CashHoldView(
+E                       reservation_id='wire-1',
+E                       record_hash='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed',
+E                       context_hash='1c2ca9bd699b8d3ff853feb43c6e2f799b0a72144ecc4eb1d827be8f4e594326',
+E                       release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+E                       paying_pool=PayingPool(
+E                                       book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E                                       venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                                       asset='USDT',
+E                                   ),
+E             -         native_amount=Decimal('505.25'),
+E             ?                                  ^
+E             +         native_amount=Decimal('500.25'),
+E             ?                                  ^
+E                   ),
+E               )
+
+tests/unit/risk/test_cash_memory.py:361: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.49999999-False]" time="4.005" /><testcase classname="tests.unit.risk.test_cash_memory" name="test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1000.5-False]" time="4.150" /><testcase classname="tests.unit.risk.test_cash_memory" name="test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.75-True]" time="7.751"><failure message="AssertionError: assert (CashHoldView(reservation_id='pool-11', record_hash='fc1a04c2042ea716314742ed00ff74a6afc266a2c686326e93238b15dc665aa6', context_hash='0c968694f681f2301bf75b27045c9dc5c8d890c790ecf6d287a25d10d3a356ab', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')), CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25'))) == (CashHoldView(reservation_id='pool-11', record_hash='fc1a04c2042ea716314742ed00ff74a6afc266a2c686326e93238b15dc665aa6', context_hash='0c968694f681f2301bf75b27045c9dc5c8d890c790ecf6d287a25d10d3a356ab', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')), CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25')))&#10;  &#10;  At index 1 diff: CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')) != CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25'))&#10;  &#10;  Full diff:&#10;    (&#10;        CashHoldView(&#10;            reservation_id='pool-11',&#10;            record_hash='fc1a04c2042ea716314742ed00ff74a6afc266a2c686326e93238b15dc665aa6',&#10;            context_hash='0c968694f681f2301bf75b27045c9dc5c8d890c790ecf6d287a25d10d3a356ab',&#10;            release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',&#10;            paying_pool=PayingPool(&#10;                            book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;                            venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;                            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;                            asset='USDT',&#10;                        ),&#10;            native_amount=Decimal('500.25'),&#10;        ),&#10;        CashHoldView(&#10;            reservation_id='pool-12',&#10;            record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92',&#10;            context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208',&#10;            release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',&#10;            paying_pool=PayingPool(&#10;                            book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;                            venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;                            segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;                            asset='USDT',&#10;                        ),&#10;  -         native_amount=Decimal('505.25'),&#10;  ?                                  ^&#10;  +         native_amount=Decimal('500.25'),&#10;  ?                                  ^&#10;        ),&#10;    )">available = '1505.75', binds = True
+
+    @pytest.mark.parametrize(("available", "binds"), [("1505.75", True), ("1505.74999999", False)])
+    def test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once(
+        available: str, *, binds: bool
+    ) -&gt; None:
+        """Only the SECOND hold's row moved against it (ETH 99): both holds are derived again.
+    
+        BTC stays 500.25 and ETH rises to 505.25; each is charged once, in ledger order.
+        """
+        repo, held = _two_holds()
+        stored = _snapshot(repo).cash_holds
+        case = _reread(
+            _pool_case("SOL", available=D("1505.75"), identity=13),
+            held="ETHUSDT",
+            price=D(99),
+            available=D(available),
+        )
+        unit = _on_book(repo, case)
+        new = _cash(unit)
+        assert new.native_amount == D("500.25")
+        assert all(new.financial_projection != hold.financial_projection for hold in held)
+        assert tuple(rederived_native_amount(hold, new) for hold in held) == (
+            D("500.25"),
+            D("505.25"),
+        )
+        charged = Fraction(D("500.25")) + Fraction(D("505.25"))
+        assert charged == Fraction(2011, 2)
+        before = repo._root
+        result = repo.commit(unit)
+        if binds:
+            assert isinstance(result, Committed)
+            cash = result.receipt.cash
+            assert cash is not None
+            assert cash.held_native == charged
+            assert cash.total_native == charged + Fraction(D("500.25")) == Fraction(D(available))
+&gt;           assert cash.prior_holds == (stored[0], replace(stored[1], native_amount=D("505.25")))
+E           AssertionError: assert (CashHoldView(reservation_id='pool-11', record_hash='fc1a04c2042ea716314742ed00ff74a6afc266a2c686326e93238b15dc665aa6', context_hash='0c968694f681f2301bf75b27045c9dc5c8d890c790ecf6d287a25d10d3a356ab', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')), CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25'))) == (CashHoldView(reservation_id='pool-11', record_hash='fc1a04c2042ea716314742ed00ff74a6afc266a2c686326e93238b15dc665aa6', context_hash='0c968694f681f2301bf75b27045c9dc5c8d890c790ecf6d287a25d10d3a356ab', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')), CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25')))
+E             
+E             At index 1 diff: CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('500.25')) != CashHoldView(reservation_id='pool-12', record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92', context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), native_amount=Decimal('505.25'))
+E             
+E             Full diff:
+E               (
+E                   CashHoldView(
+E                       reservation_id='pool-11',
+E                       record_hash='fc1a04c2042ea716314742ed00ff74a6afc266a2c686326e93238b15dc665aa6',
+E                       context_hash='0c968694f681f2301bf75b27045c9dc5c8d890c790ecf6d287a25d10d3a356ab',
+E                       release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+E                       paying_pool=PayingPool(
+E                                       book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E                                       venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                                       asset='USDT',
+E                                   ),
+E                       native_amount=Decimal('500.25'),
+E                   ),
+E                   CashHoldView(
+E                       reservation_id='pool-12',
+E                       record_hash='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92',
+E                       context_hash='f2a5f7a5429526cf2cfd7b5508913d9959e549a826a46f00420237385d1ee208',
+E                       release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+E                       paying_pool=PayingPool(
+E                                       book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E                                       venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E                                       segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E                                       asset='USDT',
+E                                   ),
+E             -         native_amount=Decimal('505.25'),
+E             ?                                  ^
+E             +         native_amount=Decimal('500.25'),
+E             ?                                  ^
+E                   ),
+E               )
+
+tests/unit/risk/test_cash_memory.py:498: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_cash_memory" name="test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.74999999-False]" time="8.698" /></testsuite></testsuites>

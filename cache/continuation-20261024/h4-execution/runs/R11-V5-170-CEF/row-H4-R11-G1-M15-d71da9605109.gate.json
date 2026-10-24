@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_is_stamped_by_one_owned_reading_after_its_operands",
+   "kind": "failed",
+   "fingerprint": "1294fcc0251e30a4e53e8b03601a06d6479597707ad94cb043a2cd1c8551dc39",
+   "lines": [
+    "E       AssertionError: assert ['clock', 'view', 'tables', 'clock'] == ['view', 'tables', 'clock']",
+    "E",
+    "E         At index 0 diff: 'clock' != 'view'",
+    "E         Left contains one more item: 'clock'",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E         +     'clock',",
+    "E               'view',",
+    "E               'tables',",
+    "E               'clock',",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

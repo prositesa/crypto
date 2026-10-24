@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="11.841" timestamp="2026-10-24T08:50:56.872778+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises" time="10.073"><failure message="TimeoutError">fut = &lt;coroutine object RiskEngine.evaluate at 0x730ef2f27520&gt;, timeout = 10
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout &lt;= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout &lt;= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+&gt;           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/engine.py:895: in evaluate
+    async with self._repository.admission(original.book):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/locks.py:14: in __aenter__
+    await self.acquire()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;asyncio.locks.Lock object at 0x730ef30c4ec0 [unlocked]&gt;
+
+    async def acquire(self):
+        """Acquire a lock.
+    
+        This method blocks until the lock is unlocked, then sets it to
+        locked and returns True.
+        """
+        # Implement fair scheduling, where thread always waits
+        # its turn. Jumping the queue if all are cancelled is an optimization.
+        if (not self._locked and (self._waiters is None or
+                all(w.cancelled() for w in self._waiters))):
+            self._locked = True
+            return True
+    
+        if self._waiters is None:
+            self._waiters = collections.deque()
+        fut = self._get_loop().create_future()
+        self._waiters.append(fut)
+    
+        try:
+            try:
+&gt;               await fut
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/locks.py:110: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+    def test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises() -&gt; None:
+        """The production RiskCollector: an entry holds the book lock while its depth read stalls;
+        a CLOSE of the held position is decided and committed meanwhile. Released, the entry meets
+        the raising guard and is refused (the stall and the guard failure were real)."""
+        world = _close_world()
+        close, entry = world.intents
+        guard = RaisingGuard()
+        repository = MemoryRiskRepository(
+            states=(world.state,),
+            ledgers=(empty_ledger(world.state.book),),
+            clock_config=_clock_config(),
+        )
+    
+        async def run() -&gt; tuple[GateAnswer, GateAnswer, StalledDepth, bool]:
+            depth = StalledDepth(asyncio.Event(), asyncio.Event())
+            sources = replace(venue_sources_of(world.inputs, VenueId.BINANCE), depth=depth)
+            collector = RiskCollector(
+                repository,
+                venues={VenueId.BINANCE: sources},
+                operating=FakeOperatingReader(world.inputs.operating, world.inputs.global_quality),
+                clock=FixedClock((NOW_UTC_NS,)),
+                terms=_terms(world.policy),
+                offline_limits=world.limits,
+                guards=GuardSources(virtual={world.state.book: guard}),
+            )
+            engine = RiskEngine(repository, collector, release_sha256=RELEASE)
+            pending = asyncio.create_task(engine.evaluate(entry))
+            await asyncio.wait_for(depth.entered.wait(), timeout=10)
+            reduced = await asyncio.wait_for(engine.evaluate(close), timeout=10)
+            stalled = not pending.done() and depth.calls == 1 and guard.reads == 0
+            depth.release.set()
+            refused = await asyncio.wait_for(pending, timeout=60)
+            return reduced, refused, depth, stalled
+    
+&gt;       reduced, refused, depth, stalled = asyncio.run(run())
+                                           ^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_evaluate.py:1296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_engine_evaluate.py:1290: in run
+    reduced = await asyncio.wait_for(engine.evaluate(close), timeout=10)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Timeout [expired]&gt;
+exc_type = &lt;class 'asyncio.exceptions.CancelledError'&gt;
+exc_val = CancelledError(), exc_tb = &lt;traceback object at 0x730ef37fa080&gt;
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -&gt; bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() &lt;= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+&gt;                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError</failure></testcase></testsuite></testsuites>

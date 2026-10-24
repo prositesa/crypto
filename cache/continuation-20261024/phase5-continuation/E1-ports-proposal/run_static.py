@@ -11,6 +11,10 @@ WT=ROOT/".claude/worktrees/codex-p5-e1-vocabulary"
 PYTHON=ROOT/".venv/Scripts/python.exe"
 HERE=Path(__file__).resolve().parent
 files=["src/trader_domain/venue_models.py","src/trader_domain/venue_ports.py","tests/unit/execution/test_venue_models.py","tests/unit/execution/test_venue_ports.py"]
+if len(sys.argv)>2:
+    selected=sys.argv[2:]
+    assert selected and set(selected)<=set(files)
+    files=selected
 folder=HERE/(sys.argv[1] if len(sys.argv)>1 else "static-r1")
 folder.mkdir(exist_ok=False)
 pin=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()

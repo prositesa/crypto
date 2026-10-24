@@ -1,0 +1,25 @@
+--- a/src/trader_domain/venue_models.py
++++ b/src/trader_domain/venue_models.py
+@@ -685,7 +685,8 @@
+             raise ValueError("a snapshot collection belongs to one book and listing segment")
+         return copied
+     if isinstance(value, _Record) and type(value) in _SNAPSHOT_TYPES:
+-        return type(value).model_validate(value.model_dump(mode="python"), strict=True)
++        fields = {name: getattr(value, name) for name in type(value).model_fields}
++        return type(value).model_validate(fields, strict=True)
+     if type(value) is BracketTable:
+         return BracketTable.model_validate(value.model_dump(mode="python"), strict=True)
+     raise TypeError("snapshot must be a declared immutable native record or tuple of records")
+--- a/tests/unit/execution/test_venue_models.py
++++ b/tests/unit/execution/test_venue_models.py
+@@ -502,8 +502,9 @@
+     assert conditional.algo_id == "000124"
+     assert normal.status is vm.OrderStatus.UNKNOWN
+     assert conditional.child_order_id is None
++    fields = {name: getattr(normal, name) for name in type(normal).model_fields}
+     with pytest.raises(ValidationError, match="cannot exceed"):
+-        vm.VenueOrder.model_validate({**normal.model_dump(), "executed_quantity": D("3")})
++        vm.VenueOrder.model_validate({**fields, "executed_quantity": D("3")})
+ 
+ 
+ def test_income_rows_preserve_signed_native_values_without_classifying_flows() -> None:

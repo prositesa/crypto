@@ -1,0 +1,18 @@
+{
+  "src/trader_domain/venue_models.py": {
+    "after": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+    "all_assertion_ASTs_exact": true,
+    "all_other_AST_exact": true,
+    "assertion_count": 0,
+    "before": "01281b3639d163cb3018f97938862babd2a8f8486466c2836087e10e217ce7c7",
+    "only_changed_function": "_copy_snapshot"
+  },
+  "tests/unit/execution/test_venue_models.py": {
+    "after": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+    "all_assertion_ASTs_exact": true,
+    "all_other_AST_exact": true,
+    "assertion_count": 82,
+    "before": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f",
+    "only_changed_function": "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+  }
+}

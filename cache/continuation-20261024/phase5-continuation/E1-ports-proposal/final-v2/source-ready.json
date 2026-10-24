@@ -1,0 +1,88 @@
+{
+  "AST_delta": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final-v2\\AST-delta.json",
+    "sha256": "fe4a6d6c051eb9f10dd47e948eae171b68be4c999bb9b89e88c2ecc953b314bc",
+    "summary": {
+      "src/trader_domain/venue_models.py": {
+        "after": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+        "all_assertion_ASTs_exact": true,
+        "all_other_AST_exact": true,
+        "assertion_count": 0,
+        "before": "01281b3639d163cb3018f97938862babd2a8f8486466c2836087e10e217ce7c7",
+        "only_changed_function": "_copy_snapshot"
+      },
+      "tests/unit/execution/test_venue_models.py": {
+        "after": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+        "all_assertion_ASTs_exact": true,
+        "all_other_AST_exact": true,
+        "assertion_count": 82,
+        "before": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f",
+        "only_changed_function": "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+      }
+    }
+  },
+  "acceptance": false,
+  "change": "Revalidate only declared raw snapshot field values, preserving native InstrumentKey input type before existing strict/detach validators; the intended quantity-negative test uses native typed fields too. No relaxed strict mode, key coercion, or assertion removal.",
+  "execution": {
+    "Git_or_docs_edits": 0,
+    "native": 0,
+    "production_or_pydantic_imports": 0,
+    "pytest": 0
+  },
+  "formal_debt": "First native132, explicit E3 UserEvent/Events member and final E1/integration gate remain.",
+  "native_selection": {
+    "assertions_preserved": true,
+    "cases_added": 0,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final-v2\\native-selection.json",
+    "sha256": "0a4106cd8476ced056d7a6874d6bd8be97c67f7ab32fbb3341c36c077a43ec87",
+    "static_expected_cases": 132
+  },
+  "original_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final\\source-ready.json",
+    "retained_unchanged": true,
+    "sha256": "58f288a4c67c1bbe7d4ba74b43f109c8db864990a6f6a8a8d5f6e80d5c2c6d85"
+  },
+  "owned_pins": {
+    "src/trader_domain/venue_models.py": {
+      "bytes": 26225,
+      "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+    },
+    "src/trader_domain/venue_ports.py": {
+      "bytes": 5737,
+      "sha256": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30"
+    },
+    "tests/unit/execution/test_venue_models.py": {
+      "bytes": 25023,
+      "sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656"
+    },
+    "tests/unit/execution/test_venue_ports.py": {
+      "bytes": 6674,
+      "sha256": "2a8725d41d5835b34561e3eea3d2ed561107b731ea3a253dfd024a5760be1384"
+    }
+  },
+  "owner": "/root/kr4_review",
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final-v2\\copy-boundary.patch",
+    "sha256": "a204666c06def9f0647d659e97d3f731f1b7ed6a8c32e7ce984e4f213ae69165"
+  },
+  "retained_contracts": "All four public schemas, protocols, typed result semantics and original132 assertion bodies unchanged; only one copy helper and one test input construction differ. Prior MV peer0737 API review retained except this explicit narrow correction; ROOT peer/native proof pending.",
+  "retained_other2_static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r2\\receipt.json",
+    "pins_byte_exact": true,
+    "sha256": "8343a13ea71b6e8a7bab11e622261e89848203c8d1e77017965bf96da3790da5"
+  },
+  "root_authorization": "After static installed-library concern852d7d66, ROOT released only venue_models.py/test_venue_models.py for typed raw-field copy; no fake RED/native pre-check.",
+  "static_changed2": {
+    "format": 0,
+    "mypy": 0,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r4-copy-boundary\\receipt.json",
+    "ruff": 0,
+    "sha256": "d7e4ff3a46ad6c336b9d90313f9628521cd3086af6a6dd8ec715778f59100fb6"
+  },
+  "static_concern": {
+    "not_runtime_RED": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\snapshot-copy-static-concern.json",
+    "sha256": "852d7d6670771a2e9964eb7460abbbd4bd607e8581356b52a266a908b6747681"
+  },
+  "status": "FROZEN_V2_TYPED_COPY_STATIC_PASS_FIRST_NATIVE132_PENDING"
+}

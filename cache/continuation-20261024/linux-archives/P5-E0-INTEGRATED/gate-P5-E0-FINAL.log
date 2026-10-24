@@ -2,3 +2,8 @@ gate P5-E0-FINAL: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'P5-E0-FINAL' is not a task label (L<n>)
+  - new pytest failed in leg A: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]
+  - new pytest failed in leg B: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]
+  - new pytest failed in leg A: tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book
+RED P5-E0-FINAL: 3 finding(s) against the ledger; pytest-A {'collect': 3, 'failed': 7, 'passed': 33673, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 6, 'passed': 33674, 'skipped': 115}; .cache/linux-gate/P5-E0-FINAL/run-0001

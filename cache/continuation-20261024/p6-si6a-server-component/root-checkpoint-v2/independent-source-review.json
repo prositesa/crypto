@@ -1,0 +1,22 @@
+{
+  "reviewer": "Codex01a16a93 ROOT independent of handoff_audit author",
+  "source_ready_sha256": "d14491903b623c84e88de322019296f54f7283794033a93a18d918d233d30de8",
+  "pins": {
+    "src/trader_safebox/attestd/server.py": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4",
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "tests/safebox/attestd/test_server.py": "6027ab0c2656bb5853dbf1aa5a059ef3b78ea3d66f9aaefafda0e0a696f5a77d",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+  },
+  "reviewed": "kernel SO_PEERCRED, explicit whole-frame deadline and bounded close repair, identity leases and atomic shared counters, mandatory exact attestation ack and frame binding, cancellation/disconnect release",
+  "issues": [],
+  "qualified_positive_tests": "synthetic profiles/backend/ack; actual uid1000 kernel refusal is negative only",
+  "not_full_acceptance": [
+    "SI6A",
+    "IMAGE",
+    "SF1",
+    "trusted charter and authority ledger",
+    "permitted brn kernel positive",
+    "Phase6"
+  ],
+  "native_runs": 0
+}

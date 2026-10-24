@@ -1,0 +1,176 @@
+{
+  "functional_runs": 0,
+  "named_inventory": [
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_existing_enums_and_gate_values_are_reused_by_identity",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_every_scope_preserves_book_account_and_listing_segment",
+      "static_expected_cases": 20
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment",
+      "static_expected_cases": 5
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_same_symbol_on_a_different_segment_is_not_the_requested_instrument",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_a_market_order_has_no_invented_price_or_time_in_force",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity",
+      "static_expected_cases": 8
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_explicit_write_choices_have_no_unknown_or_coerced_default",
+      "static_expected_cases": 8
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_gtd_needs_its_own_explicit_native_time",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_closed_requests_have_no_credential_route_or_native_parameter_escape",
+      "static_expected_cases": 8
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_new_core_requests_cannot_mint_guard_roles",
+      "static_expected_cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_core_client_id_book_cannot_be_rebound_to_another_book",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_requests_copy_and_revalidate_native_identity_values",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_whole_position_cover_and_quantity_fallback_remain_distinct",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_priced_conditional_requests_carry_a_real_price",
+      "static_expected_cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_trailing_requests_use_callback_instead_of_a_fake_fixed_trigger",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_conditional_gtd_is_explicit_data_without_claiming_a_venue_capability",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_algo_requests_reject_unknown_type_and_malformed_protection",
+      "static_expected_cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_cancel_and_amend_targets_preserve_native_string_ids",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_setting_request_reuses_existing_leverage_and_margin_preference",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_native_money_and_unknowns_survive_even_a_small_decimal_context",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_position_quantity_keeps_the_native_listing_unit",
+      "static_expected_cases": 5
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_income_rows_preserve_signed_native_values_without_classifying_flows",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_config_is_tagged_without_replacing_unknown_facts_by_defaults",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_trading_status_keeps_the_native_quantitative_rule_and_its_read_time",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_bracket_snapshot_reuses_and_detaches_the_existing_native_table",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_capabilities_default_to_unknown_and_do_not_pretend_a_dead_man_switch",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_result_keeps_legacy_read_outcome_and_readonly_stable_write_reason_separate",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts",
+      "static_expected_cases": 8
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_result_native_code_has_no_bool_float_or_number_coercion",
+      "static_expected_cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_result_refuses_contradictory_raw_codes_without_silently_changing_them",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_result_copies_snapshots_and_refuses_mutable_or_cross_book_collections",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_models.py::test_result_never_reclassifies_a_guard_reason_and_retains_a_non_exch_catalogue_reason",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_read_and_write_protocols_have_the_exact_planned_verbs",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_every_read_requires_an_explicit_caller_deadline",
+      "static_expected_cases": 18
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_writes_take_the_dispatch_token_first_and_a_typed_request_next",
+      "static_expected_cases": 7
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_ports_keep_native_brackets_and_typed_income_instead_of_generic_maps",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_dispatch_token_is_an_immutable_detached_native_key_without_durability_claims",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token",
+      "static_expected_cases": 5
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_future_e3_events_are_an_explicit_dependency_instead_of_an_empty_or_any_port",
+      "static_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_venue_ports.py::test_new_l0_files_import_no_adapter_core_safebox_or_side_effect_library",
+      "static_expected_cases": 1
+    }
+  ],
+  "scope": "Only two NEW model/port modules; retain old IDs94 and native write426/2x10000 without replay.",
+  "selectors": [
+    "tests/unit/execution/test_venue_models.py",
+    "tests/unit/execution/test_venue_ports.py"
+  ],
+  "static_expected_cases": 132,
+  "status": "PREPARED_NOT_EXECUTED"
+}

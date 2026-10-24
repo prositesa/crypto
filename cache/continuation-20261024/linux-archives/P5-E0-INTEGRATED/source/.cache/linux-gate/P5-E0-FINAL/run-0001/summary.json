@@ -1,0 +1,77 @@
+{
+ "label": "P5-E0-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-24T19:30:19.107342+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 202844,
+   "durations": {
+    "snapshot": 12.4,
+    "install": 3.2,
+    "ruff-check": 0.2,
+    "ruff-format": 0.1,
+    "mypy": 1.9,
+    "lint-imports": 1.2,
+    "lock-verify": 0.4
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-24T19:30:18.709182+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 994632,
+   "durations": {
+    "snapshot": 10.0,
+    "install": 3.0,
+    "pytest-A": 4675.4
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-24T19:30:18.269008+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 992896,
+   "durations": {
+    "snapshot": 10.3,
+    "install": 2.9,
+    "pytest-B": 4686.1
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 7,
+   "passed": 33673,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 6,
+   "passed": 33674,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+  "new pytest failed in leg B: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+  "new pytest failed in leg A: tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book"
+ ],
+ "notes": [
+  "owner order not checked: 'P5-E0-FINAL' is not a task label (L<n>)"
+ ]
+}

@@ -1,0 +1,221 @@
+--- a/tests/unit/ctl/test_risk_command.py
++++ b/tests/unit/ctl/test_risk_command.py
+@@ -10,6 +10,7 @@
+ """
+ 
+ import ast
++import asyncio
+ import hashlib
+ import io
+ import json
+@@ -1589,18 +1590,69 @@
+     ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
+ )
+ def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
+-    tmp_path: Path,
+-    monkeypatch: pytest.MonkeyPatch,
+-    conflicts: int,
+-    missing: bool,
+-    approved: bool,
++    conflicts: int, missing: bool, approved: bool
++) -> None:
++    from tests.unit.ctl.risk_support import ScenarioRiskWiring  # noqa: PLC0415
++    from trader.admin.ctl.risk_wiring import _bootstrap_risk_listings  # noqa: PLC0415
++    from trader.risk.inputs import OwnedInstruments  # noqa: PLC0415
++    from trader_domain.clock import NS_PER_S  # noqa: PLC0415
++    from trader_domain.venues import ContractVenue, InstrumentKey  # noqa: PLC0415
++
++    wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
++
++    async def check_contract() -> None:
++        async with wiring.catalog_contract() as (resources, runtime, inputs):
++            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
++            repository = runtime.clock_bundle.repository
++            before = repository.read(RiskBook.PAPER)
++            assert before is not None
++            # This is the explicit helper contract's input, not a command deadline override.
++            deadline = resources.clock.monotonic_ns() + 10 * NS_PER_S
++            await wiring.observe_catalog_bootstrap(_bootstrap_risk_listings)(
++                {key}, deadline, resources, runtime, inputs
++            )
++            assert wiring.http is not None
++            reads = wiring.http.catalog_reads - 2
++            evidence = {
++                "window": wiring.catalog_window,
++                "reads": wiring.http.catalog_events,
++                "publications": wiring.catalog_publications,
++                "interleavings": wiring.catalog_interleavings,
++            }
++            owned = OwnedInstruments(repository.market_source()).instrument(key)
++            if approved:
++                assert owned is not None, evidence
++                assert reads == 2, evidence
++                assert wiring.catalog_interleavings == [True], evidence
++            else:
++                assert owned is None, evidence
++                if missing:
++                    assert reads == 1, evidence
++                    assert wiring.catalog_interleavings == [], evidence
++                else:
++                    assert reads == 3, evidence
++                    assert wiring.catalog_interleavings == [True] * reads, evidence
++            assert repository.read(RiskBook.PAPER) == before
++            assert before.ledger.items == ()
++            assert repository._capture_root().records == ()
++
++    asyncio.run(check_contract())
++    assert wiring.http is not None
++    assert wiring.http.closed
++    assert wiring.streams is not None
++    assert wiring.streams.closed
++
++
++@pytest.mark.parametrize(("conflicts", "missing"), [(3, False), (0, True)])
++def test_r12_full_command_missing_or_conflicted_listing_remains_refused(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, conflicts: int, missing: bool
+ ) -> None:
+     from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+         ScenarioRiskWiring,
+         run_risk_check,
+         scenario_intent,
+     )
+-    from trader.admin.ctl import risk_wiring  # noqa: PLC0415 - observe only this command's helper
++    from trader.admin.ctl import risk_wiring  # noqa: PLC0415
+ 
+     path = tmp_path / "intent.json"
+     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+@@ -1622,21 +1674,15 @@
+         "publications": wiring.catalog_publications,
+         "interleavings": wiring.catalog_interleavings,
+     }
+-    if approved:
+-        assert code == EXIT_OK, (code, _stdout, stderr, wiring.results, evidence)
+-        assert reads == 2
+-        assert wiring.catalog_interleavings == [True]
++    assert code == EXIT_CHECK_FAILED, (code, _stdout, stderr, wiring.results, evidence)
++    if missing:
++        assert reads == 1
++        assert wiring.catalog_interleavings == []
+     else:
+-        assert code == EXIT_CHECK_FAILED
+-        if missing:
+-            assert reads == 1
+-            assert wiring.catalog_interleavings == []
+-        else:
+-            assert 1 <= reads <= 3
+-            assert wiring.catalog_interleavings == [True] * reads
++        assert 1 <= reads <= 3
++        assert wiring.catalog_interleavings == [True] * reads
+     result = wiring.results[0]
+-    if not approved:
+-        assert RiskCode.INSTRUMENT_UNMAPPED in result.verdict.reason_codes
++    assert RiskCode.INSTRUMENT_UNMAPPED in result.verdict.reason_codes
+     assert result.verdict.dry_run
+     assert result.verdict.reservation_id is None
+     assert wiring.runtime is not None
+@@ -1645,6 +1691,7 @@
+     assert snapshot is not None
+     assert snapshot.ledger.items == ()
+     assert repository._capture_root().records == ()
++
+ 
+ 
+ def test_r12_check_production_projection_keeps_missing_public_observations_unknown(
+--- a/tests/unit/ctl/risk_support.py
++++ b/tests/unit/ctl/risk_support.py
+@@ -24,7 +24,11 @@
+ from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
+ from trader.adapters.binance import BinanceReadSettings
+ from trader.adapters.binance.adapter import default_budgets
+-from trader.admin.ctl.market_real_wiring import AsyncioWaiter
++from trader.adapters.binance.endpoints import HostKind
++from trader.adapters.binance.parse_stream import BinanceStreamDecoder
++from trader.adapters.binance.stream_names import BinanceStreamCatalog
++from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BudgetRateSink, rest_pool_probe
++from trader.admin.ctl.market_source import build_binance_market_source
+ from trader.admin.ctl.market_wiring import MarketConfig
+ from trader.admin.ctl.risk import (
+     CheckRequest,
+@@ -34,8 +38,8 @@
+     run_risk,
+ )
+ from trader.admin.ctl.risk_wiring import CheckResources, CheckResult, HubRiskInputs, R12CheckWiring
+-from trader.admin.ctl.virtual_account import VirtualAccountRuntime
+-from trader.marketdata.session import MarketHub
++from trader.admin.ctl.virtual_account import VirtualAccountRuntime, build_virtual_account_runtime
++from trader.marketdata.session import HubConfig, HubParts, MarketHub
+ from trader.risk.inputs import MarketQuote, OwnedInstruments
+ from trader_domain.candles import Timeframe
+ from trader_domain.clock import NS_PER_MS, Clock, SystemClock
+@@ -48,8 +52,8 @@
+     VenueOperatingFacts,
+     VolumeSample,
+ )
+-from trader_domain.risk_intent import TradeIntent, parse_intent_json
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
++from trader_domain.venues import ContractVenue, InstrumentKey, VenueId
+ 
+ type RiskListingBootstrap = Callable[
+     [set[InstrumentKey], int, CheckResources, VirtualAccountRuntime, HubRiskInputs], Awaitable[None]
+@@ -353,6 +357,60 @@
+     catalog_publications: list[dict[str, object]] = field(default_factory=list)
+     catalog_window: dict[str, object] = field(default_factory=dict)
+ 
++    @asynccontextmanager
++    async def catalog_contract(
++        self,
++    ) -> AsyncIterator[tuple[CheckResources, VirtualAccountRuntime, HubRiskInputs]]:
++        """Prepare the native graph without running the command's readiness loop.
++
++        Two real ordinary listings prepare the normal host universe before the unit-test
++        retry window starts. No risk listing, spec, clock sample or verdict is donated.
++        The hub is constructed and bound, but no background readiness jobs are started.
++        """
++        async with self.resources() as resources:
++            runtime = await build_virtual_account_runtime(
++                bootstrap=resources.bootstrap,
++                rows=(),
++                transport=resources.http,
++                clock=resources.clock,
++                budgets=resources.budgets,
++                book=RiskBook.PAPER,
++            )
++            bundle = runtime.clock_bundle
++            source = build_binance_market_source(bundle)
++            pool = resources.budgets[HostKind.FUTURES]
++            hub = MarketHub(
++                HubParts(
++                    transport=resources.streams,
++                    catalog=BinanceStreamCatalog(),
++                    decoder=BinanceStreamDecoder(),
++                    rest=bundle.metered_rest,
++                    clock_service=bundle.service,
++                    source_writer=source.writer,
++                    clock=resources.clock,
++                    waiter=resources.waiter,
++                    jitter=resources.jitter,
++                    rate_sink=BudgetRateSink(pool),
++                    rest_pool=rest_pool_probe(pool, resources.clock),
++                ),
++                HubConfig(
++                    settings=resources.market.settings,
++                    policy=resources.market.policy,
++                    origins=resources.stream_origins,
++                    history=resources.market.history,
++                ),
++            )
++            source.bind(hub)
++            inputs = self.inputs(runtime, hub, resources.clock)
++            try:
++                await bundle.market.fetch_listing(ContractVenue.USD_M)
++                await bundle.market.fetch_listing(ContractVenue.COIN_M)
++                assert self.http is not None
++                assert self.http.catalog_reads == 2
++                yield resources, runtime, inputs
++            finally:
++                await hub.stop()
++
+     def observe_catalog_bootstrap(self, original: RiskListingBootstrap) -> RiskListingBootstrap:
+         """Observe the exact native helper inputs/results without changing its deadline or calls."""
+ 

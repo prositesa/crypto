@@ -7,12 +7,16 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path('C:/Users/NSDAA/CRYPTO')
 CACHE = ROOT / '.cache/continuation-20261024'
 H4 = CACHE / 'h4-execution'
 HERE = Path(__file__).parent
-RECEIPT = CACHE / 'kr12-implementation/api-r4/receipt.json'
+REVISION = sys.argv[1] if len(sys.argv) > 1 else 'r4'
+assert REVISION in {'r4', 'r5'}
+TAG = 'provisional-r4' if REVISION == 'r4' else 'frozen13-r5'
+RECEIPT = CACHE / f'kr12-implementation/api-{REVISION}/receipt.json'
 OVERLAY = RECEIPT.parent / 'source'
 
 def digest(path):
@@ -51,7 +55,7 @@ def module_delta(old, new):
     removed = sorted(set(a[2]) - set(b[2]))
     def imports(tree):
         return [ast_value(n) for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
-    return {'base_sha256': digest(old), 'r4_sha256': digest(new), 'changed_declarations': changed,
+    return {'base_sha256': digest(old), 'reviewed_snapshot_sha256': digest(new), 'changed_declarations': changed,
             'added_declarations': added, 'removed_declarations': removed,
             'top_level_imports_changed': imports(a[1]) != imports(b[1]),
             'unchanged_declaration_count': sum(ast_value(n) == ast_value(b[2].get(k)) for k, n in a[2].items())}
@@ -115,9 +119,9 @@ def selector_info(old_root, selector):
             item['actual_fixture_value_capture'] = 'Historical harness proves native origins/profile and assertions, but does not serialize arbitrary RiskInputs or record per-branch coverage. Read named fixture call graph before no-Kraken reuse; no literal token is not absence proof.'
             if rel in pins:
                 new_node = source(OVERLAY / rel)[2].get(qualified)
-                item['r4_named_oracle_AST_exact'] = ast_value(node) == ast_value(new_node)
+                item['reviewed_snapshot_named_oracle_AST_exact'] = ast_value(node) == ast_value(new_node)
             else:
-                item['r4_named_oracle_AST_exact'] = None
+                item['reviewed_snapshot_named_oracle_AST_exact'] = None
                 item['final_manifest_action'] = 'Outside13 claimed KR12 paths: compare final integrated manifest to historical source before asserting unchanged.'
     else:
         item['named_oracle_resolved'] = False
@@ -172,7 +176,7 @@ for accepted in ledger['kill_table']:
                 new_node = source(OVERLAY / rel)[2].get(scope)
                 spec['scoped_producer_AST_exact'] = old_node is not None and ast_value(old_node) == ast_value(new_node)
                 spec['scope_found_original'] = old_node is not None
-                spec['scope_found_r4'] = new_node is not None
+                spec['scope_found_snapshot'] = new_node is not None
             else:
                 old_text = source(old_root / rel)[0]
                 anchor = application.get('old')
@@ -204,10 +208,10 @@ for accepted in ledger['kill_table']:
     item['disposition'] = 'PENDING_FINAL13_PINS_AND_SEMANTIC_REBIND_NOT_REPLAY_AUTHORIZATION'
     rows.append(item)
 
-summary = {'status': 'PREPARED_PROVISIONAL_R4_STATIC_OVERLAP_NO_ACCEPTANCE',
+summary = {'status': f'PREPARED_{REVISION.upper()}_STATIC_OVERLAP_NO_ACCEPTANCE',
     'accepted_historical_ledger': str(ledger_path), 'first991_sha256': digest(ledger_path),
-    'historical_rows': len(rows), 'provisional_overlay_receipt': str(RECEIPT), 'overlay_receipt_sha256': digest(RECEIPT),
-    'final13_pins_pending': True, 'all_declared13_pins_checked': True,
+    'historical_rows': len(rows), 'reviewed_overlay_receipt': str(RECEIPT), 'overlay_receipt_sha256': digest(RECEIPT),
+    'final13_pins_pending': REVISION == 'r4', 'full_final_integrated_manifest_pending': True, 'all_declared13_pins_checked': True,
     'native_packs': sorted(bundles), 'metadata_issues': issues,
     'targets_in_declared_KR12_paths': sum(t.get('within_declared_13_KR12_paths', False) for r in rows for t in r.get('targets', [])),
     'scoped_target_AST_exact': sum(t.get('scoped_producer_AST_exact') is True for r in rows for t in r.get('targets', [])),
@@ -224,10 +228,10 @@ summary = {'status': 'PREPARED_PROVISIONAL_R4_STATIC_OVERLAP_NO_ACCEPTANCE',
     ],
     'execution': {'project_imports': 0, 'tests': 0, 'mutants': 0, 'docker': 0, 'source_or_old_receipt_writes': 0}}
 HERE.mkdir(parents=True, exist_ok=True)
-dump(HERE / 'rows-provisional-r4.json', rows)
-dump(HERE / 'module-deltas-provisional-r4.json', deltas)
-dump(HERE / 'named-oracles-provisional-r4.json', selectors)
-dump(HERE / 'inventory-provisional-r4.json', summary)
-print(json.dumps({'summary': str(HERE / 'inventory-provisional-r4.json'), 'sha256': digest(HERE / 'inventory-provisional-r4.json'),
+dump(HERE / f'rows-{TAG}.json', rows)
+dump(HERE / f'module-deltas-{TAG}.json', deltas)
+dump(HERE / f'named-oracles-{TAG}.json', selectors)
+dump(HERE / f'inventory-{TAG}.json', summary)
+print(json.dumps({'summary': str(HERE / f'inventory-{TAG}.json'), 'sha256': digest(HERE / f'inventory-{TAG}.json'),
                   'rows': len(rows), 'issues': len(issues), 'overlap_targets': summary['targets_in_declared_KR12_paths'],
                   'scope_exact': summary['scoped_target_AST_exact'], 'scope_changed': summary['scoped_target_AST_changed']}))

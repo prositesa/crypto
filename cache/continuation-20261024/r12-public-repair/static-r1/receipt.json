@@ -1,0 +1,53 @@
+{
+  "baseline_test_AST_identical_after_formatter": {
+    "tests/unit/ctl/risk_support.py": true,
+    "tests/unit/ctl/test_risk_command.py": true
+  },
+  "extracted_listing_loop_body_AST_identical_to_approved_v1": true,
+  "files": {
+    "src/trader/admin/ctl/risk_wiring.py": "2fe9418537c0878627479af3e75c432ed726b965da8eeedafc24882b2aee1fee",
+    "tests/unit/ctl/risk_support.py": "5cb19f7ef1995bc5b66ddf524b0707378b83cfd07aa62399cbfb461083545cb7",
+    "tests/unit/ctl/test_risk_command.py": "23d8751b3d1554de5d0021069d199aa33c5146e5846703635c7e5b2d20c6f8d6"
+  },
+  "no_native_functional_or_network_runs": true,
+  "original_Windows_baseline": "collectionfcntlINFRA0; root native9 is causal authority",
+  "status": "SCOPED_STATIC_TERMINAL",
+  "tools": {
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/admin/ctl/risk_wiring.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/admin/ctl/risk_wiring.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/admin/ctl/risk_wiring.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 1,
+      "log_sha256": "4a654e1904c8194621cb33c52e638e0ca8a17d7b10e257fddc23da09dc0a7f91"
+    }
+  }
+}

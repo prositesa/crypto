@@ -1,0 +1,20 @@
+{
+  "head": "0691ca07073a2114187176a2ccfba76153e4f2e1",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR12-FOCUSED-0691ca070\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "KR12-FOCUSED-NATIVE",
+    "--",
+    "tests/unit/risk/test_kr12_aggregate.py",
+    "tests/unit/risk/test_kr12_composition.py",
+    "tests/unit/risk/test_risk_math_properties.py::test_kr12_components_and_residuals_follow_independent_fraction_bounds",
+    "tests/unit/risk/test_engine_gate_properties.py::test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis",
+    "tests/unit/risk/test_engine_limit_properties.py::test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account",
+    "tests/unit/risk/test_risk_math_properties.py::test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws"
+  ]
+}

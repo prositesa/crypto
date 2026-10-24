@@ -1007,3 +1007,29 @@ def test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_
     assert reduced.verdict.effect is IntentEffect.RISK_REDUCING
     assert reduced.verdict.decision is VerdictDecision.APPROVED
     assert reduced == plain
+
+
+# KR12 MVP-9: the USD venue's FX state cannot alter the other venue's entry quantity.
+@given(price_tick=st.integers(90000, 110000))
+@example(price_tick=95000)
+@example(price_tick=110000)
+def test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis(
+    price_tick: int,
+) -> None:
+    from tests.unit.risk.test_kr12_aggregate import component_pool, with_settlement  # noqa: PLC0415 - append-only KR12 extension
+    from tests.unit.risk.test_kr12_composition import settlement_case  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_verify import verify_approval  # noqa: PLC0415 - append-only KR12 extension
+
+    price = D(price_tick).scaleb(-5)
+    case, scope = settlement_case(price=str(price))
+    bare = case[1].model_copy(update={"accounts": (case[1].accounts[0],)})
+    inputs = with_settlement(
+        bare, component_pool(quantity="191.2", price=str(price)), price=str(price)
+    )
+    control = evaluate(*entry_case())
+    answer = evaluate(case[0], inputs, *case[2:], aggregate=scope)
+    assert control.approval is not None
+    assert answer.approval is not None
+    assert answer.approval.quantity == control.approval.quantity
+    assert verify_approval(case[0], inputs, *case[2:], answer, aggregate=scope)
+    assert RiskCode.SETTLEMENT_BASIS_EXTREME not in answer.verdict.reason_codes

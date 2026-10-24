@@ -126,3 +126,96 @@ sha256 = ["b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"]
 name = "websockets"
 version = "17.2"
 sha256 = ["42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8", "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"]
+
+# P4 AMD8 / SI1 original pure guard dependency; real SI2 Kraken data (never stub).
+[[file]]
+path = "src/trader_safebox/data/allowlist/kraken.json"
+kind = "FILE"
+sha256 = "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511"
+
+[[file]]
+path = "src/trader_safebox/data/ceilings.default.json"
+kind = "FILE"
+sha256 = "0e2fe27da1bb8d23aabb6bfccff43f3d5732973c985e8deaf1fe170fcfdacd36"
+
+[[file]]
+path = "src/trader_safebox/data/ladders.json"
+kind = "FILE"
+sha256 = "808139701e549f66a06d42744317236dc39d9d781c181ab7ead6284edd5d5041"
+
+[[file]]
+path = "src/trader_safebox/guard/__init__.py"
+kind = "FILE"
+sha256 = "90810351f422a63c55a3c559fbcef3248de386366377124a7eda94b147829658"
+
+[[file]]
+path = "src/trader_safebox/guard/accounting.py"
+kind = "FILE"
+sha256 = "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77"
+
+[[file]]
+path = "src/trader_safebox/guard/cover.py"
+kind = "FILE"
+sha256 = "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1"
+
+[[file]]
+path = "src/trader_safebox/guard/latches.py"
+kind = "FILE"
+sha256 = "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8"
+
+[[file]]
+path = "src/trader_safebox/guard/money.py"
+kind = "FILE"
+sha256 = "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b"
+
+[[file]]
+path = "src/trader_safebox/guard/nav.py"
+kind = "FILE"
+sha256 = "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b"
+
+[[file]]
+path = "src/trader_safebox/guard/rules.py"
+kind = "FILE"
+sha256 = "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8"
+
+[[file]]
+path = "src/trader_safebox/guard/staleness.py"
+kind = "FILE"
+sha256 = "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052"
+
+[[file]]
+path = "src/trader_safebox/guard/steps.py"
+kind = "FILE"
+sha256 = "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226"
+
+[[file]]
+path = "tests/safebox/frozen/test_guard_properties.py"
+kind = "INVARIANT"
+sha256 = "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9"
+
+[[file]]
+path = "tests/safebox/guard_support.py"
+kind = "FILE"
+sha256 = "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0"
+
+[[file]]
+path = "tests/safebox/test_guard_rules.py"
+kind = "FILE"
+sha256 = "a3000de6dc508d426a899418904ae63c298dcfeb4dd3bf869ae43d7087f26a1a"
+
+# P4 INDEP-02: independently owned pure guard fixture.
+[[file]]
+path = "tests/invariants/fakes/__init__.py"
+kind = "FILE"
+sha256 = "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4"
+
+[[file]]
+path = "tests/invariants/fakes/fake_guard.py"
+kind = "INVARIANT"
+sha256 = "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c"
+
+# Regular package marker for the static allowlist data.
+[[file]]
+path = "src/trader_safebox/data/allowlist/__init__.py"
+kind = "FILE"
+sha256 = "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1"

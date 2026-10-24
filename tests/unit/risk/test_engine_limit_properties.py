@@ -2110,3 +2110,56 @@ def test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
     ):
         assert TripKind.DRAWDOWN in flattening
     assert (KillCommand.FLATTEN in known_commands) == bool(flattening)
+
+
+# KR12 MVP-10: quote staleness affects approval headroom, never fabricates account staleness.
+@given(usd=st.integers(180, 200), price_tick=st.integers(9500, 10500))
+@example(usd=190, price_tick=9986)
+@example(usd=192, price_tick=9986)
+def test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account(
+    usd: int, price_tick: int
+) -> None:
+    from tests.unit.risk.test_kr12_aggregate import LIMITS, component_pool, with_settlement  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_aggregate import aggregate_valuation  # noqa: PLC0415 - append-only KR12 extension
+    from trader_domain.risk_state import (  # noqa: PLC0415 - append-only KR12 extension
+        KillCommand,
+        RiskObservation,
+        RiskPolicy,
+        RiskState,
+        TripKind,
+        evaluate_trips,
+    )
+
+    case = entry_case()
+    account = case[1].accounts[0]
+    pool = account.pools[0].model_copy(update={"wallet_balance": D(292), "margin_balance": D(292)})
+    original = case[1].model_copy(
+        update={"accounts": (account.model_copy(update={"pools": (pool,)}),)}
+    )
+    price = D(price_tick).scaleb(-4)
+    inputs = with_settlement(
+        original, component_pool(quantity="0", usd=str(usd)), price=str(price), stale=True, last="1"
+    )
+    values = aggregate_valuation(
+        inputs, case[5].book_terms, LIMITS, max_state_age_ns=10_000_000_000
+    )
+    assert values.trip_equity == D(292 + usd)
+    assert values.approval_equity <= values.trip_equity
+    assert values.estimated_account is False
+    state = RiskState.start(
+        book=inputs.book,
+        scope=RiskScope.aggregate(),
+        equity=D(800),
+        durable=False,
+        now_ns=inputs.now_utc_ns,
+    )
+    transition = evaluate_trips(
+        state,
+        RiskObservation(
+            now_ns=inputs.now_utc_ns, equity=values.trip_equity, estimated=values.estimated_account
+        ),
+        RiskPolicy(),
+    )
+    crossed = 292 + usd <= 480
+    assert (transition.state.trip(TripKind.TOTAL_LOSS) is not None) is crossed
+    assert any(command.kind is KillCommand.FLATTEN for command in transition.commands) is crossed

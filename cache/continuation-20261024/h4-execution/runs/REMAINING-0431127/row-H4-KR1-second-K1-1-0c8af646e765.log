@@ -1,0 +1,35 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_factors_match_fraction_oracle_across_the_full_basis_range ________
+
+    @given(st.integers(min_value=900_000, max_value=1_100_000))
+>   def test_factors_match_fraction_oracle_across_the_full_basis_range(millionths: int) -> None:
+                   ^^^
+
+tests/unit/risk/test_settlement.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+millionths = 900000
+
+    @given(st.integers(min_value=900_000, max_value=1_100_000))
+    def test_factors_match_fraction_oracle_across_the_full_basis_range(millionths: int) -> None:
+        price = Fraction(millionths, 1_000_000)
+        observed = quote(str(Decimal(millionths).scaleb(-6)))
+        equity = min(Fraction(1), 1 / price)
+        exposure = max(Fraction(1), 1 / price)
+        for role in FxRole:
+            expected = equity if role in {FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW} else exposure
+>           assert fx_factor(SettlementAsset.USD, role, observed, None, 0, LIMITS) == expected
+E           AssertionError: assert Fraction(10, 9) == Fraction(1, 1)
+E            +  where Fraction(10, 9) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EQUITY: 'EQUITY'>, SettlementQuote(usdt_usd=Decimal('0.900000'), source='recorded.index', as_of_ms=0), None, 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD
+E           Failing test case: test_factors_match_fraction_oracle_across_the_full_basis_range(
+E               millionths=900000,
+E           )
+E           
+E           You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEMNu6A=') as a decorator on your test function
+
+tests/unit/risk/test_settlement.py:45: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range
+1 failed in 0.26s

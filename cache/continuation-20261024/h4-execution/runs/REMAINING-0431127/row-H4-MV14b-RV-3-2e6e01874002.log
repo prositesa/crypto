@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar __________
+
+    def test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar() -> None:
+        """The AGGREGATE layer, not the venue, refuses the least legal quantity (0.5 BTC): a stale
+        Bybit short at |N| x s fills the AGGREGATE family-risk cap (RISK.LIMIT_FAMILY), in L0 and in
+        the engine's feasibility; and the AGGREGATE CVaR refuses it one short step past the
+        oracle's boundary (RISK.LIMIT_CVAR). The venue alone allows the minimum every time."""
+        minimum = Fraction(1, 2)
+        stale = world(held=(eth_short(SMALL_SHORT),), bybit_as_of=STALE_UTC_NS)
+        venue = evaluate_minimum(*stale)
+        assert venue.verdict.decision in APPROVED
+        assert Fraction(venue.verdict.approved_quantity or 0) == minimum
+        refused = evaluate_minimum(*stale, aggregate=scope(stale))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(refused) == (RiskCode.LIMIT_FAMILY,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,
+E         ?                ^^^^   -  ^         ^^^^   -  ^
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         ?               ++ ^     ^^^        ++ ^     ^^^
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:1621: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar
+1 failed in 1.26s

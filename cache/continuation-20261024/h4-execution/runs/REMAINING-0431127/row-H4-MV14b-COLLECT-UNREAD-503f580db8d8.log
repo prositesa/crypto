@@ -1,0 +1,64 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_a_connected_venue_without_an_account_contributes_nothing _________
+
+    def test_a_connected_venue_without_an_account_contributes_nothing() -> None:
+        """MV-0: a connected Bybit whose account reader answers None (unknown) adds no account,
+        never a synthesized zero one: the packet's accounts and the aggregate equity are the
+        Binance-only ones. Bybit stays named in the AGGREGATE scope (task MV14b), so what it holds
+        is unknown and the entry is refused NTC.VENUE_STATE_UNKNOWN, never sized as if Bybit were
+        flat. (A venue that is not connected is never asked at all: the Binance-only rig above.)"""
+        case = _referenced(entry_case())
+        repository = _repository(case, states=_book_slots(case))
+        silent = replace(_bybit(_bybit_account(NOW_UTC_NS)), account=FakeAccountReader({}))
+        venues = {BINANCE: venue_sources_of(case[1], BINANCE, case[5].funding), BYBIT: silent}
+        collector = _scoped(repository, case, venues=venues, aggregate=aggregate_policy())
+        packet = _collect(repository, collector, case[0])
+        assert packet.inputs.accounts == case[1].accounts
+        assert {row.venue_id for row in packet.inputs.venue_operating} == {BINANCE}
+        terms = case[5].book_terms
+        assert equity_for_sizing(packet.inputs, RiskScope.aggregate(), terms) == D(10_000)
+        assert packet.aggregate is not None
+>       assert packet.aggregate.venues == (BINANCE, BYBIT)
+E       AssertionError: assert (<VenueId.BINANCE: 'BINANCE'>,) == (<VenueId.BINANCE: 'BINANCE'>, <VenueId.BYBIT: 'BYBIT'>)
+E         
+E         Right contains one more item: <VenueId.BYBIT: 'BYBIT'>
+E         
+E         Full diff:
+E           (
+E               <VenueId.BINANCE: 'BINANCE'>,
+E         -     <VenueId.BYBIT: 'BYBIT'>,
+E           )
+
+tests/unit/risk/test_collector.py:890: AssertionError
+_ test_an_unreadable_connected_venue_stays_in_the_scope_and_refuses_the_entry __
+
+    def test_an_unreadable_connected_venue_stays_in_the_scope_and_refuses_the_entry() -> None:
+        """Bybit connected with its operating row but an account reader that answers None: its
+        account is not synthesized (the packet holds Binance's alone) and it stays named in the
+        scope, so what it holds is unknown and the entry is refused NTC.VENUE_STATE_UNKNOWN, never
+        sized as if Bybit were flat. Read, the same Bybit lets the entry pass (the control)."""
+        case, repository = _aggregate_world()
+        venues = _two_venues(case)
+        read = _scoped(repository, case, venues=venues, aggregate=aggregate_policy())
+        assert _preview(repository, read, case[0]).verdict.decision in APPROVED
+        silent = {**venues, BYBIT: replace(venues[BYBIT], account=FakeAccountReader({}))}
+        collector = _scoped(repository, case, venues=silent, aggregate=aggregate_policy())
+        packet = _collect(repository, collector, case[0])
+        assert packet.aggregate is not None
+>       assert packet.aggregate.venues == (BINANCE, BYBIT)
+E       AssertionError: assert (<VenueId.BINANCE: 'BINANCE'>,) == (<VenueId.BINANCE: 'BINANCE'>, <VenueId.BYBIT: 'BYBIT'>)
+E         
+E         Right contains one more item: <VenueId.BYBIT: 'BYBIT'>
+E         
+E         Full diff:
+E           (
+E               <VenueId.BINANCE: 'BINANCE'>,
+E         -     <VenueId.BYBIT: 'BYBIT'>,
+E           )
+
+tests/unit/risk/test_collector.py:2330: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_connected_venue_without_an_account_contributes_nothing
+FAILED tests/unit/risk/test_collector.py::test_an_unreadable_connected_venue_stays_in_the_scope_and_refuses_the_entry
+2 failed in 1.73s

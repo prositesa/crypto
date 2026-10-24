@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp __
+
+    def test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp() -> None:
+        args: dict[str, Any] = {
+            "model": MarginModel.KRAKEN_PF,
+            "side": LONG,
+            "quantity": D(2),
+            "mark_price": D(100),
+            "rate": D("0.0001"),
+            "contract_size": None,
+            "contract_value": None,
+            "caps": CAPS,
+        }
+>       assert funding_estimate(intervals=D("0.25"), **args) == D("0.00500000")
+E       AssertionError: assert Decimal('0.00062500') == Decimal('0.00500000')
+E        +  where Decimal('0.00062500') = funding_estimate(intervals=Decimal('0.25'), **{'model': <MarginModel.KRAKEN_PF: 'KRAKEN_PF'>, 'side': <PositionDirection.LONG: 'LONG'>, 'quantity': Decimal('2'), 'mark_price': Decimal('100'), 'rate': Decimal('0.0001'), 'contract_size': None, 'contract_value': None, 'caps': FundingCaps(max_rate=Decimal('0.005'), min_rate=None)})
+E        +    where Decimal('0.25') = D('0.25')
+E        +  and   Decimal('0.00500000') = D('0.00500000')
+
+tests/unit/risk/test_kraken_rows.py:260: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kraken_rows.py::test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp
+1 failed in 0.45s

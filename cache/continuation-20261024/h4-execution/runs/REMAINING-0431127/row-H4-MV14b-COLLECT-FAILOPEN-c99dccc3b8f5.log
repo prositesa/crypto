@@ -1,0 +1,182 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[stale] _
+
+age_s = 3600, aggregate = Decimal('10000')
+
+    @pytest.mark.parametrize(
+        ("age_s", "aggregate"), [(3600, D(10_000)), (0, D(15_000))], ids=["stale", "fresh"]
+    )
+    def test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only(
+        age_s: int, aggregate: Decimal
+    ) -> None:
+        """A Bybit account read an hour ago is carried as read (never dropped, never zeroed) and
+        L0's rule MV-0 gives it 0 in the aggregate equity; a fresh one counts (the control). With
+        Bybit connected the entry is decided on both layers (task MV14b: the aggregate keys, the
+        book's Bybit and AGGREGATE slots, Bybit's operating row); a flat Bybit binds nothing, so the
+        Binance entry's economics are the Binance-only answer either way. Without the aggregate keys
+        the entry is not collected (fail closed)."""
+        case = _referenced(entry_case())
+        repository = _repository(case, states=_book_slots(case))
+        alone = _preview(repository, _collector(repository, case), case[0])
+        stale = _bybit_account(NOW_UTC_NS - age_s * 1_000_000_000)
+        bybit = replace(_bybit(stale), status=FakeVenueStatus(make_venue_operating(venue_id=BYBIT)))
+        venues = {BINANCE: venue_sources_of(case[1], BINANCE, case[5].funding), BYBIT: bybit}
+        collector = _scoped(repository, case, venues=venues, aggregate=aggregate_policy())
+        packet = _collect(repository, collector, case[0])
+        assert packet.inputs.accounts == (*case[1].accounts, stale)
+        terms = case[5].book_terms
+        assert equity_for_sizing(packet.inputs, RiskScope.aggregate(), terms) == aggregate
+        assert equity_for_sizing(case[1], RiskScope.aggregate(), terms) == D(10_000)
+        answer = _preview(repository, collector, case[0])
+        assert answer.verdict.decision in APPROVED
+        economics = (
+            "decision",
+            "reason_codes",
+            "approved_quantity",
+            "approved_notional_usd",
+            "effective_leverage",
+            "binding_constraint",
+            "binding_scope",
+        )
+        assert all(getattr(answer.verdict, name) == getattr(alone.verdict, name) for name in economics)
+        assert [
+            use for use in answer.verdict.utilization if use.binding_scope is ScopeKind.VENUE
+        ] == list(alone.verdict.utilization)
+        unkeyed = _collector(repository, case, venues=venues)
+        snapshot = repository.read(case[0].book)
+        assert snapshot is not None
+>       with pytest.raises(CollectorUnavailable, match="aggregate keys"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:868: Failed
+_ test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[fresh] _
+
+age_s = 0, aggregate = Decimal('15000')
+
+    @pytest.mark.parametrize(
+        ("age_s", "aggregate"), [(3600, D(10_000)), (0, D(15_000))], ids=["stale", "fresh"]
+    )
+    def test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only(
+        age_s: int, aggregate: Decimal
+    ) -> None:
+        """A Bybit account read an hour ago is carried as read (never dropped, never zeroed) and
+        L0's rule MV-0 gives it 0 in the aggregate equity; a fresh one counts (the control). With
+        Bybit connected the entry is decided on both layers (task MV14b: the aggregate keys, the
+        book's Bybit and AGGREGATE slots, Bybit's operating row); a flat Bybit binds nothing, so the
+        Binance entry's economics are the Binance-only answer either way. Without the aggregate keys
+        the entry is not collected (fail closed)."""
+        case = _referenced(entry_case())
+        repository = _repository(case, states=_book_slots(case))
+        alone = _preview(repository, _collector(repository, case), case[0])
+        stale = _bybit_account(NOW_UTC_NS - age_s * 1_000_000_000)
+        bybit = replace(_bybit(stale), status=FakeVenueStatus(make_venue_operating(venue_id=BYBIT)))
+        venues = {BINANCE: venue_sources_of(case[1], BINANCE, case[5].funding), BYBIT: bybit}
+        collector = _scoped(repository, case, venues=venues, aggregate=aggregate_policy())
+        packet = _collect(repository, collector, case[0])
+        assert packet.inputs.accounts == (*case[1].accounts, stale)
+        terms = case[5].book_terms
+        assert equity_for_sizing(packet.inputs, RiskScope.aggregate(), terms) == aggregate
+        assert equity_for_sizing(case[1], RiskScope.aggregate(), terms) == D(10_000)
+        answer = _preview(repository, collector, case[0])
+        assert answer.verdict.decision in APPROVED
+        economics = (
+            "decision",
+            "reason_codes",
+            "approved_quantity",
+            "approved_notional_usd",
+            "effective_leverage",
+            "binding_constraint",
+            "binding_scope",
+        )
+        assert all(getattr(answer.verdict, name) == getattr(alone.verdict, name) for name in economics)
+        assert [
+            use for use in answer.verdict.utilization if use.binding_scope is ScopeKind.VENUE
+        ] == list(alone.verdict.utilization)
+        unkeyed = _collector(repository, case, venues=venues)
+        snapshot = repository.read(case[0].book)
+        assert snapshot is not None
+>       with pytest.raises(CollectorUnavailable, match="aggregate keys"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:868: Failed
+___ test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry ___
+
+    def test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry() -> None:
+        case, repository = _aggregate_world()
+        holdings = (CoinHolding(InstrumentKey(ContractVenue.BYBIT_LINEAR, "ETHUSDT"), "ETH"),)
+        budget = FastBudget(
+            max_trades=2,
+            daily_loss_fraction=D("0.02"),
+            day_start_equity_usd=D(11_000),
+            uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D(1)),),
+        )
+        facts = FixedAggregateFacts(holdings, budget, (BYBIT,))
+        policy = aggregate_policy()
+        collector = _scoped(repository, case, venues=_two_venues(case), aggregate=policy, facts=facts)
+        packet = _collect(repository, collector, case[0])
+        snapshot = repository.read(case[0].book)
+        assert snapshot is not None
+        assert packet.aggregate == AggregateContext(
+            policy=policy,
+            venues=(BINANCE, BYBIT),
+            states=snapshot.states,
+            manual=holdings,
+            fast=budget,
+            pause_cleared=(BYBIT,),
+        )
+        assert facts.log == ["manual PAPER", "fast PAPER", "cleared PAPER"]
+        assert {account.venue_id for account in packet.inputs.accounts} == {BINANCE, BYBIT}
+        # Without a facts reader: no manual trade, an unknown FAST budget, nothing cleared.
+        bare = _scoped(repository, case, venues=_two_venues(case), aggregate=policy)
+        scope_of_bare = _collect(repository, bare, case[0]).aggregate
+        assert scope_of_bare is not None
+        assert (scope_of_bare.manual, scope_of_bare.fast, scope_of_bare.pause_cleared) == (
+            (),
+            None,
+            (),
+        )
+        # Without the aggregate keys two connected venues fail closed: no entry is collected (the
+        # VENUE layer alone never decides it), and no aggregate fact is read.
+        facts.log.clear()
+        unkeyed = _scoped(repository, case, venues=_two_venues(case), aggregate=None, facts=facts)
+>       with pytest.raises(CollectorUnavailable, match="aggregate keys"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CollectorUnavailable
+
+tests/unit/risk/test_collector.py:2287: Failed
+__________ test_the_collector_decides_both_layers_through_the_engine ___________
+
+    def test_the_collector_decides_both_layers_through_the_engine() -> None:
+        """RiskEngine.dry_run end to end with the RiskCollector on two venues: Bybit holds BTC, so
+        the scoped collector's Binance BTC entry is refused by the one-bet rule and its ETH entry is
+        approved; without the aggregate keys the entry is refused CALC_FAILURE (the collection
+        fails closed), never the venue's own P4 approval."""
+        case, repository = _aggregate_world(held=(aggregate_btc_long(D(1)),))
+        venues = _two_venues(case)
+        refused = _preview(
+            repository, _scoped(repository, case, venues=venues, aggregate=aggregate_policy()), case[0]
+        )
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+        assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+        eth, eth_repository = _aggregate_world("ETH", held=(aggregate_btc_long(D(1)),))
+        scoped = _scoped(eth_repository, eth, venues=_two_venues(eth), aggregate=aggregate_policy())
+        assert _preview(eth_repository, scoped, eth[0]).verdict.decision in APPROVED
+        unkeyed = _preview(
+            repository, _scoped(repository, case, venues=venues, aggregate=None), case[0]
+        )
+>       assert unkeyed.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E        +  where <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>), binding_constraint=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, approved_quantity=Decimal('15.000'), approved_notional_usd=Decimal('1500.00000000'), approved_notional_fraction=Decimal('0.150000000000'), effective_leverage=5, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.001500000000'), worst_case_loss_r=Decimal('0.600000000000'), risk_reward_net=None, liq_price_estimate=Decimal('80.41'), liq_distance_fraction=Decimal('0.195900000000'), liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, used=Decimal('1500.00000000'), limit=Decimal('2500.00000000'), headroom_after=Decimal('1000.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>, used=Decimal('1500.00000000'), limit=Decimal('2500.00000000'), headroom_after=Decimal('1000.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, used=Decimal('15.00000000'), limit=Decimal('150.00000000'), headroom_after=Decimal('135.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('1500.00000000'), limit=Decimal('15000.00000000'), headroom_after=Decimal('13500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('1500.00000000'), limit=Decimal('10000.00000000'), headroom_after=Decimal('8500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, used=Decimal('15.00000000'), limit=Decimal('150.00000000'), headroom_after=Decimal('135.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>, used=Decimal('15.00000000'), limit=Decimal('100.00000000'), headroom_after=Decimal('85.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('300.00000000'), limit=Decimal('300.00000000'), headroom_after=Decimal('0E-8'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('450.00000000'), limit=Decimal('1200.00000000'), headroom_after=Decimal('750.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, used=Decimal('300.00000000'), limit=Decimal('6000.00000000'), headroom_after=Decimal('5700.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, used=Decimal('1500.00000000'), limit=Decimal('10000.00000000'), headroom_after=Decimal('8500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, used=Decimal('1.00000000'), limit=Decimal('6'), headroom_after=Decimal('5.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>)), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619206000000000, inputs_hash='fe5c3ed19a03dfe25efefc7b0b2c53a6ff5e03f237a58362f037a7bc83556c5d', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=True, reservation_id=None, binding_scope=<ScopeKind.VENUE: 'VENUE'>, management_action=None, policy_hash='4002d5ed403c635581515e4590cd0e81dd9511b3d232e38b76ae5b7b0ddf6607', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>), binding_constraint=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, approved_quantity=Decimal('15.000'), approved_notional_usd=Decimal('1500.00000000'), approved_notional_fraction=Decimal('0.150000000000'), effective_leverage=5, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.001500000000'), worst_case_loss_r=Decimal('0.600000000000'), risk_reward_net=None, liq_price_estimate=Decimal('80.41'), liq_distance_fraction=Decimal('0.195900000000'), liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, used=Decimal('1500.00000000'), limit=Decimal('2500.00000000'), headroom_after=Decimal('1000.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>, used=Decimal('1500.00000000'), limit=Decimal('2500.00000000'), headroom_after=Decimal('1000.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, used=Decimal('15.00000000'), limit=Decimal('150.00000000'), headroom_after=Decimal('135.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('1500.00000000'), limit=Decimal('15000.00000000'), headroom_after=Decimal('13500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('1500.00000000'), limit=Decimal('10000.00000000'), headroom_after=Decimal('8500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, used=Decimal('15.00000000'), limit=Decimal('150.00000000'), headroom_after=Decimal('135.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>, used=Decimal('15.00000000'), limit=Decimal('100.00000000'), headroom_after=Decimal('85.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('300.00000000'), limit=Decimal('300.00000000'), headroom_after=Decimal('0E-8'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('450.00000000'), limit=Decimal('1200.00000000'), headroom_after=Decimal('750.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, used=Decimal('300.00000000'), limit=Decimal('6000.00000000'), headroom_after=Decimal('5700.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, used=Decimal('1500.00000000'), limit=Decimal('10000.00000000'), headroom_after=Decimal('8500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, used=Decimal('1.00000000'), limit=Decimal('6'), headroom_after=Decimal('5.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>)), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619206000000000, inputs_hash='fe5c3ed19a03dfe25efefc7b0b2c53a6ff5e03f237a58362f037a7bc83556c5d', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=True, reservation_id=None, binding_scope=<ScopeKind.VENUE: 'VENUE'>, management_action=None, policy_hash='4002d5ed403c635581515e4590cd0e81dd9511b3d232e38b76ae5b7b0ddf6607', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>), binding_constraint=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, approved_quantity=Decimal('15.000'), approved_notional_usd=Decimal('1500.00000000'), approved_notional_fraction=Decimal('0.150000000000'), effective_leverage=5, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.001500000000'), worst_case_loss_r=Decimal('0.600000000000'), risk_reward_net=None, liq_price_estimate=Decimal('80.41'), liq_distance_fraction=Decimal('0.195900000000'), liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, used=Decimal('1500.00000000'), limit=Decimal('2500.00000000'), headroom_after=Decimal('1000.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>, used=Decimal('1500.00000000'), limit=Decimal('2500.00000000'), headroom_after=Decimal('1000.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, used=Decimal('15.00000000'), limit=Decimal('150.00000000'), headroom_after=Decimal('135.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('1500.00000000'), limit=Decimal('15000.00000000'), headroom_after=Decimal('13500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('1500.00000000'), limit=Decimal('10000.00000000'), headroom_after=Decimal('8500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, used=Decimal('15.00000000'), limit=Decimal('150.00000000'), headroom_after=Decimal('135.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>, used=Decimal('15.00000000'), limit=Decimal('100.00000000'), headroom_after=Decimal('85.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('300.00000000'), limit=Decimal('300.00000000'), headroom_after=Decimal('0E-8'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('450.00000000'), limit=Decimal('1200.00000000'), headroom_after=Decimal('750.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, used=Decimal('300.00000000'), limit=Decimal('6000.00000000'), headroom_after=Decimal('5700.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, used=Decimal('1500.00000000'), limit=Decimal('10000.00000000'), headroom_after=Decimal('8500.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, used=Decimal('1.00000000'), limit=Decimal('6'), headroom_after=Decimal('5.00000000'), binding_scope=<ScopeKind.VENUE: 'VENUE'>)), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619206000000000, inputs_hash='fe5c3ed19a03dfe25efefc7b0b2c53a6ff5e03f237a58362f037a7bc83556c5d', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=True, reservation_id=None, binding_scope=<ScopeKind.VENUE: 'VENUE'>, management_action=None, policy_hash='4002d5ed403c635581515e4590cd0e81dd9511b3d232e38b76ae5b7b0ddf6607', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+
+tests/unit/risk/test_collector.py:2310: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[stale]
+FAILED tests/unit/risk/test_collector.py::test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[fresh]
+FAILED tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry
+FAILED tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine
+4 failed in 1.94s

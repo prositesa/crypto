@@ -1,0 +1,52 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_the_engine_verifies_a_scoped_approval_on_its_bound_scope",
+   "kind": "failed",
+   "fingerprint": "fd618b2660a91166b36e7da0600406191fc77ed787a111d286df6d6c3441a093",
+   "lines": [
+    "E       AssertionError: assert [{}] == [{'aggregate': AggregateContext(policy=AggregatePolicy(one_venue_per_underlying=True, lock_scope=<LockScope.UNDERLYING: 'UNDERLYING'>, trading_enabled=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: True, <VenueId.BYBIT: 'BYBIT'>: True, <VenueId.OKX: 'OKX'>: True, <VenueId.KRAKEN: 'KRAKEN'>: True})), venues=(<VenueId.BINANCE: 'BINANCE'>, <VenueId.BYBIT: 'BYBIT'>)",
+    "E",
+    "E         At index 0 diff: {} != {'aggregate': AggregateContext(policy=AggregatePolicy(one_venue_per_underlying=True, lock_scope=<LockScope.UNDERLYING: 'UNDERLYING'>, trading_enabled=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: True, <VenueId.BYBIT: 'BYBIT'>: True, <VenueId.OKX: 'OKX'>: True, <VenueId.KRAKEN: 'KRAKEN'>: True})), venues=(<VenueId.BINANCE: 'BINANCE'>, <VenueId.BYBIT: 'BYBIT'>), state",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E         -     {",
+    "E         +     {},",
+    "E         ?      ++",
+    "E         -         'aggregate': AggregateContext(",
+    "E         -             policy=AggregatePolicy(",
+    "E         -                        one_venue_per_underlying=True,",
+    "E         -                        lock_scope=<LockScope.UNDERLYING: 'UNDERLYING'>,",
+    "E         -                        trading_enabled=mappingproxy({",
+    "E         -                                            <VenueId.BINANCE: 'BINANCE'>: True,",
+    "E         -                                            <VenueId.BYBIT: 'BYBIT'>: True,",
+    "E         -                                            <VenueId.OKX: 'OKX'>: True,",
+    "E         -                                            <VenueId.KRAKEN: 'KRAKEN'>: True,",
+    "E         -                                        }),",
+    "E         -                    ),",
+    "E         -             venues=(",
+    "E         -                        <VenueId.BINANCE: 'BINANCE'>,",
+    "E         -                        <VenueId.BYBIT: 'BYBIT'>,",
+    "E         -                    ),",
+    "E         -             states=(",
+    "E         -                        RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('11000'), reference_capital=Decimal('11000'), units=Rational(numerator=11000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, den",
+    "E         -                        RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('10000'), reference_capital=Decimal('10000'), units=Rational(numerator=10000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(",
+    "E         -                        RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BYBIT: 'BYBIT'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('1000'), reference_capital=Decimal('1000'), units=Rational(numerator=1000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerat",
+    "E         -                    ),",
+    "E         -             manual=(),",
+    "E         -             fast=None,",
+    "E         -             pause_cleared=(),",
+    "E         -         ),",
+    "E         -     },",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

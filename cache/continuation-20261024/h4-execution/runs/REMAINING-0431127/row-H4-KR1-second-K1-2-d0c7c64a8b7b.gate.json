@@ -1,0 +1,25 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range",
+   "kind": "failed",
+   "fingerprint": "b974a84e09fe8d925707eb78adad7e7ed8dac363754717e8097a204949b9a8dc",
+   "lines": [
+    "E           AssertionError: assert Fraction(1, 1) == Fraction(10, 9)",
+    "E            +  where Fraction(1, 1) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EXPOSURE: 'EXPOSURE'>, SettlementQuote(usdt_usd=Decimal('0.900000'), source='recorded.index', as_of_ms=0), None, 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+    "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD",
+    "E           Failing test case: test_factors_match_fraction_oracle_across_the_full_basis_range(",
+    "E               millionths=900000,",
+    "E           )",
+    "E",
+    "E           You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEMNu6A=') as a decorator on your test function"
+   ]
+  }
+ ],
+ "skips": {}
+}

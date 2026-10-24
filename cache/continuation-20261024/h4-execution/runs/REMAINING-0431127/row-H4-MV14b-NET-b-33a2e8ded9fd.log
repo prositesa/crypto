@@ -1,0 +1,48 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_an_aggregate_net_beyond_its_limit_admits_only_an_entry_that_brings_it_back[left-beyond] _
+
+short = Decimal('130'), fits = False
+
+    @pytest.mark.parametrize(
+        ("short", "fits"), [(D(125), True), (D(130), False)], ids=["brought-back", "left-beyond"]
+    )
+    def test_an_aggregate_net_beyond_its_limit_admits_only_an_entry_that_brings_it_back(
+        short: Decimal, fits: bool
+    ) -> None:
+        """A Bybit ETH short of 100 x ``short`` USD at leverage 20 holds the AGGREGATE net beyond
+        its limit (1.0 x 11,000). The Binance BTC long against it must bring the net back within
+        the limit, |net + 100 q| <= 11,000, as the verifier checks: at 12,500 the VENUE layer's 15
+        units do (the least is 15); at 13,000 they cannot (the least is 20), so the entry is refused
+        RISK.LIMIT_ACCOUNT_EXPOSURE by the AGGREGATE layer, never a CALC_FAILURE."""
+        case = world(held=(_cvar_short(short),))
+        venue = judged(case, None).verdict
+        venue_q = Fraction(venue.approved_quantity or 0)
+        assert venue_q == 15
+        limit = _limit("max_net_exposure_fraction") * (BINANCE_EQUITY + Fraction(BYBIT_EQUITY))
+        least = (Fraction(short) * Fraction(PRICE) - limit) / Fraction(PRICE)
+        assert (least <= venue_q) is fits
+        context = scope(case)
+        answer = judged(case, context)
+        if fits:
+            assert answer.verdict.decision in APPROVED
+            quantity = Fraction(answer.verdict.approved_quantity or 0)
+            assert abs(-Fraction(short) * Fraction(PRICE) + Fraction(PRICE) * quantity) <= limit
+            assert verified(case, answer, context)
+        else:
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+>           assert codes(answer) == (RiskCode.LIMIT_ACCOUNT_EXPOSURE,)
+E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)
+E             
+E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E             
+E             Full diff:
+E               (
+E             -     <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,
+E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               )
+
+tests/unit/risk/test_engine_aggregate.py:1665: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_an_aggregate_net_beyond_its_limit_admits_only_an_entry_that_brings_it_back[left-beyond]
+1 failed, 1 passed in 1.28s

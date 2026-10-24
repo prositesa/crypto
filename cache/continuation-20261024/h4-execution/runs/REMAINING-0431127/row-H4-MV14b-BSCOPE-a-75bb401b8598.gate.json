@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move[position]",
+   "kind": "failed",
+   "fingerprint": "500c726df1534098928f399d445cc7654a7f91a6ca974e9230d17943ce9462f1",
+   "lines": [
+    "E       AssertionError: assert None is <ScopeKind.AGGREGATE: 'AGGREGATE'>",
+    "E        +  where None = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, appr",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+    "E        +  and   <ScopeKind.AGGREGATE: 'AGGREGATE'> = ScopeKind.AGGREGATE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move[working-entry]",
+   "kind": "failed",
+   "fingerprint": "bd814630eefec273d2dbe267a5e1a620ad971d2b8091e3332df9228eaa220384",
+   "lines": [
+    "E       AssertionError: assert None is <ScopeKind.AGGREGATE: 'AGGREGATE'>",
+    "E        +  where None = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, appr",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+    "E        +  and   <ScopeKind.AGGREGATE: 'AGGREGATE'> = ScopeKind.AGGREGATE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_venue_fence_below_the_aggregate_cap_names_the_venue_layer",
+   "kind": "failed",
+   "fingerprint": "3f2c75f499e236f8261c843a3e06611dc548015315ffd385c5fcb7d30d2a1d00",
+   "lines": [
+    "E       AssertionError: assert None is <ScopeKind.VENUE: 'VENUE'>",
+    "E        +  where None = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=No",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E        +  and   <ScopeKind.VENUE: 'VENUE'> = ScopeKind.VENUE"
+   ]
+  }
+ ],
+ "skips": {}
+}

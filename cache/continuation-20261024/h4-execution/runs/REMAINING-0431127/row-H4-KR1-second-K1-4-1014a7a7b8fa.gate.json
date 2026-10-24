@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary",
+   "kind": "failed",
+   "fingerprint": "4f4c0b49eb4181bc5b157763bb427d99c257887a1cdd53aa055ad9936558f08c",
+   "lines": [
+    "E       AssertionError: assert <BasisState.OK: 'OK'> is <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>",
+    "E        +  where <BasisState.OK: 'OK'> = <function test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary.<locals>.read at 0x?>('0.99')",
+    "E        +  and   <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'> = BasisState.TWO_LEG_BLOCKED"
+   ]
+  }
+ ],
+ "skips": {}
+}

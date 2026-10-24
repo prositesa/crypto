@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.165" timestamp="2026-10-24T04:51:49.375356+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary[tie]" time="0.043"><failure message="AssertionError: assert not ({&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;} &amp; {&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, &lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, &lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, &lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, &lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, &lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;})">short = Decimal('15')
+
+    @pytest.mark.parametrize("short", [TIE_SHORT, TIGHTER_SHORT], ids=["tie", "tighter"])
+    def test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary(short: Decimal) -&gt; None:
+        case = world(held=(eth_short(short),))
+        alone = judged(case, None)
+        assert alone.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert alone.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        assert alone.verdict.binding_scope is ScopeKind.VENUE
+        venue_q = Fraction(alone.verdict.approved_quantity or 0)
+        room = _aggregate_room(short)
+        assert room == (venue_q if short == TIE_SHORT else venue_q - STEP)
+        context = scope(case)
+        answer = judged(case, context)
+        verdict = answer.verdict
+        assert verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert Fraction(verdict.approved_quantity or 0) == min(venue_q, room)
+        if room &lt; venue_q:
+            # one step tighter: the AGGREGATE layer binds, the first of its caps in the cap order
+            assert verdict.binding_scope is ScopeKind.AGGREGATE
+            assert verdict.binding_constraint is RiskCode.LIMIT_FAMILY
+            assert codes(answer) == (RiskCode.SIZE_CLIPPED, RiskCode.LIMIT_FAMILY)
+        else:
+            # the tie names the VENUE layer and its own cap
+            assert verdict.binding_scope is ScopeKind.VENUE
+            assert verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        layers = {use.binding_scope for use in verdict.utilization}
+        assert layers == {ScopeKind.VENUE, ScopeKind.AGGREGATE}
+        venue_rows = [use for use in verdict.utilization if use.binding_scope is ScopeKind.VENUE]
+        if room &gt;= venue_q:
+            # the same quantity: the VENUE rows are the venue's own answer's rows
+            assert venue_rows == list(alone.verdict.utilization)
+        family = next(
+            use
+            for use in verdict.utilization
+            if use.binding_scope is ScopeKind.AGGREGATE and use.code is RiskCode.LIMIT_FAMILY
+        )
+        equity = BINANCE_EQUITY + Fraction(BYBIT_EQUITY)
+        limit = _limit("family.crypto_perpetual.max_risk_fraction")
+        assert Fraction(family.limit) == limit * equity
+        # The caps of one instrument or one margin pool are the venue's alone (plan 4.4: margin
+        # cannot move between venues): no AGGREGATE position-notional, position-stress or pool row;
+        # its one stress row is the total-stress cap on E_agg.
+        whole = [use for use in verdict.utilization if use.binding_scope is ScopeKind.AGGREGATE]
+&gt;       assert not {RiskCode.LIMIT_POSITION_NOTIONAL, RiskCode.INSUFFICIENT_MARGIN} &amp; {
+            use.code for use in whole
+        }
+E       AssertionError: assert not ({&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;} &amp; {&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, &lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, &lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, &lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, &lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, &lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;})
+
+tests/unit/risk/test_engine_aggregate.py:407: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary[tighter]" time="0.040"><failure message="AssertionError: assert not ({&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;} &amp; {&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, &lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, &lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, &lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, &lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, &lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;})">short = Decimal('15.0001')
+
+    @pytest.mark.parametrize("short", [TIE_SHORT, TIGHTER_SHORT], ids=["tie", "tighter"])
+    def test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary(short: Decimal) -&gt; None:
+        case = world(held=(eth_short(short),))
+        alone = judged(case, None)
+        assert alone.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert alone.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        assert alone.verdict.binding_scope is ScopeKind.VENUE
+        venue_q = Fraction(alone.verdict.approved_quantity or 0)
+        room = _aggregate_room(short)
+        assert room == (venue_q if short == TIE_SHORT else venue_q - STEP)
+        context = scope(case)
+        answer = judged(case, context)
+        verdict = answer.verdict
+        assert verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert Fraction(verdict.approved_quantity or 0) == min(venue_q, room)
+        if room &lt; venue_q:
+            # one step tighter: the AGGREGATE layer binds, the first of its caps in the cap order
+            assert verdict.binding_scope is ScopeKind.AGGREGATE
+            assert verdict.binding_constraint is RiskCode.LIMIT_FAMILY
+            assert codes(answer) == (RiskCode.SIZE_CLIPPED, RiskCode.LIMIT_FAMILY)
+        else:
+            # the tie names the VENUE layer and its own cap
+            assert verdict.binding_scope is ScopeKind.VENUE
+            assert verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        layers = {use.binding_scope for use in verdict.utilization}
+        assert layers == {ScopeKind.VENUE, ScopeKind.AGGREGATE}
+        venue_rows = [use for use in verdict.utilization if use.binding_scope is ScopeKind.VENUE]
+        if room &gt;= venue_q:
+            # the same quantity: the VENUE rows are the venue's own answer's rows
+            assert venue_rows == list(alone.verdict.utilization)
+        family = next(
+            use
+            for use in verdict.utilization
+            if use.binding_scope is ScopeKind.AGGREGATE and use.code is RiskCode.LIMIT_FAMILY
+        )
+        equity = BINANCE_EQUITY + Fraction(BYBIT_EQUITY)
+        limit = _limit("family.crypto_perpetual.max_risk_fraction")
+        assert Fraction(family.limit) == limit * equity
+        # The caps of one instrument or one margin pool are the venue's alone (plan 4.4: margin
+        # cannot move between venues): no AGGREGATE position-notional, position-stress or pool row;
+        # its one stress row is the total-stress cap on E_agg.
+        whole = [use for use in verdict.utilization if use.binding_scope is ScopeKind.AGGREGATE]
+&gt;       assert not {RiskCode.LIMIT_POSITION_NOTIONAL, RiskCode.INSUFFICIENT_MARGIN} &amp; {
+            use.code for use in whole
+        }
+E       AssertionError: assert not ({&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;} &amp; {&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, &lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, &lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, &lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, &lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, &lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, &lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;})
+
+tests/unit/risk/test_engine_aggregate.py:407: AssertionError</failure></testcase></testsuite></testsuites>

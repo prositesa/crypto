@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee[LONG]",
+   "kind": "failed",
+   "fingerprint": "f3d7a57aeb3006514c8c0f527bc31308defafe75cfcc2446a7fa764db43a62e4",
+   "lines": [
+    "E       AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>",
+    "E        +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=None, iterations=0).status",
+    "E        +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee[SHORT]",
+   "kind": "failed",
+   "fingerprint": "f3d7a57aeb3006514c8c0f527bc31308defafe75cfcc2446a7fa764db43a62e4",
+   "lines": [
+    "E       AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>",
+    "E        +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=None, iterations=0).status",
+    "E        +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE"
+   ]
+  }
+ ],
+ "skips": {}
+}

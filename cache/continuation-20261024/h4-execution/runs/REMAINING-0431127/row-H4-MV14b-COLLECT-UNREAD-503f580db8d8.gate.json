@@ -1,0 +1,42 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_connected_venue_without_an_account_contributes_nothing",
+   "kind": "failed",
+   "fingerprint": "f77a995a4fecfa77b40c3d8e04ace61748c00ea09cd55fc431d7cba30b4b1f6e",
+   "lines": [
+    "E       AssertionError: assert (<VenueId.BINANCE: 'BINANCE'>,) == (<VenueId.BINANCE: 'BINANCE'>, <VenueId.BYBIT: 'BYBIT'>)",
+    "E",
+    "E         Right contains one more item: <VenueId.BYBIT: 'BYBIT'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <VenueId.BINANCE: 'BINANCE'>,",
+    "E         -     <VenueId.BYBIT: 'BYBIT'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_an_unreadable_connected_venue_stays_in_the_scope_and_refuses_the_entry",
+   "kind": "failed",
+   "fingerprint": "f77a995a4fecfa77b40c3d8e04ace61748c00ea09cd55fc431d7cba30b4b1f6e",
+   "lines": [
+    "E       AssertionError: assert (<VenueId.BINANCE: 'BINANCE'>,) == (<VenueId.BINANCE: 'BINANCE'>, <VenueId.BYBIT: 'BYBIT'>)",
+    "E",
+    "E         Right contains one more item: <VenueId.BYBIT: 'BYBIT'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <VenueId.BINANCE: 'BINANCE'>,",
+    "E         -     <VenueId.BYBIT: 'BYBIT'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

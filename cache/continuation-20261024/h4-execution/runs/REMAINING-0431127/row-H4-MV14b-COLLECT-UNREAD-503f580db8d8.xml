@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.670" timestamp="2026-10-24T04:52:23.425625+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_collector" name="test_a_connected_venue_without_an_account_contributes_nothing" time="0.010"><failure message="AssertionError: assert (&lt;VenueId.BINANCE: 'BINANCE'&gt;,) == (&lt;VenueId.BINANCE: 'BINANCE'&gt;, &lt;VenueId.BYBIT: 'BYBIT'&gt;)&#10;  &#10;  Right contains one more item: &lt;VenueId.BYBIT: 'BYBIT'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -     &lt;VenueId.BYBIT: 'BYBIT'&gt;,&#10;    )">def test_a_connected_venue_without_an_account_contributes_nothing() -&gt; None:
+        """MV-0: a connected Bybit whose account reader answers None (unknown) adds no account,
+        never a synthesized zero one: the packet's accounts and the aggregate equity are the
+        Binance-only ones. Bybit stays named in the AGGREGATE scope (task MV14b), so what it holds
+        is unknown and the entry is refused NTC.VENUE_STATE_UNKNOWN, never sized as if Bybit were
+        flat. (A venue that is not connected is never asked at all: the Binance-only rig above.)"""
+        case = _referenced(entry_case())
+        repository = _repository(case, states=_book_slots(case))
+        silent = replace(_bybit(_bybit_account(NOW_UTC_NS)), account=FakeAccountReader({}))
+        venues = {BINANCE: venue_sources_of(case[1], BINANCE, case[5].funding), BYBIT: silent}
+        collector = _scoped(repository, case, venues=venues, aggregate=aggregate_policy())
+        packet = _collect(repository, collector, case[0])
+        assert packet.inputs.accounts == case[1].accounts
+        assert {row.venue_id for row in packet.inputs.venue_operating} == {BINANCE}
+        terms = case[5].book_terms
+        assert equity_for_sizing(packet.inputs, RiskScope.aggregate(), terms) == D(10_000)
+        assert packet.aggregate is not None
+&gt;       assert packet.aggregate.venues == (BINANCE, BYBIT)
+E       AssertionError: assert (&lt;VenueId.BINANCE: 'BINANCE'&gt;,) == (&lt;VenueId.BINANCE: 'BINANCE'&gt;, &lt;VenueId.BYBIT: 'BYBIT'&gt;)
+E         
+E         Right contains one more item: &lt;VenueId.BYBIT: 'BYBIT'&gt;
+E         
+E         Full diff:
+E           (
+E               &lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -     &lt;VenueId.BYBIT: 'BYBIT'&gt;,
+E           )
+
+tests/unit/risk/test_collector.py:890: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_an_unreadable_connected_venue_stays_in_the_scope_and_refuses_the_entry" time="0.033"><failure message="AssertionError: assert (&lt;VenueId.BINANCE: 'BINANCE'&gt;,) == (&lt;VenueId.BINANCE: 'BINANCE'&gt;, &lt;VenueId.BYBIT: 'BYBIT'&gt;)&#10;  &#10;  Right contains one more item: &lt;VenueId.BYBIT: 'BYBIT'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  -     &lt;VenueId.BYBIT: 'BYBIT'&gt;,&#10;    )">def test_an_unreadable_connected_venue_stays_in_the_scope_and_refuses_the_entry() -&gt; None:
+        """Bybit connected with its operating row but an account reader that answers None: its
+        account is not synthesized (the packet holds Binance's alone) and it stays named in the
+        scope, so what it holds is unknown and the entry is refused NTC.VENUE_STATE_UNKNOWN, never
+        sized as if Bybit were flat. Read, the same Bybit lets the entry pass (the control)."""
+        case, repository = _aggregate_world()
+        venues = _two_venues(case)
+        read = _scoped(repository, case, venues=venues, aggregate=aggregate_policy())
+        assert _preview(repository, read, case[0]).verdict.decision in APPROVED
+        silent = {**venues, BYBIT: replace(venues[BYBIT], account=FakeAccountReader({}))}
+        collector = _scoped(repository, case, venues=silent, aggregate=aggregate_policy())
+        packet = _collect(repository, collector, case[0])
+        assert packet.aggregate is not None
+&gt;       assert packet.aggregate.venues == (BINANCE, BYBIT)
+E       AssertionError: assert (&lt;VenueId.BINANCE: 'BINANCE'&gt;,) == (&lt;VenueId.BINANCE: 'BINANCE'&gt;, &lt;VenueId.BYBIT: 'BYBIT'&gt;)
+E         
+E         Right contains one more item: &lt;VenueId.BYBIT: 'BYBIT'&gt;
+E         
+E         Full diff:
+E           (
+E               &lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         -     &lt;VenueId.BYBIT: 'BYBIT'&gt;,
+E           )
+
+tests/unit/risk/test_collector.py:2330: AssertionError</failure></testcase></testsuite></testsuites>

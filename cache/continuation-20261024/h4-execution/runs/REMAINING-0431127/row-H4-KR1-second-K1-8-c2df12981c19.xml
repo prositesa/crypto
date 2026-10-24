@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.398" timestamp="2026-10-24T04:52:50.379758+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_kraken_rows" name="test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp" time="0.001"><failure message="AssertionError: assert Decimal('0.00062500') == Decimal('0.00500000')&#10; +  where Decimal('0.00062500') = funding_estimate(intervals=Decimal('0.25'), **{'model': &lt;MarginModel.KRAKEN_PF: 'KRAKEN_PF'&gt;, 'side': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('2'), 'mark_price': Decimal('100'), 'rate': Decimal('0.0001'), 'contract_size': None, 'contract_value': None, 'caps': FundingCaps(max_rate=Decimal('0.005'), min_rate=None)})&#10; +    where Decimal('0.25') = D('0.25')&#10; +  and   Decimal('0.00500000') = D('0.00500000')">def test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp() -&gt; None:
+        args: dict[str, Any] = {
+            "model": MarginModel.KRAKEN_PF,
+            "side": LONG,
+            "quantity": D(2),
+            "mark_price": D(100),
+            "rate": D("0.0001"),
+            "contract_size": None,
+            "contract_value": None,
+            "caps": CAPS,
+        }
+&gt;       assert funding_estimate(intervals=D("0.25"), **args) == D("0.00500000")
+E       AssertionError: assert Decimal('0.00062500') == Decimal('0.00500000')
+E        +  where Decimal('0.00062500') = funding_estimate(intervals=Decimal('0.25'), **{'model': &lt;MarginModel.KRAKEN_PF: 'KRAKEN_PF'&gt;, 'side': &lt;PositionDirection.LONG: 'LONG'&gt;, 'quantity': Decimal('2'), 'mark_price': Decimal('100'), 'rate': Decimal('0.0001'), 'contract_size': None, 'contract_value': None, 'caps': FundingCaps(max_rate=Decimal('0.005'), min_rate=None)})
+E        +    where Decimal('0.25') = D('0.25')
+E        +  and   Decimal('0.00500000') = D('0.00500000')
+
+tests/unit/risk/test_kraken_rows.py:260: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_with_one_connected_venue_the_aggregate_keys_add_no_scope",
+   "kind": "failed",
+   "fingerprint": "699aa0210413bdb6a2bd4a1192b841febc83d82d12038f37cd7b922b437a2967",
+   "lines": [
+    "E       AssertionError: assert AggregateContext(policy=AggregatePolicy(one_venue_per_underlying=True, lock_scope=<LockScope.UNDERLYING: 'UNDERLYING'>, trading_enabled=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: True, <VenueId.BYBIT: 'BYBIT'>: True, <VenueId.OKX: 'OKX'>: True, <VenueId.KRAKEN: 'KRAKEN'>: True})), venues=(<VenueId.BINANCE: 'BINANCE'>,), states=(RiskState(book=<RiskBook.PAPER: 'PAPER",
+    "E        +  where AggregateContext(policy=AggregatePolicy(one_venue_per_underlying=True, lock_scope=<LockScope.UNDERLYING: 'UNDERLYING'>, trading_enabled=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: True, <VenueId.BYBIT: 'BYBIT'>: True, <VenueId.OKX: 'OKX'>: True, <VenueId.KRAKEN: 'KRAKEN'>: True})), venues=(<VenueId.BINANCE: 'BINANCE'>,), states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=Ris"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kraken_rows.py::test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp",
+   "kind": "failed",
+   "fingerprint": "8619c9b3f28c9c86e76f3d772ac93ba0c6480269196400c877ec7fdd2da6f73a",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.00062500') == Decimal('0.00500000')",
+    "E        +  where Decimal('0.00062500') = funding_estimate(intervals=Decimal('0.25'), **{'model': <MarginModel.KRAKEN_PF: 'KRAKEN_PF'>, 'side': <PositionDirection.LONG: 'LONG'>, 'quantity': Decimal('2'), 'mark_price': Decimal('100'), 'rate': Decimal('0.0001'), 'contract_size': None, 'contract_value': None, 'caps': FundingCaps(max_rate=Decimal('0.005'), min_rate=None)})",
+    "E        +    where Decimal('0.25') = D('0.25')",
+    "E        +  and   Decimal('0.00500000') = D('0.00500000')"
+   ]
+  }
+ ],
+ "skips": {}
+}

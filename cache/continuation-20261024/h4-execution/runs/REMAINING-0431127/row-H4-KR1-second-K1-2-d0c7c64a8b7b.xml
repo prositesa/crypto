@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.246" timestamp="2026-10-24T04:52:33.904806+00:00" hostname="d39be3153937"><properties><property name="hypothesis-statistics-tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range" value="dGVzdHMvdW5pdC9yaXNrL3Rlc3Rfc2V0dGxlbWVudC5weTo6dGVzdF9mYWN0b3JzX21hdGNoX2ZyYWN0aW9uX29yYWNsZV9hY3Jvc3NfdGhlX2Z1bGxfYmFzaXNfcmFuZ2U6CgogIC0gZHVyaW5nIGdlbmVyYXRlIHBoYXNlICgwLjA4IHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDEtNDMgbXMsIG9mIHdoaWNoIDwgMW1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAxIHBhc3NpbmcsIDkgZmFpbGluZywgYW5kIDAgaW52YWxpZCB0ZXN0IGNhc2VzCiAgICAtIEZvdW5kIDEgZGlzdGluY3QgZXJyb3IgaW4gdGhpcyBwaGFzZQoKICAtIGR1cmluZyBzaHJpbmsgcGhhc2UgKDAuMDAgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gNG1zLCBvZiB3aGljaCA8IDFtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gMCBwYXNzaW5nLCAxIGZhaWxpbmcsIGFuZCAwIGludmFsaWQgdGVzdCBjYXNlcwogICAgLSBUcmllZCAxIHNocmlua3Mgb2Ygd2hpY2ggMCB3ZXJlIHN1Y2Nlc3NmdWwKCiAgLSBTdG9wcGVkIGJlY2F1c2Ugbm90aGluZyBsZWZ0IHRvIGRv" /></properties><testcase classname="tests.unit.risk.test_settlement" name="test_factors_match_fraction_oracle_across_the_full_basis_range" time="0.097"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(10, 9)&#10; +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EXPOSURE: 'EXPOSURE'&gt;, SettlementQuote(usdt_usd=Decimal('0.900000'), source='recorded.index', as_of_ms=0), None, 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))&#10; +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD&#10;Failing test case: test_factors_match_fraction_oracle_across_the_full_basis_range(&#10;    millionths=900000,&#10;)&#10;&#10;You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEMNu6A=') as a decorator on your test function">@given(st.integers(min_value=900_000, max_value=1_100_000))
+&gt;   def test_factors_match_fraction_oracle_across_the_full_basis_range(millionths: int) -&gt; None:
+                   ^^^
+
+tests/unit/risk/test_settlement.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+millionths = 900000
+
+    @given(st.integers(min_value=900_000, max_value=1_100_000))
+    def test_factors_match_fraction_oracle_across_the_full_basis_range(millionths: int) -&gt; None:
+        price = Fraction(millionths, 1_000_000)
+        observed = quote(str(Decimal(millionths).scaleb(-6)))
+        equity = min(Fraction(1), 1 / price)
+        exposure = max(Fraction(1), 1 / price)
+        for role in FxRole:
+            expected = equity if role in {FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW} else exposure
+&gt;           assert fx_factor(SettlementAsset.USD, role, observed, None, 0, LIMITS) == expected
+E           AssertionError: assert Fraction(1, 1) == Fraction(10, 9)
+E            +  where Fraction(1, 1) = fx_factor(&lt;SettlementAsset.USD: 'USD'&gt;, &lt;FxRole.EXPOSURE: 'EXPOSURE'&gt;, SettlementQuote(usdt_usd=Decimal('0.900000'), source='recorded.index', as_of_ms=0), None, 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where &lt;SettlementAsset.USD: 'USD'&gt; = SettlementAsset.USD
+E           Failing test case: test_factors_match_fraction_oracle_across_the_full_basis_range(
+E               millionths=900000,
+E           )
+E           
+E           You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEMNu6A=') as a decorator on your test function
+
+tests/unit/risk/test_settlement.py:45: AssertionError</failure></testcase></testsuite></testsuites>

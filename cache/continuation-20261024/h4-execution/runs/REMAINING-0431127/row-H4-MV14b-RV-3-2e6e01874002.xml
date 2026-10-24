@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.157" timestamp="2026-10-24T04:51:19.341091+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar" time="0.038"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;,&#10;  ?                ^^^^   -  ^         ^^^^   -  ^&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  ?               ++ ^     ^^^        ++ ^     ^^^&#10;    )">def test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar() -&gt; None:
+        """The AGGREGATE layer, not the venue, refuses the least legal quantity (0.5 BTC): a stale
+        Bybit short at |N| x s fills the AGGREGATE family-risk cap (RISK.LIMIT_FAMILY), in L0 and in
+        the engine's feasibility; and the AGGREGATE CVaR refuses it one short step past the
+        oracle's boundary (RISK.LIMIT_CVAR). The venue alone allows the minimum every time."""
+        minimum = Fraction(1, 2)
+        stale = world(held=(eth_short(SMALL_SHORT),), bybit_as_of=STALE_UTC_NS)
+        venue = evaluate_minimum(*stale)
+        assert venue.verdict.decision in APPROVED
+        assert Fraction(venue.verdict.approved_quantity or 0) == minimum
+        refused = evaluate_minimum(*stale, aggregate=scope(stale))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert codes(refused) == (RiskCode.LIMIT_FAMILY,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;,
+E         ?                ^^^^   -  ^         ^^^^   -  ^
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         ?               ++ ^     ^^^        ++ ^     ^^^
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:1621: AssertionError</failure></testcase></testsuite></testsuites>

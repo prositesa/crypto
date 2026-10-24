@@ -1,0 +1,88 @@
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[bybit-slot-missing] _
+
+venue = <VenueId.BYBIT: 'BYBIT'>, broken = 'missing'
+
+    @pytest.mark.parametrize("broken", ["missing", "unrestored"])
+    @pytest.mark.parametrize("venue", [None, BYBIT], ids=["aggregate-slot", "bybit-slot"])
+    def test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry(
+        venue: VenueId | None, broken: str
+    ) -> None:
+        """Every slot whose stops may cover Binance must be known: the AGGREGATE slot and each
+        connected venue's (a HUMAN-only stop engaged on Bybit is AGGREGATE-scoped but kept on
+        Bybit's slot). A missing slot, or a durable one not restored yet, holds stops that are
+        unknown: the entry is refused RISK.STATE_NOT_RESTORED in L0, and the clean approval
+        re-sealed to that scope is refused by the verifier."""
+        case = world()
+        context = scope(case)
+        clean = judged(case, context)
+        assert clean.verdict.decision in APPROVED
+        gone = RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue)
+        if broken == "missing":
+            bad = context.with_states(tuple(item for item in context.states if item.scope != gone))
+        else:
+            unrestored = RiskState.start(
+                book=case[0].book, scope=gone, equity=D(1_000), durable=True, now_ns=NOW_UTC_NS
+            )
+            assert unrestored.status is StateStatus.UNRESTORED
+            bad = with_slot(context, unrestored)
+        answer = judged(case, bad)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(answer) == (RiskCode.STATE_NOT_RESTORED,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:876: AssertionError
+_ test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[bybit-slot-unrestored] _
+
+venue = <VenueId.BYBIT: 'BYBIT'>, broken = 'unrestored'
+
+    @pytest.mark.parametrize("broken", ["missing", "unrestored"])
+    @pytest.mark.parametrize("venue", [None, BYBIT], ids=["aggregate-slot", "bybit-slot"])
+    def test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry(
+        venue: VenueId | None, broken: str
+    ) -> None:
+        """Every slot whose stops may cover Binance must be known: the AGGREGATE slot and each
+        connected venue's (a HUMAN-only stop engaged on Bybit is AGGREGATE-scoped but kept on
+        Bybit's slot). A missing slot, or a durable one not restored yet, holds stops that are
+        unknown: the entry is refused RISK.STATE_NOT_RESTORED in L0, and the clean approval
+        re-sealed to that scope is refused by the verifier."""
+        case = world()
+        context = scope(case)
+        clean = judged(case, context)
+        assert clean.verdict.decision in APPROVED
+        gone = RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue)
+        if broken == "missing":
+            bad = context.with_states(tuple(item for item in context.states if item.scope != gone))
+        else:
+            unrestored = RiskState.start(
+                book=case[0].book, scope=gone, equity=D(1_000), durable=True, now_ns=NOW_UTC_NS
+            )
+            assert unrestored.status is StateStatus.UNRESTORED
+            bad = with_slot(context, unrestored)
+        answer = judged(case, bad)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(answer) == (RiskCode.STATE_NOT_RESTORED,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:876: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[bybit-slot-missing]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[bybit-slot-unrestored]
+2 failed, 2 passed in 1.35s

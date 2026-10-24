@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.101" timestamp="2026-10-24T04:52:38.774591+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_settlement" name="test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary" time="0.001"><failure message="AssertionError: assert &lt;BasisState.OK: 'OK'&gt; is &lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt;&#10; +  where &lt;BasisState.OK: 'OK'&gt; = &lt;function test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary.&lt;locals&gt;.read at 0x7da3c9a3ce00&gt;('0.99')&#10; +  and   &lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt; = BasisState.TWO_LEG_BLOCKED">def test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary() -&gt; None:
+        clock = ManualClock(0)
+        held, since = BasisState.OK, None
+    
+        def read(price: str | None, advance_s: int = 0) -&gt; BasisState:
+            nonlocal held, since
+            clock.advance_ns(advance_s * 1_000_000_000)
+            now = clock.now_utc_ns() // 1_000_000
+            observed = None if price is None else quote(price, now)
+            result = basis_state(observed, now, LIMITS, held, since)
+            held, since = result.held, result.since_ms
+            return result.state
+    
+&gt;       assert read("0.99") is BasisState.TWO_LEG_BLOCKED
+E       AssertionError: assert &lt;BasisState.OK: 'OK'&gt; is &lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt;
+E        +  where &lt;BasisState.OK: 'OK'&gt; = &lt;function test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary.&lt;locals&gt;.read at 0x7da3c9a3ce00&gt;('0.99')
+E        +  and   &lt;BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'&gt; = BasisState.TWO_LEG_BLOCKED
+
+tests/unit/risk/test_settlement.py:130: AssertionError</failure></testcase></testsuite></testsuites>

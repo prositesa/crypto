@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="1.311" timestamp="2026-10-24T04:51:06.289863+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[aggregate-slot-missing]" time="0.048" /><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[aggregate-slot-unrestored]" time="0.046"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">venue = None, broken = 'unrestored'
+
+    @pytest.mark.parametrize("broken", ["missing", "unrestored"])
+    @pytest.mark.parametrize("venue", [None, BYBIT], ids=["aggregate-slot", "bybit-slot"])
+    def test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry(
+        venue: VenueId | None, broken: str
+    ) -&gt; None:
+        """Every slot whose stops may cover Binance must be known: the AGGREGATE slot and each
+        connected venue's (a HUMAN-only stop engaged on Bybit is AGGREGATE-scoped but kept on
+        Bybit's slot). A missing slot, or a durable one not restored yet, holds stops that are
+        unknown: the entry is refused RISK.STATE_NOT_RESTORED in L0, and the clean approval
+        re-sealed to that scope is refused by the verifier."""
+        case = world()
+        context = scope(case)
+        clean = judged(case, context)
+        assert clean.verdict.decision in APPROVED
+        gone = RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue)
+        if broken == "missing":
+            bad = context.with_states(tuple(item for item in context.states if item.scope != gone))
+        else:
+            unrestored = RiskState.start(
+                book=case[0].book, scope=gone, equity=D(1_000), durable=True, now_ns=NOW_UTC_NS
+            )
+            assert unrestored.status is StateStatus.UNRESTORED
+            bad = with_slot(context, unrestored)
+        answer = judged(case, bad)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert codes(answer) == (RiskCode.STATE_NOT_RESTORED,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:876: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[bybit-slot-missing]" time="0.043" /><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry[bybit-slot-unrestored]" time="0.044"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">venue = &lt;VenueId.BYBIT: 'BYBIT'&gt;, broken = 'unrestored'
+
+    @pytest.mark.parametrize("broken", ["missing", "unrestored"])
+    @pytest.mark.parametrize("venue", [None, BYBIT], ids=["aggregate-slot", "bybit-slot"])
+    def test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry(
+        venue: VenueId | None, broken: str
+    ) -&gt; None:
+        """Every slot whose stops may cover Binance must be known: the AGGREGATE slot and each
+        connected venue's (a HUMAN-only stop engaged on Bybit is AGGREGATE-scoped but kept on
+        Bybit's slot). A missing slot, or a durable one not restored yet, holds stops that are
+        unknown: the entry is refused RISK.STATE_NOT_RESTORED in L0, and the clean approval
+        re-sealed to that scope is refused by the verifier."""
+        case = world()
+        context = scope(case)
+        clean = judged(case, context)
+        assert clean.verdict.decision in APPROVED
+        gone = RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue)
+        if broken == "missing":
+            bad = context.with_states(tuple(item for item in context.states if item.scope != gone))
+        else:
+            unrestored = RiskState.start(
+                book=case[0].book, scope=gone, equity=D(1_000), durable=True, now_ns=NOW_UTC_NS
+            )
+            assert unrestored.status is StateStatus.UNRESTORED
+            bad = with_slot(context, unrestored)
+        answer = judged(case, bad)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert codes(answer) == (RiskCode.STATE_NOT_RESTORED,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:876: AssertionError</failure></testcase></testsuite></testsuites>

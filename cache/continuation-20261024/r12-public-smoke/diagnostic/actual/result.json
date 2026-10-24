@@ -1,0 +1,84 @@
+{
+  "actual_diagnostic_cli_exit": 4,
+  "all_loaded_native_module_hashes_match_immutable_source": true,
+  "all_source_files_unchanged": true,
+  "bootstrap_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml",
+    "sha256": "646dfc6711285bf281581481cbd54f0bc961ed75ebd03bdc771f5561a4c6ae19"
+  },
+  "container": "trader-linux-slot-0",
+  "container_exit": 1,
+  "diagnostic": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\actual\\diagnostic.json",
+    "sha256": "cf4adf89ee02b9a2311512b36d6290167cf8205f57f0732980755941777eb2aa"
+  },
+  "diagnostic_marker_count": 1,
+  "diagnostic_timing_or_weight_acceptance": false,
+  "host_monotonic_elapsed_ns": 111873912000,
+  "launcher_error": null,
+  "loaded_native_module_origin_count": 154,
+  "native_diagnostic_seconds_rounded": 78.3,
+  "native_gate_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 147576,
+    "python": "3.14.8",
+    "started_utc": "2026-10-24T12:42:43.628655+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "run": {
+        "exit": 4,
+        "seconds": 78.3,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 135,
+        "exit": 0,
+        "files": 1275,
+        "seconds": 21.6,
+        "skipped": 0,
+        "tail": "{\"files\": 1275, \"directories\": 135, \"skipped\": 0}"
+      }
+    }
+  },
+  "no_production_test_gate_default_limit_resource_or_router_changes": true,
+  "original_failure_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runs\\check\\result.json",
+    "sha256": "8283436c8a08b3842ecc9be0cce2ba2276bbd9af393030b8c2c912d317d75f7a"
+  },
+  "original_operator_check_remains_exit4_weight_unknown": true,
+  "phase4_smoke_acceptance": false,
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\launch-plan.json",
+    "sha256": "469f352dab3ecaf63cb04a474a6b35e0317bca5999efe4302d38d13d47507b3b"
+  },
+  "raw_log": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\actual\\raw.log",
+    "sha256": "59e3b0aba564866bc004fda18157c0ec6972dab596617709f5c12894fceab096"
+  },
+  "risk_boundary_exceptions": [],
+  "runner": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\launch.py",
+    "sha256": "fea5d73af5c1ec60bf544bc0911e6ca654c5e8a775d7e32625506395fcac7f40"
+  },
+  "source_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\actual\\source-after.json",
+    "sha256": "1a51d76f0e06d0c8fe3067880652ec50d6d81c5be3d6d624085ffa2bdd3f458f"
+  },
+  "source_before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\actual\\source-before.json",
+    "sha256": "1a51d76f0e06d0c8fe3067880652ec50d6d81c5be3d6d624085ffa2bdd3f458f"
+  },
+  "source_files": 1275,
+  "source_head": "59ac6ae2515365fbd17cb19191cd3c356742e8d4",
+  "source_manifest_sha256": "734ca39ea3440ba233c93efc56ed031593c0514b081596baf92f2dd8f8660d86",
+  "status": "DIAGNOSTIC_NATIVE_TERMINAL",
+  "timed_out": false,
+  "trace_after": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+    "sha256": "937ce59a36d8a94b162cd358be7f8d3333de58248ec5f67ad5fcc2d24e7ccf02"
+  }
+}

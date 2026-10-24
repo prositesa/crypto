@@ -1,0 +1,61 @@
+{
+  "status": "INDEPENDENT_NARROW_R3_TWO_RESIDUAL_SOURCE_FIXES_CLOSED_NO_NEW_CODE_BLOCKER",
+  "receipt_sha256": "35abe63d8b6f047bb767325d7107f63874deb9602faa05640190cf91bf319edb",
+  "source_head": "68e37884d9298a434243b7830e1d3ba1d82850c2",
+  "archive_sha256": "803c8948d49ca9d43610473bfc1204efa4630b3b54b53311600b01d2be59b605",
+  "manifest_sha256": "5744c075c44b6781189cf5b4f2691996b0f044e9b81e88f477278432a10d3e3e",
+  "manifest_file_count": 1260,
+  "owned13_receipt_pins_verified": true,
+  "scoped_method_changes": {
+    "src/trader/risk/inputs.py": {
+      "r2_sha256": "88c330565a49431822121d9b75792a4beacbfd3892306f0f0fde529b60f61e7a",
+      "r3_sha256": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+      "changed_methods": {
+        "RiskCollector._collect": 1517,
+        "RiskCollector.collect_book": 1656,
+        "RiskCollector._read": 1825
+      },
+      "all_other_method_ASTs_identical": true
+    },
+    "src/trader/risk/settlement.py": {
+      "r2_sha256": "ae4c4e476e7406a498bdf353a32d6a2632c8e3bb0e9b7edba2bc4fb23cd58f84",
+      "r3_sha256": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+      "changed_methods": {
+        "SettlementDriver.__init__": 213,
+        "SettlementDriver._observation": 277,
+        "SettlementDriver._notices": 415,
+        "SettlementDriver.observe": 450
+      },
+      "all_other_method_ASTs_identical": true
+    }
+  },
+  "missing_account_fix": {
+    "source_correct": true,
+    "expected_scope": "Constructor captures original connected native collector ports; observe unions those venues with stored native venue-state scopes before transitions.",
+    "effect": "If any expected original account is absent, aggregate valuation is explicitly estimated; observation is unreconciled. Existing R8 estimated rule suppresses actual total-loss/flatten. No missing equity/account is fabricated.",
+    "notice": "FX-only unknown block email requires not estimated, so missing-account uncertainty is not falsely reported as a proven FX-only threshold crossing.",
+    "present_account_math": "Flow amounts, component conversion, signed negative trip sum and fixed booked R are unchanged from r2.",
+    "test_read": "test_missing_other_connected_account_is_estimated_and_never_proves_total_loss removes real FakeAccountReader account mapping, drives native collector/repository/driver, and asserts estimated/noTOTAL_LOSS/noFLATTEN/no email.",
+    "strength_boundary": "That r3 test has Binance both configured and stored, so it does not independently kill removal of either union operand. Author is adding decisive separated-world composition controls; no invented coverage credit."
+  },
+  "irrelevant_FX_fix": {
+    "source_correct": true,
+    "effect": "Both entry collection and collect_book pass their already-read original account tuple into _read. Only an actual Kraken USD pool causes the ordinary FX port read/validation; no-USD collection keeps original dependencies and packet/hash behavior.",
+    "no_key_observer": "Explicit SettlementDriver._fx_inputs still reads settlement_view for his no-key FX notices, without adding those facts to ordinary old no-USD packets.",
+    "test_read": "Parametrized raising/malformed FX port records calls and asserts zero calls plus original whole-packet equality and exact input JSON. This is a dependency-isolation witness, not a donated financial answer."
+  },
+  "retained_evidence": {
+    "peer_isolation_green_result_sha256": "b87fba1a7853ed2eb9f2be1ea7238ddd5ada908edc10dd8855ba6985d2a4e4ca",
+    "log_sha256": "0a352f65d6dd80ab8e524714deea775325f52662189c07fb5becfa27f1083b1e",
+    "passed": 7,
+    "runtime_kind": "Historical focused Windows run on its printed module pins; no reviewer rerun and no final Linux/full-source execution acceptance inferred."
+  },
+  "separate_open_boundaries": [
+    "Author is preparing two stronger composition controls; only exact frozen r3 source was reviewed here.",
+    "Legitimate Kraken activation/removal and native venue-state-slot authority remain separate integration work. _transitions updates existing native slots; this review does not claim missing slot creation is implemented.",
+    "Final source/native focused selection, original14 causal mutations and full task/phase gate acceptance remain open."
+  ],
+  "issues": [],
+  "tests_project_imports_mutants_Docker_source_Git_writes_by_reviewer": 0,
+  "phase_acceptance": false
+}

@@ -1,0 +1,80 @@
+{
+  "status": "JUSTIFIED_PIN_REPAIR_AWAITING_REVIEW_AND_NATIVE_CHECKS",
+  "test": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\tests\\unit\\risk\\test_determinism.py",
+  "before_sha256": "7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2",
+  "after_sha256": "1b5bdf9e72321c73d5bcf404d667b1389177186f77886994887ae0ccf239da6c",
+  "literal_updates": [
+    {
+      "case": "golden",
+      "field": "answer",
+      "old_literal": "02058141aa516ec8c5e5d41462f7c8b0431c5f01b75bc2d2e1ce7ee2889a0a21",
+      "candidate_literal": "5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b"
+    },
+    {
+      "case": "golden",
+      "field": "record",
+      "old_literal": "6b909b273c5ce1bb009b7fb0ff4b6fcbff1d6b58aec866a0fcff82efa3813fce",
+      "candidate_literal": "f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f"
+    },
+    {
+      "case": "golden",
+      "field": "verdict_hash",
+      "old_literal": "e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542",
+      "candidate_literal": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7"
+    },
+    {
+      "case": "golden",
+      "field": "approval_hash",
+      "old_literal": "9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820",
+      "candidate_literal": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13"
+    },
+    {
+      "case": "golden",
+      "field": "record_hash",
+      "old_literal": "9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb",
+      "candidate_literal": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4"
+    },
+    {
+      "case": "two_venues",
+      "field": "answer",
+      "old_literal": "d40cc769e8ae0312f461c4e60e2411300facb75e6f08aac53005d4adb62fe326",
+      "candidate_literal": "226357e08e8367c8cb3fd56f4c1df9f44af46126939232d98c38c50e115eff40"
+    },
+    {
+      "case": "two_venues",
+      "field": "record",
+      "old_literal": "64871ea1d87a02d82ebbc70e7b02c504fac9e8dca06dcb595f02452a00c0897f",
+      "candidate_literal": "63c1081c001a95b6fb8ad946e9f862da17b4d4b7824414a7437348c12d48b156"
+    },
+    {
+      "case": "two_venues",
+      "field": "verdict_hash",
+      "old_literal": "ead0b66ce21ffc483ae8200f5458e0e164b8ec209c6c56e9e2fc22c684575ba2",
+      "candidate_literal": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d"
+    },
+    {
+      "case": "two_venues",
+      "field": "approval_hash",
+      "old_literal": "ffa9d6a27282f8f1b30660837d55b76b578848d0aef33ba0e6d3bc0b84f94383",
+      "candidate_literal": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58"
+    },
+    {
+      "case": "two_venues",
+      "field": "record_hash",
+      "old_literal": "e4638e1d16ca9c69ce36736984ebac8113484b17d542f7a57886c2c3c3424b65",
+      "candidate_literal": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9"
+    }
+  ],
+  "preserved_pin_fields": [
+    "inputs_hash",
+    "policy_hash",
+    "derived_hash"
+  ],
+  "independent_numeric_oracle": {
+    "limit": "6",
+    "used": "3",
+    "headroom_after": "3"
+  },
+  "authority_receipt_sha256": "92228926089c14c19b4701456c90bcac8a0952d30367b93c2e7eed80434de421",
+  "production_files_edited": 0
+}

@@ -1,0 +1,30 @@
+{
+  "scope": "OFFLINE foundation only, not full KR6 acceptance or client/runtime/config adoption",
+  "owner_files": [
+    "src/trader/adapters/kraken/outcomes.py",
+    "src/trader/adapters/kraken/budget.py",
+    "tests/unit/adapters/kraken/test_outcomes.py",
+    "tests/unit/adapters/kraken/test_budget.py",
+    "tests/unit/adapters/kraken/data/README.md",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json"
+  ],
+  "root_policy": "Rolling1s<=2 allows burst2. 600s global stop only HTTP403/429 or pinned explicit Cloudflare1015 rule. HTTP200 apiLimitExceeded stays RATE_LIMITED but does not automatically add600s. Valid explicit retry delay honored. History429 delay=max(600,reset_seconds), later shorter delays never shorten current stop. No500ms pacing. No WS/entry hold or external recorder flags.",
+  "config": "venue.kraken.public_rps is plannedclassC default2 in KR9 PLAN1464, not registered currently. Constructor strictint1..2 only; no config/source/grant edits.",
+  "outcomes_API": [
+    "classify_kraken_read(*,http_status=None,body=None,rate_limit_reset=None,fault_phase=None)->L0 ClassifiedOutcome",
+    "classify_kraken_alert(body)->L0 ClassifiedOutcome"
+  ],
+  "budget_API": [
+    "RequestBudget(clock,public_rps=2)",
+    "admit()->None, one pool for all core public REST calls",
+    "record_outcome(L0 ClassifiedOutcome)->None",
+    "snapshot()->BudgetSnapshot",
+    "BudgetRefusal(reason,retry_after_ns)"
+  ],
+  "known_success": "Only explicit HTTP200 v3 result=success envelope without status/error/errors contradiction can be ACCEPTED by this foundation classifier; unknown/malformed shapes and non-alertWSframes remain INDETERMINATE. Endpoint-specific payload admission remains later KR6 parser work.",
+  "synthetic_cases": "History429 reset headers, Cloudflare1015/403/429 switches and malformed/unknown cases are DOC/policy fixtures in tests, never labeled LIVE. All5retained files copied byte-exact with native trim/source labels."
+}

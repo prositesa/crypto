@@ -7,10 +7,13 @@ from tests.architecture.rules.exec_static import (
     DISPATCH,
     EXECUTION_ROOTS,
     LICENSE,
+    LEGACY_SIGNING_AST,
     VENUE_WRITES,
     is_execution_source,
     scan_exec_boundaries,
     scan_exec_controls,
+    scan_signing_boundary,
+    signing_findings,
 )
 from tests.architecture.rules.sources import (
     SRC_ROOT,
@@ -133,12 +136,85 @@ def test_binding_a_write_to_a_local_name_does_not_hide_the_call() -> None:
 def test_capabilities_are_constructed_only_by_their_owner(constructor: str, owner: str) -> None:
     source = f"from example import {constructor} as Make\nMake(value)"
     assert scan_text(scan_exec_boundaries, source, ENGINE)
-    assert scan_text(scan_exec_boundaries, source, owner) == []
+    owned_source = source
+    if constructor == "LiveLockOpen":
+        owned_source = (
+            "from example import LiveLockOpen\nfrom trader_domain import phase_gate\n"
+            "from trader.config import keys\n"
+            "LiveLockOpen(phase_gate.live_lock_open(passed, keys.PHASE_LIVE_REQUIRES))"
+        )
+    assert scan_text(scan_exec_boundaries, owned_source, owner) == []
     assert scan_text(scan_exec_boundaries, source, "src/trader/sys/service_extra/trade_wiring.py")
 
 
 def test_dispatch_owner_is_an_exact_file() -> None:
     assert scan_text(scan_exec_boundaries, "DispatchToken(value)", DISPATCH + ".backup.py")
+
+
+@pytest.mark.parametrize("source", [
+    "LiveLockOpen(True)",
+    "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
+    "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
+    "from trader_domain import phase_gate\nphase_gate.live_lock_open(passed, requires)\nLiveLockOpen()",
+])
+def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(source: str) -> None:
+    assert scan_text(scan_exec_boundaries, source, LICENSE)
+
+
+@pytest.mark.parametrize("source", [
+    "live_authorized = True", "state.live_authorized = True",
+    "AuthorityState(live_authorized=True)",
+])
+def test_only_authority_sets_live_authorized_true(source: str) -> None:
+    assert scan_text(scan_exec_boundaries, source, ENGINE)
+    assert scan_text(scan_exec_boundaries, source, AUTHORITY) == []
+
+
+@pytest.mark.parametrize("source", [
+    "import hmac\nhmac.digest(key, message, 'sha256')",
+    "from hmac import new as make\nmake(key, message, 'sha256')",
+    "key.sign(message)",
+    "from cryptography.hazmat.primitives import hashes",
+    "headers = {'APIKey': key}", "headers = [('Authent', value)]",
+    "headers = {'x-mbx-apikey': value}", "query = {'signature': value}",
+    "value = response['listenKey']",
+])
+def test_only_the_safe_box_signs_or_builds_secret_headers(source: str) -> None:
+    assert scan_text(scan_signing_boundary, source, ENGINE)
+    assert scan_text(scan_signing_boundary, source, "src/trader_safebox/gate.py") == []
+
+
+def test_scrubbing_header_names_does_not_construct_a_header() -> None:
+    source = "names = ('apikey', 'authent', 'x-mbx-apikey')\n"
+    assert scan_text(scan_signing_boundary, source, ENGINE) == []
+
+
+def test_inherited_read_signers_are_explicit_frozen_migration_debt() -> None:
+    assert set(LEGACY_SIGNING_AST) == {
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/base/transport/hmac_key.py",
+        "src/trader/admin/vault/keypairs.py",
+        "src/trader/adapters/binance/client.py",
+    }
+    for label in LEGACY_SIGNING_AST:
+        path = SRC_ROOT.parent / label
+        tree = parse_source(path.read_bytes(), label)
+        assert signing_findings(tree, label), label
+        assert scan_signing_boundary(tree, label) == [], label
+        copied = "src/trader/execution/copied.py"
+        assert scan_signing_boundary(tree, copied), label
+        changed = parse_source(path.read_bytes() + b"\nunused = 1\n", label)
+        assert scan_signing_boundary(changed, label), label
+
+
+def test_the_real_core_has_no_new_signer_or_secret_header_builder() -> None:
+    paths = python_files("src")
+    assert len(paths) > len(LEGACY_SIGNING_AST)
+    findings = []
+    for path in paths:
+        label = label_of(path)
+        findings.extend(scan_signing_boundary(parse_source(path.read_bytes(), label), label))
+    assert findings == [], "\n".join(row.render() for row in findings)
 
 
 def test_current_phase5_packages_use_only_allowed_controls() -> None:

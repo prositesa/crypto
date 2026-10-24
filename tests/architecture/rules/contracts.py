@@ -97,6 +97,43 @@ SB03_SOURCES = (
     }
 )  # fmt: skip
 
+# P5 E0: import-linter 2.15 rejects a missing literal SOURCE. Recursive, whole-segment
+# patterns match the named future leaf from the moment it exists, while keeping the empty
+# skeleton valid. Native breaking fixtures create the real named leaf, never a donor producer.
+P5_DISPATCH_SOURCES = frozenset(
+    {
+        "trader.execution.**.dispatch", "trader.execution.**.emergency",
+        "trader.execution.**.ejournal", "trader.execution.**.volatile",
+        "trader.sys.control.**.emergency_mode",
+    }
+)  # fmt: skip
+P5_DISPATCH_FORBIDDEN = frozenset(
+    {
+        "trader.store", "trader.execution.oms", "trader.bus", "trader.recon", "trader.risk",
+        "trader.agent", "trader.tools", "trader.learn", "trader.admin.api", "trader_dash",
+        "trader_ctl", "trader_harness", "trader_shim", "trader_lab",
+    }
+)  # fmt: skip
+P5_TRADE_FACE_MODULES = frozenset(
+    {
+        "trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints",
+        "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads",
+        "trader.adapters.binance.license",
+    }
+)  # fmt: skip
+# With as_packages=false, trader.sys covers its __init__ only. Its explicit package frontier
+# excludes ONLY the service. A coverage assertion fails if a new non-service Sys module is not
+# covered; widening trader.sys itself would also forbid the service's legitimate composition.
+P5_TRADE_FACE_SOURCES = frozenset(f"{name}.**" for name in CORE_PACKAGES - {"trader.sys"}) | {
+    "trader", "trader.sys", "trader.sys.preflight.**", "trader.sys.marketcheck.**",
+    "trader.sys.control.**",
+}
+P5_FUTURE_MODULES = P5_TRADE_FACE_MODULES | {
+    "trader.execution.dispatch", "trader.execution.emergency", "trader.execution.ejournal",
+    "trader.execution.volatile", "trader.execution.guard", "trader.execution.oms",
+    "trader.sys.control.emergency_mode", "trader.admin.api",
+}
+
 
 @dataclass(frozen=True, slots=True)
 class ContractSpec:
@@ -368,6 +405,63 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         },
         scalars={"allow_indirect_imports": True},
     ),
+    ContractSpec(
+        contract_id="AR-P-05-DISPATCH",
+        name="AR-P-05: dispatch and emergency never reach durable services or engines",
+        kind="forbidden",
+        document="P5 PLAN 4.1(c), E0; EX-T06 / RC-14",
+        options={"source_modules": P5_DISPATCH_SOURCES, "forbidden_modules": P5_DISPATCH_FORBIDDEN},
+        fixture={"trader/execution/dispatch.py": "import trader.store\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-05-GUARD",
+        name="AR-P-05: protection and reconciliation never call the risk engine",
+        kind="forbidden",
+        document="P5 PLAN 4.1(c), E0; P4 H5-06 / RK-17",
+        options={
+            "source_modules": frozenset({"trader.execution.**.guard", "trader.recon"}),
+            "forbidden_modules": frozenset({"trader.risk"}),
+        },
+        fixture={"trader/execution/guard.py": "import trader.risk\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-05-TRADEFACE",
+        name="AR-P-05: only the service composes the private Binance faces",
+        kind="forbidden",
+        document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
+        options={"source_modules": P5_TRADE_FACE_SOURCES, "forbidden_modules": P5_TRADE_FACE_MODULES},
+        fixture={
+            "trader/admin/ctl/leak.py": "import trader.adapters.binance.trade_face\n",
+            "trader/adapters/binance/trade_face.py": "",
+        },
+        scalars={"allow_indirect_imports": False, "as_packages": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-05-VENUES",
+        name="AR-P-05: simulation and paper never reach Binance or a database",
+        kind="forbidden",
+        document="P5 PLAN 4.1(c), E0; C-07 / C-28",
+        options={
+            "source_modules": frozenset({"trader.adapters.sim", "trader.adapters.paper"}),
+            "forbidden_modules": frozenset({"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"}),
+        },
+        fixture={"trader/adapters/sim/leak.py": "import trader.adapters.binance\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-05-INV03",
+        name="AR-P-05: AI-facing code ends at an intent and never reaches execution",
+        kind="forbidden",
+        document="P5 PLAN 4.1(c), E0; INV-03 / AR-L-08",
+        options={
+            "source_modules": frozenset({"trader.tools", "trader.agent", "trader.learn", "trader_dash", "trader_ctl", "trader_harness", "trader_shim"}),
+            "forbidden_modules": frozenset({"trader.execution", "trader.adapters.binance.trade_face"}),
+        },
+        fixture={"trader/tools/leak.py": "import trader.execution\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
 )
 
 
@@ -390,17 +484,9 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "listenKey request and the user-data stream are reachable only through an explicit "
         "allow-list with its own settings and contract case (Phase 3 refuses all of them by the "
         "SCOPE-STREAM tripwire and the closed StreamRoute / StreamAccess enums).",
-        "Phase 5 (AR-P-05)",
+        "Phase 5 E9 (AR-P-05)",
         "There is no private stream, no listenKey and no key in Phase 3 (public market data, read "
         "only); the allow-list is data of the Phase 5 user stream and does not exist yet.",
-    ),
-    Deferred(
-        "EX-T06 / RC-14",
-        "EXECUTION.md EX-T06; RECONCILIATION.md RC-14",
-        "ExecEngine.dispatch and the emergency controller import neither Store, OMS, Gateway, "
-        "Scheduler nor Learn (static import graph; emergency boot with core.db absent).",
-        "Phase 5 (AR-P-05)",
-        "The dispatch module, OMS and the emergency controller do not exist.",
     ),
     Deferred(
         "RK-76 / INV-17",
@@ -428,7 +514,7 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "EXECUTION.md (adapter interface); ARCHITECTURE AR-R-01",
         "Whether ExecEngine and Guard may import the ExchangeAdapter interface in "
         "trader.adapters.base.",
-        "Phase 5 (AR-P-05) for execution; answered for risk in Phase 4 (AR-P-04)",
+        "Phase 5 E1 (AR-P-05) for execution; answered for risk in Phase 4 (AR-P-04)",
         "Answered for the risk engine in Phase 4 (task R0 of its plan): it takes every input "
         "through L0 ports and values of trader_domain and imports no part of trader.adapters "
         "(AR-R-01-ENG and AR-P-04-RISK, unchanged and new). Still open for execution: AR-R-01 "
@@ -436,16 +522,6 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "EXECUTION.md says ExecEngine and Guard depend on Adapter without saying where the "
         "interface lives; if it stays in trader.adapters.base the contract needs a documented "
         "narrowing to the concrete adapters.",
-    ),
-    Deferred(
-        "Guard never imports trader.risk",
-        "RISK_PORTFOLIO.md RK-17, RK-09; Phase 4 plan hand-off H5-06",
-        "Guard (and Recon) never import trader.risk: their protective, reduce-only closes do not "
-        "pass evaluate, so that no limit, latch or data fault can stop them; they check "
-        "reduce-only validity with the L0 helper of trader_domain.",
-        "Phase 5 (AR-P-05)",
-        "Guard and Recon do not exist yet; Phase 5 creates them and turns this into a forbidden "
-        "contract with its own violating fixture.",
     ),
     Deferred(
         "AR-R-01-IND scope",
@@ -466,15 +542,6 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "single_writer_test of Step 1b (Store opener); dash side in Phase 17 (AR-P-17)",
         "It is the Store opener's own gate (single_writer_test), not part of the boundary test; "
         "dash does not exist yet.",
-    ),
-    Deferred(
-        "INV-03 import path",
-        "GLOSSARY 1.6 INV-03; ARCHITECTURE AR-L-08",
-        "AI-facing packages (agent, tools, learn) have no import path to execution or adapters; "
-        "every AI path ends at a Trade Intent.",
-        "Phase 6 (AR-P-06), owner TOOLS.md",
-        "INV-03 states the property; no document turns it into an import rule, and the packages "
-        "are empty.",
     ),
     Deferred(
         "AR-B-03 / AR-B-04 channels",

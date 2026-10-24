@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.816" timestamp="2026-10-24T10:55:18.788914+00:00" hostname="0d9503931338"><testcase classname="tests.architecture.test_venue_static" name="test_every_binary_branch_over_the_segments_is_listed_and_guarded" time="4.379"><failure message="AssertionError: assert ['src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'] == []&#10;  &#10;  Left contains one more item: 'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host',&#10;  + ]">def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -&gt; None:
+&gt;       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'] == []
+E         
+E         Left contains one more item: 'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host',
+E         + ]
+
+tests/architecture/test_venue_static.py:1046: AssertionError</failure></testcase></testsuite></testsuites>

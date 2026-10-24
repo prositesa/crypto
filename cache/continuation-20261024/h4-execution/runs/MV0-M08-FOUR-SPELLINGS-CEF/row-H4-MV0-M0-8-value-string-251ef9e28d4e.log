@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+
+    def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+>       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'] == []
+E         
+E         Left contains one more item: 'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host',
+E         + ]
+
+tests/architecture/test_venue_static.py:1046: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+1 failed in 5.11s

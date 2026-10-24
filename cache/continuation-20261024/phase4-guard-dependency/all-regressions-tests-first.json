@@ -1,0 +1,55 @@
+{
+  "status": "ALL32_REGRESSION_CASES_TESTS_FIRST_ORIGINAL_KERNEL_UNCHANGED_NATIVE_UNOBSERVED",
+  "proposals": [
+    {
+      "proposal": "kraken-tier-proposal",
+      "review_sha256": "cfb97b091b2300712818f3d298974ed848fe4bdc16000748e596b1ec27d5f770",
+      "test_fragment_sha256": "7132acaa4034f9e0142f518e00922ea8463b9e7b138a9eb45ada5e703d3bc387"
+    },
+    {
+      "proposal": "precision-proposal",
+      "review_sha256": "37b71ac3a07314a84a9e240f910a0f1032e96d36a3b3f64e5647b538f29e9511",
+      "test_fragment_sha256": "db8f0e2298b0df957fab8ad37b6fb3799288f8f9495363fedce7e8c4795423bb"
+    },
+    {
+      "proposal": "leverage-precision-proposal",
+      "review_sha256": "c39516105364f1efb684c8ee1482887746a899c230ce97b2e2be85778b8f6860",
+      "test_fragment_sha256": "b0907b991beba6a2d2c1b96318323aba5fe5a3113da546449801870685064454"
+    },
+    {
+      "proposal": "pool-pnl-precision-proposal",
+      "review_sha256": "a27a21eb9428a9b7bc1c3bdf5ccedb153542426e0830ad459a369e27113c494a",
+      "test_fragment_sha256": "d41c783ed94c16aec7ad9b11b9bd033c3b84b2aace1e91a4be1ea34b65f973e7"
+    },
+    {
+      "proposal": "trim-precision-proposal",
+      "review_sha256": "4aadf162ced461239a03e9dd2e759ad139b26efd8951a0e8e67908de3f156158",
+      "test_fragment_sha256": "e30639ff9a35da94ef2139fc87f14be54152e67cf6653369becb57d60703dded"
+    },
+    {
+      "proposal": "protection-price-precision-proposal",
+      "review_sha256": "8498bf18574e990572d448e0df7e9b49785a8c37891f89764290107a8f36f603",
+      "test_fragment_sha256": "82b7028bc404eef32d4bc68234223d6179a3276bb16691b496b34d95f46785df"
+    }
+  ],
+  "test_before_sha256": "45c472cc57cc7ce20f5023e9d027135863ebc950fd24e35789ce3fd542d38d49",
+  "test_after_sha256": "f5aa39d621efc3c0aa41e5472687c002db7b17e9dc0cd392137472986c1d8792",
+  "all_prior_original_function_ASTs_preserved": true,
+  "new_function_names": [
+    "test_a_precise_short_stop_still_allows_an_order_with_room",
+    "test_a_v_never_understates_the_exact_pool_pnl_fall",
+    "test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with",
+    "test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry",
+    "test_coin_pool_low_preserves_a_wire_accepted_precise_stop",
+    "test_coin_pool_reserve_does_not_round_its_low_up_past_the_index",
+    "test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary",
+    "test_kraken_venue_max_refuses_a_missing_applicable_initial_margin",
+    "test_kraken_venue_max_uses_the_applicable_usd_notional_tier",
+    "test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop",
+    "test_whole_short_cover_uses_its_actual_accepted_trigger_precision"
+  ],
+  "regression_case_count_including_prior_amend": 32,
+  "producer_fixes_applied": false,
+  "frozen_sha256": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+  "phase_acceptance": false
+}

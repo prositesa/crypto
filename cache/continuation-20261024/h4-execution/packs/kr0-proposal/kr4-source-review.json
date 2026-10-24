@@ -1,0 +1,1102 @@
+{
+  "H4_credit": 0,
+  "author_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\kr0-proposal\\review.json",
+    "sha256": "b509113d52d3462a306ca8a12e910b34bc9f7d6e6edbd754b30518d120e21042"
+  },
+  "current_original_named_witnesses": [
+    {
+      "assertions": [
+        "assert venue_of(segment) is venue"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize((\"segment\", \"venue\"), sorted(VENUE_OF.items()))"
+      ],
+      "end_line": 126,
+      "function_ast_sha256": "052b6dbddf370ab5def8fea63008446387a9ca2becbf7d43aaf13b2e3b488462",
+      "line": 125,
+      "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "raises_contracts": [],
+      "selector": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+      "source": "def test_venue_of_names_the_account_of_each_segment(segment: ContractVenue, venue: VenueId) -> None:\n    assert venue_of(segment) is venue"
+    },
+    {
+      "assertions": [
+        "assert venue_of(KRAKEN_PF) is VenueId.KRAKEN",
+        "assert SEGMENTS_OF[VenueId.KRAKEN] == (KRAKEN_PF,)",
+        "assert KRAKEN_PF not in BINANCE_SEGMENTS",
+        "assert quantity_unit_of(KRAKEN_PF) is QuantityUnit.BASE",
+        "assert margin_model_of(KRAKEN_PF) is MarginModel.KRAKEN_PF",
+        "assert InstrumentKey(KRAKEN_PF, \"PF_XBTUSD\").venue is VenueId.KRAKEN"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 426,
+      "function_ast_sha256": "3fa8f34277d55b7b48a9221164bef159e3e86ba7e6073bc63b745510752cd50d",
+      "line": 416,
+      "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "raises_contracts": [
+        "pytest.raises(ValueError, match=\"KRAKEN_PF belongs to KRAKEN, not to Binance\")"
+      ],
+      "selector": "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+      "source": "def test_the_kraken_segment_is_kraken_s_and_kraken_s_only() -> None:\n    \"\"\"Mutation K0-1 (venue_of(KRAKEN_PF) = BINANCE) and K0-2 (its unit CONTRACT_LINEAR) disagree\n    with these; the Binance guard refuses it before anything is read (plan 4.1, MV K1).\"\"\"\n    assert venue_of(KRAKEN_PF) is VenueId.KRAKEN\n    assert SEGMENTS_OF[VenueId.KRAKEN] == (KRAKEN_PF,)\n    assert KRAKEN_PF not in BINANCE_SEGMENTS\n    assert quantity_unit_of(KRAKEN_PF) is QuantityUnit.BASE\n    assert margin_model_of(KRAKEN_PF) is MarginModel.KRAKEN_PF\n    assert InstrumentKey(KRAKEN_PF, \"PF_XBTUSD\").venue is VenueId.KRAKEN\n    with pytest.raises(ValueError, match=\"KRAKEN_PF belongs to KRAKEN, not to Binance\"):\n        require_binance_segment(KRAKEN_PF)"
+    },
+    {
+      "assertions": [
+        "assert set(SEGMENTS_OF) == set(VenueId)",
+        "assert sorted(listed) == sorted(ContractVenue)",
+        "assert SEGMENTS_OF[VenueId.BINANCE] == BINANCE_SEGMENTS",
+        "assert set(VENUE_DESCRIPTORS) == set(VenueId)",
+        "assert {margin_model_of(segment) for segment in ContractVenue} == set(MarginModel)",
+        "assert {quantity_unit_of(segment) for segment in ContractVenue} == set(QuantityUnit)",
+        "assert all(venue_of(segment) is venue for segment in segments)"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 1314,
+      "function_ast_sha256": "ed67d23c937c0b83f1dc6efec205cf9c288047780bc58542457e25ebe10d197d",
+      "line": 1305,
+      "path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "raises_contracts": [],
+      "selector": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+      "source": "def test_the_venue_and_segment_tables_are_total_and_inverse() -> None:\n    assert set(SEGMENTS_OF) == set(VenueId)\n    listed = [segment for segments in SEGMENTS_OF.values() for segment in segments]\n    assert sorted(listed) == sorted(ContractVenue)  # each segment exactly once\n    for venue, segments in SEGMENTS_OF.items():\n        assert all(venue_of(segment) is venue for segment in segments)\n    assert SEGMENTS_OF[VenueId.BINANCE] == BINANCE_SEGMENTS\n    assert set(VENUE_DESCRIPTORS) == set(VenueId)\n    assert {margin_model_of(segment) for segment in ContractVenue} == set(MarginModel)\n    assert {quantity_unit_of(segment) for segment in ContractVenue} == set(QuantityUnit)"
+    },
+    {
+      "assertions": [
+        "assert quantity_unit_of(segment) is unit",
+        "assert venues.quantity_unit_of is contract_family.quantity_unit_of"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize((\"segment\", \"unit\"), sorted(UNIT_OF.items()))"
+      ],
+      "end_line": 176,
+      "function_ast_sha256": "5619a70a8c32b317bb16198c3041b0538a05fd49f9865fc1b75c8a2734fe1243",
+      "line": 174,
+      "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "raises_contracts": [],
+      "selector": "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+      "source": "def test_the_quantity_unit_of_each_segment(segment: ContractVenue, unit: QuantityUnit) -> None:\n    assert quantity_unit_of(segment) is unit\n    assert venues.quantity_unit_of is contract_family.quantity_unit_of"
+    },
+    {
+      "assertions": [
+        "assert sizes.contract_size is (unit is QuantityUnit.CONTRACT_INVERSE), segment",
+        "assert sizes.contract_value is (unit is QuantityUnit.CONTRACT_LINEAR), segment"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 161,
+      "function_ast_sha256": "e04f89b66ad2c0c0bd08cbbb25c31318ae9c5691ea607b2b9132b50d6d964f32",
+      "line": 156,
+      "path_sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4",
+      "raises_contracts": [],
+      "selector": "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+      "source": "def test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment() -> None:\n    for segment in ContractVenue:\n        sizes = contract_family._SEGMENT_SIZES[segment]\n        unit = contract_family.quantity_unit_of(segment)\n        assert sizes.contract_size is (unit is QuantityUnit.CONTRACT_INVERSE), segment\n        assert sizes.contract_value is (unit is QuantityUnit.CONTRACT_LINEAR), segment"
+    },
+    {
+      "assertions": [
+        "assert record.quantity_unit is QuantityUnit.BASE",
+        "assert not record.is_inverse",
+        "assert Fraction(notional) == Fraction(qty) * Fraction(price)",
+        "assert record.coin_value(Decimal(price), Decimal(qty)) == Decimal(qty)",
+        "assert flat[\"venue\"] == \"KRAKEN_PF\"",
+        "assert \"contract_size\" not in flat",
+        "assert \"contract_value\" not in flat",
+        "assert flat[\"family\"] == \"CRYPTO_PERPETUAL\""
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"symbol\", \"qty\", \"price\"),\n    [\n        (\"PF_XBTUSD\", \"0.0006\", \"81871.5\"),  # the Kraken plan's golden position (4.4): 49.12 USD\n        (\"PF_ETHUSD\", \"0.001\", \"4000.37\"),\n        (\"PF_PEPEUSD\", \"1000\", \"0.0000098712\"),  # the step is 1,000 PEPE (precision -3)\n    ],\n)"
+      ],
+      "end_line": 332,
+      "function_ast_sha256": "03ebdc4b1850743f07979767feba85cc8a8534e9cb5398bcd04087bab4d4501e",
+      "line": 319,
+      "path_sha256": "30d15139848e2f1f6521602150f0ef3ffd54605ee087e55759fe352ba3743aa4",
+      "raises_contracts": [],
+      "selector": "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price",
+      "source": "def test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price(\n    symbol: str, qty: str, price: str\n) -> None:\n    record = kraken_record(symbol)\n    assert record.quantity_unit is QuantityUnit.BASE\n    assert not record.is_inverse\n    notional = record.notional(Decimal(price), Decimal(qty))\n    assert Fraction(notional) == Fraction(qty) * Fraction(price)\n    assert record.coin_value(Decimal(price), Decimal(qty)) == Decimal(qty)\n    flat = record.to_record()\n    assert flat[\"venue\"] == \"KRAKEN_PF\"\n    assert \"contract_size\" not in flat\n    assert \"contract_value\" not in flat\n    assert flat[\"family\"] == \"CRYPTO_PERPETUAL\""
+    },
+    {
+      "assertions": [
+        "assert \"SCOPE-URL\" in rules_of(scan_text(scan_scope_law, f\"HOST = {host!r}\\n\"))"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\"host\", HOSTS)"
+      ],
+      "end_line": 212,
+      "function_ast_sha256": "f3ab8e5ff73f6cef427eccffa587bbd8dc4e9c5dc47b7df69fe8db189c2439b7",
+      "line": 211,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+      "source": "def test_every_kraken_host_is_a_url_finding(host: str) -> None:\n    assert \"SCOPE-URL\" in rules_of(scan_text(scan_scope_law, f\"HOST = {host!r}\\n\"))"
+    },
+    {
+      "assertions": [
+        "assert not kraken_path_denied(path)",
+        "assert scan_text(scan_scope_law, f\"PATH = {path!r}\\n\") == []",
+        "assert scan_text(scan_scope_law, f\"PATH = {path.lstrip('/').upper() + '?count=25'!r}\\n\") == []",
+        "assert rules_of(scan_text(scan_scope_law, f\"URL = {url!r}\\n\")) == {\"SCOPE-URL\"}"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\"path\", READS)"
+      ],
+      "end_line": 244,
+      "function_ast_sha256": "efcb491931b19954595426edf0825c976ec00366e816fd75507de72fe90c5dd4",
+      "line": 238,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean",
+      "source": "def test_every_listed_read_stays_clean(path: str) -> None:\n    assert not kraken_path_denied(path)\n    assert scan_text(scan_scope_law, f\"PATH = {path!r}\\n\") == []\n    assert scan_text(scan_scope_law, f\"PATH = {path.lstrip('/').upper() + '?count=25'!r}\\n\") == []\n    # inside a URL only the host is found (the composition root's SCOPE-URL grant, later)\n    url = f\"{HOST}{path}?symbol=PF_XBTUSD\"\n    assert rules_of(scan_text(scan_scope_law, f\"URL = {url!r}\\n\")) == {\"SCOPE-URL\"}"
+    },
+    {
+      "assertions": [
+        "assert dict(KRAKEN_READ_GROUPS) == {\n        \"derivatives/api/v3\": {\"tickers\", \"instruments\"},\n        \"api/history/v3\": {\"market\"},\n        \"api/auth/v1\": set(),\n        \"api/charts/v1\": {KRAKEN_ANY_PATH},\n    }",
+        "assert dict(KRAKEN_READS) == {\n        \"derivatives/api/v3\": {\n            \"orderbook\",\n            \"history\",\n            \"historical-funding-rates\",\n            \"accounts\",\n            \"openpositions\",\n            \"openorders\",\n            \"fills\",\n            \"notifications\",\n            \"trading/instruments\",\n        },\n        \"api/history/v3\": {\"executions\", \"orders\", \"triggers\", \"positions\", \"account-log\"},\n        \"api/auth/v1\": {\"api-keys/v3/check\"},\n        \"api/charts/v1\": set(),\n    }",
+        "assert KRAKEN_ANY_PATH == \"*\""
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 406,
+      "function_ast_sha256": "1e7224e56f7d48fcb9987ef54988cca91a7fc91cc59f3bddc16b97de51b66c97",
+      "line": 378,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [
+        "pytest.raises(TypeError)",
+        "pytest.raises(TypeError)"
+      ],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+      "source": "def test_the_read_tables_are_exactly_the_reviewed_ones() -> None:\n    \"\"\"A row is added only by the task of the plan that names that read (plan law 11).\"\"\"\n    assert dict(KRAKEN_READ_GROUPS) == {\n        \"derivatives/api/v3\": {\"tickers\", \"instruments\"},\n        \"api/history/v3\": {\"market\"},\n        \"api/auth/v1\": set(),\n        \"api/charts/v1\": {KRAKEN_ANY_PATH},\n    }\n    assert dict(KRAKEN_READS) == {\n        \"derivatives/api/v3\": {\n            \"orderbook\",\n            \"history\",\n            \"historical-funding-rates\",\n            \"accounts\",\n            \"openpositions\",\n            \"openorders\",\n            \"fills\",\n            \"notifications\",\n            \"trading/instruments\",\n        },\n        \"api/history/v3\": {\"executions\", \"orders\", \"triggers\", \"positions\", \"account-log\"},\n        \"api/auth/v1\": {\"api-keys/v3/check\"},\n        \"api/charts/v1\": set(),\n    }\n    assert KRAKEN_ANY_PATH == \"*\"\n    with pytest.raises(TypeError):\n        KRAKEN_READS[\"derivatives/api/v3\"] = frozenset({\"sendorder\"})  # type: ignore[index]\n    with pytest.raises(TypeError):\n        KRAKEN_READ_GROUPS[\"derivatives/api/v4\"] = frozenset({KRAKEN_ANY_PATH})"
+    },
+    {
+      "assertions": [
+        "assert kraken_path_denied(path)",
+        "assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\")) == {\"SCOPE-STREAM\"}",
+        "assert kraken_path_denied(bare)",
+        "assert rules_of(scan_text(scan_scope_law, f\"PATH = {bare!r}\\n\")) == {\"SCOPE-STREAM\"}",
+        "assert rules_of(scan_text(scan_scope_law, f\"URL = {url!r}\\n\")) == {\"SCOPE-URL\", \"SCOPE-STREAM\"}"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\"path\", DENIED)"
+      ],
+      "end_line": 225,
+      "function_ast_sha256": "619e063a8be5bf9d73ee7840b3b5c54137b23f004e0dcc63fe7c716ad8439345",
+      "line": 216,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+      "source": "def test_every_write_and_refused_path_is_a_stream_finding(path: str) -> None:\n    assert kraken_path_denied(path)\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\")) == {\"SCOPE-STREAM\"}\n    # without the leading slash and in upper case it is still found\n    bare = path.lstrip(\"/\").upper()\n    assert kraken_path_denied(bare)\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {bare!r}\\n\")) == {\"SCOPE-STREAM\"}\n    # inside a URL with a query string: the host and the path are both found\n    url = f\"{HOST}{path}?symbol=PF_XBTUSD\"\n    assert rules_of(scan_text(scan_scope_law, f\"URL = {url!r}\\n\")) == {\"SCOPE-URL\", \"SCOPE-STREAM\"}"
+    },
+    {
+      "assertions": [
+        "assert set(configured[SEAM][\"source_modules\"]) == {BINANCE_ADAPTER}",
+        "assert set(configured[WS][\"source_modules\"]) == {BINANCE_ADAPTER, \"trader.marketdata\"}",
+        "assert set(configured[SEAM_MV][\"source_modules\"]) == VENUE_ADAPTERS_MV",
+        "assert set(configured[WS_MV][\"source_modules\"]) == VENUE_ADAPTERS_MV",
+        "assert set(configured[INDEP][\"modules\"]) == VENUE_ADAPTERS",
+        "assert set(configured[SEAM_KR][\"source_modules\"]) == {KRAKEN_ADAPTER}",
+        "assert set(configured[WS_KR][\"source_modules\"]) == {KRAKEN_ADAPTER}",
+        "assert KRAKEN_ADAPTER == \"trader.adapters.kraken\"",
+        "assert {\n        BINANCE_ADAPTER,\n        \"trader.adapters.bybit\",\n        \"trader.adapters.okx\",\n        \"trader.adapters.kraken\",\n    } == VENUE_ADAPTERS",
+        "assert len(VENUE_ADAPTERS) == 4"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 81,
+      "function_ast_sha256": "5ed864469b51039f45870fb6c227ac462b43ae891163eed64d859f0e1b478f2b",
+      "line": 65,
+      "path_sha256": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+      "raises_contracts": [],
+      "selector": "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+      "source": "def test_the_pinned_binance_contracts_keep_their_own_sources() -> None:\n    configured = _configured()\n    assert set(configured[SEAM][\"source_modules\"]) == {BINANCE_ADAPTER}\n    assert set(configured[WS][\"source_modules\"]) == {BINANCE_ADAPTER, \"trader.marketdata\"}\n    assert set(configured[SEAM_MV][\"source_modules\"]) == VENUE_ADAPTERS_MV\n    assert set(configured[WS_MV][\"source_modules\"]) == VENUE_ADAPTERS_MV\n    assert set(configured[INDEP][\"modules\"]) == VENUE_ADAPTERS\n    assert set(configured[SEAM_KR][\"source_modules\"]) == {KRAKEN_ADAPTER}\n    assert set(configured[WS_KR][\"source_modules\"]) == {KRAKEN_ADAPTER}\n    assert KRAKEN_ADAPTER == \"trader.adapters.kraken\"\n    assert {\n        BINANCE_ADAPTER,\n        \"trader.adapters.bybit\",\n        \"trader.adapters.okx\",\n        \"trader.adapters.kraken\",\n    } == VENUE_ADAPTERS\n    assert len(VENUE_ADAPTERS) == 4"
+    },
+    {
+      "assertions": [
+        "assert run.broken() == {_name(contract_id) for contract_id in broken}, run.output",
+        "assert run.returncode == 1"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"files\", \"broken\"), [case[1:] for case in DOORS], ids=[case[0] for case in DOORS]\n)"
+      ],
+      "end_line": 164,
+      "function_ast_sha256": "c75abe31c5350b3ca27c5aea48b2defa3b6045ed23585a9e9999e6e0aa5eaf87",
+      "line": 159,
+      "path_sha256": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+      "raises_contracts": [],
+      "selector": "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+      "source": "def test_each_door_breaks_exactly_the_venue_contracts_that_close_it(\n    files: dict[str, str], broken: set[str], tmp_path: Path\n) -> None:\n    run = run_import_linter(build_fixture_project(tmp_path, files))\n    assert run.broken() == {_name(contract_id) for contract_id in broken}, run.output\n    assert run.returncode == 1"
+    },
+    {
+      "assertions": [
+        "assert unknown == set()",
+        "assert set(configured[option]) == expected, option",
+        "assert configured.get(option) == expected_value, option"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\"spec\", CONTRACTS, ids=lambda spec: spec.contract_id)"
+      ],
+      "end_line": 123,
+      "function_ast_sha256": "5124aafe1dcd3660110962f80598393e43edbf00021e0e275fde8be9a470033c",
+      "line": 115,
+      "path_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+      "raises_contracts": [],
+      "selector": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+      "source": "def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:\n    configured = _configured_contracts()[spec.contract_id]\n    for option, expected in spec.options.items():\n        assert set(configured[option]) == expected, option\n    for option, expected_value in spec.scalars.items():\n        assert configured.get(option) == expected_value, option\n    # Any set-valued option the table does not know about would be an undocumented loophole.\n    unknown = {key for key in configured if key.endswith(\"_modules\")} - set(spec.options)\n    assert unknown == set()"
+    },
+    {
+      "assertions": [
+        "assert list(VENUE_DESCRIPTORS) == list(VenueId)",
+        "assert (binance.display_name, binance.segments, binance.credential_kinds) == (\n        \"Binance\",\n        (USD_M, COIN_M),\n        (CredentialKind.KEYPAIR_ED25519,),\n    )",
+        "assert (bybit.display_name, bybit.segments, bybit.credential_kinds) == (\n        \"Bybit\",\n        (BYBIT_LINEAR,),\n        (CredentialKind.KEYPAIR_RSA2048, CredentialKind.HMAC),\n    )",
+        "assert (okx.display_name, okx.segments, okx.credential_kinds) == (\n        \"OKX\",\n        (OKX_SWAP,),\n        (CredentialKind.HMAC_PASSPHRASE,),\n    )",
+        "assert (kraken.display_name, kraken.segments, kraken.credential_kinds) == (\n        \"Kraken\",\n        (KRAKEN_PF,),\n        (CredentialKind.HMAC_SHA512,),\n    )",
+        "assert CredentialKind.HMAC not in kraken.credential_kinds",
+        "assert all(VENUE_DESCRIPTORS[venue].venue is venue for venue in VenueId)"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 357,
+      "function_ast_sha256": "ecd9622aa9c19f6a3df9e23c2f22a0fd69a1908aba17a0db64d2a6cd1d03f2b4",
+      "line": 332,
+      "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "raises_contracts": [],
+      "selector": "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue",
+      "source": "def test_the_descriptor_of_each_venue() -> None:\n    assert list(VENUE_DESCRIPTORS) == list(VenueId)\n    binance, bybit, okx, kraken = (VENUE_DESCRIPTORS[venue] for venue in VenueId)\n    assert (binance.display_name, binance.segments, binance.credential_kinds) == (\n        \"Binance\",\n        (USD_M, COIN_M),\n        (CredentialKind.KEYPAIR_ED25519,),\n    )\n    assert (bybit.display_name, bybit.segments, bybit.credential_kinds) == (\n        \"Bybit\",\n        (BYBIT_LINEAR,),\n        (CredentialKind.KEYPAIR_RSA2048, CredentialKind.HMAC),\n    )\n    assert (okx.display_name, okx.segments, okx.credential_kinds) == (\n        \"OKX\",\n        (OKX_SWAP,),\n        (CredentialKind.HMAC_PASSPHRASE,),\n    )\n    # Kraken plan 4.1 and 4.7: an API key with its base64 private key, HMAC-SHA512, the only kind\n    assert (kraken.display_name, kraken.segments, kraken.credential_kinds) == (\n        \"Kraken\",\n        (KRAKEN_PF,),\n        (CredentialKind.HMAC_SHA512,),\n    )\n    assert CredentialKind.HMAC not in kraken.credential_kinds  # HMAC is HMAC-SHA256 (mutation K0-6)\n    assert all(VENUE_DESCRIPTORS[venue].venue is venue for venue in VenueId)"
+    },
+    {
+      "assertions": [
+        "assert _render(scan_files(scan_branches, SRC_CODE)) == []"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 1046,
+      "function_ast_sha256": "bf590d1cb49a6c79a42daefcd344ea7abb5acf64305b3b751692972f00f0a4eb",
+      "line": 1045,
+      "path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "raises_contracts": [],
+      "selector": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "source": "def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:\n    assert _render(scan_files(scan_branches, SRC_CODE)) == []"
+    },
+    {
+      "assertions": [],
+      "called_helper_contracts": [
+        "def refused(call: Callable[[], object]) -> None:\n    with pytest.raises(ValueError, match=REFUSED):\n        call()"
+      ],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 98,
+      "function_ast_sha256": "a75e742be7b3879851e0e942de682bb64713c167306eb1bee7f2229acdce5f20",
+      "line": 97,
+      "path_sha256": "48d015817cadc015f4485bc3b1d7e08fc761cfbc42819fe3ac9eea2393ca0158",
+      "raises_contracts": [],
+      "selector": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment",
+      "source": "def test_the_host_of_a_segment(segment: ContractVenue) -> None:\n    refused(lambda: endpoints._host_of(segment))"
+    },
+    {
+      "assertions": [
+        "assert kraken_path_denied(path)",
+        "assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\")) == {\"SCOPE-STREAM\"}"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"path\",\n    [\n        \"/derivatives/api/v3\",  # a bare base a write could be glued onto\n        \"/derivatives/api/v3/\",\n        \"/api/history/v3\",\n        \"/api/auth/v1/\",\n        \"/api/charts/v1\",\n        \"/derivatives/api/v4/sendorder\",  # every v4 path (mutation K0-8)\n        \"/derivatives/api/v4/tickers\",\n        \"/derivatives/api/v4/accounts\",\n        \"/derivatives/api/v2/tickers\",\n        \"/api/history/v2/account-log\",\n        \"/api/charts/v2/trade\",\n        \"/api/auth/v2/api-keys/v3/check\",\n        \"/api/auth/v1/api-keys/v3/create\",  # every other auth path (mutation K0-9)\n        \"/api/auth/v1/api-keys/v3/check/extra\",\n        \"/api/auth/v1/api-keys\",\n        \"/derivatives/api/v3/tickers/../sendorder\",  # a traversal\n        \"/derivatives/api/v3/./tickers/../../v3/transfer\",\n        \"/api/charts/v1/../../history/v3/account-log\",\n        \"/derivatives/api/v3/accounts-extra\",\n        \"/derivatives/api/v3/accounts/extra\",\n        \"/derivatives/api/v3/openpositions/close\",\n        \"/derivatives/api/v3/tickers-batch\",\n        \"/api/history/v3/account-log-csv\",\n        \"/api/history/v3/marketplace\",\n        \"/derivatives/api/v3/self-trade-strategy\",  # its PUT is refused by name ([J])\n        # the review of KR0: a traversal hidden behind a read group by an encoding, a separator or\n        # a parameter marker, a doubled separator in a base, and the spot funding API\n        \"/derivatives/api/v3/tickers%2F..%2Ftransfer\",\n        \"/derivatives/api/v3/tickers/%2e%2e/transfer\",\n        \"/derivatives/api/v3/tickers/%2E%2E/transfer\",\n        \"/derivatives/api/v3/tickers;/../transfer\",\n        \"/derivatives/api/v3/tickers\\\\..\\\\transfer\",\n        \"/derivatives/api/v3/tickers/:x/../../transfer\",\n        \"/api/charts/v1/trade%2F..%2F..%2F..%2Fderivatives%2Fapi%2Fv3%2Ftransfer\",\n        \"derivatives//api/v3/transfer\",\n        \"derivatives/api//v3/transfer\",\n        \"/derivatives//api//v3/tickers\",\n        \"api//history/v3/executions\",\n        \"/funding/v1/withdrawals\",\n        \"/0/funding/v1/addresses\",\n        \"/funding/v2/deposit/addresses\",\n        \"/funding/v1\",\n    ],\n)"
+      ],
+      "end_line": 323,
+      "function_ast_sha256": "797e73e3a66deb5284ef813bd40ce75ddd36a6e4db070c55985266fd7cc1ffcd",
+      "line": 321,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+      "source": "def test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings(path: str) -> None:\n    assert kraken_path_denied(path)\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\")) == {\"SCOPE-STREAM\"}"
+    },
+    {
+      "assertions": [
+        "assert kraken_path_denied(f\"/{base}/v{version}/{name}\")",
+        "assert kraken_path_denied(f\"/{base}/v{version}/tickers\")"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "given(version=st.integers(min_value=0, max_value=99), name=_NAME)"
+      ],
+      "end_line": 375,
+      "function_ast_sha256": "8b54f2ccf54e3f1083b18ae4bcbe7ee5cf5c9c47a38991e01ffbb46e4d2a6a4a",
+      "line": 370,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing",
+      "source": "def test_every_version_the_tables_do_not_name_admits_nothing(version: int, name: str) -> None:\n    for base in (\"derivatives/api\", \"api/history\", \"api/auth\", \"api/charts\", \"funding\"):\n        listed = f\"{base}/v{version}\" in KRAKEN_READ_GROUPS\n        if not listed:\n            assert kraken_path_denied(f\"/{base}/v{version}/{name}\")\n            assert kraken_path_denied(f\"/{base}/v{version}/tickers\")"
+    },
+    {
+      "current_named_function_exists": false,
+      "selector": "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+    },
+    {
+      "assertions": [
+        "assert rules_of(scan_text(scan_scope_law, source)) == {\"SCOPE-STREAM\"}",
+        "assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {\"SCOPE-STREAM\"}"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\"source\", PYTHON_FRAMES)"
+      ],
+      "end_line": 261,
+      "function_ast_sha256": "c64f1a49cecdd92c1132be7f7d26f5d62e334cadfa22e6d01a78bcdd4b72e543",
+      "line": 258,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings",
+      "source": "def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:\n    assert rules_of(scan_text(scan_scope_law, source)) == {\"SCOPE-STREAM\"}\n    # the same in a file of the Kraken adapter package\n    assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {\"SCOPE-STREAM\"}"
+    },
+    {
+      "assertions": [
+        "assert rules_of(scan_text(scan_scope_law, f\"FRAME = {text!r}\\n\")) == {\"SCOPE-STREAM\"}"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\"text\", PRIVATE_STREAM)"
+      ],
+      "end_line": 254,
+      "function_ast_sha256": "6a711e94e62ede3edfdb0e608dde61400e129a83b7483e95c4c7db449cb4580e",
+      "line": 253,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+      "source": "def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:\n    assert rules_of(scan_text(scan_scope_law, f\"FRAME = {text!r}\\n\")) == {\"SCOPE-STREAM\"}"
+    },
+    {
+      "assertions": [
+        "assert kraken_path_denied(path)",
+        "assert kraken_path_denied(f\"{HOST}{path}\")"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "given(\n    group=st.sampled_from([\"tickers\", \"instruments\"]),\n    head=_NAME,\n    odd=_ODD,\n    tail=st.sampled_from([\"\", \"..\", \"../transfer\", \"2F..%2Fsendorder\", \"x\"]),\n)"
+      ],
+      "end_line": 366,
+      "function_ast_sha256": "6cd07e6b5719894c7a0056245929e2e3fede315df7143ab3104965183780f2e8",
+      "line": 359,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group",
+      "source": "def test_a_segment_with_any_other_character_is_denied_even_under_a_read_group(\n    group: str, head: str, odd: str, tail: str\n) -> None:\n    \"\"\"Review of KR0: only letters, digits, ``_``, ``.`` and ``-`` make a segment, so no encoding,\n    separator or marker can hide a traversal behind a read group.\"\"\"\n    path = f\"/derivatives/api/v3/{group}/{head}{odd}{tail}\"\n    assert kraken_path_denied(path)\n    assert kraken_path_denied(f\"{HOST}{path}\")"
+    },
+    {
+      "assertions": [
+        "assert kraken_path_denied(path, signing=True) is denied",
+        "assert not kraken_path_denied(path)",
+        "assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected",
+        "assert rules_of(scan_text(scan_scope_law, chain, KRAKEN_FILE)) == expected",
+        "assert not any(\n        \"api/v3\" in finding.detail.lower()\n        for finding in scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", ELSEWHERE)\n    )"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"path\", \"denied\"),\n    [\n        (\"/api/v3/transfer\", True),\n        (\"/api/v3/withdrawal\", True),\n        (\"/api/v3/leveragepreferences\", True),\n        (\"/api/v3/subaccount/0b8a7c3e-uid/trading-enabled\", True),\n        (\"/api/v3/self-trade-strategy\", True),\n        (\"/api/v3\", True),\n        (\"/api/v3/\", True),\n        (\"/API/V3/TRANSFER\", True),\n        (\"/api/v3/tickers%2F..%2Ftransfer\", True),\n        (\"/api/v3/tickers/../transfer\", True),\n        (\"api//v3/tickers\", True),\n        (\"/api/v3/orderbook\", False),\n        (\"/api/v3/tickers\", False),\n        (\"/api/v3/tickers/PF_XBTUSD\", False),\n        (\"/api/v3/instruments/status\", False),\n        (\"/api/v3/openpositions\", False),\n    ],\n)"
+      ],
+      "end_line": 464,
+      "function_ast_sha256": "9521eb96e8865507e4c8701842c0abcf0a5385fbde6fa669ee6397f200a53ce9",
+      "line": 451,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+      "source": "def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:\n    \"\"\"Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``\n    (DOC futures REST \"Endpoint Path\": ``/api/v3/orderbook``). In the Kraken adapter package it is\n    judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone.\"\"\"\n    assert kraken_path_denied(path, signing=True) is denied\n    assert not kraken_path_denied(path)\n    expected = {\"SCOPE-STREAM\"} if denied else set()\n    assert rules_of(scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", KRAKEN_FILE)) == expected\n    chain = f\"PATH = {path[:4]!r} + {path[4:]!r}\\n\"\n    assert rules_of(scan_text(scan_scope_law, chain, KRAKEN_FILE)) == expected\n    assert not any(\n        \"api/v3\" in finding.detail.lower()\n        for finding in scan_text(scan_scope_law, f\"PATH = {path!r}\\n\", ELSEWHERE)\n    )"
+    },
+    {
+      "assertions": [
+        "assert KRAKEN_PATH_FILES == (\"src/trader/adapters/kraken/\",)",
+        "assert {f\"src/{name.replace('.', '/')}/\" for name in KR_PACKAGES} == set(KRAKEN_PATH_FILES)",
+        "assert KRAKEN_FILE.startswith(KRAKEN_PATH_FILES)",
+        "assert not ELSEWHERE.startswith(KRAKEN_PATH_FILES)",
+        "assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {\"SCOPE-STREAM\"}",
+        "assert scan_text(scan_scope_law, source, ELSEWHERE) == []",
+        "assert scan_text(scan_scope_law, '\"\"\"Signs /api/v3/transfer.\"\"\"\\n', KRAKEN_FILE) == []"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 478,
+      "function_ast_sha256": "b2bfc2b885665ea7496b8811e88a926d9ef49d2e9f0fe6c7577c67640ef16d9c",
+      "line": 467,
+      "path_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "raises_contracts": [],
+      "selector": "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package",
+      "source": "def test_the_signing_form_files_are_the_kraken_adapter_package() -> None:\n    \"\"\"The safe-box rows of Kraken (KR15) add their files in the task that writes them.\"\"\"\n    assert KRAKEN_PATH_FILES == (\"src/trader/adapters/kraken/\",)\n    assert {f\"src/{name.replace('.', '/')}/\" for name in KR_PACKAGES} == set(KRAKEN_PATH_FILES)\n    assert KRAKEN_FILE.startswith(KRAKEN_PATH_FILES)\n    assert not ELSEWHERE.startswith(KRAKEN_PATH_FILES)\n    # an f-string that puts a replacement field right after the base is a finding (a bare base)\n    source = 'PATH = f\"/api/v3/{name}\"\\n'\n    assert rules_of(scan_text(scan_scope_law, source, KRAKEN_FILE)) == {\"SCOPE-STREAM\"}\n    assert scan_text(scan_scope_law, source, ELSEWHERE) == []\n    # a docstring is prose, also in the Kraken package\n    assert scan_text(scan_scope_law, '\"\"\"Signs /api/v3/transfer.\"\"\"\\n', KRAKEN_FILE) == []"
+    },
+    {
+      "assertions": [
+        "assert L0_VENUE_GLOBS == (\n        \"risk_*.py\",\n        \"venue*.py\",\n        \"coin_map.py\",\n        \"two_leg.py\",\n        \"settlement.py\",\n        \"xv.py\",\n    )",
+        "assert [path.name for path in found] == sorted(planted)",
+        "assert rules == {\"VEN-4\"}, path.name"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 1299,
+      "function_ast_sha256": "7fd70502c4d69de443826eb7622828f9f0f1e7b0afa4f6c28f152e971eadbddd",
+      "line": 1273,
+      "path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "raises_contracts": [],
+      "selector": "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files",
+      "source": "def test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files(tmp_path: Path) -> None:\n    \"\"\"Kraken task KR0 (and its review): VEN-4 reads risk_*.py, venue*.py, coin_map.py, two_leg.py,\n    settlement.py and xv.py of trader_domain, including the two files KR1 and the XV tasks add.\"\"\"\n    assert L0_VENUE_GLOBS == (\n        \"risk_*.py\",\n        \"venue*.py\",\n        \"coin_map.py\",\n        \"two_leg.py\",\n        \"settlement.py\",\n        \"xv.py\",\n    )\n    planted = [\n        \"risk_new.py\",\n        \"venue_new.py\",\n        \"coin_map.py\",\n        \"two_leg.py\",\n        \"settlement.py\",\n        \"xv.py\",\n    ]\n    for name in [*planted, \"settlement_extra.py\", \"xv_new.py\", \"contract_family.py\"]:\n        tmp_path.joinpath(name).write_text(\"ASSET = 'xbt'  # the kraken row\\n\", encoding=\"utf-8\")\n    found = _l0_venue_files(tmp_path)\n    assert [path.name for path in found] == sorted(planted)\n    for path in found:\n        source = path.read_text(encoding=\"utf-8\")\n        rules = {finding.rule for finding in scan_venue_text(ast.parse(source), path.name, source)}\n        assert rules == {\"VEN-4\"}, path.name"
+    },
+    {
+      "assertions": [
+        "assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )",
+        "assert label in {label_of(path) for path in _l0_venue_files()}, label",
+        "assert name in defined, (label, name)"
+      ],
+      "called_helper_contracts": [],
+      "current_named_function_exists": true,
+      "decorators": [],
+      "end_line": 1270,
+      "function_ast_sha256": "bf3e6f086b15505a14037c04985b0c93e77dc094a57a0f7c6919cfd9d6d8d183",
+      "line": 1250,
+      "path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "raises_contracts": [],
+      "selector": "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+      "source": "def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:\n    \"\"\"Kraken tasks KR0 and KR1: the allowed pairs are exactly these, each a function of its own\n    file.\"\"\"\n    assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )\n    for label, name in ALLOWED_KRAKEN_KERNELS:\n        assert label in {label_of(path) for path in _l0_venue_files()}, label\n        tree = ast.parse(PROJECT_ROOT.joinpath(label).read_bytes())\n        defined = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}\n        assert name in defined, (label, name)"
+    }
+  ],
+  "exact_source_eligible": 18,
+  "frozen_author_artifacts_unchanged": true,
+  "generator_sha256": "169cb1702d26c575154bfa6a3a326b0aa93f23afa59d1b02a52a5be36087de21",
+  "issues": [],
+  "metadata_overlay": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\kr0-proposal\\kr4-supersession-metadata-overlay.json",
+    "sha256": "0b7bf29e435edf99a346eeb78ed2a97dca596b4c5ff56e6a5e711b240ae095b1"
+  },
+  "native_or_pytest_or_mutant_runs": 0,
+  "native_policy": "18 source-eligible rows are not guaranteed kills or accepted. Root must deduplicate complete payloads against accepted current faults, then fresh native baseline/mutant/restore + independent raw causal review. No old kill donation; incidental import/setup/name errors receive no automatic credit.",
+  "original_catalogue": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\kr0-proposal\\catalogue.json",
+    "sha256": "487226c3ddd0504cd2ec8328d59582d7c2f19b1b023dd974c40bcc74011a841f"
+  },
+  "original_retained_table": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+    "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f"
+  },
+  "original_rows": 20,
+  "phase_acceptance": false,
+  "project_imports": 0,
+  "root_superseeded_zero_credit_proposals": 2,
+  "rows": [
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "candidate_mutant_sha256": "776c6f9e5ee766b68675b3b4ccee3fc5ae8f8dd61d05e196670fe1ccbadaa35e",
+      "causal_named_assertion_rationale": "Literal venue_of(KRAKEN_PF)==KRAKEN, same account InstrumentKey and inverse SEGMENTS_OF tests reject mapping to Binance.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-1",
+      "origin_id": "K0-1",
+      "origin_index": 0,
+      "original_named_selectors_preserved": true,
+      "path": "src/trader_domain/venues.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+        "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+        "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "candidate_mutant_sha256": "c119932dba03371b0ce0e83311d6256a498fcefa7212013e798f7f73fa799ef6",
+      "causal_named_assertion_rationale": "Literal BASE unit and independently pinned size-fields table disagree with CONTRACT_LINEAR before the Kraken notional arithmetic is reached.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-2",
+      "origin_id": "K0-2",
+      "origin_index": 1,
+      "original_named_selectors_preserved": true,
+      "path": "src/trader_domain/contract_family.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+        "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+        "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+        "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "8a5c303b89816744eb49a6eff2667a7feedbd5fb12209ecb9fc23345ec5ffbef",
+      "causal_named_assertion_rationale": "Actual provider-host rule loses Kraken domains; HOSTS includes futures/api/demo and websocket forms, and a permitted-read URL still requires SCOPE-URL.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-3",
+      "origin_id": "K0-3",
+      "origin_index": 2,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "e2be1f9655e1d4d39a3762512b7125a4ea7025c3cdf0130e78f531fb27ab400b",
+      "causal_named_assertion_rationale": "Actual read-table insertion admits sendorder; pinned exact read set and native path/refusal cases independently reject it.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-4",
+      "origin_id": "K0-4",
+      "origin_index": 3,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "candidate_mutant_sha256": "028e07db9a531b3b8847fa534420fb76d9791fa7fdf211b945413638b25b5b83",
+      "causal_named_assertion_rationale": "TOML stays valid and only AR-MV-INDEP.modules loses Kraken. Pinned four-adapter set and import-linter fixtures demand exactly those four.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-5",
+      "origin_id": "K0-5",
+      "origin_index": 4,
+      "original_named_selectors_preserved": true,
+      "path": "pyproject.toml",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "metadata",
+      "witness_selectors": [
+        "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+        "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "candidate_mutant_sha256": "158250b5e082146a51b29a0a1725e04780309bf76d5a363211940087c99f0790",
+      "causal_named_assertion_rationale": "Native descriptor literal requires only HMAC_SHA512 and explicitly excludes HMAC (SHA256); wrong credential-kind tuple is a direct assertion.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-6",
+      "origin_id": "K0-6",
+      "origin_index": 5,
+      "original_named_selectors_preserved": true,
+      "path": "src/trader_domain/venues.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+      "candidate_mutant_sha256": "29c3100c489115014ae26f6cf14b7f3c73623ae9f957669ee56d4acef3ba29c0",
+      "causal_named_assertion_rationale": "Complete original edit deletes the guard and changes branch polarity; foreign segments no longer raise in _host_of, while native AST guard test also detects it.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-7",
+      "origin_id": "K0-7",
+      "origin_index": 6,
+      "original_named_selectors_preserved": true,
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "scope": "_host_of",
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "8f694011078e6c5488cca835e9e1b6e9335664f2936d06cfc28785dd55718ec5",
+      "causal_named_assertion_rationale": "Narrowing the captured path regex to derivatives v3 drops the default-deny obligation for unlisted versions; native v4 path fixtures and generated unlisted versions demand findings.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-8",
+      "origin_id": "K0-8",
+      "origin_index": 7,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "db606141986d880dff5f9a2e1b0d6524fdf259b16c7cd34329d4738b2b476d52",
+      "causal_named_assertion_rationale": "The auth read-group is intentionally empty, with only exact api-keys/v3/check admitted. api-keys group opens unauthorized children; literal group pin and create-path refusal assert independently.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-K0-9",
+      "origin_id": "K0-9",
+      "origin_index": 8,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "current_anchor_count": 0,
+      "id": "H4-KR0-K0-10",
+      "origin_id": "K0-10",
+      "origin_index": 9,
+      "original_named_selectors_preserved": true,
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": null,
+      "status": "STAGE_SUPERSESSION_RECOMMENDED_ROOT_EXPLICIT_ZERO_CREDIT_DISPOSITION_PENDING",
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "5c282ef69688ab9f40cb452e506e2fa494d8c1bdbd61512dd7603372b1cc7cc5",
+      "causal_named_assertion_rationale": "PYTHON_FRAMES contains standalone originalChallenge/name, original_challenge attribute and signed_challenge argument; deleting identifier tokens loses these exact private-frame findings.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-1",
+      "origin_id": "KR0R-1",
+      "origin_index": 10,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "b30a984d269654d778d252907381dab9877b736d364bfe99d71051a9470ed9be",
+      "causal_named_assertion_rationale": "PRIVATE_STREAM includes real JSON whitespace after separators; putting the Kraken frame check under whitespace gate drops these inputs without an unrelated constructor/import failure.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-2",
+      "origin_id": "KR0R-2",
+      "origin_index": 11,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": "_stream_literal_hit",
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "ea3614f9bf6394730c2ce0a8f8d5baa74187c00a1d9b605c01f3ca7a9ed65885",
+      "causal_named_assertion_rationale": "PYTHON_FRAMES covers AST dict/call/subscript frames whose leaf values alone are harmless (event=challenge, feed=fills/account_log); removing _kraken_frame_keys loses structural private-frame findings.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-3",
+      "origin_id": "KR0R-3",
+      "origin_index": 12,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": "_kraken_frame_keys",
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "0179ea59bef1a4334fc0a76fd22771c7d8808848c0954808ec2c15c8276ef81d",
+      "causal_named_assertion_rationale": "The native generated path includes an illegal odd character below a permitted group; segment-character refusal must remain active even where the group itself is allowlisted.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-4",
+      "origin_id": "KR0R-4",
+      "origin_index": 13,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": "kraken_path_denied",
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "b5ec89f9ff3f3ea45dd84f2b9a5e372dc8c5a7c7c2cc3d069b60f7a3ac542838",
+      "causal_named_assertion_rationale": "Original named signing-form test explicitly includes api//v3/tickers, expected denied. Removing duplicate-separator rejection admits that exact native case.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-5",
+      "origin_id": "KR0R-5",
+      "origin_index": 14,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": "kraken_path_denied",
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "0cf265d379c57690e5fb49303cf153d03e9a4c12bdb8a14220bb61269e814728",
+      "causal_named_assertion_rationale": "The captured fixture table contains /funding/v1/withdrawals and other classic funding paths as DENY; deleting the service base removes their SCOPE-STREAM findings.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-6",
+      "origin_id": "KR0R-6",
+      "origin_index": 15,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "34db83d02c8b77553cfa1c9491777a2c011a7ee04014d4251f38c39a840dca32",
+      "causal_named_assertion_rationale": "Exact package-specific /api/v3 signing forms are denied only inside the Kraken package; disabling the label fence loses native path and f-string findings, while elsewhere must stay clean.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-7",
+      "origin_id": "KR0R-7",
+      "origin_index": 16,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": "_kraken_findings",
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "candidate_mutant_sha256": "bb8be455b8cc7166c8c44c2cd680065c232debbd31c47ca171237f42c1ca7ac3",
+      "causal_named_assertion_rationale": "Native test pins the exact six L0 glob names and plants settlement.py with xbt. Deleting only settlement.py violates the literal set and actual scanned file list.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-8",
+      "origin_id": "KR0R-8",
+      "origin_index": 17,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/test_venue_static.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "current_anchor_count": 0,
+      "id": "H4-KR0-KR0R-9",
+      "origin_id": "KR0R-9",
+      "origin_index": 18,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/test_venue_static.py",
+      "scope": null,
+      "status": "STAGE_SUPERSESSION_RECOMMENDED_ROOT_EXPLICIT_ZERO_CREDIT_DISPOSITION_PENDING",
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one"
+      ]
+    },
+    {
+      "application_exact_original_old_new": true,
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "a694b9ca5b6e150529f7823cb9b2e49415d8131347b822123b1fa24079687f24",
+      "causal_named_assertion_rationale": "PRIVATE_STREAM and PYTHON_FRAMES explicitly include feed=fills. Removing fills from the private-feed table loses those structural findings while naked fills remains a legitimate clean lookalike.",
+      "current_anchor_count": 1,
+      "id": "H4-KR0-KR0R-10",
+      "origin_id": "KR0R-10",
+      "origin_index": 19,
+      "original_named_selectors_preserved": true,
+      "path": "tests/architecture/rules/scope.py",
+      "scope": null,
+      "status": "SOURCE_REVIEW_CLOSED_ELIGIBLE_PENDING_NATIVE",
+      "syntax_or_toml_valid_without_execution": true,
+      "target_kind": "python_module",
+      "witness_selectors": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ]
+    }
+  ],
+  "runtime_helper_kinds": "Every Python helper/test target is python_module (including scope.py and test_venue_static.py); pyproject.toml is metadata. No weakening or repair overlay necessary for existing target-kind declarations.",
+  "source_file_count": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\manifest.json",
+    "sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+  },
+  "source_tests_shared_docs_Git_edits": 0,
+  "stage_supersession_authority": {
+    "excerpts": [
+      {
+        "first": 932,
+        "last": 937,
+        "lines": [
+          "Fail-closed placeholders (KC31). From KR0 on, an MV task that meets a total table keyed by VenueId or ContractVenue BEFORE its KR twin has run adds the Kraken row as a refusal, and tests that it refuses:",
+          "- verdict UNKNOWN;",
+          "- NoRoute(KRAKEN, NOT_BUILT);",
+          "- CALC_FAILURE;",
+          "- the card \u0642\u064a\u062f \u0627\u0644\u0628\u0646\u0627\u0621.",
+          "The KR twin replaces the placeholder. An MV task that runs after its KR prerequisites covers Kraken natively, with tests parametrized over VenueId."
+        ]
+      },
+      {
+        "first": 1024,
+        "last": 1026,
+        "lines": [
+          "  - quantity_unit_of gives BASE.",
+          "- src/trader_domain/risk_money.py: the _CONTRACT_TERMS row (linear, no contract value), plus a placeholder liquidation entry that answers CALC_FAILURE until KR1.",
+          "- src/trader_domain/risk_inputs.py: the _SEGMENT_RULES row as a placeholder with families {UNKNOWN} (entries refused) until KR1."
+        ]
+      },
+      {
+        "first": 1077,
+        "last": 1080,
+        "lines": [
+          "- K0-8 derivatives/api/v4/sendorder not flagged;",
+          "- K0-9 api/auth/v1/api-keys/v3/create not flagged;",
+          "- K0-10 the placeholder _SEGMENT_RULES row admits CRYPTO_PERPETUAL.",
+          ""
+        ]
+      },
+      {
+        "first": 1090,
+        "last": 1113,
+        "lines": [
+          "### KR1 Settlement in L0 and the Kraken risk rows (M; gate a; main tree)",
+          "Slot: right after KR0, before #6 P4-R5. LA-KR4 appends P4 AMENDMENT 9 at the same time.",
+          "",
+          "Files:",
+          "- NEW src/trader_domain/settlement.py (no venue words):",
+          "  - SettlementAsset {USDT, USDC, USD};",
+          "  - SettlementQuote {usdt_usd: Decimal, source: str, as_of_ms: int};",
+          "  - FxRole {EQUITY, EXPOSURE, LOSS, REFERENCE, FLOW}; REFERENCE (reference capital R) and FLOW (deposits, withdrawals, activation) take the EQUITY factor, so a flow is NAV-neutral (4.4; MVP-6);",
+          "  - to_aggregate_unit(amount, asset, role, quote | None, p_last | None, now_ms, limits) -> Decimal, rounded down for EQUITY, REFERENCE and FLOW and up for EXPOSURE and LOSS; a stale quote gives the worse of the worst case within b and the factor at p_last (4.4);",
+          "  - BasisState {OK, TWO_LEG_BLOCKED, EXTREME, UNKNOWN};",
+          "  - basis_state(quote, now_ms, limits, previous, since_ms), with hysteresis, one level at a time: EXTREME clears to TWO_LEG_BLOCKED after risk.inv.settlement.clear_s with |1 \u2212 p| < 0.01, and TWO_LEG_BLOCKED clears to OK after clear_s with |1 \u2212 p| < 0.005; the clock restarts whenever |1 \u2212 p| is at or above the half; UNKNOWN returns to the state held before staleness.",
+          "- src/trader_domain/risk_inputs.py:",
+          "  - the KRAKEN_PF _SEGMENT_RULES row: families {CRYPTO_PERPETUAL, UNKNOWN}, BASE, minimum quantity = the step, no minimum notional;",
+          "  - PoolBalance asset \"USD\", admitted only for KRAKEN_PF;",
+          "  - AccountModes for KRAKEN:",
+          "    - one_way: True (net only, DOC S-FAQ);",
+          "    - single_asset_ok: True only when the flex wallet holds no collateral other than USD or USDT (Q-KR2: never other coins; a USDC balance is refused too, so no USDC quote is needed), else None, which refuses with RISK.ACCOUNT_MODE_UNSUPPORTED and the fix line \"keep only USDT or USD in the Kraken derivatives wallet\";",
+          "    - unified_wallet: bool | None (U-KR-27). True refuses entries with RISK.ACCOUNT_MODE_UNSUPPORTED (protection, reduce, cancel and B1-B4 stay allowed). False passes. None (the WS field absent) refuses at connect A5 with a NEEDS_YOU line until his one-time recorded confirmation. A later frame with True always latches the refusal;",
+          "    - trading_locked: general != FULL_ACCESS;",
+          "    - pnl_usd_symbols: the symbols whose effective PnL currency is USD (KC6: preferences[s] else accountWidePnlCurrency); an entry on a symbol outside it is refused with RISK.ACCOUNT_MODE_UNSUPPORTED until mode_setup has written and read back USD for it;",
+          "  - RiskInputs gains settlement: SettlementQuote | None, and basis: BasisState.",
+          "- src/trader_domain/venue_liquidation.py: kraken_isolated_line, as in 4.4.",
+          "- src/trader_domain/risk_money.py: the KRAKEN_PF row wired to the line; funding_estimate gains the CONTINUOUS_HOURLY model (pro rata), with the worst case capped by the instrument's maxRelativeFundingRate and minRelativeFundingRate (4.5), never a constant; the CONTINUOUS_HOURLY CostTerms for loss_per_unit use funding_intervals = venue.kraken.funding_risk_h (4.5), and risk.inv.funding_intervals applies to DISCRETE models only.",
+          "- src/trader_domain/risk_codes.py, appended (the regex is unchanged):"
+        ]
+      },
+      {
+        "first": 432,
+        "last": 446,
+        "lines": [
+          "- The total-loss stop sums R in the aggregate unit. Kraken's R_kr stays in USD at the venue layer; the aggregate uses R_kr_agg, booked at each flow and never revalued (above).",
+          "- The ladder rule \"1,000 USD per account\" (readme :164) compares Kraken's USD directly. E_kr moves with p and the haircut, so near 1,000 USD an FX move alone can switch the fraction between the full balance and 10 % (COMPUTED: 1,010 USDT is 1,003.58 USD at p 0.99864 and 999.93 at p 0.9950). Q-KR19 proposes a band for every venue (the ladder starts at 1,000; the full balance returns only below 950), handed to the P4 owners in [B].",
+          "",
+          "Kraken-specific risk rows:",
+          "- Liquidation line kraken_isolated_line (ESTIMATE until P5 H5-07 compares it with the open_positions feed's liquidation_threshold within 0.5 %):",
+          "  - C = isolated margin + extra; m = mmr_band + f_taker;",
+          "  - long LP = (Q\u00b7EP \u2212 C) / (Q\u00b7(1 \u2212 m)); short LP = (Q\u00b7EP + C) / (Q\u00b7(1 + m));",
+          "  - tiers on a USD NOTIONAL basis (numNonContractUnits) with no deduction, from marginSchedules[venue.kraken.platform].retail when the instrument carries a schedule for his platform, else from the top-level retailMarginLevels. The difference is large (LIVE PF_XBTUSD: retailMarginLevels IM 0.01 / MM 0.005; europa.retail 0.10 / 0.05; dlt.retail 0.50 / 0.25); payward_digital_solutions, the expected platform (U-KR-7), has no explicit schedule today.",
+          "  - COMPUTED golden: long 0.0006 BTC at 81,871.5, L 5, C 9.8246, m 0.0055 gives LP \u2248 65,859.",
+          "- Partial liquidation starts at maintenance (DOC Liquidation FAQ 4402283092244, partial since 2026-03-26), so the line is conservative. Full liquidation fee = 50 % of the contract's minimum maintenance margin (BTC 0.25 % of notional).",
+          "- Isolation caveat, stated plainly: Kraken's isolated mode shares one wallet. A collapse of the collateral's value liquidates isolated and cross alike (DOC Liquidation FAQ). With USDT collateral that needs a USDT drop, which is exactly what the EXTREME latch watches.",
+          "- Funding of isolated positions is taken from the general wallet (DOC S-MARGIN). So R9 uses one rule (also [B] R9): available = the venue-layer available \u2212 \u03a3 over open Kraken positions of max(0, side \u00d7 r_h) \u00d7 N_mark \u00d7 venue.kraken.funding_reserve_h (24, class C), where r_h is the larger adverse of relativeFundingRate and relativeFundingRatePrediction per hour (REST /tickers; WS ticker relative_funding_rate and relative_funding_rate_prediction). COMPUTED from the LIVE 2026-10-16T03:51:10Z row: a PF_XBTUSD long of N 49 USD reserves 24 \u00d7 1.91e-05 \u00d7 49 \u2248 0.022 USD (the absolute fundingRatePrediction 1.5668 would reserve 1,842 USD).",
+          "- instruments/status:",
+          "  - experiencingDislocation gives RISK.INSTRUMENT_DISLOCATED, for entries only;",
+          "  - extremeVolatilityInitialMarginMultiplier > 1 multiplies IM, so it can only lower leverage."
+        ]
+      }
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+    "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+  },
+  "status": "INDEPENDENT_KR0_SOURCE_REVIEW_CLOSED_18_EXACT_ELIGIBLE_2_EXPLICIT_KR1_SUPERSESSIONS_PROPOSED",
+  "supersessions": [
+    {
+      "H4_credit": 0,
+      "authority": "KR0 PLAN1026 explicitly until KR1; KR1 PLAN1100-1101 explicitly replaces with {CRYPTO_PERPETUAL,UNKNOWN}; KC31 PLAN932-937 explicitly says KR twin replaces placeholder.",
+      "current_source": {
+        "lines": [
+          461,
+          483
+        ],
+        "native_rule": "KRAKEN_PF families={CRYPTO_PERPETUAL,UNKNOWN}; no size fields/min_notional, min_qty_is_step,usd_settled.",
+        "path": "src/trader_domain/risk_inputs.py",
+        "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+      },
+      "current_tests": [
+        {
+          "assertions": [
+            "assert segment_families(KRAKEN_PF) == frozenset(\n        {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}\n    )",
+            "assert (rule.contract_size, rule.contract_value, rule.min_notional) == (False, False, False)",
+            "assert (rule.min_qty_is_step, rule.usd_settled) == (True, True)",
+            "assert spec.venue_id is VenueId.KRAKEN",
+            "assert spec.margin_model is MarginModel.KRAKEN_PF",
+            "assert not spec.is_inverse",
+            "assert _kraken_spec(family=ContractFamily.CRYPTO_PERPETUAL).family is (\n        ContractFamily.CRYPTO_PERPETUAL\n    )"
+          ],
+          "called_helper_contracts": [],
+          "current_named_function_exists": true,
+          "decorators": [],
+          "end_line": 616,
+          "function_ast_sha256": "564b944c7c46e34682dd20cebaab5a155807957c77d08d91ebf1ecd542b42ca5",
+          "line": 595,
+          "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+          "raises_contracts": [
+            "pytest.raises(ValidationError, match=\"the family does not belong\")"
+          ],
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_admits_crypto_perpetuals_only",
+          "source": "def test_the_kraken_instrument_rule_admits_crypto_perpetuals_only() -> None:\n    \"\"\"Kraken task KR1 (the KR0 placeholder admitted UNKNOWN only): crypto perpetuals and UNKNOWN\n    (the user's Q-KR1), no size field, no minimum notional, the minimum quantity is the step, and\n    the segment settles in USD.\"\"\"\n    assert segment_families(KRAKEN_PF) == frozenset(\n        {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}\n    )\n    rule = risk_inputs._SEGMENT_RULES[KRAKEN_PF]\n    assert (rule.contract_size, rule.contract_value, rule.min_notional) == (False, False, False)\n    assert (rule.min_qty_is_step, rule.usd_settled) == (True, True)\n    spec = _kraken_spec()\n    assert spec.venue_id is VenueId.KRAKEN\n    assert spec.margin_model is MarginModel.KRAKEN_PF\n    assert not spec.is_inverse\n    assert _kraken_spec(family=ContractFamily.CRYPTO_PERPETUAL).family is (\n        ContractFamily.CRYPTO_PERPETUAL\n    )\n    for family in ContractFamily:\n        if family in {ContractFamily.UNKNOWN, ContractFamily.CRYPTO_PERPETUAL}:\n            continue\n        with pytest.raises(ValidationError, match=\"the family does not belong\"):\n            _kraken_spec(family=family)"
+        }
+      ],
+      "id": "H4-KR0-K0-10",
+      "original_missing_selector_is_not_waived": "Original placeholder-named test is replaced by explicit KR1 positive/negative family contract; do not recreate the obsolete placeholder or claim a current kill.",
+      "original_obligation": "Before KR1, UNKNOWN-only fail-closed placeholder must not admit crypto entries.",
+      "proposed_status": "SUPERSEDED",
+      "runtime_needed_for_this_original_obsolete_fault": false
+    },
+    {
+      "H4_credit": 0,
+      "authority": "KR1 PLAN1111 names this exact producer, PLAN436ff defines its financial line; current native allowlist comment explicitly says KR1 added the pair and pinned test.",
+      "current_source": {
+        "consumer": "_LINES[MarginModel.KRAKEN_PF] = kraken_isolated_line; existing native liquidation test requires PRICE65860 and isolated-only refusal.",
+        "function_ast_sha256": "7b0098cf25b1176ba22852f30a56ee3168a4b3e946a26fe6d0cbdb540b4e14c4",
+        "function_end_line": 142,
+        "function_line": 127,
+        "function_source": "def kraken_isolated_line(\n    side: PositionDirection, margin: Fraction, tier: BracketTier, terms: VenueMarginTerms\n) -> TierLine | None:\n    \"\"\"The KRAKEN_PF line of ``tier`` (ESTIMATE, Kraken plan 4.4): ``C = margin + extra margin``\n    and ``m = mmr + f``, with ``margin`` the position's isolated margin at open (EP Q / L) and f\n    the taker fee rate; None when the tier carries a maintenance deduction, which Kraken's margin\n    levels do not have.\n\n    Raises:\n        ValueError: ``side`` is FLAT.\n    \"\"\"\n    _sign(side)\n    if tier.cum != 0:\n        return None\n    collateral = margin + Fraction(terms.extra_margin)\n    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)",
+        "path": "src/trader_domain/venue_liquidation.py",
+        "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+      },
+      "current_tests": [
+        {
+          "assertions": [
+            "assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )",
+            "assert label in {label_of(path) for path in _l0_venue_files()}, label",
+            "assert name in defined, (label, name)"
+          ],
+          "called_helper_contracts": [],
+          "current_named_function_exists": true,
+          "decorators": [],
+          "end_line": 1270,
+          "function_ast_sha256": "bf3e6f086b15505a14037c04985b0c93e77dc094a57a0f7c6919cfd9d6d8d183",
+          "line": 1250,
+          "path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "raises_contracts": [],
+          "selector": "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+          "source": "def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:\n    \"\"\"Kraken tasks KR0 and KR1: the allowed pairs are exactly these, each a function of its own\n    file.\"\"\"\n    assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )\n    for label, name in ALLOWED_KRAKEN_KERNELS:\n        assert label in {label_of(path) for path in _l0_venue_files()}, label\n        tree = ast.parse(PROJECT_ROOT.joinpath(label).read_bytes())\n        defined = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}\n        assert name in defined, (label, name)"
+        },
+        {
+          "assertions": [
+            "assert set(risk_money.PLACEHOLDER_ROWS) == set()",
+            "assert MarginModel.KRAKEN_PF in risk_money.VENUE_ROWS",
+            "assert estimate.status is risk_money.LiquidationStatus.PRICE",
+            "assert estimate.price == Decimal(65860)",
+            "assert (estimate.tier_index, estimate.iterations) == (0, 1)"
+          ],
+          "called_helper_contracts": [],
+          "current_named_function_exists": true,
+          "decorators": [],
+          "end_line": 493,
+          "function_ast_sha256": "11b9f8518286c1e635d4efab5929061b065fc02964699e4c7ede4fb5fbd8e5f3",
+          "line": 483,
+          "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+          "raises_contracts": [
+            "pytest.raises(ValueError, match=\"ISOLATED only\")"
+          ],
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_row_is_a_venue_row_with_its_line_since_kr1",
+          "source": "def test_the_kraken_row_is_a_venue_row_with_its_line_since_kr1() -> None:\n    assert set(risk_money.PLACEHOLDER_ROWS) == set()\n    assert MarginModel.KRAKEN_PF in risk_money.VENUE_ROWS\n    estimate = _kraken_estimate()\n    assert estimate.status is risk_money.LiquidationStatus.PRICE\n    assert estimate.price == Decimal(65860)  # 65,859.59 on the tick of 1, toward the entry\n    assert (estimate.tier_index, estimate.iterations) == (0, 1)\n    # the row is ISOLATED only: a cross pool is refused, as on the other venue rows\n    pool = risk_money.CrossPool(other_maintenance=Decimal(1), other_upnl=Decimal(-1))\n    with pytest.raises(ValueError, match=\"ISOLATED only\"):\n        _kraken_estimate(cross=pool)"
+        }
+      ],
+      "id": "H4-KR0-KR0R-9",
+      "original_anchor_change_is_not_waived": "The exact originally unauthorized pair is now required and backed by the named actual function and two native assertions; removing it or transplanting old producer/test would violate current KR1.",
+      "original_obligation": "At KR0, an allow-pair for a not-yet-defined kraken_isolated_line must not be added as a scanner escape.",
+      "proposed_status": "SUPERSEDED",
+      "runtime_needed_for_this_original_obsolete_fault": false
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "acceptance_credit": 0,
+  "all_unlisted_top_function_class_ASTs_exact": true,
+  "changes": {
+    "src/trader_safebox/guard/accounting.py": {
+      "changed_top_names": [
+        "_guard_leverage_bound_exact",
+        "b3_trim",
+        "coin_pool_low",
+        "guard_leverage_bound"
+      ],
+      "old_sha256": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+      "proposed_LF_sha256": "fa8715238c455ceeded11921bdaad7960078df939b3c8d8983c05373e40a36f7"
+    },
+    "src/trader_safebox/guard/cover.py": {
+      "changed_top_names": [
+        "b4_stop",
+        "s_star",
+        "whole_cover_price"
+      ],
+      "old_sha256": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+      "proposed_LF_sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1"
+    },
+    "src/trader_safebox/guard/money.py": {
+      "changed_top_names": [
+        "exact_decimal"
+      ],
+      "old_sha256": "6a78aa7a2a915018dd0d37d01f8b63a83cf82305398d89bb28016bf74d8d4408",
+      "proposed_LF_sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b"
+    },
+    "src/trader_safebox/guard/rules.py": {
+      "changed_top_names": [
+        "_amend_effect",
+        "_delta_k",
+        "_g4_shape",
+        "_g7_line",
+        "_kraken_venue_max",
+        "_pool_terms",
+        "_w_order",
+        "_w_position",
+        "check"
+      ],
+      "old_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+      "proposed_LF_sha256": "6b6e7a9e7a373d117e2c95299be0f507a65bcc1f6769798e24864afc7f939074"
+    }
+  },
+  "existing_public_guard_leverage_bound_signature_AST_exact": true,
+  "helper_tests_after_red_sha256": "7279338fbb47868d6a8ca968cb800f57dad6f3b35a63a478e50ba41d926e12b3",
+  "monetary_up_down_functions_AST_exact": true,
+  "new_helpers": [
+    "money.exact_decimal: exact tuple construction, nativeFraction type, finite denominator2/5, no ambient decimal arithmetic",
+    "accounting._guard_leverage_bound_exact: private validated exact-Fraction terms; public Decimal-only wrapper retains validation"
+  ],
+  "not_applied": true,
+  "ordinary_tests": "Root-owned32 pre-existing-API regressioncases for ONE originalsource RED. Helper12case fragment is explicitly afterRED only, never import missing helper during original baseline.",
+  "patch_sha256": "73ab0910e265451d9103ab487b0b2bff6d19a85812a23efd3ec463fb5824d763",
+  "project_imports": 0,
+  "root_next": "Independently review entire patch. Run root originalkernel32RED once before tracked fixes; root applies fixes only after causal receipt, formats/checks changed files and updates manifest pins, then affected nativeGREEN and required acceptance. Do not donate proposal AST parsing as runtime proof.",
+  "status": "CACHE_ONLY_MINIMAL_REPAIR_SOURCE_PROPOSAL_AST_REVIEWED_NOT_EXECUTED",
+  "tests_mutants_Docker_execution": 0,
+  "untouched": [
+    "frozen property75f67054",
+    "all defaults and monetary risk limits",
+    "wire40digit/exponent30 bounds",
+    "nav/latches/staleness/steps/__init__ original files",
+    "all original121 ordinary test/class ASTs",
+    "dependencies/gate/ledger/drivers/resource/timeouts"
+  ]
+}

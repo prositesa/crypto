@@ -1,0 +1,590 @@
+{
+  "bounded_retained_runner_search": [
+    {
+      "exists": false,
+      "path": ".cache/kr-impl/KR12"
+    },
+    {
+      "exists": false,
+      "path": ".cache/claude-85437152/kr12"
+    },
+    {
+      "exists": false,
+      "path": ".claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/kr12"
+    },
+    {
+      "exists": false,
+      "path": ".claude/worktrees/project-status-remaining-dd262f/.cache/kr-impl/KR12"
+    }
+  ],
+  "limits": [
+    "Existing KR1 primitive tests and prior accepted mutation proofs are reused as foundations, not rerun or donated as integrated KR12 acceptance.",
+    "All14 obligations retained open; no obsolete/scope waiver or fabricated current replacement.",
+    "No current code, tests, producer, runtime, Git, HANDOFF or docs changed.",
+    "Request superseded exhaustive mutation mapping: preserve facts now and propose real implementation ownership."
+  ],
+  "mutations": [
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/risk_aggregate.py::venue_standings",
+        "src/trader_domain/risk_aggregate.py::aggregate_equity",
+        "src/trader_domain/settlement.py::to_aggregate_unit"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_risk_aggregate.py::test_a_kraken_usd_pool_fails_closed_until_kr12_converts_it"
+      ],
+      "id": "K12-1",
+      "implemented_vs_absent": "USD pool conversion consumer absent; current valid USD Kraken pool fails CALC_FAILURE safely.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "New component-equity/aggregate positive oracle required; current fail-closed test is not a kill for a nonexistent summation implementation.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-1 a USD pool summed 1:1;",
+        "line": 1588,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/risk_state.py::NavLedger.flow",
+        "src/trader_domain/risk_aggregate.py::venue_flow",
+        "src/trader_domain/settlement.py::to_aggregate_unit"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor"
+      ],
+      "id": "K12-2",
+      "implemented_vs_absent": "Aggregate-unit booked reference/flow consumer absent; native NavLedger retains R but no Kraken unit projection exists.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need integrated USD flow conversion and fixed booked-R oracle; existing helper role equality is foundation only.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-2 R summed without conversion;",
+        "line": 1589,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::entry_code"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_only_the_documented_entry_scopes_are_refused"
+      ],
+      "id": "K12-3",
+      "implemented_vs_absent": "EXTREME helper affects only its caller; no actual Kraken-vs-USDT entry scope consumer exists.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need entry composition controls on each USDT venue under EXTREME, plus Kraken refusal.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-3 EXTREME blocks the USDT venues;",
+        "line": 1590,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::entry_code",
+        "src/trader_domain/settlement.py::fx_factor"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_only_the_documented_entry_scopes_are_refused",
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "id": "K12-4",
+      "implemented_vs_absent": "UNKNOWN->refusal helper exists; engine does not consume settlement basis or quote in entry/aggregate gates.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need actual Kraken entry UNKNOWN and conservative aggregate headroom controls.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-4 UNKNOWN treated as OK;",
+        "line": 1591,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::entry_code"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_risk_aggregate.py::test_a_risk_reducing_intent_is_never_refused"
+      ],
+      "id": "K12-5",
+      "implemented_vs_absent": "General INV-20 reduction bypass exists, but no basis consumer is attached, so EXTREME-specific integrated control is absent.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need reductions under actual EXTREME/UNKNOWN settlement inputs, preserving native early bypass.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-5 a risk reduction refused under EXTREME;",
+        "line": 1592,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::basis_state"
+      ],
+      "current_status": "SHARED_KR1_CORE_PRESENT_KR12_ADOPTION_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
+      ],
+      "id": "K12-6",
+      "implemented_vs_absent": "KR1 basis_state already implements held-state hysteresis/one-level clear. KR12 caller/retained projection is absent.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Existing KR1 K1-4 shares this helper but is not automatically a KR12 integration kill. Preserve accepted evidence; decide full-payload alias only after exact mapping.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-6 hysteresis removed (flapping);",
+        "line": 1593,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::fx_factor",
+        "src/trader_domain/settlement.py::to_aggregate_unit",
+        "src/trader_domain/risk_aggregate.py::venue_flow"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor"
+      ],
+      "id": "K12-7",
+      "implemented_vs_absent": "KR1 FLOW factor equals EQUITY; no Kraken USD venue/aggregate flow booking composition exists.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need USD flow delta oracle at p below and above par; original plan has no exact replacement or named selector.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-7 a Kraken USD flow booked at 1/p;",
+        "line": 1594,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/risk_aggregate.py::venue_flow",
+        "src/trader_domain/risk_aggregate.py::activate_venue",
+        "src/trader_domain/risk_state.py::NavLedger.flow"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_risk_aggregate.py::test_a_deposit_or_withdrawal_on_one_venue_is_neutral_in_both_ledgers"
+      ],
+      "id": "K12-8",
+      "implemented_vs_absent": "Existing venue_flow sends identical amount to both ledgers. No quantity/value/collateral component facts or native Kraken differential-flow port exists.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need explicit haircut collateral delta198.73USD vs199USDT activation/flow oracle; cannot manufacture an original source anchor.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-8 a Kraken flow booked as the deposited USDT quantity in the venue ledger;",
+        "line": 1595,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/risk_state.py::NavLedger.flow"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_risk_aggregate.py::test_golden_nav_activation_keeps_nav_and_drawdown"
+      ],
+      "id": "K12-9",
+      "implemented_vs_absent": "NavLedger retains booked reference, but R_kr_agg consumption with changing p is absent.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need fixed aggregate reference across p changes and no flow on quote-only updates.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-9 R_kr revalued by p in the aggregate (any factor applied to R_kr_agg after booking);",
+        "line": 1596,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/risk_state.py::evaluate_trips",
+        "src/trader_domain/settlement.py::fx_factor"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+      ],
+      "id": "K12-10",
+      "implemented_vs_absent": "Native evaluate_trips supports estimated account equity, but no KR12 dual valuation (worst approvals vs p_last trips) projection exists.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need fresh Kraken equity/stale quote golden: headroom -1.73, trip equity yields T+2, no FLATTEN;192USD worst T+.24 no block.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-10 the total-loss stop evaluated with the stale-quote factor;",
+        "line": 1597,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::basis_state"
+      ],
+      "current_status": "SHARED_KR1_CORE_PRESENT_KR12_ADOPTION_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
+      ],
+      "id": "K12-11",
+      "implemented_vs_absent": "KR1 abs-distance, strict half threshold and mirrored rank logic exist. Current named hysteresis test uses prices at/below par; full KR12 mirrored goldens absent.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Existing one-sided named witness alone does not establish kill of every inverted/one-sided proposed clear condition.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-11 the clear condition inverted or one-sided (clears on 1 \u2212 p > half, or on p < 1 \u2212 half);",
+        "line": 1598,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::basis_state"
+      ],
+      "current_status": "SHARED_KR1_CORE_PRESENT_KR12_ADOPTION_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
+      ],
+      "id": "K12-12",
+      "implemented_vs_absent": "KR1 clear timer resets at half-or-above and on stale quote; KR12 retained caller is absent.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Existing helper test positively asserts since=None at exact half; KR12 end-to-end state/clock golden remains pending.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-12 the clear timer not restarted when |1 \u2212 p| returns to the half or above;",
+        "line": 1599,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/settlement.py::to_aggregate_unit",
+        "src/trader_domain/risk_aggregate.py::venue_standings"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [
+        "tests/unit/risk/test_risk_aggregate.py::test_a_kraken_usd_pool_fails_closed_until_kr12_converts_it"
+      ],
+      "id": "K12-13",
+      "implemented_vs_absent": "pool_equity_agg and component currency rows are absent. Whole-account USD conversion must not be introduced as substitute.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need A=sum(quantity*collateral/value) unaffected by p, plus positive/negative residual adverse factor oracle; current raw pool cannot preserve component facts.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-13 a USDT collateral row converted as USD (the whole E_kr \u00d7 min(1, 1/p));",
+        "line": 1600,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    },
+    {
+      "H4_execution_status": "BLOCKED_IMPLEMENTATION_AND_ORIGINAL_NATIVE_WITNESS",
+      "current_source_refs": [
+        "src/trader_domain/risk_state.py::evaluate_trips"
+      ],
+      "current_status": "PARTIAL_FOUNDATIONS_KR12_BEHAVIOR_OR_CONSUMER_ABSENT",
+      "existing_related_named_tests": [],
+      "id": "K12-14",
+      "implemented_vs_absent": "No KR12 distinction between quote freshness and account-equity freshness enters trip observation.",
+      "new_kill_credit": 0,
+      "next_required_oracle": "Need stale p/fresh Ekr actual p_last total-loss/FLATTEN positive, plus stale Ekr negative; do not set generic GV0 estimated solely due quote age.",
+      "origin": {
+        "catalogue": ".cache/kr-design/PLAN.md",
+        "exact_text": "- K12-14 a stale p treated as a GV-0 estimate while E_kr is fresh (no trip at p_last).",
+        "line": 1601,
+        "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+        "task": "KR12"
+      },
+      "original_KR12_named_selector": null,
+      "original_exact_old_new": null
+    }
+  ],
+  "production_symbol_scan": {
+    "calls": [],
+    "definitions": [
+      {
+        "line": 2074,
+        "name": "settlement_basis",
+        "path": "src/trader_domain/risk_inputs.py"
+      },
+      {
+        "line": 326,
+        "name": "to_aggregate_unit",
+        "path": "src/trader_domain/settlement.py"
+      },
+      {
+        "line": 414,
+        "name": "basis_state",
+        "path": "src/trader_domain/settlement.py"
+      },
+      {
+        "line": 457,
+        "name": "entry_code",
+        "path": "src/trader_domain/settlement.py"
+      },
+      {
+        "line": 475,
+        "name": "two_leg_code",
+        "path": "src/trader_domain/settlement.py"
+      }
+    ],
+    "method": "AST only, all304 current src Python modules, direct Name/Attribute calls and definitions; no imports/runtime execution"
+  },
+  "retained_original_authority": "Plan14 exact descriptions only. No verified retained KR12 runner or original executable selectors found in these bounded locations; this is not a global absence proof.",
+  "schema": "kr12-plan-current-source-map-v1",
+  "scope_authority": {
+    "KR12_plan_lines": [
+      1547,
+      1605
+    ],
+    "P4_AMENDMENT_10": ".cache/p4-design/PLAN.md:1851 names KR0/KR1/KR12 and binds H1-H4"
+  },
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_references": {
+    "src/trader_domain/risk_aggregate.py::activate_venue": {
+      "AST_sha256": "b8f52b266caef1b905ea7e44e3125bc3ff8f5946aa885cb17219e4adad3ba64f",
+      "end_line": 716,
+      "line": 700,
+      "path": "src/trader_domain/risk_aggregate.py",
+      "qualified_name": "activate_venue",
+      "source_sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "src/trader_domain/risk_aggregate.py::aggregate_equity": {
+      "AST_sha256": "48ae212b54f5563785d23a76d10f66002132dd6795506e058435d08bc2c4ee1a",
+      "end_line": 349,
+      "line": 332,
+      "path": "src/trader_domain/risk_aggregate.py",
+      "qualified_name": "aggregate_equity",
+      "source_sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "src/trader_domain/risk_aggregate.py::venue_flow": {
+      "AST_sha256": "34f440169bc514ff39813e72815bbfdd9f98afdac00a215f4d43972b68dfc7d9",
+      "end_line": 758,
+      "line": 741,
+      "path": "src/trader_domain/risk_aggregate.py",
+      "qualified_name": "venue_flow",
+      "source_sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "src/trader_domain/risk_aggregate.py::venue_standings": {
+      "AST_sha256": "2a6b7c46566b7a2bc68fa508d210709c88d0dc365112d7a68d258f167b07a434",
+      "end_line": 318,
+      "line": 293,
+      "path": "src/trader_domain/risk_aggregate.py",
+      "qualified_name": "venue_standings",
+      "source_sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "src/trader_domain/risk_book.py::equity_for_sizing": {
+      "AST_sha256": "0a95328d12cb20de3cc2ba5903553e62192987aee55b437f6658d7f0dce6ef9d",
+      "end_line": 504,
+      "line": 492,
+      "path": "src/trader_domain/risk_book.py",
+      "qualified_name": "equity_for_sizing",
+      "source_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    "src/trader_domain/risk_state.py::NavLedger.flow": {
+      "AST_sha256": "313eb9bb1fa065a556a6d74086e07a1fdbb4736e1de3663546cb6b8881a4253e",
+      "end_line": 223,
+      "line": 209,
+      "path": "src/trader_domain/risk_state.py",
+      "qualified_name": "NavLedger.flow",
+      "source_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151"
+    },
+    "src/trader_domain/risk_state.py::evaluate_trips": {
+      "AST_sha256": "da0ceae815402660e565af029b0df48d343bd27f1019bd1454b8b79070a57274",
+      "end_line": 878,
+      "line": 817,
+      "path": "src/trader_domain/risk_state.py",
+      "qualified_name": "evaluate_trips",
+      "source_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151"
+    },
+    "src/trader_domain/settlement.py::basis_state": {
+      "AST_sha256": "d44cd758932d3052a86e30f6bfd8db5f695930ac4ff51132393f6c38a8498d66",
+      "end_line": 454,
+      "line": 414,
+      "path": "src/trader_domain/settlement.py",
+      "qualified_name": "basis_state",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "src/trader_domain/settlement.py::entry_code": {
+      "AST_sha256": "0fd0296aec28d307f464b7a919beb035c631ab2c238229bd806402cb3d076e8b",
+      "end_line": 472,
+      "line": 457,
+      "path": "src/trader_domain/settlement.py",
+      "qualified_name": "entry_code",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "src/trader_domain/settlement.py::fx_factor": {
+      "AST_sha256": "816f802b13ec6798590d4490f0659a47dd7a91bc690ece944de5ce26d7fc8b8f",
+      "end_line": 310,
+      "line": 275,
+      "path": "src/trader_domain/settlement.py",
+      "qualified_name": "fx_factor",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "src/trader_domain/settlement.py::to_aggregate_unit": {
+      "AST_sha256": "7b737b8234b20fc0a2511d53065c9558ab8ab26447eb654aa76484e5b2cb7fcb",
+      "end_line": 349,
+      "line": 326,
+      "path": "src/trader_domain/settlement.py",
+      "qualified_name": "to_aggregate_unit",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "src/trader_domain/settlement.py::two_leg_code": {
+      "AST_sha256": "24f16c586e0b3635ff64561271ad6fd24d666504f477dc5f8664f9951c5c7c1a",
+      "end_line": 489,
+      "line": 475,
+      "path": "src/trader_domain/settlement.py",
+      "qualified_name": "two_leg_code",
+      "source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "tests/unit/risk/test_risk_aggregate.py::test_a_deposit_or_withdrawal_on_one_venue_is_neutral_in_both_ledgers": {
+      "AST_sha256": "fddad855c4f1d4e9a0e8b82548d478bba4b1a28c0061644a24ecbe1dc0f96ee2",
+      "end_line": 908,
+      "line": 898,
+      "path": "tests/unit/risk/test_risk_aggregate.py",
+      "qualified_name": "test_a_deposit_or_withdrawal_on_one_venue_is_neutral_in_both_ledgers",
+      "source_sha256": "c09d92baaee93466cf7e6d1f7914a8ecf46b9c62dd73edfbf0a7640d0b1d5c8b"
+    },
+    "tests/unit/risk/test_risk_aggregate.py::test_a_kraken_usd_pool_fails_closed_until_kr12_converts_it": {
+      "AST_sha256": "6781deb56ad239128888bce6c1b651a01a25837a7b96af939384421046bb6c5f",
+      "end_line": 389,
+      "line": 380,
+      "path": "tests/unit/risk/test_risk_aggregate.py",
+      "qualified_name": "test_a_kraken_usd_pool_fails_closed_until_kr12_converts_it",
+      "source_sha256": "c09d92baaee93466cf7e6d1f7914a8ecf46b9c62dd73edfbf0a7640d0b1d5c8b"
+    },
+    "tests/unit/risk/test_risk_aggregate.py::test_a_risk_reducing_intent_is_never_refused": {
+      "AST_sha256": "96c695feba0c1c940f2d9ee4934bc9e5a45636edaa7acd22c158b54c306cbf96",
+      "end_line": 797,
+      "line": 789,
+      "path": "tests/unit/risk/test_risk_aggregate.py",
+      "qualified_name": "test_a_risk_reducing_intent_is_never_refused",
+      "source_sha256": "c09d92baaee93466cf7e6d1f7914a8ecf46b9c62dd73edfbf0a7640d0b1d5c8b"
+    },
+    "tests/unit/risk/test_risk_aggregate.py::test_golden_nav_activation_keeps_nav_and_drawdown": {
+      "AST_sha256": "fa7b65d56c85dba4a4d9c90e3963222568e5d1216b11d04a6711f625afe021c1",
+      "end_line": 860,
+      "line": 848,
+      "path": "tests/unit/risk/test_risk_aggregate.py",
+      "qualified_name": "test_golden_nav_activation_keeps_nav_and_drawdown",
+      "source_sha256": "c09d92baaee93466cf7e6d1f7914a8ecf46b9c62dd73edfbf0a7640d0b1d5c8b"
+    },
+    "tests/unit/risk/test_risk_aggregate.py::test_the_layer_never_sizes_on_the_aggregate_equity": {
+      "AST_sha256": "0f35aab049bc916dfb726982105ef6b7c8eb5ebf4751fa812c7ba88cb263993c",
+      "end_line": 1156,
+      "line": 1147,
+      "path": "tests/unit/risk/test_risk_aggregate.py",
+      "qualified_name": "test_the_layer_never_sizes_on_the_aggregate_equity",
+      "source_sha256": "c09d92baaee93466cf7e6d1f7914a8ecf46b9c62dd73edfbf0a7640d0b1d5c8b"
+    },
+    "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range": {
+      "AST_sha256": "287735fe8790495146da57b8f94513cd217fc8742ceb0b2cda0d06f26b1cdd80",
+      "end_line": 46,
+      "line": 38,
+      "path": "tests/unit/risk/test_settlement.py",
+      "qualified_name": "test_factors_match_fraction_oracle_across_the_full_basis_range",
+      "source_sha256": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3"
+    },
+    "tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor": {
+      "AST_sha256": "38822db03c83c62a3332ef01e1e86666d80c4dbd416bcb1befa158b7bcc56fd3",
+      "end_line": 114,
+      "line": 104,
+      "path": "tests/unit/risk/test_settlement.py",
+      "qualified_name": "test_flow_and_reference_have_the_equity_factor_not_the_loss_factor",
+      "source_sha256": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3"
+    },
+    "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary": {
+      "AST_sha256": "5d620af7d92f4121f18a9841e391c3b389634b8470f1413f857254048d4e4342",
+      "end_line": 146,
+      "line": 117,
+      "path": "tests/unit/risk/test_settlement.py",
+      "qualified_name": "test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary",
+      "source_sha256": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3"
+    },
+    "tests/unit/risk/test_settlement.py::test_only_the_documented_entry_scopes_are_refused": {
+      "AST_sha256": "d58efda2c50438b698124bffeacff7b628a361a0193a2d48b73a9767b721b7de",
+      "end_line": 165,
+      "line": 159,
+      "path": "tests/unit/risk/test_settlement.py",
+      "qualified_name": "test_only_the_documented_entry_scopes_are_refused",
+      "source_sha256": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3"
+    },
+    "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price": {
+      "AST_sha256": "6b50ff9e4f38c83c2f0d15e333d6ba677bcacd0e74e9f051f4a271617d577728",
+      "end_line": 72,
+      "line": 51,
+      "path": "tests/unit/risk/test_settlement.py",
+      "qualified_name": "test_quote_age_boundaries_and_worse_last_price",
+      "source_sha256": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3"
+    },
+    "tests/unit/risk/test_settlement.py::test_without_usd_every_legacy_amount_is_returned_byte_identically": {
+      "AST_sha256": "f8da847228e871919d8e5739aa3ae81cbc4f71fdd0647635fa04d1bf09c658de",
+      "end_line": 101,
+      "line": 95,
+      "path": "tests/unit/risk/test_settlement.py",
+      "qualified_name": "test_without_usd_every_legacy_amount_is_returned_byte_identically",
+      "source_sha256": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3"
+    }
+  },
+  "status": "FROZEN_SOURCE_FACTS_KR12_IMPLEMENTATION_REQUIRED_NO_EXECUTION"
+}

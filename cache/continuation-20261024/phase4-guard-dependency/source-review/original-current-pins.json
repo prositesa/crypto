@@ -1,0 +1,757 @@
+{
+  "codes": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+  "external_roots": [
+    "collections",
+    "dataclasses",
+    "decimal",
+    "enum",
+    "fractions",
+    "itertools",
+    "json",
+    "math",
+    "types",
+    "typing"
+  ],
+  "frozen": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+  "imports": [
+    {
+      "line": 21,
+      "module": "collections.abc",
+      "names": [
+        "Mapping"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 22,
+      "module": "dataclasses",
+      "names": [
+        "dataclass"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 23,
+      "module": "decimal",
+      "names": [
+        "Decimal"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 24,
+      "module": "enum",
+      "names": [
+        "StrEnum"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 25,
+      "module": "fractions",
+      "names": [
+        "Fraction"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 26,
+      "module": "types",
+      "names": [
+        "MappingProxyType"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 27,
+      "module": "typing",
+      "names": [
+        "Final"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 29,
+      "module": "trader_safebox.guard.money",
+      "names": [
+        "ONE",
+        "ZERO",
+        "GuardInputError",
+        "Side",
+        "UsdFactors",
+        "down",
+        "nonnegative",
+        "positive",
+        "rational",
+        "unit_share",
+        "up",
+        "whole"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 43,
+      "module": "trader_safebox.wire",
+      "names": [
+        "Venue"
+      ],
+      "path": "src/trader_safebox/guard/accounting.py"
+    },
+    {
+      "line": 24,
+      "module": "dataclasses",
+      "names": [
+        "dataclass"
+      ],
+      "path": "src/trader_safebox/guard/cover.py"
+    },
+    {
+      "line": 25,
+      "module": "decimal",
+      "names": [
+        "Decimal"
+      ],
+      "path": "src/trader_safebox/guard/cover.py"
+    },
+    {
+      "line": 26,
+      "module": "enum",
+      "names": [
+        "StrEnum"
+      ],
+      "path": "src/trader_safebox/guard/cover.py"
+    },
+    {
+      "line": 27,
+      "module": "fractions",
+      "names": [
+        "Fraction"
+      ],
+      "path": "src/trader_safebox/guard/cover.py"
+    },
+    {
+      "line": 28,
+      "module": "typing",
+      "names": [
+        "Final"
+      ],
+      "path": "src/trader_safebox/guard/cover.py"
+    },
+    {
+      "line": 30,
+      "module": "trader_safebox.guard.money",
+      "names": [
+        "ZERO",
+        "GuardInputError",
+        "Side",
+        "at_or_tighter",
+        "down",
+        "nonnegative",
+        "on_loss_side",
+        "positive",
+        "rational",
+        "unit_share",
+        "up",
+        "whole"
+      ],
+      "path": "src/trader_safebox/guard/cover.py"
+    },
+    {
+      "line": 21,
+      "module": "collections.abc",
+      "names": [
+        "Mapping"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 22,
+      "module": "dataclasses",
+      "names": [
+        "dataclass",
+        "replace"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 23,
+      "module": "decimal",
+      "names": [
+        "Decimal"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 24,
+      "module": "enum",
+      "names": [
+        "StrEnum"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 25,
+      "module": "types",
+      "names": [
+        "MappingProxyType"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 26,
+      "module": "typing",
+      "names": [
+        "Final"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 28,
+      "module": "trader_safebox.guard.money",
+      "names": [
+        "GuardInputError",
+        "rational",
+        "whole"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 29,
+      "module": "trader_safebox.guard.staleness",
+      "names": [
+        "CorrectedClock"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 30,
+      "module": "trader_safebox.guard.steps",
+      "names": [
+        "StopScope"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 31,
+      "module": "trader_safebox.wire",
+      "names": [
+        "Venue"
+      ],
+      "path": "src/trader_safebox/guard/latches.py"
+    },
+    {
+      "line": 19,
+      "module": "dataclasses",
+      "names": [
+        "dataclass"
+      ],
+      "path": "src/trader_safebox/guard/money.py"
+    },
+    {
+      "line": 20,
+      "module": "decimal",
+      "names": [
+        "ROUND_CEILING",
+        "ROUND_FLOOR",
+        "Context",
+        "Decimal",
+        "DivisionByZero",
+        "InvalidOperation",
+        "Overflow"
+      ],
+      "path": "src/trader_safebox/guard/money.py"
+    },
+    {
+      "line": 29,
+      "module": "enum",
+      "names": [
+        "StrEnum"
+      ],
+      "path": "src/trader_safebox/guard/money.py"
+    },
+    {
+      "line": 30,
+      "module": "fractions",
+      "names": [
+        "Fraction"
+      ],
+      "path": "src/trader_safebox/guard/money.py"
+    },
+    {
+      "line": 31,
+      "module": "typing",
+      "names": [
+        "Final"
+      ],
+      "path": "src/trader_safebox/guard/money.py"
+    },
+    {
+      "line": 18,
+      "module": "dataclasses",
+      "names": [
+        "dataclass"
+      ],
+      "path": "src/trader_safebox/guard/nav.py"
+    },
+    {
+      "line": 19,
+      "module": "decimal",
+      "names": [
+        "Decimal"
+      ],
+      "path": "src/trader_safebox/guard/nav.py"
+    },
+    {
+      "line": 20,
+      "module": "fractions",
+      "names": [
+        "Fraction"
+      ],
+      "path": "src/trader_safebox/guard/nav.py"
+    },
+    {
+      "line": 22,
+      "module": "trader_safebox.guard.accounting",
+      "names": [
+        "PoolBalance",
+        "venue_equity"
+      ],
+      "path": "src/trader_safebox/guard/nav.py"
+    },
+    {
+      "line": 23,
+      "module": "trader_safebox.guard.money",
+      "names": [
+        "ONE",
+        "GuardInputError",
+        "down",
+        "positive",
+        "rational",
+        "up"
+      ],
+      "path": "src/trader_safebox/guard/nav.py"
+    },
+    {
+      "line": 45,
+      "module": "collections.abc",
+      "names": [
+        "Callable",
+        "Mapping"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 46,
+      "module": "dataclasses",
+      "names": [
+        "dataclass",
+        "replace"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 47,
+      "module": "decimal",
+      "names": [
+        "Decimal"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 48,
+      "module": "enum",
+      "names": [
+        "StrEnum"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 49,
+      "module": "fractions",
+      "names": [
+        "Fraction"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 50,
+      "module": "types",
+      "names": [
+        "MappingProxyType"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 51,
+      "module": "typing",
+      "names": [
+        "Final"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 53,
+      "module": "trader_safebox.codes",
+      "names": [
+        "GuardCode",
+        "RefusalKind",
+        "kind_of"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 54,
+      "module": "trader_safebox.guard.accounting",
+      "names": [
+        "HARD_LEVERAGE_MAX",
+        "ArmingDay",
+        "CoinPool",
+        "FastHeld",
+        "GapHeld",
+        "GapPending",
+        "HeldRisk",
+        "InverseLong",
+        "KrakenFlex",
+        "Leg",
+        "PendingRisk",
+        "PoolBalance",
+        "PoolTerms",
+        "TierTable",
+        "adverse_rate_exact",
+        "at_risk",
+        "coin_pool_k",
+        "coin_pool_low",
+        "daily_headroom",
+        "drawdown_headroom",
+        "fast_used",
+        "gap_terms",
+        "guard_leverage_bound",
+        "kraken_equity",
+        "kraken_pool",
+        "kraken_venue_max",
+        "leg_notional",
+        "venue_equity",
+        "w_exact_legs"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 85,
+      "module": "trader_safebox.guard.cover",
+      "names": [
+        "Conditional",
+        "HeldPosition",
+        "cover_kept",
+        "is_cancel_sentinel",
+        "unprotected",
+        "valid_stop",
+        "valid_stops",
+        "whole_cover_price",
+        "x_pos"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 96,
+      "module": "trader_safebox.guard.latches",
+      "names": [
+        "LatchMachine"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 97,
+      "module": "trader_safebox.guard.money",
+      "names": [
+        "ONE",
+        "ZERO",
+        "GuardInputError",
+        "Side",
+        "UsdFactors",
+        "at_or_tighter",
+        "down",
+        "nonnegative",
+        "on_loss_side",
+        "positive",
+        "rational",
+        "up",
+        "usd_factors",
+        "whole"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 113,
+      "module": "trader_safebox.guard.nav",
+      "names": [
+        "NavLedger"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 114,
+      "module": "trader_safebox.guard.staleness",
+      "names": [
+        "MARK_MS",
+        "MARK_QUIET_GRACE_MS",
+        "NS_PER_MS",
+        "QUIET_INTERVAL_MS",
+        "CorrectedClock",
+        "SignedSince",
+        "VenueFreshness",
+        "VenueSnapshot",
+        "freshness_refusal"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 125,
+      "module": "trader_safebox.guard.steps",
+      "names": [
+        "LadderState",
+        "strict_json"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 126,
+      "module": "trader_safebox.wire",
+      "names": [
+        "AuthorityKind",
+        "AuthoritySide",
+        "BandToleranceRule",
+        "CeilingKey",
+        "CeilingView",
+        "Family",
+        "GateEffect",
+        "GateEnvelope",
+        "GateOrigin",
+        "HumanResume",
+        "HumanResumeKind",
+        "Ladder",
+        "LadderScope",
+        "MarginMode",
+        "PermissionState",
+        "RegisteredAuthority",
+        "Venue",
+        "VenueSwitchState"
+      ],
+      "path": "src/trader_safebox/guard/rules.py"
+    },
+    {
+      "line": 20,
+      "module": "collections.abc",
+      "names": [
+        "Mapping"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 21,
+      "module": "dataclasses",
+      "names": [
+        "dataclass"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 22,
+      "module": "decimal",
+      "names": [
+        "Decimal"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 23,
+      "module": "fractions",
+      "names": [
+        "Fraction"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 24,
+      "module": "types",
+      "names": [
+        "MappingProxyType"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 25,
+      "module": "typing",
+      "names": [
+        "Final"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 27,
+      "module": "trader_safebox.codes",
+      "names": [
+        "GuardCode"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 28,
+      "module": "trader_safebox.guard.money",
+      "names": [
+        "GuardInputError",
+        "down",
+        "nonnegative",
+        "up",
+        "whole"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 29,
+      "module": "trader_safebox.wire",
+      "names": [
+        "Venue"
+      ],
+      "path": "src/trader_safebox/guard/staleness.py"
+    },
+    {
+      "line": 25,
+      "module": "collections.abc",
+      "names": [
+        "Mapping"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 26,
+      "module": "dataclasses",
+      "names": [
+        "dataclass",
+        "replace"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 27,
+      "module": "decimal",
+      "names": [
+        "Decimal",
+        "InvalidOperation"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 28,
+      "module": "enum",
+      "names": [
+        "StrEnum"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 29,
+      "module": "fractions",
+      "names": [
+        "Fraction"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 30,
+      "module": "types",
+      "names": [
+        "MappingProxyType"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 31,
+      "module": "typing",
+      "names": [
+        "Final"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 33,
+      "module": "trader_safebox.codes",
+      "names": [
+        "GuardCode"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 34,
+      "module": "trader_safebox.guard.money",
+      "names": [
+        "GuardInputError",
+        "nonnegative",
+        "unit_share",
+        "whole"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 35,
+      "module": "trader_safebox.guard.staleness",
+      "names": [
+        "CorrectedClock"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    },
+    {
+      "line": 36,
+      "module": "trader_safebox.wire",
+      "names": [
+        "Ladder",
+        "LadderScope",
+        "Venue"
+      ],
+      "path": "src/trader_safebox/guard/steps.py"
+    }
+  ],
+  "kraken_data": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+  "manifest": "854db2641976bc9d04902a1fa190adf61403110332b067121325740f1c64aaaa",
+  "manifest_mismatch_at_read": [],
+  "new_nodes": [
+    "test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane",
+    "test_a_conditional_entry_amend_is_increasing",
+    "test_a_conditional_entry_amend_is_refused_by_form",
+    "test_a_noncover_reduce_only_conditional_amend_remains_reducing",
+    "test_a_precise_short_stop_still_allows_an_order_with_room",
+    "test_a_v_never_understates_the_exact_pool_pnl_fall",
+    "test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with",
+    "test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry",
+    "test_coin_pool_low_preserves_a_wire_accepted_precise_stop",
+    "test_coin_pool_reserve_does_not_round_its_low_up_past_the_index",
+    "test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary",
+    "test_kraken_venue_max_refuses_a_missing_applicable_initial_margin",
+    "test_kraken_venue_max_uses_the_applicable_usd_notional_tier",
+    "test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop",
+    "test_the_shipped_kraken_fee_cap_fits_the_independent_guard_ceiling",
+    "test_whole_short_cover_uses_its_actual_accepted_trigger_precision"
+  ],
+  "nine_original_exact": {
+    "src/trader_safebox/guard/__init__.py": "90810351f422a63c55a3c559fbcef3248de386366377124a7eda94b147829658",
+    "src/trader_safebox/guard/accounting.py": "3ce86b6a80650607328d35aeced1e8c798f67a3a063d1981eb349ec1e2a081a5",
+    "src/trader_safebox/guard/cover.py": "9f1b51efd794f2532c6ccb979e9416f9234ecd913542488e0756635e3a7feb1b",
+    "src/trader_safebox/guard/latches.py": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+    "src/trader_safebox/guard/money.py": "6a78aa7a2a915018dd0d37d01f8b63a83cf82305398d89bb28016bf74d8d4408",
+    "src/trader_safebox/guard/nav.py": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+    "src/trader_safebox/guard/rules.py": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+    "src/trader_safebox/guard/staleness.py": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+    "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226"
+  },
+  "ordinary_test": "f5aa39d621efc3c0aa41e5472687c002db7b17e9dc0cd392137472986c1d8792",
+  "original_test_class_AST_count": 121,
+  "preserved_count": 121,
+  "wire": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+  "wire_keyword_constructors": [
+    {
+      "class": "BandToleranceRule",
+      "line": 268,
+      "path": "src/trader_safebox/guard/rules.py",
+      "unknown": []
+    }
+  ]
+}

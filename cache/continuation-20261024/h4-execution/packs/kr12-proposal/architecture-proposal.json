@@ -1,0 +1,76 @@
+{
+  "status": "PROPOSED_TRACKED_SCOPE_AND_NATIVE_COMPOSITION_AWAITING_ROOT_CLAIM_SYNC_RELEASE",
+  "source_head_inspected": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "next_branch_base_supplied_by_root": "7c821ff47",
+  "implementation_credit": 0,
+  "tracked_production_paths": [
+    "src/trader_domain/risk_inputs.py",
+    "src/trader_domain/risk_aggregate.py",
+    "src/trader_domain/risk_book.py",
+    "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_verify.py",
+    "src/trader/risk/inputs.py",
+    "src/trader/risk/settlement.py"
+  ],
+  "tracked_test_paths": [
+    "tests/unit/risk/test_kr12_aggregate.py",
+    "tests/unit/risk/test_kr12_composition.py",
+    "tests/unit/risk/test_engine_gate_properties.py",
+    "tests/unit/risk/test_engine_limit_properties.py",
+    "tests/unit/risk/test_risk_math_properties.py"
+  ],
+  "new_paths": [
+    "src/trader/risk/settlement.py",
+    "tests/unit/risk/test_kr12_aggregate.py",
+    "tests/unit/risk/test_kr12_composition.py"
+  ],
+  "append_only_property_paths": [
+    "tests/unit/risk/test_engine_gate_properties.py",
+    "tests/unit/risk/test_engine_limit_properties.py",
+    "tests/unit/risk/test_risk_math_properties.py"
+  ],
+  "reuse_unchanged": [
+    "src/trader_domain/settlement.py: KR1 to_aggregate_unit/fx_factor/basis_state/entry_code/two_leg_code and SettlementLimits.from_values",
+    "src/trader_domain/risk_state.py: NavLedger.flow/mark and evaluate_trips; reference capital only changes by native flows, never by quote movement",
+    "All current KR1 limits/default keys and existing source/cold public/authority/H1/H2/KR1 protections",
+    "Existing USD-versus-USDT typed SET-1 scanner rather than a new scanner or exception",
+    "Existing R11 engine book lock/root/audit/reservation boundaries; no direct repository/root graft or bypass"
+  ],
+  "minimal_architecture": [
+    {
+      "part": "Exact retained account and FX facts",
+      "paths": ["src/trader_domain/risk_inputs.py", "src/trader/risk/inputs.py"],
+      "design": "Introduce typed optional settlement-pool facts associated with the exact Kraken account: original collateralValue, marginEquity, and all original currency rows(asset,quantity,value,collateral), not a guessed haircut or portfolioValue. Keep explicit quote, last fresh quote/p_last, basis history and original moments; validate types/relationships/freshness at native boundaries. Read existing SettlementLimits from the existing key map. Absent optional fields serialize away so no-Kraken inputs/policy bytes remain identical. A valid basis history can call the existing basis_state kernel; never trust an unbound donated enum as new entry authority. Collector projection remains read-only and uses its native corrected clock/source and current book binding. Reader producer itself remains KR3/KR9/KR15, no network work or synthetic facts here."
+    },
+    {
+      "part": "Component equity and two simultaneous aggregate valuations",
+      "paths": ["src/trader_domain/risk_aggregate.py"],
+      "design": "Implement pool_equity_agg with an explicitly typed pool snapshot (both account equity totals plus currency rows are necessary; rows alone do not determine unrealised residual). Ekr=min(collateralValue,marginEquity); A=sum_USDT(quantity*collateral/value), C_usdt=sum_USDT(collateral); residual=Ekr-C_usdt. A never uses p. Positive residual uses EQUITY, negative residual uses negative of positive LOSS conversion, with conservative exact Fraction rounding. Retain separate approval/headroom worst-case and total-trip p_last/par views. Do not fabricate a fresh timestamp or mark the whole account estimated solely because p is stale. Missing/stale account equity remains genuinely estimated and cannot trip. Exposures/losses convert only from native USD-settled rows, using adverse roles; existing USDT venues are byte-identical."
+    },
+    {
+      "part": "Venue unit boundary and independent entry/portfolio composition",
+      "paths": ["src/trader_domain/risk_book.py", "src/trader_domain/risk_evaluate.py", "src/trader_domain/risk_verify.py"],
+      "design": "Permit native USD account arithmetic only for the exact existing USD-settled Kraken segment/account; do not add USD to a global USDT parity table or allow an unsupported Kraken cost model. Venue sizing/caps remain in venue USD and E_v. Only aggregate metrics/caps apply conversion. Apply basis entry refusal only to risk-increasing USD-settled entries and mixed-leg scope; never to ordinary USDT venues solely due EXTREME, and preserve early reduction bypass. Under stale p, an all-venue headroom block may be justified only by the actual conservative aggregate total threshold. Independently recompute raw component/factor/scope arithmetic in verifier rather than call the evaluator's computed metrics. Existing unsupported native Kraken entry costing remains fail-closed until its separately required model is genuinely implemented."
+    },
+    {
+      "part": "Native dual-ledger flow, trip projection and explicit notice composition",
+      "paths": ["src/trader_domain/risk_aggregate.py", "src/trader/risk/settlement.py"],
+      "design": "A composition function takes explicit before/after account component snapshots and a known flow/activation event, and computes venue collateralValue delta in USD separately from aggregate component-equity delta. Feed those two deltas into the existing two NavLedger.flow paths; do not revalue booked aggregate R or manufacture a flow on a quote-only update. Construct the existing native RiskObservation at p_last/par for total trips/FLATTEN, while retain worst-case approval metrics separately. Use an injected typed notice/send port carrying only literal KR_BASIS_EXTREME/KR_FX_UNKNOWN_BLOCK template names, URGENT, original quote age and fixed per-venue USDT/USD field pairs; deduplicate state-entry notices from retained transitions, not process-global state. Actual external mail transport/templates deployment remains KR15/P17: current code only has Phase4 memory-outbox precedent. Do not claim delivered mail from a domain notice or offline sink. State/flow outputs must cross the existing native audit/publication transaction boundary; a detached returned transition by itself is not durable acceptance."
+    }
+  ],
+  "before_implementation_questions_to_resolve_in_root_review": [
+    "Exact typed pool snapshot shape must carry collateralValue and marginEquity in addition to currency rows; otherwise the specified residual is uncomputable. Preserve the named pool_equity_agg argument contract without dropping necessary totals.",
+    "Current real quote/basis/account producers and mail delivery do not exist in the source inspected. Implement typed native consumption/projection and offline composition truthfully; later producer/delivery tasks cannot be silently called complete.",
+    "No current general venue-flow transaction ingestion exists outside the pure MV14 helpers. The new composition must use an explicit native transaction/publication port or retain that integration boundary as open, rather than pretend calling NavLedger.flow updates the repository. If changes to memory_store.py/engine.py are needed, root must explicitly expand the claim before edits."
+  ],
+  "lean_new_oracles": [
+    "KR12 aggregate goldens: 200USDT haircut activation198.73USD vs199aggregate; depeg T=1.844 invariant for USDT-only collateral; stale190USD worstT<0 versus p_lastT+2 with no FLATTEN;192USD worstT+.24 no block/mail; stalequote/freshEkr actual total-trip positive.",
+    "Fraction conversion/component/flow-neutrality tests including negative residual and context traps; fixed aggregate R across quote movement; zero/bad row/value/amount/type refusal; original USD/USDT unit distinction.",
+    "Actual evaluator plus independent verifier scope controls: USDT entries unchanged under EXTREME; Kraken refused EXTREME/UNKNOWN; reductions pass; stale quote headroom conservative; forged approval/adverse-factor substitution refused.",
+    "Append MVP8/MVP9/MVP10 and Kraken extension of MVP6 to the existing three property files only, retaining all old property ASTs/oracles; no new property profile/default knobs.",
+    "Exact14 original plan mutations mapped only after corresponding real consumer/oracle exists. Reuse accepted KR1 core proofs through exact full-payload/witness mapping; no duplicate campaign merely because helper source is shared."
+  ],
+  "no_execution": true,
+  "no_tracked_edits": true,
+  "no_gate_or_phase_acceptance": true
+}

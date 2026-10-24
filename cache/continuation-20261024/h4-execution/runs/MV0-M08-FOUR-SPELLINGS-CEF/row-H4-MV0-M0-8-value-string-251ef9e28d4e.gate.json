@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+   "kind": "failed",
+   "fingerprint": "b10eead75158b009683985a055ea221433da501278dfe37c11460ffda37453e6",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_domain/scratch_mv0.py:N [VEN-1] unlisted branch in host'] == []",
+    "E",
+    "E         Left contains one more item: 'src/trader_domain/scratch_mv0.py:N [VEN-1] unlisted branch in host'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_domain/scratch_mv0.py:N [VEN-1] unlisted branch in host',",
+    "E         + ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

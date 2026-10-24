@@ -1,0 +1,164 @@
+{
+  "accepted": false,
+  "activity": {
+    "Docker": 0,
+    "acceptance_credit": 0,
+    "mutants": 0,
+    "project_imports": 0,
+    "tests": 0,
+    "tracked_source_docs_Git_mutations": 0
+  },
+  "findings": [
+    {
+      "fact": "Conditional entry AMEND can take no-envelope reducing lane. Classifier-only repair still misroutes to protection loosening.",
+      "id": "AMEND_EFFECT_AND_ROUTE",
+      "priority": 1,
+      "source": "rules._amend_effect/_g4_shape/check"
+    },
+    {
+      "fact": "Always tier0 IM; entry tier2 can have venue_max20 while candidateL30 passes buffer bound37. Missing applicableIM must refuse; flatsetting tier0 remains.",
+      "id": "KRAKEN_APPLICABLE_IM",
+      "priority": 1,
+      "source": "rules._kraken_venue_max"
+    },
+    {
+      "fact": "up34 of accepted35/40digit stop may exceed index and zero a positive K reserve.",
+      "id": "COIN_LOW",
+      "priority": 2,
+      "source": "accounting.coin_pool_low"
+    },
+    {
+      "fact": "down34 declared shortstop understates W across exact risk boundary .005*.64.",
+      "id": "SHORT_W",
+      "priority": 1,
+      "source": "rules._w_position/_w_order"
+    },
+    {
+      "fact": "down34 qty/entry before tier probe can select lower maintenance tier; candidateL20 versus requiredLmax10.",
+      "id": "LEVERAGE_TIER_PRECISION",
+      "priority": 1,
+      "source": "rules._g7_line"
+    },
+    {
+      "fact": "down negativeU reduces A. Consistent one-position truefall .1026+1e-35 exceeds old .1026. No unsafe approval inferred solely from this.",
+      "id": "POOL_U_DIRECTION",
+      "priority": 2,
+      "source": "rules._pool_terms"
+    },
+    {
+      "fact": "Returned down(chosen) can be off-step and leave actual funding+trimcost above budget although fitsTrue was computed at exact larger cut.",
+      "id": "TRIM_RETURN_ACTION",
+      "priority": 1,
+      "source": "accounting.b3_trim"
+    },
+    {
+      "fact": "down selected exact tickprice can return off-tick and below required long buffer.",
+      "id": "B4_RETURN_PRICE",
+      "priority": 2,
+      "source": "cover.b4_stop"
+    },
+    {
+      "fact": "down actual shorttrigger falsely loses wholecover. Conservative false rejection; no unsafe approval alleged for this symptom.",
+      "id": "SHORT_WHOLE_PRICE",
+      "priority": 2,
+      "source": "cover.s_star/whole_cover_price"
+    }
+  ],
+  "frozen_and_config": {
+    "byte_exact": true,
+    "config_control": "Additive ordinary test reads actual shippedTOML as inert data and exactFraction, binds KR1cap10<=realSI2guardF_V*10000=10; no trader import/new frozen node edit.",
+    "frozen_sha256": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+    "original121_test_class_AST_preserved": true
+  },
+  "manifest": {
+    "current_mismatches": [],
+    "old20_rows_4locks_preserved": true,
+    "qualification": "Root is still appending ordinary regressions and refreshes row before native freeze; stale intermediate test row is not accepted.",
+    "real_SI2_Kraken": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511; never stub."
+  },
+  "old_broad_RED": {
+    "cause": "Pre-existing Windows vault providers pywintypes/win32cred/win32crypt unavailable as installed distributions on Linux (IMP3). No additional SI1-specific finding in raw log. Preserve RED; no vault edits/waivers/whole-gate or ARM credit.",
+    "failure": {
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "lines": [
+        "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+        "E",
+        "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+        "E         +     'distribution provides it',",
+        "E         + ]"
+      ]
+    },
+    "outcomes": {
+      "failed": 1,
+      "passed": 1110
+    },
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI1\\candidate\\evidence\\runs\\linux-broad-B-1072c980.log",
+    "sha256": "799e087f5a7743b43b5e3f093f9ccf1ae17bb908f104f9e197ca4fe6328bd921"
+  },
+  "oracle_review": "Independent Fraction W/phi/X/liquidation/subset formulas do not call producer formulas. Existing GP1/3 budgets, GP4/9 pending checks, GP5 multiMMR, GP7 admitted entries/fills/reducing cover, GP8 subset+coin+Kraken, GP10 funding, GP11 resets/GV0/scope are meaningful but small inputs miss these new40digit/conditionalAMEND/applicableIM cases. Saved421 is historical focused evidence only, not current native acceptance.",
+  "other_findings": "No additional concrete bug found in reviewed NAV flow/E-basis, reset-floor/pace/scope, latch fresh-versus-estimated, GV0 no-snapshot R0, side-specific funding or explicit inverse X conservative both-fee golden. Monetary up/down precision34 policy itself remains required.",
+  "pins_sha256": "ef3eba0962caf16f4170f7880ddd83082eb2e8e77e130e1b95ee4a9b160bc974",
+  "proposals": {
+    "amend": {
+      "cases": 11,
+      "path": ".cache/continuation-20261024/phase4-guard-dependency/source-review/amend-proposal/review.json",
+      "sha256": "57a4bf9733a454eadc7ee0e0d522bbe05f20e01cc8ee6eecf3c75f810dfa660b"
+    },
+    "kraken-tier": {
+      "cases": 3,
+      "path": ".cache/continuation-20261024/phase4-guard-dependency/source-review/kraken-tier-proposal/review.json",
+      "sha256": "cfb97b091b2300712818f3d298974ed848fe4bdc16000748e596b1ec27d5f770"
+    },
+    "leverage-precision": {
+      "cases": 2,
+      "path": ".cache/continuation-20261024/phase4-guard-dependency/source-review/leverage-precision-proposal/review.json",
+      "sha256": "c39516105364f1efb684c8ee1482887746a899c230ce97b2e2be85778b8f6860"
+    },
+    "pool-pnl-precision": {
+      "cases": 2,
+      "path": ".cache/continuation-20261024/phase4-guard-dependency/source-review/pool-pnl-precision-proposal/review.json",
+      "sha256": "a27a21eb9428a9b7bc1c3bdf5ccedb153542426e0830ad459a369e27113c494a"
+    },
+    "precision": {
+      "cases": 8,
+      "path": ".cache/continuation-20261024/phase4-guard-dependency/source-review/precision-proposal/review.json",
+      "sha256": "37b71ac3a07314a84a9e240f910a0f1032e96d36a3b3f64e5647b538f29e9511"
+    },
+    "protection-price-precision": {
+      "cases": 4,
+      "path": ".cache/continuation-20261024/phase4-guard-dependency/source-review/protection-price-precision-proposal/review.json",
+      "sha256": "8498bf18574e990572d448e0df7e9b49785a8c37891f89764290107a8f36f603"
+    },
+    "trim-precision": {
+      "cases": 2,
+      "path": ".cache/continuation-20261024/phase4-guard-dependency/source-review/trim-precision-proposal/review.json",
+      "sha256": "4aadf162ced461239a03e9dd2e759ad139b26efd8951a0e8e67908de3f156158"
+    }
+  },
+  "purity": "Stdlib plus own guard/wire/codes closure; no direct time, filesystem, network, subprocess or eval call found in nine modules.",
+  "remaining": [
+    "Root ONE original-source32-case native RED then independently reviewed combinedminimalrepair and affected GREEN; no old campaign replay.",
+    "Named FakeGuard/invariants AMD8 dependency is separately being prepared by kr4; no implicit mapping from properties alone.",
+    "Public3 real production facts/actual no-key commands and measured request weight remain open.",
+    "SI2 schemas/normalization, SI5 hash store/IO/rates/clock and human approvals, SI6 own views/freshness/backstops, SI7 storage remain explicit later tasks, not completed by this pure adoption. FV readiness/product-switch/broader-product seams explicitly later.",
+    "Original two independent SI1 reviewers stopped NO RESULT; author-only historical72/72 Windows exits are not current strict H4/native acceptance."
+  ],
+  "review_scope": "All9 modules: money/FX; accounting W/funding/tier/leverage/equity/A/K/headrooms/fast/gap/B3; cover/effect/X/B4; NAV/flows; corrected freshness/GV0; ladder reset floor/pace/deferred/scopes; latches; rules classification/current-cited snapshots/entry/settings/band/weight checks. Frozen Fraction oracles and direct fixtures reviewed. Bounded source review is not proof of all possible inputs.",
+  "reviewer": "mv14c_review",
+  "schema": "si1-independent-source-abi-oracle-review-v1",
+  "source_basis": "All nine original SI1 modules byte-exact at read. All direct package imports resolve by AST in current ABI and inspected wire constructor keyword fields exist. No runtime/import claim.",
+  "status": "BOUNDED_SOURCE_REVIEW_COMPLETE_REPAIRS_REQUIRED_NATIVE_PENDING",
+  "utc": "2026-10-24T10:56:10.619154+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration"
+}

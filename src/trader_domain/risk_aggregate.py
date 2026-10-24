@@ -66,10 +66,11 @@ no configuration value: the values come from the composition root through
 """
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, DivisionByZero, Inexact, InvalidOperation
 from enum import StrEnum
 from fractions import Fraction
+from math import floor
 from types import MappingProxyType
 from typing import Final
 
@@ -81,7 +82,7 @@ from trader_domain.risk_book import (
     instrument_coin,
 )
 from trader_domain.risk_codes import RiskCode, catalogue_order
-from trader_domain.risk_inputs import AccountState, RiskInputs, VenueStateName
+from trader_domain.risk_inputs import AccountState, RiskInputs, SettlementPool, VenueStateName
 from trader_domain.risk_intent import IntentEffect, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     AGGREGATE_KEYS,
@@ -91,6 +92,17 @@ from trader_domain.risk_limits import (
     venue_switch_key,
 )
 from trader_domain.risk_state import NavLedger, StateError
+from trader_domain.risk_money import MONEY_QUANTUM
+from trader_domain.settlement import (
+    BasisReading,
+    FxRole,
+    SettlementAsset,
+    SettlementLimits,
+    basis_state,
+    fx_factor,
+    quote_is_fresh,
+    to_aggregate_unit,
+)
 from trader_domain.venues import InstrumentKey, VenueId, coin_key
 
 __all__ = [
@@ -164,6 +176,84 @@ def _total(values: Iterable[Decimal]) -> Decimal:
 
 def _in_venue_order(venues: Iterable[VenueId]) -> tuple[VenueId, ...]:
     return tuple(sorted(set(venues), key=_VENUE_ORDER.__getitem__))
+
+
+def _money_down(value: Fraction) -> Decimal:
+    return _EXACT.multiply(Decimal(floor(value / Fraction(MONEY_QUANTUM))), MONEY_QUANTUM)
+
+
+def settlement_reading(inputs: RiskInputs, limits: SettlementLimits) -> BasisReading:
+    """Recompute the retained KR1 basis at this explicit corrected decision moment."""
+    history = inputs.settlement_history
+    if history is None or history.as_of_utc_ns > inputs.now_utc_ns:
+        raise AggregateError("settlement history is unknown or from the future")
+    reading = basis_state(
+        inputs.settlement, inputs.now_utc_ns // 1_000_000, limits, history.held, history.since_ms
+    )
+    if inputs.settlement_basis is not reading.state:
+        raise AggregateError("the recorded basis differs from its original quote/history")
+    return reading
+
+
+def settlement_last_price(inputs: RiskInputs, limits: SettlementLimits) -> Decimal | None:
+    """A fresh current quote, else the explicitly retained last fresh one; never retimestamp."""
+    if quote_is_fresh(inputs.settlement, inputs.now_utc_ns // 1_000_000, limits):
+        if inputs.settlement is not None:
+            return inputs.settlement.usdt_usd
+    history = inputs.settlement_history
+    return None if history is None or history.last_fresh is None else history.last_fresh.usdt_usd
+
+
+def pool_equity_agg(
+    rows: SettlementPool,
+    quote: "SettlementQuote | None",
+    p_last: Decimal | None,
+    now_ms: int,
+    limits: SettlementLimits,
+) -> Decimal:
+    """KR12 component equity: USDT haircut quantity plus the adverse USD residual.
+
+    ``rows`` keeps the original account totals AND currency rows: rows alone cannot give
+    marginEquity/open losses. A negative residual is a positive LOSS converted and negated,
+    so adverse rounding never improves equity. The live haircut is never a code constant.
+    """
+    rows = SettlementPool.model_validate(rows.model_dump())
+    usdt = Fraction(0)
+    collateral = Fraction(0)
+    for row in rows.currencies:
+        if row.asset is SettlementAsset.USDT:
+            collateral += Fraction(row.collateral)
+            if row.quantity:
+                usdt += Fraction(row.quantity) * Fraction(row.collateral) / Fraction(row.value)
+    residual = _EXACT.subtract(min(rows.collateral_value, rows.margin_equity), _money_down(collateral))
+    role = FxRole.EQUITY if residual >= 0 else FxRole.LOSS
+    converted = to_aggregate_unit(
+        residual.copy_abs(), SettlementAsset.USD, role, quote, p_last, now_ms, limits
+    )
+    signed = Fraction(converted) if residual >= 0 else -Fraction(converted)
+    return _money_down(usdt + signed)
+
+
+def aggregate_exposures(
+    rows: Iterable[Exposure], inputs: RiskInputs, limits: SettlementLimits | None
+) -> tuple[Exposure, ...]:
+    """Convert native USD-settled exposure/loss terms only; preserve all other row identities."""
+    converted = []
+    for row in rows:
+        if row.venue is not VenueId.KRAKEN:
+            converted.append(row)
+            continue
+        if limits is None:
+            raise AggregateError("USD aggregate exposure needs settlement limits")
+        factor = fx_factor(
+            SettlementAsset.USD, FxRole.LOSS, inputs.settlement,
+            settlement_last_price(inputs, limits), inputs.now_utc_ns // 1_000_000, limits
+        )
+        converted.append(replace(row, **{
+            name: _money_down(Fraction(getattr(row, name)) * factor)
+            for name in ("notional", "delta", "risk", "margin", "gap")
+        }))
+    return tuple(converted)
 
 
 # ---------------------------------------------------------------------------------------------

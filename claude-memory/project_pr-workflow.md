@@ -493,3 +493,48 @@ PR9source 97e636807182ccfc19058232b848c98509e4faf6; canonical 4bcd19ced51945ddae
   finalsourcegate thenverifiedagentmerge. No fullKR6 scope creep. Preserve KimiPR13. Phase4OPEN.
 
 PR9 3bc1572ba05ef020090270cdf0a56e8a3e15bf76; canonical 5c69d81018e128871e731c6ab8c0cebbe922b7b0.
+
+## Direct successor: Phase5+6 while Phase4 gates (Codex01a16a93)
+
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: SUCCESSOR to Kimi kimi-p6 by direct user request.
+  User now explicitly wants Phase5 AND Phase6 programming/verification complete alongside
+  Phase4 closure. Current provider subscriptions/account activation deferred until systemend;
+  do independent code now, preserve failclosed/missingcapture truth; no sign-in/account changes,
+  fabricatedrealquota/canary, paidspend or LIVE authority. Same canonical/sharedClaude memory.
+  Continue SAME PR13 kimi/p6-chatgpt-provider /.claude/worktrees/kimi-p6-chatgpt HEAD9fb874d37.
+  Preserve original SIX dirty Grok files before edit: successor-preimages ZIP+patch+pins, with
+  existing sync-WIP six blobs exact. No new branch/worktree/memory. Kimi source mtimes15:19-15:23
+  unchanged acrossreads; latest publicsession failed16:40, no projectworker found (GUI exists,
+  not inferred editing). Previous2327LinuxPASS precedesGrokwip, retained forCodex notGrokcredit.
+  CLAIM disjoint P6 paths: mv14c_review brain_cli.py/test_cli_parsers_grok.py/test_cli_parsers.py.
+  ROOT brain_specs.py/keys.py/test_specs.py/test_specs_grok.py +config test_defaults.py/
+  test_loader_fail_closed.py; exactGrokcase updates only, otherdisabledproviders remainheld.
+  handoff_audit new trader_harness/providers/grok/__init__.py+prep.py, test_prep_grok.py,
+  architecture/rules/scope_brain.py. ROOT corpus tests/fixtures/brain/grok/**+brainREADME,
+  cli_fixtures.py/test_fixture_conformance.py. Complete prep/capturedrequiredfixtures before
+  accepting Grok own-never_true removal. Label captured vsderivedARGV precisely; no newcall.
+  No source edits untilclaimcommit+sync success. ExistingCodex bytes/tests preserved where
+  untouched, no full2327rerun without changedconsumerreason. Focus new/affected only, then one
+  coherent finalsourcegate; existing no-per-slice-review-waits policy remains, finalbatch required.
+  kr4_review READONLY Phase5 existingplans/preservedE0draft audit now, successorclaim beforecode.
+  Phase4 immutable97e sequentialpair75901 +actual37property94629 continue independently;
+  PR9docs3bc1572ba/other1277entries exact97e. All three phases remain OPEN until actual acceptance.
+
+
+### 2026-10-24: complete phases 4, 5 and 6; continue Kimi's existing work
+
+The user explicitly asks Codex to continue Kimi's unfinished Phase 6 while Phase 4 gates run,
+and to finish the programming and required verification of Phases 5 and 6 alongside closing
+Phase 4. Resume the existing branch/worktree/PR and preserve its uncommitted draft; this is a
+direct successor instruction, not a fresh provider-specific lane or permission to repeat work.
+
+The user knows that ChatGPT and other providers currently use different/unsubscribed accounts;
+he will subscribe the configured dedicated accounts near the end of the system. Current paid
+account connectivity is deferred operational setup, not a prerequisite for independent coding
+or a request to repair/sign in/switch/subscribe accounts now. Preserve honest missing-capture,
+NOT_SIGNED_IN and unknown-quota behavior; never invent captures, successful calls or quota
+causes. Default enable, capability, credentials, output and trading gates remain fail-closed.
+Required source reviews, native gates and programming acceptance still apply; deferred account
+activation is stated separately and does not grant LIVE trading or paid-service expenditure.
+
+Heads {"kimi/p6-chatgpt-provider": "4ffa940be88abe3d653ff120e866dedfa7139cce", "claude/project-status-remaining-dd262f": "4e7a6827f7f643ea738791e2944f6984d3b52b72"}.

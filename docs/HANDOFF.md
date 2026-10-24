@@ -69,6 +69,18 @@ commit. History stays in git; this file says only what is true now.
   this single current Now, the summary and its row in the same commit with evidence/owner/NEXT.
   Original CRYPTO owns cache/sync and existing Claude memory; no provider-specific memory.
   Accounts/subscriptions are deferred until the end. Refused7697 cache deletions stay preserved.
+- **Additional exact source claims, source AFTER successful sync:** supported-seam proposal
+  5eff685c adds3 paths vault_crypto.py/linter.py/test_import_contracts.py to ROOT metadata
+  ownership (author KR4). Retain old native AR-B-01-VAULT Windows contract/fixture EXACT;
+  add separate AR-B-01-VAULT-PRIMITIVES with the same13 core scopes/exact2 dot-prefixes,
+  supported AST Contract API, fail-closed setup and independent ciphers/KDF controls.
+  No broad root cryptography ban, import ignores, raw-scope changes or plugin-origin fallback.
+  ROOT also claims exact8 L6 integration/docs paths listed in supported-fence-and-
+  integration-claims/receipt.json: file-backed existing contract/private-half/RSA/no-leak,
+  every locked state with zero signed requests, static file/AEAD guards and2 docstrings.
+  Old assertions and Windows backend controls remain until legitimate L7 removal.
+  New CORE file fixtures use native gate tmp_path under existing /scratch/basetemp;
+  uid1000/mode0700 checks stay, no chmod of ancestors or weakened production permissions.
 - **NEXT:** documentation PR17 is merged and received on the active branches. Update the same
   shared memory, review/apply the sealed Linux vault components, and continue real CLI integration
   with focused meaningful Linux/ARM checks; no full-migration claim before acceptance.
@@ -77,6 +89,8 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Linux supported primitive import fence | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | CLAIMED additional3 tests/architecture/rules/vault_crypto.py (new), rules/linter.py, test_import_contracts.py; proposal5eff685c. Retain originalWindows contract/fixture; separate exact2-prefix AST contract, fixed13scopes, origin controls and independent negatives. Source AFTER successfulsync; native0. |
+| Linux L6 integration and portable API docs | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED exact8 test_vault_contract/test_static_rules/test_no_secret_leak/ctl-test_real_wiring/test_private_half/test_keypairs_rsa plus keypairs.py/secret.py docstrings; full paths/preimages in supported-fence-and-integration-claims receipt. Preserve old assertions; add FileVault/native private-half/locked signing refusal/secret-canary checks. Source AFTER successfulsync; no Windows removal/fullL7 claim. |
 | Linux CLI native vault integration | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | ACTIVE exact15/proposalce3f2117, released sync35244 EXIT0. MV writes cache-only real Linux factory+7verbs+old controls; public market/risk Vault-cold. Shared native Masker/FIFO keys/noWindows fallback. Actualguard11PASS; claimed console must remove existing mypy78/79 failures. FullCLI/L6/backend/deployment acceptance OPEN. |
 | Linux process memory guard | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | BOUNDED NATIVE CLOSED: exact2 d0fb9498/de8aa832, source11a79ddf/peerf20e665d. Actual11 LinuxPASS on0ea3876f/all1281pins unchanged/raw067709bf/Python3.14.8. Ruff/format GREEN; actualWT mypy overallRED only oldconsole78/79/raw55356479, ownedMV. Guard before actual key custody; no fullCLI/L6 acceptance. |
 | Linux L6 functional scope and import contracts | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | BLOCKED CACHE5 b2f21df8, independently found unsupported external-submodule forbidden options and overlapping AR-SB03 fixture; no tracked source/native applied. Exact5 claims released by sync31337 EXIT0; new supported AST seam/additional path claims pending KR4 proposal. Preserve original candidate, oldWindows controls and generic scanner. |

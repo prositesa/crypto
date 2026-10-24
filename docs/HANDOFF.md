@@ -12,6 +12,13 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-24; owners remain on the work board)
 
+- **Linux vault authority correction:** Q-SI3-1/readme800-808 and existingSI3decisions179-199
+  explicitly authorize the program's Linux vault/KeyManager untilSI9 plus the separateSB
+  vault, sharedformatKAT/no crossimports. ROOT's initial broad duplication ban was corrected
+  before any implementation; no new user approval needed. Candidate filevault is currently
+  authenticatedREAD-ONLY; atomic-writer mechanics evidence is not a complete production
+  writer. KR4 recovers exact unfinished source/reviews/evidence before source claims.
+
 - **USER PRIORITY: Linux-only runtime reconciliation (2026-10-25).** All product runtime
   belongs on routerLinux, Windowsdev/test/sync/browser only; RULES-PRECEDENCE45-49 already
   adopts this. Actual src audit a4761f4a confirms reachable WindowsVault imports/construction
@@ -23,7 +30,7 @@ commit. History stays in git; this file says only what is true now.
   C:/Users/NSDAA/.codex/worktrees/linux-runtime-reconciliation/CRYPTO; originalCRYPTO alone
   owns coordination/cache/existingmemory. MV owns ONLY master-prompt.md+ARCHITECTURE.md after
   successful claim sync. KR4 recovers authoritative existingSI3Linuxvault/pending evidence;
-  no new crypto implementation. handoff_audit prepares secondarydoc/CLI seam proposals only.
+  honor Q-SI3-1/A3: program-sideLinuxvault+KeyManager untilSI9, separateSBvault with sharedKAT/no crossimports. handoff_audit prepares secondarydoc/CLI proposals only.
   ROOT owns Git/shareddocs/metadata and will claim actual source paths before editing.
   ExistingP5/P6source/proofs/frozenUserEvent/scope proposals and E0diagnostic proposaleb93
   remain preserved; no repeated gates or source work. NEXT syncclaim, correct operative
@@ -82,7 +89,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | OPEN actualCLI WindowsVault/Win32 defect and7current ARCH clusters/originalmasterOS. CLAIMED MV ONLY docs/spec/master-prompt.md+docs/ARCHITECTURE.md after successful sync; ROOTGit/docs/metadata; KR4existingSI3recovery read-only; handoffsecondarydoc/CLI proposals read-only. No credential access/duplicatevault/placeholder completion; exactsource claims follow recovery. |
+| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | OPEN actualCLI WindowsVault/Win32 defect and7current ARCH clusters/originalmasterOS. CLAIMED MV ONLY docs/spec/master-prompt.md+docs/ARCHITECTURE.md after successful sync; ROOTGit/docs/metadata; KR4existingSI3recovery read-only; handoffsecondarydoc/CLI proposals read-only. No credential access or placeholder completion; honor authorizedA3temporarydual-vault/sharedKAT; exactsource claims follow recovery. |
 | KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only5c918ba6 actual6LinuxPASS/1291pins unchanged/rawda5b9e7a; original whole-gate6failures NOT REPRODUCED. Failure-only context did not fire; cause/product fix/fullgateGREEN NOT proved. OriginalRED/raw02377b77 retained. ROOT causal-diagnosis next; no extra replay. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | ACTIVE mv14c_review ONLY2claimed paths afterda812/successsync68147 EXIT0; proposal133fcb39. Eight strict frozen scoped projections, honest native nullable timestamps/receiverstamp. Source/static/freeze NEXT; no normalizer/runtime authority. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |

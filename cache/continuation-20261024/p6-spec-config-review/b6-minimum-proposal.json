@@ -1,0 +1,84 @@
+{
+  "status": "READ_ONLY_SCOPE_PROPOSAL_NOT_IMPLEMENTED_NOT_CLAIMED",
+  "authority": [
+    {"path": ".cache/brain-design/PLAN.md", "lines": "855-945", "meaning": "original B6 pipeline, fake-CLI security controls and no-retry/no-account-choice"},
+    {"path": ".cache/brain-design/PLAN.md", "lines": "1563-1566", "meaning": "AMENDMENT6 overrides direct runner execution and moves limits/custody to attestd and IMAGE root helper"},
+    {"path": ".cache/si-design/PLAN.md", "lines": "784-798,1982-2005", "meaning": "SI6A privileged launch, exact byte hashes, pinned profile, root-helper FDs/RSS/kill, attestation before answer"}
+  ],
+  "verified_present": {
+    "src/trader_domain/brain_wire.py": "BrainCallRequest/BrainCallResult/CallCancel, frame encode/decode; LOCKDOWN result requires lockdown_ok false exactly",
+    "src/trader_domain/brain_specs.py": "ProviderSpec, render_argv, render_env, binary_path, model_accepted; pinned constants only, current specs4, tree digestsNone fail closed",
+    "src/trader_domain/brain_cli.py": "parse_stdout, StreamParse including actual tool_uses, lockdown_fault, live_stop_reason for sign-in strings, classify with6RunnerStop members",
+    "src/trader_domain/brain_outputs.py": "parse_output performs schema and grounding validation; do not duplicate it in a process watcher",
+    "src/trader_domain/clock.py": "Clock now_utc_ns/now_utc/monotonic_ns, ManualClock; use injected Clock rather than reading host time",
+    "src/trader_harness/providers/chatgpt/prep.py": "existing local lstat-only prep",
+    "src/trader_harness/providers/grok/prep.py": "new frozen4slice; lstat-only plus explicitGROK_MEMORY0; do not edit before checkpoint",
+    "tests/unit/brain/cli_fixtures.py": "pureB5 call/status/version/watch/model evaluation, not a process runner; watch only calls live_stop_reason",
+    "tests/unit/brain/test_fixture_conformance.py": "wire result currently derives lockdown_ok from parse; cannot represent an external genuine watcher-only breach yet"
+  },
+  "verified_missing_in_inspected_source": [
+    "supervisor has only __init__.py; no runner/link/env/spawn/watch/accounts/slots/probes/signin/sweep implementations",
+    "Claude/Gemini provider packages have only __init__.py; B6 pre-call assertions/agy settings merge absent",
+    "noCallSpawner oractualcreate_subprocess_exec call in inspectedsrc/deploy/router",
+    "no src/trader_safebox/attestd server/spawn_profile/data/deciders.toml",
+    "no current native process_guard helper under inspectedtrader/sys, no deploy/router/supervisor.py in this branch",
+    "no retainedB6 implementation found in named .cache/brain-impl and b7-call-attempt snapshot paths; marketcheck runner tests are unrelated"
+  ],
+  "smallest_claimable_programming_slice_now": {
+    "name": "B6 typed call coordination and bounded live-observation core, with privileged execution represented as an explicit port",
+    "proposed_paths": [
+      "src/trader_harness/supervisor/__init__.py",
+      "src/trader_harness/supervisor/runner.py",
+      "src/trader_harness/supervisor/env.py",
+      "tests/unit/brain/test_runner.py",
+      "tests/unit/brain/test_env.py",
+      "tests/architecture/rules/scope_brain.py"
+    ],
+    "minimal_behavior": [
+      "BrainRunner receives a nativeBrainCallRequest, fixed provider/account scope and injectedClock; it never chooses an account or retries",
+      "build_env delegates to existingrender_env and checks the complete explicit result; no os.environ or inherited input",
+      "pre-send secret/prompt/model/deadline admission before any externalcall; existing exactschemas reused",
+      "a typed execution transport owns execution and emits observed stream/status evidence, cancellation and terminal bytes; missing transport/pins/handshake refuses, no fallback spawn",
+      "boundedstdout/stderr draining, sticky observed violation and deterministic terminal result assembly can be tested against nativefake channels; resource termination calls the transport's authoritative stop operation",
+      "actual parsedlockdown or trusted observed stop evidence must determine both classification and wirelockdown flag; no fixture-onlystop or unconditionalfalse/true injection"
+    ],
+    "explicit_limit": "This is a genuine testable component, not an operationalattestd/IMAGE adapter and not fullB6/S09 acceptance. It must notclaim that injectedfake ports provide actual privileged custody, realGrok tool-event visibility or SI6A attestation.",
+    "scope": "supervisor package row only for this component; no new process/networkgrant while it performs no directprocess/socket I/O. Do not revive the obsolete direct-spawn B6 design. Root must choose/claim the exact live-watch module location consistent with privileged owner before adding real pipe/process behavior."
+  },
+  "minimum_real_execution_integration_after_component": {
+    "brain_side_paths": ["src/trader_harness/supervisor/link.py", "src/trader_harness/supervisor/__main__.py"],
+    "privileged_paths_explicitly_named_by_SI6A": [
+      "src/trader_safebox/attestd/__init__.py",
+      "src/trader_safebox/attestd/server.py",
+      "src/trader_safebox/attestd/spawn_profile.py",
+      "src/trader_safebox/attestd/data/deciders.toml"
+    ],
+    "image_part": "B10/SI6A rootspawn helper and supervisedservice/UID table; exact implementationfile must be rootclaimed because originaldeploy/router/supervisor.py is absent here. Do not addbot runner spawn.py as an authority bypass.",
+    "unimplemented_protocol_binding": "call.run schema/response and fixed peerprovider mapping are not the existingbrain.sock closedverbset; define the actualattestd protocol fromSI4.7 rather than silently passingcall.run throughbrain_wire or equatingepisode/cycle IDs by guess.",
+    "guards": [
+      "brn1131-1139 -> attestd1120 peer binding; ai1101-1109 CLI processes only; no bot code asai",
+      "tree/profile/argv immutable, charter-first exactbytehashes, attest-before-answer, no fabricated attestation",
+      "3hostwide/1provider,1536MiB processgroup, authoritativeoutputcaps/outerdeadline/TERMthenKILL5s",
+      "after rendering charter+system+user UTF8prompt forargv providers refuse >=126976bytes; genericMAX_ARG_BYTES131071 does not implementPC2-14",
+      "no credential opens/envinheritance, no rawstdout/stderr logging; result stores only allowedhashes and classified codes"
+    ],
+    "gate_controls_required": [
+      "fakeCLI actualpipe event -> irreversiblekill ofgroup and grandchild, no laterOK even ifvalidfinal follows",
+      "stdout/stderr concurrentflood undercaps, RSS/timeout/cancel exactreasons andcleanup",
+      "actualallowedenv/FD0-2/newemptycwd/audithookcredentialneveropen and no retry",
+      "wrongpeer/profile/tree/request/account scope refusesbeforelaunch",
+      "SIG_IGN fake killedafter5s andallrunpaths/slots released; explicitportfailures never acceptedasanswers",
+      "attestedanswerbytehash/frame and LOCKDOWN result invariants independent of finalenvelope success"
+    ]
+  },
+  "grok_S09_nonnegotiable_boundary": {
+    "current_gap": "capturedjson envelope exposes no tool-eventfield; RunnerStop has noLOCKDOWN and conformancewatch is sign-intext only",
+    "do_not": ["appendLOCKDOWN enum only", "inventGrok toolJSON fields", "claimargvdenylist provesobservedtool absence", "turnS09 intoN/A orsuccessfulfinal", "accept helper-injectedflag as nativeGrok eventproof"],
+    "can_reuse_now": "actualClaude/Codex capturedtool events test a real watcher policy; GrokS09 remains explicituntil a documented/retained authentic eventchannel or authoritativeprocess evidence is mapped and exercised",
+    "accounts_or_captures_requested": false
+  },
+  "fullB6_still_separate": ["sign-inPTY and sanitisedrelay", "ownedaccountdirs/probes/sweep", "BrainLinkClient actualhandshake", "privilegedspawn+slotpool integration", "fakeCLI S01-S26security suite/mutations/gates", "routerdeployment/humanactivation"],
+  "source_or_tests_edited": false,
+  "runtime_or_imports_executed": 0,
+  "phase6_acceptance": false
+}

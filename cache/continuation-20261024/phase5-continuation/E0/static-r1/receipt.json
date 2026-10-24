@@ -1,0 +1,95 @@
+{
+  "status": "RED_STATIC_REPAIR_REQUIRED",
+  "before": {
+    "tests/architecture/rules/exec_static.py": "57438dc0630116dd3e1657ebe5bf6ed8ded008ae46975af84764b79c3cc851b7",
+    "tests/architecture/test_exec_static.py": "d4bb214af6914275d3eb1160ac1bd5bc6950ce21cffe17b0429549e7fa6224b4",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_tripwires.py": "59157c63f3d6d51ca6ad9e955c7f6ff65b5709dec2dfc88150c2b4c88d66afa2",
+    "tests/architecture/rules/contracts.py": "d0d95ecc7dbd2747ab7bc65ca4f2b3403e058afe17363ac1ad971246618e14e9",
+    "tests/architecture/test_import_contracts.py": "53acb5dbeed7c394f7e665bdd3c66db0efa2236463b4f2feec089b136716a5e2",
+    "tests/security/test_write_path_confinement.py": "f9fecf5cc271daffc8f6c719865ec6e7206a83f45f4b1d815acb7f4bf21e64dd",
+    "tests/security/test_no_withdraw_path.py": "8a29e6fd34ac279639d5d9bfb26c28591ec9554b3f53a3c0a3966d1aa9e34b7a",
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842"
+  },
+  "after": {
+    "tests/architecture/rules/exec_static.py": "57438dc0630116dd3e1657ebe5bf6ed8ded008ae46975af84764b79c3cc851b7",
+    "tests/architecture/test_exec_static.py": "d4bb214af6914275d3eb1160ac1bd5bc6950ce21cffe17b0429549e7fa6224b4",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_tripwires.py": "59157c63f3d6d51ca6ad9e955c7f6ff65b5709dec2dfc88150c2b4c88d66afa2",
+    "tests/architecture/rules/contracts.py": "d0d95ecc7dbd2747ab7bc65ca4f2b3403e058afe17363ac1ad971246618e14e9",
+    "tests/architecture/test_import_contracts.py": "53acb5dbeed7c394f7e665bdd3c66db0efa2236463b4f2feec089b136716a5e2",
+    "tests/security/test_write_path_confinement.py": "f9fecf5cc271daffc8f6c719865ec6e7206a83f45f4b1d815acb7f4bf21e64dd",
+    "tests/security/test_no_withdraw_path.py": "8a29e6fd34ac279639d5d9bfb26c28591ec9554b3f53a3c0a3966d1aa9e34b7a",
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842"
+  },
+  "source_unchanged": true,
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/security/test_write_path_confinement.py",
+        "tests/security/test_no_withdraw_path.py"
+      ],
+      "exit": 1,
+      "duration_ms": 324,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r1\\ruff.log",
+      "sha256": "67fe6e58a27992199cb8170e93b684c0e0af75f2523009af6aec7191048b171e"
+    },
+    {
+      "label": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/security/test_write_path_confinement.py",
+        "tests/security/test_no_withdraw_path.py"
+      ],
+      "exit": 1,
+      "duration_ms": 220,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r1\\format.log",
+      "sha256": "59b8530a248ea081a7234143631556e43b47015b639a339761d611a941d0918f"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r1\\mypy-cache",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/security/test_write_path_confinement.py",
+        "tests/security/test_no_withdraw_path.py"
+      ],
+      "exit": 1,
+      "duration_ms": 6222,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-r1\\mypy.log",
+      "sha256": "739a3b106b8537dfe83b78f8583684b1f2dddcdd75a9a7d7f8ed85446aeae43e"
+    }
+  ],
+  "no_pytest_or_native_or_git": true
+}

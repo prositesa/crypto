@@ -1,0 +1,727 @@
+unformatted: File would be reformatted
+   --> tests\architecture\rules\contracts.py:128:14
+    |
+127 | P5_TRADE_FACE_SOURCES = frozenset(f"{name}.**" for name in CORE_PACKAGES - {"trader.sys"}) | {
+    -     "trader", "trader.sys", "trader.sys.preflight.**", "trader.sys.marketcheck.**",
+128 +     "trader",
+129 +     "trader.sys",
+130 +     "trader.sys.preflight.**",
+131 +     "trader.sys.marketcheck.**",
+132 |     "trader.sys.control.**",
+133 | }
+134 | P5_FUTURE_MODULES = P5_TRADE_FACE_MODULES | {
+    -     "trader.execution.dispatch", "trader.execution.emergency", "trader.execution.ejournal",
+    -     "trader.execution.volatile", "trader.execution.guard", "trader.execution.oms",
+    -     "trader.sys.control.emergency_mode", "trader.admin.api",
+135 +     "trader.execution.dispatch",
+136 +     "trader.execution.emergency",
+137 +     "trader.execution.ejournal",
+138 +     "trader.execution.volatile",
+139 +     "trader.execution.guard",
+140 +     "trader.execution.oms",
+141 +     "trader.sys.control.emergency_mode",
+142 +     "trader.admin.api",
+143 | }
+--------------------------------------------------------------------------------
+441 |         document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
+    -         options={"source_modules": P5_TRADE_FACE_SOURCES, "forbidden_modules": P5_TRADE_FACE_MODULES},
+442 +         options={
+443 +             "source_modules": P5_TRADE_FACE_SOURCES,
+444 +             "forbidden_modules": P5_TRADE_FACE_MODULES,
+445 +         },
+446 |         fixture={
+--------------------------------------------------------------------------------
+458 |             "source_modules": frozenset({"trader.adapters.sim", "trader.adapters.paper"}),
+    -             "forbidden_modules": frozenset({"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"}),
+459 +             "forbidden_modules": frozenset(
+460 +                 {"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"}
+461 +             ),
+462 |         },
+--------------------------------------------------------------------------------
+471 |         options={
+    -             "source_modules": frozenset({"trader.tools", "trader.agent", "trader.learn", "trader_dash", "trader_ctl", "trader_harness", "trader_shim"}),
+    -             "forbidden_modules": frozenset({"trader.execution", "trader.adapters.binance.trade_face"}),
+472 +             "source_modules": frozenset(
+473 +                 {
+474 +                     "trader.tools",
+475 +                     "trader.agent",
+476 +                     "trader.learn",
+477 +                     "trader_dash",
+478 +                     "trader_ctl",
+479 +                     "trader_harness",
+480 +                     "trader_shim",
+481 +                 }
+482 +             ),
+483 +             "forbidden_modules": frozenset(
+484 +                 {"trader.execution", "trader.adapters.binance.trade_face"}
+485 +             ),
+486 |         },
+    |
+
+unformatted: File would be reformatted
+   --> tests\architecture\rules\exec_static.py:64:23
+    |
+63  |     {
+    -         "batchorders", "allopenorders", "algoopenorders", "countdowncancelall",
+    -         "positionmargin", "mass-cancel", "cancel-all", "cancel-all-after",
+64  +         "batchorders",
+65  +         "allopenorders",
+66  +         "algoopenorders",
+67  +         "countdowncancelall",
+68  +         "positionmargin",
+69  +         "mass-cancel",
+70  +         "cancel-all",
+71  +         "cancel-all-after",
+72  |     }
+--------------------------------------------------------------------------------
+85  | _SECRET_HEADER_KEYS = frozenset(
+    -     {"apikey", "authent", "signature", "x-mbx-apikey", "x-bapi-api-key", "x-bapi-sign",
+    -      "ok-access-key", "ok-access-sign", "ok-access-passphrase"}
+86  +     {
+87  +         "apikey",
+88  +         "authent",
+89  +         "signature",
+90  +         "x-mbx-apikey",
+91  +         "x-bapi-api-key",
+92  +         "x-bapi-sign",
+93  +         "ok-access-key",
+94  +         "ok-access-sign",
+95  +         "ok-access-passphrase",
+96  +     }
+97  | )
+--------------------------------------------------------------------------------
+226 |         if label != AUTHORITY and _sets_live_authorized(node):
+    -             findings.append(Violation(label, node.lineno, "EXC-6", "live_authorized is set only by authority"))
+227 +             findings.append(
+228 +                 Violation(label, node.lineno, "EXC-6", "live_authorized is set only by authority")
+229 +             )
+230 |         if not isinstance(node, ast.Call):
+--------------------------------------------------------------------------------
+252 |     if isinstance(node, ast.Call):
+    -         return any(key.arg == "live_authorized" and isinstance(key.value, ast.Constant)
+    -                    and key.value.value is True for key in node.keywords)
+253 +         return any(
+254 +             key.arg == "live_authorized"
+255 +             and isinstance(key.value, ast.Constant)
+256 +             and key.value.value is True
+257 +             for key in node.keywords
+258 +         )
+259 |     if not isinstance(node, ast.Assign | ast.AnnAssign | ast.NamedExpr):
+--------------------------------------------------------------------------------
+263 |     targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+    -     return any(isinstance(target, ast.Name) and target.id == "live_authorized"
+    -                or isinstance(target, ast.Attribute) and target.attr == "live_authorized"
+    -                for target in targets)
+264 +     return any(
+265 +         isinstance(target, ast.Name)
+266 +         and target.id == "live_authorized"
+267 +         or isinstance(target, ast.Attribute)
+268 +         and target.attr == "live_authorized"
+269 +         for target in targets
+270 +     )
+271 |
+--------------------------------------------------------------------------------
+279 |         and _qualified(gate.func, resolver, aliases) == "trader_domain.phase_gate.live_lock_open"
+    -         and len(gate.args) == 2 and not gate.keywords
+    -         and any(isinstance(node, ast.Name | ast.Attribute)
+    -                 and _qualified(node, resolver, aliases) == "trader.config.keys.PHASE_LIVE_REQUIRES"
+    -                 for node in ast.walk(gate.args[1]))
+280 +         and len(gate.args) == 2
+281 +         and not gate.keywords
+282 +         and any(
+283 +             isinstance(node, ast.Name | ast.Attribute)
+284 +             and _qualified(node, resolver, aliases) == "trader.config.keys.PHASE_LIVE_REQUIRES"
+285 +             for node in ast.walk(gate.args[1])
+286 +         )
+287 |     )
+--------------------------------------------------------------------------------
+312 |             continue
+    -         if not isinstance(call.func, ast.Name) or call.func.id != "_endpoint" or len(call.args) != 2:
+313 +         if (
+314 +             not isinstance(call.func, ast.Name)
+315 +             or call.func.id != "_endpoint"
+316 +             or len(call.args) != 2
+317 +         ):
+318 |             continue
+319 |         allowed_keywords = {
+    -             "host", "signed", "weight", "weight_without_symbol", "lane", "cap", "source",
+    -             "evidence", "weight_header_reliable",
+320 +             "host",
+321 +             "signed",
+322 +             "weight",
+323 +             "weight_without_symbol",
+324 +             "lane",
+325 +             "cap",
+326 +             "source",
+327 +             "evidence",
+328 +             "weight_header_reliable",
+329 |         }
+--------------------------------------------------------------------------------
+354 |     """Refuse executable path literals, including folded and percent-encoded forms."""
+    -     owners = [node for node in ast.walk(tree)
+    -               if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)]
+    -     docstrings = {id(node.body[0].value) for node in owners if node.body
+    -                   and isinstance(node.body[0], ast.Expr)
+    -                   and isinstance(node.body[0].value, ast.Constant)
+    -                   and isinstance(node.body[0].value.value, str)}
+355 +     owners = [
+356 +         node
+357 +         for node in ast.walk(tree)
+358 +         if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
+359 +     ]
+360 +     docstrings = {
+361 +         id(node.body[0].value)
+362 +         for node in owners
+363 +         if node.body
+364 +         and isinstance(node.body[0], ast.Expr)
+365 +         and isinstance(node.body[0].value, ast.Constant)
+366 +         and isinstance(node.body[0].value.value, str)
+367 +     }
+368 |     legacy = _legacy_read_nodes(tree, label)
+--------------------------------------------------------------------------------
+377 |         # ids do; the scope scanner separately catches dynamic request names and imports.
+    -         if not text.startswith(("/", "http://", "https://")) and text.lower() not in REFUSED_ENDPOINT_NAMES:
+378 +         if (
+379 +             not text.startswith(("/", "http://", "https://"))
+380 +             and text.lower() not in REFUSED_ENDPOINT_NAMES
+381 +         ):
+382 |             continue
+--------------------------------------------------------------------------------
+402 |         if isinstance(node, ast.Import | ast.ImportFrom):
+    -             modules = [part.name for part in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+    -             if any(module == "cryptography" or module.startswith("cryptography.") for module in modules):
+403 +             modules = (
+404 +                 [part.name for part in node.names]
+405 +                 if isinstance(node, ast.Import)
+406 +                 else [node.module or ""]
+407 +             )
+408 +             if any(
+409 +                 module == "cryptography" or module.startswith("cryptography.") for module in modules
+410 +             ):
+411 |                 detail = "signing/AEAD library outside the safe box"
+--------------------------------------------------------------------------------
+437 |         return []
+    -     return [*findings, Violation(label, 1, "EXC-8", "inherited signing holder changed before migration")]
+438 +     return [
+439 +         *findings,
+440 +         Violation(label, 1, "EXC-8", "inherited signing holder changed before migration"),
+441 +     ]
+    |
+
+unformatted: File would be reformatted
+   --> tests\architecture\test_exec_static.py:154:26
+    |
+153 |
+    - @pytest.mark.parametrize("source", [
+    -     "LiveLockOpen(True)",
+    -     "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
+    -     "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
+    -     "from trader_domain import phase_gate\nphase_gate.live_lock_open(passed, requires)\nLiveLockOpen()",
+    - ])
+    - def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(source: str) -> None:
+154 + @pytest.mark.parametrize(
+155 +     "source",
+156 +     [
+157 +         "LiveLockOpen(True)",
+158 +         "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
+159 +         "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
+160 +         "from trader_domain import phase_gate\nphase_gate.live_lock_open(passed, requires)\nLiveLockOpen()",
+161 +     ],
+162 + )
+163 + def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(
+164 +     source: str,
+165 + ) -> None:
+166 |     assert scan_text(scan_exec_boundaries, source, LICENSE)
+167 |
+168 |
+    - @pytest.mark.parametrize("source", [
+    -     "live_authorized = True", "state.live_authorized = True",
+    -     "AuthorityState(live_authorized=True)",
+    - ])
+169 + @pytest.mark.parametrize(
+170 +     "source",
+171 +     [
+172 +         "live_authorized = True",
+173 +         "state.live_authorized = True",
+174 +         "AuthorityState(live_authorized=True)",
+175 +     ],
+176 + )
+177 | def test_only_authority_sets_live_authorized_true(source: str) -> None:
+--------------------------------------------------------------------------------
+181 |
+    - @pytest.mark.parametrize("source", [
+    -     "import hmac\nhmac.digest(key, message, 'sha256')",
+    -     "from hmac import new as make\nmake(key, message, 'sha256')",
+    -     "key.sign(message)",
+    -     "from cryptography.hazmat.primitives import hashes",
+    -     "headers = {'APIKey': key}", "headers = [('Authent', value)]",
+    -     "headers = {'x-mbx-apikey': value}", "query = {'signature': value}",
+    -     "value = response['listenKey']",
+    - ])
+182 + @pytest.mark.parametrize(
+183 +     "source",
+184 +     [
+185 +         "import hmac\nhmac.digest(key, message, 'sha256')",
+186 +         "from hmac import new as make\nmake(key, message, 'sha256')",
+187 +         "key.sign(message)",
+188 +         "from cryptography.hazmat.primitives import hashes",
+189 +         "headers = {'APIKey': key}",
+190 +         "headers = [('Authent', value)]",
+191 +         "headers = {'x-mbx-apikey': value}",
+192 +         "query = {'signature': value}",
+193 +         "value = response['listenKey']",
+194 +     ],
+195 + )
+196 | def test_only_the_safe_box_signs_or_builds_secret_headers(source: str) -> None:
+    |
+
+unformatted: File would be reformatted
+   --> tests\architecture\test_import_contracts.py:212:6
+    |
+211 |     ("P5 recon to risk", "trader/recon/leak.py", "import trader.risk\n", "AR-P-05-GUARD"),
+    -     ("P5 paper to Binance", "trader/adapters/paper/leak.py", "import trader.adapters.binance\n", "AR-P-05-VENUES"),
+212 +     (
+213 +         "P5 paper to Binance",
+214 +         "trader/adapters/paper/leak.py",
+215 +         "import trader.adapters.binance\n",
+216 +         "AR-P-05-VENUES",
+217 +     ),
+218 |     ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
+--------------------------------------------------------------------------------
+234 |     assert P5_DISPATCH_SOURCES == {
+    -         "trader.execution.**.dispatch", "trader.execution.**.emergency",
+    -         "trader.execution.**.ejournal", "trader.execution.**.volatile",
+235 +         "trader.execution.**.dispatch",
+236 +         "trader.execution.**.emergency",
+237 +         "trader.execution.**.ejournal",
+238 +         "trader.execution.**.volatile",
+239 |         "trader.sys.control.**.emergency_mode",
+240 |     }
+241 |     named = {
+    -         "trader.execution.dispatch", "trader.execution.emergency", "trader.execution.ejournal",
+    -         "trader.execution.volatile", "trader.sys.control.emergency_mode",
+242 +         "trader.execution.dispatch",
+243 +         "trader.execution.emergency",
+244 +         "trader.execution.ejournal",
+245 +         "trader.execution.volatile",
+246 +         "trader.sys.control.emergency_mode",
+247 |     }
+    -     assert all(any(_phase_5_pattern_covers(name, pattern) for pattern in P5_DISPATCH_SOURCES)
+    -                for name in named)
+    -     assert all(not _phase_5_pattern_covers("trader.execution.oms", pattern)
+    -                for pattern in P5_DISPATCH_SOURCES)
+248 +     assert all(
+249 +         any(_phase_5_pattern_covers(name, pattern) for pattern in P5_DISPATCH_SOURCES)
+250 +         for name in named
+251 +     )
+252 +     assert all(
+253 +         not _phase_5_pattern_covers("trader.execution.oms", pattern)
+254 +         for pattern in P5_DISPATCH_SOURCES
+255 +     )
+256 |
+--------------------------------------------------------------------------------
+260 |     assert "trader.**" not in P5_TRADE_FACE_SOURCES
+    -     assert not any(_phase_5_pattern_covers("trader.sys.service.wiring", pattern)
+    -                    for pattern in P5_TRADE_FACE_SOURCES)
+    -     assert not any(_phase_5_pattern_covers("trader.sys.service_extra.wiring", pattern)
+    -                    for pattern in P5_TRADE_FACE_SOURCES)
+261 +     assert not any(
+262 +         _phase_5_pattern_covers("trader.sys.service.wiring", pattern)
+263 +         for pattern in P5_TRADE_FACE_SOURCES
+264 +     )
+265 +     assert not any(
+266 +         _phase_5_pattern_covers("trader.sys.service_extra.wiring", pattern)
+267 +         for pattern in P5_TRADE_FACE_SOURCES
+268 +     )
+269 |     paths = python_files("src/trader")
+--------------------------------------------------------------------------------
+277 |             continue
+    -         assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), module
+278 +         assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), (
+279 +             module
+280 +         )
+281 |
+--------------------------------------------------------------------------------
+285 |     assert P5_FUTURE_MODULES == {
+    -         "trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints",
+    -         "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads",
+    -         "trader.adapters.binance.license", "trader.execution.dispatch", "trader.execution.emergency",
+    -         "trader.execution.ejournal", "trader.execution.volatile", "trader.execution.guard",
+    -         "trader.execution.oms", "trader.sys.control.emergency_mode", "trader.admin.api",
+286 +         "trader.adapters.binance.trade_face",
+287 +         "trader.adapters.binance.trade_endpoints",
+288 +         "trader.adapters.binance.user_stream",
+289 +         "trader.adapters.binance.recon_reads",
+290 +         "trader.adapters.binance.license",
+291 +         "trader.execution.dispatch",
+292 +         "trader.execution.emergency",
+293 +         "trader.execution.ejournal",
+294 +         "trader.execution.volatile",
+295 +         "trader.execution.guard",
+296 +         "trader.execution.oms",
+297 +         "trader.sys.control.emergency_mode",
+298 +         "trader.admin.api",
+299 |     }
+--------------------------------------------------------------------------------
+305 |                 path = PROJECT_ROOT / "src" / module.replace(".", "/")
+    -                 assert path.with_suffix(".py").is_file() or (path / "__init__.py").is_file() or module in P5_FUTURE_MODULES, module
+306 +                 assert (
+307 +                     path.with_suffix(".py").is_file()
+308 +                     or (path / "__init__.py").is_file()
+309 +                     or module in P5_FUTURE_MODULES
+310 +                 ), module
+311 |
+--------------------------------------------------------------------------------
+315 |     assert not {"EX-T06 / RC-14", "Guard never imports trader.risk", "INV-03 import path"} & pending
+    -     assert {"private stream path / listenKey allow-list", "AR-R-01-ENG scope",
+    -             "AR-R-01-IND scope", "AR-B-03 / AR-B-04 channels", "AR-SB-03 legacy holders"} <= pending
+316 +     assert {
+317 +         "private stream path / listenKey allow-list",
+318 +         "AR-R-01-ENG scope",
+319 +         "AR-R-01-IND scope",
+320 +         "AR-B-03 / AR-B-04 channels",
+321 +         "AR-SB-03 legacy holders",
+322 +     } <= pending
+323 |
+--------------------------------------------------------------------------------
+340 | def test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole(tmp_path: Path) -> None:
+    -     files = {"trader/execution/dispatch.py": "import trader\n", "trader/__init__.py": "import trader.store\n"}
+341 +     files = {
+342 +         "trader/execution/dispatch.py": "import trader\n",
+343 +         "trader/__init__.py": "import trader.store\n",
+344 +     }
+345 |     run = run_import_linter(build_fixture_project(tmp_path, files))
+--------------------------------------------------------------------------------
+349 |
+    - @pytest.mark.parametrize("module", ["trade_face", "trade_endpoints", "user_stream", "recon_reads", "license"])
+350 + @pytest.mark.parametrize(
+351 +     "module", ["trade_face", "trade_endpoints", "user_stream", "recon_reads", "license"]
+352 + )
+353 | def test_phase_5_each_private_face_is_closed_to_ctl(module: str, tmp_path: Path) -> None:
+    -     files = {"trader/admin/ctl/leak.py": f"import trader.adapters.binance.{module}\n",
+    -              f"trader/adapters/binance/{module}.py": ""}
+354 +     files = {
+355 +         "trader/admin/ctl/leak.py": f"import trader.adapters.binance.{module}\n",
+356 +         f"trader/adapters/binance/{module}.py": "",
+357 +     }
+358 |     run = run_import_linter(build_fixture_project(tmp_path, files))
+--------------------------------------------------------------------------------
+362 |
+    - def test_phase_5_service_can_compose_the_private_face_without_a_global_exemption(tmp_path: Path) -> None:
+    -     files = {"trader/sys/service/__init__.py": "",
+    -              "trader/sys/service/wiring.py": "import trader.adapters.binance.trade_face\n",
+    -              "trader/adapters/binance/trade_face.py": ""}
+363 + def test_phase_5_service_can_compose_the_private_face_without_a_global_exemption(
+364 +     tmp_path: Path,
+365 + ) -> None:
+366 +     files = {
+367 +         "trader/sys/service/__init__.py": "",
+368 +         "trader/sys/service/wiring.py": "import trader.adapters.binance.trade_face\n",
+369 +         "trader/adapters/binance/trade_face.py": "",
+370 +     }
+371 |     run = run_import_linter(build_fixture_project(tmp_path, files))
+    |
+
+unformatted: File would be reformatted
+   --> tests\architecture\test_tripwires.py:286:13
+    |
+285 |     # E0 opens no write name; later tasks pin their full path/detail pairs explicitly.
+    -     assert {(grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"} == set()
+286 +     assert {
+287 +         (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
+288 +     } == set()
+289 |
+--------------------------------------------------------------------------------
+375 |     assert PHASE_5_PACKAGES == {
+    -         "trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim",
+    -         "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
+376 +         "trader.execution",
+377 +         "trader.recon",
+378 +         "trader.bus",
+379 +         "trader.adapters.sim",
+380 +         "trader.adapters.paper",
+381 +         "trader.admin.api",
+382 +         "trader.admin.audit",
+383 +         "trader.sys.control",
+384 |     }
+--------------------------------------------------------------------------------
+412 |     seeded = Grant(
+    -         "src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order",
+    -         "ARCHITECTURE AR-P-05", "E0 negative fixture only",
+413 +         "src/trader/execution/dispatch.py",
+414 +         "SCOPE-TRADE",
+415 +         "calls submit_order",
+416 +         "ARCHITECTURE AR-P-05",
+417 +         "E0 negative fixture only",
+418 |     )
+--------------------------------------------------------------------------------
+439 |     packages = _packages()
+    -     assert {"trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim"} <= set(packages)
+440 +     assert {"trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim"} <= set(
+441 +         packages
+442 +     )
+443 |     for name in PHASE_5_PACKAGES & set(packages):
+    |
+
+unformatted: File would be reformatted
+  --> tests\security\test_no_withdraw_path.py:13:26
+   |
+12 |
+   - @pytest.mark.parametrize("path", [
+   -     "/sapi/v1/capital/withdraw/apply", "/sapi/v1/asset/transfer", "/v5/asset/withdraw/create",
+   -     "/api/v5/asset/withdrawal", "/api/v5/finance/earn/subscribe", "/api/v5/users/subaccount/modify-apikey",
+   -     "/derivatives/api/v3/withdrawal", "/fapi/v1/%77ithdrawal", "/sapi/v1/margin/loan",
+   - ])
+13 + @pytest.mark.parametrize(
+14 +     "path",
+15 +     [
+16 +         "/sapi/v1/capital/withdraw/apply",
+17 +         "/sapi/v1/asset/transfer",
+18 +         "/v5/asset/withdraw/create",
+19 +         "/api/v5/asset/withdrawal",
+20 +         "/api/v5/finance/earn/subscribe",
+21 +         "/api/v5/users/subaccount/modify-apikey",
+22 +         "/derivatives/api/v3/withdrawal",
+23 +         "/fapi/v1/%77ithdrawal",
+24 +         "/sapi/v1/margin/loan",
+25 +     ],
+26 + )
+27 | def test_a_financial_escape_path_is_refused_in_source_and_in_egress_logs(path: str) -> None:
+28 |     assert forbidden_path(path, method="POST")
+   -     assert scan_text(scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py")
+29 +     assert scan_text(
+30 +         scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py"
+31 +     )
+32 |     assert refused_log_rows([{"method": "POST", "path": path}]) == [0]
+--------------------------------------------------------------------------------
+44 |     assert paths
+   -     findings = [row for path in paths for row in scan_forbidden_endpoints(
+   -         parse_source(path.read_bytes(), label_of(path)), label_of(path))]
+45 +     findings = [
+46 +         row
+47 +         for path in paths
+48 +         for row in scan_forbidden_endpoints(
+49 +             parse_source(path.read_bytes(), label_of(path)), label_of(path)
+50 +         )
+51 +     ]
+52 |     assert findings == [], "\n".join(row.render() for row in findings)
+--------------------------------------------------------------------------------
+56 |         rows = allowlist_pairs(json.loads(path.read_text(encoding="utf-8")))
+   -         assert not [(method, target) for method, target in rows if forbidden_path(target, method=method)], path
+57 +         assert not [
+58 +             (method, target) for method, target in rows if forbidden_path(target, method=method)
+59 +         ], path
+   |
+
+unformatted: File would be reformatted
+   --> tests\security\test_write_path_confinement.py:32:12
+    |
+31  |     for row in rows:
+    -         if not isinstance(row, dict) or not isinstance(row.get("method"), str) or not isinstance(row.get("path"), str):
+32  +         if (
+33  +             not isinstance(row, dict)
+34  +             or not isinstance(row.get("method"), str)
+35  +             or not isinstance(row.get("path"), str)
+36  +         ):
+37  |             raise ValueError("allow-list row needs literal method and path")
+--------------------------------------------------------------------------------
+46  |     """Read only a literal WRITE_TABLE, without importing any endpoint or transport module."""
+    -     declarations = [node for node in tree.body if isinstance(node, ast.Assign | ast.AnnAssign)
+    -                     and any(isinstance(target, ast.Name) and target.id == "WRITE_TABLE"
+    -                             for target in (node.targets if isinstance(node, ast.Assign) else [node.target]))]
+47  +     declarations = [
+48  +         node
+49  +         for node in tree.body
+50  +         if isinstance(node, ast.Assign | ast.AnnAssign)
+51  +         and any(
+52  +             isinstance(target, ast.Name) and target.id == "WRITE_TABLE"
+53  +             for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
+54  +         )
+55  +     ]
+56  |     if not declarations:
+--------------------------------------------------------------------------------
+64  |     for item in value:
+    -         if not isinstance(item, (tuple, list)) or len(item) != 2 or not all(isinstance(part, str) for part in item):
+65  +         if (
+66  +             not isinstance(item, (tuple, list))
+67  +             or len(item) != 2
+68  +             or not all(isinstance(part, str) for part in item)
+69  +         ):
+70  |             raise ValueError("WRITE_TABLE needs literal method/path pairs")
+--------------------------------------------------------------------------------
+77  |     assert paths
+    -     actual = {label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+    -               for path in paths if "WRITE_TABLE" in path.read_text(encoding="utf-8")}
+78  +     actual = {
+79  +         label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+80  +         for path in paths
+81  +         if "WRITE_TABLE" in path.read_text(encoding="utf-8")
+82  +     }
+83  |     assert not any(actual.values()), actual
+--------------------------------------------------------------------------------
+88  |     tree = parse_source(path.read_bytes(), label_of(path))
+    -     method = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "HttpMethod")
+    -     values = {node.value.value for node in method.body if isinstance(node, ast.Assign)
+    -               and isinstance(node.value, ast.Constant)}
+89  +     method = next(
+90  +         node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "HttpMethod"
+91  +     )
+92  +     values = {
+93  +         node.value.value
+94  +         for node in method.body
+95  +         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+96  +     }
+97  |     assert values == {"GET"}
+--------------------------------------------------------------------------------
+105 |
+    - @pytest.mark.parametrize("path", [
+    -     "/fapi/v1/batchOrders", "/dapi/v1/batchOrders", "/fapi/v1/allOpenOrders",
+    -     "/fapi/v1/algoOpenOrders", "/fapi/v1/countdownCancelAll", "/fapi/v1/positionMargin",
+    -     "/fapi/v1/positionSide/dual", "/fapi/v1/multiAssetsMargin", "/fapi/v1/listenKey",
+    -     "/fapi/v1/order/test", "/sapi/v1/asset/transfer", "/sapi/v1/capital/withdraw/apply",
+    -     "/api/v5/asset/transfer", "/v5/asset/transfer/inter-transfer",
+    -     "/derivatives/api/v3/withdrawal", "/fapi/v1/%62atchOrders",
+    - ])
+106 + @pytest.mark.parametrize(
+107 +     "path",
+108 +     [
+109 +         "/fapi/v1/batchOrders",
+110 +         "/dapi/v1/batchOrders",
+111 +         "/fapi/v1/allOpenOrders",
+112 +         "/fapi/v1/algoOpenOrders",
+113 +         "/fapi/v1/countdownCancelAll",
+114 +         "/fapi/v1/positionMargin",
+115 +         "/fapi/v1/positionSide/dual",
+116 +         "/fapi/v1/multiAssetsMargin",
+117 +         "/fapi/v1/listenKey",
+118 +         "/fapi/v1/order/test",
+119 +         "/sapi/v1/asset/transfer",
+120 +         "/sapi/v1/capital/withdraw/apply",
+121 +         "/api/v5/asset/transfer",
+122 +         "/v5/asset/transfer/inter-transfer",
+123 +         "/derivatives/api/v3/withdrawal",
+124 +         "/fapi/v1/%62atchOrders",
+125 +     ],
+126 + )
+127 | def test_refused_endpoints_cannot_enter_a_source_builder(path: str) -> None:
+    -     assert scan_text(scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py")
+128 +     assert scan_text(
+129 +         scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py"
+130 +     )
+131 |
+--------------------------------------------------------------------------------
+138 |
+    - @pytest.mark.parametrize("name,path", [
+    -     ("POSITION_MODE", "/fapi/v1/positionSide/dual"),
+    -     ("MULTI_ASSETS_MODE", "/fapi/v1/multiAssetsMargin"),
+    -     ("API_RESTRICTIONS", "/sapi/v1/account/apiRestrictions"),
+    - ])
+139 + @pytest.mark.parametrize(
+140 +     "name,path",
+141 +     [
+142 +         ("POSITION_MODE", "/fapi/v1/positionSide/dual"),
+143 +         ("MULTI_ASSETS_MODE", "/fapi/v1/multiAssetsMargin"),
+144 +         ("API_RESTRICTIONS", "/sapi/v1/account/apiRestrictions"),
+145 +     ],
+146 + )
+147 | def test_existing_get_exceptions_require_the_exact_native_declaration(name: str, path: str) -> None:
+    -     purpose = {"POSITION_MODE": "position_mode", "MULTI_ASSETS_MODE": "multi_assets_mode", "API_RESTRICTIONS": "api_restrictions"}[name]
+148 +     purpose = {
+149 +         "POSITION_MODE": "position_mode",
+150 +         "MULTI_ASSETS_MODE": "multi_assets_mode",
+151 +         "API_RESTRICTIONS": "api_restrictions",
+152 +     }[name]
+153 |     source = f"{name}: Final = _endpoint({purpose!r}, {path!r}, signed=True, weight=1)\n"
+154 |     assert scan_text(scan_forbidden_endpoints, source, READ_ENDPOINTS_FILE) == []
+155 |     assert scan_text(scan_forbidden_endpoints, source, "src/trader/adapters/binance/copied.py")
+    -     assert scan_text(scan_forbidden_endpoints, source.replace("_endpoint(", "_write("), READ_ENDPOINTS_FILE)
+    -     assert scan_text(scan_forbidden_endpoints, source.replace("signed=True", "method='POST'"), READ_ENDPOINTS_FILE)
+156 +     assert scan_text(
+157 +         scan_forbidden_endpoints, source.replace("_endpoint(", "_write("), READ_ENDPOINTS_FILE
+158 +     )
+159 +     assert scan_text(
+160 +         scan_forbidden_endpoints,
+161 +         source.replace("signed=True", "method='POST'"),
+162 +         READ_ENDPOINTS_FILE,
+163 +     )
+164 |
+165 |
+166 | def test_allow_list_shapes_and_builder_membership_fail_closed() -> None:
+167 |     approved = allowlist_pairs({"rows": [{"method": "POST", "path": "/fapi/v1/order"}]})
+    -     valid = core_builder_pairs(parse_source("WRITE_TABLE = (('POST', '/fapi/v1/order'),)", "fixture.py"))
+    -     bulk = core_builder_pairs(parse_source("WRITE_TABLE = (('POST', '/fapi/v1/batchOrders'),)", "fixture.py"))
+168 +     valid = core_builder_pairs(
+169 +         parse_source("WRITE_TABLE = (('POST', '/fapi/v1/order'),)", "fixture.py")
+170 +     )
+171 +     bulk = core_builder_pairs(
+172 +         parse_source("WRITE_TABLE = (('POST', '/fapi/v1/batchOrders'),)", "fixture.py")
+173 +     )
+174 |     assert valid <= approved
+175 |     assert not bulk <= approved
+176 |     assert any(forbidden_path(path, method=method) for method, path in bulk)
+    -     for malformed in ({}, {"rows": None}, {"rows": [{}]}, {"rows": [{"method": "POST", "path": 1}]}):
+177 +     for malformed in (
+178 +         {},
+179 +         {"rows": None},
+180 +         {"rows": [{}]},
+181 +         {"rows": [{"method": "POST", "path": 1}]},
+182 +     ):
+183 |         with pytest.raises(ValueError):
+--------------------------------------------------------------------------------
+189 |     assert paths
+    -     findings = [row for path in paths for row in scan_forbidden_endpoints(
+    -         parse_source(path.read_bytes(), label_of(path)), label_of(path))]
+190 +     findings = [
+191 +         row
+192 +         for path in paths
+193 +         for row in scan_forbidden_endpoints(
+194 +             parse_source(path.read_bytes(), label_of(path)), label_of(path)
+195 +         )
+196 +     ]
+197 |     assert findings == [], "\n".join(row.render() for row in findings)
+198 |
+199 |
+200 | def test_the_refused_bulk_names_are_pinned_without_a_grant() -> None:
+    -     assert REFUSED_ENDPOINT_NAMES == {"batchorders", "allopenorders", "algoopenorders", "countdowncancelall",
+    -                                        "positionmargin", "mass-cancel", "cancel-all", "cancel-all-after"}
+201 +     assert REFUSED_ENDPOINT_NAMES == {
+202 +         "batchorders",
+203 +         "allopenorders",
+204 +         "algoopenorders",
+205 +         "countdowncancelall",
+206 +         "positionmargin",
+207 +         "mass-cancel",
+208 +         "cancel-all",
+209 +         "cancel-all-after",
+210 +     }
+211 |
+--------------------------------------------------------------------------------
+215 |     gate_files = sorted(directory.glob("*.json")) if directory.is_dir() else []
+    -     approved = frozenset(pair for path in gate_files for pair in allowlist_pairs(
+    -         json.loads(path.read_text(encoding="utf-8"))))
+216 +     approved = frozenset(
+217 +         pair
+218 +         for path in gate_files
+219 +         for pair in allowlist_pairs(json.loads(path.read_text(encoding="utf-8")))
+220 +     )
+221 |     assert not {(method, path) for method, path in approved if forbidden_path(path, method=method)}
+    -     builders = frozenset(pair for path in python_files("src/trader")
+    -                          for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path))))
+222 +     builders = frozenset(
+223 +         pair
+224 +         for path in python_files("src/trader")
+225 +         for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+226 +     )
+227 |     assert builders <= approved
+--------------------------------------------------------------------------------
+234 |         method, path = row.get("method"), row.get("path")
+    -         if not isinstance(method, str) or not isinstance(path, str) or forbidden_path(path, method=method):
+235 +         if (
+236 +             not isinstance(method, str)
+237 +             or not isinstance(path, str)
+238 +             or forbidden_path(path, method=method)
+239 +         ):
+240 |             refused.append(index)
+    |
+
+7 files would be reformatted, 1 file already formatted

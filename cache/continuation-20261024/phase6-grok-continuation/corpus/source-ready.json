@@ -1,0 +1,197 @@
+{
+  "status": "CORPUS_27_SOURCE_READY_S09_ACTUAL_B6_BRIDGE_OPEN",
+  "scope": [
+    "tests/unit/brain/cli_fixtures.py",
+    "tests/unit/brain/test_fixture_conformance.py",
+    "tests/fixtures/brain/README.md",
+    "tests/fixtures/brain/grok_cli/k01-captured-signed-in-status.json",
+    "tests/fixtures/brain/grok_cli/k02-captured-pinned-version.json",
+    "tests/fixtures/brain/grok_cli/s01-schema-valid-answer.json",
+    "tests/fixtures/brain/grok_cli/s02-schema-constrained-answer.json",
+    "tests/fixtures/brain/grok_cli/s03-exit-zero-empty-output.json",
+    "tests/fixtures/brain/grok_cli/s04-exit-zero-carrying-failure.json",
+    "tests/fixtures/brain/grok_cli/s05-answer-with-failing-exit.json",
+    "tests/fixtures/brain/grok_cli/s06-answer-only-in-free-text.json",
+    "tests/fixtures/brain/grok_cli/s07-output-cut-in-middle.json",
+    "tests/fixtures/brain/grok_cli/s08-two-final-results.json",
+    "tests/fixtures/brain/grok_cli/s10-uncaptured-call-signout.json",
+    "tests/fixtures/brain/grok_cli/s11-signed-out-status.json",
+    "tests/fixtures/brain/grok_cli/s12-version-mismatch.json",
+    "tests/fixtures/brain/grok_cli/s13-unknown-quota-with-reset.json",
+    "tests/fixtures/brain/grok_cli/s14-unknown-quota-without-reset.json",
+    "tests/fixtures/brain/grok_cli/s15-unknown-server-throttle.json",
+    "tests/fixtures/brain/grok_cli/s16-foreign-model-refused.json",
+    "tests/fixtures/brain/grok_cli/s17-unknown-overloaded-error.json",
+    "tests/fixtures/brain/grok_cli/s18-captured-schema-timeout.json",
+    "tests/fixtures/brain/grok_cli/s19-runner-cancelled.json",
+    "tests/fixtures/brain/grok_cli/s20-runner-memory-cap.json",
+    "tests/fixtures/brain/grok_cli/s21-runner-output-cap.json",
+    "tests/fixtures/brain/grok_cli/s22-spawn-failed.json",
+    "tests/fixtures/brain/grok_cli/s23-crash-by-signal.json",
+    "tests/fixtures/brain/grok_cli/s24-captured-invalid-flag.json",
+    "tests/fixtures/brain/grok_cli/s25-auth-method-not-applicable.json",
+    "tests/fixtures/brain/grok_cli/s26-unknown-error-text.json"
+  ],
+  "before_pins": {
+    "tests/unit/brain/cli_fixtures.py": "28ef0d7728c8ed79c8ad4eaed242a9e20488669f92cd5e664038b47589d41218",
+    "tests/unit/brain/test_fixture_conformance.py": "0c782b0725c32ecd3e343775e33f0a41beabc6f3f0774ee58eab8ad4f848280c",
+    "tests/fixtures/brain/README.md": "d5be0fb6b8d0ce1cc0fb62151b66d1996bd245f0d5a4eadc1f36fde95c2228f7"
+  },
+  "after_pins_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\corpus\\after-pins.json",
+  "old_fixture_files": 83,
+  "old_fixture_bytes_exact": true,
+  "old_matrix_titles_and_three_provider_columns_ast_exact": true,
+  "new_grok_matrix_column": [
+    {
+      "scenario": "S01",
+      "grok": "None"
+    },
+    {
+      "scenario": "S02",
+      "grok": "None"
+    },
+    {
+      "scenario": "S03",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S04",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S05",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S06",
+      "grok": "_R.INVALID_OUTPUT"
+    },
+    {
+      "scenario": "S07",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S08",
+      "grok": "_R.AMBIGUOUS_OUTPUT"
+    },
+    {
+      "scenario": "S09",
+      "grok": "_R.LOCKDOWN_VIOLATION"
+    },
+    {
+      "scenario": "S10",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S11",
+      "grok": "_R.NOT_SIGNED_IN"
+    },
+    {
+      "scenario": "S12",
+      "grok": "_R.VERSION_MISMATCH"
+    },
+    {
+      "scenario": "S13",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S14",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S15",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S16",
+      "grok": "_R.MODEL_REJECTED"
+    },
+    {
+      "scenario": "S17",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S18",
+      "grok": "_R.TIMEOUT"
+    },
+    {
+      "scenario": "S19",
+      "grok": "_R.CANCELLED"
+    },
+    {
+      "scenario": "S20",
+      "grok": "_R.RESOURCE_LIMIT"
+    },
+    {
+      "scenario": "S21",
+      "grok": "_R.OUTPUT_TOO_LARGE"
+    },
+    {
+      "scenario": "S22",
+      "grok": "_R.SPAWN_FAILED"
+    },
+    {
+      "scenario": "S23",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S24",
+      "grok": "_R.CLI_ERROR"
+    },
+    {
+      "scenario": "S25",
+      "grok": "NOT_APPLICABLE"
+    },
+    {
+      "scenario": "S26",
+      "grok": "_R.CLI_ERROR"
+    }
+  ],
+  "new_fixture_files": 27,
+  "provenance_counts": {
+    "CAPTURED": 7,
+    "SYNTHETIC": 20
+  },
+  "captured_scenarios": [
+    "K01",
+    "K02",
+    "S01",
+    "S02",
+    "S11",
+    "S18",
+    "S24"
+  ],
+  "all_capture_digest_references_resolve": true,
+  "inert_json_key_and_redaction_shape_audit": "PASS",
+  "changed_existing_top_level_definitions": {
+    "tests/unit/brain/cli_fixtures.py": [
+      "expected_reason"
+    ],
+    "tests/unit/brain/test_fixture_conformance.py": [
+      "test_the_corpus_has_one_file_per_cell_and_nothing_else",
+      "test_the_readme_names_the_cache_source_and_the_rules"
+    ]
+  },
+  "parser_three_frozen_pins_unchanged": true,
+  "static": {
+    "format": "PASS",
+    "ruff": "PASS",
+    "mypy_strict": "PASS_2_FILES"
+  },
+  "expected_total_corpus_files": 111,
+  "actual_total_corpus_files": 110,
+  "missing_cell": {
+    "provider": "grok_cli",
+    "scenario": "S09",
+    "matrix_reason": "PROV.LOCKDOWN_VIOLATION",
+    "reason": "No captured tool event and no actual B6 watcher-to-classifier bridge implemented yet.",
+    "not_applicable_or_success": false,
+    "completeness_assertion_preserved_as_required": true,
+    "owner_of_product_bridge_proposal": "/root/handoff_audit"
+  },
+  "full_corpus_acceptance": false,
+  "native_or_pytest_runs": 0,
+  "provider_or_auth_calls": 0,
+  "git_or_staging_operations": 0,
+  "new_test_or_native_credit": 0
+}

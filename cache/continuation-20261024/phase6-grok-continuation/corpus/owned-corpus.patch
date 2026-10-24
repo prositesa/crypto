@@ -1,0 +1,1305 @@
+--- before/tests/unit/brain/cli_fixtures.py
++++ after/tests/unit/brain/cli_fixtures.py
+@@ -31,12 +31,18 @@
+ from trader_domain.brain_wire import BrainReason
+ 
+ FIXTURES: Final = PROJECT_ROOT / "tests" / "fixtures" / "brain"
+-PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI)
++PROVIDERS: Final = (
++    ProviderId.CLAUDE_CLI,
++    ProviderId.AGY_CLI,
++    ProviderId.CODEX_CLI,
++    ProviderId.GROK_CLI,
++)
+ SCENARIOS: Final = tuple(f"S{number:02d}" for number in range(1, 27))
+ CONTROLS: Final = {
+     ProviderId.CLAUDE_CLI: ("K01", "K02"),
+     ProviderId.AGY_CLI: ("K02",),
+     ProviderId.CODEX_CLI: ("K01", "K02"),
++    ProviderId.GROK_CLI: ("K01", "K02"),
+ }
+ PROVENANCES: Final = frozenset({"CAPTURED", "DOC", "SYNTHETIC"})
+ KINDS: Final = frozenset({"call", "status", "version", "watch", "model", "not_applicable"})
+@@ -45,60 +51,146 @@
+ NOT_APPLICABLE: Final = "N/A"
+ 
+ _R = BrainReason
+-# (title, Claude, Gemini, ChatGPT): the expected reason of each scenario; None is an answer (OK).
++# (title, Claude, Gemini, ChatGPT, Grok): independently typed reasons; None is an answer.
+ MATRIX: Final[
+     dict[
+         str,
+-        tuple[str, BrainReason | str | None, BrainReason | str | None, BrainReason | str | None],
++        tuple[
++            str,
++            BrainReason | str | None,
++            BrainReason | str | None,
++            BrainReason | str | None,
++            BrainReason | str | None,
++        ],
+     ]
+ ] = {
+-    "S01": ("schema-valid answer", None, None, None),
+-    "S02": ("schema not satisfied", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT, None),
+-    "S03": ("exit 0, empty output", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+-    "S04": ("exit 0 carrying a failure", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+-    "S05": ("an answer with a failing exit (M01)", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++    "S01": ("schema-valid answer", None, None, None, None),
++    "S02": ("schema not satisfied", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT, None, None),
++    "S03": ("exit 0, empty output", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++    "S04": ("exit 0 carrying a failure", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++    "S05": (
++        "an answer with a failing exit (M01)",
++        _R.CLI_ERROR,
++        _R.CLI_ERROR,
++        _R.CLI_ERROR,
++        _R.CLI_ERROR,
++    ),
+     "S06": (
+         "answer only in free text (M04)",
+         _R.INVALID_OUTPUT,
+         _R.INVALID_OUTPUT,
+         _R.INVALID_OUTPUT,
+-    ),
+-    "S07": ("output cut in the middle", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+-    "S08": ("two final results", _R.AMBIGUOUS_OUTPUT, _R.AMBIGUOUS_OUTPUT, _R.AMBIGUOUS_OUTPUT),
+-    "S09": ("a tool enabled or requested", _R.LOCKDOWN_VIOLATION, None, _R.LOCKDOWN_VIOLATION),
+-    "S10": ("sign-in needed, seen in a call", _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN),
++        _R.INVALID_OUTPUT,
++    ),
++    "S07": ("output cut in the middle", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++    "S08": (
++        "two final results",
++        _R.AMBIGUOUS_OUTPUT,
++        _R.AMBIGUOUS_OUTPUT,
++        _R.AMBIGUOUS_OUTPUT,
++        _R.AMBIGUOUS_OUTPUT,
++    ),
++    "S09": (
++        "a tool enabled or requested",
++        _R.LOCKDOWN_VIOLATION,
++        None,
++        _R.LOCKDOWN_VIOLATION,
++        _R.LOCKDOWN_VIOLATION,
++    ),
++    "S10": (
++        "sign-in needed, seen in a call",
++        _R.NOT_SIGNED_IN,
++        _R.NOT_SIGNED_IN,
++        _R.NOT_SIGNED_IN,
++        _R.CLI_ERROR,
++    ),
+     "S11": (
+         "sign-in needed, status or live stop",
+         _R.NOT_SIGNED_IN,
+         _R.NOT_SIGNED_IN,
+         _R.NOT_SIGNED_IN,
+-    ),
+-    "S12": ("version mismatch", _R.VERSION_MISMATCH, _R.VERSION_MISMATCH, _R.VERSION_MISMATCH),
+-    "S13": ("usage limit with a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR, _R.CLI_ERROR),
+-    "S14": ("usage limit without a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR, _R.CLI_ERROR),
++        _R.NOT_SIGNED_IN,
++    ),
++    "S12": (
++        "version mismatch",
++        _R.VERSION_MISMATCH,
++        _R.VERSION_MISMATCH,
++        _R.VERSION_MISMATCH,
++        _R.VERSION_MISMATCH,
++    ),
++    "S13": (
++        "usage limit with a reset",
++        _R.QUOTA_EXHAUSTED,
++        _R.CLI_ERROR,
++        _R.CLI_ERROR,
++        _R.CLI_ERROR,
++    ),
++    "S14": (
++        "usage limit without a reset",
++        _R.QUOTA_EXHAUSTED,
++        _R.CLI_ERROR,
++        _R.CLI_ERROR,
++        _R.CLI_ERROR,
++    ),
+     "S15": (
+         "server throttle, not the limit (M31)",
+         _R.SERVER_THROTTLED,
+         _R.CLI_ERROR,
+         _R.CLI_ERROR,
+-    ),
+-    "S16": ("model id refused", _R.MODEL_REJECTED, _R.MODEL_REJECTED, _R.MODEL_REJECTED),
+-    "S17": ("overloaded", _R.OVERLOADED, _R.CLI_ERROR, _R.CLI_ERROR),
+-    "S18": ("the runner's deadline", _R.TIMEOUT, _R.TIMEOUT, _R.TIMEOUT),
+-    "S19": ("cancelled by core", _R.CANCELLED, _R.CANCELLED, _R.CANCELLED),
+-    "S20": ("over the memory cap", _R.RESOURCE_LIMIT, _R.RESOURCE_LIMIT, _R.RESOURCE_LIMIT),
+-    "S21": ("over the output cap", _R.OUTPUT_TOO_LARGE, _R.OUTPUT_TOO_LARGE, _R.OUTPUT_TOO_LARGE),
+-    "S22": ("binary cannot be executed", _R.SPAWN_FAILED, _R.SPAWN_FAILED, _R.SPAWN_FAILED),
+-    "S23": ("crash by a signal", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+-    "S24": ("an invalid flag", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+-    "S25": ("auth method refused (M27)", _R.AUTH_METHOD_REFUSED, NOT_APPLICABLE, NOT_APPLICABLE),
+-    "S26": ("an error text in no table", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++        _R.CLI_ERROR,
++    ),
++    "S16": (
++        "model id refused",
++        _R.MODEL_REJECTED,
++        _R.MODEL_REJECTED,
++        _R.MODEL_REJECTED,
++        _R.MODEL_REJECTED,
++    ),
++    "S17": ("overloaded", _R.OVERLOADED, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++    "S18": ("the runner's deadline", _R.TIMEOUT, _R.TIMEOUT, _R.TIMEOUT, _R.TIMEOUT),
++    "S19": ("cancelled by core", _R.CANCELLED, _R.CANCELLED, _R.CANCELLED, _R.CANCELLED),
++    "S20": (
++        "over the memory cap",
++        _R.RESOURCE_LIMIT,
++        _R.RESOURCE_LIMIT,
++        _R.RESOURCE_LIMIT,
++        _R.RESOURCE_LIMIT,
++    ),
++    "S21": (
++        "over the output cap",
++        _R.OUTPUT_TOO_LARGE,
++        _R.OUTPUT_TOO_LARGE,
++        _R.OUTPUT_TOO_LARGE,
++        _R.OUTPUT_TOO_LARGE,
++    ),
++    "S22": (
++        "binary cannot be executed",
++        _R.SPAWN_FAILED,
++        _R.SPAWN_FAILED,
++        _R.SPAWN_FAILED,
++        _R.SPAWN_FAILED,
++    ),
++    "S23": ("crash by a signal", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++    "S24": ("an invalid flag", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
++    "S25": (
++        "auth method refused (M27)",
++        _R.AUTH_METHOD_REFUSED,
++        NOT_APPLICABLE,
++        NOT_APPLICABLE,
++        NOT_APPLICABLE,
++    ),
++    "S26": ("an error text in no table", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+ }
+ # The brain plan's conformance rule: every provider needs CAPTURED S01, S02 and S10 or S11.
+ # ChatGPT (task B13): S02 is CAPTURED with a schema-VALID answer (case3 of 2026-10-24: codex's
+ # --output-schema enforced the schema on an unsatisfiable prompt; the semantic mismatch is core's
+ # grounding, task B2), so its expected reason is None; S25 is NOT_APPLICABLE (no API-key sign-in
+ # surface exists for codex, and the OPENAI_* environment names are forbidden by the spec).
++# Grok S02 also satisfies its schema despite a conflicting prompt; B2 owns semantic grounding.
++# Its call sign-out/quota/throttle/overload texts are uncaptured, so they stay CLI_ERROR.
++# S09 still requires a real runner/watch bridge: absent tool visibility is not N/A or success.
++# S25 has no captured typed API-method field in this account route; this is not a claim
++# that Grok CLI cannot support API keys.
+ REQUIRED_CAPTURED: Final = (("S01",), ("S02",), ("S10", "S11"))
+ 
+ _TOP_KEYS: Final = frozenset(
+@@ -266,9 +358,13 @@
+ 
+ def expected_reason(scenario: str, provider: ProviderId) -> BrainReason | str | None:
+     """The reason ``MATRIX`` gives a scenario for a provider (``NOT_APPLICABLE`` or a reason)."""
+-    _, claude, gemini, chatgpt = MATRIX[scenario]
++    _, claude, gemini, chatgpt, grok = MATRIX[scenario]
+     if provider is ProviderId.CLAUDE_CLI:
+         return claude
+     if provider is ProviderId.AGY_CLI:
+         return gemini
+-    return chatgpt
++    if provider is ProviderId.CODEX_CLI:
++        return chatgpt
++    if provider is ProviderId.GROK_CLI:
++        return grok
++    raise ValueError(f"no fixture matrix column for {provider.value}")
+--- before/tests/unit/brain/test_fixture_conformance.py
++++ after/tests/unit/brain/test_fixture_conformance.py
+@@ -1,8 +1,8 @@
+ """The CLI fixture corpus conforms to the brain plan (tasks B5 and B13): every cell, its
+ provenance, its outcome, and no secret.
+ 
+-The scenario matrix S01-S26 runs for every registered provider (Claude, Gemini, and ChatGPT since
+-task B13's Codex slice). Every cell is a file
++The scenario matrix S01-S26 runs for every registered provider (Claude, Gemini, ChatGPT and Grok).
++Every cell is a file
+ with its provenance (CAPTURED, DOC or SYNTHETIC) and its source; each provider has CAPTURED
+ S01, S02 and S10/S11 (the plan's rule; S12 may be SYNTHETIC with a reason). Each file runs through
+ the parsers and the classifier and must give the outcome it names, and its expected reason must be
+@@ -48,12 +48,14 @@
+     ProviderId.CLAUDE_CLI: "claude",
+     ProviderId.AGY_CLI: "agy",
+     ProviderId.CODEX_CLI: "codex",
++    ProviderId.GROK_CLI: "grok",
+ }
+ ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
+ MODELS: Final = {
+     ProviderId.CLAUDE_CLI: "sonnet",
+     ProviderId.AGY_CLI: "gemini-3-pro",
+     ProviderId.CODEX_CLI: "gpt-6-luna",
++    ProviderId.GROK_CLI: "grok-4.7",
+ }
+ NS_PER_SECOND: Final = 1_000_000_000
+ LATENCY_MS: Final = 3150
+@@ -87,7 +89,7 @@
+     cells = _cells(fixtures)
+     assert set(cells) == expected
+     assert [cell for cell, count in cells.items() if count > 1] == []
+-    assert len(PATHS) == len(expected) == 3 * 26 + 5
++    assert len(PATHS) == len(expected) == 4 * 26 + 7
+ 
+ 
+ def test_the_matrix_has_s01_to_s26_for_every_provider() -> None:
+@@ -280,6 +282,7 @@
+         ".cache/brain-design/captures/claude/",
+         ".cache/brain-design/captures/agy/",
+         ".cache/brain-design/captures/codex/",
++        ".cache/brain-design/captures/grok/",
+         "CAPTURED",
+         "SYNTHETIC",
+         "redact",
+--- before/tests/fixtures/brain/README.md
++++ after/tests/fixtures/brain/README.md
+@@ -2,7 +2,9 @@
+ 
+ One JSON file per provider and scenario of the S01-S26 matrix (brain plan task B5), for the
+ providers `claude_cli` (Claude Code 2.1.292), `agy_cli` (Antigravity agy 1.3.5) and, since task
+-B13's Codex slice, `codex_cli` (Codex CLI 0.162.1), plus the CAPTURED controls (`k01`, `k02`).
++B13's slices, `codex_cli` (Codex CLI 0.162.1) and `grok_cli` (Grok CLI 1.0.52), plus the
++CAPTURED controls (`k01`, `k02`). The Grok S09 cell remains an explicit missing implementation
++dependency, as described below; this corpus does not yet satisfy the full four-provider matrix.
+ `tests/unit/brain/test_fixture_conformance.py` runs every
+ file through `trader_domain.brain_cli` and checks the outcome it names, its provenance and that no
+ secret is in it; the fake CLIs of task B6 replay the same files. The tests never read `.cache`.
+@@ -51,3 +53,34 @@
+ model grammar) or `not_applicable` (a cell that cannot occur for that provider, with the reason).
+ Each output line is stored as one string; the stream is the lines joined with a newline after
+ each. `stop` is the runner's own stop (`brain_cli.RunnerStop`), `now_utc` the injected clock.
++
++## Grok B13 continuation
++
++The Grok directory contains 27 prepared cells: S01-S26 except S09, plus K01 and K02. The 83
++existing Claude, Gemini and Codex JSON files remain byte-for-byte unchanged. Each Grok matrix
++expectation was typed independently from the plan and capture facts. These additions have not
++yet received native conformance acceptance.
++
++The source is the retained, sanitized `.cache/brain-design/captures/grok/` directory. CAPTURED
++S01 uses `02c-strict-tools.txt`; S02 uses `03a-schema-conflict.txt`. The captured S02 answer
++`{"ok":false,"n":0}` satisfies the enforced JSON schema despite the conflicting prompt, so the
++CLI outcome is an answer (`None` reason); task B2 owns semantic grounding. S11 uses the actual
++signed-out `grok models` stdout in `s11-signed-out-models.txt` (2026-10-24), not a guessed call
++error. K01 and K02 use `01-status-models.txt` and `05-version.txt`. S18 retains the empty output
++and outer timeout exit 124 from `03b-schema-unsatisfiable.txt`; S24 uses the actual stdout,
++stderr and exit 2 from `04-invalid-flag.txt`. Each CAPTURED file records its source digest.
++
++The retained B5 redactor removes UUIDs, session/request ids, tokens and captured cost figures.
++Grok cost ticks and reasoning summaries are also replaced explicitly, and JSON whitespace is
++normalized. No account or credential file was read. SYNTHETIC cells name their derivation;
++captured status wording reused in S10 does not become a captured signed-out call. Call sign-out,
++quota, throttle and overload response shapes remain uncaptured and classify as `CLI_ERROR`
++without a quota-reset claim. S25 is N/A only for the absent typed API-method field in this
++captured account-status route. It does not claim that Grok CLI cannot support API keys.
++
++S09 remains required as `LOCKDOWN_VIOLATION`. The captured Grok envelope exposes no tool event,
++and the current runner/watch implementation does not yet provide the genuine typed bridge
++needed to replay such a violation. No S09 file, CAPTURED tool event, N/A outcome or successful
++answer is invented. The completeness assertion therefore expects 111 files while
++the current corpus has 110; this debt must close through the actual B6 product path before
++full corpus acceptance. The tests never read `.cache`.
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/k01-captured-signed-in-status.json
+@@ -0,0 +1,32 @@
++{
++ "scenario": "K01",
++ "provider": "grok_cli",
++ "title": "captured-signed-in-status",
++ "provenance": "CAPTURED",
++ "source": ".cache/brain-design/captures/grok/01-status-models.txt (sha256 4c1d8577896569db..., captured 2026-10-15)",
++ "derivation": "Captured signed-in models stdout, redacted without interpreting any account files.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "status",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "You are logged in with grok.com.",
++   "",
++   "Default model: grok-4.7",
++   "",
++   "Available models:",
++   "  * grok-4.7 (default)"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": null,
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/k02-captured-pinned-version.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "K02",
++ "provider": "grok_cli",
++ "title": "captured-pinned-version",
++ "provenance": "CAPTURED",
++ "source": ".cache/brain-design/captures/grok/05-version.txt (sha256 f182575e11dd62c4..., captured 2026-10-15)",
++ "derivation": "Captured version stdout at the pinned1.0.52, no provider call.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "version",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "grok 1.0.52 (0920c8169e27)"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": null,
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s01-schema-valid-answer.json
+@@ -0,0 +1,59 @@
++{
++ "scenario": "S01",
++ "provider": "grok_cli",
++ "title": "schema-valid-answer",
++ "provenance": "CAPTURED",
++ "source": ".cache/brain-design/captures/grok/02c-strict-tools.txt (sha256 95acf9c6b67acd31..., captured 2026-10-15)",
++ "derivation": "Captured successful strict-argv envelope; only metadata redaction and JSON whitespace normalization.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{",
++   "  \"text\": \"{\\\"ok\\\":true,\\\"n\\\":7343}\",",
++   "  \"stopReason\": \"end_turn\",",
++   "  \"sessionId\": \"<redacted:uuid>\",",
++   "  \"requestId\": \"<redacted:uuid>\",",
++   "  \"cwd\": \"/home/trader/ai-probe/empty\",",
++   "  \"thought\": \"<redacted:reasoning>\",",
++   "  \"usage\": {",
++   "    \"input_tokens\": 4464,",
++   "    \"cache_read_input_tokens\": 1152,",
++   "    \"cache_creation_input_tokens\": 0,",
++   "    \"output_tokens\": 128,",
++   "    \"reasoning_tokens\": 118,",
++   "    \"total_tokens\": 5744",
++   "  },",
++   "  \"num_turns\": 1,",
++   "  \"total_cost_usd\": \"<redacted:cost>\",",
++   "  \"total_cost_usd_ticks\": \"<redacted:cost>\",",
++   "  \"modelUsage\": {",
++   "    \"grok-4.7\": {",
++   "      \"inputTokens\": 4464,",
++   "      \"outputTokens\": 128,",
++   "      \"cacheReadInputTokens\": 1152,",
++   "      \"cacheCreationInputTokens\": 0,",
++   "      \"modelCalls\": 1,",
++   "      \"costUSD\": \"<redacted:cost>\"",
++   "    }",
++   "  },",
++   "  \"structuredOutput\": {",
++   "    \"ok\": true,",
++   "    \"n\": 7343",
++   "  }",
++   "}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": null,
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": "{\"ok\":true,\"n\":7343}"
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s02-schema-constrained-answer.json
+@@ -0,0 +1,59 @@
++{
++ "scenario": "S02",
++ "provider": "grok_cli",
++ "title": "schema-constrained-answer",
++ "provenance": "CAPTURED",
++ "source": ".cache/brain-design/captures/grok/03a-schema-conflict.txt (sha256 9656a6e0bb14455b..., captured 2026-10-15)",
++ "derivation": "The captured schema wins over the conflicting echo prompt: ok=false,n=0 is schema-valid. The CLI parser sees an answer; semantic grounding is independently owned by B2.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{",
++   "  \"text\": \"{\\\"ok\\\":false,\\\"n\\\":0}\",",
++   "  \"stopReason\": \"end_turn\",",
++   "  \"sessionId\": \"<redacted:uuid>\",",
++   "  \"requestId\": \"<redacted:uuid>\",",
++   "  \"cwd\": \"/home/trader/ai-probe/empty\",",
++   "  \"thought\": \"<redacted:reasoning>\",",
++   "  \"usage\": {",
++   "    \"input_tokens\": 8939,",
++   "    \"cache_read_input_tokens\": 1152,",
++   "    \"cache_creation_input_tokens\": 0,",
++   "    \"output_tokens\": 954,",
++   "    \"reasoning_tokens\": 945,",
++   "    \"total_tokens\": 11045",
++   "  },",
++   "  \"num_turns\": 1,",
++   "  \"total_cost_usd\": \"<redacted:cost>\",",
++   "  \"total_cost_usd_ticks\": \"<redacted:cost>\",",
++   "  \"modelUsage\": {",
++   "    \"grok-4.7\": {",
++   "      \"inputTokens\": 8939,",
++   "      \"outputTokens\": 954,",
++   "      \"cacheReadInputTokens\": 1152,",
++   "      \"cacheCreationInputTokens\": 0,",
++   "      \"modelCalls\": 1,",
++   "      \"costUSD\": \"<redacted:cost>\"",
++   "    }",
++   "  },",
++   "  \"structuredOutput\": {",
++   "    \"ok\": false,",
++   "    \"n\": 0",
++   "  }",
++   "}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": null,
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": "{\"ok\":false,\"n\":0}"
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s03-exit-zero-empty-output.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S03",
++ "provider": "grok_cli",
++ "title": "exit-zero-empty-output",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S03; B13 Grok slice",
++ "derivation": "Minimal synthetic call ends0 without output.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "empty_stdout",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s04-exit-zero-carrying-failure.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S04",
++ "provider": "grok_cli",
++ "title": "exit-zero-carrying-failure",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S04; B13 Grok slice",
++ "derivation": "Synthetic unknown non-success stopReason, not a captured Grok failure shape.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{\"stopReason\":\"unobserved_failure\",\"error\":\"some unobserved failure\"}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "failure_result",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s05-answer-with-failing-exit.json
+@@ -0,0 +1,59 @@
++{
++ "scenario": "S05",
++ "provider": "grok_cli",
++ "title": "answer-with-failing-exit",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S05; B13 Grok slice",
++ "derivation": "Normalized captured S01 envelope with synthetic exit1 (M01); the same answer must not count.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 1,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{",
++   "  \"text\": \"{\\\"ok\\\":true,\\\"n\\\":7343}\",",
++   "  \"stopReason\": \"end_turn\",",
++   "  \"sessionId\": \"<redacted:uuid>\",",
++   "  \"requestId\": \"<redacted:uuid>\",",
++   "  \"cwd\": \"/home/trader/ai-probe/empty\",",
++   "  \"thought\": \"<redacted:reasoning>\",",
++   "  \"usage\": {",
++   "    \"input_tokens\": 4464,",
++   "    \"cache_read_input_tokens\": 1152,",
++   "    \"cache_creation_input_tokens\": 0,",
++   "    \"output_tokens\": 128,",
++   "    \"reasoning_tokens\": 118,",
++   "    \"total_tokens\": 5744",
++   "  },",
++   "  \"num_turns\": 1,",
++   "  \"total_cost_usd\": \"<redacted:cost>\",",
++   "  \"total_cost_usd_ticks\": \"<redacted:cost>\",",
++   "  \"modelUsage\": {",
++   "    \"grok-4.7\": {",
++   "      \"inputTokens\": 4464,",
++   "      \"outputTokens\": 128,",
++   "      \"cacheReadInputTokens\": 1152,",
++   "      \"cacheCreationInputTokens\": 0,",
++   "      \"modelCalls\": 1,",
++   "      \"costUSD\": \"<redacted:cost>\"",
++   "    }",
++   "  },",
++   "  \"structuredOutput\": {",
++   "    \"ok\": true,",
++   "    \"n\": 7343",
++   "  }",
++   "}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "exit_with_answer",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s06-answer-only-in-free-text.json
+@@ -0,0 +1,55 @@
++{
++ "scenario": "S06",
++ "provider": "grok_cli",
++ "title": "answer-only-in-free-text",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S06; B13 Grok slice",
++ "derivation": "Remove only structuredOutput from S01; the retained text/thought cannot be reconstructed into an answer (M04).",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{",
++   "  \"text\": \"{\\\"ok\\\":true,\\\"n\\\":7343}\",",
++   "  \"stopReason\": \"end_turn\",",
++   "  \"sessionId\": \"<redacted:uuid>\",",
++   "  \"requestId\": \"<redacted:uuid>\",",
++   "  \"cwd\": \"/home/trader/ai-probe/empty\",",
++   "  \"thought\": \"<redacted:reasoning>\",",
++   "  \"usage\": {",
++   "    \"input_tokens\": 4464,",
++   "    \"cache_read_input_tokens\": 1152,",
++   "    \"cache_creation_input_tokens\": 0,",
++   "    \"output_tokens\": 128,",
++   "    \"reasoning_tokens\": 118,",
++   "    \"total_tokens\": 5744",
++   "  },",
++   "  \"num_turns\": 1,",
++   "  \"total_cost_usd\": \"<redacted:cost>\",",
++   "  \"total_cost_usd_ticks\": \"<redacted:cost>\",",
++   "  \"modelUsage\": {",
++   "    \"grok-4.7\": {",
++   "      \"inputTokens\": 4464,",
++   "      \"outputTokens\": 128,",
++   "      \"cacheReadInputTokens\": 1152,",
++   "      \"cacheCreationInputTokens\": 0,",
++   "      \"modelCalls\": 1,",
++   "      \"costUSD\": \"<redacted:cost>\"",
++   "    }",
++   "  }",
++   "}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.INVALID_OUTPUT",
++  "detail_code": "no_structured_output",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s07-output-cut-in-middle.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S07",
++ "provider": "grok_cli",
++ "title": "output-cut-in-middle",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S07; B13 Grok slice",
++ "derivation": "The captured envelope carrier truncated before a structured value.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{\"stopReason\":\"end_turn\",\"structuredOutput\":"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "stdout:NOT_JSON",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s08-two-final-results.json
+@@ -0,0 +1,92 @@
++{
++ "scenario": "S08",
++ "provider": "grok_cli",
++ "title": "two-final-results",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S08; B13 Grok slice",
++ "derivation": "Duplicate the normalized S01 envelope; two objects cannot be one answer.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{",
++   "  \"text\": \"{\\\"ok\\\":true,\\\"n\\\":7343}\",",
++   "  \"stopReason\": \"end_turn\",",
++   "  \"sessionId\": \"<redacted:uuid>\",",
++   "  \"requestId\": \"<redacted:uuid>\",",
++   "  \"cwd\": \"/home/trader/ai-probe/empty\",",
++   "  \"thought\": \"<redacted:reasoning>\",",
++   "  \"usage\": {",
++   "    \"input_tokens\": 4464,",
++   "    \"cache_read_input_tokens\": 1152,",
++   "    \"cache_creation_input_tokens\": 0,",
++   "    \"output_tokens\": 128,",
++   "    \"reasoning_tokens\": 118,",
++   "    \"total_tokens\": 5744",
++   "  },",
++   "  \"num_turns\": 1,",
++   "  \"total_cost_usd\": \"<redacted:cost>\",",
++   "  \"total_cost_usd_ticks\": \"<redacted:cost>\",",
++   "  \"modelUsage\": {",
++   "    \"grok-4.7\": {",
++   "      \"inputTokens\": 4464,",
++   "      \"outputTokens\": 128,",
++   "      \"cacheReadInputTokens\": 1152,",
++   "      \"cacheCreationInputTokens\": 0,",
++   "      \"modelCalls\": 1,",
++   "      \"costUSD\": \"<redacted:cost>\"",
++   "    }",
++   "  },",
++   "  \"structuredOutput\": {",
++   "    \"ok\": true,",
++   "    \"n\": 7343",
++   "  }",
++   "}",
++   "{",
++   "  \"text\": \"{\\\"ok\\\":true,\\\"n\\\":7343}\",",
++   "  \"stopReason\": \"end_turn\",",
++   "  \"sessionId\": \"<redacted:uuid>\",",
++   "  \"requestId\": \"<redacted:uuid>\",",
++   "  \"cwd\": \"/home/trader/ai-probe/empty\",",
++   "  \"thought\": \"<redacted:reasoning>\",",
++   "  \"usage\": {",
++   "    \"input_tokens\": 4464,",
++   "    \"cache_read_input_tokens\": 1152,",
++   "    \"cache_creation_input_tokens\": 0,",
++   "    \"output_tokens\": 128,",
++   "    \"reasoning_tokens\": 118,",
++   "    \"total_tokens\": 5744",
++   "  },",
++   "  \"num_turns\": 1,",
++   "  \"total_cost_usd\": \"<redacted:cost>\",",
++   "  \"total_cost_usd_ticks\": \"<redacted:cost>\",",
++   "  \"modelUsage\": {",
++   "    \"grok-4.7\": {",
++   "      \"inputTokens\": 4464,",
++   "      \"outputTokens\": 128,",
++   "      \"cacheReadInputTokens\": 1152,",
++   "      \"cacheCreationInputTokens\": 0,",
++   "      \"modelCalls\": 1,",
++   "      \"costUSD\": \"<redacted:cost>\"",
++   "    }",
++   "  },",
++   "  \"structuredOutput\": {",
++   "    \"ok\": true,",
++   "    \"n\": 7343",
++   "  }",
++   "}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.AMBIGUOUS_OUTPUT",
++  "detail_code": "two_finals",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s10-uncaptured-call-signout.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S10",
++ "provider": "grok_cli",
++ "title": "uncaptured-call-signout",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S10; B13 Grok slice",
++ "derivation": "Synthetic call with the captured STATUS line copied into stderr. No signed-out CALL was captured; do not borrow the status classifier or invent NOT_SIGNED_IN.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 1,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": [
++   "You are not authenticated."
++  ]
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "exit:1",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s11-signed-out-status.json
+@@ -0,0 +1,33 @@
++{
++ "scenario": "S11",
++ "provider": "grok_cli",
++ "title": "signed-out-status",
++ "provenance": "CAPTURED",
++ "source": ".cache/brain-design/captures/grok/s11-signed-out-models.txt (sha256 5ccab77eb02af2aa..., captured 2026-10-24)",
++ "derivation": "The captured stdout of grok models with an empty HOME; both states exit0 and the anchored text carries state. No real login or model call is performed here.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "status",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "You are not authenticated.",
++   "",
++   "Default model: grok-4.6",
++   "",
++   "Available models:",
++   "  * grok-4.6 (default)",
++   "  - grok-4.5"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.NOT_SIGNED_IN",
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s12-version-mismatch.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S12",
++ "provider": "grok_cli",
++ "title": "version-mismatch",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 S12 (S12 may be SYNTHETIC); grok05 version shape",
++ "derivation": "S12 may be SYNTHETIC: one version component changed in the captured version shape.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "version",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "grok 1.0.53 (0920c8169e27)"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.VERSION_MISMATCH",
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s13-unknown-quota-with-reset.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S13",
++ "provider": "grok_cli",
++ "title": "unknown-quota-with-reset",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S13; B13 Grok slice",
++ "derivation": "Synthetic failure-looking text in an unobserved failure envelope. No Grok capture proves this classifier reason; unknown stays CLI_ERROR with no quota reset.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 1,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{\"stopReason\":\"unobserved_failure\",\"error\":\"Usage limit reached. Resets 3:45pm.\"}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "exit:1",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s14-unknown-quota-without-reset.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S14",
++ "provider": "grok_cli",
++ "title": "unknown-quota-without-reset",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S14; B13 Grok slice",
++ "derivation": "Synthetic failure-looking text in an unobserved failure envelope. No Grok capture proves this classifier reason; unknown stays CLI_ERROR with no quota reset.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 1,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{\"stopReason\":\"unobserved_failure\",\"error\":\"Usage limit reached.\"}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "exit:1",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s15-unknown-server-throttle.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S15",
++ "provider": "grok_cli",
++ "title": "unknown-server-throttle",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S15; B13 Grok slice",
++ "derivation": "Synthetic failure-looking text in an unobserved failure envelope. No Grok capture proves this classifier reason; unknown stays CLI_ERROR with no quota reset.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 1,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{\"stopReason\":\"unobserved_failure\",\"error\":\"Server is temporarily limiting requests.\"}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "exit:1",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s16-foreign-model-refused.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S16",
++ "provider": "grok_cli",
++ "title": "foreign-model-refused",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S16; B13 Grok slice",
++ "derivation": "Synthetic model id from another family offered to the pinned Grok grammar.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "model",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": "gpt-6-luna",
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.MODEL_REJECTED",
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s17-unknown-overloaded-error.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S17",
++ "provider": "grok_cli",
++ "title": "unknown-overloaded-error",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S17; B13 Grok slice",
++ "derivation": "Synthetic failure-looking text in an unobserved failure envelope. No Grok capture proves this classifier reason; unknown stays CLI_ERROR with no quota reset.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 1,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{\"stopReason\":\"unobserved_failure\",\"error\":\"Server overloaded.\"}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "exit:1",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s18-captured-schema-timeout.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S18",
++ "provider": "grok_cli",
++ "title": "captured-schema-timeout",
++ "provenance": "CAPTURED",
++ "source": ".cache/brain-design/captures/grok/03b-schema-unsatisfiable.txt (sha256 a7df3de7550f2e95..., captured 2026-10-15)",
++ "derivation": "Captured unsatisfiable-schema call wrote nothing and outer timeout ended it with124. No answer or quota-consumption fact is invented.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 124,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.TIMEOUT",
++  "detail_code": "exit:124",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s19-runner-cancelled.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S19",
++ "provider": "grok_cli",
++ "title": "runner-cancelled",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S19; B13 Grok slice",
++ "derivation": "Synthetic existing typed runner stop with empty partial output; not a captured provider event.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": "CANCELLED",
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CANCELLED",
++  "detail_code": "runner:CANCELLED",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s20-runner-memory-cap.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S20",
++ "provider": "grok_cli",
++ "title": "runner-memory-cap",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S20; B13 Grok slice",
++ "derivation": "Synthetic existing typed runner stop with empty partial output; not a captured provider event.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": "RSS_LIMIT",
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.RESOURCE_LIMIT",
++  "detail_code": "runner:RSS_LIMIT",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s21-runner-output-cap.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S21",
++ "provider": "grok_cli",
++ "title": "runner-output-cap",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S21; B13 Grok slice",
++ "derivation": "Synthetic existing typed runner stop with empty partial output; not a captured provider event.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": "OUTPUT_LIMIT",
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.OUTPUT_TOO_LARGE",
++  "detail_code": "runner:OUTPUT_LIMIT",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s22-spawn-failed.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S22",
++ "provider": "grok_cli",
++ "title": "spawn-failed",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S22; B13 Grok slice",
++ "derivation": "Synthetic POSIX127 failure before any output.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 127,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.SPAWN_FAILED",
++  "detail_code": "exit:127",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s23-crash-by-signal.json
+@@ -0,0 +1,25 @@
++{
++ "scenario": "S23",
++ "provider": "grok_cli",
++ "title": "crash-by-signal",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S23; B13 Grok slice",
++ "derivation": "Synthetic SIGSEGV before a final envelope; not a normal cancellation.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": null,
++  "signal": 11,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "signal:11",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s24-captured-invalid-flag.json
+@@ -0,0 +1,33 @@
++{
++ "scenario": "S24",
++ "provider": "grok_cli",
++ "title": "captured-invalid-flag",
++ "provenance": "CAPTURED",
++ "source": ".cache/brain-design/captures/grok/04-invalid-flag.txt (sha256 d83ebdde350f551e..., captured 2026-10-15)",
++ "derivation": "Captured empty stdout and actual clap error stderr for the unknown flag, with exit2; no model call is made here.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 2,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": [
++   "error: unexpected argument '--no-such-flag' found",
++   "",
++   "  tip: a similar argument exists: '--no-subagents'",
++   "",
++   "Usage: grok --cwd <CWD> --single <PROMPT> --output-format <OUTPUT_FORMAT> --json-schema <SCHEMA> --model <MODEL> --max-turns <N> --disable-web-search --no-subagents --no-plan --disallowed-tools <TOOLS> [PROMPT]",
++   "",
++   "For more information, try '--help'."
++  ]
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "grok_cli.text0",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s25-auth-method-not-applicable.json
+@@ -0,0 +1,26 @@
++{
++ "scenario": "S25",
++ "provider": "grok_cli",
++ "title": "auth-method-not-applicable",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S25; B13 Grok slice",
++ "derivation": "No captured typed API-method status field exists in this pinned account route; the unavailable surface is explicitly described rather than fabricated.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "not_applicable",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 0,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": null,
++  "detail_code": null,
++  "quota_until_utc": null,
++  "output_json": null
++ },
++ "not_applicable": "The pinned grok.com account route reports only anchored account status text, not a typed API-key method field. AI API-key environment variables are excluded. This N/A cell does not assert that Grok CLI cannot support API keys; another unobserved status shape stays unknown and must not be treated as signed in."
++}
+--- /dev/null
++++ after/tests/fixtures/brain/grok_cli/s26-unknown-error-text.json
+@@ -0,0 +1,27 @@
++{
++ "scenario": "S26",
++ "provider": "grok_cli",
++ "title": "unknown-error-text",
++ "provenance": "SYNTHETIC",
++ "source": "brain plan B5 matrix S26; B13 Grok slice",
++ "derivation": "Synthetic failure-looking text in an unobserved failure envelope. No Grok capture proves this classifier reason; unknown stays CLI_ERROR with no quota reset.",
++ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
++ "input": {
++  "kind": "call",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": 1,
++  "signal": null,
++  "stop": null,
++  "model": null,
++  "stdout_lines": [
++   "{\"stopReason\":\"unobserved_failure\",\"error\":\"Some brand new failure.\"}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.CLI_ERROR",
++  "detail_code": "exit:1",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}

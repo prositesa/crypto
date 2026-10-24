@@ -1,0 +1,777 @@
+line-too-long: Line too long (102 > 100)
+   --> tests\architecture\rules\contracts.py:434:101
+    |
+432 |         kind="forbidden",
+433 |         document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
+434 |         options={"source_modules": P5_TRADE_FACE_SOURCES, "forbidden_modules": P5_TRADE_FACE_MODULES},
+    |                                                                                                     ^^
+435 |         fixture={
+436 |             "trader/admin/ctl/leak.py": "import trader.adapters.binance.trade_face\n",
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\architecture\rules\contracts.py:448:101
+    |
+446 |         options={
+447 |             "source_modules": frozenset({"trader.adapters.sim", "trader.adapters.paper"}),
+448 |             "forbidden_modules": frozenset({"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"}),
+    |                                                                                                     ^^^^^^^^
+449 |         },
+450 |         fixture={"trader/adapters/sim/leak.py": "import trader.adapters.binance\n"},
+    |
+
+line-too-long: Line too long (152 > 100)
+   --> tests\architecture\rules\contracts.py:459:101
+    |
+457 | …
+458 | …
+459 | …ader.agent", "trader.learn", "trader_dash", "trader_ctl", "trader_harness", "trader_shim"}),
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+460 | …n", "trader.adapters.binance.trade_face"}),
+461 | …
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\architecture\rules\contracts.py:460:101
+    |
+458 | …     options={
+459 | …         "source_modules": frozenset({"trader.tools", "trader.agent", "trader.learn", "trader_dash", "trader_ctl", "trader_harness",…
+460 | …         "forbidden_modules": frozenset({"trader.execution", "trader.adapters.binance.trade_face"}),
+    |                                                                                                   ^^^
+461 | …     },
+462 | …     fixture={"trader/tools/leak.py": "import trader.execution\n"},
+    |
+
+line-too-long: Line too long (120 > 100)
+  --> tests\architecture\rules\exec_static.py:74:101
+   |
+72 | # accepted. P5 E7 / LX L6 / SI9 remove these original signing paths; E0 does not migrate keys.
+73 | LEGACY_SIGNING_AST = {
+74 |     "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+75 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+76 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+   |
+
+line-too-long: Line too long (121 > 100)
+  --> tests\architecture\rules\exec_static.py:75:101
+   |
+73 | LEGACY_SIGNING_AST = {
+74 |     "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+75 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+76 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+77 |     "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\architecture\rules\exec_static.py:76:101
+   |
+74 |     "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+75 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+76 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+   |                                                                                                     ^^^^^^^^^
+77 |     "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+78 | }
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\architecture\rules\exec_static.py:77:101
+   |
+75 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+76 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+77 |     "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+   |                                                                                                     ^^^^^^^^^^^^
+78 | }
+79 | _SECRET_HEADER_KEYS = frozenset(
+   |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> tests\architecture\rules\exec_static.py:157:5
+    |
+155 |           if module == "bench" or module.startswith("bench."):
+156 |               findings.append(Violation(label, node.lineno, "EXC-4", f"bench import {module}"))
+157 | /     if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.posture":
+158 | |         if any(item.name == "Rung" for item in node.names):
+    | |___________________________________________________________^
+159 |               findings.append(Violation(label, node.lineno, "EXC-3", "void Rung import"))
+160 |       return findings
+    |
+help: Combine `if` statements using `and`
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> tests\architecture\rules\exec_static.py:199:9
+    |
+197 |           elif isinstance(node, ast.Name | ast.Attribute):
+198 |               findings.update(_reference_findings(node, label, resolver, aliases))
+199 | /         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+200 | |             if node.value == "bench" or "bench." in node.value:
+    | |_______________________________________________________________^
+201 |                   findings.add(Violation(label, node.lineno, "EXC-4", "bench string"))
+202 |       return sorted(findings)
+    |
+help: Combine `if` statements using `and`
+
+line-too-long: Line too long (111 > 100)
+   --> tests\architecture\rules\exec_static.py:212:101
+    |
+210 |     for node in ast.walk(tree):
+211 |         if label != AUTHORITY and _sets_live_authorized(node):
+212 |             findings.append(Violation(label, node.lineno, "EXC-6", "live_authorized is set only by authority"))
+    |                                                                                                     ^^^^^^^^^^^
+213 |         if not isinstance(node, ast.Call):
+214 |             continue
+    |
+
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+   --> tests\architecture\rules\exec_static.py:243:16
+    |
+241 |         return False
+242 |     targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+243 |     return any(isinstance(target, ast.Name) and target.id == "live_authorized"
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+244 |                or isinstance(target, ast.Attribute) and target.attr == "live_authorized"
+245 |                for target in targets)
+    |
+help: Parenthesize the `and` subexpression
+    |
+242 |     targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+    -     return any(isinstance(target, ast.Name) and target.id == "live_authorized"
+243 +     return any((isinstance(target, ast.Name) and target.id == "live_authorized")
+244 |                or isinstance(target, ast.Attribute) and target.attr == "live_authorized"
+    |
+
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+   --> tests\architecture\rules\exec_static.py:244:19
+    |
+242 |     targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+243 |     return any(isinstance(target, ast.Name) and target.id == "live_authorized"
+244 |                or isinstance(target, ast.Attribute) and target.attr == "live_authorized"
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+245 |                for target in targets)
+    |
+help: Parenthesize the `and` subexpression
+    |
+243 |     return any(isinstance(target, ast.Name) and target.id == "live_authorized"
+    -                or isinstance(target, ast.Attribute) and target.attr == "live_authorized"
+244 +                or (isinstance(target, ast.Attribute) and target.attr == "live_authorized")
+245 |                for target in targets)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\rules\exec_static.py:285:101
+    |
+283 |         if expected is None or not isinstance(call, ast.Call):
+284 |             continue
+285 |         if not isinstance(call.func, ast.Name) or call.func.id != "_endpoint" or len(call.args) != 2:
+    |                                                                                                     ^
+286 |             continue
+287 |         allowed_keywords = {
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\architecture\rules\exec_static.py:317:101
+    |
+315 |     """Refuse executable path literals, including folded and percent-encoded forms."""
+316 |     owners = [node for node in ast.walk(tree)
+317 |               if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)]
+    |                                                                                                     ^^
+318 |     docstrings = {id(node.body[0].value) for node in owners if node.body
+319 |                   and isinstance(node.body[0], ast.Expr)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\architecture\rules\exec_static.py:332:101
+    |
+330 |         # Prose/diagnostic strings do not select an endpoint. Actual paths and bare endpoint
+331 |         # ids do; the scope scanner separately catches dynamic request names and imports.
+332 |         if not text.startswith(("/", "http://", "https://")) and text.lower() not in REFUSED_ENDPOINT_NAMES:
+    |                                                                                                     ^^^^^^^^
+333 |             continue
+334 |         if forbidden_path(text):
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\architecture\rules\exec_static.py:354:101
+    |
+352 |         detail = None
+353 |         if isinstance(node, ast.Import | ast.ImportFrom):
+354 |             modules = [part.name for part in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+    |                                                                                                     ^^^^^^^^^^^^^
+355 |             if any(module == "cryptography" or module.startswith("cryptography.") for module in modules):
+356 |                 detail = "signing/AEAD library outside the safe box"
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\architecture\rules\exec_static.py:355:101
+    |
+353 |         if isinstance(node, ast.Import | ast.ImportFrom):
+354 |             modules = [part.name for part in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+355 |             if any(module == "cryptography" or module.startswith("cryptography.") for module in modules):
+    |                                                                                                     ^^^^^
+356 |                 detail = "signing/AEAD library outside the safe box"
+357 |         elif isinstance(node, ast.Call):
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\architecture\rules\exec_static.py:383:101
+    |
+381 |     if actual == expected:
+382 |         return []
+383 |     return [*findings, Violation(label, 1, "EXC-8", "inherited signing holder changed before migration")]
+    |                                                                                                     ^^^^^
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\architecture\test_exec_static.py:3:1
+   |
+ 1 |   """Independent breaking fixtures for the first P5 E0 static guardrail component."""
+ 2 |
+ 3 | / import pytest
+ 4 | |
+ 5 | | from tests.architecture.rules.exec_static import (
+ 6 | |     AUTHORITY,
+ 7 | |     DISPATCH,
+ 8 | |     EXECUTION_ROOTS,
+ 9 | |     LICENSE,
+10 | |     LEGACY_SIGNING_AST,
+11 | |     VENUE_WRITES,
+12 | |     is_execution_source,
+13 | |     scan_exec_boundaries,
+14 | |     scan_exec_controls,
+15 | |     scan_signing_boundary,
+16 | |     signing_findings,
+17 | | )
+18 | | from tests.architecture.rules.sources import (
+19 | |     SRC_ROOT,
+20 | |     label_of,
+21 | |     parse_source,
+22 | |     python_files,
+23 | |     scan_text,
+24 | | )
+   | |_^
+25 |
+26 |   ENGINE = "src/trader/execution/engine.py"
+   |
+help: Organize imports
+   |
+8  |     EXECUTION_ROOTS,
+9  +     LEGACY_SIGNING_AST,
+10 |     LICENSE,
+   -     LEGACY_SIGNING_AST,
+11 |     VENUE_WRITES,
+   |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+  --> tests\architecture\test_exec_static.py:34:9
+   |
+32 |           "try: work()\nexcept: recover()\n",
+33 |           "try: work()\nexcept BaseException: recover()\n",
+34 | /         "from builtins import BaseException as Crash\n"
+35 | |         "try: work()\nexcept (ValueError, Crash): recover()\n",
+   | |______________________________________________________________^
+36 |           "import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n",
+37 |       ],
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (104 > 100)
+   --> tests\architecture\test_exec_static.py:158:101
+    |
+156 |     "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
+157 |     "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
+158 |     "from trader_domain import phase_gate\nphase_gate.live_lock_open(passed, requires)\nLiveLockOpen()",
+    |                                                                                                     ^^^^
+159 | ])
+160 | def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(source: str) -> None:
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\architecture\test_exec_static.py:160:101
+    |
+158 |     "from trader_domain import phase_gate\nphase_gate.live_lock_open(passed, requires)\nLiveLockOpen()",
+159 | ])
+160 | def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(source: str) -> None:
+    |                                                                                                     ^^^
+161 |     assert scan_text(scan_exec_boundaries, source, LICENSE)
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\architecture\test_import_contracts.py:212:101
+    |
+210 |     ("risk to the dashboard", "trader/risk/leak.py", "import trader_dash\n", "AR-P-04-RISK"),
+211 |     ("P5 recon to risk", "trader/recon/leak.py", "import trader.risk\n", "AR-P-05-GUARD"),
+212 |     ("P5 paper to Binance", "trader/adapters/paper/leak.py", "import trader.adapters.binance\n", "AR-P-05-VENUES"),
+    |                                                                                                     ^^^^^^^^^^^^^^^
+213 |     ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
+214 | ]
+    |
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\architecture\test_import_contracts.py:229:12
+    |
+228 |   def test_phase_5_dispatch_patterns_pin_every_named_future_source() -> None:
+229 |       assert P5_DISPATCH_SOURCES == {
+    |  ____________^
+230 | |         "trader.execution.**.dispatch", "trader.execution.**.emergency",
+231 | |         "trader.execution.**.ejournal", "trader.execution.**.volatile",
+232 | |         "trader.sys.control.**.emergency_mode",
+233 | |     }
+    | |_____^
+234 |       named = {
+235 |           "trader.execution.dispatch", "trader.execution.emergency", "trader.execution.ejournal",
+    |
+    |
+228 | def test_phase_5_dispatch_patterns_pin_every_named_future_source() -> None:
+    -     assert P5_DISPATCH_SOURCES == {
+229 +     assert {
+230 |         "trader.execution.**.dispatch", "trader.execution.**.emergency",
+231 |         "trader.execution.**.ejournal", "trader.execution.**.volatile",
+232 |         "trader.sys.control.**.emergency_mode",
+    -     }
+233 +     } == P5_DISPATCH_SOURCES
+234 |     named = {
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\architecture\test_import_contracts.py:260:101
+    |
+258 |         if module == "trader.sys.service" or module.startswith("trader.sys.service."):
+259 |             continue
+260 |         assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), module
+    |                                                                                                     ^^^^^
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\architecture\test_import_contracts.py:265:12
+    |
+263 |   def test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets() -> None:
+264 |       """Pinned2.15 silently skips absent FORBIDDEN modules; only declared future homes may do so."""
+265 |       assert P5_FUTURE_MODULES == {
+    |  ____________^
+266 | |         "trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints",
+267 | |         "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads",
+268 | |         "trader.adapters.binance.license", "trader.execution.dispatch", "trader.execution.emergency",
+269 | |         "trader.execution.ejournal", "trader.execution.volatile", "trader.execution.guard",
+270 | |         "trader.execution.oms", "trader.sys.control.emergency_mode", "trader.admin.api",
+271 | |     }
+    | |_____^
+272 |       for contract in CONTRACTS:
+273 |           for option in ("source_modules", "forbidden_modules"):
+    |
+    |
+264 |     """Pinned2.15 silently skips absent FORBIDDEN modules; only declared future homes may do so."""
+    -     assert P5_FUTURE_MODULES == {
+265 +     assert {
+266 |         "trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints",
+--------------------------------------------------------------------------------
+270 |         "trader.execution.oms", "trader.sys.control.emergency_mode", "trader.admin.api",
+    -     }
+271 +     } == P5_FUTURE_MODULES
+272 |     for contract in CONTRACTS:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\test_import_contracts.py:268:101
+    |
+266 |         "trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints",
+267 |         "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads",
+268 |         "trader.adapters.binance.license", "trader.execution.dispatch", "trader.execution.emergency",
+    |                                                                                                     ^
+269 |         "trader.execution.ejournal", "trader.execution.volatile", "trader.execution.guard",
+270 |         "trader.execution.oms", "trader.sys.control.emergency_mode", "trader.admin.api",
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\architecture\test_import_contracts.py:278:101
+    |
+276 |                     continue
+277 |                 path = PROJECT_ROOT / "src" / module.replace(".", "/")
+278 |                 assert path.with_suffix(".py").is_file() or (path / "__init__.py").is_file() or module in P5_FUTURE_MODULES, module
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (110 > 100)
+   --> tests\architecture\test_import_contracts.py:304:101
+    |
+303 | def test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole(tmp_path: Path) -> None:
+304 |     files = {"trader/execution/dispatch.py": "import trader\n", "trader/__init__.py": "import trader.store\n"}
+    |                                                                                                     ^^^^^^^^^^
+305 |     run = run_import_linter(build_fixture_project(tmp_path, files))
+306 |     assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\architecture\test_import_contracts.py:310:101
+    |
+310 | @pytest.mark.parametrize("module", ["trade_face", "trade_endpoints", "user_stream", "recon_reads", "license"])
+    |                                                                                                     ^^^^^^^^^^
+311 | def test_phase_5_each_private_face_is_closed_to_ctl(module: str, tmp_path: Path) -> None:
+312 |     files = {"trader/admin/ctl/leak.py": f"import trader.adapters.binance.{module}\n",
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\architecture\test_import_contracts.py:319:101
+    |
+319 | def test_phase_5_service_can_compose_the_private_face_without_a_global_exemption(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^
+320 |     files = {"trader/sys/service/__init__.py": "",
+321 |              "trader/sys/service/wiring.py": "import trader.adapters.binance.trade_face\n",
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\architecture\test_tripwires.py:286:101
+    |
+284 |     assert granted_trade == allowed
+285 |     # E0 opens no write name; later tasks pin their full path/detail pairs explicitly.
+286 |     assert {(grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"} == set()
+    |                                                                                                     ^^^^^^^
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\architecture\test_tripwires.py:373:12
+    |
+372 |   def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
+373 |       assert PHASE_5_PACKAGES == {
+    |  ____________^
+374 | |         "trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim",
+375 | |         "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
+376 | |     }
+    | |_____^
+377 |       assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
+378 |       assert PHASE_5_GRANTS == ()
+    |
+    |
+372 | def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
+    -     assert PHASE_5_PACKAGES == {
+373 +     assert {
+374 |         "trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim",
+375 |         "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
+    -     }
+376 +     } == PHASE_5_PACKAGES
+377 |     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
+    |
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\architecture\test_tripwires.py:412:12
+    |
+411 |   def test_phase_5_later_class_homes_are_closed() -> None:
+412 |       assert PHASE_5_LATER_ROWS == {
+    |  ____________^
+413 | |         ("src/trader/execution/engine.py", "class ExecEngine"),
+414 | |         ("src/trader/execution/oms.py", "class OMS"),
+415 | |         ("src/trader/execution/guard.py", "class Guard"),
+416 | |         ("src/trader/execution/ejournal.py", "class EmergencyJournal"),
+417 | |         ("src/trader/recon/recon.py", "class Recon"),
+418 | |         ("src/trader/adapters/sim/exchange.py", "class SimExchange"),
+419 | |         ("src/trader/bus/outbox.py", "class Bus"),
+420 | |         ("src/trader/bus/timers.py", "class Timers"),
+421 | |         ("src/trader/admin/api/api.py", "class AdminApi"),
+422 | |         ("src/trader/admin/audit/audit.py", "class Audit"),
+423 | |     }
+    | |_____^
+424 |       assert all("PaperBroker" not in detail for _, detail in PHASE_5_LATER_ROWS)
+    |
+    |
+411 | def test_phase_5_later_class_homes_are_closed() -> None:
+    -     assert PHASE_5_LATER_ROWS == {
+412 +     assert {
+413 |         ("src/trader/execution/engine.py", "class ExecEngine"),
+--------------------------------------------------------------------------------
+422 |         ("src/trader/admin/audit/audit.py", "class Audit"),
+    -     }
+423 +     } == PHASE_5_LATER_ROWS
+424 |     assert all("PaperBroker" not in detail for _, detail in PHASE_5_LATER_ROWS)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\test_tripwires.py:429:101
+    |
+427 | def test_present_phase_5_packages_name_phase_5_before_holding_code() -> None:
+428 |     packages = _packages()
+429 |     assert {"trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim"} <= set(packages)
+    |                                                                                                     ^
+430 |     for name in PHASE_5_PACKAGES & set(packages):
+431 |         source = (packages[name] / "__init__.py").read_text(encoding="utf-8")
+    |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\security\test_no_withdraw_path.py:15:101
+   |
+13 | @pytest.mark.parametrize("path", [
+14 |     "/sapi/v1/capital/withdraw/apply", "/sapi/v1/asset/transfer", "/v5/asset/withdraw/create",
+15 |     "/api/v5/asset/withdrawal", "/api/v5/finance/earn/subscribe", "/api/v5/users/subaccount/modify-apikey",
+   |                                                                                                     ^^^^^^^
+16 |     "/derivatives/api/v3/withdrawal", "/fapi/v1/%77ithdrawal", "/sapi/v1/margin/loan",
+17 | ])
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\security\test_no_withdraw_path.py:20:101
+   |
+18 | def test_a_financial_escape_path_is_refused_in_source_and_in_egress_logs(path: str) -> None:
+19 |     assert forbidden_path(path, method="POST")
+20 |     assert scan_text(scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py")
+   |                                                                                                     ^^
+21 |     assert refused_log_rows([{"method": "POST", "path": path}]) == [0]
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\security\test_no_withdraw_path.py:41:101
+   |
+39 |     for path in files:
+40 |         rows = allowlist_pairs(json.loads(path.read_text(encoding="utf-8")))
+41 |         assert not [(method, target) for method, target in rows if forbidden_path(target, method=method)], path
+   |                                                                                                     ^^^^^^^^^^^
+
+unused-import: [*] `pathlib.Path` imported but unused
+  --> tests\security\test_write_path_confinement.py:11:21
+   |
+ 9 | import json
+10 | from collections.abc import Mapping
+11 | from pathlib import Path
+   |                     ^^^^
+12 |
+13 | import pytest
+   |
+help: Remove unused import: `pathlib.Path`
+   |
+10 | from collections.abc import Mapping
+   - from pathlib import Path
+11 |
+   |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+  --> tests\security\test_write_path_confinement.py:29:9
+   |
+27 |     rows = document.get("rows") if isinstance(document, dict) else document
+28 |     if not isinstance(rows, list):
+29 |         raise ValueError("allow-list rows must be a list")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |     pairs = set()
+31 |     for row in rows:
+   |
+
+line-too-long: Line too long (119 > 100)
+  --> tests\security\test_write_path_confinement.py:32:101
+   |
+30 |     pairs = set()
+31 |     for row in rows:
+32 |         if not isinstance(row, dict) or not isinstance(row.get("method"), str) or not isinstance(row.get("path"), str):
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+33 |             raise ValueError("allow-list row needs literal method and path")
+34 |         method, path = row["method"], row["path"]
+   |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+  --> tests\security\test_write_path_confinement.py:33:13
+   |
+31 |     for row in rows:
+32 |         if not isinstance(row, dict) or not isinstance(row.get("method"), str) or not isinstance(row.get("path"), str):
+33 |             raise ValueError("allow-list row needs literal method and path")
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |         method, path = row["method"], row["path"]
+35 |         if method not in {"GET", "POST", "PUT", "DELETE"} or not path.startswith("/"):
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\security\test_write_path_confinement.py:45:101
+   |
+43 |     declarations = [node for node in tree.body if isinstance(node, ast.Assign | ast.AnnAssign)
+44 |                     and any(isinstance(target, ast.Name) and target.id == "WRITE_TABLE"
+45 |                             for target in (node.targets if isinstance(node, ast.Assign) else [node.target]))]
+   |                                                                                                     ^^^^^^^^^
+46 |     if not declarations:
+47 |         return frozenset()
+   |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+  --> tests\security\test_write_path_confinement.py:52:9
+   |
+50 |     value = ast.literal_eval(declarations[0].value)
+51 |     if not isinstance(value, (tuple, list)):
+52 |         raise ValueError("WRITE_TABLE needs literal method/path pairs")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+53 |     rows = []
+54 |     for item in value:
+   |
+
+line-too-long: Line too long (116 > 100)
+  --> tests\security\test_write_path_confinement.py:55:101
+   |
+53 |     rows = []
+54 |     for item in value:
+55 |         if not isinstance(item, (tuple, list)) or len(item) != 2 or not all(isinstance(part, str) for part in item):
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+56 |             raise ValueError("WRITE_TABLE needs literal method/path pairs")
+57 |         rows.append({"method": item[0], "path": item[1]})
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\security\test_write_path_confinement.py:72:101
+   |
+70 |     path = PROJECT_ROOT / "src/trader/adapters/base/transport/model.py"
+71 |     tree = parse_source(path.read_bytes(), label_of(path))
+72 |     method = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "HttpMethod")
+   |                                                                                                     ^^^^^^^^^
+73 |     values = {node.value.value for node in method.body if isinstance(node, ast.Assign)
+74 |               and isinstance(node.value, ast.Constant)}
+   |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+  --> tests\security\test_write_path_confinement.py:78:9
+   |
+76 |       # AMD5: core write targets stay empty permanently; E7 never turns them on in core.
+77 |       for field in ast.walk(tree):
+78 | /         if isinstance(field, ast.AnnAssign) and isinstance(field.target, ast.Name):
+79 | |             if field.target.id in {"write_targets", "stream_session_targets"}:
+   | |______________________________________________________________________________^
+80 |                   assert field.value is not None
+81 |                   assert ast.literal_eval(field.value) in ({}, (), [])
+   |
+help: Combine `if` statements using `and`
+
+line-too-long: Line too long (102 > 100)
+  --> tests\security\test_write_path_confinement.py:93:101
+   |
+91 | ])
+92 | def test_refused_endpoints_cannot_enter_a_source_builder(path: str) -> None:
+93 |     assert scan_text(scan_forbidden_endpoints, f"path = {path!r}", "src/trader/execution/dispatch.py")
+   |                                                                                                     ^^
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\security\test_write_path_confinement.py:102:26
+    |
+102 | @pytest.mark.parametrize("name,path", [
+    |                          ^^^^^^^^^^^
+103 |     ("POSITION_MODE", "/fapi/v1/positionSide/dual"),
+104 |     ("MULTI_ASSETS_MODE", "/fapi/v1/multiAssetsMargin"),
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (136 > 100)
+   --> tests\security\test_write_path_confinement.py:108:101
+    |
+106 | …
+107 | …ative_declaration(name: str, path: str) -> None:
+108 | …LTI_ASSETS_MODE": "multi_assets_mode", "API_RESTRICTIONS": "api_restrictions"}[name]
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 | …, {path!r}, signed=True, weight=1)\n"
+110 | …e, READ_ENDPOINTS_FILE) == []
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\security\test_write_path_confinement.py:112:101
+    |
+110 |     assert scan_text(scan_forbidden_endpoints, source, READ_ENDPOINTS_FILE) == []
+111 |     assert scan_text(scan_forbidden_endpoints, source, "src/trader/adapters/binance/copied.py")
+112 |     assert scan_text(scan_forbidden_endpoints, source.replace("_endpoint(", "_write("), READ_ENDPOINTS_FILE)
+    |                                                                                                     ^^^^^^^^
+113 |     assert scan_text(scan_forbidden_endpoints, source.replace("signed=True", "method='POST'"), READ_ENDPOINTS_FILE)
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\security\test_write_path_confinement.py:113:101
+    |
+111 |     assert scan_text(scan_forbidden_endpoints, source, "src/trader/adapters/binance/copied.py")
+112 |     assert scan_text(scan_forbidden_endpoints, source.replace("_endpoint(", "_write("), READ_ENDPOINTS_FILE)
+113 |     assert scan_text(scan_forbidden_endpoints, source.replace("signed=True", "method='POST'"), READ_ENDPOINTS_FILE)
+    |                                                                                                     ^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (105 > 100)
+   --> tests\security\test_write_path_confinement.py:118:101
+    |
+116 | def test_allow_list_shapes_and_builder_membership_fail_closed() -> None:
+117 |     approved = allowlist_pairs({"rows": [{"method": "POST", "path": "/fapi/v1/order"}]})
+118 |     valid = core_builder_pairs(parse_source("WRITE_TABLE = (('POST', '/fapi/v1/order'),)", "fixture.py"))
+    |                                                                                                     ^^^^^
+119 |     bulk = core_builder_pairs(parse_source("WRITE_TABLE = (('POST', '/fapi/v1/batchOrders'),)", "fixture.py"))
+120 |     assert valid <= approved
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\security\test_write_path_confinement.py:119:101
+    |
+117 |     approved = allowlist_pairs({"rows": [{"method": "POST", "path": "/fapi/v1/order"}]})
+118 |     valid = core_builder_pairs(parse_source("WRITE_TABLE = (('POST', '/fapi/v1/order'),)", "fixture.py"))
+119 |     bulk = core_builder_pairs(parse_source("WRITE_TABLE = (('POST', '/fapi/v1/batchOrders'),)", "fixture.py"))
+    |                                                                                                     ^^^^^^^^^^
+120 |     assert valid <= approved
+121 |     assert not bulk <= approved
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\security\test_write_path_confinement.py:123:101
+    |
+121 |     assert not bulk <= approved
+122 |     assert any(forbidden_path(path, method=method) for method, path in bulk)
+123 |     for malformed in ({}, {"rows": None}, {"rows": [{}]}, {"rows": [{"method": "POST", "path": 1}]}):
+    |                                                                                                     ^
+124 |         with pytest.raises(ValueError):
+125 |             allowlist_pairs(malformed)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\security\test_write_path_confinement.py:124:28
+    |
+122 |     assert any(forbidden_path(path, method=method) for method, path in bulk)
+123 |     for malformed in ({}, {"rows": None}, {"rows": [{}]}, {"rows": [{"method": "POST", "path": 1}]}):
+124 |         with pytest.raises(ValueError):
+    |                            ^^^^^^^^^^
+125 |             allowlist_pairs(malformed)
+    |
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\security\test_write_path_confinement.py:137:12
+    |
+136 |   def test_the_refused_bulk_names_are_pinned_without_a_grant() -> None:
+137 |       assert REFUSED_ENDPOINT_NAMES == {"batchorders", "allopenorders", "algoopenorders", "countdowncancelall",
+    |  ____________^
+138 | |                                        "positionmargin", "mass-cancel", "cancel-all", "cancel-all-after"}
+    | |_________________________________________________________________________________________________________^
+    |
+136 | def test_the_refused_bulk_names_are_pinned_without_a_grant() -> None:
+    -     assert REFUSED_ENDPOINT_NAMES == {"batchorders", "allopenorders", "algoopenorders", "countdowncancelall",
+    -                                        "positionmargin", "mass-cancel", "cancel-all", "cancel-all-after"}
+137 +     assert {"batchorders", "allopenorders", "algoopenorders", "countdowncancelall",
+138 +                                        "positionmargin", "mass-cancel", "cancel-all", "cancel-all-after"} == REFUSED_ENDPOINT_NAMES
+139 |
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\security\test_write_path_confinement.py:137:101
+    |
+136 | def test_the_refused_bulk_names_are_pinned_without_a_grant() -> None:
+137 |     assert REFUSED_ENDPOINT_NAMES == {"batchorders", "allopenorders", "algoopenorders", "countdowncancelall",
+    |                                                                                                     ^^^^^^^^^
+138 |                                        "positionmargin", "mass-cancel", "cancel-all", "cancel-all-after"}
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\security\test_write_path_confinement.py:138:101
+    |
+136 | def test_the_refused_bulk_names_are_pinned_without_a_grant() -> None:
+137 |     assert REFUSED_ENDPOINT_NAMES == {"batchorders", "allopenorders", "algoopenorders", "countdowncancelall",
+138 |                                        "positionmargin", "mass-cancel", "cancel-all", "cancel-all-after"}
+    |                                                                                                     ^^^^^
+
+line-too-long: Line too long (105 > 100)
+   --> tests\security\test_write_path_confinement.py:148:101
+    |
+146 |     assert not {(method, path) for method, path in approved if forbidden_path(path, method=method)}
+147 |     builders = frozenset(pair for path in python_files("src/trader")
+148 |                          for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path))))
+    |                                                                                                     ^^^^^
+149 |     assert builders <= approved
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\security\test_write_path_confinement.py:157:101
+    |
+155 |     for index, row in enumerate(rows):
+156 |         method, path = row.get("method"), row.get("path")
+157 |         if not isinstance(method, str) or not isinstance(path, str) or forbidden_path(path, method=method):
+    |                                                                                                     ^^^^^^^
+158 |             refused.append(index)
+159 |     return refused
+    |
+
+Found 62 errors.
+[*] 9 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start
+Timeout (0:02:00)!
+Thread 0x00007bc47e440380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line ??? in _div
+  <invalid frame>

@@ -1,0 +1,87 @@
+{
+  "status": "RELEASED_THREE_PATH_MINIMAL_REPAIR_STATIC_GREEN_NATIVE_ROOT_FREEZE_PENDING",
+  "claims": {
+    "PR9": "b6997d368c65e633d2da2dea076e3f763c9d55d5",
+    "canonical": "dfcff62fe16716a2de8b23da7a3d8b668ff3499f",
+    "successful_sync": "98577 EXIT0/state13up0conflicts"
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
+  "owned_pins": {
+    "tests/unit/risk/test_verify_independence.py": "fe0d33401e002e0eb2744b55846ed71f43e37fa704f5c4ec3cf2fc5ebe7a164b",
+    "src/trader_safebox/data/allowlist/__init__.py": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1",
+    "src/trader_safebox/data/MANIFEST.toml": "0f70ab0a9c452c6948ef4e081a7505da8e80fbe1bc031e8fa936e45feceecdae"
+  },
+  "minimal_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\a70-triage2\\minimal.patch",
+    "sha256": "69765681104336092aa62713a611988b8b882718cc78e2689c6956867b95a68b"
+  },
+  "source_contracts": {
+    "test_entire_module_AST_reversal_exact": true,
+    "only_whitelist_addition": "SettlementPool, raw typed input model; no executable risk helper imported/allowed",
+    "verifier_production_unchanged": {
+      "src/trader_domain/risk_verify.py": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741",
+      "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    "marker_has_only_docstring": true,
+    "manifest_old_bytes_full_prefix": true,
+    "old_manifest_rows_all_exact": 37,
+    "new_manifest_rows": 38,
+    "all_four_lock_rows_exact": true,
+    "frozen_original_property_sha256": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9"
+  },
+  "scoped_static_actual": [
+    {
+      "tool": "ruff check",
+      "files": [
+        "tests/unit/risk/test_verify_independence.py",
+        "src/trader_safebox/data/allowlist/__init__.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "tool": "ruff format --check",
+      "files": [
+        "tests/unit/risk/test_verify_independence.py",
+        "src/trader_safebox/data/allowlist/__init__.py"
+      ],
+      "exit": 0,
+      "output": "2 files already formatted"
+    },
+    {
+      "tool": "mypy (repository strict config)",
+      "files": [
+        "tests/unit/risk/test_verify_independence.py",
+        "src/trader_safebox/data/allowlist/__init__.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files"
+    },
+    {
+      "tool": "stdlib tomllib/ast consistency and scope proof",
+      "exit": 0,
+      "project_imports": 0
+    }
+  ],
+  "native_selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\a70-triage2\\native-selection.json",
+    "sha256": "6432b4c2d5b450b2ab121c1b2fa4f818ca9c51261279fe2f661be5016b4446bb",
+    "selectors": [
+      "tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports",
+      "tests/unit/scaffold/test_layout.py::test_every_source_directory_is_a_regular_package",
+      "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+      "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+    ],
+    "count": 4
+  },
+  "original_causal_RED": "A70 nativeB import contract4b16c35dbe918bed88fddfe45cd2cbd4b73b6bd7c1abb20790b517a54be2b7ff and layout e68dea1fd8697cec1c69b4a6a6271b35b0effb08c91ebd38803521b6f4fabe82; source preimages exact finalddd.",
+  "remaining": "Root checkpoints/freezes/archive source before any4focused native execution; no whole gate/1005campaign replay by this owner.",
+  "activity": {
+    "native_tests": 0,
+    "mutants": 0,
+    "Git_or_index_actions": 0,
+    "docs_actions": 0,
+    "financial_production_edits": 0
+  },
+  "phase_acceptance": false
+}

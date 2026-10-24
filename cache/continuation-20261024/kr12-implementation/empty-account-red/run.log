@@ -1,0 +1,24 @@
+{"module": "trader_domain.risk_aggregate", "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_aggregate.py", "sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262"}
+{"module": "trader_domain.risk_evaluate", "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_evaluate.py", "sha256": "946f26ea4c0c3c3d3507f14199581e38c22b51beb0c336e5c6fc7db7a9539e60"}
+{"module": "trader_domain.risk_verify", "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr12-aggregate\\src\\trader_domain\\risk_verify.py", "sha256": "e5140d0aaf45290c8d8a863f8f9306be61b0ac9f33811061dbd05d8729a19b34"}
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_empty_kraken_account_without_usd_exposure_keeps_the_native_other_venue_entry _
+
+    def test_empty_kraken_account_without_usd_exposure_keeps_the_native_other_venue_entry() -> None:
+        case, scope = settlement_case()
+        empty = case[1].accounts[1].model_copy(update={"pools": (), "settlement_pool": None})
+        inputs = type(case[1]).model_validate({**case[1].model_dump(), "accounts": (case[1].accounts[0], empty), "settlement": None, "settlement_history": None, "basis": None})
+        policy = replace(case[5], settlement_limits=None, settlement_total_loss_fraction=None)
+        control = evaluate(*entry_case())
+        answer = evaluate(case[0], inputs, case[2], case[3], case[4], policy, aggregate=scope)
+        assert control.approval is not None
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_kr12_composition.py:720: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_kr12_composition.py::test_empty_kraken_account_without_usd_exposure_keeps_the_native_other_venue_entry
+1 failed in 0.97s

@@ -1,0 +1,17 @@
+{
+  "head": "4e6a59ac6afdc5c71399cd54e8c5215a99b67c1f",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-PUBLIC-BOUNDARY-BASELINE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P4-R12-PUBLIC-RED",
+    "--",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run"
+  ]
+}

@@ -4,10 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT=Path(__file__).resolve().parents[3]
 WT=ROOT/'.claude/worktrees/codex-kr12-aggregate'
-OUT=Path(__file__).parent/'mutations-v1'
+OUT=Path(__file__).parent/(sys.argv[1] if len(sys.argv)>1 else 'mutations-v1')
 OUT.mkdir(exist_ok=False)
 PLAN=ROOT/'.cache/kr-design/PLAN.md'
 plan=PLAN.read_text(encoding='utf-8')
@@ -21,7 +22,7 @@ EVAL='src/trader_domain/risk_evaluate.py'
 APP='src/trader/risk/settlement.py'
 rows=[
  (1,AGG,'pool_equity_agg','residual.copy_abs(), SettlementAsset.USD, role, quote, p_last, now_ms, limits','residual.copy_abs(), SettlementAsset.USDT, role, quote, p_last, now_ms, limits',ST+'test_both_residual_signs_follow_the_adverse_fraction_oracle','The original signed USD residual must use the adverse factor; raw par is outside the Fraction bound.'),
- (2,APP,'flow_amounts','exact.subtract(after, before)','exact.subtract(flow.after.collateral_value, flow.before.collateral_value)',CT+'test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity','Venue collateral delta198.72936USD must not replace aggregate reference delta199.'),
+ (2,AGG,'activate_settlement_venue','reference = pool_equity_agg(rows, quote, p_last, now_ms, limits)','reference = venue_usd',ST+'test_activation_golden_has_distinct_usd_venue_and_aggregate_capital','The actual native activation adds199 aggregate reference, not198.72936USD venue capital; equity/units remain799.'),
  (3,EVAL,'_GateRun.settlement','if self.venue is VenueId.KRAKEN:','if self.inputs.account(VenueId.KRAKEN) is not None:',CT+'test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry','An ordinary positive USDT venue entry remains approved with the same venue quantity at EXTREME.'),
  (4,EVAL,'_GateRun.settlement','code = entry_code(reading.state)','code = entry_code(reading.state) if reading.state.value != "UNKNOWN" else None',CT+'test_actual_kraken_entry_gate_consumes_the_native_basis','Valid original Kraken UNKNOWN basis must produce the exact FX_UNKNOWN entry code, independently of other gates.'),
  (5,EVAL,'evaluate','codes = () if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,)','codes = (RiskCode.SETTLEMENT_BASIS_EXTREME,) if inputs.settlement_basis.value == "EXTREME" else (() if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,))',CT+'test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction','The native valid reduction must be APPROVED despite entry-only settlement state, with no entry facts required.'),

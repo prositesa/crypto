@@ -4,10 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT=Path(__file__).resolve().parents[3]
 WT=ROOT/'.claude/worktrees/codex-kr12-aggregate'
-OUT=Path(__file__).parent/'api-r4'
+OUT=Path(__file__).parent/(sys.argv[1] if len(sys.argv)>1 else 'api-r4')
 OUT.mkdir(exist_ok=False)
 pins={}
 for path in json.loads((Path(__file__).parent/'api-r3/receipt.json').read_text())['pins']:

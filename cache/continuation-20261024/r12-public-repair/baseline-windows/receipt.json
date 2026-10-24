@@ -1,5 +1,6 @@
 {
-  "cases": [
+  "cases": [],
+  "collection_pseudo_cases": [
     {
       "class": "",
       "name": "tests.unit.ctl.test_risk_command",
@@ -27,10 +28,16 @@
   ],
   "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
   "elapsed_ns": 4840148300,
-  "executed_case_count": 1,
+  "executed_case_count": 0,
   "exit": 4,
+  "functional_assertion_failures": 0,
   "no_network_or_native_fact_substitution": true,
+  "original_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-repair\\baseline-windows\\receipt.original.json",
+    "sha256": "d3e9ab90426a2067165c0328a7cab87585ec87e1b025a322c001f8a6c815d604"
+  },
   "raw_sha256": "05398a3e87ba85311409a202617e0e01c3edc421511a4c29a69afe977a347ddd",
+  "reason": "ModuleNotFoundError fcntl through app/exchange/real_wiring/store.writer_lock",
   "selected_nodes": [
     "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
     "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
@@ -47,6 +54,6 @@
     "tests/unit/ctl/test_risk_command.py": "864f1d7dc455e4286255ffd489578f5a62287e7ef959ef40f063f76ac51938cc"
   },
   "source_unchanged_during_run": true,
-  "status": "WINDOWS_OFFLINE_TERMINAL",
+  "status": "WINDOWS_COLLECTION_INFRA_NO_NATIVE_CASES",
   "xml_sha256": "1532694a7a1432fc8137a37315e396f0a30c9366fe46e1791834f7e1dff66d94"
 }

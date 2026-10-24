@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.969" timestamp="2026-10-24T16:04:32.606493+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_kr12_composition" name="test_empty_kraken_account_without_usd_exposure_keeps_the_native_other_venue_entry" time="0.028"><failure message="AssertionError: (&lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;,)&#10;assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_empty_kraken_account_without_usd_exposure_keeps_the_native_other_venue_entry() -&gt; None:
+        case, scope = settlement_case()
+        empty = case[1].accounts[1].model_copy(update={"pools": (), "settlement_pool": None})
+        inputs = type(case[1]).model_validate({**case[1].model_dump(), "accounts": (case[1].accounts[0], empty), "settlement": None, "settlement_history": None, "basis": None})
+        policy = replace(case[5], settlement_limits=None, settlement_total_loss_fraction=None)
+        control = evaluate(*entry_case())
+        answer = evaluate(case[0], inputs, case[2], case[3], case[4], policy, aggregate=scope)
+        assert control.approval is not None
+&gt;       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_kr12_composition.py:720: AssertionError</failure></testcase></testsuite></testsuites>

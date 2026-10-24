@@ -9,8 +9,8 @@ commit. History stays in git; this file says only what is true now.
   القديمة لا تصف الوضع الحالي. أُكملت حالات R12 المركزة (299 حالة متميزة)، وبوابات
   KR1/MV8/KR5 جارية على مصادر ثابتة وR14/ARM/thorough في الطابور دون إعادة تشغيل.
   استُكملت رقع H1/H2 المحفوظة وأُغلقت عيوبها:755 حالة Windows متميزة ناجحة باتحاد
-  الفحوص المتأثرة والنتائج السابقة غير المتأثرة، دون احتساب الإعادات. أول فحص Linux
-  للفرع الجديد تالٍ؛ البوابات الكاملة وARM واعتماد المرحلة ما زالت مفتوحة.
+  الفحوص المتأثرة والنتائج السابقة غير المتأثرة، دون احتساب الإعادات. نجح أول فحص
+  Linux في1007 حالات بلا فشل أو تخطٍّ؛ البوابات الكاملة وARM واعتماد المرحلة مفتوحة.
 
 - 2026-10-23: انضم Kimi Code مساعداً ثالثاً بالتوازي مع Claude وCodex على نفس الذاكرة
   ونفس GitHub ونفس القواعد (قرار المستخدم، في readme-answers وAGENTS.md §3). مهمته
@@ -144,6 +144,33 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex 01a16a93 / win-naji: shared3file native closure SOURCE FROZEN.
+  Removed only importlib lookup in favor of ordinary function-local native signing factory;
+  preserved lazy capsule/cache/held identity and publiczero signing. Added explicitUTF8 only
+  to cold public test subprocess.10failed/affected Windows controlsPASS, scoped2filetoolsPASS,
+  independent exactdiff reviewclosed. Hostscope now accounts ONLY exact existing MV Bybit
+  path/rule/literal grant, pins its sole occurrence and exact Binance2host counts/location;
+  nine negative copies/altered-origin controls added, no source grant/allowlist expansion.
+  Hostscope static1filePASS; native Windows collection hit expected fcntl absence,0casecredit.
+  FIRST targeted Linux for39hostcases+native cold/static controls is NEXT on committedsource.
+  Original KR1/MV8RED and everyINFRA retained; no completed cohort/global seed replay.
+  NEXT native Linux targeted closure, then integrate published task branches in isolated
+  review source and one coherent whole gate. User still merges main only.
+
+- 2026-10-24, Codex 01a16a93 / win-naji: PR8 H1/H2 first focused LinuxB GREEN1007PASS,
+  zero failures/skips, source5851492d17d01f1d238c0f55bebb20d346bf930f unchanged1187files.
+  Actual native Python3.14.8 report in linux-archives/P4-HARDENING-FOCUSED/{result.json,run.log};
+  14changed-kernel/evaluation/verifier/state/architecture paths. Reuse1007 unless a concrete new
+  dependency changes; no full hardening/phase acceptance. DraftPR8 remains unmerged.
+  R14OLD whole explicitly STOPPED after proving identical known-failing shared bytes:
+  verified PID24696 killed to prevent queuedtools, ONLY Docker pytest-A/B IDs74652d3a/79093a08
+  stopped. Child4294967295, source0525unchanged, acceptancecreditZERO. Immutable raw logs and
+  whole-cancellation-{request,result}.json preserved. ARM46084/exec11785, thorough22320/exec80035,
+  KR5 and other focused work were untouched. The shared3file native closure is now claimed
+  in published44d0f6c1f; no duplicate obsolete whole gate should be launched. Next coherent
+  integration full gate follows those focused repairs and existing branch assembly, main USER
+  merge only. Sharedclaim/source/evidence are in canonical HANDOFF; same shared memory.
 
 - 2026-10-24, Codex 01a16a93 / win-naji: CLAIM shared full-gate closure BEFORE edits.
   Native preserved KR1gate336f and MV8gatec414 are both RED/source-unchanged: KR1A/B32568PASS,

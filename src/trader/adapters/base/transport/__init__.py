@@ -31,7 +31,6 @@ which the factory loads on demand):
 """
 
 from collections.abc import Callable, Mapping
-from importlib import import_module
 from typing import TYPE_CHECKING, Final, cast
 
 from trader.adapters.base.transport.factory import (
@@ -103,8 +102,11 @@ def _make_signing_resolvers() -> tuple[
     def export(name: str) -> object:
         nonlocal cached
         if cached is None:
-            module = import_module("trader.adapters.base.transport.signing")
-            cached = module._native_signing_exports()  # noqa: SLF001 - fixed transport capsule
+            from trader.adapters.base.transport.signing import (  # noqa: PLC0415
+                _native_signing_exports,
+            )
+
+            cached = _native_signing_exports()
         return cached[name]
 
     def signer_type() -> "type[RequestSigner]":

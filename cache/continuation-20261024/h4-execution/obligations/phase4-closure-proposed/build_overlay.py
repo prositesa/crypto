@@ -91,7 +91,7 @@ def index_entry(task, old_id, row_index, original_authority, normalized):
     elif normalized in equivalence:
         entry.update(status="PRESERVED_DOCUMENTED_EQUIVALENCE_DISPOSITION", equivalence=equivalence[normalized], extra_unique_credit=0)
     elif re.fullmatch(r"R[0-8]", task):
-        entry.update(status="PENDING_R0_ALL205_TERMINAL_ORIGINAL_WITNESS_AND_ROOT_ACCEPTANCE", pack=str(H4 / "packs/r0-r8-205-all-cef/catalogue.json"), run="R0-R8-205-ALL-CEF", saved_review=authority(H4 / "packs/r0-r8-205-all-cef/handoff-incremental-review.json"), limit="Source/static review not repeated. Current original trial must supply its own named witness even where another pack already accepted identical fault bytes; root deduplicates complete payloads.")
+        entry.update(status="TERMINAL_R0_ORIGINAL_WITNESS_REVIEWED_ROOT_ACCEPTANCE_PENDING", pack=str(H4 / "packs/r0-r8-205-all-cef/catalogue.json"), run="R0-R8-205-ALL-CEF", saved_review=authority(H4 / "packs/r0-r8-205-all-cef/handoff-runtime-review.json"), limit="Source/static review not repeated. Terminal205 raw review8cb81bf2 preserves187strict+18per-row holds. Root must qualify original named witnesses even where another pack already accepted identical fault bytes; root deduplicates complete payloads.")
     else:
         entry.update(status="UNCOVERED_ORIGINAL_ID_REQUIRES_RECONCILIATION")
     return entry
@@ -132,7 +132,7 @@ for task, count in (("MV0", 8), ("MV1", 5)):
     for number, value in enumerate(assignment.elts):
         assert isinstance(value, ast.Dict)
         old_id = next(v.value for k, v in zip(value.keys, value.values) if isinstance(k, ast.Constant) and k.value == "id")
-        row = {"task": task, "original_id": old_id, "original_row_index": number, "original_authority": authority(path), "status": "OPEN_CURRENT_H4_MAPPING_AND_NATIVE_ORIGINAL_WITNESS", "proposal_owner": "kr4_review", "proposal_scope": str(H4 / "packs/mv01-proposal"), "scope_authority": "P4AMD5 lines1580-1604; MV0slot803 and MV1slot892: afterR3/beforeR4", "amendments": "M0-6 default-deny amendment/M0-8 all four spellings retained; no stale-anchor waiver or absent-file fake constructor kill"}
+        row = {"task": task, "original_id": old_id, "original_row_index": number, "original_authority": authority(path), "status": "OPEN_CURRENT_H4_MAPPING_AND_NATIVE_ORIGINAL_WITNESS", "proposal_owner": "kr4_review", "proposal_scope": str(H4 / "packs/mv01-proposal"), "proposal_catalogue": authority(H4 / "packs/mv01-proposal/catalogue.json"), "proposal_review": authority(H4 / "packs/mv01-proposal/review.json"), "scope_authority": "P4AMD5 lines1580-1604; MV0 and MV1 declaredslots: afterR3/beforeR4", "amendments": "M0-6 default-deny amendment/M0-8 all four spellings retained; no stale-anchor waiver or absent-file fake constructor kill"}
         rows.append(row)
         mv_pending.append(old_id)
 kr0 = PROJECT / ".claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/kr0/mutations-r2.json"

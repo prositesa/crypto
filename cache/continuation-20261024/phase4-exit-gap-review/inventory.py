@@ -52,7 +52,7 @@ assert read(si2)['constants']['F_V'] == '0.0010'
 cef_manifest = read(CEF.parent / 'manifest.json')
 wiring = 'src/trader/admin/ctl/risk_wiring.py'
 assert sha(BASE / wiring) == sha(CEF / wiring) == cef_manifest['files'][wiring]
-assert tomllib.loads((CEF / 'config/settings/defaults.export.toml').read_text())['config']['venue.kraken.fee_max_taker_bps'] == 10
+assert str(tomllib.loads((CEF / 'config/settings/defaults.export.toml').read_text())['config']['venue.kraken.fee_max_taker_bps']) == '10'
 stopped = BASE / '_wf/claude-85437152/stopped-runs-20261024.txt'
 assert all(f'review-{kind}:SB-SI1: NO RESULT (stopped)' in stopped.read_text() for kind in ('plan', 'tests'))
 windows_rounds = []
@@ -100,7 +100,8 @@ result = {
  'public_boundary': {'canonical_and_PR9_wiring_bytes_equal': True, 'failclosed_current': True, 'positive_fixture': 'MeasuredScenarioInputs risk_support198-238 explicitly supplies all3 measured facts; proves native calculation with offline inputs, not production availability.', 'existing_focused_R12_299': 'Retained unchanged; no repeat here.', 'Phase4_user_check': 'PLAN1202-1205 actual public no-key riskcheck+limits and measured requestweight areOPEN. report75-83/112-116 correctly reports missingfacts.', 'weight': 'Saved scenario178 is not measured production<40 proof. Below40 is expected engineering target in plan, not authority to raise productbudgets or invent PASS.', 'minimum_fix': 'Root claims exact public projection/source seams, reuses native hub/clock/publictransport and reviewed readers, adds missing real observations/ages and only necessary approved public scope mappings; preserve R12 no-vault/signing/read_adapter direct calls and cold closure. Focus changed controls, then actual planned public commands once with honest result/weight.'},
  'minimal_reuse_order': ['Recover/hash/publish48 existing SI1 artifacts; no deletion or second active project.', 'Root exact17-path claim/sync and independent original purekernel/currentABI/frozen-oracle review; retain saved421 and Windows72 as bounded history.', 'Reconcile MANIFEST additively preserving20existing rows/4locks/kinds and realSI2Kraken row; preserve frozen75f67054 existing nodes, add current config integration control separately under root scope.', 'Append exact required guard ARM path, then justified affected/current gate(a)+(b) and native mutation requirements; no unchanged Phase4 campaign replay.', 'Separately implement real3public observations and perform planned no-key commands/weight; then assemble finalH4/Vtwice/sametree/ARM/thorough/scope/exit evidence.'],
  'activity': {'project_imports': 0, 'tests': 0, 'mutant_executions': 0, 'Docker': 0, 'tracked_source_docs_git_mutations': 0, 'public_research': 0, 'acceptance_credit': 0},
- 'phase4_closed': False, 'SI1_adopted': False, 'three_production_observations_available': False,
+ 'latest_root_checkpoint': {'status': 'REVIEW_BRANCH_DRAFT_APPLIED_NOT_ACCEPTED', 'receipt': '.cache/continuation-20261024/phase4-guard-dependency/review-draft-adoption.json', 'receipt_sha256': sha(BASE / '.cache/continuation-20261024/phase4-guard-dependency/review-draft-adoption.json'), 'reported_claim': '9d5c262c/7d7b9f7a; normal sync before edits', 'canonical48_cache_restored': True, 'draft_source17_paths_on_PR9_review_worktree': True, 'frozen75f67054_unchanged': True, 'source_review_and_native_acceptance': 'PENDING; next disjoint read-only task phase4-guard-dependency/source-review/'},
+ 'phase4_closed': False, 'SI1_accepted': False, 'three_production_observations_available': False,
 }
 assert inventory(OLD) == pins, 'Original SI1 bytes unchanged'
 result_sha = save('result.json', result)

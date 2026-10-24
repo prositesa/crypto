@@ -1,5 +1,6 @@
 {
-  "H4_credit": 0,
+  "H4_credit": "187 strict recommendations only;18 exact per-row proposals pending root acceptance, no automatic credit.",
+  "acceptance_limits": "Independent bounded raw review closed,187 strict native named-call candidate recommendations. Remaining18 preserve rawINFRA and zero automatic credit:2 exact enum-value parameter-ID drifts,7 mixed named assertion+semantic/grouped failures,9 native positive-call semantic failures. Root may qualify only exact reviewed row causes under PLAN339-347; no generic collection/exception whitelist, test rewrite, import-error kill, unsafe approval claim or old raw relabel.33 baseline groups were reused, not rerun; prior38 review preserved and only167 newly audited. Full H4/Phase4 acceptance and global complete-payload dedup remain root duties.",
   "baseline_groups_audited": 170,
   "baselines": {
     "019176f8795022d6e6f737ee": {
@@ -4415,6 +4416,7 @@
     }
   },
   "bundle_sha256": "f983e4d1e29f5711fc9ec9554609006cb939ca1bf1afad1cad3715ca0dae1f7b",
+  "canonical_json_alias_closure": "All four original named witnesses actually fail under one identical complete canonical_json payload: canonical text, content SHA, golden intent id, and every-key-field golden ids. One trial/payload, two original row aliases, no extra unique credit.",
   "canonical_json_original_witnesses": [
     {
       "canonical": "R2.R2-M4",
@@ -4558,6 +4560,7 @@
   "catalogue_sha256": "da1fbf98ca2672cb427d5c7ba58a2d35fe437050b78714e8d0a6c3b35c99e6b6",
   "completed_mutants_audited": 205,
   "distinct_case_count_including_reused_evidence": 1482,
+  "finalizer_sha256": "fd3fa773c1d325a6431294aa7a0b0a06cd90c4713225cc5202d66be74e90d789",
   "fresh_baseline_groups": 137,
   "fresh_execution_counts": {
     "cases": 5271,
@@ -4567,10 +4570,1242 @@
     "skips": 0
   },
   "helper_sha256": "592dbb4e4670d9c7e533a46f5172404c1ccb42692821410ec90e5fc7226f2e21",
+  "issues": [],
   "limits": "Raw saved child evidence only;33 exact old GREEN baseline groups remain reused/not fresh execution. No prior mutants rerun. Source-text candidates need actual named scanner/graph assertions, not arbitrary compile/import failure. Original canonical_json aliases require their own named failures; passing controls remain explicitly passing. Semantic call exceptions remain raw INFRA/zero automatic credit pending narrow manual cause review. No source/static review replay, tests, process polling, project imports, Git or shared docs edits.",
+  "non_strict_per_row_cause_proposal": [
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert 'EXCHANGE_DEGRADED' == 'EXCHANGE_DEGRADE'\n  \n  - EXCHANGE_DEGRADE\n  + EXCHANGE_DEGRADED\n  ?                 +",
+          "nodeid": "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADE', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP') == ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADED', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP')\n  \n  At index 5 diff: 'NTC.EXCHANGE_DEGRADE' != 'NTC.EXCHANGE_DEGRADED'\n  \n  Full diff:\n    (\n        'NTC.STALE_MARKET_DATA',\n        'NTC.INVALID_PRICE',\n        'NTC.MISSING_ORDER_BOOK',\n        'NTC.ABNORMAL_LATENCY',\n        'NTC.EXCHANGE_INCONSISTENT',\n  -     'NTC.EXCHANGE_DEGRADED',\n  ?                          -\n  +     'NTC.EXCHANGE_DEGRADE',\n        'NTC.NETWORK_DOWN',\n        'NTC.RECONCILIATION_PENDING',\n        'NTC.RECONCILIATION_FAILED',\n        'NTC.UNKNOWN_POSITION_STATE',\n        'NTC.SYMBOL_REDUCE_ONLY',\n        'NTC.CLOCK_SKEW',\n        'NTC.DB_CORRUPTION',\n        'NTC.AUDIT_UNWRITABLE',\n        'NTC.WITHDRAWAL_PERMISSION_DETECTED',\n        'NTC.AI_UNAVAILABLE',\n        'NTC.MALFORMED_AI_RESPONSE',\n        'NTC.LIVE_NOT_AUTHORIZED',\n        'RISK.LIMIT_LEVERAGE',\n        'RISK.LIMIT_POSITION_NOTIONAL',\n        'RISK.LIMIT_ACCOUNT_EXPOSURE',\n        'RISK.LIMIT_RISK_PER_TRADE',\n        'RISK.LIMIT_DAILY_LOSS',\n        'RISK.LIMIT_DRAWDOWN',\n        'RISK.LIMIT_OPEN_POSITIONS',\n        'RISK.LIMIT_CORRELATION',\n        'RISK.LIMIT_LIQUIDATION_BUFFER',\n        'RISK.LIMIT_OPEN_RISK',\n        'RISK.LIMIT_STAGE_ALLOCATION',\n        'RISK.INSUFFICIENT_MARGIN',\n        'RISK.POSITION_CONFLICT',\n        'RISK.STOP_ALREADY_CROSSED',\n        'RISK.NO_STOP',\n        'RISK.STOP_WRONG_SIDE',\n        'RISK.STOP_BEYOND_LIQUIDATION',\n        'RISK.REDUCE_ONLY_REQUIRED',\n        'RISK.SYMBOL_NOT_ACTIVE',\n        'RISK.SIZE_BELOW_MINIMUM',\n        'RISK.SIZE_CLIPPED',\n        'RISK.INV_NO_MARTINGALE',\n        'RISK.INV_LOSS_CHASING',\n        'RISK.DUPLICATE_INTENT',\n        'RISK.STALE_INTENT',\n        'RISK.CALC_FAILURE',\n        'RISK.LIMIT_CVAR',\n        'RISK.LIMIT_STRESS_LOSS',\n        'RISK.LIMIT_FAMILY',\n        'RISK.LIMIT_SECTOR',\n        'RISK.LIMIT_UNDERLYING',\n        'RISK.LIMIT_MARGIN_BUDGET',\n        'RISK.LIMIT_LOSS_VELOCITY',\n        'RISK.LIMIT_CONSECUTIVE_LOSSES',\n        'RISK.STOP_TOO_TIGHT',\n        'RISK.STATS_UNAVAILABLE',\n        'RISK.KELLY_NO_EDGE',\n        'RISK.KILL_SWITCH_ACTIVE',\n        'RISK.DELIVERY_TOO_CLOSE',\n        'RISK.SESSION_CLOSED',\n        'RISK.FAMILY_NOT_ALLOWED',\n        'RISK.ACCOUNT_MODE_UNSUPPORTED',\n        'RISK.STATE_NOT_RESTORED',\n        'RISK.PRICE_OUT_OF_BAND',\n        'RISK.TAKE_PROFIT_WRONG_SIDE',\n        'RISK.LIQUIDITY_UNKNOWN',\n        'RISK.VOLUME_TOO_LOW',\n        'RISK.SPREAD_TOO_WIDE',\n        'RISK.DEPTH_TOO_THIN',\n        'RISK.LISTING_COOLDOWN',\n        'RISK.NO_BRAIN_AUTHORITY',\n        'MODE.STAGE_NOT_ELIGIBLE',\n        'MODE.BOOK_DISABLED',\n        'SYS.INTERNAL_FAULT',\n        'SYS.CONFIG_INVALID',\n        'SYS.CLASS_VIOLATION',\n        'SYS.AUDIT_WRITE_FAILED',\n        'RISK.UNDERLYING_HELD_ON_OTHER_VENUE',\n        'RISK.VENUE_NOT_ACTIVE',\n        'RISK.VENUE_HALTED',\n        'RISK.VENUE_MISMATCH',\n        'RISK.INSTRUMENT_UNMAPPED',\n        'RISK.ROUTE_NO_ELIGIBLE_VENUE',\n        'RISK.ROUTE_DISLOCATED',\n        'NTC.VENUE_STATE_UNKNOWN',\n        'NTC.GUARD_UNAVAILABLE',\n        'NTC.GUARD_BLOCKED',\n        'RISK.CEILING_HEADROOM',\n        'RISK.LIMIT_COIN_COLLATERAL',\n        'RISK.SETTLEMENT_BASIS_EXTREME',\n        'NTC.SETTLEMENT_FX_UNKNOWN',\n        'NTC.SETTLEMENT_BASIS_TWO_LEG',\n        'RISK.INSTRUMENT_DISLOCATED',\n        'RISK.VENUE_POSITION_CAP',\n    )",
+          "nodeid": "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADED]"
+        ],
+        "mutant_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]"
+        ]
+      },
+      "id": "R2.R2-M2",
+      "independent_actual_cause": "The single EXCHANGE_DEGRADED enum value is re-spelled. The corresponding parameter id changes to EXCHANGE_DEGRADE; all other ids/counts are unchanged. Both actual enum-name/value assertion and fixed c2 catalogue assertion fail. No missing selector, setup/import error or arbitrary inventory waiver.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 2
+      },
+      "proposed_review_kind": "COLLECTION_VALUE_ID_DRIFT_WITH_ACTUAL_ASSERTIONS",
+      "qualified_names_from_native_trace": [
+        "AssertionError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "test_c1_every_value_is_domain_dot_code",
+        "test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": false,
+      "valid_same_settings_baseline": "697bc16f0612cfa21ebd3232",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert 'STALE_MARKET_DATA' == 'STALE_DATA'\n  \n  - STALE_DATA\n  + STALE_MARKET_DATA",
+          "nodeid": "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.STALE_DATA]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert ('NTC.STALE_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADED', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP') == ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADED', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP')\n  \n  At index 0 diff: 'NTC.STALE_DATA' != 'NTC.STALE_MARKET_DATA'\n  \n  Full diff:\n    (\n  -     'NTC.STALE_MARKET_DATA',\n  ?                -------\n  +     'NTC.STALE_DATA',\n        'NTC.INVALID_PRICE',\n        'NTC.MISSING_ORDER_BOOK',\n        'NTC.ABNORMAL_LATENCY',\n        'NTC.EXCHANGE_INCONSISTENT',\n        'NTC.EXCHANGE_DEGRADED',\n        'NTC.NETWORK_DOWN',\n        'NTC.RECONCILIATION_PENDING',\n        'NTC.RECONCILIATION_FAILED',\n        'NTC.UNKNOWN_POSITION_STATE',\n        'NTC.SYMBOL_REDUCE_ONLY',\n        'NTC.CLOCK_SKEW',\n        'NTC.DB_CORRUPTION',\n        'NTC.AUDIT_UNWRITABLE',\n        'NTC.WITHDRAWAL_PERMISSION_DETECTED',\n        'NTC.AI_UNAVAILABLE',\n        'NTC.MALFORMED_AI_RESPONSE',\n        'NTC.LIVE_NOT_AUTHORIZED',\n        'RISK.LIMIT_LEVERAGE',\n        'RISK.LIMIT_POSITION_NOTIONAL',\n        'RISK.LIMIT_ACCOUNT_EXPOSURE',\n        'RISK.LIMIT_RISK_PER_TRADE',\n        'RISK.LIMIT_DAILY_LOSS',\n        'RISK.LIMIT_DRAWDOWN',\n        'RISK.LIMIT_OPEN_POSITIONS',\n        'RISK.LIMIT_CORRELATION',\n        'RISK.LIMIT_LIQUIDATION_BUFFER',\n        'RISK.LIMIT_OPEN_RISK',\n        'RISK.LIMIT_STAGE_ALLOCATION',\n        'RISK.INSUFFICIENT_MARGIN',\n        'RISK.POSITION_CONFLICT',\n        'RISK.STOP_ALREADY_CROSSED',\n        'RISK.NO_STOP',\n        'RISK.STOP_WRONG_SIDE',\n        'RISK.STOP_BEYOND_LIQUIDATION',\n        'RISK.REDUCE_ONLY_REQUIRED',\n        'RISK.SYMBOL_NOT_ACTIVE',\n        'RISK.SIZE_BELOW_MINIMUM',\n        'RISK.SIZE_CLIPPED',\n        'RISK.INV_NO_MARTINGALE',\n        'RISK.INV_LOSS_CHASING',\n        'RISK.DUPLICATE_INTENT',\n        'RISK.STALE_INTENT',\n        'RISK.CALC_FAILURE',\n        'RISK.LIMIT_CVAR',\n        'RISK.LIMIT_STRESS_LOSS',\n        'RISK.LIMIT_FAMILY',\n        'RISK.LIMIT_SECTOR',\n        'RISK.LIMIT_UNDERLYING',\n        'RISK.LIMIT_MARGIN_BUDGET',\n        'RISK.LIMIT_LOSS_VELOCITY',\n        'RISK.LIMIT_CONSECUTIVE_LOSSES',\n        'RISK.STOP_TOO_TIGHT',\n        'RISK.STATS_UNAVAILABLE',\n        'RISK.KELLY_NO_EDGE',\n        'RISK.KILL_SWITCH_ACTIVE',\n        'RISK.DELIVERY_TOO_CLOSE',\n        'RISK.SESSION_CLOSED',\n        'RISK.FAMILY_NOT_ALLOWED',\n        'RISK.ACCOUNT_MODE_UNSUPPORTED',\n        'RISK.STATE_NOT_RESTORED',\n        'RISK.PRICE_OUT_OF_BAND',\n        'RISK.TAKE_PROFIT_WRONG_SIDE',\n        'RISK.LIQUIDITY_UNKNOWN',\n        'RISK.VOLUME_TOO_LOW',\n        'RISK.SPREAD_TOO_WIDE',\n        'RISK.DEPTH_TOO_THIN',\n        'RISK.LISTING_COOLDOWN',\n        'RISK.NO_BRAIN_AUTHORITY',\n        'MODE.STAGE_NOT_ELIGIBLE',\n        'MODE.BOOK_DISABLED',\n        'SYS.INTERNAL_FAULT',\n        'SYS.CONFIG_INVALID',\n        'SYS.CLASS_VIOLATION',\n        'SYS.AUDIT_WRITE_FAILED',\n        'RISK.UNDERLYING_HELD_ON_OTHER_VENUE',\n        'RISK.VENUE_NOT_ACTIVE',\n        'RISK.VENUE_HALTED',\n        'RISK.VENUE_MISMATCH',\n        'RISK.INSTRUMENT_UNMAPPED',\n        'RISK.ROUTE_NO_ELIGIBLE_VENUE',\n        'RISK.ROUTE_DISLOCATED',\n        'NTC.VENUE_STATE_UNKNOWN',\n        'NTC.GUARD_UNAVAILABLE',\n        'NTC.GUARD_BLOCKED',\n        'RISK.CEILING_HEADROOM',\n        'RISK.LIMIT_COIN_COLLATERAL',\n        'RISK.SETTLEMENT_BASIS_EXTREME',\n        'NTC.SETTLEMENT_FX_UNKNOWN',\n        'NTC.SETTLEMENT_BASIS_TWO_LEG',\n        'RISK.INSTRUMENT_DISLOCATED',\n        'RISK.VENUE_POSITION_CAP',\n    )",
+          "nodeid": "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.STALE_MARKET_DATA]"
+        ],
+        "mutant_only": [
+          "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.STALE_DATA]"
+        ]
+      },
+      "id": "R2.R2-M2b",
+      "independent_actual_cause": "The single STALE_MARKET_DATA value is re-spelled STALE_DATA; exactly one parameter id changes with it. Real c1/c2 call assertions detect the spelling. Retain raw collection-drift INFRA until exact per-row policy review, no generic normalization.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 2
+      },
+      "proposed_review_kind": "COLLECTION_VALUE_ID_DRIFT_WITH_ACTUAL_ASSERTIONS",
+      "qualified_names_from_native_trace": [
+        "AssertionError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "test_c1_every_value_is_domain_dot_code",
+        "test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": false,
+      "valid_same_settings_baseline": "697bc16f0612cfa21ebd3232",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert frozenset({<CodeKind.I: 'I'>}) == frozenset({<CodeKind.R: 'R'>})\n  \n  Extra items in the left set:\n  <CodeKind.I: 'I'>\n  Extra items in the right set:\n  <CodeKind.R: 'R'>\n  \n  Full diff:\n    frozenset({\n  -     <CodeKind.R: 'R'>,\n  ?               ^   ^\n  +     <CodeKind.I: 'I'>,\n  ?               ^   ^\n    })",
+          "nodeid": "tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "message": "1 validation error for RiskVerdict\n  Value error, APPROVED carries a code that only rejects [type=value_error, input_value={'intent_id': 'ti_J02WC31...eservation_id': 'rsv-1'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+          "nodeid": "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "message": "1 validation error for RiskVerdict\n  Value error, a rejection names a code that rejects in its book [type=value_error, input_value={'intent_id': 'ti_J02WC31... 'reservation_id': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+          "nodeid": "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE]",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R2.R2-M7",
+      "independent_actual_cause": "Inverting KELLY_NO_EDGE book classification fails the original exact CodeKind assertion and invalidates two formerly valid PAPER/LIVE RiskVerdict constructions. Native ValidationError is during the named positive call, not import/setup. No claim later readback assertions execute.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 1,
+        "ValidationError": 2
+      },
+      "proposed_review_kind": "MIXED_ASSERTION_AND_VALID_BASELINE_MODEL_FAILURE",
+      "qualified_names_from_native_trace": [
+        "AssertionError",
+        "pydantic_core._pydantic_core.ValidationError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "tests/unit/risk/test_reason_codes.py",
+        "tests/unit/risk/support.py:212"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "5b291aa5f78509f9d76babee",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert not ['maintMarginPercent']",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R3.R3-M1b",
+      "independent_actual_cause": "Adding a required read of intentionally ignored maintMarginPercent makes eight original missing/None/garbage ignored-field positive parse calls raise symbols:none_parsed. Separate named source-field assertion actually reports maintMarginPercent. Both are original witnesses, not a transplanted/private constructor failure.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 1,
+        "ParseFailure": 8
+      },
+      "proposed_review_kind": "MIXED_SOURCE_ASSERTION_AND_VALID_BASELINE_PARSER_FAILURE",
+      "qualified_names_from_native_trace": [
+        "AssertionError",
+        "trader.adapters.binance.parsing.ParseFailure"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader/adapters/binance/parse_instrument_risk.py:283"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "d992f8565de46b78ca322c88",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ParseFailure",
+          "message": "symbols:none_parsed",
+          "nodeid": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R3.R3-M2",
+      "independent_actual_cause": "Requiring MIN_NOTIONAL on COIN-M destroys valid native COIN-M/quarterly parsing. Both selected positive parser calls raise exact ParseFailure symbols:none_parsed at the no-rows branch; no fixture/setup fault.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "ParseFailure": 2
+      },
+      "proposed_review_kind": "VALID_BASELINE_PARSER_CALL_FAILURE",
+      "qualified_names_from_native_trace": [
+        "trader.adapters.binance.parsing.ParseFailure"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader/adapters/binance/parse_instrument_risk.py:283"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "e161a040c80a1807701021d4",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "message": "1 validation error for GateAnswer\n  Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+          "nodeid": "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R3.R3-M14",
+      "independent_actual_cause": "Removing 'not verdict.dry_run' from the approval-presence equivalence makes the valid dry-run GateAnswer(verdict=dry,approval=None) fail construction in the first equality operand. This proves a dry-run schema/availability regression, not that an executable dry-run approval was successfully created later.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "ValidationError": 1
+      },
+      "proposed_review_kind": "VALID_BASELINE_DRY_RUN_MODEL_CALL_FAILURE",
+      "qualified_names_from_native_trace": [
+        "pydantic_core._pydantic_core.ValidationError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "tests/unit/risk/test_inputs.py:1216"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "1c825781bf0487e80651b2c8",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.4'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.1'), 0, 1)\n  \n  At index 1 diff: Decimal('89796.4') != Decimal('89796.1')\n  \n  Full diff:\n    (\n        <LiquidationStatus.PRICE: 'PRICE'>,\n  -     Decimal('89796.1'),\n  ?                    ^\n  +     Decimal('89796.4'),\n  ?                    ^\n        0,\n        1,\n    )",
+          "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.5'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.2'), 0, 1)\n  \n  At index 1 diff: Decimal('110136.5') != Decimal('110136.2')\n  \n  Full diff:\n    (\n        <LiquidationStatus.PRICE: 'PRICE'>,\n  -     Decimal('110136.2'),\n  ?                     ^\n  +     Decimal('110136.5'),\n  ?                     ^\n        0,\n        1,\n    )",
+          "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ExceptionGroup",
+          "message": "Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+          "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R4.R4-A1",
+      "independent_actual_cause": "Removing Bybit extra-margin fee adjustment directly fails both BY3/BY4 golden LP literals. Hypothesis also emits an ExceptionGroup with exactly two printed native AssertionError children (NONE/PRICE status and exact Fraction/tick root). Strict wrapper classification remains INFRA; no general ExceptionGroup acceptance proposed.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 2,
+        "ExceptionGroup": 1
+      },
+      "proposed_review_kind": "ORDINARY_NUMERIC_ASSERTIONS_PLUS_ASSERTION_ONLY_HYPOTHESIS_GROUP",
+      "qualified_names_from_native_trace": [
+        "AssertionError",
+        "builtins.ExceptionGroup"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "tests/unit/risk/test_risk_math_properties.py",
+        "line 471",
+        "line 476"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "b42bbed1938905a6a0e4c690",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert 7 == 8\n +  where 7 = CvarResult(cvar=Decimal('352.95265369'), k=7, window=287, tail_days=(1770249600000, 1780272000000, 1769644800000, 1780358400000, 1769817600000, 1785456000000, 1783900800000), components=mappingproxy({'BTC': Decimal('548.36112802'), 'ETH': Decimal('-227.29961792'), 'XAU': Decimal('31.89114359')})).k",
+          "nodeid": "tests/unit/risk/test_stats.py::test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ZeroDivisionError",
+          "message": "Fraction(1, 0)",
+          "nodeid": "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four[0.95-5-1]",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R5.M-ceil",
+      "independent_actual_cause": "Changing k ceil to floor produces actual captured-book k7 versus expected8 and k0 on the short 0.95 golden. The latter divides an exact Fraction by0 inside _fhs_tail. Real native arithmetic regression; not fixture division or setup.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 1,
+        "ZeroDivisionError": 1
+      },
+      "proposed_review_kind": "ORDINARY_NUMERIC_ASSERTION_PLUS_NATIVE_ZERO_DENOMINATOR",
+      "qualified_names_from_native_trace": [
+        "AssertionError",
+        "builtins.ZeroDivisionError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader_domain/risk_stats.py:1106",
+        "/usr/local/lib/python3.14/fractions.py:847"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "f57e5da8ddbe4fda5a0de8d9",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ValueError",
+          "message": "not enough values to unpack (expected 1, got 0)",
+          "nodeid": "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ValueError",
+          "message": "not enough values to unpack (expected 1, got 0)",
+          "nodeid": "tests/unit/risk/test_book.py::test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R7.R7-COLL",
+      "independent_actual_cause": "Discarding _collateral rows returns an empty native collateral_coins() result. The original one-row tuple-unpacking witness raises ValueError(expected1,got0) after metrics_of returns; the repeated selected test fails the same way. This is returned-book-shape evidence, not invalid private fixture construction.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "ValueError": 2
+      },
+      "proposed_review_kind": "VALID_BASELINE_RETURNED_EXPOSURE_SHAPE_FAILURE",
+      "qualified_names_from_native_trace": [
+        "builtins.ValueError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "tests/unit/risk/test_book.py:438"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "a6bb83dcb59951b132a4d0f1",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_a_system_row_stays_accepted_for_the_other_class_h_keys_of_phase_4",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_invalid_trip_count]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_malformed_trip_count]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_families]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_margin_types]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.controlled_live_capital_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.daily_loss_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_episodes]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_s]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.drawdown_breach_action]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.engine_fault_trip_count]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_leverage]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_spread_bps]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_leverage]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_leverage]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_spread_bps]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_leverage]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_spread_bps]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_leverage]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.initial_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.kelly_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_window_s]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_cluster_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_coin_collateral_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_consecutive_losses]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_drawdown_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_gross_exposure_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_leverage]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_margin_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_net_exposure_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_depth]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_volume_24h]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_positions]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_portfolio_cvar_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_notional_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_stress_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_risk_per_trade_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_sector_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_stress_loss_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_underlying_notional_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_buffer_ratio]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_distance_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_sigma_multiple]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_quote_volume_24h]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_time_to_delivery_s]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.new_listing_cooldown_hours]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.probe_risk_fraction]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_closed_session_entries]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_pre_close_cutoff_s]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.quarterly_delivery.max_risk_fraction; CONTRADICTION risk.limits.max_risk_per_trade_fraction: rule 4 of the hard limits: risk.limits.max_risk_per_trade_fraction must not exceed risk.limits.family.coin_m_delivery.max_risk_fraction; CONTRADICTION risk.limits.family.crypto_perpetual.max_leverage: rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION risk.limits.family.quarterly_delivery.max_leverage: rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage; CONTRADICTION data.max_age_ms.depth_snapshot: rule 10 of the hard limits: data.max_age_ms.depth_snapshot must not exceed exec.risk.max_verdict_age_ms",
+          "nodeid": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.vol_multiplier_floor]",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R1.R1-M3c",
+      "independent_actual_cause": "Changing ordering '>' to '>=' rejects legitimate equality in defaults/valid SYSTEM-H configuration. All59 actual failures are named call ConfigError CONTRADICTION, from native settings loading. No setup/import errors; does not prove any wrong SYSTEM write was accepted.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "ConfigError": 59
+      },
+      "proposed_review_kind": "VALID_BASELINE_CONFIGURATION_EQUALITY_FAILURE",
+      "qualified_names_from_native_trace": [
+        "trader.config.errors.ConfigError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader/config/settings.py:269"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "5f04006b6c704b9a01a4e5c2",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4778.49'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)\n  \n  At index 1 diff: Decimal('4778.49') != Decimal('4779.32')\n  \n  Full diff:\n    (\n        <LiquidationStatus.PRICE: 'PRICE'>,\n  -     Decimal('4779.32'),\n  ?                  ---\n  +     Decimal('4778.49'),\n  ?                 +++\n        0,\n        1,\n    )",
+          "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ExceptionGroup",
+          "message": "Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+          "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R4.R4-A6",
+      "independent_actual_cause": "Dropping OKX extra margin directly fails the OK4 safe-tick LP literal. The Hypothesis ExceptionGroup prints exactly two native AssertionError children (exact Fraction/tick root and NONE/PRICE status). Retain raw INFRA; no arbitrary grouped-exception whitelist.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 1,
+        "ExceptionGroup": 1
+      },
+      "proposed_review_kind": "ORDINARY_NUMERIC_ASSERTION_PLUS_ASSERTION_ONLY_HYPOTHESIS_GROUP",
+      "qualified_names_from_native_trace": [
+        "AssertionError",
+        "builtins.ExceptionGroup"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "tests/unit/risk/test_risk_math_properties.py",
+        "line 471",
+        "line 476"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "b42bbed1938905a6a0e4c690",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "KeyError",
+          "message": "'AR-P-04-RISK'",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "assert {'AR-R-01', 'AR-D-08-MD', 'AR-D-06-SEAM-KR', 'AR-SB-03', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-SB-01', 'AR-B-01-VAULT', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-T-NOKEYRING', 'AR-D-01-L0', 'AR-SB-02', 'AR-MV-INDEP', 'AR-D-06-WS'} == {'AR-R-01', 'AR-D-08-MD', 'AR-SB-03', 'AR-B-01-NOCRED', 'AR-D-06-WS-MV', 'AR-R-01-ENG', 'AR-P-04-RISK', 'AR-B-01-VAULT', 'AR-R-01-SQL', 'AR-D-06-SEAM', 'AR-D-01-L0', 'AR-SB-02', 'AR-D-06-SEAM-KR', 'AR-D-06-SEAM-MV', 'AR-D-01-ACYC', 'AR-SB-01', 'SW-4', 'AR-R-01-IND', 'AR-D-06-WS-KR', 'AR-T-NOKEYRING', 'AR-MV-INDEP', 'AR-D-06-WS'}\n  \n  Extra items in the right set:\n  'AR-P-04-RISK'\n  \n  Full diff:\n    {\n        'AR-B-01-NOCRED',\n        'AR-B-01-VAULT',\n        'AR-D-01-ACYC',\n        'AR-D-01-L0',\n        'AR-D-06-SEAM',\n        'AR-D-06-SEAM-KR',\n        'AR-D-06-SEAM-MV',\n        'AR-D-06-WS',\n        'AR-D-06-WS-KR',\n        'AR-D-06-WS-MV',\n        'AR-D-08-MD',\n        'AR-MV-INDEP',\n  -     'AR-P-04-RISK',\n        'AR-R-01',\n        'AR-R-01-ENG',\n        'AR-R-01-IND',\n        'AR-R-01-SQL',\n        'AR-SB-01',\n        'AR-SB-02',\n        'AR-SB-03',\n        'AR-T-NOKEYRING',\n        'SW-4',\n    }",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R0.M2",
+      "independent_actual_cause": "Deleting AR-P-04-RISK makes the original exact contract lookup raise KeyError('AR-P-04-RISK') and the separate exact documented-set assertion actually fail. This is metadata/contract presence, not import/compilation/bootstrap failure.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 1,
+        "KeyError": 1
+      },
+      "proposed_review_kind": "EXACT_SOURCE_CONTRACT_LOOKUP_AND_SET_ASSERTION",
+      "qualified_names_from_native_trace": [
+        "builtins.KeyError",
+        "AssertionError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "tests/architecture/test_import_contracts.py:116"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "8b88a9cd05fcef4e5f5c2aaf",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "message": "risk.limits.*: class differs\nassert 'H' == 'A'\n  \n  - A\n  + H",
+          "nodeid": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.vol_multiplier_floor: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_underlying_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_gross_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_net_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_coin_collateral_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_cluster_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_sector_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_families: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_positions: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_portfolio_cvar_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_stress_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_stress_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_margin_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_buffer_ratio: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_sigma_multiple: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_distance_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_margin_types: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.daily_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_drawdown_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.drawdown_breach_action: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_window_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_consecutive_losses: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_episodes: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_invalid_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_malformed_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.engine_fault_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_time_to_delivery_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_closed_session_entries: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_pre_close_cutoff_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.controlled_live_capital_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_quote_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_depth: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.new_listing_cooldown_hours: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.agg.one_venue_per_underlying: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.settlement.max_usdt_usd_basis: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.settlement.two_leg_max_basis: class H differs from the namespace row class A",
+          "nodeid": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ConfigError",
+          "message": "REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.vol_multiplier_floor: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_underlying_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_gross_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_net_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_coin_collateral_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_cluster_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_sector_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_families: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_positions: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_portfolio_cvar_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_stress_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_stress_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_margin_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_buffer_ratio: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_sigma_multiple: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_distance_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_margin_types: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.daily_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_drawdown_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.drawdown_breach_action: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_window_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_consecutive_losses: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_episodes: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_invalid_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_malformed_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.engine_fault_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_time_to_delivery_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_closed_session_entries: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_pre_close_cutoff_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.controlled_live_capital_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_quote_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_depth: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.new_listing_cooldown_hours: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.agg.one_venue_per_underlying: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.settlement.max_usdt_usd_basis: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.settlement.two_leg_max_basis: class H differs from the namespace row class A",
+          "nodeid": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R1.R1-M1",
+      "independent_actual_cause": "Changing risk.limits namespace to classA/AIWRITE fails the exact GLOSSARY class-H assertion and causes two native registry reads to raise ConfigError REGISTRY_INVALID on row/namespace disagreement. It proves namespace contract failure and fail-closed refusal, not successful AI access.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "AssertionError": 1,
+        "ConfigError": 2
+      },
+      "proposed_review_kind": "MIXED_NAMESPACE_ASSERTION_AND_VALID_REGISTRY_REJECTION",
+      "qualified_names_from_native_trace": [
+        "AssertionError",
+        "trader.config.errors.ConfigError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader/config/registry.py:414"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "c67569a1cdb11416809430f7",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "IntentSchemaError",
+          "message": "raw_confidence: float_refused; risk_reward: float_refused; expected_value_r: float_refused",
+          "nodeid": "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R2.R2-M6",
+      "independent_actual_cause": "Removing parse_float=Decimal creates floats for otherwise valid JSON numeric recorded fields. Native parse_intent_json wraps validation as IntentSchemaError with raw_confidence/risk_reward/expected_value_r float_refused. This occurs in the original positive exact-number parse call.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "IntentSchemaError": 1
+      },
+      "proposed_review_kind": "VALID_BASELINE_EXACT_JSON_CALL_FAILURE",
+      "qualified_names_from_native_trace": [
+        "trader_domain.risk_intent.IntentSchemaError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader_domain/risk_intent.py:904"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "c9a1a8c0ee2ab93f4c9541bc",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ZeroDivisionError",
+          "message": "Fraction(1, 0)",
+          "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G13-DERIVED-coin-m-1x-short-no-price]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ZeroDivisionError",
+          "message": "Fraction(1, 0)",
+          "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C5-WORKED-btcusd-perp-short-1x-no-price]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ZeroDivisionError",
+          "message": "Fraction(1, 0)",
+          "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G13-DERIVED-coin-m-1x-short-no-price]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ZeroDivisionError",
+          "message": "Fraction(1, 0)",
+          "nodeid": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C5-WORKED-btcusd-perp-short-1x-no-price]",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R4.R4-M18",
+      "independent_actual_cause": "Allowing denominator==0 reaches numerator/denominator in the native inverse1x-short liquidation root. Four selected golden/property executions raise exact Fraction(1,0) ZeroDivisionError; original inputs were valid baseline NONE cases.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "ZeroDivisionError": 4
+      },
+      "proposed_review_kind": "VALID_BASELINE_NATIVE_ZERO_DENOMINATOR",
+      "qualified_names_from_native_trace": [
+        "builtins.ZeroDivisionError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader_domain/risk_money.py:751",
+        "/usr/local/lib/python3.14/fractions.py:847"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "ce02c5bdf2f2ed54d0296b43",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "BookError",
+          "message": "RISK.CALC_FAILURE: risk must not be negative",
+          "nodeid": "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed]",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R7.R7-O9",
+      "independent_actual_cause": "Letting a crossed profit-side stop produce a negative move sends native negative risk into Exposure validation. The independent nonnegative invariant raises BookError RISK.CALC_FAILURE:risk must not be negative. It proves the stress-fallback contract was lost; no accepted negative-risk exposure is claimed.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "BookError": 1
+      },
+      "proposed_review_kind": "VALID_BASELINE_NATIVE_NEGATIVE_RISK_REFUSAL",
+      "qualified_names_from_native_trace": [
+        "trader_domain.risk_book.BookError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader_domain/risk_book.py:186"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "70ea1cb770ff261a1884b8cf",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "StateError",
+          "message": "zero day-start NAV",
+          "nodeid": "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R8.R8-M71",
+      "independent_actual_cause": "Replacing exhausted-day blocked handling with StateError causes the native second evaluate_trips call across midnight at zero equity to raise 'zero day-start NAV'. Original baseline must remain blocked without division; later latch assertions do not execute under mutant.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "StateError": 1
+      },
+      "proposed_review_kind": "VALID_BASELINE_ZERO_NAV_STATE_CALL_FAILURE",
+      "qualified_names_from_native_trace": [
+        "trader_domain.risk_state.StateError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader_domain/risk_state.py:254"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "5728fad37016a7c50577f9d5",
+      "zero_setup_collection_XML_errors": true
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "message": "1 validation error for NavLedger\nreference_capital\n  Input should be greater than 0 [type=greater_than, input_value=Decimal('0'), input_type=Decimal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than",
+          "nodeid": "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal0]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ValidationError",
+          "message": "1 validation error for NavLedger\nreference_capital\n  Input should be greater than 0 [type=greater_than, input_value=Decimal('-50'), input_type=Decimal]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than",
+          "nodeid": "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal1]",
+          "when": "call"
+        }
+      ],
+      "automatic_credit": 0,
+      "collection_difference": {
+        "baseline_only": [],
+        "mutant_only": []
+      },
+      "id": "R8.R8-M72",
+      "independent_actual_cause": "Adding reference_capital>0 invalidates two legitimate NavLedger.flow withdrawals whose reference capital is0/-50 while units/equity remain valid. Native model_validate inside flow raises exact greater_than ValidationError, not a fixture constructor failure.",
+      "no_driver_policy_or_original_test_change": true,
+      "observed_exception_types": {
+        "ValidationError": 2
+      },
+      "proposed_review_kind": "VALID_BASELINE_WITHDRAWAL_MODEL_CALL_FAILURE",
+      "qualified_names_from_native_trace": [
+        "pydantic_core._pydantic_core.ValidationError"
+      ],
+      "raw_status": "INFRA",
+      "required_native_trace_fragments_present": [
+        "src/trader_domain/risk_state.py:214"
+      ],
+      "root_per_row_qualification_pending": true,
+      "same_collection": true,
+      "valid_same_settings_baseline": "3002384f15c9c5f56380d2d1",
+      "zero_setup_collection_XML_errors": true
+    }
+  ],
   "original_rows": 206,
   "pending_ids": [],
   "phase_acceptance": false,
+  "process_counts": {
+    "combined_run_id_pid_identity_keys": 375,
+    "fresh_native_processes": 342,
+    "reused_old_process_proofs_not_fresh": 33
+  },
   "process_identity_keys": [
     [
       "R0-R8-169-CEF",
@@ -8181,6 +9416,21 @@
     "runs\\R0-R8-205-ALL-CEF\\row-R8_R8-M75-b9a85985e117.request.json": "ffeb1c6d5234ba68c5a7fc904a159d5d4109169b21812406a84cfe8cab2afa90",
     "runs\\R0-R8-205-ALL-CEF\\row-R8_R8-M75-b9a85985e117.xml": "182b157883f242128c6fb1c9ebaa45e4cb9c49debb49e18d051de284865d481e"
   },
+  "raw_call_exception_types": {
+    "AssertionError": 554,
+    "BookError": 1,
+    "ConfigError": 61,
+    "ExceptionGroup": 2,
+    "Failed": 311,
+    "IntentSchemaError": 1,
+    "KeyError": 1,
+    "ParseFailure": 10,
+    "StateError": 1,
+    "ValidationError": 5,
+    "ValueError": 2,
+    "ZeroDivisionError": 5
+  },
+  "raw_intermediate_audit_sha256": "a0ed9bf3c1fb363d9c340f91b9edad1168e198c70751cb88352bbd6b9c3bf8a5",
   "result_snapshot_sha256": "7c8b7434604902b43302e7b3dea92fed851621f232a21218b8bd37d890e4272d",
   "reused_baseline_groups": 33,
   "reused_baseline_logical_counts_zero_fresh_credit": {
@@ -31537,7 +32787,55 @@
       }
     }
   ],
-  "status": "RAW_TERMINAL205_REVIEW_MANUAL_CAUSAL_CLOSURE_PENDING",
+  "source_text_actual_graph_and_scanner_signals": {
+    "R0.M3": {
+      "actual_diagnostic_fragments": [
+        "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN",
+        "E         AR-P-04: the risk engine imports no other core package and no satellite",
+        "E         trader.risk is not allowed to import trader.config:",
+        "E         -   trader.risk -> trader.config (l.8)",
+        "E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.",
+        "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: only the admin package may reach the Credential Manager': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT'}, files=363, edges=2988, output='\\n---------\\nContracts\\n---------\\n\\nAnalyzed 363 files, 2988 dependencies.\\n--------------------------------------\\n\\nAR-R-01: satellite processes never import the process core KEPT\\nAR-R-01: satellite processes do not import each other KEPT\\nAR-D-01: trader_domain (L0) imports no other project package KEPT\\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\\nAR-R-01: engines never import adapters KEPT\\nAR-R-01: SQL lives in the store package only KEPT\\nAR-B-01: only the admin package may reach the Credential Manager KEPT\\nAR-D-01: core sub-packages form no import cycle KEPT\\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\\nAR-D-06: only the transport package speaks WebSocket KEPT\\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\\nAR-MV: the four venue adapters do not import each other KEPT\\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\\nAR-SB-01: the safe box imports no trader package KEPT\\nAR-SB-02: no trader package imports the safe box KEPT\\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\\n\\nContracts: 21 kept, 1 broken.\\n\\n\\n----------------\\nBroken contracts\\n----------------\\n\\nAR-P-04: the risk engine imports no other core package and no satellite\\n-----------------------------------------------------------------------\\n\\ntrader.risk is not allowed to import trader.config:\\n\\n-   trader.risk -> trader.config (l.8)\\n\\n\\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\\n\\n').returncode"
+      ],
+      "actual_named_call_assertions": [
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "no_arbitrary_nonassertion_credit": true,
+      "not_import_or_compile_failure": true,
+      "target_kind": "source_text"
+    },
+    "R0.M4": {
+      "actual_diagnostic_fragments": [
+        ">       assert scan_text(scan_risk_static, CLEAN_RISK_MODULE, \"src/trader/risk/clean.py\") == []",
+        "E       AssertionError: assert [Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')] == []",
+        "E         Left contains one more item: Violation(path='src/trader/risk/clean.py', line=7, rule='RSK-1', detail='imports random')",
+        "E         +         path='src/trader/risk/clean.py',",
+        "E         +         rule='RSK-1',",
+        "E         +         detail='imports random',"
+      ],
+      "actual_named_call_assertions": [
+        "tests/architecture/test_risk_static.py::test_the_clean_risk_fixture_is_not_flagged"
+      ],
+      "no_arbitrary_nonassertion_credit": true,
+      "not_import_or_compile_failure": true,
+      "target_kind": "source_text"
+    },
+    "R0.M4b": {
+      "actual_diagnostic_fragments": [
+        "E       AssertionError: assert ['src/trader/risk/__init__.py:8 [RSK-1] imports random'] == []",
+        "E         Left contains one more item: 'src/trader/risk/__init__.py:8 [RSK-1] imports random'",
+        "E         +     'src/trader/risk/__init__.py:8 [RSK-1] imports random',"
+      ],
+      "actual_named_call_assertions": [
+        "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+      ],
+      "no_arbitrary_nonassertion_credit": true,
+      "not_import_or_compile_failure": true,
+      "target_kind": "source_text"
+    }
+  },
+  "status": "CLOSED_INDEPENDENT_R0_R8_205_RUNTIME_REVIEW_187_STRICT_18_PER_ROW_REVIEW_HOLDS",
+  "strict_trial_recommendations": 187,
   "summary": {
     "INFRA": 18,
     "KILLED_CANDIDATE": 187

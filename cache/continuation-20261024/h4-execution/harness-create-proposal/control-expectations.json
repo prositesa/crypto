@@ -1,0 +1,27 @@
+{
+  "harmless": {
+    "H4_credit": 0,
+    "baseline_cases": 1,
+    "catalogue": "control-harmless-comment.json",
+    "expected_status": "SURVIVED",
+    "full_source_private_inventory_restored_count": 1257,
+    "mutant_cases": 1,
+    "mutant_private_inventory_count": 1258,
+    "requires_actual_native_SRC_CODE_membership": true,
+    "restored_cases": 1,
+    "scratch_import_claim": false
+  },
+  "real_four": {
+    "H4_credit": 0,
+    "catalogue": "m08-four-spellings-proposed.json",
+    "status": "BLOCKED_UNTIL_BOTH_CONTROLS_AND_INDEPENDENT_REVIEW"
+  },
+  "status": "PROPOSED_NOT_EXECUTED",
+  "wrong_existing_pin": {
+    "H4_credit": 0,
+    "catalogue": "control-wrong-existing-pin.json",
+    "expected": "ValueError wrong existing scanner source pin during prepare before gate import/output creation/native run",
+    "native_runs": 0,
+    "only_changed_leaf": "mutations[0].existing_source_guard.sha256"
+  }
+}

@@ -351,3 +351,17 @@ scope/report/publicexits. No router/LIVE. P5WIP preserved/deferred. Continueunti
 on temporary codex/p4-kr12-aggregate from7c821ff47 afterPR9guarddraftb630 preserved. Canonical.cache
 and sameClaude memory only. No newduplicatePR; deliverreviewedbranch intoPR9. claim-before-code
 and publication in h4-execution/packs/kr12-proposal; sourcewriter waitsforactualsync.
+
+2026-10-24 CURRENT sourcef6a2364 guardrepair174nativePASS/cfbff546/full1272pinsunchanged,
+frozen75fexact/original121ASTretained. Actualoriginal23assertFAIL10PASS/e88c2c8cpreserved.
+first972368bf296 adds16MVpayloads13originals,2exactsemanticINFRAstatuspreserved,scopeactualimportb097.
+KR0-18terminal18strict/fullrestorepeerpending,2KR1supersession301da5770extra. DoNOTclaim990yet.
+PR4externallyMERGED270653e7; duplicatePR5/6/7/8/11/12CLOSEDasSUPERSEDED intoPR9, allheads/history
+preserved,11/12HANDOFFtailsmergedc3bf/f164docs-only. Open9/10only; phaseacceptanceFALSE.
+NamedFakeGuard3sourcepaths adoptedreviewdraft/rootread/static3GREEN; native10baselineandliteral
+INDEP02twoactualproducerfileomissionstillOPEN. No raw-outputsimulation-only closure.
+KR12implementationauthorhandoff_audit; 13thpathrisk_stateCLAIM659f2/a779nativeflowtypeddualpurpose.
+No p_last referenceRoverride: Rworstbookedonce; NAVunitflowp_last; aggregateR-E vsstoredtripR-E
+explicitlydistinct. Originalsameflowdefault/bytes unchangedrequired.4APIr1gaps4026c67bbeingfixed.
+ActualAllowauto-mergePATCH/readbackfalse twice,protect/rules403privateplanupgrade; userauthorized
+agentverifiedmergewithoutnewpermissionapplies. No router/LIVE. NEXTINDEP02/KR12/finalgates.

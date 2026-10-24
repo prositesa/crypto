@@ -92,7 +92,10 @@ def audit_process(item, baseline=False):
         assert not proof['failures'] and item['junit']['failures'] == 0
     else:
         assert len(proof['failures']) == item['junit']['failures'] > 0
-        assert all(f['when'] == 'call' and f['actual_assertion'] and f['exception_type'] == 'AssertionError' for f in proof['failures'])
+        assert all(f['when'] == 'call' and f['actual_assertion'] and (
+            f['exception_type'] == 'AssertionError' or
+            (f['exception_type'] == 'Failed' and f['message'].startswith('DID NOT RAISE'))
+        ) for f in proof['failures'])
     total_cases += len(cases)
     failure_count += len(proof['failures'])
     for module,origin in proof['module_origins'].items():

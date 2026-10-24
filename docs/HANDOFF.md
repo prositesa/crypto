@@ -165,6 +165,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: O2 CODEX CAPTURES RUN OVER SSH (user: «ماتدخل
+  لها مثل البقيه» — readme-answers). Cases 1b/2 + today's case1 captured into
+  .cache/brain-design/captures/codex/ (run1b-out, runB-out, nowrite-20261024-out + extracted case
+  files; README findings 8-10). KEY FINDING: the router's codex token is REVOKED — case2 died
+  before any model call (turn.failed error OBJECT {"message":"workspace routing discovery
+  unauthorized (401)"}, stderr token_revoked/"Your session has ended"), while the same morning's
+  `login status` still printed signed-in: the probe reads the local file only, so the anchored
+  401 text (now CAPTURED, classifies NOT_SIGNED_IN) and the L2 canary are the backstop. Parser
+  updated for the captured shapes (error-object turn.failed, error items before turn.started);
+  2239 focused brain+tripwire PASS, ruff/mypy clean; pushed 2d9dc1dc9 on PR #13. Case3 NOT run
+  (would die identically). BLOCKED ON THE USER: re-login on the router (`codex login
+  --device-auth`, runbook step 3 — his phone/account; the old runbook warns to back up auth.json
+  0600 first, issue #46430), then cases 2 AND 3 rerun for the success/schema shapes, then the
+  corpus and the gate. Per today's decision the batch review covers this slice later; no review
+  wait, no phase acceptance, no merge.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CURRENT PR9 integrateda70bb5ec, phase4 stillOPEN.
   Native KR12source0691:84PASS/all1260exact/fd8faa10; nativeR12source7098:13PASS/all1275
   exact/87d53260. Root merged exact reviewed13 KR12paths intoPR9, preservedguard/FakeGuard/
@@ -7273,7 +7289,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice 1: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | SLICE 1 DELIVERED 2026-10-24, DRAFT PR #13 (ee60b0f18 + fa7a74b8e over post-PR4 main): CODEX_SPEC, codex JSONL/status parsers, chatgpt prep.py, scope_brain table + tripwires; 2238 focused brain+tripwire PASS, ruff/mypy clean. OPEN: independent review, fixture corpus + quota mutation (BLOCKED on user router-write for capture cases 1b/2/3), B6 contract rows, Linux gate. No phase acceptance. |
+| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | SLICE 1 + capture-driven fixes DELIVERED 2026-10-24, DRAFT PR #13 (2d9dc1dc9 over post-PR4 main): CODEX_SPEC, codex JSONL/status parsers, chatgpt prep.py, scope_brain table + tripwires; 2239 focused PASS, ruff/mypy clean; O2 cases 1b/2 captured (token found REVOKED; signed-out call shape CAPTURED). Per-user-decision reviews batch later. OPEN: cases 2/3 rerun after the user's router re-login, then the fixture corpus + Linux gate. No phase acceptance, no merge. |
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |

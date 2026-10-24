@@ -1,0 +1,43 @@
+{
+  "diagnosis": {
+    "failure_contract": "PaperConfigurationUnavailable: the runtime has no active configured model",
+    "native_age_seconds_unchanged": 900,
+    "native_registration": "paper_config.py1449-1455 installs UNSUPPORTED_CLOCK for non-SystemClock",
+    "no_actual_A70_expiry_cause_claim": true,
+    "no_product_clock_or_identity_policy_change": true,
+    "original_elapsed_clock_is_not_SystemClock": true,
+    "preview_boundary": "virtual_account.py2948-2959 requires actual ACTIVE configuration",
+    "runtime_factory": "virtual_account.py2701-2705 allows unsupported test runtime without ACTIVE configuration",
+    "source_inference_not_captured_exception_message": true
+  },
+  "original_raw": {
+    "archive_head": "38336b070a79f6cd73c46846ede63247ce781ac9",
+    "errors": 0,
+    "failed": 1,
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-CLOCK-REPAIRED\\P4-R12-CLOCK-GREEN\\run.log",
+    "log_sha256": "0f0c3de96baa0236831b56664d63ca2afe3d93d9ea94d940f8e5d232039ecab0",
+    "passed": 3,
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-CLOCK-REPAIRED\\P4-R12-CLOCK-GREEN\\result.json",
+    "source_unchanged": true
+  },
+  "revision": {
+    "cases": [
+      "native-refresh",
+      "unavailable"
+    ],
+    "clock": "exact unmodified SystemClock",
+    "native_status": "PENDING",
+    "other_facts": "no fact timestamp rewriting or freshness relaxation",
+    "prior_successful_clockNone_and_PAPER_controls": "reused without rerun; fixture branch unused by both",
+    "refresh": "actual native clock_bundle.service.refresh_once and measured fake endpoint response",
+    "selector": "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time",
+    "source_pins": {
+      "src/trader/admin/ctl/risk_wiring.py": "a4891dd0e55029bf90e6a87742f46c6e1aea03a85ac047d52daad845c672eb6b",
+      "tests/unit/ctl/risk_support.py": "7e9edbee1a446f95c12c9713229dbf2473ed5e9ca61133ea627d44853a4afd8f",
+      "tests/unit/ctl/test_risk_command.py": "43662bd04a4923277e8932feca6dcfc75e3191059fc30df42ce31d0b7b137fb6"
+    },
+    "unavailability": "same native repository.clock_source().invalidate() after schedule response"
+  },
+  "source_tests_network_executed_by_this_helper": 0,
+  "status": "SUPPORTED_NATIVE_INVALIDATION_FIXTURE_FROZEN_NATIVE_TWO_PENDING"
+}

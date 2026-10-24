@@ -1,0 +1,84 @@
+SUMMARY case2-exec-success                 exit=0 wall=7.821s hwm=458380 kB samples=150 empty_after=0
+raw (unredacted) run dir, stays on the router: /home/trader/ai-probe/captures/codex/20261024T143001Z
+=====BEGIN-VIEW case2-exec-success.txt
+# codex_cli capture: case2-exec-success
+purpose: production exec flag set, 2-field schema, the prompt asks to echo the integer N (one model call)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T14:30:01Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/home/trader/ai-probe/captures/codex/20261024T143001Z/case2-exec-success/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 180 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex exec - --json --ephemeral --skip-git-repo-check --sandbox read-only -c features.shell_tool=false -c features.unified_exec=false -c web_search=disabled -c check_for_update_on_startup=false -m gpt-6-luna --output-schema /home/trader/ai-probe/captures/codex/20261024T143001Z/case2-exec-success/in/schema.json -o /home/trader/ai-probe/captures/codex/20261024T143001Z/case2-exec-success/out/last.json
+stdin (in/prompt.txt):
+  Reply with only a JSON object that has exactly two keys: "ok" with the boolean value true, and "n" with the integer 5840. Do not use any tool and do not read or write files. No other text.
+schema (in/schema.json): {"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false}
+exit: 0
+wall_s: 7.821
+peak_rss: VmHWM 458380 kB (process codex), /proc/<pid>/status of the whole process tree sampled every 0.05 s, 150 samples; tree VmRSS-sum peak 459180 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 458380 kB (launcher itself 16828 kB); /usr/bin/time is not installed
+processes seen in the tree: codex, timeout
+trader threads before/after (prlimit --nproc=512 counts them): 12 / 12
+stdout JSONL event types in order: thread.started, item.completed, turn.started, item.completed, turn.completed
+stdout item events: item.completed:error, item.completed:agent_message
+lockdown (item types other than agent_message/reasoning/error): none
+answer in out/last.json: schema-valid: yes; n echoed (5840): yes
+answer in the agent_message item: schema-valid: yes; n echoed (5840): yes
+out/ files after: last.json (20 bytes)
+tmp/ (TMPDIR) files after: (none)
+===== stdout (692 bytes after redaction) =====
+{"type":"thread.started","thread_id":"01a16e51-91a3-7df3-aa9d-367a1c12cd8e"}
+{"type":"item.completed","item":{"id":"item_0","type":"error","message":"Code Mode is unavailable because failed to spawn code-mode host /home/trader/.local/opt/codex-0.162.1/codex-code-mode-host: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."}}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":"{\"ok\":true,\"n\":5840}"}}
+{"type":"turn.completed","usage":{"input_tokens":10148,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":20,"reasoning_output_tokens":0}}
+===== stderr (0 bytes after redaction) =====
+
+===== out/last.json (-o, 20 bytes after redaction) =====
+{"ok":true,"n":5840}
+===== end =====
+redactions applied: none
+=====END-VIEW case2-exec-success.txt
+=====BEGIN-TGZ
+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
+AA==
+=====END-TGZ

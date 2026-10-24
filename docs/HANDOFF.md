@@ -167,6 +167,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / kr4_review / win-naji: SI6A protocol/profile149 CLOSED.
+  ActualnativeLinuxx86_64/Python3.14.8 on d0679be6c:149PASS/0fail/skip/deselect, all1356sourcepins
+  unchanged; raw7b91fdb1e4063fddecda330597a9c5a227b9c8da4cb11e37dc977c02de27a7bd,
+  immutablearchiveP6-SI6A-PROTOCOL ZIPc8cb5858baff3795c9fb954007aa57c996984d7dca5ae59c5da0eb333fe759b1.
+  Static156 was only a proposed estimate, not execution credit. Existingindependentkr4peerfbc0
+  clean; authorrawbookkeeping2afe1e075ee129987323676316908f09098c0beab65447619ded7387eda494a0 is not
+  anotherindependentreview. EightFILE manifestrows coherent; kinds/grants unchanged. Purecomponent
+  accepted, no actualserver/IMAGE/attest/register/release proof invented. ClaimedB5fourpath migration
+  inprogress on SAMEPR13, onlyaffectedargv/bindingchecks next. Old2327/145/97/70 cohorts retained.
+  Phase4 CLOSED/MERGED; singleKR6gate18911 and E0gate53913 continue; fullPhase5/6 remainOPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: SAME PR13 B5 subset migration CLAIM.
   SI6A8 committed4833b6fe5 and acceptedmain integratedd0679be6c; 8FILE rows added without any
   frozenkind/grant change. ONE SI6A native session22906 on immutable1356file source is RUNNING,
@@ -8382,7 +8393,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex successor 01a16039-a535-7ca0-9f5f-3036fa31388a to interrupted 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE SAME. All8 formalplan B13/B14/B15. CACHE dispatch87/root7a67c7aa+B2grounding75/roota317525b+precall63x4/root87e6bae2 accepted boundedly; actual adapters/READY/account/deliveredbytes/journal pending. v6FAILED/15s/noinstall/causeUNKNOWN; no retry/deploy/tuning/account/model. |
 | Decision-quality uplift (existing B2/B3/B6/B8/LE owners) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
 | Linux SAFE BOX foundation (existing SI3/SI7) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
-| Phase6 B6/SI6A protocol/profile preparation | win-naji; Codex01a16a93 ROOT / handoff_audit; SAME PR13 | Exact8newpaths CLAIMED; ROOT MANIFEST rows only. Pure peer-bound protocol/trustedprofiles; source release aftersync, actualserver/IMAGE/SI6/B10/fullacceptance OPEN. |
+| Phase6 B6/SI6A protocol/profile preparation | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review; SAME PR13 | Purecomponent CLOSED: actualnative149PASS,1356pins unchanged/staticGREEN/independentpeerfbc0. Realserver/IMAGE/custody/attestation/release/fullPhase6 OPEN; B5migration separate. |
 | Phase6 B5 profile subset migration | win-naji; Codex01a16a93 ROOT / handoff_audit; SAME PR13 | Exact4paths CLAIMED; ROOT1MANIFEST row only; AMD6 no-output-file and literalmirrorpins. Source aftersync; no wholecohort replay. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |

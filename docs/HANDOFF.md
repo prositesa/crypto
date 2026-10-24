@@ -147,6 +147,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: concrete parallel progress, PR11 OPEN/DRAFT/unmerged:
+  https://github.com/prositesa/crypto/pull/11, R14sourceceee55c9bb1195a7b34a786e0be17ba7f833321b, only3 generators in2files.
+  Root independent diff/consumer/assertion review CLOSED, gate500eachPASS/static2PASS; original
+  assertions and62otherdefs unchanged. Immutable1255file archive ZIPd1231ba0ee25488dc3ffaef1f87b2085dac96b5e33f6c54694fa46b3eb63c1eb.
+  ONLY3 nativeLinux THOROUGH RUNNING PID21784/exec25305 at linux-archives/R14-PROPERTY-DOMAINS;
+  read thorough3-result.json for actual10000each before acceptance. Old33 and P5 not rerun.
+  H3 saved53479B test actually ran165=159PASS/6FAIL/0error/skip BEFORE production edits,97project
+  moduleorigins proved; selective six-function port fixed EXACT6failures, scopedstatic3PASS.
+  Originaltest preserved, post-fix165 and5causalreversecontrols underway on disjoint H3reviewcopy.
+  Independent peer found additional D17 boundary: scheduled EQUITY underlying labeledCRYPTO
+  can bypass near-transition0.5sizing brake. Builder establishing actual regressionbaseline then
+  minimal independent evaluate/verifier repair; finding staysOPEN until causalproof/review.
+  No wholefile replacement or oldpassingcampaignreplay. Integration180 ONEwholegate14096/76400
+  still separate; ARM926GREEN retained, main unchanged/usermerge only. PhaseNOTaccepted.
+  NEXT nativeONLY3result; H3newboundary/finalreview/nativeboundedproof then draftPR; current
+  wholegate terminal+exactledger. Future H4/V/SI1adoption/3productionfacts remain explicit.
+
 - 2026-10-24, Codex01a16a93 / win-naji: R14 property-domain source frozen and independently
   reviewed on codex/r14-property-domains. ONLY3 existing generators in2testfiles broadened
   with meaningful consumed inputs: exact same .1..1 brake interval, USD40..100 headroom,
@@ -6993,8 +7010,8 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; codex/r14-property-domains | CLAIMED before edits; exactly3strategies in2testfiles, no product/profile/limits. Meaningful domains, only3targeted10000 runs;33completed campaigns reused. |
-| P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/p4-h3-recovery | CLAIMED before edits; savedH3test/patch reused, actualbaselinefirst thenselective3fileport. PreservePUBLIC/nativeH1/H2/KR1. Static165combos notexecutionproof. |
+| R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; codex/r14-property-domains PR11 | Sourceceee55published, rootreview/static/gate500eachPASS. NativeONLY3THOROUGH21784/25305 RUNNING; old33+P5retained. Actual10000each criterion pending. |
+| P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/p4-h3-recovery | Real165baseline159P6F; preciseport6fixed/static3PASS. Independent D17near-sessionbrake boundary found, causalfix/review underway. FullnewH3/native proof pending; no wholefile replacement. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source180f343/1255 immutable,75failed-only nativePASS,ARM926GREEN. ONEfullgate14096/76400 RUNNING; readP4-INTEGRATED-COUNT result beforeanyrun. Phaseexit/finite3criterion stillOPEN, mainusermerge. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |
